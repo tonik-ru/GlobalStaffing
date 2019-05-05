@@ -8,4 +8,27 @@ Public Class Global_asax
         RouteConfig.RegisterRoutes(RouteTable.Routes)
         BundleConfig.RegisterBundles(BundleTable.Bundles)
     End Sub
+
+    Private Sub Global_asax_BeginRequest(sender As Object, e As EventArgs) Handles Me.BeginRequest
+
+    End Sub
+
+    Private Sub Global_asax_AcquireRequestState(sender As Object, e As EventArgs) Handles Me.AcquireRequestState
+        Dim Context As Web.HttpContext = Web.HttpContext.Current
+        If Context.Session IsNot Nothing Then
+            Context.Session.Item("hit") = Now
+
+            Select Case Request.Url.AbsolutePath
+                Case "/Profiles", "/Transfer", "/Users", "/Addresses/Profile", "/Addresses/Invoice"
+                    If SessionBasket.CurrentVisitor.IsLoggedIn = False Then
+                        SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
+                        Response.Redirect("~/Login", True)
+                        'Context.RewritePath("~/Login")
+                        Exit Sub
+                    End If
+                Case Else
+                    SessionBasket.WaitingURL = ""
+            End Select
+        End If
+    End Sub
 End Class

@@ -12,4 +12,49 @@ Option Explicit On
 
 
 Partial Public Class Address
+    
+    '''<summary>
+    '''updAddress control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents updAddress As Global.System.Web.UI.UpdatePanel
+    
+    '''<summary>
+    '''divError control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divError As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
+    '''hAction control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hAction As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''hActionValue control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hActionValue As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''divAddresses control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divAddresses As Global.System.Web.UI.HtmlControls.HtmlGenericControl
 End Class

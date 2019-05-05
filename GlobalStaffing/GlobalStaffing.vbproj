@@ -206,6 +206,7 @@
     <Content Include="Bundle.config" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Controller\Common.vb" />
     <Compile Include="Users.aspx.designer.vb">
       <DependentUpon>Users.aspx</DependentUpon>
     </Compile>

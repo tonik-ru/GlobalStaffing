@@ -7,18 +7,7 @@
     Public AllowTransfer As Boolean
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
-        Session.Item("hit") = Now
 
-        Select Case Request.Url.AbsolutePath
-            Case "/Profiles", "/Transfer"
-                If SessionBasket.CurrentVisitor.IsLoggedIn = False Then
-                    SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
-                    Response.Redirect("~/Login", True)
-                    Exit Sub
-                End If
-            Case Else
-                SessionBasket.WaitingURL = ""
-        End Select
 
         WelcomeText = SessionBasket.CurrentVisitor?.Customer?.User.Fname
         If WelcomeText <> "" Then
@@ -32,9 +21,10 @@
         End If
 
         If SessionBasket.CurrentVisitor.IsLoggedIn Then
-            AllowInvoices = SessionBasket.CurrentVisitor.Customer.User.AllowInvoices
-            AllowProfiles = SessionBasket.CurrentVisitor.Customer.User.AllowProfiles
-            AllowTransfer = SessionBasket.CurrentVisitor.Customer.User.AllowTransfer
+            Dim U As User = SessionBasket.CurrentVisitor.Customer.User
+            AllowInvoices = U.AllowInvoices OrElse U.SuperUser
+            AllowProfiles = U.AllowProfiles OrElse U.SuperUser
+            AllowTransfer = U.AllowTransfer OrElse U.SuperUser
         End If
 
     End Sub

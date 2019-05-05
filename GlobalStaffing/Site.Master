@@ -51,8 +51,10 @@
                           Profiles
                         </a>
                         <div class="dropdown-menu" aria-labelledby="navbarDropdownProfiles">
+                            <%If AllowProfiles %>
                             <a runat="server" class="dropdown-item" href="~/Profiles">Profiles</a>
                             <a runat="server" class="dropdown-item" href="~/Schedule">Schedules</a>
+                            <%End if%>
                             <a runat="server" class="dropdown-item" href="~/Addresses/Profile">Addresses</a>
                         </div>
                       </li>
@@ -61,14 +63,18 @@
                           Invoices
                         </a>
                         <div class="dropdown-menu" aria-labelledby="navbarDropdownInvoices">
+                            <%If AllowInvoices %>
                             <a runat="server" class="dropdown-item" href="#">Report</a>
+                            <%End if%>
                             <a runat="server" class="dropdown-item" href="~/Addresses/Invoice">Addresses</a>
                         </div>
                       </li>
 
+                      <%If AllowTransfer Then %>
                       <li class="nav-item active">
                         <a class="nav-link" runat="server" href="~/Transfer">Transfer</a>
                       </li>
+                      <%End if %>
                     </ul>
 
                   <a class="navbar-brand">  <%=WelcomeText %></a>                 

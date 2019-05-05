@@ -12,4 +12,49 @@ Option Explicit On
 
 
 Partial Public Class Profiles
+    
+    '''<summary>
+    '''updProfiles control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents updProfiles As Global.System.Web.UI.UpdatePanel
+    
+    '''<summary>
+    '''divError control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divError As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
+    '''hAction control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hAction As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''hActionValue control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hActionValue As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''divProfiles control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divProfiles As Global.System.Web.UI.HtmlControls.HtmlGenericControl
 End Class

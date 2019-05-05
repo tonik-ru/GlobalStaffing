@@ -1,9 +1,12 @@
-﻿Imports Soss.Client
+﻿Imports System.Data.SqlClient
+Imports Soss.Client
 
 <Serializable()>
 Public Class SessionBasket
     Const CacheName As String = "globalStaffing"
     Const visitorCacheHours As Integer = 12
+
+    Public Shared CN As New SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
     Public Shared Function CurrentVisitor() As Visitor
         Dim V As Visitor = Visitor
@@ -158,5 +161,112 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Public Shared Property Addresses() As DataTable
+        Get
+            Dim DT As DataTable = CType(Web.HttpContext.Current.Items("_Addresses"), DataTable)
+            If DT IsNot Nothing Then
+                Return DT
+            End If
 
+
+            Dim key As String = "addresses" & CurrentVisitor.Customer.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            DT = CType(cache.Retrieve(key, False), DataTable)
+
+            If DT Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, "lock", New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim CM As New SqlCommand("select * from customerAddress where deleteDate is null and customerID = " & CurrentVisitor.Customer.ID, CN)
+                        Dim DA As New SqlDataAdapter(CM)
+                        DT = New DataTable
+                        DA.Fill(DT)
+                        cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    DT = CType(PollForCachedObj(key), DataTable)
+                Catch ex As Exception
+                    Throw New Exception("Error getting Addresses", ex)
+                End Try
+            End If
+
+            Return DT
+        End Get
+        Set(value As DataTable)
+            Dim key As String = "addresses" & CurrentVisitor.Customer.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
+            End If
+        End Set
+    End Property
+
+
+    Public Shared Function TrasactionTypes() As List(Of KeyValuePair(Of Integer, String))
+        Dim types As List(Of KeyValuePair(Of Integer, String)) = CType(Web.HttpContext.Current.Items("TrasactionTypes"), List(Of KeyValuePair(Of Integer, String)))
+        If types IsNot Nothing Then
+            Return types
+        End If
+
+        Dim key As String = "TrasactionTypes"
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        types = CType(cache.Retrieve(key, False), List(Of KeyValuePair(Of Integer, String)))
+
+        If types Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, "lock", New CreatePolicy(5), False, False)
+
+                Try
+                    types = New List(Of KeyValuePair(Of Integer, String))
+                    types.Add(New KeyValuePair(Of Integer, String)(0, "Incoming"))
+                    types.Add(New KeyValuePair(Of Integer, String)(1, "Servcie Fee"))
+                    types.Add(New KeyValuePair(Of Integer, String)(2, "Servcie Tax"))
+                    types.Add(New KeyValuePair(Of Integer, String)(3, "Payroll"))
+                    types.Add(New KeyValuePair(Of Integer, String)(4, "Pass-Through"))
+                    types.Add(New KeyValuePair(Of Integer, String)(5, "Payout"))
+
+                    cache.Insert(key, types, New CreatePolicy(1440, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                types = CType(PollForCachedObj(key), List(Of KeyValuePair(Of Integer, String)))
+            Catch ex As Exception
+                Throw New Exception("Error getting Addresses", ex)
+            End Try
+        End If
+
+        Return types
+    End Function
+
+    Public Shared Function PollForCachedObj(key As String) As Object
+        Const POLLING_ATTEMPTS As Integer = 300
+        Const SLEEP_INTERVAL_MS As Integer = 100
+
+        Dim obj As Object = Nothing
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+
+        For i As Integer = 0 To POLLING_ATTEMPTS
+            System.Threading.Thread.Sleep(SLEEP_INTERVAL_MS)
+            obj = cache.Retrieve(key, False)
+            If obj IsNot Nothing Then
+                Return obj
+            End If
+        Next
+
+        'Log(Store, "Object Poll Failed. Key:  " & key)
+
+        Return Nothing
+    End Function
 End Class

@@ -1,18 +1,26 @@
 ﻿<%@ Page Title="Address" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Address.aspx.vb" Inherits="GlobalStaffing.Address" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
+    <script>
+        function saveAddress(id) {
+            if (document.getElementById("divError"))
+                document.getElementById("divError").innerHTML = '';
+            document.getElementById("<%=hAction.ClientID %>").value = "save";
+            __doPostBack('<%= updAddress.ClientID  %>', id);
+        }
+    </script>
     <h2><%: Title %></h2>
-    <p>Your contact page.</p>
+   
+    <asp:UpdatePanel ID="updAddress" runat="server">
+    <ContentTemplate>
+        <div runat="server" id="divError"></div>
+        
+        <asp:HiddenField ID="hAction" runat="server" />
+        <asp:HiddenField ID="hActionValue" runat="server" />
 
-    <address>
-        One Microsoft Way<br />
-        Redmond, WA 98052-6399<br />
-        <abbr title="Phone">P:</abbr>
-        425.555.0100
-    </address>
+        <div id="divAddresses" runat="server">
+        </div>
 
-    <address>
-        <strong>Support:</strong><a href="mailto:Support@example.com">Support@example.com</a><br />
-        <strong>Marketing:</strong><a href="mailto:Marketing@example.com">Marketing@example.com</a>
-    </address>
+    </ContentTemplate>
+    </asp:UpdatePanel>
 </asp:Content>

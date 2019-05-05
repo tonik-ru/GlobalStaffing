@@ -16,7 +16,7 @@
                 Response.Redirect(SessionBasket.WaitingURL, True)
             End If
         Else
-            divError.Controls.Add(New LiteralControl("<div class='alert alert-danger' role='alert'><h4 class=alert-heading>Error!</h4><p>" & errors & "</p><button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
+            divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & errors & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
         End If
 
     End Sub
