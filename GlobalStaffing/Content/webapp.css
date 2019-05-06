@@ -19,6 +19,7 @@
 .customTable .ct_col.tools {text-align:right; width:60px;}
 .customTable .ct_col div.ct_tools_a {float:left; clear:none; display:block;}
 .customTable .ct_col div.ct_tools_b {float:left; clear:none; display:none;}
+.customTable .ct_row.new .ct_col div.ct_tools_b {display:block;}
 .customTable .ct_col a.ct_save svg {fill:#30c330;}
 .customTable .ct_col a.ct_cancel svg, .customTable .ct_col a.ct_del svg {fill:#e65c5c;}
 
