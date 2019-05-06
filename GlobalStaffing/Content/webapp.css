@@ -1,0 +1,25 @@
+﻿[class^="icon-"], [class*=" icon-"] {
+    height: 24px;
+    width: 24px;
+    display: inline-block; 
+    fill: currentColor; 
+}
+
+.customTable {display:table; table-layout:auto; max-width:100%; width:100%; margin:15px 0;}
+.customTable .ct_thead {display:table-row; background:white; font-size:14px; line-height:16px; font-weight:bold;}
+.customTable .ct_row {display:table-row;}
+.customTable .ct_row.new {display:none; background:#fffbde;}
+.customTable .ct_row:nth-child(2n) {background:whitesmoke;}
+.customTable .ct_col { display: table-cell; padding:8px 5px; }
+.customTable .ct_col input, .customTable .ct_col select {display:block; width:100%; max-width:100%;}
+.customTable .ct_col .form-control:disabled, .form-control[readonly] {background:none; border:none; padding:0; -moz-appearance: none;-webkit-appearance: none; appearance: none;}
+.customTable .ct_col svg {width:20px; height:20px; fill:#247cd0;}
+
+/* toolbars */
+.customTable .ct_col.tools {text-align:right; width:60px;}
+.customTable .ct_col div.ct_tools_a {float:left; clear:none; display:block;}
+.customTable .ct_col div.ct_tools_b {float:left; clear:none; display:none;}
+.customTable .ct_col a.ct_save svg {fill:#30c330;}
+.customTable .ct_col a.ct_cancel svg, .customTable .ct_col a.ct_del svg {fill:#e65c5c;}
+
+.ct_addnew {display:table; margin-bottom:15px;}
