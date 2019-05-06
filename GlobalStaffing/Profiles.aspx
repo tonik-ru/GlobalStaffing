@@ -20,10 +20,7 @@
 
         <div id="divProfiles" runat="server">
         </div>
-        <select id="Select1">
-            <option value="aa" selected="selected"></option>
 
-        </select>
     </ContentTemplate>
     </asp:UpdatePanel>
 </asp:Content>

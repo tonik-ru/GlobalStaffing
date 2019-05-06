@@ -40,12 +40,13 @@ Public Class Profiles
         Dim dtAddresses As DataTable = SessionBasket.Addresses
         Dim types As List(Of KeyValuePair(Of Integer, String)) = SessionBasket.TrasactionTypes.Where(Function(x) x.Key >= 3).ToList
         Dim disabled As String = "disabled"
+        Dim read As String = "readonly"
 
         For Each R As DataRow In DT.Rows
             Dim id As String = R("id")
             output.AppendLine("<div Class='ct_row'>")
 
-            output.Append("<div class='ct_col'><input class='form-control' " & disabled & " type='text' id='txtName" & id & "' name='txtName" & id & "' value='" & R("name").ToString & "' /></div>")
+            output.Append("<div class='ct_col'><input class='form-control' " & read & " type='text' id='txtName" & id & "' name='txtName" & id & "' value='" & R("name").ToString & "' /></div>")
             output.Append("<div class='ct_col'><select class='form-control' " & disabled & " id='cboAddress" & id & "' name='cboAddress" & id & "'>")
             For Each rowA As DataRow In dtAddresses.Select("type=2")
                 output.Append("<option value='" & rowA("id") & "' " & If(R("addressID") = rowA("id"), " selected='selected' ", "") & ">" & rowA("Name") & "</Option>")
@@ -56,16 +57,16 @@ Public Class Profiles
                 output.Append("<option value='" & type.Key & "' " & If(R("type") = type.Key, " selected='selected' ", "") & ">" & type.Value & "</Option>")
             Next
             output.Append("</select></div>")
-            output.Append("<div class='ct_col'><input class='form-control' " & disabled & " type='text' id='txtAPIkey" & id & "' name='txtAPIkey" & id & "' value='" & R("apiKey").ToString & "' /></div>")
-            output.Append("<div class='ct_col'><input class='form-control' " & disabled & " type='text' id='txtSecretKey" & id & "' name='txtSecretKey" & id & "' value='' /></div>")
-            output.Append("<div class='ct_col'><input class='form-control' " & disabled & " type='text' id='txtWallet" & id & "' name='txtWallet" & id & "' value='" & R("destinationWallet").ToString & "' /></div>")
+            output.Append("<div class='ct_col'><input class='form-control' " & read & " type='text' id='txtAPIkey" & id & "' name='txtAPIkey" & id & "' value='" & R("apiKey").ToString & "' /></div>")
+            output.Append("<div class='ct_col'><input class='form-control' " & read & " type='text' id='txtSecretKey" & id & "' name='txtSecretKey" & id & "' value='' placeholder='***' /></div>")
+            output.Append("<div class='ct_col'><input class='form-control' " & read & " type='text' id='txtWallet" & id & "' name='txtWallet" & id & "' value='" & R("destinationWallet").ToString & "' /></div>")
             output.Append("<div class='ct_col'><select class='form-control' " & disabled & " id='cboCoin" & id & "' name='cboCoin" & id & "'>")
             For Each coin As KeyValuePair(Of String, String) In SessionBasket.CurrentVisitor.Customer.Coins
                 output.Append("<option value='" & coin.Key & "' " & If(R("toCoinCode") = coin.Key, " selected='selected' ", "") & ">" & coin.Value & "</Option>")
             Next
             output.Append("</select></div>")
             If SessionBasket.CurrentVisitor.Customer.User.SuperUser Then
-                output.Append("<div class='ct_col'><input class='form-control' " & disabled & " type='text' id='txtLimit" & id & "' name='txtLimit" & id & "' value='" & R("fiatLimit30day").ToString & "' /></div>")
+                output.Append("<div class='ct_col'><input class='form-control' " & read & " type='text' id='txtLimit" & id & "' name='txtLimit" & id & "' value='" & R("fiatLimit30day").ToString & "' /></div>")
             Else
                 output.Append("<div class='ct_col'>" & R("fiatLimit30day").ToString & "</div>")
             End If
@@ -99,7 +100,7 @@ Public Class Profiles
         Next
         output.Append("</select></div>")
         output.Append("<div class='ct_col'><input class='form-control' type='text' id='txtLimit0' name='txtLimit0' value='' /></div>")
-        output.Append("<div class='ct_col tools'><div class='ct_tools_b'><a href='javascript:saveProfile(" & ID & ")' data-tooltip='Save' class='ct_save'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></a><a href='javascript:cancelEdit(" & ID & ")' data-tooltip='Cancel' class='ct_cancel'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div> </div>")
+        output.Append("<div class='ct_col tools'><div class='ct_tools_b'><a href='javascript:saveProfile(" & ID & ")' data-tooltip='Save' class='ct_save'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></a><a href='javascript:cancelEdit(this," & ID & ")' data-tooltip='Cancel' class='ct_cancel'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div> </div>")
 
         output.AppendLine("</div>")
         output.AppendLine("</div>") 'ct end
