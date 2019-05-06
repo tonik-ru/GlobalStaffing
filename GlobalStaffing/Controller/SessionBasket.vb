@@ -243,7 +243,44 @@ Public Class SessionBasket
             Catch ex As Soss.Client.ObjectExistsException
                 types = CType(PollForCachedObj(key), List(Of KeyValuePair(Of Integer, String)))
             Catch ex As Exception
-                Throw New Exception("Error getting Addresses", ex)
+                Throw New Exception("Error getting TrasactionTypes", ex)
+            End Try
+        End If
+
+        Return types
+    End Function
+
+    Public Shared Function ProfileTypes() As List(Of KeyValuePair(Of Integer, String))
+        Dim types As List(Of KeyValuePair(Of Integer, String)) = CType(Web.HttpContext.Current.Items("TrasactionTypes"), List(Of KeyValuePair(Of Integer, String)))
+        If types IsNot Nothing Then
+            Return types
+        End If
+
+        Dim key As String = "ProfileTypes"
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        types = CType(cache.Retrieve(key, False), List(Of KeyValuePair(Of Integer, String)))
+
+        If types Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, "lock", New CreatePolicy(5), False, False)
+
+                Try
+                    types = New List(Of KeyValuePair(Of Integer, String))
+                    types.Add(New KeyValuePair(Of Integer, String)(0, "Wallet"))
+                    types.Add(New KeyValuePair(Of Integer, String)(1, "Binance"))
+                    types.Add(New KeyValuePair(Of Integer, String)(2, "Exmo"))
+
+                    cache.Insert(key, types, New CreatePolicy(1440, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                types = CType(PollForCachedObj(key), List(Of KeyValuePair(Of Integer, String)))
+            Catch ex As Exception
+                Throw New Exception("Error getting ProfileTypes", ex)
             End Try
         End If
 

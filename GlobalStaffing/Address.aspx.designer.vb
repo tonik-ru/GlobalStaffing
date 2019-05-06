@@ -23,15 +23,6 @@ Partial Public Class Address
     Protected WithEvents updAddress As Global.System.Web.UI.UpdatePanel
     
     '''<summary>
-    '''divError control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents divError As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
-    '''<summary>
     '''hAction control.
     '''</summary>
     '''<remarks>

@@ -95,18 +95,12 @@ Public Class Users
     End Sub
     Private Sub SavePassword(ID As Integer, NewPassword As String)
         If NewPassword = "" Then
-            ShowError("Password cannot be blank")
+            CType(Page.Master, SiteMaster).ShowError("Password cannot be blank")
         ElseIf ValidatePassword(NewPassword) = False Then
-            ShowError("Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit")
+            CType(Page.Master, SiteMaster).ShowError("Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit")
         End If
     End Sub
 
-    Private Sub ShowError(text As String)
-        divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
-    End Sub
-    Private Sub ShowInfo(text As String)
-        divError.Controls.Add(New LiteralControl("<div class='alert alert-success alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
-    End Sub
 
     Function ValidatePassword(ByVal pwd As String, Optional ByVal minLength As Integer = 8, Optional ByVal numUpper As Integer = 1, Optional ByVal numLower As Integer = 1, Optional ByVal numNumbers As Integer = 1, Optional ByVal numSpecial As Integer = 0) As Boolean
 

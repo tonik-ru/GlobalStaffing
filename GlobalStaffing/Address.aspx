@@ -3,8 +3,6 @@
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <script>
         function saveAddress(id) {
-            if (document.getElementById("divError"))
-                document.getElementById("divError").innerHTML = '';
             document.getElementById("<%=hAction.ClientID %>").value = "save";
             __doPostBack('<%= updAddress.ClientID  %>', id);
         }
@@ -13,8 +11,8 @@
    
     <asp:UpdatePanel ID="updAddress" runat="server">
     <ContentTemplate>
-        <div runat="server" id="divError"></div>
-        
+
+
         <asp:HiddenField ID="hAction" runat="server" />
         <asp:HiddenField ID="hActionValue" runat="server" />
 

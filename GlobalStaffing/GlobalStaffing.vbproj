@@ -211,6 +211,9 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Controller\Common.vb" />
+    <Compile Include="Controller\PageBase.vb">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="Users.aspx.designer.vb">
       <DependentUpon>Users.aspx</DependentUpon>
     </Compile>
