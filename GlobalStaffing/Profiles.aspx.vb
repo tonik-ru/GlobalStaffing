@@ -85,7 +85,7 @@ Public Class Profiles
             output.Append("<option value='" & rowA("id") & "'>" & rowA("Name") & "</Option>")
         Next
         output.Append("</select></div>")
-        output.Append("<div class='ct_col'><select id='cboType0' name='cboType0'>")
+        output.Append("<div class='ct_col'><select class='form-control' id='cboType0' name='cboType0'>")
         For Each type As KeyValuePair(Of Integer, String) In types
             output.Append("<option value='" & type.Key & "'>" & type.Value & "</Option>")
         Next
