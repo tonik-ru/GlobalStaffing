@@ -58,7 +58,7 @@ Public Class Profiles
             Next
             output.Append("</select></div>")
             output.Append("<div class='ct_col'><input class='form-control' " & read & " type='text' id='txtAPIkey" & id & "' name='txtAPIkey" & id & "' value='" & R("apiKey").ToString & "' /></div>")
-            output.Append("<div class='ct_col'><input class='form-control' " & read & " type='text' id='txtSecretKey" & id & "' name='txtSecretKey" & id & "' value='' placeholder='***' /></div>")
+            output.Append("<div class='ct_col'><input class='form-control profile_secret' " & read & " type='text' id='txtSecretKey" & id & "' name='txtSecretKey" & id & "' value='' placeholder='*******' /></div>")
             output.Append("<div class='ct_col'><input class='form-control' " & read & " type='text' id='txtWallet" & id & "' name='txtWallet" & id & "' value='" & R("destinationWallet").ToString & "' /></div>")
             output.Append("<div class='ct_col'><select class='form-control' " & disabled & " id='cboCoin" & id & "' name='cboCoin" & id & "'>")
             For Each coin As KeyValuePair(Of String, String) In SessionBasket.CurrentVisitor.Customer.Coins
@@ -80,7 +80,7 @@ Public Class Profiles
 
         output.AppendLine("<div Class='ct_row new'>")
 
-        output.Append("<div class='ct_col'><input class='form-control' type='text' id='txtName0' name='txtName0' value='' /></div>")
+        output.Append("<div class='ct_col'><input class='form-control' type='text' id='txtName0' name='txtName0' value='' placeholder='Name...' /></div>")
         output.Append("<div class='ct_col'><select class='form-control' id='cboAddress0' name='cboAddress0'>")
         For Each rowA As DataRow In dtAddresses.Select("type=2")
             output.Append("<option value='" & rowA("id") & "'>" & rowA("Name") & "</Option>")
@@ -91,16 +91,16 @@ Public Class Profiles
             output.Append("<option value='" & type.Key & "'>" & type.Value & "</Option>")
         Next
         output.Append("</select></div>")
-        output.Append("<div class='ct_col'><input class='form-control' type='text' id='txtAPIkey0' name='txtAPIkey0' value='' /></div>")
-        output.Append("<div class='ct_col'><input class='form-control' type='text' id='txtSecretKey0' name='txtSecretKey0' value='' /></div>")
-        output.Append("<div class='ct_col'><input class='form-control' type='text' id='txtWallet0' name='txtWallet0' value='' /></div>")
+        output.Append("<div class='ct_col'><input class='form-control' type='text' id='txtAPIkey0' name='txtAPIkey0' placeholder='API Key...' value='' /></div>")
+        output.Append("<div class='ct_col'><input class='form-control' type='text' id='txtSecretKey0' name='txtSecretKey0' value='' placeholder='Secret Key...' /></div>")
+        output.Append("<div class='ct_col'><input class='form-control' type='text' id='txtWallet0' name='txtWallet0' value='' placeholder='Wallet...' /></div>")
         output.Append("<div class='ct_col'><select class='form-control' id='cboCoin0' name='cboCoin0'>")
         For Each coin As KeyValuePair(Of String, String) In SessionBasket.CurrentVisitor.Customer.Coins
             output.Append("<option value='" & coin.Key & "'>" & coin.Value & "</Option>")
         Next
         output.Append("</select></div>")
-        output.Append("<div class='ct_col'><input class='form-control' type='text' id='txtLimit0' name='txtLimit0' value='' /></div>")
-        output.Append("<div class='ct_col tools'><div class='ct_tools_b'><a href='javascript:saveProfile(" & ID & ")' data-tooltip='Save' class='ct_save'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></a><a href='javascript:cancelEdit(this," & ID & ")' data-tooltip='Cancel' class='ct_cancel'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div> </div>")
+        output.Append("<div class='ct_col'><input class='form-control' type='text' id='txtLimit0' name='txtLimit0' placeholder='Limit...' value='' /></div>")
+        output.Append("<div class='ct_col tools'><div class='ct_tools_b'><a href='javascript:saveProfile(" & ID & ")' data-tooltip='Save' class='ct_save'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></a><a href='javascript:void(0)' onclick='cancelEdit(this,""" & ID & """)' data-tooltip='Cancel' class='ct_cancel'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div> </div>")
 
         output.AppendLine("</div>")
         output.AppendLine("</div>") 'ct end

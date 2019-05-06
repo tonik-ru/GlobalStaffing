@@ -10,21 +10,43 @@ function editProfile(a, b) {
     editRow.querySelector(".ct_tools_a").style.display = "none";
     editRow.querySelector(".ct_tools_b").style.display = "block";
 
-    let rowInputs = editRow.querySelectorAll("input, select");
+    let rowInputs = editRow.querySelectorAll("input");
+    let rowDrops = editRow.querySelectorAll("select");
+
     rowInputs.forEach(function (input) {
+        input.removeAttribute("readonly");
+        //if (input.classList.contains("profile_secret")) {
+        //    input.removeAttribute("placeholder");
+        //}
+    });
+    rowDrops.forEach(function (input) {
         input.removeAttribute("disabled");
     });
 }
 
 function cancelEdit(a, b) {
     let editRow = a.closest(".ct_row");
-    editRow.querySelector(".ct_tools_a").style.display = "block";
-    editRow.querySelector(".ct_tools_b").style.display = "none";
 
-    let rowInputs = editRow.querySelectorAll("input, select");
-    rowInputs.forEach(function (input) {
-        input.setAttribute("disabled", "disabled");
-    });
+    if (!editRow.classList.contains("new")) {
+
+        if (editRow.querySelector(".ct_tools_a")) editRow.querySelector(".ct_tools_a").style.display = "block";
+        if (editRow.querySelector(".ct_tools_b")) editRow.querySelector(".ct_tools_b").style.display = "none";
+
+        let rowInputs = editRow.querySelectorAll("input");
+        let rowDrops = editRow.querySelectorAll("select");
+
+        rowInputs.forEach(function (input) {
+            input.setAttribute("readonly", "readonly");
+            if (input.classList.contains("profile_secret")) {
+                input.setAttribute("placeholder", "*******");
+            }
+        });
+        rowDrops.forEach(function (input) {
+            input.setAttribute("disabled", "disabled");
+        });
+    } else {
+        editRow.style.display = "none";
+    }
 }
 
 $(document).ready(function () {

@@ -11,14 +11,16 @@
 .customTable .ct_row.new {display:none; background:#fffbde;}
 .customTable .ct_row:nth-child(2n) {background:whitesmoke;}
 .customTable .ct_col { display: table-cell; padding:8px 5px; vertical-align:top; }
-.customTable .ct_col input, .customTable .ct_col select {display:block; width:100%; max-width:100%;}
-.customTable .ct_col .form-control:disabled, .form-control[readonly] {background:none; border:none; padding:0; -moz-appearance: none;-webkit-appearance: none; appearance: none;}
+.customTable .ct_col input, .customTable .ct_col select {display:block; width:100%; max-width:100%; min-width:100px;}
+.customTable .ct_col .form-control:disabled, .customTable .ct_col .form-control[readonly] {background:none; border:none; padding:0; -moz-appearance: none;-webkit-appearance: none; appearance: none;}
 .customTable .ct_col svg {width:20px; height:20px; fill:#247cd0;}
+.customTable .ct_col .form-control[readonly]:focus {box-shadow:none !important;}
 
 /* toolbars */
-.customTable .ct_col.tools {text-align:right; width:60px;}
-.customTable .ct_col div.ct_tools_a {float:left; clear:none; display:block;}
-.customTable .ct_col div.ct_tools_b {float:left; clear:none; display:none;}
+.customTable .ct_col.tools {text-align:right; width:65px;}
+.customTable .ct_col div.ct_tools_a {float:left; clear:none; display:block; margin-top:6px;}
+.customTable .ct_col div.ct_tools_b {float:left; clear:none; display:none; margin-top:6px;}
+.customTable .ct_col.tools svg {margin:0px 2px;}
 .customTable .ct_row.new .ct_col div.ct_tools_b {display:block;}
 .customTable .ct_col a.ct_save svg {fill:#30c330;}
 .customTable .ct_col a.ct_cancel svg, .customTable .ct_col a.ct_del svg {fill:#e65c5c;}
