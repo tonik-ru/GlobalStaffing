@@ -53,7 +53,9 @@
             <br />
             Tax Fee %<asp:TextBox ID="txtTaxFee" runat="server" CssClass="form-control"></asp:TextBox>
             <br />
-            <input id="butSaveCustomer" type="button" value="button" onclick="javascript:void(saveCustomer())" class="btn btn-primary" />
+            Accounting Token<asp:TextBox ID="txtToken" runat="server" CssClass="form-control"></asp:TextBox>
+            <br />
+            <input id="butSaveCustomer" type="button" value="Save" onclick="javascript:void(saveCustomer())" class="btn btn-primary" />
         </div>
     </ContentTemplate>
     </asp:UpdatePanel>

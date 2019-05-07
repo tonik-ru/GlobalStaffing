@@ -8,7 +8,7 @@ Public Class Users
             Select Case hAction.Value
                 Case "save"
                     Dim id As String = Request.Form("__EVENTARGUMENT")
-                    SaveUser(id, Request.Form("txtUsername" & id), Request.Form("txtFname" & id), Request.Form("txtLname" & id), Request.Form("chkAllowTransfer" & id) = "1", Request.Form("chkAllowProfiles" & id) = "1", Request.Form("chkAllowInvoices" & id) = "1")
+                    SaveUser(id, Request.Form("txtUsername" & id), Request.Form("txtFname" & id), Request.Form("txtLname" & id), Request.Form("chkAllowTransfer" & id) = "1", Request.Form("chkAllowProfiles" & id) = "1", Request.Form("chkAllowInvoices" & id) = "1", Request.Form("txtToken"))
                 Case "password"
                     Dim id As String = Request.Form("__EVENTARGUMENT")
                     SavePassword(id, hActionValue.Value)
@@ -62,9 +62,9 @@ Public Class Users
             output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtUsername" & id) & "' " & read & " type='text' id='txtUsername" & id & "' name='txtUsername" & id & "' value='" & R("username").ToString & "' placeholder='Username...' /></div>")
             output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtFname" & id) & "' " & read & " type='text' id='txtFname" & id & "' name='txtFname" & id & "' value='" & R("fname").ToString & "' placeholder='First Name...' /></div>")
             output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtLname" & id) & "' " & read & " type='text' id='txtLname" & id & "' name='txtLname" & id & "' value='" & R("lname").ToString & "' placeholder='Last Name...' /></div>")
-            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("chkAllowTransfer" & id) & "' " & read & " type='checkbox' id='chkAllowTransfer" & id & "' name='chkAllowTransfer" & id & "' value='1' " & If(CBool(R("allowTransfer")), "checked='checked'", "") & " /></div>")
-            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("chkAllowProfiles" & id) & "' " & read & " type='checkbox' id='chkAllowProfiles" & id & "' name='chkAllowProfiles" & id & "' value='1' " & If(CBool(R("allowProfiles")), "checked='checked'", "") & " /></div>")
-            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("chkAllowInvoices" & id) & "' " & read & " type='checkbox' id='chkAllowInvoices" & id & "' name='chkAllowInvoices" & id & "' value='1' " & If(CBool(R("allowInvoices")), "checked='checked'", "") & " /></div>")
+            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("chkAllowTransfer" & id) & "' " & disabled & " type='checkbox' id='chkAllowTransfer" & id & "' name='chkAllowTransfer" & id & "' value='1' " & If(CBool(R("allowTransfer")), "checked='checked'", "") & " /></div>")
+            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("chkAllowProfiles" & id) & "' " & disabled & " type='checkbox' id='chkAllowProfiles" & id & "' name='chkAllowProfiles" & id & "' value='1' " & If(CBool(R("allowProfiles")), "checked='checked'", "") & " /></div>")
+            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("chkAllowInvoices" & id) & "' " & disabled & " type='checkbox' id='chkAllowInvoices" & id & "' name='chkAllowInvoices" & id & "' value='1' " & If(CBool(R("allowInvoices")), "checked='checked'", "") & " /></div>")
 
             output.Append("<div class='ct_col tools extraicon'><div class='ct_tools_a'><a href='javascript:void(0)' onclick='editRow(this," & id & ")' class='ct_edit' data-tooltip='Edit'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a> <a href='javascript:void(0)' onclick='removeUser(this," & id & ")' class='ct_del' data-tooltip='Remove'><svg class='icon-trash-o'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg></a></div> <div class='ct_tools_b'><a href='javascript:void(saveUser(" & id & "))' data-tooltip='Save' class='ct_save'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></a><a href='javascript:void(0)' onclick='cancelEdit(this," & id & ")' data-tooltip='Cancel' class='ct_cancel'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a> </div> <a href='javascript:void(0)' onclick='editPassword(this,""" & 0 & """)' data-tooltip='Password Change' class='ct_tools_pw'><svg class='icon-ccw'><use xlink:href='/content/icons/icons.svg#icon-ccw'></use></svg></a>   </div>")
 
@@ -94,7 +94,7 @@ Public Class Users
 
     End Sub
 
-    Private Sub SaveUser(ID As Integer, Username As String, Fname As String, Lname As String, AllowTransfer As Boolean, AllowProfiles As Boolean, AllowInvoices As Boolean)
+    Private Sub SaveUser(ID As Integer, Username As String, Fname As String, Lname As String, AllowTransfer As Boolean, AllowProfiles As Boolean, AllowInvoices As Boolean, AccountingToken As String)
 
 
     End Sub

@@ -259,56 +259,76 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Function Coins() As List(Of KeyValuePair(Of Integer, String))
-        Dim list As List(Of KeyValuePair(Of Integer, String)) = CType(Web.HttpContext.Current.Items("Coins"), List(Of KeyValuePair(Of Integer, String)))
-        If list IsNot Nothing Then
-            Return list
-        End If
+    Public Shared Property Schedules() As DataTable
+        Get
+            Dim DT As DataTable = CType(Web.HttpContext.Current.Items("_Schedules"), DataTable)
+            If DT IsNot Nothing Then
+                Return DT
+            End If
 
-        Dim key As String = "Coins"
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        list = CType(cache.Retrieve(key, False), List(Of KeyValuePair(Of Integer, String)))
 
-        If list Is Nothing Then
-            Try
-                cache.Insert("lock-" & key, "lock", New CreatePolicy(5), False, False)
+            Dim key As String = "schedules" & CurrentVisitor.Customer.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            DT = CType(cache.Retrieve(key, False), DataTable)
 
+            If DT Is Nothing Then
                 Try
-                    Dim CM As New SqlCommand("select * from customerCoinCode where customerID = " & CurrentVisitor.Customer.ID, CN)
-                    Dim DA As New SqlDataAdapter(CM)
-                    Dim DT As DataTable = New DataTable
-                    DA.Fill(DT)
+                    cache.Insert("lock-" & key, "lock", New CreatePolicy(5), False, False)
 
-                    list = New List(Of KeyValuePair(Of Integer, String))
-                    For Each R As DataRow In DT.Rows
-                        Dim value As String
-                        Select Case R("coinCode")
-                            Case "BTC" : value = "Bitcoin"
-                            Case "ETH" : value = "Etherium"
-                            Case "USDC" : value = "Circle"
-                            Case "TUSD" : value = "Tether"
-                            Case Else : value = "unknown"
-                        End Select
-                        list.Add(New KeyValuePair(Of Integer, String)(R("coinCode"), value))
-                    Next
+                    Try
+                        Dim CM As New SqlCommand("select * from transactionSchedule where deleteDate is null and customerID = " & CurrentVisitor.Customer.ID, CN)
+                        Dim DA As New SqlDataAdapter(CM)
+                        DT = New DataTable
+                        DA.Fill(DT)
+                        cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
 
-                    cache.Insert(key, list, New CreatePolicy(1440, True), True, False)
-
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    DT = CType(PollForCachedObj(key), DataTable)
                 Catch ex As Exception
-                    Throw New Exception("Populate Cache Error", ex)
-                Finally
-                    cache.Remove("lock-" & key)
+                    Throw New Exception("Error getting Schedules", ex)
                 End Try
-            Catch ex As Soss.Client.ObjectExistsException
-                list = CType(PollForCachedObj(key), List(Of KeyValuePair(Of Integer, String)))
-            Catch ex As Exception
-                Throw New Exception("Error getting Coins", ex)
-            End Try
-        End If
+            End If
 
-        Web.HttpContext.Current.Items("Coins") = list
-        Return list
-    End Function
+            Web.HttpContext.Current.Items("_Schedules") = DT
+            Return DT
+        End Get
+        Set(value As DataTable)
+            Dim key As String = "schedules" & CurrentVisitor.Customer.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
+            End If
+        End Set
+    End Property
+
+    Public Shared Property LastTransactionReport() As DataTable
+        Get
+            Dim DT As DataTable = CType(Web.HttpContext.Current.Items("LastTransactionReport"), DataTable)
+            If DT IsNot Nothing Then
+                Return DT
+            End If
+
+            Web.HttpContext.Current.Items("LastTransactionReport") = DT
+            Return DT
+        End Get
+        Set(value As DataTable)
+            Dim key As String = "LastTransactionReport" & CurrentVisitor.Customer.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+                Web.HttpContext.Current.Items.Remove("LastTransactionReport")
+            Else
+                cache.Insert(key, value, New CreatePolicy(60, True), True, False)
+            End If
+        End Set
+    End Property
 
     Public Shared Function TransactionTypes() As List(Of KeyValuePair(Of Integer, String))
         Dim types As List(Of KeyValuePair(Of Integer, String)) = CType(Web.HttpContext.Current.Items("TransactionTypes"), List(Of KeyValuePair(Of Integer, String)))
@@ -389,6 +409,7 @@ Public Class SessionBasket
         Return types
     End Function
 
+
     Public Shared Function Intervals() As List(Of KeyValuePair(Of Integer, String))
         Dim list As List(Of KeyValuePair(Of Integer, String)) = CType(Web.HttpContext.Current.Items("Intervals"), List(Of KeyValuePair(Of Integer, String)))
         If list IsNot Nothing Then
@@ -403,6 +424,23 @@ Public Class SessionBasket
         Web.HttpContext.Current.Items("Intervals") = list
         Return list
     End Function
+
+    Public Shared Function TransactionStatuses() As List(Of KeyValuePair(Of Integer, String))
+        Dim list As List(Of KeyValuePair(Of Integer, String)) = CType(Web.HttpContext.Current.Items("TransactionStatuses"), List(Of KeyValuePair(Of Integer, String)))
+        If list IsNot Nothing Then
+            Return list
+        End If
+
+        list = New List(Of KeyValuePair(Of Integer, String))
+        list.Add(New KeyValuePair(Of Integer, String)(1, "Pending"))
+        list.Add(New KeyValuePair(Of Integer, String)(2, "Complete"))
+        list.Add(New KeyValuePair(Of Integer, String)(3, "Cancelled"))
+        list.Add(New KeyValuePair(Of Integer, String)(4, "Processing"))
+
+        Web.HttpContext.Current.Items("TransactionStatuses") = list
+        Return list
+    End Function
+
 
     Public Shared Function PollForCachedObj(key As String) As Object
         Const POLLING_ATTEMPTS As Integer = 300

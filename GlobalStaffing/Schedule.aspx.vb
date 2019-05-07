@@ -48,13 +48,11 @@ Public Class Schedule
 
     Private Sub SaveSchedule(id As Integer, Type As Integer, Profile As Integer, StartDate As DateTime, Interval As Integer, Amount As Decimal)
 
+        SessionBasket.Schedules = Nothing
     End Sub
 
     Private Sub BuildScheduleGrid()
-        Dim CM As New SqlCommand("select * from transactionSchedule where deleteDate is null and customerid = " & SessionBasket.CurrentVisitor.Customer.ID, CN)
-        Dim DA As New SqlDataAdapter(CM)
-        Dim DT As New DataTable
-        DA.Fill(DT)
+        Dim DT As DataTable = SessionBasket.Schedules
 
         Dim output As New StringBuilder
 
@@ -63,7 +61,7 @@ Public Class Schedule
         output.AppendLine("<div Class='ct_col'>Type</div><div Class='ct_col'>Profile</div><div Class='ct_col'>Start Date</div><div Class='ct_col'>Interval</div><div Class='ct_col'>Amount</div><div Class='ct_col'>Coin</div>")
         output.AppendLine("</div>")
 
-        Dim types As List(Of KeyValuePair(Of Integer, String)) = SessionBasket.TransactionTypes
+        Dim types As List(Of KeyValuePair(Of Integer, String)) = SessionBasket.TransactionTypes.Where(Function(x) x.Key > 2).ToList
         Dim dtProfiles As DataTable = SessionBasket.Profiles
         Dim disabled As String = "disabled"
         Dim read As String = "readonly"
@@ -90,7 +88,7 @@ Public Class Schedule
             output.Append("</select></div>")
             output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtAmount" & id) & "' " & read & " type='text' id='txtAmount" & id & "' name='txtAmount" & id & "' value='" & InputValue("txtAmount" & id, R("amount").ToString) & "' /></div>")
             output.Append("<div class='ct_col'><select class='form-control" & ErrorTag("cboCoin" & id) & "' " & disabled & " id='cboCoin" & id & "' name='cboCoin" & id & "'>")
-            For Each type As KeyValuePair(Of Integer, String) In SessionBasket.Coins
+            For Each type As KeyValuePair(Of String, String) In SessionBasket.CurrentVisitor.Customer.Coins
                 output.Append("<option value='" & type.Key & "' " & If(R("coinCode") = type.Key, " selected='selected' ", "") & ">" & type.Value & "</Option>")
             Next
             output.Append("</select></div>")
@@ -121,7 +119,7 @@ Public Class Schedule
         output.Append("</select></div>")
         output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtAmount0") & "' type='text' id='txtAmount0' name='txtAmount0' placeholder='Amount...' value='" & InputValue("txtAmount0", "") & "' /></div>")
         output.Append("<div class='ct_col'><select class='form-control" & ErrorTag("cboCoin0") & "' id='cboCoin0' name='cboCoin0'>")
-        For Each type As KeyValuePair(Of Integer, String) In SessionBasket.Coins
+        For Each type As KeyValuePair(Of String, String) In SessionBasket.CurrentVisitor.Customer.Coins
             output.Append("<option value='" & type.Key & "'>" & type.Value & "</Option>")
         Next
         output.Append("</select></div>")

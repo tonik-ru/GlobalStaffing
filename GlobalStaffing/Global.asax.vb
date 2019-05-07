@@ -19,11 +19,11 @@ Public Class Global_asax
             Context.Session.Item("hit") = Now
 
             Select Case Request.Url.AbsolutePath
-                Case "/Profiles", "/Transfer", "/Users", "/Addresses/Profile", "/Addresses/Invoice"
+                Case "/Profiles", "/Transfer", "/Users", "/Addresses/Profile", "/Addresses/Invoice", "/Schedule", "/Transactions"
+                    'TODO: extra vaidation based on user permissions
                     If SessionBasket.CurrentVisitor.IsLoggedIn = False Then
                         SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
                         Response.Redirect("~/Login", True)
-                        'Context.RewritePath("~/Login")
                         Exit Sub
                     End If
                 Case Else

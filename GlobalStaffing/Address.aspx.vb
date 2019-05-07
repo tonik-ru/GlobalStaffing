@@ -29,7 +29,7 @@ Public Class Address
 
                     If errorFields.Count = 0 Then
                         SaveAddress(id, Request.Form("txtName" & id), Request.Form("txtCompany" & id), Request.Form("txtCountry" & id), Request.Form("txtAddress1" & id), Request.Form("txtAddress2" & id) _
-                                , Request.Form("txtCity" & id), Request.Form("txtState" & id), Request.Form("txtZip" & id), Request.Form("txtPhone" & id))
+                                , Request.Form("txtCity" & id), Request.Form("txtState" & id), Request.Form("txtZip" & id), Request.Form("txtPhone" & id), Request.Form("txtVendor" & id), Request.Form("txtCategory" & id))
 
                         Master.ShowInfo("Save Successful")
                     Else
@@ -47,7 +47,7 @@ Public Class Address
         'TODO: address validation
     End Sub
 
-    Private Sub SaveAddress(Id As Integer, Name As String, Company As String, Country As String, Address1 As String, Address2 As String, City As String, State As String, Zip As String, Phone As String)
+    Private Sub SaveAddress(Id As Integer, Name As String, Company As String, Country As String, Address1 As String, Address2 As String, City As String, State As String, Zip As String, Phone As String, AccountingVendor As String, AccountingCategory As String)
 
         SessionBasket.Addresses = Nothing
     End Sub
@@ -62,6 +62,9 @@ Public Class Address
         output.AppendLine("<div class='customTable'>")
         output.AppendLine("<div Class='ct_thead'>")
         output.AppendLine("<div Class='ct_col'>Name</div><div Class='ct_col'>Company</div><div Class='ct_col'>Country</div><div Class='ct_col'>Address 1</div><div Class='ct_col'>Address 2</div><div Class='ct_col'>City</div><div Class='ct_col'>State</div><div Class='ct_col'>Zip</div><div Class='ct_col'>Phone</div>")
+        If Page.RouteData.Values("type") = "Invoice" Then
+            output.Append("<div Class='ct_col'>Vendor</div><div Class='ct_col'>Category</div>")
+        End If
         output.AppendLine("</div>")
 
         For Each R As DataRow In DT.Rows
@@ -77,6 +80,11 @@ Public Class Address
             output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtState" & id) & "' " & read & " type='text' id='txtState" & id & "' name='txtState" & id & "' value='" & R("state").ToString & "' /></div>")
             output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtZip" & id) & "' " & read & " type='text' id='txtZip" & id & "' name='txtZip" & id & "' value='" & R("zip").ToString & "' /></div>")
             output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtPhone" & id) & "' " & read & " type='text' id='txtPhone" & id & "' name='txtPhone" & id & "' value='" & R("phone").ToString & "' /></div>")
+
+            If Page.RouteData.Values("type") = "Invoice" Then
+                output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtVendor" & id) & "' " & read & " type='text' id='txtVendor" & id & "' name='txtVendor" & id & "' value='" & R("accountingVendor").ToString & "' /></div>")
+                output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtCategory" & id) & "' " & read & " type='text' id='txtCategory" & id & "' name='txtCategory" & id & "' value='" & R("accountingCategory").ToString & "' /></div>")
+            End If
 
             output.Append("<div class='ct_col tools'><div class='ct_tools_a'><a href='javascript:void(0)' onclick='editRow(this," & id & ")' class='ct_edit' data-tooltip='Edit'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a> <a href='javascript:void(0)' onclick='removeAddress(this," & id & ")' class='ct_del' data-tooltip='Remove'><svg class='icon-trash-o'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg></a></div> <div class='ct_tools_b'><a href='javascript:void(saveAddress(" & id & "))' data-tooltip='Save' class='ct_save'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></a><a href='javascript:void(0)' onclick='cancelEdit(this," & id & ")' data-tooltip='Cancel' class='ct_cancel'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div> </div>")
 
@@ -94,6 +102,10 @@ Public Class Address
         output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtState0") & "' type='text' id='txtState0' name='txtState0' value='' placeholder='State...' /></div>")
         output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtZip0") & "' type='text' id='txtZip0' name='txtZip0' value='' placeholder='Zip...' /></div>")
         output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtPhone0") & "' type='text' id='txtPhone0' name='txtPhone0' value='' placeholder='Phone...' /></div>")
+        If Page.RouteData.Values("type") = "Invoice" Then
+            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtVendor0") & "' type='text' id='txtVendor0' name='txtVendor0' value='' placeholder='Accounting Vendor...' /></div>")
+            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtCategory0") & "' type='text' id='txtCategory0' name='txtCategory0' value='' placeholder='Accounting Category...' /></div>")
+        End If
 
         output.Append("<div class='ct_col tools'><div class='ct_tools_b'><a href='javascript:void(saveAddress(" & 0 & "))' data-tooltip='Save' class='ct_save'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></a><a href='javascript:void(0)' onclick='cancelEdit(this,""" & 0 & """)' data-tooltip='Cancel' class='ct_cancel'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div> </div>")
 

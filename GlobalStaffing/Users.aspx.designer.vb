@@ -102,4 +102,13 @@ Partial Public Class Users
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtTaxFee As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtToken control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtToken As Global.System.Web.UI.WebControls.TextBox
 End Class

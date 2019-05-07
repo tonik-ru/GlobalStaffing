@@ -151,6 +151,7 @@
     <Import Include="System.Web.UI.HtmlControls" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Transactions.aspx" />
     <Content Include="Content\icons\demo.html" />
     <Content Include="Content\icons\icons.svg" />
     <Content Include="Content\webapp.css" />
@@ -217,6 +218,13 @@
     <Content Include="Bundle.config" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Transactions.aspx.designer.vb">
+      <DependentUpon>Transactions.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Transactions.aspx.vb">
+      <DependentUpon>Transactions.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
     <Compile Include="Controller\Common.vb" />
     <Compile Include="Controller\PageBase.vb">
       <SubType>ASPXCodeBehind</SubType>
