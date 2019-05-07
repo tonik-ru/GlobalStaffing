@@ -113,7 +113,7 @@ Public Class Profiles
                 output.Append("<div class='ct_col'>" & R("fiatLimit30day").ToString & "</div>")
             End If
 
-            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("chkPayroll" & id) & "' type='checkbox' id='chkPayroll" & id & "' name='chkPayroll" & id & "' value='1' " & If(Common.ConvertBoolean(R("payrollTransfer")), "checked='checked'", "") & " /></div>")
+            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("chkPayroll" & id) & "' type='checkbox' " & disabled & " id='chkPayroll" & id & "' name='chkPayroll" & id & "' value='1' " & If(Common.ConvertBoolean(R("payrollTransfer")), "checked='checked'", "") & " /></div>")
 
 
             If Common.ConvertBoolean(R("locked")) = False Then

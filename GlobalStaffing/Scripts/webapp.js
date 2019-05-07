@@ -14,10 +14,12 @@ function editRow(a, b) {
     let rowDrops = editRow.querySelectorAll("select");
 
     rowInputs.forEach(function (input) {
-        input.removeAttribute("readonly");
-        //if (input.classList.contains("profile_secret")) {
-        //    input.removeAttribute("placeholder");
-        //}
+        
+        if (input.type == "checkbox" || input.type == "radio") {
+            input.removeAttribute("disabled");
+        } else {
+            input.removeAttribute("readonly");
+        }
     });
     rowDrops.forEach(function (input) {
         input.removeAttribute("disabled");
@@ -36,9 +38,14 @@ function cancelEdit(a, b) {
         let rowDrops = editRow.querySelectorAll("select");
 
         rowInputs.forEach(function (input) {
-            input.setAttribute("readonly", "readonly");
+            
             if (input.classList.contains("profile_secret")) {
                 input.setAttribute("placeholder", "*******");
+            }
+            if (input.type == "checkbox" || input.type == "radio") {
+                input.setAttribute("disabled", "disabled");
+            } else {
+                input.setAttribute("readonly", "readonly");
             }
         });
         rowDrops.forEach(function (input) {
