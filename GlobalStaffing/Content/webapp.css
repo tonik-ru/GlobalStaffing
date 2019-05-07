@@ -24,6 +24,9 @@
 .customTable .ct_col div.ct_tools_a {float:left; clear:none; display:block; margin:0;}
 .customTable .ct_col div.ct_tools_b {float:left; clear:none; display:none; margin:0;}
 .customTable .ct_col.tools svg {margin:0px 2px;}
+.customTable .ct_col.tools.extraicon {width:90px;}
+.customTable .ct_col.tools.extraicon a.ct_tools_pw {float:left; clear:none;}
+.customTable .ct_col.tools.extraicon a.ct_tools_pw svg {fill:black;}
 .customTable .ct_row.new .ct_col div.ct_tools_b {display:block;}
 .customTable .ct_col a.ct_save svg {fill:#30c330;}
 .customTable .ct_col a.ct_cancel svg, .customTable .ct_col a.ct_del svg {fill:#e65c5c;}
