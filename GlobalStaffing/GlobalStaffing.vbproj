@@ -155,6 +155,8 @@
     <Content Include="Content\icons\icons.svg" />
     <Content Include="Content\webapp.css" />
     <Content Include="Scripts\head.min.js" />
+    <Content Include="Scripts\tiny-date-picker.min.css" />
+    <Content Include="Scripts\tiny-date-picker.min.js" />
     <Content Include="Scripts\webapp.js" />
     <Content Include="Users.aspx" />
     <Content Include="Schedule.aspx" />

@@ -14,9 +14,11 @@
 
     <webopt:bundlereference runat="server" path="~/Content/css" />
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.css" />
+    
     <script src="/Scripts/head.min.js"></script>
     <script src="https://cdn.datedropper.com/get/8camq1e8f5ssmuixh6mxmv6h7427xzzx" defer></script>
+    <script src="/Scripts/tiny-date-picker.min.js" async></script>
+    
 </head>
 <body>
     <form runat="server">
@@ -108,8 +110,17 @@
 
         <div style="width:300px;">
             <input class="datedropper-init form-control" type="text" placeholder="Enter your date of birth..." data-dd-format="m/d/Y" data-dd-large="true" data-dd-large-default="true" />
+            <input type="text" id="datepicker" class="form-control" placeholder="Enter your date of birth...">
         </div>
 
+        <script>
+            TinyDatePicker(document.querySelector('input#datepicker'), { mode: 'dp-below' });
+        </script>
+
     </form>
+
+    <link href="/Scripts/tiny-date-picker.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.css" />
+
 </body>
 </html>
