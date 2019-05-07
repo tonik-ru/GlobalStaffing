@@ -1,11 +1,11 @@
-﻿function addProfile() {
+﻿function addRow() {
     let newRow = document.querySelector(".ct_row.new");
     let newRowFirstInput = newRow.querySelector("input");
     newRow.style.display = "table-row"
     if (newRowFirstInput) { newRowFirstInput.focus(); }
 }
 
-function editProfile(a, b) {
+function editRow(a, b) {
     let editRow = a.closest(".ct_row");
     editRow.querySelector(".ct_tools_a").style.display = "none";
     editRow.querySelector(".ct_tools_b").style.display = "block";

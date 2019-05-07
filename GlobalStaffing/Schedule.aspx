@@ -2,17 +2,17 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <h2><%: Title %></h2>
-    <p>Your contact page.</p>
 
-    <address>
-        One Microsoft Way<br />
-        Redmond, WA 98052-6399<br />
-        <abbr title="Phone">P:</abbr>
-        425.555.0100
-    </address>
+    <asp:UpdatePanel ID="updSchedule" runat="server">
+    <ContentTemplate>
+        
+        
+        <asp:HiddenField ID="hAction" runat="server" />
+        <asp:HiddenField ID="hActionValue" runat="server" />
 
-    <address>
-        <strong>Support:</strong><a href="mailto:Support@example.com">Support@example.com</a><br />
-        <strong>Marketing:</strong><a href="mailto:Marketing@example.com">Marketing@example.com</a>
-    </address>
+        <div id="divSchedule" runat="server">
+        </div>
+
+    </ContentTemplate>
+    </asp:UpdatePanel>
 </asp:Content>

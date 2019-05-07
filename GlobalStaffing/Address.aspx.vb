@@ -53,10 +53,7 @@ Public Class Address
     End Sub
 
     Private Sub BuildAddressGrid(Type As String)
-        Dim CM As New SqlCommand("select * from customerAddress", CN)
-        Dim DA As New SqlDataAdapter(CM)
-        Dim DT As New DataTable
-        DA.Fill(DT)
+        Dim DT As DataTable = SessionBasket.Addresses
 
         Dim output As New StringBuilder
         Dim disabled As String = "disabled"
@@ -81,29 +78,29 @@ Public Class Address
             output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtZip" & id) & "' " & read & " type='text' id='txtZip" & id & "' name='txtZip" & id & "' value='" & R("zip").ToString & "' /></div>")
             output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtPhone" & id) & "' " & read & " type='text' id='txtPhone" & id & "' name='txtPhone" & id & "' value='" & R("phone").ToString & "' /></div>")
 
-            output.Append("<div class='ct_col tools'><div class='ct_tools_a'><a href='javascript:void(0)' onclick='editAddress(this," & id & ")' class='ct_edit' data-tooltip='Edit'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a> <a href='javascript:void(0)' onclick='removeAddress(this," & id & ")' class='ct_del' data-tooltip='Remove'><svg class='icon-trash-o'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg></a></div> <div class='ct_tools_b'><a href='javascript:void(saveAddress(" & id & "))' data-tooltip='Save' class='ct_save'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></a><a href='javascript:void(0)' onclick='cancelEdit(this," & id & ")' data-tooltip='Cancel' class='ct_cancel'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div> </div>")
+            output.Append("<div class='ct_col tools'><div class='ct_tools_a'><a href='javascript:void(0)' onclick='editRow(this," & id & ")' class='ct_edit' data-tooltip='Edit'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a> <a href='javascript:void(0)' onclick='removeAddress(this," & id & ")' class='ct_del' data-tooltip='Remove'><svg class='icon-trash-o'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg></a></div> <div class='ct_tools_b'><a href='javascript:void(saveAddress(" & id & "))' data-tooltip='Save' class='ct_save'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></a><a href='javascript:void(0)' onclick='cancelEdit(this," & id & ")' data-tooltip='Cancel' class='ct_cancel'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div> </div>")
 
             output.AppendLine("</div>")
         Next
 
         output.AppendLine("<div Class='ct_row new'>")
 
-        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtName0") & "' type='text' id='txtName0' name='txtName0' value='' /></div>")
-        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtCompany0") & "' type='text' id='txtCompany0' name='txtCompany0' value='' /></div>")
-        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtCountry0") & "' type='text' id='txtCountry0' name='txtCountry0' value='' /></div>")
-        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtAddress10") & "' type='text' id='txtAddress10' name='txtAddress10' value='' /></div>")
-        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtAddress20") & "' type='text' id='txtAddress20' name='txtAddress20' value='' /></div>")
-        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtCity0") & "' type='text' id='txtCity0' name='txtCity0' value='' /></div>")
-        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtState0") & "' type='text' id='txtState0' name='txtState0' value='' /></div>")
-        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtZip0") & "' type='text' id='txtZip0' name='txtZip0' value='' /></div>")
-        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtPhone0") & "' type='text' id='txtPhone0' name='txtPhone0' value='' /></div>")
+        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtName0") & "' type='text' id='txtName0' name='txtName0' value='' placeholder='Name...' /></div>")
+        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtCompany0") & "' type='text' id='txtCompany0' name='txtCompany0' value='' placeholder='Company...' /></div>")
+        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtCountry0") & "' type='text' id='txtCountry0' name='txtCountry0' value='' placeholder='Country...' /></div>")
+        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtAddress10") & "' type='text' id='txtAddress10' name='txtAddress10' value='' placeholder='Address 1...' /></div>")
+        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtAddress20") & "' type='text' id='txtAddress20' name='txtAddress20' value='' placeholder='Address 2...' /></div>")
+        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtCity0") & "' type='text' id='txtCity0' name='txtCity0' value='' placeholder='City...' /></div>")
+        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtState0") & "' type='text' id='txtState0' name='txtState0' value='' placeholder='State...' /></div>")
+        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtZip0") & "' type='text' id='txtZip0' name='txtZip0' value='' placeholder='Zip...' /></div>")
+        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtPhone0") & "' type='text' id='txtPhone0' name='txtPhone0' value='' placeholder='Phone...' /></div>")
 
         output.Append("<div class='ct_col tools'><div class='ct_tools_b'><a href='javascript:void(saveAddress(" & 0 & "))' data-tooltip='Save' class='ct_save'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></a><a href='javascript:void(0)' onclick='cancelEdit(this,""" & 0 & """)' data-tooltip='Cancel' class='ct_cancel'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div> </div>")
 
         output.AppendLine("</div>")
         output.AppendLine("</div>")
 
-        output.Append("<div class='ct_addnew'><a href='javascript:addAddress(0)' class='btn btn-primary'>Add Address</a></div>")
+        output.Append("<div class='ct_addnew'><a href='javascript:addRow(0)' class='btn btn-primary'>Add Address</a></div>")
 
         divAddresses.Controls.Add(New LiteralControl(output.ToString))
     End Sub

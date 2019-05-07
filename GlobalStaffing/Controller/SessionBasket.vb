@@ -196,6 +196,7 @@ Public Class SessionBasket
                 End Try
             End If
 
+            Web.HttpContext.Current.Items("_Addresses") = DT
             Return DT
         End Get
         Set(value As DataTable)
@@ -209,14 +210,113 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Public Shared Property Profiles() As DataTable
+        Get
+            Dim DT As DataTable = CType(Web.HttpContext.Current.Items("_Profiles"), DataTable)
+            If DT IsNot Nothing Then
+                Return DT
+            End If
 
-    Public Shared Function TrasactionTypes() As List(Of KeyValuePair(Of Integer, String))
-        Dim types As List(Of KeyValuePair(Of Integer, String)) = CType(Web.HttpContext.Current.Items("TrasactionTypes"), List(Of KeyValuePair(Of Integer, String)))
+
+            Dim key As String = "profiles" & CurrentVisitor.Customer.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            DT = CType(cache.Retrieve(key, False), DataTable)
+
+            If DT Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, "lock", New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim CM As New SqlCommand("select * from destinationProfile where deleteDate is null and customerID = " & CurrentVisitor.Customer.ID, CN)
+                        Dim DA As New SqlDataAdapter(CM)
+                        DT = New DataTable
+                        DA.Fill(DT)
+                        cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    DT = CType(PollForCachedObj(key), DataTable)
+                Catch ex As Exception
+                    Throw New Exception("Error getting Profiles", ex)
+                End Try
+            End If
+
+            Web.HttpContext.Current.Items("_Profiles") = DT
+            Return DT
+        End Get
+        Set(value As DataTable)
+            Dim key As String = "profiles" & CurrentVisitor.Customer.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
+            End If
+        End Set
+    End Property
+
+    Public Shared Function Coins() As List(Of KeyValuePair(Of Integer, String))
+        Dim list As List(Of KeyValuePair(Of Integer, String)) = CType(Web.HttpContext.Current.Items("Coins"), List(Of KeyValuePair(Of Integer, String)))
+        If list IsNot Nothing Then
+            Return list
+        End If
+
+        Dim key As String = "Coins"
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        list = CType(cache.Retrieve(key, False), List(Of KeyValuePair(Of Integer, String)))
+
+        If list Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, "lock", New CreatePolicy(5), False, False)
+
+                Try
+                    Dim CM As New SqlCommand("select * from customerCoinCode where customerID = " & CurrentVisitor.Customer.ID, CN)
+                    Dim DA As New SqlDataAdapter(CM)
+                    Dim DT As DataTable = New DataTable
+                    DA.Fill(DT)
+
+                    list = New List(Of KeyValuePair(Of Integer, String))
+                    For Each R As DataRow In DT.Rows
+                        Dim value As String
+                        Select Case R("coinCode")
+                            Case "BTC" : value = "Bitcoin"
+                            Case "ETH" : value = "Etherium"
+                            Case "USDC" : value = "Circle"
+                            Case "TUSD" : value = "Tether"
+                            Case Else : value = "unknown"
+                        End Select
+                        list.Add(New KeyValuePair(Of Integer, String)(R("coinCode"), value))
+                    Next
+
+                    cache.Insert(key, list, New CreatePolicy(1440, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                list = CType(PollForCachedObj(key), List(Of KeyValuePair(Of Integer, String)))
+            Catch ex As Exception
+                Throw New Exception("Error getting Coins", ex)
+            End Try
+        End If
+
+        Web.HttpContext.Current.Items("Coins") = list
+        Return list
+    End Function
+
+    Public Shared Function TransactionTypes() As List(Of KeyValuePair(Of Integer, String))
+        Dim types As List(Of KeyValuePair(Of Integer, String)) = CType(Web.HttpContext.Current.Items("TransactionTypes"), List(Of KeyValuePair(Of Integer, String)))
         If types IsNot Nothing Then
             Return types
         End If
 
-        Dim key As String = "TrasactionTypes"
+        Dim key As String = "TransactionTypes"
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         types = CType(cache.Retrieve(key, False), List(Of KeyValuePair(Of Integer, String)))
 
@@ -243,15 +343,16 @@ Public Class SessionBasket
             Catch ex As Soss.Client.ObjectExistsException
                 types = CType(PollForCachedObj(key), List(Of KeyValuePair(Of Integer, String)))
             Catch ex As Exception
-                Throw New Exception("Error getting TrasactionTypes", ex)
+                Throw New Exception("Error getting TransactionTypes", ex)
             End Try
         End If
 
+        Web.HttpContext.Current.Items("TransactionTypes") = types
         Return types
     End Function
 
     Public Shared Function ProfileTypes() As List(Of KeyValuePair(Of Integer, String))
-        Dim types As List(Of KeyValuePair(Of Integer, String)) = CType(Web.HttpContext.Current.Items("TrasactionTypes"), List(Of KeyValuePair(Of Integer, String)))
+        Dim types As List(Of KeyValuePair(Of Integer, String)) = CType(Web.HttpContext.Current.Items("ProfileTypes"), List(Of KeyValuePair(Of Integer, String)))
         If types IsNot Nothing Then
             Return types
         End If
@@ -284,7 +385,23 @@ Public Class SessionBasket
             End Try
         End If
 
+        Web.HttpContext.Current.Items("ProfileTypes") = types
         Return types
+    End Function
+
+    Public Shared Function Intervals() As List(Of KeyValuePair(Of Integer, String))
+        Dim list As List(Of KeyValuePair(Of Integer, String)) = CType(Web.HttpContext.Current.Items("Intervals"), List(Of KeyValuePair(Of Integer, String)))
+        If list IsNot Nothing Then
+            Return list
+        End If
+
+        list = New List(Of KeyValuePair(Of Integer, String))
+        list.Add(New KeyValuePair(Of Integer, String)(1, "Daily"))
+        list.Add(New KeyValuePair(Of Integer, String)(2, "Weekly"))
+        list.Add(New KeyValuePair(Of Integer, String)(3, "Monthly"))
+
+        Web.HttpContext.Current.Items("Intervals") = list
+        Return list
     End Function
 
     Public Shared Function PollForCachedObj(key As String) As Object

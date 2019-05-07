@@ -1,9 +1,7 @@
 ﻿Imports System.Data.SqlClient
 
 Public Class Users
-    Inherits Page
-
-    Dim CN As New SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings("db").ConnectionString)
+    Inherits PageBase
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         If Me.IsPostBack Then
@@ -49,42 +47,49 @@ Public Class Users
         DA.Fill(DT)
 
         Dim output As New StringBuilder
-
+        Dim disabled As String = "disabled"
+        Dim read As String = "readonly"
 
         output.AppendLine("<div class='customTable'>")
-        output.AppendLine("<div Class='row'>")
-        output.AppendLine("<div Class='col'>Username</div><div Class='col'>First</div><div Class='col'>Last</div><div Class='col'>Transfers</div><div Class='col'>Profiles</div><div Class='col'>Invoices</div>")
+        output.AppendLine("<div Class='ct_thead'>")
+        output.AppendLine("<div Class='ct_col'>Username</div><div Class='ct_col'>First</div><div Class='ct_col'>Last</div><div Class='ct_col'>Transfers</div><div Class='ct_col'>Profiles</div><div Class='ct_col'>Invoices</div>")
         output.AppendLine("</div>")
 
         For Each R As DataRow In DT.Rows
             Dim id As String = R("id")
-            output.AppendLine("<div Class='row'>")
+            output.AppendLine("<div Class='ct_row'>")
 
-            output.Append("<div class='col'><input type='text' id='txtUsername" & id & "' name='txtUsername" & id & "' value='" & R("username").ToString & "' /></div>")
-            output.Append("<div class='col'><input type='text' id='txtFname" & id & "' name='txtFname" & id & "' value='" & R("fname").ToString & "' /></div>")
-            output.Append("<div class='col'><input type='text' id='txtLname" & id & "' name='txtLname" & id & "' value='" & R("lname").ToString & "' /></div>")
-            output.Append("<div class='col'><input type='checkbox' id='chkAllowTransfer" & id & "' name='chkAllowTransfer" & id & "' value='1' " & If(CBool(R("allowTransfer")), "checked='checked'", "") & " /></div>")
-            output.Append("<div class='col'><input type='checkbox' id='chkAllowProfiles" & id & "' name='chkAllowProfiles" & id & "' value='1' " & If(CBool(R("allowProfiles")), "checked='checked'", "") & " /></div>")
-            output.Append("<div class='col'><input type='checkbox' id='chkAllowInvoices" & id & "' name='chkAllowInvoices" & id & "' value='1' " & If(CBool(R("allowInvoices")), "checked='checked'", "") & " /></div>")
-            output.Append("<div class='col'><a href='javascript:editUser(" & id & ")'>Edit</a> <a href='javascript:removeUser(" & id & ")'>Remove</a><a href='javascript:saveUser(" & id & ")'>Save</a><a href='javascript:cancelEdit(" & id & ")'>Cancel</a><a href='javascript:editPassword(" & id & ")'>Change PW</a></div>")
+            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtUsername" & id) & "' " & read & " type='text' id='txtUsername" & id & "' name='txtUsername" & id & "' value='" & R("username").ToString & "' placeholder='Username...' /></div>")
+            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtFname" & id) & "' " & read & " type='text' id='txtFname" & id & "' name='txtFname" & id & "' value='" & R("fname").ToString & "' placeholder='First Name...' /></div>")
+            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtLname" & id) & "' " & read & " type='text' id='txtLname" & id & "' name='txtLname" & id & "' value='" & R("lname").ToString & "' placeholder='Last Name...' /></div>")
+            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("chkAllowTransfer" & id) & "' " & read & " type='checkbox' id='chkAllowTransfer" & id & "' name='chkAllowTransfer" & id & "' value='1' " & If(CBool(R("allowTransfer")), "checked='checked'", "") & " /></div>")
+            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("chkAllowProfiles" & id) & "' " & read & " type='checkbox' id='chkAllowProfiles" & id & "' name='chkAllowProfiles" & id & "' value='1' " & If(CBool(R("allowProfiles")), "checked='checked'", "") & " /></div>")
+            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("chkAllowInvoices" & id) & "' " & read & " type='checkbox' id='chkAllowInvoices" & id & "' name='chkAllowInvoices" & id & "' value='1' " & If(CBool(R("allowInvoices")), "checked='checked'", "") & " /></div>")
+
+            output.Append("<div class='ct_col tools'><div class='ct_tools_a'><a href='javascript:void(0)' onclick='editRow(this," & id & ")' class='ct_edit' data-tooltip='Edit'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a> <a href='javascript:void(0)' onclick='removeUser(this," & id & ")' class='ct_del' data-tooltip='Remove'><svg class='icon-trash-o'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg></a></div> <div class='ct_tools_b'><a href='javascript:void(saveUser(" & id & "))' data-tooltip='Save' class='ct_save'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></a><a href='javascript:void(0)' onclick='cancelEdit(this," & id & ")' data-tooltip='Cancel' class='ct_cancel'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a> </div> <a href='javascript:void(0)' onclick='editPassword(this,""" & 0 & """)' data-tooltip='Password Change' '>Change PW</a>  </div>")
+
 
             output.AppendLine("</div>")
         Next
 
 
-        output.AppendLine("<div Class='row'>")
+        output.AppendLine("<div Class='ct_row new'>")
 
-        output.Append("<div class='col'><input type='text' id='txtUsername0' name='txtUsername0' value='' /></div>")
-        output.Append("<div class='col'><input type='text' id='txtFname0' name='txtFname0' value='' /></div>")
-        output.Append("<div class='col'><input type='text' id='txtLname0' name='txtLname0' value='' /></div>")
-        output.Append("<div class='col'><input type='checkbox' id='chkAllowTransfer0' name='chkAllowTransfer0' value='1' /></div>")
-        output.Append("<div class='col'><input type='checkbox' id='chkAllowProfiles0' name='chkAllowProfiles0' value='1' /></div>")
-        output.Append("<div class='col'><input type='checkbox' id='chkAllowInvoices0' name='chkAllowInvoices0' value='1' /></div>")
-        output.Append("<div class='col'><a href='javascript:saveUser(0)'>Add</a></div>")
+        output.Append("<div class='ct_col'><input type='text' id='txtUsername0' name='txtUsername0' value='' placeholder='Username...' /></div>")
+        output.Append("<div class='ct_col'><input type='text' id='txtFname0' name='txtFname0' value='' placeholder='First Name...' /></div>")
+        output.Append("<div class='ct_col'><input type='text' id='txtLname0' name='txtLname0' value='' placeholder='Last Name...' /></div>")
+        output.Append("<div class='ct_col'><input type='checkbox' id='chkAllowTransfer0' name='chkAllowTransfer0' value='1' placeholder='Allow Transfer...' /></div>")
+        output.Append("<div class='ct_col'><input type='checkbox' id='chkAllowProfiles0' name='chkAllowProfiles0' value='1' placeholder='Allow Profiles...' /></div>")
+        output.Append("<div class='ct_col'><input type='checkbox' id='chkAllowInvoices0' name='chkAllowInvoices0' value='1' placeholder='Allow Invoices...' /></div>")
+
+        output.Append("<div class='ct_col tools'><div class='ct_tools_b'><a href='javascript:void(saveUser(" & 0 & "))' data-tooltip='Save' class='ct_save'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></a><a href='javascript:void(0)' onclick='cancelEdit(this,""" & 0 & """)' data-tooltip='Cancel' class='ct_cancel'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a> </div> </div>")
+
 
         output.AppendLine("</div>")
-
         output.AppendLine("</div>")
+
+        output.Append("<div class='ct_addnew'><a href='javascript:addRow(0)' class='btn btn-primary'>Add a Profile</a></div>")
+
         divUsers.Controls.Add(New LiteralControl(output.ToString))
 
     End Sub

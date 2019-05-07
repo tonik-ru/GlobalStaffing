@@ -7,6 +7,7 @@ Public Class PageBase
 
     Protected Property errorFields As New HashSet(Of String)
     Protected Property errorText As New List(Of String)
+    Protected Property preserveInputValues As Boolean
 
     Protected ReadOnly Property Connection As SqlConnection
         Get
@@ -27,5 +28,13 @@ Public Class PageBase
             Return CType(Page.Master, SiteMaster)
         End Get
     End Property
+
+    Protected Function InputValue(id As String, Optional DefaultValue As String = "") As String
+        If preserveInputValues = False Then
+            Return DefaultValue
+        Else
+            Return Request.Form(id)
+        End If
+    End Function
 
 End Class

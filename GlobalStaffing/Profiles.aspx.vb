@@ -21,6 +21,7 @@ Public Class Profiles
 
                             Master.ShowInfo("Save Successful")
                         Else
+                            preserveInputValues = True
                             Master.ShowError(Join(errorText.ToArray, "<br/>"))
                         End If
                 End Select
@@ -63,15 +64,12 @@ Public Class Profiles
 
     Private Sub SaveProfile(Id As Integer, Name As String, AddressID As String, TypeID As String, APIKey As String, SecretKey As String, Wallet As String, CoinCode As String, Limit As String, Payroll As Boolean)
 
-
+        SessionBasket.Profiles = Nothing
     End Sub
 
 
     Private Sub BuildProfileGrid()
-        Dim CM As New SqlCommand("select * from destinationProfile", CN)
-        Dim DA As New SqlDataAdapter(CM)
-        Dim DT As New DataTable
-        DA.Fill(DT)
+        Dim DT As DataTable = SessionBasket.Profiles
 
         Dim output As New StringBuilder
 
@@ -101,9 +99,9 @@ Public Class Profiles
                 output.Append("<option value='" & type.Key & "' " & If(R("type") = type.Key, " selected='selected' ", "") & ">" & type.Value & "</Option>")
             Next
             output.Append("</select></div>")
-            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtAPIkey" & id) & "' " & read & " type='text' id='txtAPIkey" & id & "' name='txtAPIkey" & id & "' value='" & R("apiKey").ToString & "' /></div>")
+            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtAPIkey" & id) & "' " & read & " type='text' id='txtAPIkey" & id & "' name='txtAPIkey" & id & "' value='" & InputValue("txtAPIkey" & id, R("apiKey").ToString) & "' /></div>")
             output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtSecretKey" & id) & " profile_secret' " & read & " type='text' id='txtSecretKey" & id & "' name='txtSecretKey" & id & "' value='' placeholder='*******' /></div>")
-            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtWallet" & id) & "' " & read & " type='text' id='txtWallet" & id & "' name='txtWallet" & id & "' value='" & R("destinationWallet").ToString & "' /></div>")
+            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtWallet" & id) & "' " & read & " type='text' id='txtWallet" & id & "' name='txtWallet" & id & "' value='" & InputValue("txtWallet" & id, R("destinationWallet").ToString) & "' /></div>")
             output.Append("<div class='ct_col'><select class='form-control" & ErrorTag("cboCoin" & id) & "' " & disabled & " id='cboCoin" & id & "' name='cboCoin" & id & "'>")
             For Each coin As KeyValuePair(Of String, String) In SessionBasket.CurrentVisitor.Customer.Coins
                 output.Append("<option value='" & coin.Key & "' " & If(R("toCoinCode") = coin.Key, " selected='selected' ", "") & ">" & coin.Value & "</Option>")
@@ -119,7 +117,7 @@ Public Class Profiles
 
 
             If Common.ConvertBoolean(R("locked")) = False Then
-                output.Append("<div class='ct_col tools'><div class='ct_tools_a'><a href='javascript:void(0)' onclick='editProfile(this," & id & ")' class='ct_edit' data-tooltip='Edit'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a> <a href='javascript:void(0)' onclick='removeProfile(this," & id & ")' class='ct_del' data-tooltip='Remove'><svg class='icon-trash-o'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg></a></div> <div class='ct_tools_b'><a href='javascript:void(saveProfile(" & id & "))' data-tooltip='Save' class='ct_save'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></a><a href='javascript:void(0)' onclick='cancelEdit(this," & id & ")' data-tooltip='Cancel' class='ct_cancel'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div> </div>")
+                output.Append("<div class='ct_col tools'><div class='ct_tools_a'><a href='javascript:void(0)' onclick='editRow(this," & id & ")' class='ct_edit' data-tooltip='Edit'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a> <a href='javascript:void(0)' onclick='removeProfile(this," & id & ")' class='ct_del' data-tooltip='Remove'><svg class='icon-trash-o'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg></a></div> <div class='ct_tools_b'><a href='javascript:void(saveProfile(" & id & "))' data-tooltip='Save' class='ct_save'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></a><a href='javascript:void(0)' onclick='cancelEdit(this," & id & ")' data-tooltip='Cancel' class='ct_cancel'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a></div> </div>")
             End If
 
             output.AppendLine("</div>")
@@ -127,7 +125,7 @@ Public Class Profiles
 
         output.AppendLine("<div Class='ct_row new'>")
 
-        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtName0") & "' type='text' id='txtName0' name='txtName0' value='' placeholder='Name...' /></div>")
+        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtName0") & "' type='text' id='txtName0' name='txtName0' value='" & InputValue("txtName0", "") & "' placeholder='Name...' /></div>")
         output.Append("<div class='ct_col'><select class='form-control" & ErrorTag("cboAddress0") & "' id='cboAddress0' name='cboAddress0'>")
         'TODO filter proper type:
         For Each rowA As DataRow In dtAddresses.Select '("type=2")
@@ -139,9 +137,9 @@ Public Class Profiles
             output.Append("<option value='" & type.Key & "'>" & type.Value & "</Option>")
         Next
         output.Append("</select></div>")
-        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtAPIkey0") & "' type='text' id='txtAPIkey0' name='txtAPIkey0' placeholder='API Key...' value='' /></div>")
+        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtAPIkey0") & "' type='text' id='txtAPIkey0' name='txtAPIkey0' placeholder='API Key...' value='" & InputValue("txtAPIkey0", "") & "' /></div>")
         output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtSecretKey0") & "' type='text' id='txtSecretKey0' name='txtSecretKey0' value='' placeholder='Secret Key...' /></div>")
-        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtWallet0") & "' type='text' id='txtWallet0' name='txtWallet0' value='' placeholder='Wallet...' /></div>")
+        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtWallet0") & "' type='text' id='txtWallet0' name='txtWallet0' value='" & InputValue("txtWallet0", "") & "' placeholder='Wallet...' /></div>")
         output.Append("<div class='ct_col'><select class='form-control" & ErrorTag("cboCoin0") & "' id='cboCoin0' name='cboCoin0'>")
         For Each coin As KeyValuePair(Of String, String) In SessionBasket.CurrentVisitor.Customer.Coins
             output.Append("<option value='" & coin.Key & "'>" & coin.Value & "</Option>")
@@ -154,7 +152,7 @@ Public Class Profiles
 
         output.AppendLine("</div>")
         output.AppendLine("</div>") 'ct end
-        output.Append("<div class='ct_addnew'><a href='javascript:addProfile(0)' class='btn btn-primary'>Add a Profile</a></div>")
+        output.Append("<div class='ct_addnew'><a href='javascript:addRow(0)' class='btn btn-primary'>Add a Profile</a></div>")
 
         divProfiles.Controls.Add(New LiteralControl(output.ToString))
     End Sub

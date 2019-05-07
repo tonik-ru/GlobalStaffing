@@ -32,7 +32,7 @@
 
     <asp:UpdatePanel ID="updUsers" runat="server">
     <ContentTemplate>
-        <div runat="server" id="divError"></div>
+
         
         <asp:HiddenField ID="hAction" runat="server" />
         <asp:HiddenField ID="hActionValue" runat="server" />
@@ -40,25 +40,26 @@
         <div id="divUsers" runat="server">
         </div>
 
-        <div id="divCustomer" runat="server">
+        <br /><br />
+        <div id="divCustomer" runat="server" style="width:400px;">
             <h4>Customer Info</h4>
-            Wallet <asp:TextBox ID="txtWallet" runat="server"></asp:TextBox>
+            Wallet <asp:TextBox ID="txtWallet" runat="server" CssClass="form-control"></asp:TextBox>
             <br />
-            Private Key <asp:TextBox ID="txtPrivateKey" runat="server"></asp:TextBox>
+            Private Key <asp:TextBox ID="txtPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
             <br />
-            Service Wallet <asp:TextBox ID="txtServiceWallet" runat="server"></asp:TextBox>
+            Service Wallet <asp:TextBox ID="txtServiceWallet" runat="server" CssClass="form-control"></asp:TextBox>
             <br />
-            Service Fee <asp:TextBox ID="txtServiceFee" runat="server"></asp:TextBox> %
+            Service Fee %<asp:TextBox ID="txtServiceFee" runat="server" CssClass="form-control"></asp:TextBox>
             <br />
-            Tax Fee <asp:TextBox ID="txtTaxFee" runat="server"></asp:TextBox> %
+            Tax Fee %<asp:TextBox ID="txtTaxFee" runat="server" CssClass="form-control"></asp:TextBox>
             <br />
-            <input id="butSaveCustomer" type="button" value="button" onclick="javascript:void(saveCustomer())" />
+            <input id="butSaveCustomer" type="button" value="button" onclick="javascript:void(saveCustomer())" class="btn btn-primary" />
         </div>
     </ContentTemplate>
     </asp:UpdatePanel>
 
 
-    <div id="divPassword" class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div id="divPassword" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
           <div class="modal-header">
@@ -68,8 +69,9 @@
             </button>
           </div>
           <div class="modal-body">
-            Password <input type="password" id="txtPassword1" />
-            Confirm <input type="password" id="txtPassword2" />
+            Password <input class='form-control' type="password" id="txtPassword1" />
+              <br />
+            Confirm <input class='form-control' type="password" id="txtPassword2" />
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>

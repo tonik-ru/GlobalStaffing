@@ -2,17 +2,22 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <h2><%: Title %></h2>
-    <p>Your contact page.</p>
+   
+    <div id="divTransaction" runat="server" style="width:400px;">
+        Schedule <asp:DropDownList ID="cboSchedule" runat="server"></asp:DropDownList>
+        <br />
+        Profile <asp:DropDownList ID="cboProfile" runat="server"></asp:DropDownList>
+        <br />
+        <hr />
 
-    <address>
-        One Microsoft Way<br />
-        Redmond, WA 98052-6399<br />
-        <abbr title="Phone">P:</abbr>
-        425.555.0100
-    </address>
-
-    <address>
-        <strong>Support:</strong><a href="mailto:Support@example.com">Support@example.com</a><br />
-        <strong>Marketing:</strong><a href="mailto:Marketing@example.com">Marketing@example.com</a>
-    </address>
+        To Wallet <asp:TextBox ID="txtWallet" runat="server"></asp:TextBox> 
+        <br />
+        To Coin <asp:DropDownList ID="cboCoin" runat="server"></asp:DropDownList>
+        <br />
+        Amount <asp:TextBox ID="txtAmount" runat="server"></asp:TextBox> 
+        <br />
+        Type <asp:DropDownList ID="cboType" runat="server"></asp:DropDownList>
+        <br />
+        Note <asp:TextBox ID="txtNote" runat="server"></asp:TextBox> 
+    </div>
 </asp:Content>
