@@ -103,24 +103,24 @@ Public Class Schedule
 
         output.AppendLine("<div Class='ct_row new'>")
 
-        output.Append("<div class='ct_col'><select class='form-control" & ErrorTag("cboType0") & "' " & disabled & " id='cboType0' name='cboType0'>")
+        output.Append("<div class='ct_col'><select class='form-control" & ErrorTag("cboType0") & "' id='cboType0' name='cboType0'>")
         For Each type As KeyValuePair(Of Integer, String) In types
             output.Append("<option value='" & type.Key & "'>" & type.Value & "</Option>")
         Next
         output.Append("</select></div>")
-        output.Append("<div class='ct_col'><select class='form-control" & ErrorTag("cboProfile0") & "' " & disabled & " id='cboProfile0' name='cboProfile0'>")
+        output.Append("<div class='ct_col'><select class='form-control" & ErrorTag("cboProfile0") & "' id='cboProfile0' name='cboProfile0'>")
         For Each rowA As DataRow In dtProfiles.Rows
             output.Append("<option value='" & rowA("id") & "'>" & rowA("Name") & "</Option>")
         Next
         output.Append("</select></div>")
-        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtStartDate0") & "' " & read & " type='text' id='txtStartDate0' name='txtStartDate0' placeholder='Start Date...' value='" & InputValue("txtStartDate0", "") & "' /></div>")
-        output.Append("<div class='ct_col'><select class='form-control" & ErrorTag("cboType0") & "' " & disabled & " id='cboType0' name='cboType0'>")
+        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtStartDate0") & "' type='text' id='txtStartDate0' name='txtStartDate0' placeholder='Start Date...' value='" & InputValue("txtStartDate0", "") & "' /></div>")
+        output.Append("<div class='ct_col'><select class='form-control" & ErrorTag("cboType0") & "' id='cboType0' name='cboType0'>")
         For Each type As KeyValuePair(Of Integer, String) In SessionBasket.Intervals
             output.Append("<option value='" & type.Key & "'>" & type.Value & "</Option>")
         Next
         output.Append("</select></div>")
-        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtAmount0") & "' " & read & " type='text' id='txtAmount0' name='txtAmount0' placeholder='Amount...' value='" & InputValue("txtAmount0", "") & "' /></div>")
-        output.Append("<div class='ct_col'><select class='form-control" & ErrorTag("cboCoin0") & "' " & disabled & " id='cboCoin0' name='cboCoin0'>")
+        output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtAmount0") & "' type='text' id='txtAmount0' name='txtAmount0' placeholder='Amount...' value='" & InputValue("txtAmount0", "") & "' /></div>")
+        output.Append("<div class='ct_col'><select class='form-control" & ErrorTag("cboCoin0") & "' id='cboCoin0' name='cboCoin0'>")
         For Each type As KeyValuePair(Of Integer, String) In SessionBasket.Coins
             output.Append("<option value='" & type.Key & "'>" & type.Value & "</Option>")
         Next
