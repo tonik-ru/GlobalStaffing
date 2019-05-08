@@ -75,7 +75,7 @@ Public Class Profiles
 
         output.AppendLine("<div class='customTable'>")
         output.AppendLine("<div Class='ct_thead'>")
-        output.AppendLine("<div Class='ct_col'>Name</div><div Class='ct_col'>Address</div><div Class='ct_col'>Type</div><div Class='ct_col'>API key</div><div Class='ct_col'>Secret Key</div><div Class='ct_col'>Destination Wallet</div><div Class='ct_col'>To Coin</div><div Class='ct_col'>Limit</div><div Class='ct_col'>Payroll</div>")
+        output.AppendLine("<div Class='ct_col'>Name</div><div Class='ct_col'>Address</div><div Class='ct_col'>Type</div><div Class='ct_col'>API key</div><div Class='ct_col'>Secret Key</div><div Class='ct_col dest_wal'>Destination Wallet</div><div Class='ct_col'>To Coin</div><div Class='ct_col'>Limit</div><div Class='ct_col center ct_small'>Payroll</div><div class='ct_col action'></div>")
         output.AppendLine("</div>")
 
         Dim dtAddresses As DataTable = SessionBasket.Addresses

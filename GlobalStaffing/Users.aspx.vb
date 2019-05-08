@@ -52,7 +52,7 @@ Public Class Users
 
         output.AppendLine("<div class='customTable'>")
         output.AppendLine("<div Class='ct_thead'>")
-        output.AppendLine("<div Class='ct_col'>Username</div><div Class='ct_col'>First</div><div Class='ct_col'>Last</div><div Class='ct_col'>Transfers</div><div Class='ct_col'>Profiles</div><div Class='ct_col'>Invoices</div>")
+        output.AppendLine("<div Class='ct_col'>Username</div><div Class='ct_col'>First</div><div Class='ct_col'>Last</div><div Class='ct_col center ct_small'>Transfers</div><div Class='ct_col center ct_small'>Profiles</div><div Class='ct_col center ct_small'>Invoices</div><div class='ct_col action extraicon'></div>")
         output.AppendLine("</div>")
 
         For Each R As DataRow In DT.Rows

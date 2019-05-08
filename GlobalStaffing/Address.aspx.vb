@@ -61,7 +61,7 @@ Public Class Address
 
         output.AppendLine("<div class='customTable'>")
         output.AppendLine("<div Class='ct_thead'>")
-        output.AppendLine("<div Class='ct_col'>Name</div><div Class='ct_col'>Company</div><div Class='ct_col'>Country</div><div Class='ct_col'>Address 1</div><div Class='ct_col'>Address 2</div><div Class='ct_col'>City</div><div Class='ct_col'>State</div><div Class='ct_col'>Zip</div><div Class='ct_col'>Phone</div>")
+        output.AppendLine("<div Class='ct_col'>Name</div><div Class='ct_col'>Company</div><div Class='ct_col'>Country</div><div Class='ct_col'>Address 1</div><div Class='ct_col'>Address 2</div><div Class='ct_col'>City</div><div Class='ct_col'>State</div><div Class='ct_col'>Zip</div><div Class='ct_col'>Phone</div><div class='ct_col action'></div>")
         If Page.RouteData.Values("type") = "Invoice" Then
             output.Append("<div Class='ct_col'>Vendor</div><div Class='ct_col'>Category</div>")
         End If

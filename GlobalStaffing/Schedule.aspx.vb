@@ -58,7 +58,7 @@ Public Class Schedule
 
         output.AppendLine("<div class='customTable'>")
         output.AppendLine("<div Class='ct_thead'>")
-        output.AppendLine("<div Class='ct_col'>Type</div><div Class='ct_col'>Profile</div><div Class='ct_col'>Start Date</div><div Class='ct_col'>Interval</div><div Class='ct_col'>Amount</div><div Class='ct_col'>Coin</div>")
+        output.AppendLine("<div Class='ct_col'>Type</div><div Class='ct_col'>Profile</div><div Class='ct_col'>Start Date</div><div Class='ct_col'>Interval</div><div Class='ct_col'>Amount</div><div Class='ct_col'>Coin</div><div class='ct_col action'></div>")
         output.AppendLine("</div>")
 
         Dim types As List(Of KeyValuePair(Of Integer, String)) = SessionBasket.TransactionTypes.Where(Function(x) x.Key > 2).ToList

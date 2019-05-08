@@ -5,7 +5,7 @@
     fill: currentColor; 
 }
 
-.customTable {display:table; table-layout:auto; max-width:100%; width:100%; margin:15px 0;}
+.customTable {display:table; table-layout:auto; max-width:100%; width:100%; margin:15px 0; table-layout:fixed;}
 .customTable .ct_thead {display:table-row; background:white; font-size:14px; line-height:16px; font-weight:bold;}
 .customTable .ct_row {display:table-row;}
 .customTable .ct_row.new {display:none; background:#fffbde;}
@@ -20,15 +20,18 @@
 .customTable .ct_col .form-control[type="checkbox"], .customTable .ct_col input[type="checkbox"] {width:auto; height:auto; margin:12px auto; min-width:10px; display:table;}
 
 /* toolbars */
-.customTable .ct_col.tools {text-align:right; width:65px;}
+.customTable .ct_col.action {text-align:right; width:65px;}
 .customTable .ct_col div.ct_tools_a {float:left; clear:none; display:block; margin:0;}
 .customTable .ct_col div.ct_tools_b {float:left; clear:none; display:none; margin:0;}
 .customTable .ct_col.tools svg {margin:0px 2px;}
-.customTable .ct_col.tools.extraicon {width:90px;}
 .customTable .ct_col.tools.extraicon a.ct_tools_pw {float:left; clear:none;}
 .customTable .ct_col.tools.extraicon a.ct_tools_pw svg {fill:black;}
 .customTable .ct_row.new .ct_col div.ct_tools_b {display:block;}
 .customTable .ct_col a.ct_save svg {fill:#30c330;}
 .customTable .ct_col a.ct_cancel svg, .customTable .ct_col a.ct_del svg {fill:#e65c5c;}
 
+.customTable .ct_col.dest_wal {width:135px;}
+.customTable .ct_col.extraicon {width:90px;}
+.ct_col.center {margin:0 auto; text-align:center;}
+.ct_col.ct_small {width:80px;}
 .ct_addnew {display:table; margin-bottom:15px;}
