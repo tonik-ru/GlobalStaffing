@@ -4,8 +4,6 @@
     
     <h2><%: Title %></h2>
 
-
-
     <asp:UpdatePanel ID="updTransaction" runat="server">
     <ContentTemplate>
 
@@ -116,14 +114,28 @@
     <input type="hidden" id="hInvoiceType" value="" /> 
 
     <script>
+        function openModal(x) {
+            head.ready(["jquery"], function () {
+                switch (x) {
+                    case "invoice":
+                        $('#divInvoice').modal();
+                        break;
+                    case "note":
+                        $('#divNote').modal();
+                        break;
+                }
+            });
+        }
+
         function attachInvoice(type,id) {
             if (document.getElementById("divError"))
                 document.getElementById("divError").innerHTML = '';
 
             document.getElementById("hPayoutID").value = id;
             document.getElementById("hInvoiceType").value = id;
-            
-            $('#divInvoice').modal();
+
+            openModal("invoice");
+
         }
         function saveInvoice() {
             document.getElementById("<%=hAction.ClientID %>").value = "invoice";
@@ -134,7 +146,7 @@
             document.getElementById("hPayoutID").value = id;
             document.getElementById("txtNote").value = note;
 
-            $('#divNote').modal();
+            openModal("note");
         }
 
         function saveNote() {
@@ -159,9 +171,6 @@
             head.ready(["jquery"], function () {
                 assignDateFields();
             });
-
         });
-
     </script>
-
 </asp:Content>
