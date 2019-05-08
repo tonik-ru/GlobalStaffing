@@ -143,11 +143,23 @@
             __doPostBack('', '');
         }
 
-        head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
+        function assignDateFields() {
             var dateFields = document.querySelectorAll(".tinydatepicker-init");
             dateFields.forEach(function (field) {
                 TinyDatePicker(field, { mode: 'dp-below' });
             });
+        }
+
+        head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
+            assignDateFields();
+        });
+
+        var prm = Sys.WebForms.PageRequestManager.getInstance();
+        prm.add_endRequest(function (s, e) {
+            head.ready(["jquery"], function () {
+                assignDateFields();
+            });
+
         });
 
     </script>
