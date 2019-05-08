@@ -2,14 +2,30 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <script>
-        function attachInvoice(id) {
+        function attachInvoice(type,id) {
             if (document.getElementById("divError"))
                 document.getElementById("divError").innerHTML = '';
+
             document.getElementById("hPayoutID").value = id;
+            document.getElementById("hInvoiceType").value = id;
+            
             $('#divInvoice').modal();
         }
         function saveInvoice() {
             document.getElementById("<%=hAction.ClientID %>").value = "invoice";
+            __doPostBack('', '');
+        }
+
+        function editNote(note, id) {
+            document.getElementById("hPayoutID").value = id;
+            document.getElementById("txtNote").value = note;
+
+            $('#divNote').modal();
+        }
+
+        function saveNote() {
+            document.getElementById("<%=hAction.ClientID %>").value = "note";
+            document.getElementById("<%=hActionValue.ClientID %>").value =  document.getElementById("txtNote").value;
             __doPostBack('', '');
         }
     </script>
@@ -98,9 +114,31 @@
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
             <button type="button" class="btn btn-primary" onclick="saveInvoice()" data-dismiss="modal">Save changes</button>
-            <input type="hidden" id="hPayoutID" value="" /> 
           </div>
         </div>
       </div>
     </div>
+
+    <div id="divNote" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="exampleModalCenterTitle">Note</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+              <textarea cols="50" rows="3" id="txtNote" placeholder='Note...'></textarea>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="saveNote()" data-dismiss="modal">Save changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <input type="hidden" id="hPayoutID" value="" /> 
+    <input type="hidden" id="hInvoiceType" value="" /> 
 </asp:Content>

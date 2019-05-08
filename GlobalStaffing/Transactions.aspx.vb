@@ -50,7 +50,7 @@ Public Class Transactions
     Private Sub butSearchCredits_Click(sender As Object, e As EventArgs) Handles butSearchCredits.Click
         hTabActive.Value = "Credit"
 
-        Dim CM As New SqlCommand("select *, 'available'=0 from transactionIncoming where customerID = " & SessionBasket.CurrentVisitor.Customer.ID, CN)
+        Dim CM As New SqlCommand("select *, 'available'=0, 'note'='some note' from transactionIncoming where customerID = " & SessionBasket.CurrentVisitor.Customer.ID, CN)
         Dim DA As New SqlDataAdapter(CM)
         Dim DT As New DataTable
         DA.Fill(DT)
@@ -79,7 +79,7 @@ Public Class Transactions
 
                 output.AppendLine("<div class='customTable'>")
                 output.AppendLine("<div Class='ct_thead'>")
-                output.AppendLine("<div Class='ct_col'>Date</div><div Class='ct_col'>Amount</div><div Class='ct_col'>Available</div><div Class='ct_col'>Coin</div><div Class='ct_col'>TxID</div><div Class='ct_col'>USD</div>")
+                output.AppendLine("<div Class='ct_col'>Date</div><div Class='ct_col'>Amount</div><div Class='ct_col'>Available</div><div Class='ct_col'>Coin</div><div Class='ct_col'>Note</div><div Class='ct_col'>TxID</div><div Class='ct_col'>USD</div>")
                 output.AppendLine("</div>")
 
                 For Each R As DataRow In DT.Rows
@@ -88,10 +88,17 @@ Public Class Transactions
                     output.Append("<div class='ct_col'>" & R("amount") & "</div>")
                     output.Append("<div class='ct_col'>" & R("available") & "</div>")
                     output.Append("<div class='ct_col'>" & R("coinCode") & "</div>")
+                    output.Append("<div class='ct_col'>" & R("note") & "</div>")
                     output.Append("<div class='ct_col'>" & R("txID") & "</div>")
                     output.Append("<div class='ct_col'>" & R("amountFiat") & "</div>")
 
-                    output.Append("<div class='ct_col tools'><div class='ct_tools_a'><a href='javascript:void(0)' onclick='attachInvoice(" & R("ID") & ")' class='ct_edit' data-tooltip='Attach Invoice'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a> </div> </div>")
+                    output.Append("<div class='ct_col tools'>" &
+                            "<div class='ct_tools_a'><a href='javascript:void(0)' onclick='attachInvoice(1," & R("ID") & ")' class='ct_edit' data-tooltip='Attach Internal Invoice'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a></div> " &
+                            "<div class='ct_tools_a'><a href='javascript:void(0)' onclick='attachInvoice(2," & R("ID") & ")' class='ct_edit' data-tooltip='Attach External Invoice'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a></div> " &
+                            "<div class='ct_tools_a'><a href='javascript:void(0)' onclick='viewInvoice(1," & R("ID") & ")' class='ct_edit' data-tooltip='View Internal Invoice'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a></div> " &
+                            "<div class='ct_tools_a'><a href='javascript:void(0)' onclick='viewInvoice(2," & R("ID") & ")' class='ct_edit' data-tooltip='View External Invoice'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a></div> " &
+                            "<div class='ct_tools_a'><a href='javascript:void(0)' onclick='editNote(""" & R("note").ToString.Replace("'", "\'").Replace("""", "\""") & """, " & R("ID") & ")' class='ct_edit' data-tooltip='Edit Note'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a></div> " &
+                            "</div>")
 
                     output.AppendLine("</div>")
                 Next
