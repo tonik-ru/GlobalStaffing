@@ -1,34 +1,7 @@
 ﻿<%@ Page Title="Transactions" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Transactions.aspx.vb" Inherits="GlobalStaffing.Transactions" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-    <script>
-        function attachInvoice(type,id) {
-            if (document.getElementById("divError"))
-                document.getElementById("divError").innerHTML = '';
-
-            document.getElementById("hPayoutID").value = id;
-            document.getElementById("hInvoiceType").value = id;
-            
-            $('#divInvoice').modal();
-        }
-        function saveInvoice() {
-            document.getElementById("<%=hAction.ClientID %>").value = "invoice";
-            __doPostBack('', '');
-        }
-
-        function editNote(note, id) {
-            document.getElementById("hPayoutID").value = id;
-            document.getElementById("txtNote").value = note;
-
-            $('#divNote').modal();
-        }
-
-        function saveNote() {
-            document.getElementById("<%=hAction.ClientID %>").value = "note";
-            document.getElementById("<%=hActionValue.ClientID %>").value =  document.getElementById("txtNote").value;
-            __doPostBack('', '');
-        }
-    </script>
+    
     <h2><%: Title %></h2>
 
 
@@ -52,16 +25,16 @@
 
         <div class="tab-content" id="nav-tabContent">
           <div class="tab-pane fade <%=If(hTabActive.Value = "Schedule", "show active", "")%>" id="nav-Scheduled" role="tabpanel" aria-labelledby="nav-Scheduled-tab">
-                From <div style="width:300px;"><asp:TextBox ID="txtScheduleFromDate" runat="server" CssClass="datedropper-init form-control" placeholder="From date..." data-dd-format="m/d/Y" data-dd-large="true" data-dd-large-default="true"></asp:TextBox></div>
-                To <div style="width:300px;"><asp:TextBox ID="txtScheduleToDate" runat="server" CssClass="datedropper-init form-control" placeholder="To date..." data-dd-format="m/d/Y" data-dd-large="true" data-dd-large-default="true"></asp:TextBox></div>
+                From <div style="width:300px;"><asp:TextBox ID="txtScheduleFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox></div>
+                To <div style="width:300px;"><asp:TextBox ID="txtScheduleToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox></div>
                 <asp:Button ID="butSearchSchedule" runat="server" Text="Search" />
 
                 <div id="divSchedule" runat="server">
                 </div>          
           </div>
           <div class="tab-pane fade <%=If(hTabActive.Value = "Debit", "show active", "")%>" id="nav-Debits" role="tabpanel" aria-labelledby="nav-Debits-tab">
-                From <div style="width:300px;"><asp:TextBox ID="txtDebitsFromDate" runat="server" CssClass="datedropper-init form-control" placeholder="From date..." data-dd-format="m/d/Y" data-dd-large="true" data-dd-large-default="true"></asp:TextBox></div>
-                To <div style="width:300px;"><asp:TextBox ID="txtDebitsToDate" runat="server" CssClass="datedropper-init form-control" placeholder="To date..." data-dd-format="m/d/Y" data-dd-large="true" data-dd-large-default="true"></asp:TextBox></div>
+                From <div style="width:300px;"><asp:TextBox ID="txtDebitsFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox></div>
+                To <div style="width:300px;"><asp:TextBox ID="txtDebitsToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox></div>
                 Profile <asp:DropDownList ID="cboDebitsProfile" runat="server" ></asp:DropDownList>
                 Type <asp:DropDownList ID="cboDebitsType" runat="server" ></asp:DropDownList>
                 Status <asp:DropDownList ID="cboDebitsStatus" runat="server" ></asp:DropDownList>
@@ -72,8 +45,8 @@
                 </div>    
           </div>
           <div class="tab-pane fade <%=If(hTabActive.Value = "Credit", "show active", "")%>" id="nav-Credits" role="tabpanel" aria-labelledby="nav-Credits-tab">
-                From <div style="width:300px;"><asp:TextBox ID="txtCreditsFromDate" runat="server" CssClass="datedropper-init form-control" placeholder="From date..." data-dd-format="m/d/Y" data-dd-large="true" data-dd-large-default="true"></asp:TextBox></div>
-                To <div style="width:300px;"><asp:TextBox ID="txtCreditsToDate" runat="server" CssClass="datedropper-init form-control" placeholder="To date..." data-dd-format="m/d/Y" data-dd-large="true" data-dd-large-default="true"></asp:TextBox></div>
+                From <div style="width:300px;"><asp:TextBox ID="txtCreditsFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox></div>
+                To <div style="width:300px;"><asp:TextBox ID="txtCreditsToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox></div>
                 Invoice <asp:DropDownList ID="cboCreditsInvoice" runat="server" ></asp:DropDownList>
                 <asp:Button ID="butSearchCredits" runat="server" Text="Search" />
 
@@ -141,4 +114,42 @@
 
     <input type="hidden" id="hPayoutID" value="" /> 
     <input type="hidden" id="hInvoiceType" value="" /> 
+
+    <script>
+        function attachInvoice(type,id) {
+            if (document.getElementById("divError"))
+                document.getElementById("divError").innerHTML = '';
+
+            document.getElementById("hPayoutID").value = id;
+            document.getElementById("hInvoiceType").value = id;
+            
+            $('#divInvoice').modal();
+        }
+        function saveInvoice() {
+            document.getElementById("<%=hAction.ClientID %>").value = "invoice";
+            __doPostBack('', '');
+        }
+
+        function editNote(note, id) {
+            document.getElementById("hPayoutID").value = id;
+            document.getElementById("txtNote").value = note;
+
+            $('#divNote').modal();
+        }
+
+        function saveNote() {
+            document.getElementById("<%=hAction.ClientID %>").value = "note";
+            document.getElementById("<%=hActionValue.ClientID %>").value =  document.getElementById("txtNote").value;
+            __doPostBack('', '');
+        }
+
+        head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
+            var dateFields = document.querySelectorAll(".tinydatepicker-init");
+            dateFields.forEach(function (field) {
+                TinyDatePicker(field, { mode: 'dp-below' });
+            });
+        });
+
+    </script>
+
 </asp:Content>
