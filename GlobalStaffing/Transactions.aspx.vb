@@ -78,6 +78,13 @@ Public Class Transactions
             Case "Credit"
 
                 output.AppendLine("<div class='customTable'>")
+
+                output.AppendLine("<div Class='ct_row'>")
+                output.Append("<div class='ct_col'>Total: $0</div>")
+                output.Append("<div class='ct_col'>Transactions: 5</div>")
+                output.Append("<div class='ct_col'><a href='#'>Export</a></div>")
+                output.AppendLine("</div>")
+
                 output.AppendLine("<div Class='ct_thead'>")
                 output.AppendLine("<div Class='ct_col'>Date</div><div Class='ct_col'>Amount</div><div Class='ct_col'>Available</div><div Class='ct_col'>Coin</div><div Class='ct_col'>Note</div><div Class='ct_col'>TxID</div><div Class='ct_col'>USD</div>")
                 output.AppendLine("</div>")
