@@ -1,7 +1,7 @@
 ﻿<%@ Page Title="Transactions" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Transactions.aspx.vb" Inherits="GlobalStaffing.Transactions" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-    
+
     <h2><%: Title %></h2>
 
     <asp:UpdatePanel ID="updTransaction" runat="server">
@@ -9,8 +9,12 @@
 
         
         <asp:HiddenField ID="hTabActive" runat="server" />
-        <asp:HiddenField ID="hAction" runat="server" />
-        <asp:HiddenField ID="hActionValue" runat="server" />
+        <asp:HiddenField ID="hAction" runat="server" EnableViewState="False" />
+        <asp:HiddenField ID="hActionValue" runat="server" EnableViewState="False" />
+        
+        <asp:HiddenField ID="hTransactionID" runat="server" EnableViewState="False" />
+        <asp:HiddenField ID="hInvoiceType" runat="server" EnableViewState="False" />
+        
 
 
         <nav>
@@ -25,6 +29,7 @@
           <div class="tab-pane fade <%=If(hTabActive.Value = "Schedule", "show active", "")%>" id="nav-Scheduled" role="tabpanel" aria-labelledby="nav-Scheduled-tab">
                 From <div style="width:300px;"><asp:TextBox ID="txtScheduleFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox></div>
                 To <div style="width:300px;"><asp:TextBox ID="txtScheduleToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox></div>
+                Receipient <asp:DropDownList ID="choScheduleProfile" runat="server" ></asp:DropDownList>
                 <asp:Button ID="butSearchSchedule" runat="server" Text="Search" />
 
                 <div id="divSchedule" runat="server">
@@ -33,7 +38,7 @@
           <div class="tab-pane fade <%=If(hTabActive.Value = "Debit", "show active", "")%>" id="nav-Debits" role="tabpanel" aria-labelledby="nav-Debits-tab">
                 From <div style="width:300px;"><asp:TextBox ID="txtDebitsFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox></div>
                 To <div style="width:300px;"><asp:TextBox ID="txtDebitsToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox></div>
-                Profile <asp:DropDownList ID="cboDebitsProfile" runat="server" ></asp:DropDownList>
+                Receipient <asp:DropDownList ID="cboDebitsProfile" runat="server" ></asp:DropDownList>
                 Type <asp:DropDownList ID="cboDebitsType" runat="server" ></asp:DropDownList>
                 Status <asp:DropDownList ID="cboDebitsStatus" runat="server" ></asp:DropDownList>
                 Invoice <asp:DropDownList ID="cboDebitInvoice" runat="server" ></asp:DropDownList>
@@ -57,28 +62,28 @@
     </ContentTemplate>
     </asp:UpdatePanel>
 
-    <div id="divInvoice" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div id="divInvoice" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="invoiceModalCenterTitle" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalCenterTitle">Attach Invoice</h5>
+            <h5 class="modal-title" id="invoiceModalCenterTitle">Attach Invoice</h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
               <span aria-hidden="true">&times;</span>
             </button>
           </div>
           <div class="modal-body">
-              <input type="file" id="txtFile" placeholder="Invoice File"/>
+              <asp:FileUpload ID="txtFile" placeholder="Invoice File" runat="server" />
               <br />or <br />
               <asp:DropDownList ID="cboAddress" runat="server"></asp:DropDownList>
               <br />
-              <input type="text" id="txtLine1Desc" placeholder='Line 1...' />
-              <input type="text" id="txtLine1Amount" placeholder='Amount 1...' />
+              <asp:TextBox runat="server" ID="txtLine1Desc"  placeholder='Line 1...' />
+              <asp:TextBox runat="server" ID="txtLine1Amount"  placeholder='Amount 1...' />
               <br />
-              <input type="text" id="txtLine2Desc" placeholder='Line 2...' />
-              <input type="text" id="txtLine2Amount" placeholder='Amount 2...' />
+              <asp:TextBox runat="server" ID="txtLine2Desc"  placeholder='Line 2...' />
+              <asp:TextBox runat="server" ID="txtLine2Amount"  placeholder='Amount 2...' />
               <br />
-              <input type="text" id="txtLine3Desc" placeholder='Line 3...' />
-              <input type="text" id="txtLine3Amount" placeholder='Amount 3...' />
+              <asp:TextBox runat="server" ID="txtLine3Desc"  placeholder='Line 3...' />
+              <asp:TextBox runat="server" ID="txtLine3Amount"  placeholder='Amount 3...' />
               <br />
 
           </div>
@@ -90,11 +95,11 @@
       </div>
     </div>
 
-    <div id="divNote" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div id="divNote" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="noteModalCenterTitle" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalCenterTitle">Note</h5>
+            <h5 class="modal-title" id="noteModalCenterTitle">Note</h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
               <span aria-hidden="true">&times;</span>
             </button>
@@ -110,8 +115,6 @@
       </div>
     </div>
 
-    <input type="hidden" id="hPayoutID" value="" /> 
-    <input type="hidden" id="hInvoiceType" value="" /> 
 
     <script>
         function openModal(x) {
@@ -131,8 +134,8 @@
             if (document.getElementById("divError"))
                 document.getElementById("divError").innerHTML = '';
 
-            document.getElementById("hPayoutID").value = id;
-            document.getElementById("hInvoiceType").value = id;
+            document.getElementById("<%=hTransactionID.ClientID %>").value = id;
+            document.getElementById("<%=hInvoiceType.ClientID %>").value = id;
 
             openModal("invoice");
 
@@ -143,7 +146,7 @@
         }
 
         function editNote(note, id) {
-            document.getElementById("hPayoutID").value = id;
+            document.getElementById("<%=hTransactionID.ClientID %>").value = id;
             document.getElementById("txtNote").value = note;
 
             openModal("note");

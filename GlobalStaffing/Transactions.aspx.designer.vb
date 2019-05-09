@@ -50,6 +50,24 @@ Partial Public Class Transactions
     Protected WithEvents hActionValue As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''hTransactionID control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hTransactionID As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''hInvoiceType control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hInvoiceType As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''txtScheduleFromDate control.
     '''</summary>
     '''<remarks>
@@ -66,6 +84,15 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtScheduleToDate As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''choScheduleProfile control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents choScheduleProfile As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
     '''butSearchSchedule control.
@@ -203,6 +230,15 @@ Partial Public Class Transactions
     Protected WithEvents divCredits As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
+    '''txtFile control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtFile As Global.System.Web.UI.WebControls.FileUpload
+    
+    '''<summary>
     '''cboAddress control.
     '''</summary>
     '''<remarks>
@@ -210,4 +246,58 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboAddress As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtLine1Desc control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtLine1Desc As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtLine1Amount control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtLine1Amount As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtLine2Desc control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtLine2Desc As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtLine2Amount control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtLine2Amount As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtLine3Desc control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtLine3Desc As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtLine3Amount control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtLine3Amount As Global.System.Web.UI.WebControls.TextBox
 End Class
