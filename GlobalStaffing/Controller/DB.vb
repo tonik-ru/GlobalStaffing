@@ -1,0 +1,63 @@
+﻿Imports System.Data.SqlClient
+
+Public Class DB
+    Public Shared Function ExecuteDT(CN As SqlConnection, text As String, params As SqlParameter()) As DataTable
+        Dim CM As New SqlCommand(text, CN)
+        CM.CommandType = CommandType.StoredProcedure
+        CM.Parameters.AddRange(params)
+
+        Dim DA As New SqlDataAdapter(CM)
+        Dim DT As New DataTable
+        DA.Fill(DT)
+        CN.Close()
+
+        Return DT
+    End Function
+
+    Public Shared Function ExecuteDS(CN As SqlConnection, text As String, params As SqlParameter()) As DataSet
+        Dim CM As New SqlCommand(text, CN)
+        CM.CommandType = CommandType.StoredProcedure
+        CM.Parameters.AddRange(params)
+
+        Dim DA As New SqlDataAdapter(CM)
+        Dim DS As New DataSet
+        DA.Fill(DS)
+        CN.Close()
+
+        Return DS
+    End Function
+
+    Public Shared Function ConvertToString(CM As SqlCommand) As String
+        Dim output As New StringBuilder
+        output.Append(CM.CommandText)
+        Dim count As Integer = 0
+
+        For Each P As SqlParameter In CM.Parameters
+            If count > 0 Then output.Append(",")
+            If P.DbType = DbType.String OrElse P.DbType = DbType.DateTime Then
+                output.Append(" " & P.ParameterName & " = '" & P.Value & "'")
+            Else
+                output.Append(" " & P.ParameterName & " = " & P.Value)
+            End If
+            count += 1
+        Next
+        Return output.ToString
+    End Function
+
+    Public Shared Function ConvertToString(text As String, params As SqlParameter()) As String
+        Dim output As New StringBuilder
+        output.Append(text)
+        Dim count As Integer = 0
+
+        For Each P As SqlParameter In params
+            If count > 0 Then output.Append(",")
+            If P.DbType = DbType.String OrElse P.DbType = DbType.DateTime Then
+                output.Append(" " & P.ParameterName & " = '" & P.Value & "'")
+            Else
+                output.Append(" " & P.ParameterName & " = " & P.Value)
+            End If
+            count += 1
+        Next
+        Return output.ToString
+    End Function
+End Class

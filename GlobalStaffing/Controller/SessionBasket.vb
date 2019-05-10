@@ -86,6 +86,9 @@ Public Class SessionBasket
                         cache.Remove("vistor" & C.Item("s"))
                         If V IsNot Nothing Then
                             V.SessionID = sessionID
+
+                            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                            V.Login(CN, Val(C.Item("userid")))
                             V.IsDirty = True
                         End If
                     End If
@@ -102,6 +105,21 @@ Public Class SessionBasket
                 End If
                 V.CameTo = Context.Request.QueryString.ToString
             End If
+
+            Dim ip As String = Context.Request.ServerVariables("HTTP_CF_CONNECTING_IP")
+            If String.IsNullOrEmpty(ip) Then
+                ip = Context.Request.ServerVariables("HTTP_X_FORWARDED_FOR")
+                If String.IsNullOrEmpty(ip) Then
+                    ip = Context.Request.ServerVariables("REMOTE_ADDR")
+                End If
+            End If
+            V.IPAddress = ip
+
+            Dim C2 As Web.HttpCookie = Context.Request.Cookies("authorizedDevice")
+            If C2 IsNot Nothing Then
+                V.DeviceAuthorized = True
+            End If
+
 
             Context.Items("vistor" & sessionID) = V
             Return V
@@ -121,11 +139,13 @@ Public Class SessionBasket
                             C = New Web.HttpCookie("visitorSession")
                             C.Item("rec") = Now.ToString
                             C.Item("s") = sessionID
+                            C.Item("userID") = Visitor.Customer.User.ID
                             C.Expires = Now.AddHours(visitorCacheHours)
                             Context.Response.Cookies.Add(C)
                         Else
                             C.Item("rec") = Now.ToString
                             C.Item("s") = sessionID
+                            C.Item("userID") = Visitor.Customer.User.ID
                             C.Expires = Now.AddHours(visitorCacheHours)
                             Try
                                 Context.Response.Cookies.Remove("visitorSession")
@@ -346,12 +366,13 @@ Public Class SessionBasket
 
                 Try
                     types = New List(Of KeyValuePair(Of Integer, String))
-                    types.Add(New KeyValuePair(Of Integer, String)(0, "Incoming"))
-                    types.Add(New KeyValuePair(Of Integer, String)(1, "Servcie Fee"))
-                    types.Add(New KeyValuePair(Of Integer, String)(2, "Servcie Tax"))
-                    types.Add(New KeyValuePair(Of Integer, String)(3, "Payroll"))
-                    types.Add(New KeyValuePair(Of Integer, String)(4, "Pass-Through"))
-                    types.Add(New KeyValuePair(Of Integer, String)(5, "Payout"))
+                    types.Add(New KeyValuePair(Of Integer, String)(0, "Outgoing Unknown"))
+                    types.Add(New KeyValuePair(Of Integer, String)(1, "Incoming"))
+                    types.Add(New KeyValuePair(Of Integer, String)(2, "Service Fee"))
+                    types.Add(New KeyValuePair(Of Integer, String)(3, "Service Tax"))
+                    types.Add(New KeyValuePair(Of Integer, String)(4, "Payroll"))
+                    types.Add(New KeyValuePair(Of Integer, String)(5, "Pass-Through"))
+                    types.Add(New KeyValuePair(Of Integer, String)(6, "Payout"))
 
                     cache.Insert(key, types, New CreatePolicy(1440, True), True, False)
 

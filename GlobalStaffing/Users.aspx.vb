@@ -4,27 +4,34 @@ Public Class Users
     Inherits PageBase
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
-        If Me.IsPostBack Then
-            Select Case hAction.Value
-                Case "save"
-                    Dim id As String = Request.Form("__EVENTARGUMENT")
-                    SaveUser(id, Request.Form("txtUsername" & id), Request.Form("txtFname" & id), Request.Form("txtLname" & id), Request.Form("chkAllowTransfer" & id) = "1", Request.Form("chkAllowProfiles" & id) = "1", Request.Form("chkAllowInvoices" & id) = "1", Request.Form("txtToken"))
-                Case "password"
-                    Dim id As String = Request.Form("__EVENTARGUMENT")
-                    SavePassword(id, hActionValue.Value)
-            End Select
-        End If
+        Try
+            If Me.IsPostBack Then
+                Select Case hAction.Value
+                    Case "save"
+                        Dim id As String = Request.Form("__EVENTARGUMENT")
+                        SaveUser(id, Request.Form("txtUsername" & id), Request.Form("txtFname" & id), Request.Form("txtLname" & id), Request.Form("chkAllowTransfer" & id) = "1", Request.Form("chkAllowProfiles" & id) = "1", Request.Form("chkAllowInvoices" & id) = "1", Request.Form("txtToken"))
+                    Case "password"
+                        Dim id As String = Request.Form("__EVENTARGUMENT")
+                        SavePassword(id, hActionValue.Value)
+                    Case "remove"
+                        Dim id As String = Request.Form("__EVENTARGUMENT")
+                        RemoveUser(id)
+                End Select
+            End If
 
-        hAction.Value = ""
-        BuildUserGrid()
+            hAction.Value = ""
+            BuildUserGrid()
 
-        If SessionBasket.CurrentVisitor.Customer.User.SuperUser Then
-            BuildCustomer()
-        Else
-            divCustomer.Visible = False
-        End If
+            If SessionBasket.CurrentVisitor.Customer.User.SuperUser Then
+                BuildCustomer()
+            Else
+                divCustomer.Visible = False
+            End If
 
-        CN.Close()
+        Catch ex As Exception
+            CType(Page.Master, SiteMaster).ShowError(ex.ToString)
+        End Try
+
     End Sub
 
     Private Sub BuildCustomer()
@@ -40,11 +47,7 @@ Public Class Users
         txtTaxFee.Text = DT.Rows(0).Item("taxFee").ToString
     End Sub
     Private Sub BuildUserGrid()
-
-        Dim CM As New SqlCommand("select * from users", CN)
-        Dim DA As New SqlDataAdapter(CM)
-        Dim DT As New DataTable
-        DA.Fill(DT)
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID)})
 
         Dim output As New StringBuilder
         Dim disabled As String = "disabled"
@@ -56,6 +59,10 @@ Public Class Users
         output.AppendLine("</div>")
 
         For Each R As DataRow In DT.Rows
+            If Common.ConvertBoolean(R("superUser")) AndAlso SessionBasket.CurrentVisitor.Customer.User.SuperUser = False Then
+                Continue For
+            End If
+
             Dim id As String = R("id")
             output.AppendLine("<div Class='ct_row'>")
 
@@ -66,7 +73,7 @@ Public Class Users
             output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("chkAllowProfiles" & id) & "' " & disabled & " type='checkbox' id='chkAllowProfiles" & id & "' name='chkAllowProfiles" & id & "' value='1' " & If(CBool(R("allowProfiles")), "checked='checked'", "") & " /></div>")
             output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("chkAllowInvoices" & id) & "' " & disabled & " type='checkbox' id='chkAllowInvoices" & id & "' name='chkAllowInvoices" & id & "' value='1' " & If(CBool(R("allowInvoices")), "checked='checked'", "") & " /></div>")
 
-            output.Append("<div class='ct_col tools extraicon'><div class='ct_tools_a'><a href='javascript:void(0)' onclick='editRow(this," & id & ")' class='ct_edit' data-tooltip='Edit'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a> <a href='javascript:void(0)' onclick='removeUser(this," & id & ")' class='ct_del' data-tooltip='Remove'><svg class='icon-trash-o'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg></a></div> <div class='ct_tools_b'><a href='javascript:void(saveUser(" & id & "))' data-tooltip='Save' class='ct_save'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></a><a href='javascript:void(0)' onclick='cancelEdit(this," & id & ")' data-tooltip='Cancel' class='ct_cancel'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a> </div> <a href='javascript:void(0)' onclick='editPassword(this,""" & 0 & """)' data-tooltip='Password Change' class='ct_tools_pw'><svg class='icon-ccw'><use xlink:href='/content/icons/icons.svg#icon-ccw'></use></svg></a>   </div>")
+            output.Append("<div class='ct_col tools extraicon'><div class='ct_tools_a'><a href='javascript:void(0)' onclick='editRow(this," & id & ")' class='ct_edit' data-tooltip='Edit'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a> <a href='javascript:void(0)' onclick='removeUser(this," & id & ")' class='ct_del' data-tooltip='Remove'><svg class='icon-trash-o'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg></a></div> <div class='ct_tools_b'><a href='javascript:void(saveUser(" & id & "))' data-tooltip='Save' class='ct_save'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></a><a href='javascript:void(0)' onclick='cancelEdit(this," & id & ")' data-tooltip='Cancel' class='ct_cancel'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a> </div> <a href='javascript:void(0)' onclick='editPassword(this,""" & id & """)' data-tooltip='Password Change' class='ct_tools_pw'><svg class='icon-ccw'><use xlink:href='/content/icons/icons.svg#icon-ccw'></use></svg></a>   </div>")
 
 
             output.AppendLine("</div>")
@@ -88,21 +95,73 @@ Public Class Users
         output.AppendLine("</div>")
         output.AppendLine("</div>")
 
-        output.Append("<div class='ct_addnew'><a href='javascript:addRow(0)' class='btn btn-primary'>Add a Profile</a></div>")
+        output.Append("<div class='ct_addnew'><a href='javascript:addRow(0)' class='btn btn-primary'>Add a User</a></div>")
 
         divUsers.Controls.Add(New LiteralControl(output.ToString))
 
     End Sub
 
-    Private Sub SaveUser(ID As Integer, Username As String, Fname As String, Lname As String, AllowTransfer As Boolean, AllowProfiles As Boolean, AllowInvoices As Boolean, AccountingToken As String)
+    Private Sub RemoveUser(ID As Integer)
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.Customer.User.ID))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+        params.Add(New SqlParameter("@id", ID))
+        params.Add(New SqlParameter("@username", ""))
+        params.Add(New SqlParameter("@fname", DBNull.Value))
+        params.Add(New SqlParameter("@lname", DBNull.Value))
+        params.Add(New SqlParameter("@allowTransfer", DBNull.Value))
+        params.Add(New SqlParameter("@allowProfiles", DBNull.Value))
+        params.Add(New SqlParameter("@allowInvoices", DBNull.Value))
+        params.Add(New SqlParameter("@password", ""))
 
+        DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
+        CType(Page.Master, SiteMaster).ShowInfo("Save Successful")
     End Sub
+
+    Private Sub SaveUser(ID As Integer, Username As String, Fname As String, Lname As String, AllowTransfer As Boolean, AllowProfiles As Boolean, AllowInvoices As Boolean, AccountingToken As String)
+        If Username = "" Then
+            CType(Page.Master, SiteMaster).ShowError("Username cannot be blank")
+        Else
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.Customer.User.ID))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+            params.Add(New SqlParameter("@id", ID))
+            params.Add(New SqlParameter("@username", Username))
+            params.Add(New SqlParameter("@fname", Fname))
+            params.Add(New SqlParameter("@lname", Lname))
+            params.Add(New SqlParameter("@allowTransfer", Convert.ToInt16(AllowTransfer)))
+            params.Add(New SqlParameter("@allowProfiles", Convert.ToInt16(AllowProfiles)))
+            params.Add(New SqlParameter("@allowInvoices", Convert.ToInt16(AllowInvoices)))
+            params.Add(New SqlParameter("@password", ""))
+
+            DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+            CType(Page.Master, SiteMaster).ShowInfo("Save Successful")
+        End If
+    End Sub
+
     Private Sub SavePassword(ID As Integer, NewPassword As String)
         If NewPassword = "" Then
             CType(Page.Master, SiteMaster).ShowError("Password cannot be blank")
         ElseIf ValidatePassword(NewPassword) = False Then
             CType(Page.Master, SiteMaster).ShowError("Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit")
+        Else
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.Customer.User.ID))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+            params.Add(New SqlParameter("@id", ID))
+            params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(NewPassword, Common.Key)))
+            params.Add(New SqlParameter("@username", DBNull.Value))
+            params.Add(New SqlParameter("@fname", DBNull.Value))
+            params.Add(New SqlParameter("@lname", DBNull.Value))
+            params.Add(New SqlParameter("@allowTransfer", DBNull.Value))
+            params.Add(New SqlParameter("@allowProfiles", DBNull.Value))
+            params.Add(New SqlParameter("@allowInvoices", DBNull.Value))
+
+            DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+            CType(Page.Master, SiteMaster).ShowInfo("Save Successful")
         End If
     End Sub
 

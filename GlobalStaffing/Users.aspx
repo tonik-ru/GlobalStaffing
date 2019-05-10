@@ -2,13 +2,17 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <script>
-        function editPassword(id) {
+        function editPassword(element, id) {
             if (document.getElementById("divError"))
                 document.getElementById("divError").innerHTML = '';
             document.getElementById("hPasswordID").value = id;
             $('#divPassword').modal();
         }
         function savePassword() {
+            if (document.getElementById("txtPassword1").value != document.getElementById("txtPassword2").value) {
+                alert('Password must match');
+                return 
+            }
             document.getElementById("<%=hAction.ClientID %>").value = "password";
             document.getElementById("<%=hActionValue.ClientID %>").value = document.getElementById("txtPassword1").value;
            // $('#divPassword').modal('hide');
@@ -21,6 +25,13 @@
             document.getElementById("<%=hAction.ClientID %>").value = "save";
             __doPostBack('<%= updUsers.ClientID  %>', id);
         }
+        function removeUser(element, id) {
+            if (confirm("Are you sure you?")) {
+                document.getElementById("<%=hAction.ClientID %>").value = "remove";
+                __doPostBack('<%= updUsers.ClientID  %>', id);
+            }
+        }
+
         function saveCustomer() {
             if (document.getElementById("divError"))
                 document.getElementById("divError").innerHTML = '';

@@ -2,6 +2,15 @@
 Public Class Customer
     Public Property ID As Integer
     Public Property Name As String
+    Public Property EntryWallet As String
+    Public Property WalletKeyID As String
+    Public Property ServiceWallet As String
+    Public Property ServiceFee As Decimal
+    Public Property TaxFee As Decimal
+    Public Property StartDate As DateTime
+    Public Property fiatCode As String
+    Public Property AccountingToken As String
+
     Public Property User As User
     Public Property Coins As List(Of KeyValuePair(Of String, String))
 End Class

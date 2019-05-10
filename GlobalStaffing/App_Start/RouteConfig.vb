@@ -10,6 +10,5 @@ Public Module RouteConfig
 
         routes.MapPageRoute("InvoiceAddress", "Addresses/{type}", "~/Address.aspx", False)
 
-
     End Sub
 End Module

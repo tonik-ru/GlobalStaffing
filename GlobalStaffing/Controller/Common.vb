@@ -60,10 +60,34 @@
     End Function
 
     Shared Function ConvertDate(ByVal DBField As Object) As DateTime
-        If DBField Is Nothing OrElse DBField Is System.DBNull.Value Then
+        If DBField Is Nothing OrElse DBField Is System.DBNull.Value OrElse String.IsNullOrEmpty(DBField) Then
             Return Nothing
         Else
             Return System.Convert.ToDateTime(DBField)
         End If
     End Function
+
+
+    Friend Shared Function Key() As String
+        Dim i As Integer
+        Dim chars As ArrayList = New ArrayList
+
+        Dim str As String() = {"?", "F", "1", "i", "R", "s", "5", "t", "s", "H", "i", "8", "e", "L", "d", "@"}
+        For i = 0 To str.Length - 1
+            If Val(str(i)) < 10 Then
+                chars.Add(str(i))
+            End If
+        Next
+        Return String.Join("", CType(chars.ToArray(GetType(String)), String()))
+    End Function
+
+    Public Shared Function Encrypt(ByVal Value As String) As String
+        Return Encryptor.EncryptString128Bit(Value, Key)
+    End Function
+
+    Public Shared Function Decrypt(ByVal Value As String) As String
+        Return Encryptor.DecryptString128Bit(Value, Key)
+    End Function
+
+
 End Class
