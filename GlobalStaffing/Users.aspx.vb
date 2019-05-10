@@ -20,11 +20,13 @@ Public Class Users
             End If
 
             hAction.Value = ""
-            BuildUserGrid()
 
             If SessionBasket.CurrentVisitor.Customer.User.SuperUser Then
+                BuildUserGrid()
                 BuildCustomer()
             Else
+                divUsers.Controls.Add(New LiteralControl("<a href='javascript:void(0)' onclick='editPassword(this,""" & SessionBasket.CurrentVisitor.Customer.User.ID & """)'>Change Password</a>"))
+
                 divCustomer.Visible = False
             End If
 
@@ -54,7 +56,7 @@ Public Class Users
         Dim read As String = "readonly"
 
         output.AppendLine("<div class='customTable'>")
-        output.AppendLine("<div Class='ct_thead'>")
+                output.AppendLine("<div Class='ct_thead'>")
         output.AppendLine("<div Class='ct_col'>Username</div><div Class='ct_col'>First</div><div Class='ct_col'>Last</div><div Class='ct_col center ct_small'>Transfers</div><div Class='ct_col center ct_small'>Profiles</div><div Class='ct_col center ct_small'>Invoices</div><div class='ct_col action extraicon'></div>")
         output.AppendLine("</div>")
 

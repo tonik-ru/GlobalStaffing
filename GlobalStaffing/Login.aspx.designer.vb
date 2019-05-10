@@ -14,6 +14,24 @@ Option Explicit On
 Partial Public Class Login
     
     '''<summary>
+    '''mvLogin control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents mvLogin As Global.System.Web.UI.WebControls.MultiView
+    
+    '''<summary>
+    '''viewLogin control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents viewLogin As Global.System.Web.UI.WebControls.View
+    
+    '''<summary>
     '''txtUsername control.
     '''</summary>
     '''<remarks>
@@ -39,6 +57,60 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents butLogin As Global.System.Web.UI.WebControls.Button
+    
+    '''<summary>
+    '''viewAuthonticate control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents viewAuthonticate As Global.System.Web.UI.WebControls.View
+    
+    '''<summary>
+    '''imgQR control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents imgQR As Global.System.Web.UI.WebControls.Image
+    
+    '''<summary>
+    '''lblManualSecret control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents lblManualSecret As Global.System.Web.UI.WebControls.Label
+    
+    '''<summary>
+    '''txtToken control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtToken As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''butAuthonticate control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents butAuthonticate As Global.System.Web.UI.WebControls.Button
+    
+    '''<summary>
+    '''lnkRetry control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents lnkRetry As Global.System.Web.UI.WebControls.HyperLink
     
     '''<summary>
     '''divError control.

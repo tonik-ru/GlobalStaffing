@@ -106,14 +106,16 @@ Public Class SessionBasket
                 V.CameTo = Context.Request.QueryString.ToString
             End If
 
-            Dim ip As String = Context.Request.ServerVariables("HTTP_CF_CONNECTING_IP")
-            If String.IsNullOrEmpty(ip) Then
-                ip = Context.Request.ServerVariables("HTTP_X_FORWARDED_FOR")
+            If V.IPAddress = "" Then
+                Dim ip As String = Context.Request.ServerVariables("HTTP_CF_CONNECTING_IP")
                 If String.IsNullOrEmpty(ip) Then
-                    ip = Context.Request.ServerVariables("REMOTE_ADDR")
+                    ip = Context.Request.ServerVariables("HTTP_X_FORWARDED_FOR")
+                    If String.IsNullOrEmpty(ip) Then
+                        ip = Context.Request.ServerVariables("REMOTE_ADDR")
+                    End If
                 End If
+                V.IPAddress = ip
             End If
-            V.IPAddress = ip
 
             Dim C2 As Web.HttpCookie = Context.Request.Cookies("authorizedDevice")
             If C2 IsNot Nothing Then
@@ -145,7 +147,7 @@ Public Class SessionBasket
                         Else
                             C.Item("rec") = Now.ToString
                             C.Item("s") = sessionID
-                            C.Item("userID") = Visitor.Customer.User.ID
+                            C.Item("userID") = value.Customer.User.ID
                             C.Expires = Now.AddHours(visitorCacheHours)
                             Try
                                 Context.Response.Cookies.Remove("visitorSession")

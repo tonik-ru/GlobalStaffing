@@ -11,11 +11,7 @@
 
         WelcomeText = SessionBasket.CurrentVisitor?.Customer?.User.Fname
         If WelcomeText <> "" Then
-            If SessionBasket.CurrentVisitor?.Customer?.User.SuperUser Then
-                WelcomeText = "<a Class='navbar-brand' href='/Users'>" & WelcomeText & "</a>"
-            Else
-                WelcomeText = "<a Class='navbar-brand'>" & WelcomeText & "</a>"
-            End If
+            WelcomeText = "<a Class='navbar-brand' href='/Users'>" & WelcomeText & "</a>"
         Else
             WelcomeText = "<a Class='navbar-brand' href='/Login'>Login</a>"
         End If
