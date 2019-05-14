@@ -46,7 +46,7 @@ Public Class Login
 
     Private Sub RenderCode(V As Visitor)
         Dim authenticator As New TwoFactorAuthenticator
-        Dim result As SetupCode = authenticator.GenerateSetupCode("GlobalStaffing", "Login", V.Customer.User.TwoFactorKey, 300, 300)
+        Dim result As SetupCode = authenticator.GenerateSetupCode("GlobalStaffing", "Login", V.Customer.User.TwoFactorKeyID, 300, 300)
         imgQR.ImageUrl = result.QrCodeSetupImageUrl
         lblManualSecret.Text = result.ManualEntryKey
     End Sub
@@ -54,7 +54,7 @@ Public Class Login
     Private Sub butAuthonticate_Click(sender As Object, e As EventArgs) Handles butAuthonticate.Click
         Try
             Dim authenticator As New TwoFactorAuthenticator
-            Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.Customer.User.TwoFactorKey, txtToken.Text)
+            Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.Customer.User.TwoFactorKeyID, txtToken.Text)
             If IsValid = False Then
                 Master.ShowError("Invalid Code")
             Else

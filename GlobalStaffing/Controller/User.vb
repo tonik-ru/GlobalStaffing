@@ -4,7 +4,7 @@ Public Class User
     Public Property Username As String
     Public Property Fname As String
     Public Property Lname As String
-    Public Property TwoFactorKey As String
+    Public Property TwoFactorKeyID As String
     Public Property AllowTransfer As Boolean
     Public Property AllowProfiles As Boolean
     Public Property AllowInvoices As Boolean

@@ -20,7 +20,7 @@ Public Class Global_asax
 
             Select Case Request.Url.AbsolutePath
                 Case "/Profiles", "/Transfer", "/Users", "/Addresses/Profile", "/Addresses/Invoice", "/Schedule", "/Transactions"
-                    'TODO: extra vaidation based on user permissions
+
                     If SessionBasket.CurrentVisitor.IsLoggedIn = False Then
                         SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
                         Response.Redirect("~/Login", True)
@@ -30,6 +30,40 @@ Public Class Global_asax
                         Response.Redirect("~/Login?authonticate=1", True)
                         Exit Sub
                     End If
+
+                    Dim U As User = SessionBasket.CurrentVisitor.Customer.User
+                    Dim permssions As Integer = 0
+                    If U.SuperUser = False AndAlso U.AllowInvoices = False Then
+                        Select Case Request.Url.AbsolutePath
+                            Case "/Addresses/Invoice", "/Transactions"
+                                Response.Redirect("~/", True)
+                        End Select
+                    Else
+                        permssions += 1
+                    End If
+                    If U.SuperUser = False AndAlso U.AllowProfiles = False Then
+                        Select Case Request.Url.AbsolutePath
+                            Case "/Profiles", "/Addresses/Profile"
+                                Response.Redirect("~/", True)
+                        End Select
+                    Else
+                        permssions += 1
+                    End If
+                    If U.SuperUser = False AndAlso U.AllowTransfer = False Then
+                        Select Case Request.Url.AbsolutePath
+                            Case "/Transfer", "/Schedule"
+                                Response.Redirect("~/", True)
+                        End Select
+                    Else
+                        permssions += 1
+                    End If
+                    If permssions < 3 Then
+                        Select Case Request.Url.AbsolutePath
+                            Case "/Users"
+                                Response.Redirect("~/", True)
+                        End Select
+                    End If
+
                 Case Else
                     SessionBasket.WaitingURL = ""
             End Select

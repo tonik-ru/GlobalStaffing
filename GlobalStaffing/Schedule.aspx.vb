@@ -15,12 +15,18 @@ Public Class Schedule
                         ValidateFields(id)
 
                         If errorFields.Count = 0 Then
-                            SaveSchedule(id, Request.Form("cboType" & id), Request.Form("cboProfile" & id), Request.Form("txtStartDate" & id), Request.Form("cboInterval" & id), Request.Form("txtAmount" & id))
+                            SaveSchedule(id, Request.Form("cboType" & id), Request.Form("cboProfile" & id), Request.Form("txtStartDate" & id), Request.Form("cboInterval" & id), Request.Form("cboCoin" & id), Request.Form("txtAmount" & id))
                             Master.ShowInfo("Save Successful")
                         Else
                             preserveInputValues = True
                             Master.ShowError(Join(errorText.ToArray, "<br/>"))
                         End If
+                    Case "remove"
+                        Dim id As String = Request.Form("__EVENTARGUMENT")
+
+                        SaveSchedule(id, -1, Request.Form("cboProfile" & id), Request.Form("txtStartDate" & id), Request.Form("cboInterval" & id), Request.Form("cboCoin" & id), Request.Form("txtAmount" & id))
+
+                        Master.ShowInfo("Save Successful")
                 End Select
             End If
 
@@ -46,8 +52,19 @@ Public Class Schedule
         End If
     End Sub
 
-    Private Sub SaveSchedule(id As Integer, Type As Integer, Profile As Integer, StartDate As DateTime, Interval As Integer, Amount As Decimal)
+    Private Sub SaveSchedule(id As Integer, Type As Integer, Profile As Integer, StartDate As DateTime, Interval As Integer, FromCoinCode As String, Amount As Decimal)
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", id))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+        params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
+        params.Add(New SqlParameter("@destinationProfileID", Profile))
+        params.Add(New SqlParameter("@startDate", StartDate))
+        params.Add(New SqlParameter("@interval", Interval))
+        params.Add(New SqlParameter("@coinCode", FromCoinCode))
+        params.Add(New SqlParameter("@amount", Amount))
+        params.Add(New SqlParameter("@type", Type))
 
+        DB.ExecuteDT(CN, "spSaveSchedule", params.ToArray)
         SessionBasket.Schedules = Nothing
     End Sub
 
@@ -61,7 +78,7 @@ Public Class Schedule
         output.AppendLine("<div Class='ct_col'>Type</div><div Class='ct_col'>Profile</div><div Class='ct_col'>Start Date</div><div Class='ct_col'>Interval</div><div Class='ct_col'>Amount</div><div Class='ct_col'>Coin</div><div class='ct_col action'></div>")
         output.AppendLine("</div>")
 
-        Dim types As List(Of KeyValuePair(Of Integer, String)) = SessionBasket.TransactionTypes.Where(Function(x) x.Key > 2).ToList
+        Dim types As List(Of KeyValuePair(Of Integer, String)) = SessionBasket.TransactionTypes.Where(Function(x) x.Key > 3).ToList
         Dim dtProfiles As DataTable = SessionBasket.Profiles
         Dim disabled As String = "disabled"
         Dim read As String = "readonly"

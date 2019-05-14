@@ -6,6 +6,12 @@
             document.getElementById("<%=hAction.ClientID %>").value = "save";
             __doPostBack('<%= updProfiles.ClientID  %>', id);
         }
+        function removeProfile(e, id) {
+            if (confirm('Are you sure?')) {
+                document.getElementById("<%=hAction.ClientID %>").value = "remove";
+                __doPostBack('<%= updProfiles.ClientID  %>', id);
+            }
+        }
     </script>
     <h2><%: Title %>.</h2>
 

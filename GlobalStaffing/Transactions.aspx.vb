@@ -21,7 +21,7 @@ Public Class Transactions
                 Next
 
                 cboDebitsType.Items.Add(New ListItem("< any >", ""))
-                For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionTypes.Where(Function(x) x.Key > 0).ToList
+                For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionTypes.Where(Function(x) x.Key > 1).ToList
                     cboDebitsType.Items.Add(New ListItem(type.Value, type.Key))
                 Next
 
@@ -57,8 +57,15 @@ Public Class Transactions
             Else
                 Select Case hAction.Value
                     Case "note"
-                        Debug.Print(hTransactionID.Value)
-                        Debug.Print(hActionValue.Value)
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@id", hTransactionID.Value))
+                        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+                        params.Add(New SqlParameter("@notes", hActionValue.Value))
+
+                        DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+
+                        Master.ShowInfo("Save Successful")
+
                         BuildReport(Nothing)
                     Case "invoice"
                         BuildReport(Nothing)
@@ -83,10 +90,14 @@ Public Class Transactions
         Try
             hTabActive.Value = "Credit"
 
-            Dim CM As New SqlCommand("select * from transactions where customerID = " & SessionBasket.CurrentVisitor.Customer.ID, CN)
-            Dim DA As New SqlDataAdapter(CM)
-            Dim DT As New DataTable
-            DA.Fill(DT)
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+            params.Add(New SqlParameter("@type", 1))
+            If txtCreditsFromDate.Text <> "" Then params.Add(New SqlParameter("@fromDt", txtCreditsFromDate.Text))
+            If txtCreditsToDate.Text <> "" Then params.Add(New SqlParameter("@toDt", txtCreditsToDate.Text))
+            If cboCreditsInvoice.SelectedValue <> "" Then params.Add(New SqlParameter("@invoice", cboCreditsInvoice.SelectedValue))
+
+            Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
 
             SessionBasket.LastTransactionReport = DT
 
@@ -101,10 +112,16 @@ Public Class Transactions
         Try
             hTabActive.Value = "Debit"
 
-            Dim CM As New SqlCommand("select * from transactions where customerID = " & SessionBasket.CurrentVisitor.Customer.ID, CN)
-            Dim DA As New SqlDataAdapter(CM)
-            Dim DT As New DataTable
-            DA.Fill(DT)
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+            params.Add(New SqlParameter("@type", If(cboDebitsType.SelectedValue <> "", cboDebitsType.SelectedValue, -1)))
+            If txtDebitsFromDate.Text <> "" Then params.Add(New SqlParameter("@fromDt", txtDebitsFromDate.Text))
+            If txtDebitsToDate.Text <> "" Then params.Add(New SqlParameter("@toDt", txtDebitsToDate.Text))
+            If cboDebitsProfile.SelectedValue <> "" Then params.Add(New SqlParameter("@profileID", cboDebitsProfile.SelectedValue))
+            If cboDebitsStatus.SelectedValue <> "" Then params.Add(New SqlParameter("@status", cboDebitsStatus.SelectedValue))
+            If cboDebitInvoice.SelectedValue <> "" Then params.Add(New SqlParameter("@invoice", cboDebitInvoice.SelectedValue))
+
+            Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
 
             SessionBasket.LastTransactionReport = DT
 
@@ -120,10 +137,13 @@ Public Class Transactions
         Try
             hTabActive.Value = "Schedule"
 
-            Dim CM As New SqlCommand("select *, 'nextTransaction' = '6/1/2019', 'lastTransaction' = '1/1/2019' from transactionSchedule where customerID = " & SessionBasket.CurrentVisitor.Customer.ID, CN)
-            Dim DA As New SqlDataAdapter(CM)
-            Dim DT As New DataTable
-            DA.Fill(DT)
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+            If txtScheduleFromDate.Text <> "" Then params.Add(New SqlParameter("@fromDt", txtScheduleFromDate.Text))
+            If txtScheduleToDate.Text <> "" Then params.Add(New SqlParameter("@toDt", txtScheduleToDate.Text))
+            If choScheduleProfile.SelectedValue <> "" Then params.Add(New SqlParameter("@profileID", choScheduleProfile.SelectedValue))
+
+            Dim DT As DataTable = DB.ExecuteDT(CN, "spGetSchedules", params.ToArray)
 
             SessionBasket.LastTransactionReport = DT
 
@@ -135,14 +155,16 @@ Public Class Transactions
 
     Private Sub BuildReport(DT As DataTable)
         Dim output As New StringBuilder
-        Dim outputContainer As HtmlGenericControl
+        Dim outputContainer As HtmlGenericControl = Nothing
+        Dim totalMoney As Decimal
+        Dim totalTransactions As Integer
 
         output.AppendLine("<div class='customTable'>")
 
         output.AppendLine("<div Class='ct_row'>")
-        output.Append("<div class='ct_col'>Total: $0</div>")
-        output.Append("<div class='ct_col'>Transactions: 5</div>")
-        output.Append("<div class='ct_col'><a href='#'>Export</a></div>")
+        output.Append("<div class='ct_col'>Total: ~totalMoney~</div>")
+        output.Append("<div class='ct_col'>Transactions: ~totalTransactions~</div>")
+        output.Append("<div class='ct_col'><a href='javascript:void(alert(""not ready""))'>Export</a></div>")
         output.AppendLine("</div>")
 
         Select Case hTabActive.Value
@@ -173,11 +195,13 @@ Public Class Transactions
                     output.Append("<div class='ct_col'>" & R("lastTransaction") & "</div>")
 
                     output.AppendLine("</div>")
+
+                    totalTransactions += 1
                 Next
 
             Case "Debit"
                 If DT Is Nothing Then
-                    butSearchSchedule_Click(Me, EventArgs.Empty)
+                    butSearchDebits_Click(Me, EventArgs.Empty)
                     Exit Sub
                 End If
 
@@ -216,6 +240,9 @@ Public Class Transactions
                             "</div>")
 
                     output.AppendLine("</div>")
+
+                    totalTransactions += 1
+                    totalMoney += R("toAmountFiat")
                 Next
             Case "Credit"
                 If DT Is Nothing Then
@@ -252,13 +279,16 @@ Public Class Transactions
                             "</div>")
 
                     output.AppendLine("</div>")
+
+                    totalTransactions += 1
+                    totalMoney += R("toAmountFiat")
                 Next
 
         End Select
 
         output.AppendLine("</div>")
 
-        outputContainer.Controls.Add(New LiteralControl(output.ToString))
+        outputContainer.Controls.Add(New LiteralControl(output.ToString.Replace("~totalTransactions~", totalTransactions).Replace("~totalMoney~", totalMoney)))
     End Sub
 
 End Class

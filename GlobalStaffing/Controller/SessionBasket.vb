@@ -200,10 +200,10 @@ Public Class SessionBasket
                     cache.Insert("lock-" & key, "lock", New CreatePolicy(5), False, False)
 
                     Try
-                        Dim CM As New SqlCommand("select * from customerAddress where deleteDate is null and customerID = " & CurrentVisitor.Customer.ID, CN)
-                        Dim DA As New SqlDataAdapter(CM)
-                        DT = New DataTable
-                        DA.Fill(DT)
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@customerID", CurrentVisitor.Customer.ID))
+                        DT = DB.ExecuteDT(CN, "spGetAddresses", params.ToArray)
+
                         cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
 
                     Catch ex As Exception
@@ -249,10 +249,10 @@ Public Class SessionBasket
                     cache.Insert("lock-" & key, "lock", New CreatePolicy(5), False, False)
 
                     Try
-                        Dim CM As New SqlCommand("select * from destinationProfile where deleteDate is null and customerID = " & CurrentVisitor.Customer.ID, CN)
-                        Dim DA As New SqlDataAdapter(CM)
-                        DT = New DataTable
-                        DA.Fill(DT)
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@customerID", CurrentVisitor.Customer.ID))
+                        DT = DB.ExecuteDT(CN, "spGetProfiles", params.ToArray)
+
                         cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
 
                     Catch ex As Exception
@@ -298,10 +298,10 @@ Public Class SessionBasket
                     cache.Insert("lock-" & key, "lock", New CreatePolicy(5), False, False)
 
                     Try
-                        Dim CM As New SqlCommand("select * from transactionSchedule where deleteDate is null and customerID = " & CurrentVisitor.Customer.ID, CN)
-                        Dim DA As New SqlDataAdapter(CM)
-                        DT = New DataTable
-                        DA.Fill(DT)
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@customerID", CurrentVisitor.Customer.ID))
+                        DT = DB.ExecuteDT(CN, "spGetSchedules", params.ToArray)
+
                         cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
 
                     Catch ex As Exception

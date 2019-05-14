@@ -16,6 +16,8 @@ Public Class Users
                     Case "remove"
                         Dim id As String = Request.Form("__EVENTARGUMENT")
                         RemoveUser(id)
+                    Case "customer"
+                        SaveCustomer()
                 End Select
             End If
 
@@ -37,16 +39,12 @@ Public Class Users
     End Sub
 
     Private Sub BuildCustomer()
-        Dim CM As New SqlCommand("select * from customer", CN)
-        Dim DA As New SqlDataAdapter(CM)
-        Dim DT As New DataTable
-        DA.Fill(DT)
-
-        txtWallet.Text = DT.Rows(0).Item("entryWallet").ToString
+        Dim C As Customer = SessionBasket.CurrentVisitor.Customer
+        txtWallet.Text = C.EntryWallet
         txtPrivateKey.Text = ""
-        txtServiceWallet.Text = DT.Rows(0).Item("serviceWallet").ToString
-        txtServiceFee.Text = DT.Rows(0).Item("serviceFee").ToString
-        txtTaxFee.Text = DT.Rows(0).Item("taxFee").ToString
+        txtServiceWallet.Text = C.ServiceWallet
+        txtServiceFee.Text = C.ServiceFee
+        txtTaxFee.Text = C.TaxFee
     End Sub
     Private Sub BuildUserGrid()
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID)})
@@ -115,6 +113,8 @@ Public Class Users
         params.Add(New SqlParameter("@allowProfiles", DBNull.Value))
         params.Add(New SqlParameter("@allowInvoices", DBNull.Value))
         params.Add(New SqlParameter("@password", ""))
+        params.Add(New SqlParameter("@twoFactorKeyID", ""))
+
 
         DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
@@ -125,6 +125,33 @@ Public Class Users
         If Username = "" Then
             CType(Page.Master, SiteMaster).ShowError("Username cannot be blank")
         Else
+            Dim pharse As String = ""
+            If ID <= 0 Then
+                Dim R As Random = New Random(Now.Millisecond)
+
+                Dim i As Integer
+
+                Dim LetterCode As Integer = 0
+                pharse = ""
+                For i = 1 To 7
+                    If R.Next(1, 3) = 1 Then
+                        LetterCode = Math.Min(R.Next(65, 91), 90)
+                    Else
+                        LetterCode = Math.Min(R.Next(48, 58), 57)
+                    End If
+
+                    If pharse <> "" Then
+                        If Asc(Right(pharse, 1)) = LetterCode OrElse Chr(LetterCode) = "O" Then
+                            i = i - 1
+                        Else
+                            pharse &= Chr(LetterCode)
+                        End If
+                    Else
+                        pharse = Chr(LetterCode)
+                    End If
+                Next
+            End If
+
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.Customer.User.ID))
             params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
@@ -136,6 +163,7 @@ Public Class Users
             params.Add(New SqlParameter("@allowProfiles", Convert.ToInt16(AllowProfiles)))
             params.Add(New SqlParameter("@allowInvoices", Convert.ToInt16(AllowInvoices)))
             params.Add(New SqlParameter("@password", ""))
+            params.Add(New SqlParameter("@twoFactorKeyID", pharse)) 'TODO:getVaultID
 
             DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
@@ -160,6 +188,8 @@ Public Class Users
             params.Add(New SqlParameter("@allowTransfer", DBNull.Value))
             params.Add(New SqlParameter("@allowProfiles", DBNull.Value))
             params.Add(New SqlParameter("@allowInvoices", DBNull.Value))
+            params.Add(New SqlParameter("@twoFactorKeyID", DBNull.Value))
+
 
             DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
@@ -167,6 +197,40 @@ Public Class Users
         End If
     End Sub
 
+    Private Sub SaveCustomer()
+        Dim C As Customer = SessionBasket.CurrentVisitor.Customer
+
+
+        Dim keyID As String = ""
+        If txtPrivateKey.Text <> "" Then
+            keyID = "" 'TODO:get VaultID
+        End If
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", C.ID))
+        params.Add(New SqlParameter("@entryWallet", txtWallet.Text))  'TODO: validate wallet type
+        If keyID <> "" Then
+            params.Add(New SqlParameter("@privateKeyID", keyID))
+            C.WalletKeyID = keyID
+        End If
+        params.Add(New SqlParameter("@serviceWallet", txtServiceWallet.Text))  'TODO: validate wallet type
+        params.Add(New SqlParameter("@serviceFee", txtServiceFee.Text))
+        params.Add(New SqlParameter("@taxFee", txtTaxFee.Text))
+        If txtToken.Text <> "" Then
+            params.Add(New SqlParameter("accountingToken", txtToken.Text))
+        End If
+
+        C.EntryWallet = txtWallet.Text
+        C.ServiceWallet = txtServiceWallet.Text
+        C.ServiceFee = txtServiceFee.Text
+        C.TaxFee = txtTaxFee.Text
+
+        SessionBasket.Visitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+
+        DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+
+        CType(Page.Master, SiteMaster).ShowInfo("Save Successful")
+    End Sub
 
     Function ValidatePassword(ByVal pwd As String, Optional ByVal minLength As Integer = 8, Optional ByVal numUpper As Integer = 1, Optional ByVal numLower As Integer = 1, Optional ByVal numNumbers As Integer = 1, Optional ByVal numSpecial As Integer = 0) As Boolean
 

@@ -73,7 +73,7 @@ Public Class Visitor
                 Customer.User = New User() With {
                     .ID = DS.Tables(3).Rows(0).Item("id"),
                     .Username = DS.Tables(3).Rows(0).Item("Username").ToString,
-                    .TwoFactorKey = DS.Tables(3).Rows(0).Item("twoFactorKey").ToString,
+                    .TwoFactorKeyID = DS.Tables(3).Rows(0).Item("twoFactorKeyID").ToString,
                     .Fname = DS.Tables(3).Rows(0).Item("fname").ToString,
                     .Lname = DS.Tables(3).Rows(0).Item("lname").ToString,
                     .AllowInvoices = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("AllowInvoices")),

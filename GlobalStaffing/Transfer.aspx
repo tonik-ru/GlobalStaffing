@@ -1,6 +1,11 @@
 ﻿<%@ Page Title="Transfer" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Transfer.aspx.vb" Inherits="GlobalStaffing.Transfer" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
+    <script>
+        function saveTransfer() {
+            __doPostBack('', '');
+        }
+    </script>
     <h2><%: Title %></h2>
    
     <div id="divTransaction" runat="server" style="width:400px;">
@@ -20,6 +25,6 @@
         <br />
         Note <asp:TextBox ID="txtNote" runat="server" CssClass="form-control"></asp:TextBox> 
         <br />
-        <input id="butSaveTransfer" type="button" value="Transfer" onclick="javascript:void(0)" class="btn btn-primary" />
+        <asp:Button ID="butSaveTransfer" runat="server" Text="Initiate Transfer" CssClass="btn btn-primary" />
     </div>
 </asp:Content>

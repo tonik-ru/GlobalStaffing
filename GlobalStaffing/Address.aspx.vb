@@ -3,51 +3,86 @@
 Public Class Address
     Inherits PageBase
 
+    Dim typeID As Integer
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
-        Dim type As String
-        type = Page.RouteData.Values("type")
-        If String.IsNullOrEmpty(type) Then
-            Response.Redirect("~/", True)
-        ElseIf type = "Invoice" Then
-            Me.Title = "Invoice Addresses"
-        ElseIf type = "Profile" Then
-            Me.Title = "Profile Addresses"
-        Else
-            Response.Redirect("~/", True)
-            Exit Sub
-        End If
+        Try
+            Dim type As String
 
-        Master.ClearErrors()
+            type = Page.RouteData.Values("type")
+            If String.IsNullOrEmpty(type) Then
+                Response.Redirect("~/", True)
+            ElseIf type = "Invoice" Then
+                Me.Title = "Invoice Addresses"
+                typeID = 1
+            ElseIf type = "Profile" Then
+                Me.Title = "Profile Addresses"
+                typeID = 2
+            Else
+                Response.Redirect("~/", True)
+                Exit Sub
+            End If
 
-        If Me.IsPostBack Then
-            Select Case hAction.Value
-                Case "save"
-                    Dim id As String = Request.Form("__EVENTARGUMENT")
+            Master.ClearErrors()
 
-                    ValidateFields(id)
+            If Me.IsPostBack Then
+                Select Case hAction.Value
+                    Case "save"
+                        Dim id As String = Request.Form("__EVENTARGUMENT")
+
+                        ValidateFields(id)
 
 
-                    If errorFields.Count = 0 Then
-                        SaveAddress(id, Request.Form("txtName" & id), Request.Form("txtCompany" & id), Request.Form("txtCountry" & id), Request.Form("txtAddress1" & id), Request.Form("txtAddress2" & id) _
-                                , Request.Form("txtCity" & id), Request.Form("txtState" & id), Request.Form("txtZip" & id), Request.Form("txtPhone" & id), Request.Form("txtVendor" & id), Request.Form("txtCategory" & id))
+                        If errorFields.Count = 0 Then
+                            SaveAddress(id, typeID, Request.Form("txtName" & id), Request.Form("txtCompany" & id), Request.Form("txtCountry" & id), Request.Form("txtAddress1" & id), Request.Form("txtAddress2" & id) _
+                                    , Request.Form("txtCity" & id), Request.Form("txtState" & id), Request.Form("txtZip" & id), Request.Form("txtPhone" & id), Request.Form("txtVendor" & id), Request.Form("txtCategory" & id))
+
+                            Master.ShowInfo("Save Successful")
+                        Else
+                            Master.ShowError(Join(errorText.ToArray, "<br/>"))
+                        End If
+                    Case "remove"
+                        Dim id As String = Request.Form("__EVENTARGUMENT")
+
+                        SaveAddress(id, 0, Request.Form("txtName" & id), Request.Form("txtCompany" & id), Request.Form("txtCountry" & id), Request.Form("txtAddress1" & id), Request.Form("txtAddress2" & id) _
+                                    , Request.Form("txtCity" & id), Request.Form("txtState" & id), Request.Form("txtZip" & id), Request.Form("txtPhone" & id), Request.Form("txtVendor" & id), Request.Form("txtCategory" & id))
 
                         Master.ShowInfo("Save Successful")
-                    Else
-                        Master.ShowError(Join(errorText.ToArray, "<br/>"))
-                    End If
 
-            End Select
-        End If
+                End Select
+            End If
 
-        hAction.Value = ""
-        BuildAddressGrid(type)
+            hAction.Value = ""
+            BuildAddressGrid(type)
+        Catch ex As Exception
+            Master.ShowSystemError(ex.ToString)
+        End Try
+
     End Sub
 
     Private Sub ValidateFields(id As String)
         'TODO: address validation
     End Sub
 
-    Private Sub SaveAddress(Id As Integer, Name As String, Company As String, Country As String, Address1 As String, Address2 As String, City As String, State As String, Zip As String, Phone As String, AccountingVendor As String, AccountingCategory As String)
+    Private Sub SaveAddress(Id As Integer, TypeID As Integer, Name As String, Company As String, Country As String, Address1 As String, Address2 As String, City As String, State As String, Zip As String, Phone As String, AccountingVendor As String, AccountingCategory As String)
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", Id))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+        params.Add(New SqlParameter("@company", Company))
+        params.Add(New SqlParameter("@address1", Address1))
+        params.Add(New SqlParameter("@address2", Address2))
+        params.Add(New SqlParameter("@city", City))
+        params.Add(New SqlParameter("@state", State))
+        params.Add(New SqlParameter("@zip", Zip))
+        params.Add(New SqlParameter("@country", Country))
+        params.Add(New SqlParameter("@name", Name))
+        params.Add(New SqlParameter("@phone", Phone))
+        params.Add(New SqlParameter("@type", TypeID))
+        params.Add(New SqlParameter("@accountingVendor", AccountingVendor))
+        params.Add(New SqlParameter("@accountingCategory", AccountingCategory))
+        params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
+
+
+        DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
 
         SessionBasket.Addresses = Nothing
     End Sub
@@ -67,7 +102,7 @@ Public Class Address
         End If
         output.AppendLine("</div>")
 
-        For Each R As DataRow In DT.Rows
+        For Each R As DataRow In DT.Select("type = " & typeID)
             Dim id As String = R("id")
             output.AppendLine("<div Class='ct_row'>")
 

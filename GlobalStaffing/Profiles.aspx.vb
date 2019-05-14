@@ -24,6 +24,14 @@ Public Class Profiles
                             preserveInputValues = True
                             Master.ShowError(Join(errorText.ToArray, "<br/>"))
                         End If
+                    Case "remove"
+                        Dim id As String = Request.Form("__EVENTARGUMENT")
+
+                        SaveProfile(ID, Request.Form("txtName" & ID), Request.Form("cboAddress" & ID), -1, Request.Form("txtAPIkey" & ID), Request.Form("txtSecretKey" & ID) _
+                                , Request.Form("txtWallet" & ID), Request.Form("cboCoin" & ID), Request.Form("txtLimit" & ID), Common.ConvertBoolean(Request.Form("chkPayroll" & ID)))
+
+                        Master.ShowInfo("Save Successful")
+
                 End Select
             End If
 
@@ -63,6 +71,21 @@ Public Class Profiles
     End Sub
 
     Private Sub SaveProfile(Id As Integer, Name As String, AddressID As String, TypeID As String, APIKey As String, SecretKey As String, Wallet As String, CoinCode As String, Limit As String, Payroll As Boolean)
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", Id))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+        params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
+        params.Add(New SqlParameter("@name", Name))
+        params.Add(New SqlParameter("@AddressID", Val(AddressID)))
+        params.Add(New SqlParameter("@Type", TypeID))
+        params.Add(New SqlParameter("@APIKey", APIKey))
+        params.Add(New SqlParameter("@secretKeyID", SecretKey)) 'TODO:getVaultID
+        params.Add(New SqlParameter("@destinationWallet", Wallet))
+        params.Add(New SqlParameter("@toCoinCode", CoinCode))
+        params.Add(New SqlParameter("@fiatLimit30day", Limit))
+        params.Add(New SqlParameter("@payrollTransfer", Convert.ToInt16(Payroll)))
+
+        DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
 
         SessionBasket.Profiles = Nothing
     End Sub
@@ -89,8 +112,8 @@ Public Class Profiles
 
             output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtName" & id) & "' " & read & " type='text' id='txtName" & id & "' name='txtName" & id & "' value='" & R("name").ToString & "' /></div>")
             output.Append("<div class='ct_col'><select class='form-control" & ErrorTag("cboAddress" & id) & "' " & disabled & " id='cboAddress" & id & "' name='cboAddress" & id & "'>")
-            'TODO filter proper type:
-            For Each rowA As DataRow In dtAddresses.Select '("type=2")
+
+            For Each rowA As DataRow In dtAddresses.Select("type=2")
                 output.Append("<option value='" & rowA("id") & "' " & If(R("addressID") = rowA("id"), " selected='selected' ", "") & ">" & rowA("Name") & "</Option>")
             Next
             output.Append("</select></div>")
@@ -127,8 +150,8 @@ Public Class Profiles
 
         output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtName0") & "' type='text' id='txtName0' name='txtName0' value='" & InputValue("txtName0", "") & "' placeholder='Name...' /></div>")
         output.Append("<div class='ct_col'><select class='form-control" & ErrorTag("cboAddress0") & "' id='cboAddress0' name='cboAddress0'>")
-        'TODO filter proper type:
-        For Each rowA As DataRow In dtAddresses.Select '("type=2")
+
+        For Each rowA As DataRow In dtAddresses.Select("type=2")
             output.Append("<option value='" & rowA("id") & "'>" & rowA("Name") & "</Option>")
         Next
         output.Append("</select></div>")
