@@ -1,4 +1,5 @@
 ﻿Imports System.Data.SqlClient
+Imports VaultClient
 
 Public Class Users
     Inherits PageBase
@@ -54,7 +55,7 @@ Public Class Users
         Dim read As String = "readonly"
 
         output.AppendLine("<div class='customTable'>")
-                output.AppendLine("<div Class='ct_thead'>")
+        output.AppendLine("<div Class='ct_thead'>")
         output.AppendLine("<div Class='ct_col'>Username</div><div Class='ct_col'>First</div><div Class='ct_col'>Last</div><div Class='ct_col center ct_small'>Transfers</div><div Class='ct_col center ct_small'>Profiles</div><div Class='ct_col center ct_small'>Invoices</div><div class='ct_col action extraicon'></div>")
         output.AppendLine("</div>")
 
@@ -150,7 +151,16 @@ Public Class Users
                         pharse = Chr(LetterCode)
                     End If
                 Next
+
+                Dim vault As New DataManager(Nothing) With {
+                  .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                  .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                  .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                Dim temp As IStorageKey = vault.AddString(pharse)
+                pharse = temp.EncodedKey
             End If
+
 
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.Customer.User.ID))
@@ -163,7 +173,7 @@ Public Class Users
             params.Add(New SqlParameter("@allowProfiles", Convert.ToInt16(AllowProfiles)))
             params.Add(New SqlParameter("@allowInvoices", Convert.ToInt16(AllowInvoices)))
             params.Add(New SqlParameter("@password", ""))
-            params.Add(New SqlParameter("@twoFactorKeyID", pharse)) 'TODO:getVaultID
+            If String.IsNullOrEmpty(pharse) = False Then params.Add(New SqlParameter("@twoFactorKeyID", pharse))
 
             DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
@@ -203,7 +213,20 @@ Public Class Users
 
         Dim keyID As String = ""
         If txtPrivateKey.Text <> "" Then
-            keyID = "" 'TODO:get VaultID
+            Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+
+            If String.IsNullOrEmpty(C.WalletKeyID) = False Then
+                If String.IsNullOrEmpty(C.WalletKeyID) = False Then
+                    vault.RemoveData(New StorageKey(C.WalletKeyID))
+                End If
+
+                Dim temp As IStorageKey = vault.AddString(txtPrivateKey.Text)
+                keyID = temp.EncodedKey
+            End If
         End If
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", C.ID))

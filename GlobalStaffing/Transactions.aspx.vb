@@ -68,6 +68,8 @@ Public Class Transactions
 
                         BuildReport(Nothing)
                     Case "invoice"
+                        'TODO: save invoice
+
                         BuildReport(Nothing)
                     Case Else
                         If DT IsNot Nothing Then

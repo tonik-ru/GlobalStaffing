@@ -1,4 +1,5 @@
 ﻿Imports System.Data.SqlClient
+Imports VaultClient
 
 Public Class Profiles
     Inherits PageBase
@@ -27,8 +28,8 @@ Public Class Profiles
                     Case "remove"
                         Dim id As String = Request.Form("__EVENTARGUMENT")
 
-                        SaveProfile(ID, Request.Form("txtName" & ID), Request.Form("cboAddress" & ID), -1, Request.Form("txtAPIkey" & ID), Request.Form("txtSecretKey" & ID) _
-                                , Request.Form("txtWallet" & ID), Request.Form("cboCoin" & ID), Request.Form("txtLimit" & ID), Common.ConvertBoolean(Request.Form("chkPayroll" & ID)))
+                        SaveProfile(id, Request.Form("txtName" & id), Request.Form("cboAddress" & id), -1, Request.Form("txtAPIkey" & id), Request.Form("txtSecretKey" & id) _
+                                , Request.Form("txtWallet" & id), Request.Form("cboCoin" & id), Request.Form("txtLimit" & id), Common.ConvertBoolean(Request.Form("chkPayroll" & id)))
 
                         Master.ShowInfo("Save Successful")
 
@@ -71,6 +72,24 @@ Public Class Profiles
     End Sub
 
     Private Sub SaveProfile(Id As Integer, Name As String, AddressID As String, TypeID As String, APIKey As String, SecretKey As String, Wallet As String, CoinCode As String, Limit As String, Payroll As Boolean)
+        If String.IsNullOrEmpty(SecretKey) = False Then
+            Dim vault As New DataManager(Nothing) With {
+                .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+            If Id > 0 Then
+                Dim R As DataRow = SessionBasket.Profiles.Select("id = " & Id)(0)
+                Dim extKey As String = R("secretKeyID").ToString
+                If String.IsNullOrEmpty(extKey) = False Then
+                    vault.RemoveData(New StorageKey(extKey))
+                End If
+            End If
+
+            Dim temp As IStorageKey = vault.AddString(SecretKey)
+            SecretKey = temp.EncodedKey
+        End If
+
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", Id))
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
@@ -79,7 +98,7 @@ Public Class Profiles
         params.Add(New SqlParameter("@AddressID", Val(AddressID)))
         params.Add(New SqlParameter("@Type", TypeID))
         params.Add(New SqlParameter("@APIKey", APIKey))
-        params.Add(New SqlParameter("@secretKeyID", SecretKey)) 'TODO:getVaultID
+        If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@secretKeyID", SecretKey))
         params.Add(New SqlParameter("@destinationWallet", Wallet))
         params.Add(New SqlParameter("@toCoinCode", CoinCode))
         params.Add(New SqlParameter("@fiatLimit30day", Limit))
