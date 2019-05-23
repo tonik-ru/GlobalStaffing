@@ -126,41 +126,6 @@ Public Class Users
         If Username = "" Then
             CType(Page.Master, SiteMaster).ShowError("Username cannot be blank")
         Else
-            Dim pharse As String = ""
-            If ID <= 0 Then
-                Dim R As Random = New Random(Now.Millisecond)
-
-                Dim i As Integer
-
-                Dim LetterCode As Integer = 0
-                pharse = ""
-                For i = 1 To 7
-                    If R.Next(1, 3) = 1 Then
-                        LetterCode = Math.Min(R.Next(65, 91), 90)
-                    Else
-                        LetterCode = Math.Min(R.Next(48, 58), 57)
-                    End If
-
-                    If pharse <> "" Then
-                        If Asc(Right(pharse, 1)) = LetterCode OrElse Chr(LetterCode) = "O" Then
-                            i = i - 1
-                        Else
-                            pharse &= Chr(LetterCode)
-                        End If
-                    Else
-                        pharse = Chr(LetterCode)
-                    End If
-                Next
-
-                Dim vault As New DataManager(Nothing) With {
-                  .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                  .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                  .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
-                Dim temp As IStorageKey = vault.AddString(pharse)
-                pharse = temp.EncodedKey
-            End If
-
 
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.Customer.User.ID))
@@ -173,7 +138,6 @@ Public Class Users
             params.Add(New SqlParameter("@allowProfiles", Convert.ToInt16(AllowProfiles)))
             params.Add(New SqlParameter("@allowInvoices", Convert.ToInt16(AllowInvoices)))
             params.Add(New SqlParameter("@password", ""))
-            If String.IsNullOrEmpty(pharse) = False Then params.Add(New SqlParameter("@twoFactorKeyID", pharse))
 
             DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 

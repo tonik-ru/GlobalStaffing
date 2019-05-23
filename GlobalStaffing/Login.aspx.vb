@@ -1,4 +1,6 @@
-﻿Imports Google.Authenticator
+﻿Imports System.Data.SqlClient
+Imports Google.Authenticator
+Imports VaultClient
 
 Public Class Login
     Inherits PageBase
@@ -45,10 +47,74 @@ Public Class Login
     End Sub
 
     Private Sub RenderCode(V As Visitor)
+        Dim qrNeeded As Boolean = False
+        If V.Customer.User.TwoFactorKeyID = "" Then
+            qrNeeded = True
+
+            Dim R As Random = New Random(Now.Millisecond)
+
+            Dim i As Integer
+            Dim pharse As String = ""
+            Dim LetterCode As Integer = 0
+
+            For i = 1 To 7
+                If R.Next(1, 3) = 1 Then
+                    LetterCode = Math.Min(R.Next(65, 91), 90)
+                Else
+                    LetterCode = Math.Min(R.Next(48, 58), 57)
+                End If
+
+                If pharse <> "" Then
+                    If Asc(Right(pharse, 1)) = LetterCode OrElse Chr(LetterCode) = "O" Then
+                        i = i - 1
+                    Else
+                        pharse &= Chr(LetterCode)
+                    End If
+                Else
+                    pharse = Chr(LetterCode)
+                End If
+            Next
+
+            Dim vault As New DataManager(Nothing) With {
+              .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+              .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+              .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+            Dim temp As IStorageKey = vault.AddString(pharse)
+            pharse = temp.EncodedKey
+
+
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@operatorUserID", V.Customer.User.ID))
+            params.Add(New SqlParameter("@customerID", V.Customer.ID))
+            params.Add(New SqlParameter("@id", V.Customer.User.ID))
+            params.Add(New SqlParameter("@username", V.Customer.User.Username))
+            params.Add(New SqlParameter("@fname", V.Customer.User.Fname))
+            params.Add(New SqlParameter("@lname", V.Customer.User.Lname))
+            params.Add(New SqlParameter("@allowTransfer", Convert.ToInt16(V.Customer.User.AllowTransfer)))
+            params.Add(New SqlParameter("@allowProfiles", Convert.ToInt16(V.Customer.User.AllowProfiles)))
+            params.Add(New SqlParameter("@allowInvoices", Convert.ToInt16(V.Customer.User.AllowInvoices)))
+            params.Add(New SqlParameter("@password", ""))
+            params.Add(New SqlParameter("@twoFactorKeyID", pharse))
+
+            DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+            V.Customer.User.TwoFactorKeyID = pharse
+            V.IsDirty = True
+            SessionBasket.Visitor = V
+        End If
+
         Dim authenticator As New TwoFactorAuthenticator
         Dim result As SetupCode = authenticator.GenerateSetupCode("GlobalStaffing", "Login", V.Customer.User.TwoFactorKeyID, 300, 300)
-        imgQR.ImageUrl = result.QrCodeSetupImageUrl
-        lblManualSecret.Text = result.ManualEntryKey
+
+        If qrNeeded Then
+            imgQR.ImageUrl = result.QrCodeSetupImageUrl
+            lblManualSecret.Text = result.ManualEntryKey
+        Else
+            imgQR.Visible = False
+            lblManualSecret.Visible = False
+        End If
+
     End Sub
 
     Private Sub butAuthonticate_Click(sender As Object, e As EventArgs) Handles butAuthonticate.Click
