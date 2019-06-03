@@ -244,7 +244,7 @@ Public Class Transactions
                     output.AppendLine("</div>")
 
                     totalTransactions += 1
-                    totalMoney += R("toAmountFiat")
+                    totalMoney += Common.ConvertDecimal(R("toAmountFiat"))
                 Next
             Case "Credit"
                 If DT Is Nothing Then
