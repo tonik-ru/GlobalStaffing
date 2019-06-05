@@ -244,7 +244,7 @@ Public Class Transactions
                     output.AppendLine("</div>")
 
                     totalTransactions += 1
-                    totalMoney += Common.ConvertDecimal(R("toAmountFiat"))
+                    totalMoney += If(R.IsNull("toAmountFiat"), 0D, R("toAmountFiat"))
                 Next
             Case "Credit"
                 If DT Is Nothing Then
@@ -283,7 +283,7 @@ Public Class Transactions
                     output.AppendLine("</div>")
 
                     totalTransactions += 1
-                    totalMoney += R("toAmountFiat")
+                    totalMoney += If(R.IsNull("toAmountFiat"), 0D, R("toAmountFiat"))
                 Next
 
         End Select

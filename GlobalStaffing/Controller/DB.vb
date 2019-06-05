@@ -4,7 +4,7 @@ Public Class DB
     Public Shared Function ExecuteDT(CN As SqlConnection, text As String, params As SqlParameter()) As DataTable
         Dim CM As New SqlCommand(text, CN)
         CM.CommandType = CommandType.StoredProcedure
-        CM.Parameters.AddRange(params)
+        If params IsNot Nothing Then CM.Parameters.AddRange(params)
 
         Dim DA As New SqlDataAdapter(CM)
         Dim DT As New DataTable
@@ -17,7 +17,7 @@ Public Class DB
     Public Shared Function ExecuteDS(CN As SqlConnection, text As String, params As SqlParameter()) As DataSet
         Dim CM As New SqlCommand(text, CN)
         CM.CommandType = CommandType.StoredProcedure
-        CM.Parameters.AddRange(params)
+        If params IsNot Nothing Then CM.Parameters.AddRange(params)
 
         Dim DA As New SqlDataAdapter(CM)
         Dim DS As New DataSet
