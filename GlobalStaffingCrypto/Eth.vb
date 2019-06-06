@@ -30,7 +30,13 @@ Public Class Eth
         Dim TransferEvents As New System.Collections.Concurrent.ConcurrentBag(Of TransferEvent)
         Dim ploop = Parallel.ForEach(coins, Sub(x)
                                                 Dim web3 As New Web3(Url, Nothing, auth.GetBasicAuthenticationHeaderValue())
-                                                'Dim S As New StandardTokenService(web3, x.ContractAddress)
+                                                SyncLock x
+                                                    If x.Decimals < 0 Then
+                                                        Dim S As New StandardTokenService(web3, x.ContractAddress)
+                                                        x.Decimals = S.DecimalsQueryAsync.Result
+                                                    End If
+                                                End SyncLock
+
                                                 Dim changes As List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO)) = GetIncomingTransactions(incomingAddress, startblock, x, web3, New BigInteger(0))
                                                 Dim blocks As IEnumerable(Of BigInteger) = GetSuitableBlocks(web3, changes.Select(Function(y) y.Log.BlockNumber.Value).Distinct.OrderBy(Function(z) z), startDate)
 

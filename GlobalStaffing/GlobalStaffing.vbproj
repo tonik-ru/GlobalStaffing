@@ -223,6 +223,7 @@
     <Content Include="Bundle.config" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Controller\CounRates.vb" />
     <Compile Include="Controller\DB.vb" />
     <Compile Include="Controller\Encryptor.vb" />
     <Compile Include="Transactions.aspx.designer.vb">

@@ -89,10 +89,10 @@ create proc spInsertIncomingTransaction
 	@amount money,
 	@amountFiat money,
 	@txID nvarchar(128),
-	@confirmStatus tinyint,
-	@confirmDate datetime,
-	@createBy int,
-	@notes nvarchar(max)
+	@confirmStatus tinyint=null,
+	@confirmDate datetime=null,
+	@createBy int=null,
+	@notes nvarchar(max)=null
 AS
 	if @id<=0 and not exists(select top 1 1 from transactions where customerID = @customerID and txID =@txid)
 	begin
@@ -133,5 +133,13 @@ AS
 		select SCOPE_IDENTITY() id
 	end
 	else
+	begin
 		select id from transactions where customerID = @customerID and txID =@txid
+		update transactions
+		set confirmStatus =@confirmStatus, 
+			confirmDate = @confirmDate,
+			createBy = @createBy,
+			notes = @notes
+		where customerID = @customerID and txID =@txid
+	end
 GO

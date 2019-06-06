@@ -7,7 +7,7 @@ Public Class TransferEvent
         Me.Coin = coin
         Me.From = ev.Event.From
         Me.To = ev.Event.To
-        Me.Amount = ev.Event.Value
+        Me.Amount = CDec(ev.Event.Value / Math.Pow(10, coin.Decimals))
         Me.BlockNumber = ev.Log.BlockNumber.Value
         Me.TxID = ev.Log.TransactionHash
     End Sub
@@ -15,7 +15,7 @@ Public Class TransferEvent
     Public Property Coin As CryptoCoin
     Public Property From As String
     Public Property [To] As String
-    Public Property Amount As BigInteger
+    Public Property Amount As Decimal
     Public Property BlockNumber As BigInteger
     Public Property TxID As String
 End Class
