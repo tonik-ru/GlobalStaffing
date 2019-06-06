@@ -99,7 +99,8 @@
     <Reference Include="Newtonsoft.Json">
       <HintPath>..\packages\Newtonsoft.Json.11.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
-    <Reference Include="VaultClient">
+    <Reference Include="VaultClient, Version=1.1.7090.18909, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
       <HintPath>..\..\SCE\Backoffice\dependancy\VaultClient.dll</HintPath>
     </Reference>
     <Reference Include="WebGrease">
