@@ -14,6 +14,15 @@ Option Explicit On
 Partial Public Class SiteMaster
     
     '''<summary>
+    '''Body control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents Body As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''divAvailableFunds control.
     '''</summary>
     '''<remarks>

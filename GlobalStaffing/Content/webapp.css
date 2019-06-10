@@ -5,6 +5,10 @@
 .shadow-normal {box-shadow:0 3px 27px rgba(0,0,0,0.05);}
 .shadow-popup {box-shadow:0 3px 20px rgba(0,0,0,0.1);}
 
+.AlignLeft { text-align: left; }
+.AlignCenter, .btn.AlignCenter { text-align: center; display: table; margin-left: auto; margin-right: auto; }
+.AlignRight, .btn.AlignRight { text-align: right; margin-left: auto; margin-right: 0; display: table; }
+
 .r45 { -ms-transform: rotate(45deg); /* IE 9 */ -webkit-transform: rotate(45deg); /* Safari */ transform: rotate(45deg); }
 .r90 { -ms-transform: rotate(90deg); /* IE 9 */ -webkit-transform: rotate(90deg); /* Safari */ transform: rotate(90deg); }
 .r180 { -ms-transform: rotate(180deg); /* IE 9 */ -webkit-transform: rotate(180deg); /* Safari */ transform: rotate(180deg); }
@@ -56,6 +60,10 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .arrow10W-down { border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 10px solid white; height: 0; width: 0; }
 .arrow10B-up { border-bottom: 10px solid black; border-left: 10px solid transparent; border-right: 10px solid transparent; height: 0; width: 0; }
 .arrow10B-down { border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 10px solid black; height: 0; width: 0; }
+
+/* BTN BOOTSTRAP ALTER*/
+.btn {border-radius:25px;}
+.btn-glow {box-shadow:0 4px 14px rgba(71,138,213,0.48);}
 
 /* UNIVERSAL LOADER LOADING ANIMATION*/
 .loadingAnimationSmall, .loadingAnimation, .CheckoutMainPanel #loadingOverlay { width: 100%; height: 100%; position: fixed; top: 0; left: 0; z-index: 9999; background-color: rgba(255, 255, 255, 0.7); background-position: center center; }
@@ -130,6 +138,8 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .customTable .ct_col .form-control[type="checkbox"], .customTable .ct_col input[type="checkbox"] {width:auto; height:auto; margin:12px auto; min-width:10px; display:table;}
 
 table.cell-valignMiddle tr td {vertical-align:middle;}
+
+.gridAddRowBtn {margin-bottom:40px; padding-left:30px; padding-right:30px;}
 
 /* toolbars */
 .customTable .ct_col.action {text-align:right; width:65px;}
@@ -335,6 +345,9 @@ body.overlayBoxBlurBG form#Form {filter: blur(5px);}
     .editModuleFooter {background:#f3f3f3; padding:20px 40px; display:block; float:left; clear:both; width:100%;}
 
 }
+/* ==========================================================================
+   END DESKTOP AND TABLETS ONLY
+   ========================================================================== */
 
 
 
@@ -344,3 +357,32 @@ body.overlayBoxBlurBG form#Form {filter: blur(5px);}
 
 
 
+
+/* ==========================================================================
+   MOBILE AND TABLET ONLY
+   ========================================================================== */
+@media (max-width:991px) {
+    table tr.gridRow {cursor:pointer;}
+    table tr.gridRow.gridRowToggled td {border-bottom:1px solid transparent;}
+    .grid_extraFieldsWrap {display:table;}
+    .grid_extra_line {display:block; margin-bottom:5px;}
+    .grid_regular > table tr.tempTR td {padding-top:0;}
+}
+/* ==========================================================================
+   END MOBILE AND TABLET ONLY
+   ========================================================================== */
+
+
+
+
+
+
+/* ==========================================================================
+   DESKTOPS ONLY - NO TABLET
+   ========================================================================== */
+@media (min-width:992px) {
+    tr.tempTR {display:none;}
+}
+/* ==========================================================================
+   END DESKTOPS ONLY - NO TABLET
+   ========================================================================== */

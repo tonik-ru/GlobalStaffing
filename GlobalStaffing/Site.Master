@@ -15,10 +15,124 @@
     <webopt:bundlereference runat="server" path="~/Content/css" />
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
     <script src="/Scripts/head.min.js"></script>
+    <script>
+        function tabletClass(x) {
+
+            var htmlTag = document.getElementsByTagName("HTML")[0];            
+            var bodyTag = document.getElementsByTagName("BODY")[0];
+
+            if (bodyTag.classList.contains("rd-d")) {
+                realDevice = "desktop";
+            } else {
+                realDevice = "mobile";
+            }
+
+            if (typeof x != "undefined" && x != "") {
+                var method = "resize";
+            } else {
+                var methog = "";
+            }
+            if (typeof device == "undefined") {
+                device = "";
+            }
+            var devSet = 1;
+            
+            if (window.innerWidth < 769 && device != "mobile" && realDevice == "mobile") {
+                htmlTag.classList.remove("desktop");
+                htmlTag.classList.remove("tablet");
+                htmlTag.classList.remove("no-mobile");
+
+                bodyTag.classList.remove("desktop");
+                bodyTag.classList.remove("tablet");
+                bodyTag.classList.remove("no-mobile");
+
+                htmlTag.classList.add("mobile");
+                bodyTag.classList.add("mobile");
+
+                isMobile = true;
+                isTablet = false;
+                isDesktop = false;
+
+                device = "mobile";
+                devSet = 0;
+            } else if (window.innerWidth < 769 && device != "mobile" && realDevice == "desktop") {
+                htmlTag.classList.remove("mobile");
+                htmlTag.classList.remove("no-desktop");
+
+                bodyTag.classList.remove("mobile");
+                bodyTag.classList.remove("no-desktop");
+
+                htmlTag.classList.add("desktop");
+                htmlTag.classList.add("tablet");
+                bodyTag.classList.add("desktop");
+                bodyTag.classList.add("tablet");
+
+                isMobile = false;
+                isTablet = true;
+                isDesktop = false;
+
+                device = "tablet";
+                devSet = 0;
+            } else if ((window.innerWidth >= 769 && window.innerWidth < 992) && device != "tablet" && realDevice == "desktop") {
+                htmlTag.classList.remove("mobile");
+                htmlTag.classList.remove("no-desktop");
+
+                bodyTag.classList.remove("mobile");
+                bodyTag.classList.remove("no-desktop");
+
+                htmlTag.classList.add("desktop");
+                htmlTag.classList.add("tablet");
+                bodyTag.classList.add("desktop");
+                bodyTag.classList.add("tablet");
+
+                isMobile = false;
+                isTablet = true;
+                isDesktop = false;
+
+                device = "tablet";
+                devSet = 0;
+            }  else if (window.innerWidth > 992 && device != "desktop" && realDevice == "desktop") {
+                htmlTag.classList.remove("mobile");
+                htmlTag.classList.remove("no-desktop");
+                htmlTag.classList.remove("tablet");
+
+                bodyTag.classList.remove("mobile");
+                bodyTag.classList.remove("no-desktop");
+                bodyTag.classList.remove("tablet");
+
+                htmlTag.classList.add("desktop");
+                bodyTag.classList.add("desktop");
+
+                isMobile = false;
+                isTablet = false;
+                isDesktop = true;
+
+                device = "desktop";
+                devSet = 0;
+            }
+
+            if (devSet == 0 && method == "resize") {
+                var deviceSwitchEvent = new CustomEvent("deviceSwitchEvent");
+                document.dispatchEvent(deviceSwitchEvent);
+
+                if (typeof bLazy != "undefined") {
+                    bLazy.revalidate();
+                }
+
+            }
+        }
+
+        window.addEventListener('resize', function(event){
+            tabletClass("resize");
+        });
+    </script>
     
 </head>
-<body>
+<body id="Body" runat="server">
     <form runat="server">
+        <script>
+            tabletClass();
+        </script>
         <asp:ScriptManager runat="server" LoadScriptsBeforeUI="true">
             <Scripts>
                 <%--To learn more about bundling scripts in ScriptManager see https://go.microsoft.com/fwlink/?LinkID=301884 --%>
@@ -99,7 +213,7 @@
                         <th class="action"></th>
                     </thead>
                     <tbody>
-                        <tr>
+                        <tr class="gridRow" onclick="gridToggleRow(this)">
                             <td>Some Company Inc.</td>
                             <td class="text-center">BTC</td>
                             <td class="multiline d-none d-sm-table-cell">
@@ -121,6 +235,7 @@
                         </tr>
                     </tbody>
                 </table>
+                <a href="javascript:void(0)" onclick="gridAddRow(123, this)" data-title="Add a Receiptants" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Receiptants</a>
             </div>
 
             <asp:ContentPlaceHolder ID="MainContent" runat="server">

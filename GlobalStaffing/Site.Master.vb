@@ -5,6 +5,7 @@
     Public AllowInvoices As Boolean
     Public AllowProfiles As Boolean
     Public AllowTransfer As Boolean
+    Private isMobile As Boolean = False 'make it work like on sce
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
 
@@ -21,6 +22,12 @@
             AllowInvoices = U.AllowInvoices OrElse U.SuperUser
             AllowProfiles = U.AllowProfiles OrElse U.SuperUser
             AllowTransfer = U.AllowTransfer OrElse U.SuperUser
+        End If
+
+        If isMobile Then
+            Body.Attributes("class") &= " rd-m"
+        Else
+            Body.Attributes("class") &= " rd-d"
         End If
 
     End Sub

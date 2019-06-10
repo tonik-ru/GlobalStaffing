@@ -1,4 +1,6 @@
-﻿head.load({ jquery: "https://code.jquery.com/jquery-2.2.4.min.js" }, { bootstrap: "/Scripts/bootstrap.min.js" }, { qtip: "https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.js" }, function () { });
+﻿
+
+head.load({ jquery: "https://code.jquery.com/jquery-2.2.4.min.js" }, { bootstrap: "/Scripts/bootstrap.min.js" }, { qtip: "https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.js" }, function () { });
 /* use head.js label to wait for script load and execute your functions, example: */
 //head.ready(["jquery", "bootstrap"], function () {
 //    // your code...
@@ -98,6 +100,56 @@ function gridEditRow(element, id) {
 
 function gridRowRemove(x, id) {
     //remove row by id...
+}
+
+function gridAddRow(id, x) {
+    //populate fields variable with ajax
+    let fields = "<div class='form-group row'><label class='col-sm-2 col-form-label'>Company:</label><div class='col-sm-10'><input type='text' value='' class='form-control' /></div></div>" +
+        "<div class='form-group row'><label class='col-sm-2 col-form-label'>Coin:</label><div class='col-sm-10'><select class='form-control'><option>BTC</option><option>BCD</option><option>LCT</option></select></div></div>" +
+        "<div class='form-group row'><label class='col-sm-2'>Payroll:</label><div class='col-sm-10'><div class='form-check'><input type='checkbox' checked class='form-check-input' /></div></div></div>";
+
+    let content = "<div class='editModuleBody'>" + fields + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this)' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+
+
+    var title = "Add";
+    if (x.getAttribute("data-title") != null || x.getAttribute("data-title") != "") {
+        title = x.getAttribute("data-title");
+    }
+    overlayBox.setup({
+        content: content,
+        width: 600,
+        customclass: "editModule gridAdd",
+        title: title
+    });
+}
+
+function gridToggleRow(x) {
+    if (isMobile || isTablet) {
+        head.ready(["jquery"], function () {
+            var row = $(x);
+            if (row.hasClass("gridRowToggled")) {
+                row.removeClass("gridRowToggled");
+                $("tr.tempTR").remove();
+            } else {
+                row.addClass("gridRowToggled");
+                let con = "<div class='grid_extraFieldsWrap'>";
+                let hid = row.parents("table").find("th");
+                hid.each(function (index) {
+                    let a = $(this);
+                    if (a.is(":hidden")) {
+                        con += "<div class='grid_extra_line fl cb'>";
+                        con += "<b>" + a.html() +": </b>";
+                        con += "<span>" + row.find("td").eq(index).html() + "</span>";
+                        con += "</div>";
+                    }
+                });
+                con += "</div>";
+
+                row.after("<tr class='tempTR'> <td colspan='99'>" + con +"</td> </tr>");
+            }
+
+        });
+    }
 }
 
 /* TOGGLE ACTIVE TOGGLEACTIVE CLASS */
