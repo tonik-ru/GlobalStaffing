@@ -93,12 +93,13 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .grid_regular td.multiline > span.svgIcon-small svg {width:16px; height:16px; position:absolute; top:calc(50% - 8px); left:0; fill:#c1c1c1;}
 
 .grid_tbl_actions {padding:5px; background:white; cursor:pointer; position:relative; border-radius:5px; width:30px; height:28px; float:right;}
-.grid_tbl_actions > svg {width:18px; height:18px; margin:0 auto; text-align:center; display:table;}
+.grid_tbl_actions > svg {width:18px; height:18px; margin:0 auto; text-align:center; display:table; transition:all 0.3s ease;}
 .grid_tbl_actions:hover, .grid_tbl_actions.active {background:#e8e8e8;}
 .grid_tbl_actions .tbl_actMega {display:none; position:absolute; top:100%; right:0; background:white; padding:15px; text-align:left; min-width:100px;}
 .grid_tbl_actions .tbl_actMega a {color:black; font-size:14px; line-height:14px; display:block; padding:5px 0;}
 .grid_tbl_actions .tbl_actMega a.remove {color:#e23131;}
 .grid_tbl_actions.active .tbl_actMega {display:block;}
+
 
 /* HEADER*/
 .main_hdr {background:#0058C1; display:table; width:100%; box-shadow:0 3px 30px rgba(4,38,83,0.2); margin-bottom:40px;}
@@ -364,9 +365,16 @@ body.overlayBoxBlurBG form#Form {filter: blur(5px);}
 @media (max-width:991px) {
     table tr.gridRow {cursor:pointer;}
     table tr.gridRow.gridRowToggled td {border-bottom:1px solid transparent;}
+
+    .grid_tbl_actions.active > svg, table tr.gridRow.gridRowToggled td .grid_tbl_actions > svg {transform: rotate(180deg);}
+    .grid_tbl_actions.active .tbl_actMega {display:none !important;}
+
     .grid_extraFieldsWrap {display:table;}
     .grid_extra_line {display:block; margin-bottom:5px;}
     .grid_regular > table tr.tempTR td {padding-top:5px;}
+    .grid_extra_actions {display:block; float:left; clear:both; margin-top:10px;}
+    .grid_extra_actions > a {display:inline-block; font-size:14px; line-height:14px; font-weight:500; padding:5px 10px; border:2px solid black; border-radius:5px; color:black; text-decoration:none;}
+    .grid_extra_actions > a:hover {background:black; color:white;}
 }
 /* ==========================================================================
    END MOBILE AND TABLET ONLY

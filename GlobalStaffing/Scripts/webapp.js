@@ -134,6 +134,7 @@ function gridToggleRow(x) {
                 row.addClass("gridRowToggled");
                 let con = "<div class='grid_extraFieldsWrap'>";
                 let hid = row.parents("table").find("th");
+                let act = row.parents("table").find("td.action");
                 hid.each(function (index) {
                     let a = $(this);
                     if (a.is(":hidden")) {
@@ -143,6 +144,9 @@ function gridToggleRow(x) {
                         con += "</div>";
                     }
                 });
+                if (act.length > 0) {
+                    con += "<div class='grid_extra_actions'>" + act.find(".tbl_actMega").html() + "</div>";
+                }
                 con += "</div>";
 
                 row.after("<tr class='tempTR'> <td colspan='99'>" + con +"</td> </tr>");

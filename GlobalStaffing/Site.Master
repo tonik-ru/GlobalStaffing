@@ -225,7 +225,7 @@
                             <td class="text-center d-none d-lg-table-cell"><input type="checkbox" checked disabled/></td>
                             <td class="action">
                                 <div class="grid_tbl_actions" onclick="toggleActive(this,'',true)">
-                                    <svg class="icon-dot-3 r90"><use xlink:href="/content/icons/icons.svg#icon-dot-3"></use></svg>
+                                    <svg class="icon-caret-down"><use xlink:href="/content/icons/icons.svg#icon-caret-down"></use></svg>
                                     <div class="tbl_actMega borderRadius shadow-popup">
                                         <a href="javascript:void(0)" onclick="gridEditRow(this, 123)">Edit</a>
                                         <a href="javascript:void(0)" onclick="gridRowRemove(this, 123)" class="remove">Remove</a>
