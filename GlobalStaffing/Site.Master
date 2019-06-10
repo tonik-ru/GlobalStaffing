@@ -207,8 +207,8 @@
                         <th>Company</th>
                         <th class="text-center">Coin</th>
                         <th class="d-none d-sm-table-cell">Wallet</th>
-                        <th class="text-center d-none d-lg-table-cell">Transfer Limit</th>
-                        <th class="text-center d-none d-lg-table-cell">Amount Limit</th>
+                        <th class="text-center d-none d-lg-table-cell">Transfer</th>
+                        <th class="text-center d-none d-lg-table-cell">Amount</th>
                         <th class="text-center d-none d-lg-table-cell">Payroll</th>
                         <th class="action"></th>
                     </thead>
@@ -235,7 +235,7 @@
                         </tr>
                     </tbody>
                 </table>
-                <a href="javascript:void(0)" onclick="gridAddRow(123, this)" data-title="Add a Receiptants" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Receiptants</a>
+                <a href="javascript:void(0)" onclick="gridAddRow(123, this)" data-title="Add Receiptant" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Receiptant</a>
             </div>
 
             <asp:ContentPlaceHolder ID="MainContent" runat="server">
