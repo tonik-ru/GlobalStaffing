@@ -92,7 +92,7 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .grid_regular td.multiline > span.svgIcon-small {position:relative; padding-left:22px;}
 .grid_regular td.multiline > span.svgIcon-small svg {width:16px; height:16px; position:absolute; top:calc(50% - 8px); left:0; fill:#c1c1c1;}
 
-.grid_tbl_actions {padding:5px; background:white; cursor:pointer; position:relative; border-radius:5px; width:30px; height:28px;}
+.grid_tbl_actions {padding:5px; background:white; cursor:pointer; position:relative; border-radius:5px; width:30px; height:28px; float:right;}
 .grid_tbl_actions > svg {width:18px; height:18px; margin:0 auto; text-align:center; display:table;}
 .grid_tbl_actions:hover, .grid_tbl_actions.active {background:#e8e8e8;}
 .grid_tbl_actions .tbl_actMega {display:none; position:absolute; top:100%; right:0; background:white; padding:15px; text-align:left; min-width:100px;}
@@ -366,7 +366,7 @@ body.overlayBoxBlurBG form#Form {filter: blur(5px);}
     table tr.gridRow.gridRowToggled td {border-bottom:1px solid transparent;}
     .grid_extraFieldsWrap {display:table;}
     .grid_extra_line {display:block; margin-bottom:5px;}
-    .grid_regular > table tr.tempTR td {padding-top:0;}
+    .grid_regular > table tr.tempTR td {padding-top:5px;}
 }
 /* ==========================================================================
    END MOBILE AND TABLET ONLY
