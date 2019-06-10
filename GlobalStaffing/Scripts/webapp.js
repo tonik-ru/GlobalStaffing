@@ -4,62 +4,147 @@
 //    // your code...
 //});
 
-function addRow() {
-    let newRow = document.querySelector(".ct_row.new");
-    let newRowFirstInput = newRow.querySelector("input");
-    newRow.style.display = "table-row"
-    if (newRowFirstInput) { newRowFirstInput.focus(); }
+//function addRow() {
+//    let newRow = document.querySelector(".ct_row.new");
+//    let newRowFirstInput = newRow.querySelector("input");
+//    newRow.style.display = "table-row"
+//    if (newRowFirstInput) { newRowFirstInput.focus(); }
+//}
+
+//function editRow(a, b) {
+//    let editRow = a.closest(".ct_row");
+//    editRow.querySelector(".ct_tools_a").style.display = "none";
+//    editRow.querySelector(".ct_tools_b").style.display = "block";
+
+//    let rowInputs = editRow.querySelectorAll("input");
+//    let rowDrops = editRow.querySelectorAll("select");
+
+//    rowInputs.forEach(function (input) {
+        
+//        if (input.type == "checkbox" || input.type == "radio") {
+//            input.removeAttribute("disabled");
+//        } else {
+//            input.removeAttribute("readonly");
+//        }
+//    });
+//    rowDrops.forEach(function (input) {
+//        input.removeAttribute("disabled");
+//    });
+//}
+
+//function cancelEdit(a, b) {
+//    let editRow = a.closest(".ct_row");
+
+//    if (!editRow.classList.contains("new")) {
+
+//        if (editRow.querySelector(".ct_tools_a")) editRow.querySelector(".ct_tools_a").style.display = "block";
+//        if (editRow.querySelector(".ct_tools_b")) editRow.querySelector(".ct_tools_b").style.display = "none";
+
+//        let rowInputs = editRow.querySelectorAll("input");
+//        let rowDrops = editRow.querySelectorAll("select");
+
+//        rowInputs.forEach(function (input) {
+            
+//            if (input.classList.contains("profile_secret")) {
+//                input.setAttribute("placeholder", "*******");
+//            }
+//            if (input.type == "checkbox" || input.type == "radio") {
+//                input.setAttribute("disabled", "disabled");
+//            } else {
+//                input.setAttribute("readonly", "readonly");
+//            }
+//        });
+//        rowDrops.forEach(function (input) {
+//            input.setAttribute("disabled", "disabled");
+//        });
+//    } else {
+//        editRow.style.display = "none";
+//    }
+//}
+
+function gridEditRow(element, id) {
+    let el = element;
+
+    //populate fields variable with ajax
+    let fields = "<div class='form-group row'><label class='col-sm-2 col-form-label'>Company:</label><div class='col-sm-10'><input type='text' value='Some Company' class='form-control' /></div></div>" +
+        "<div class='form-group row'><label class='col-sm-2 col-form-label'>Coin:</label><div class='col-sm-10'><select class='form-control'><option>BTC</option><option>BCD</option><option>LCT</option></select></div></div>" +
+        "<div class='form-group row'><label class='col-sm-2'>Payroll:</label><div class='col-sm-10'><div class='form-check'><input type='checkbox' checked class='form-check-input' /></div></div></div>";
+
+    let content = "<div class='editModuleBody'>" + fields +"</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this)' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+
+    overlayBox.setup({
+        content: content,
+        width: 600,
+        customclass: "editModule gridEdit",
+        title   : "Edit",
+        //height  : null,
+        //modal   : false,
+        //padding :"0px",
+        //resize  : false,
+        //resizeType : "fixed" or "generated",
+        //CSSBG   : false,
+        //format  : "popup" or "full",
+        //loading : false,
+        //showOverlay: true,
+        //effect  : null,
+        //backgroundBlur:false,
+        //renderInForm: false,
+        //onClose : function() {},
+        //onOpen : function() {}
+    });
+
+
 }
 
-function editRow(a, b) {
-    let editRow = a.closest(".ct_row");
-    editRow.querySelector(".ct_tools_a").style.display = "none";
-    editRow.querySelector(".ct_tools_b").style.display = "block";
+function gridRowRemove(x, id) {
+    //remove row by id...
+}
 
-    let rowInputs = editRow.querySelectorAll("input");
-    let rowDrops = editRow.querySelectorAll("select");
+/* TOGGLE ACTIVE TOGGLEACTIVE CLASS */
+function toggleActive(a, b, c, d) {
+    head.ready(["jquery"], function () {
+        var element = $(a);
+        var parent = b;
+        var closeOnBlur = c;
+        var runFunction = d;
 
-    rowInputs.forEach(function (input) {
-        
-        if (input.type == "checkbox" || input.type == "radio") {
-            input.removeAttribute("disabled");
+        if (parent != null && parent != "") {
+            if (parent == "-1") {
+                element = element.parent();
+            } else if (parent == "-2") {
+                element = element.parent().parent();
+            } else if (parent == "-3") {
+                element = element.parent().parent().parent();
+            } else if (parent == "-4") {
+                element = element.parent().parent().parent().parent();
+            } else if (parent == "-5") {
+                element = element.parent().parent().parent().parent().parent();
+            } else if (parent == "-6") {
+                element = element.parent().parent().parent().parent().parent().parent();
+            } else {
+                element = element;
+            }
+        }
+
+        if (element.hasClass("active")) {
+            element.removeClass("active");
         } else {
-            input.removeAttribute("readonly");
+            element.addClass("active");
+        }
+
+        if (closeOnBlur) {
+            setTimeout(function () {
+                $("body").unbind("click.toggleActiveFunction").bind("click.toggleActiveFunction", function (e) {
+                    var target = $(e.target);
+                    if (target != element && target.closest(element).length <= 0) {
+                        element.removeClass("active");
+                        $("body").unbind("click.toggleActiveFunction");
+                    }
+                });
+            }, 0);
         }
     });
-    rowDrops.forEach(function (input) {
-        input.removeAttribute("disabled");
-    });
-}
 
-function cancelEdit(a, b) {
-    let editRow = a.closest(".ct_row");
-
-    if (!editRow.classList.contains("new")) {
-
-        if (editRow.querySelector(".ct_tools_a")) editRow.querySelector(".ct_tools_a").style.display = "block";
-        if (editRow.querySelector(".ct_tools_b")) editRow.querySelector(".ct_tools_b").style.display = "none";
-
-        let rowInputs = editRow.querySelectorAll("input");
-        let rowDrops = editRow.querySelectorAll("select");
-
-        rowInputs.forEach(function (input) {
-            
-            if (input.classList.contains("profile_secret")) {
-                input.setAttribute("placeholder", "*******");
-            }
-            if (input.type == "checkbox" || input.type == "radio") {
-                input.setAttribute("disabled", "disabled");
-            } else {
-                input.setAttribute("readonly", "readonly");
-            }
-        });
-        rowDrops.forEach(function (input) {
-            input.setAttribute("disabled", "disabled");
-        });
-    } else {
-        editRow.style.display = "none";
-    }
 }
 
 head.ready(["jquery"], function () {

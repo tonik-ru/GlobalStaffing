@@ -1,0 +1,529 @@
+﻿/* Custom Popup Box NEW REUSE IF NEEDED*/
+
+/* Universal Function Call to Close the OverlayBox */
+function overlayBoxClose() {
+    $('body, html').removeClass('hideScrollBar');
+
+    $('.OverlayBoxBG').stop().fadeOut(200, function () {
+        $('.OverlayBoxBG').remove();
+    });
+    $('.OverlayBoxWrapper').stop().fadeOut(200, function () {
+        if ($.isFunction(settings.onClose)) {
+            settings.onClose.call(this);
+        }
+        $('.OverlayBoxWrapper').remove();
+    });
+
+    $('body, html').removeClass('overlayBoxBlurBG');
+
+    if ($('.DiscountNotificationWrap').length > 0) {
+        $('.DiscountNotificationWrap').removeClass('floating');
+    }
+
+    if ($('body').hasClass('mobile')) {
+        $('.MobileHeader').show();
+    }
+
+    setTimeout(function () {
+        $('body').removeClass('obFx-in');
+        $('body').removeClass('obFx-pop');
+    }, 200);
+
+    $(window).unbind("resize.overlayBoxResizing");
+    $("html").removeClass("oBoxMobile");
+
+    if (typeof overGallerySlider != "undefined") {
+        delete overGallerySlider;
+        $(window).unbind("resize.overGallerySliderResize");
+    }
+
+    if (typeof winScr != "undefined") {
+        $(window).scrollTop(winScr);
+    }
+}
+
+var overlayBox = {
+    resize: function () {
+        WW = $(window).width();
+        WH = $(window).height();
+
+        if (settings.format != "full") {
+            if (typeof contentHeight == "undefined") {
+                contentHeight = $('.OverlayBox').height();
+            }
+            $('.OverlayBoxWrapper').css({ "top": (WH / 2) - (contentHeight / 2) + $(window).scrollTop(), "left": (WW / 2) - ($('.OverlayBoxWrapper').width() / 2) });
+        } else {
+            $('.OverlayBoxWrapper').css({ "top": "0px", "left": "0px" });
+        }
+
+        $(window).bind("resize.overlayBoxResizing", function () {
+            WW = $(window).width();
+            WH = $(window).height();
+            $('.OverlayBoxBG').width(WW).height(WH).show();
+            overlayBox.setsize();
+        });
+
+
+    },
+    setup: function (options) {
+        // Establish default settings
+        settings = $.extend({
+            content: null,
+            title: null,
+            titleOutside: false,
+            width: 800,
+            height: null,
+            padding: 0,
+            CSSBG: false,
+            customclass: "",
+            modal: false,
+            resize: false,
+            loading: false,
+            resizeType: "fixed",
+            showOverlay: true,
+            onClose: null,
+            onOpen: null,
+            format: "popup",
+            effect: null,
+            renderInForm: false,
+            backgroundBlur: false,
+            mobileSleek: false,
+            hideX: false
+        }, options);
+
+        /* remember window scroll position */
+        winScr = $(window).scrollTop();
+
+        if (settings.format === "full") {
+            $('body, html').addClass('hideScrollBar');
+        } else {
+            $('body, html').removeClass('hideScrollBar');
+        }
+
+        if (settings.backgroundBlur) {
+            $('body, html').addClass('overlayBoxBlurBG');
+        } else {
+            $('body, html').removeClass('overlayBoxBlurBG');
+        }
+
+        if (settings.mobileSleek == true) {
+            $('body, html').addClass('mobileSleek');
+        }
+
+        var wFx = "";
+        if (settings.effect == "pop") {
+            $('body').addClass('obFx-pop');
+            wFx = "wFx";
+        }
+
+        overlayBox.resize();
+        var overlayCurrenlyOpen = false;
+        if ($('.OverlayBoxBG').length > 0) {
+            $('.OverlayBoxBG').remove();
+            $('.OverlayBoxWrapper').remove();
+            $('body, html').removeClass('overlayBoxBlurBG');
+            overlayCurrenlyOpen = true;
+        }
+
+        if (settings.showOverlay) {
+            overlay = "<div class='OverlayBoxBG " + wFx + "' style='display:none;'></div>";
+        } else if (settings.format === "full") {
+            overlay = "<div class='OverlayBoxBG " + wFx + "' style='display:none!important;'></div>";
+        } else {
+            overlay = "<div class='OverlayBoxBG " + wFx + "' style='display:none!important;'></div>";
+        }
+
+        if (settings.title != null) {
+            var title = "<div class='overlayBoxTitle' style='padding:" + settings.padding + "''><span class='h2' style='margin:0; padding;0;'>" + settings.title + "</span></div>"
+        } else {
+            var title = ""
+        }
+
+        if (title == "") {
+            var oBoxConst = "<div class='OverlayBox' style='padding:" + settings.padding + "'>" + settings.content + "</div>";
+        } else {
+            var oBoxConst = "<div class='OverlayBox' style='padding:0 " + settings.padding + " " + settings.padding + " " + settings.padding + "'>" + settings.content + "</div>";
+        }
+
+        var closeButton = "";
+        if (settings.hideX) {
+            closeButton = "";
+        } else {
+            closeButton = "<div class='OverlayBoxClose'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></div>";
+        }
+        if (overlayCurrenlyOpen) {
+            var openEffect = "";
+        } else {
+            var openEffect = "animated slideInDownShort";
+        }
+        if (settings.resizeType != "fixed") {
+            overlaybox = "<div class='OverlayBoxWrapper " + openEffect + " GenType " + wFx + "'>" +
+                title +
+                closeButton +
+                oBoxConst +
+                "</div>";
+        } else {
+            if (settings.titleOutside) {
+                overlaybox = "<div class='OverlayBoxWrapper " + openEffect + " FixedType " + wFx + "'>" +
+                    title +
+                    closeButton +
+                    "   <div class='OverlayBoxWrapperInner FixedType'>" +
+                    oBoxConst +
+                    "   </div>";
+                "</div>";
+            } else {
+                overlaybox = "<div class='OverlayBoxWrapper " + openEffect + " FixedType " + wFx + "'>" +
+                    "   <div class='OverlayBoxWrapperInner FixedType'>" +
+                    title +
+                    closeButton +
+                    oBoxConst +
+                    "   </div>";
+                "</div>";
+            }
+        }
+
+        if (settings.renderInForm == false) {
+            $('body').append(overlay + overlaybox);
+        } else {
+            $('#Form').append(overlay + overlaybox);
+        }
+
+        if (settings.format === "full") {
+            $('.OverlayBoxWrapper').addClass('full');
+        } else {
+            $('.OverlayBoxWrapper').removeClass('full');
+        }
+
+        $('.OverlayBoxWrapper').removeClass('animated');
+
+        if (settings.customclass != "") {
+            $('.OverlayBoxWrapper').addClass(settings.customclass);
+
+        }
+
+        if (settings.effect != null) {
+            setTimeout(function () {
+                $('body').addClass('obFx-in');
+            }, 100);
+        }
+
+        if (settings.showOverlay && settings.format != "full") {
+            $('.OverlayBoxBG').width(WW).height(WH).show().animate({
+                opacity: 0.5
+            }, 100, function () {
+                if ($.isFunction(settings.onOpen)) {
+                    settings.onOpen.call(this);
+                }
+                overlayBox.setsize(settings.width);
+
+                $('.OverlayBoxWrapper').css({ "opacity": "1" });
+
+                if (typeof Blazy != "undefined") {
+                    var bLazy = new Blazy({
+                        offset: 300
+                    });
+                }
+
+                if ($('body').hasClass('mobile') && settings.effect == null) {
+                    $('.MobileHeader').hide();
+                }
+
+                jQuery.event.trigger('OverlayBoxonOpen');
+            });
+        } else {
+            overlayBox.setsize(settings.width);
+            $('.OverlayBoxWrapper').delay(50).stop().animate({ opacity: 1 }, 100, function () { });
+
+            if (typeof Blazy != "undefined") {
+                var bLazy = new Blazy({
+                    offset: 300
+                });
+                if (typeof bLazy != "undefined") {
+                    bLazy.revalidate();
+                }
+            }
+
+            if ($.isFunction(settings.onOpen)) {
+                settings.onOpen.call(this);
+            }
+
+
+            if ($('body').hasClass('mobile') && settings.effect == null) {
+                $('.MobileHeader').hide();
+            }
+
+            jQuery.event.trigger('OverlayBoxonOpen');
+        }
+
+        /* Close OverlayBox */
+        $('.OverlayBoxBG,.OverlayBoxClose').click(function () {
+            if (settings.modal == true && $(this).hasClass('OverlayBoxBG')) {
+                return
+            }
+            $('body, html').removeClass('hideScrollBar');
+
+            if (settings.showOverlay) {
+                $('.OverlayBoxBG').stop().fadeOut(200, function () {
+                    $('.OverlayBoxBG').remove();
+                });
+            }
+
+            if (settings.backgroundBlur) {
+                $('body, html').removeClass('overlayBoxBlurBG');
+            }
+
+            $('.OverlayBoxWrapper').stop().animate({
+                opacity: 0
+            }, 200, function () {
+                if ($.isFunction(settings.onClose)) {
+                    settings.onClose.call(this);
+                }
+                $('.OverlayBoxWrapper').remove();
+            });
+
+
+            if ($('.DiscountNotificationWrap').length > 0) {
+                $('.DiscountNotificationWrap').removeClass('floating');
+            }
+
+
+            if ($('body').hasClass('mobile') && settings.effect == null) {
+                $('.MobileHeader').show();
+            }
+
+            if (settings.effect) {
+                setTimeout(function () {
+                    $('body').removeClass('obFx-in');
+                    $('body').removeClass('obFx-pop');
+                }, 200);
+            }
+
+            $(window).unbind("resize.overlayBoxResizing");
+            $("html").removeClass("oBoxMobile");
+
+            if (typeof overGallerySlider != "undefined") {
+                delete overGallerySlider;
+                $(window).unbind("resize.overGallerySliderResize");
+            }
+
+            if (typeof winScr != "undefined") {
+                $(window).scrollTop(winScr);
+            }
+
+        });
+
+        /* Universal Link to Close the Overlaybox */
+        $('.CloseOverlayBoxLink').click(function (event) {
+            event.preventDefault();
+            overlayBoxClose();
+        });
+
+    },
+    setsize: function (width) {
+        if (settings.height == null) {
+            contentHeight = $('.OverlayBoxWrapper').outerHeight();
+        } else {
+            contentHeight = parseInt(settings.height);
+        }
+        contentWidth = settings.width;
+        setWidth = settings.width;
+        /* If OverlayBox is in popup mode, not full screen - format */
+        if (settings.format != "full") {
+            /* If Resize is NOT allowed */
+
+            if (settings.resize == false) {
+
+                if (WW < contentWidth || WW < setWidth) {
+                    contentWidth = WW - 60;
+                    setWidth = WW - 60;
+                }
+
+                /* If OverlayBox is smaller than Window */
+                if (WW <= 767) {
+                    /* if mobile */
+                    $("html").addClass("oBoxMobile");
+                    $('.OverlayBoxWrapper').css({ "width": "100%", "height": "100%" });
+                    $('.OverlayBoxWrapperInner, .OverlayBox').css({ "height": "100%" });
+
+                } else { /* if desktop */
+                    $("html").removeClass("oBoxMobile");
+                    $('.OverlayBoxWrapper').css({ "width": contentWidth, "height": "auto" });
+                    if (WH > (contentHeight + 50)) {
+                        $('.OverlayBoxWrapper').width(setWidth);
+                        if (settings.height == null) {
+                            $('.OverlayBoxWrapper').css({ "position": "fixed", "top": (WH / 2) - (contentHeight / 2) + 10, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
+                        } else {
+                            $('.OverlayBoxWrapper').css({ "position": "fixed", "top": (WH / 2) - (contentHeight / 2) + 10, "left": (WW / 2) - (setWidth / 2), "height": contentHeight + "px" });
+                            if ($('body').hasClass('mobile')) {
+                                $('.OverlayBoxWrapperInner, .OverlayBox').css({ "height": "100%" });
+                            } else {
+                                $('.OverlayBoxWrapperInner, .OverlayBox').height(contentHeight);
+                            }
+                        }
+                    } else {
+                        $('.OverlayBoxWrapper').width(setWidth);
+                        if (settings.height == null) {
+                            $('.OverlayBoxWrapper').css({ "position": "absolute", "top": $(window).scrollTop() + 40, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
+                        } else {
+                            $('.OverlayBoxWrapper').css({ "position": "absolute", "top": $(window).scrollTop() + 40, "left": (WW / 2) - (setWidth / 2), "height": contentHeight + "px" });
+                            //$('.OverlayBoxWrapper').css({ "position": "fixed", "top": (WH / 2) - (contentHeight / 2), "left": (WW / 2) - (setWidth / 2), "height": contentHeight + "px" });
+                            if ($('body').hasClass('mobile')) {
+                                $('.OverlayBoxWrapperInner, .OverlayBox').css({ "height": "100%" });
+                            } else {
+                                $('.OverlayBoxWrapperInner, .OverlayBox').height(contentHeight);
+                            }
+                        }
+
+                    }
+                }
+            }
+            /* If Resize IS TRUE */
+            else {
+                if (WW <= 768) {
+                    $("html").addClass("oBoxMobile");
+                } else {
+                    $("html").removeClass("oBoxMobile");
+                }
+                $('.OverlayBoxWrapper').css({ "position": "fixed" });
+
+                /* IF RESIZETYPE is NOT Fixed */
+                if (settings.resizeType != "fixed") {
+                    /* If content is Image - only one image - specific resize */
+                    if ($('.OverlayBox').find('img').length == 1 && $('.OverlayBox').find('div, span, p, table, i, svg, iframe').length <= 0) {
+                        setTimeout(function () {
+                            natW = $('.OverlayBox').find('img').get(0).naturalWidth;
+                            natH = $('.OverlayBox').find('img').get(0).naturalHeight;
+
+                            var maxWidth = Math.ceil(WW - WW * 0.18); // Max width for the image
+                            var mxh = Math.ceil(WH - WH * 0.18);    // Max height for the image
+                            var ratio = 0;  // Used for aspect ratio
+                            var width = $('.OverlayBox').find('img').get(0).naturalWidth;    // Current image width
+                            var height = $('.OverlayBox').find('img').get(0).naturalHeight; // Current image height
+
+                            // Check if the current width is larger than the max
+                            if (width > maxWidth) {
+                                ratio = maxWidth / width;   // get ratio for scaling image
+                                $('.OverlayBoxWrapper, .OverlayBox, .OverlayBox img').css("width", maxWidth); // Set new width
+                                $('.OverlayBoxWrapper, .OverlayBox, .OverlayBox img').css("height", Math.ceil(height * ratio));  // Scale height based on ratio
+                                height = height * ratio;    // Reset height to match scaled image
+                                width = width * ratio;    // Reset width to match scaled image
+                            }
+
+                            // Check if current height is larger than max
+                            if (height > mxh) {
+                                ratio = mxh / height; // get ratio for scaling image
+                                $('.OverlayBoxWrapper, .OverlayBox, .OverlayBox img').css("height", mxh);   // Set new height
+                                $('.OverlayBoxWrapper, .OverlayBox, .OverlayBox img').css("width", Math.ceil(width * ratio));    // Scale width based on ratio
+                                width = width * ratio;    // Reset width to match scaled image
+                                height = height * ratio;    // Reset height to match scaled image
+                            }
+
+                            if (width < maxWidth && height < mxh) {
+                                $('.OverlayBoxWrapper, .OverlayBox, .OverlayBox img').css("height", height);
+                                $('.OverlayBoxWrapper, .OverlayBox, .OverlayBox img').css("width", width);
+                            } else if (width < maxWidth || height < mxh) {
+                                $('.OverlayBoxWrapper, .OverlayBox, .OverlayBox img').css("height", height);
+                                $('.OverlayBoxWrapper, .OverlayBox, .OverlayBox img').css("width", width);
+                            }
+
+                            if (typeof natW == "undefined" || natW == 0 || natW == null) {
+                                $('.OverlayBoxWrapper, .OverlayBox, .OverlayBox img').css("height", "800px");
+                                $('.OverlayBoxWrapper, .OverlayBox, .OverlayBox img').css("width", "800px");
+                            }
+
+                            $('.OverlayBoxWrapper').css({ "top": (WH / 2) - ($('.OverlayBoxWrapper').height() / 2), "left": (WW / 2) - ($('.OverlayBoxWrapper').width() / 2) });
+                        }, 250);
+                    }
+                    /* If content is NOT image only - html, span, text, etc - specific resize */
+                    else {
+
+                        if ((contentWidth + 50) < WW) {
+                            $('.OverlayBoxWrapper').width(contentWidth);
+                            $('.OverlayBoxWrapper').css({ "left": (WW / 2) - (contentWidth / 2) });
+                        }
+                        if ((contentWidth + 50) >= WW) {
+                            $('.OverlayBoxWrapper').width(Math.ceil(WW - (WW * 0.18)));
+                            $('.OverlayBoxWrapper').css({ "left": (WW / 2) - ($('.OverlayBoxWrapper').width() / 2) });
+                        }
+                        /* Check of Height after WIDTH resize */
+                        if (settings.height == null) {
+                            contentHeight = $('.OverlayBox').height();
+                        }
+                        $('.OverlayBoxWrapper').css({ "height": contentHeight, "top": (WH / 2) - (contentHeight / 2) });
+                    }
+                    /* IF RESIZETYPE IS Fixed */
+                } else {
+                    $('.OverlayBoxWrapper').css({ "height": "auto", "bottom": "5%", "left": "5%", "margin": "0", "right": "5%", "top": "10%", "width": "90%" });
+                    $('.OverlayBoxWrapperInner').css({ "width": "100%", "height": "100%", "overflow": "hidden", "overflowY": "auto" });
+                }
+            }
+        }
+        /* If OverlayBox is full mode - format */
+        else if (settings.format === "full") {
+            $('.OverlayBoxWrapper').css({ "position": "fixed", "top": "0px", "left": "0px", "height": WH, "width": WW, "overflow-y": "auto", "overflow-x": "hidden" });
+        }
+    }
+};
+
+function aRelOverlayBox() {
+    $("a[rel='overlaybox'], a[rel='shadowbox'], a[rel='lightbox']").click(function (e) {
+        e.preventDefault();
+
+        if (typeof $(this).attr("data-gallery") != "undefined") {
+
+            var co = $(this).index();
+            var g = $(this).parent();
+            var dgal = $(this).attr("data-gallery");
+            var dataGallery = '<div class="swiper-container overlayBoxGallery"><div class="swiper-wrapper">';
+
+            var galCnt = $("*[data-gallery='" + dgal + "']:visible");
+
+            for (var i = 0; i < galCnt.length; i++) {
+                dataGallery += '<div class="swiper-slide"><img src="' + $(galCnt[i]).attr("href") + '" /></div>';
+            }
+
+            var productN = "<h3>Customer Images by</h3>" + "<h1>" + $(this).closest(".rvwGrp").find(".rvwAut").text().split("by ")[1].split(" on")[0] + "</h1>";
+
+            dataGallery += '</div>' +
+                '<div class="swiper-button-prev sgalleryPrev"></div>' +
+                '<div class="swiper-button-next sgalleryNext"></div>' +
+                '</div>' +
+                '<div class="sGalleryPagWrapper">' +
+                '   <div class="sGalleryTitle">' + productN + '</div>' +
+                '   <div class="swiper-pagination sgalleryPag"></div>' +
+                '   <a href="#" class="CloseOverlayBoxLink btn btn-primary btn-block btn-sm">Close the Gallery</a>' +
+                '</div>';
+
+            overlayBox.setup({
+                content: dataGallery,
+                resize: true,
+                resizeType: "fixed",
+                customclass: "sGalSL",
+                onOpen: function () { renderOverGallerySlider(co, g); }
+            });
+
+        } else {
+            var ww = $(window).width();
+            var con = $(this).attr("href");
+
+            var newImg = new Image();
+            newImg.src = con;
+            $(newImg).load(function () {
+                if (ww < $(newImg).get(0).naturalWidth) {
+                    var conW = Math.ceil(ww - ww * 0.18);
+                } else {
+                    var conW = Math.ceil($(newImg).get(0).naturalWidth);
+                }
+                var img = "<img src='" + con + "' />"
+                overlayBox.setup({
+                    content: img,
+                    width: conW,
+                    padding: "0px",
+                    format: "popup",
+                    resize: true,
+                    resizeType: "generated"
+                });
+            });
+        }
+    });
+}

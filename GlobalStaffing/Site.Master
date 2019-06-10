@@ -15,7 +15,7 @@
     <webopt:bundlereference runat="server" path="~/Content/css" />
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
     <script src="/Scripts/head.min.js"></script>
-    <script src="/Scripts/webapp.js" async></script>
+    
 </head>
 <body>
     <form runat="server">
@@ -38,60 +38,90 @@
         </asp:ScriptManager>
 
 
-        <div class="navbar navbar-inverse navbar-fixed-top">
+        <header class="main_hdr">
             <div class="container">
-
-                <nav class="navbar navbar-expand-lg navbar-light bg-light">
-                  <a runat="server" class="navbar-brand" href="~/">Global Staffing</a>
-
-                  <div class="collapse navbar-collapse" id="navbarNavDropdown">
-                    <ul class="navbar-nav">
-                      <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownProfiles" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                          Profiles
-                        </a>
-                        <div class="dropdown-menu" aria-labelledby="navbarDropdownProfiles">
-                            <%If AllowProfiles %>
-                            <a runat="server" class="dropdown-item" href="~/Profiles">Profiles</a>
-                            <a runat="server" class="dropdown-item" href="~/Schedule">Schedules</a>
-                            <%End if%>
-                            <a runat="server" class="dropdown-item" href="~/Addresses/Profile">Addresses</a>
+                <div class="main_hdrInr">
+                    <div class="hdr_logo">
+                        <a runat="server" class="navbar-brand" href="~/">Global Staffing</a>
+                    </div>
+                    <nav class="main_nav">
+                        <div class="nav_item">
+                            <a href="#">Profiles</a>
+                            <div class="nav_itemMega borderRadius">
+                                <%If AllowProfiles %>
+                                <a runat="server" class="dropdown-item" href="~/Profiles">Profiles</a>
+                                <a runat="server" class="dropdown-item" href="~/Schedule">Schedules</a>
+                                <%End if%>
+                                <a runat="server" class="dropdown-item" href="~/Addresses/Profile">Addresses</a>
+                            </div>
                         </div>
-                      </li>
-                      <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownInvoices" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                          Invoices
-                        </a>
-                        <div class="dropdown-menu" aria-labelledby="navbarDropdownInvoices">
-                            <%If AllowInvoices %>
-                            <a runat="server" class="dropdown-item" href="~/Transactions">Transactions</a>
-                            <%End if%>
-                            <a runat="server" class="dropdown-item" href="~/Addresses/Invoice">Addresses</a>
+                        <div class="nav_item">
+                            <a href="#">Invoices</a>
+                            <div class="nav_itemMega borderRadius">
+                                <%If AllowInvoices %>
+                                <a runat="server" class="dropdown-item" href="~/Transactions">Transactions</a>
+                                <%End if%>
+                                <a runat="server" class="dropdown-item" href="~/Addresses/Invoice">Addresses</a>
+                            </div>
                         </div>
-                      </li>
-
-                      <%If AllowTransfer Then %>
-                      <li class="nav-item active">
-                        <a class="nav-link" runat="server" href="~/Transfer">Transfer</a>
-                      </li>
-                      <%End if %>
-                    </ul>
-
-                  <a class="navbar-brand">  <%=WelcomeText %></a>                 
-
-                  </div>
-
-                </nav>
-
-                <div id="divAvailableFunds" runat="server">Available : $10,000.00</div>
+                        <%If AllowTransfer Then %>
+                        <div class="nav_item">
+                            <a runat="server" href="~/Transfer">Transfer</a>
+                        </div>
+                        <%End if %>
+                    </nav>
+                    <div class="hdr_user">
+                        <%=WelcomeText %>  
+                        <span id="divAvailableFunds" class="divAvailableFunds" runat="server">Available: $10,000.00</span>
+                    </div>
+                </div>
             </div>
-        </div>
+        </header>
+
         <div class="container body-content">
             <asp:UpdatePanel runat="server" >
                 <ContentTemplate>
                     <div runat="server" id="divError"></div>
                 </ContentTemplate> 
             </asp:UpdatePanel>
+
+
+            <div class="grid_regular borderRadius shadow-normal">
+                <h2>Receiptants</h2>
+                <table class="cell-valignMiddle">
+                    <thead>
+                        <th>Company</th>
+                        <th class="text-center">Coin</th>
+                        <th class="d-none d-sm-table-cell">Wallet</th>
+                        <th class="text-center d-none d-lg-table-cell">Transfer Limit</th>
+                        <th class="text-center d-none d-lg-table-cell">Amount Limit</th>
+                        <th class="text-center d-none d-lg-table-cell">Payroll</th>
+                        <th class="action"></th>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Some Company Inc.</td>
+                            <td class="text-center">BTC</td>
+                            <td class="multiline d-none d-sm-table-cell">
+                                <span class="grid_td_multiline one svgIcon-small"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>BCDPay</span>
+                                <span class="grid_td_multiline two svgIcon-small"><svg class="icon-at"><use xlink:href="/content/icons/icons.svg#icon-at"></use></svg>1AakDCcCcaG7suG5ZsWJLAJhq6SY4UsKhS</span>
+                            </td>
+                            <td class="text-center d-none d-lg-table-cell">Monthly</td>
+                            <td class="text-center d-none d-lg-table-cell">0.000000</td>
+                            <td class="text-center d-none d-lg-table-cell"><input type="checkbox" checked disabled/></td>
+                            <td class="action">
+                                <div class="grid_tbl_actions" onclick="toggleActive(this,'',true)">
+                                    <svg class="icon-dot-3 r90"><use xlink:href="/content/icons/icons.svg#icon-dot-3"></use></svg>
+                                    <div class="tbl_actMega borderRadius shadow-popup">
+                                        <a href="javascript:void(0)" onclick="gridEditRow(this, 123)">Edit</a>
+                                        <a href="javascript:void(0)" onclick="gridRowRemove(this, 123)" class="remove">Remove</a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
             <asp:ContentPlaceHolder ID="MainContent" runat="server">
             </asp:ContentPlaceHolder>
@@ -102,10 +132,26 @@
             </footer>
         </div>
 
+        <div class="dropdown dropdown-inline">
+			<button type="button" class="btn btn-clean btn-icon btn-sm btn-icon-md" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+				Test
+			</button>
+			<div class="dropdown-menu dropdown-menu-right">
+				<a class="dropdown-item" href="#"><i class="la la-plus"></i> New Report</a>
+				<a class="dropdown-item" href="#"><i class="la la-user"></i> Add Customer</a>
+				<a class="dropdown-item" href="#"><i class="la la-cloud-download"></i> New Download</a>
+				<div class="dropdown-divider"></div>
+				<a class="dropdown-item" href="#"><i class="la la-cog"></i> Settings</a>
+			</div>
+		</div>
+
     </form>
 
     <link href="/Scripts/tiny-date-picker.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.css" />
+
+    <script src="/Scripts/overlaybox.js"></script>
+    <script src="/Scripts/webapp.js"></script>
 
 </body>
 </html>
