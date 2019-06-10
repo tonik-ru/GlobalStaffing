@@ -64,8 +64,35 @@ head.load({ jquery: "https://code.jquery.com/jquery-2.2.4.min.js" }, { bootstrap
 //    }
 //}
 
+function postAjax(url, data, success) {
+    var params = typeof data == 'string' ? data : Object.keys(data).map(
+        function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]) }
+    ).join('&');
+
+    var xhr = window.XMLHttpRequest ? new XMLHttpRequest() : new ActiveXObject("Microsoft.XMLHTTP");
+    xhr.open('POST', url);
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState > 3 && xhr.status == 200) { success(xhr.responseText); }
+    };
+    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+    xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+    xhr.send(params);
+    return xhr;
+}
+// example request
+//postAjax('http://foo.bar/', 'p1=1&p2=Hello+World', function (data) { console.log(data); });
+// example request with data object
+//postAjax('http://foo.bar/', { p1: 1, p2: 'Hello World' }, function (data) { console.log(data); });
+
+
+
 function gridEditRow(element, id) {
     let el = element;
+
+    postAjax('/ajax1.aspx', 'action=edit', function (data) {
+        console.log(data);
+        // data HTML should be formatted like "fields" example below
+    });
 
     //populate fields variable with ajax
     let fields = "<div class='form-group row'><label class='col-sm-2 col-form-label'>Company:</label><div class='col-sm-10'><input type='text' value='Some Company' class='form-control' /></div></div>" +
@@ -98,6 +125,10 @@ function gridEditRow(element, id) {
 
 }
 
+function gridEditSave(x) {
+
+}
+
 function gridRowRemove(x, id) {
     //remove row by id...
 }
@@ -108,7 +139,7 @@ function gridAddRow(id, x) {
         "<div class='form-group row'><label class='col-sm-2 col-form-label'>Coin:</label><div class='col-sm-10'><select class='form-control'><option>BTC</option><option>BCD</option><option>LCT</option></select></div></div>" +
         "<div class='form-group row'><label class='col-sm-2'>Payroll:</label><div class='col-sm-10'><div class='form-check'><input type='checkbox' checked class='form-check-input' /></div></div></div>";
 
-    let content = "<div class='editModuleBody'>" + fields + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this)' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+    let content = "<div class='editModuleBody'>" + fields + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridAddSave(this)' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
 
 
     var title = "Add";
