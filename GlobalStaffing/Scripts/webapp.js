@@ -91,37 +91,30 @@ function gridEditRow(element, id) {
     let title = "";
     var content = "";
 
-    if (id != null && id == -1) {
-        title = "Add New";
-        postAjax(window.location.pathname, { action: 'new', id: id }, function (data) {
-            content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this,-1)' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
-            overlayBox.setup({
-                content: content,
-                width: 600,
-                customclass: "editModule gridEdit",
-                title: title,
-                onClose: function () {
-                    document.querySelector(".gridRow.editing").classList.remove("editing");
-                }
-            });
-        });
-    } else {
+    if (id != null && id != -1) {
         el.closest(".gridRow").classList.add("editing");
-        title = "Edit";
-        postAjax(window.location.pathname, { action: 'edit', id: id }, function (data) {
-            content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this," + id + ")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
-            //console.log(data);
-            overlayBox.setup({
-                content: content,
-                width: 600,
-                customclass: "editModule gridEdit",
-                title: title,
-                onClose: function () {
+    } else {
+        el.parentElement.querySelector("table").classList.add("editing");
+    }
+    title = "Edit";
+    postAjax(window.location.pathname, { action: 'edit', id: id }, function (data) {
+        content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this," + id + ")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+        //console.log(data);
+        overlayBox.setup({
+            content: content,
+            width: 600,
+            customclass: "editModule gridEdit",
+            title: title,
+            onClose: function () {
+                if (document.querySelector(".gridRow.editing")) {
                     document.querySelector(".gridRow.editing").classList.remove("editing");
                 }
-            });
+                if (document.querySelector("table.editing")) {
+                    document.querySelector("table.editing").classList.remove("editing");
+                }
+            }
         });
-    }
+    });
 }
 
 function gridEditSave(x,id) {
@@ -136,9 +129,14 @@ function gridEditSave(x,id) {
                 data: $(document.forms["frmEdit"]).serialize(),
                 success: function (data) {
                     overlayBoxClose();
-                    let trOrig = document.querySelector(".gridRow.editing");
-                    trOrig.innerHTML = data;
-                    flashRow(trOrig);
+                    if (id != null && id != -1) {
+                        let trOrig = document.querySelector(".gridRow.editing");
+                        trOrig.innerHTML = data;
+                        flashRow(trOrig);
+                    } else {
+                        let pos = document.querySelector("table.editing tbody");
+                        pos.innerHTML += data;
+                    }
                 },
                 error: function (data) {
                     let error = JSON.parse(data.responseText);
@@ -152,7 +150,18 @@ function gridEditSave(x,id) {
 }
 
 function gridRowRemove(x, id) {
-    //remove row by id...
+    head.ready(["jquery"], function () {
+        $.ajax({
+            type: "POST",
+            url: window.location.pathname + "?action=remove&id=" + id,
+            data: "",
+            success: function (data) {
+                x.closest("tr.gridRow").remove();
+            },
+            error: function (data) {
+            }
+        });
+    });
 }
 
 function flashRow(x) {

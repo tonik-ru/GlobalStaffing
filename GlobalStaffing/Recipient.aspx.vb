@@ -20,6 +20,10 @@ Public Class Recipient
                                     , Request.Params("txtCity"), Request.Params("txtState"), Request.Params("txtZip"), Request.Params("txtPhone"), Request.Params("txtVendor"), Request.Params("txtCategory"))
 
                     Response.End()
+                Case "remove"
+                    Response.Clear()
+                    'Response.Write(BuildEditPopup)
+                    Response.End()
             End Select
 
             If Page.IsPostBack = False Then
@@ -41,9 +45,7 @@ Public Class Recipient
                     If R("type") = 3 AndAlso SessionBasket.CurrentVisitor.Customer.User.SuperUser = False Then
                         Continue For
                     End If
-                    html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">")
-                    html.Append(BuildGridRow(R))
-                    html.Append("</tr>")
+                    html.Append(BuildGridRow(R, True))
                 Next
 
                 html.Append(
@@ -60,6 +62,7 @@ Public Class Recipient
 
     Private Function SaveAddress(Id As Integer, TypeID As Integer, Name As String, Company As String, Country As String, Address1 As String, Address2 As String, City As String, State As String, Zip As String, Phone As String, AccountingVendor As String, AccountingCategory As String) As Boolean
         Dim errors As New List(Of DataItem)
+        Dim newRow As Boolean = Id = -1
 
         If TypeID < 1 Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Type is required"})
         If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Name is required"})
@@ -85,14 +88,15 @@ Public Class Recipient
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
 
 
-            DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+
+            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+            Id = DT.Rows(0).Item("id")
 
             SessionBasket.Addresses = Nothing
-
-            Dim DT As DataTable = SessionBasket.Addresses
+            DT = SessionBasket.Addresses
             Dim rows As DataRow() = DT.Select("id=" & Id)
             If rows.Count > 0 Then
-                Response.Write(BuildGridRow(rows(0)))
+                Response.Write(BuildGridRow(rows(0), newRow))
             End If
 
             Return True
@@ -106,7 +110,7 @@ Public Class Recipient
         End If
     End Function
 
-    Private Function BuildGridRow(R As DataRow) As String
+    Private Function BuildGridRow(R As DataRow, IncludeRow As Boolean) As String
         Dim typeName As String = ""
         Select Case R("type")
             Case 1 : typeName = "External"
@@ -114,10 +118,8 @@ Public Class Recipient
             Case 3 : typeName = "globalStaffing"
         End Select
 
-
-        '"               <tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
-        '"            </tr>"
         Return _
+            If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td>" & typeName & "</td>" &
             "                <td>" & R("name").ToString & "</td>" &
             "                <td>" & R("Company").ToString & "</td>" &
@@ -135,19 +137,21 @@ Public Class Recipient
             "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
             "                        </div>" &
             "                    </div>" &
-            "                </td>"
+            "                </td>" &
+            If(IncludeRow, "</tr>", "")
 
     End Function
 
     Private Function BuildEditPopup() As String
         Dim DT As DataTable = SessionBasket.Addresses
-        Dim R As DataRow = DT.Select("id=" & Request.Form("id"))(0)
+        Dim R As DataRow = Nothing
+        If Request.Params("id") <> "-1" AndAlso Request.Params("id") <> "" Then R = DT.Select("id=" & Request.Params("id"))(0)
         If R Is Nothing Then
             R = DT.NewRow
         End If
         Dim html As New StringBuilder
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control'><option value='1' " & If(R("type").ToString = 1, " selected ", "") & ">External</option><option value='2' " & If(R("type").ToString = 2, " selected ", "") & ">Internal</option><option value='3' " & If(R("type").ToString = 3, " selected ", "") & ">Global Staffing</option></select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control'><option value='1' " & If(R("type").ToString = "1", " selected ", "") & ">External</option><option value='2' " & If(R("type").ToString = "2", " selected ", "") & ">Internal</option><option value='3' " & If(R("type").ToString = "3", " selected ", "") & ">Global Staffing</option></select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtCompany' name='txtCompany' class='form-control' value='" & R("company").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Country:</label><div class='col-sm-9'><input type='text' id='txtCountry' name='txtCountry' class='form-control' value='" & R("country").ToString & "'/></div></div>")

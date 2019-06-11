@@ -128,7 +128,7 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .nav_item {display:inline-block; height:65px; position:relative;}
 .nav_item > a {display:block; font-size:17px; color:white; padding:20px; text-decoration:none !important;}
 .nav_item > a:hover {background:#123D72;}
-.nav_itemMega {display:none; position:absolute; background:white; box-shadow:0 3px 40px rgba(0,0,0,0.2);}
+.nav_itemMega {display:none; position:absolute; background:white; box-shadow:0 3px 40px rgba(0,0,0,0.2); z-index:100;}
 .nav_item:hover .nav_itemMega {display:block; width:200px; top:65px; left:-50%;}
 
 .hdr_user {display:table-cell; text-align:right; vertical-align:top;}
@@ -252,7 +252,7 @@ body.overlayBoxBlurBG form#Form {filter: blur(5px);}
 
 .OverlayBox .ModalBoxContent {display:table; width:100%;}
 
-
+.OverlayBox form .form-group {margin-bottom:7px;}
 
 
 
