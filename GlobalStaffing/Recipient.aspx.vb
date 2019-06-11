@@ -22,7 +22,10 @@ Public Class Recipient
                     Response.End()
                 Case "remove"
                     Response.Clear()
-                    'Response.Write(BuildEditPopup)
+
+                    SaveAddress(Request.Params("id"), Request.Params("cboType"), Request.Params("txtName"), Request.Params("txtCompany"), Request.Params("txtCountry"), Request.Params("txtAddress1"), Request.Params("txtAddress2") _
+                                    , Request.Params("txtCity"), Request.Params("txtState"), Request.Params("txtZip"), Request.Params("txtPhone"), Request.Params("txtVendor"), Request.Params("txtCategory"))
+
                     Response.End()
             End Select
 
@@ -90,13 +93,16 @@ Public Class Recipient
 
 
             Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
-            Id = DT.Rows(0).Item("id")
+            Id = DT.Rows(0).Item("id") 'refresh if new record
 
             SessionBasket.Addresses = Nothing
-            DT = SessionBasket.Addresses
-            Dim rows As DataRow() = DT.Select("id=" & Id)
-            If rows.Count > 0 Then
-                Response.Write(BuildGridRow(rows(0), newRow))
+
+            If TypeID > 0 Then 'not delete
+                DT = SessionBasket.Addresses
+                Dim rows As DataRow() = DT.Select("id=" & Id)
+                If rows.Count > 0 Then
+                    Response.Write(BuildGridRow(rows(0), newRow))
+                End If
             End If
 
             Return True

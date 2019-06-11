@@ -2,9 +2,6 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <script>
-        function saveTransfer() {
-            __doPostBack('', '');
-        }
     </script>
 
 

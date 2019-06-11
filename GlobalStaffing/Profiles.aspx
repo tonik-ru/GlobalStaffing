@@ -1,30 +1,11 @@
 ﻿<%@ Page Title="Profiles" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Profiles.aspx.vb" Inherits="GlobalStaffing.Profiles" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-    <script>
-        function saveProfile(id) {
-            document.getElementById("<%=hAction.ClientID %>").value = "save";
-            __doPostBack('<%= updProfiles.ClientID  %>', id);
-        }
-        function removeProfile(e, id) {
-            if (confirm('Are you sure?')) {
-                document.getElementById("<%=hAction.ClientID %>").value = "remove";
-                __doPostBack('<%= updProfiles.ClientID  %>', id);
-            }
-        }
-    </script>
-    <h2><%: Title %>.</h2>
+    <div Class="grid_regular borderRadius shadow-normal">
+        <h2><%: Title %></h2>
 
-    <asp:UpdatePanel ID="updProfiles" runat="server">
-    <ContentTemplate>
-        
-        
-        <asp:HiddenField ID="hAction" runat="server" />
-        <asp:HiddenField ID="hActionValue" runat="server" />
+        <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
 
-        <div id="divProfiles" runat="server">
-        </div>
-
-    </ContentTemplate>
-    </asp:UpdatePanel>
+        <a href="javascript:void(0)" onclick="gridEditRow(this, -1)" data-title="Add Profile" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Profile</a>
+    </div>
 </asp:Content>

@@ -5,14 +5,21 @@
     Public AllowInvoices As Boolean
     Public AllowProfiles As Boolean
     Public AllowTransfer As Boolean
-    Private isMobile As Boolean = False 'make it work like on sce
+    Public isMobile As Boolean = False 'make it work like on sce
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
-        'Dim isMobile = Microsoft.AspNet.FriendlyUrls.Resolvers.WebFormsFriendlyUrlResolver.IsMobileView(New HttpContextWrapper(Context))
+        If Request.QueryString("logoff") = "1" Then
+            SessionBasket.CurrentVisitor.Customer = Nothing
+            Response.Redirect("~/", True)
+            Exit Sub
+        End If
+
+        isMobile = Microsoft.AspNet.FriendlyUrls.Resolvers.WebFormsFriendlyUrlResolver.IsMobileView(New HttpContextWrapper(Context))
 
         WelcomeText = SessionBasket.CurrentVisitor?.Customer?.User.Fname
         If WelcomeText <> "" Then
-            WelcomeText = "<a class='hdr_userName' href='/Users'>" & WelcomeText & "</a>"
+            WelcomeText = "Welcome <a class='hdr_userName' href='/Users'>" & WelcomeText & "</a> <a class='hdr_userName' href='/?logoff=1'>Logoff</a>"
+            phCompany.Controls.Add(New LiteralControl("<span class='navbar-brand'>" & SessionBasket.CurrentVisitor?.Customer.Name & "</span>"))
         Else
             WelcomeText = "<a class='hdr_userName login' href='/Login'>Login</a>"
         End If

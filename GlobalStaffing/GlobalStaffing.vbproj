@@ -167,7 +167,6 @@
     <Content Include="Users.aspx" />
     <Content Include="Schedule.aspx" />
     <Content Include="Profiles.aspx" />
-    <Content Include="Address.aspx" />
     <Content Include="Transfer.aspx">
       <BrowseToURL>~/Transfer.aspx</BrowseToURL>
     </Content>
@@ -267,13 +266,6 @@
     </Compile>
     <Compile Include="Profiles.aspx.vb">
       <DependentUpon>Profiles.aspx</DependentUpon>
-      <SubType>ASPXCodebehind</SubType>
-    </Compile>
-    <Compile Include="Address.aspx.designer.vb">
-      <DependentUpon>Address.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Address.aspx.vb">
-      <DependentUpon>Address.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="Transfer.aspx.designer.vb">

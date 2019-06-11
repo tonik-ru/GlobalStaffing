@@ -157,34 +157,28 @@
                 <div class="main_hdrInr">
                     <div class="hdr_logo">
                         <a runat="server" class="navbar-brand" href="~/">Global Staffing</a>
+                        <asp:PlaceHolder ID="phCompany" runat="server"></asp:PlaceHolder>            
                     </div>
                     <nav class="main_nav">
                         <div class="nav_item">
-                            <%If AllowProfiles OrElse AllowTransfer Then %>
                             <a href="#">Profiles</a>
                             <div class="nav_itemMega borderRadius">
                                 <a runat="server" class="dropdown-item" href="~/Recipient">Recipients</a>
+                                <a runat="server" class="dropdown-item" href="~/Profiles">Profiles</a>
                                 <a runat="server" class="dropdown-item" href="~/Schedule">Schedules</a>
                             </div>
-                            <%End if%>
                         </div>
                         <div class="nav_item">
-                            <a href="#">Invoices</a>
-                            <div class="nav_itemMega borderRadius">
-                                <%If AllowInvoices %>
-                                <a runat="server" class="dropdown-item" href="~/Transactions">Transactions</a>
-                                <%End if%>
-                                <a runat="server" class="dropdown-item" href="~/Addresses/Invoice">Addresses</a>
-                            </div>
+                            <a runat="server" href="~/Transactions">Transactions</a>
                         </div>
-                        <%If AllowTransfer Then %>
                         <div class="nav_item">
                             <a runat="server" href="~/Transfer">Transfer</a>
                         </div>
-                        <%End if %>
                     </nav>
                     <div class="hdr_user">
                         <%=WelcomeText %>  
+                    </div>
+                    <div class="hdr_user">
                         <span id="divAvailableFunds" class="divAvailableFunds" runat="server">Available: $10,000.00</span>
                     </div>
                 </div>
