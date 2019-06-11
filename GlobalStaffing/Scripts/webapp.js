@@ -90,6 +90,8 @@ function gridEditRow(element, id) {
     let el = element;
     let title = "";
     var content = "";
+    el.closest(".gridRow").classList.add("editing");
+
     if (id != null && id == -1) {
         title = "Add New";
         postAjax(window.location.pathname, { action: 'new', id: id }, function (data) {
@@ -98,7 +100,10 @@ function gridEditRow(element, id) {
                 content: content,
                 width: 600,
                 customclass: "editModule gridEdit",
-                title: title
+                title: title,
+                onClose: function () {
+                    document.querySelector(".gridRow.editing").classList.remove("editing");
+                }
             });
         });
     } else {
@@ -110,7 +115,10 @@ function gridEditRow(element, id) {
                 content: content,
                 width: 600,
                 customclass: "editModule gridEdit",
-                title: title
+                title: title,
+                onClose: function () {
+                    document.querySelector(".gridRow.editing").classList.remove("editing");
+                }
             });
         });
     }
@@ -127,10 +135,16 @@ function gridEditSave(x,id) {
                 url: window.location.pathname + "?action=save&id=" + id,
                 data: $(document.forms["frmEdit"]).serialize(),
                 success: function (data) {
-
+                    overlayBoxClose();
+                    let trOrig = document.querySelector(".gridRow.editing");
+                    trOrig.innerHTML = data;
+                    flashRow(trOrig);
                 },
                 error: function (data) {
-                    $("#ajaxCartLoad").remove();
+                    let error = JSON.parse(data.responseText);
+                    error.forEach(function (el) {
+                        document.getElementById(el.ID).classList.add("error");
+                    });
                 }
             });
         });
@@ -139,6 +153,11 @@ function gridEditSave(x,id) {
 
 function gridRowRemove(x, id) {
     //remove row by id...
+}
+
+function flashRow(x) {
+    x.classList.add("flash");
+    setTimeout(function () { x.classList.remove("flash"); }, 2000);
 }
 
 //function gridAddRow(id, x) {

@@ -105,6 +105,19 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .grid_tbl_actions .tbl_actMega a.remove {color:#e23131;}
 .grid_tbl_actions.active .tbl_actMega {display:block;}
 
+.gridRow.flash {animation: flash 2s ease; animation-iteration-count: 1;}
+
+@keyframes flash {
+    0% {
+        opacity: 0;
+        background:#79d679;
+    }
+
+    100% {
+        opacity: 1;
+        background:transparent;
+    }
+}
 
 /* HEADER*/
 .main_hdr {background:#0058C1; display:table; width:100%; box-shadow:0 3px 30px rgba(4,38,83,0.2); margin-bottom:40px;}

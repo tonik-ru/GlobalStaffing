@@ -41,8 +41,9 @@ Public Class Recipient
                     If R("type") = 3 AndAlso SessionBasket.CurrentVisitor.Customer.User.SuperUser = False Then
                         Continue For
                     End If
-
+                    html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">")
                     html.Append(BuildGridRow(R))
+                    html.Append("</tr>")
                 Next
 
                 html.Append(
@@ -113,14 +114,16 @@ Public Class Recipient
             Case 3 : typeName = "globalStaffing"
         End Select
 
+
+        '"               <tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
+        '"            </tr>"
         Return _
-            "               <tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
             "                <td>" & typeName & "</td>" &
             "                <td>" & R("name").ToString & "</td>" &
             "                <td>" & R("Company").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("country").ToString & "</td>" &
             "                <td Class=""multiline d-none d-sm-table-cell"">" &
-                                    R("address1").ToString & " " & R("address2").ToString & "<br/>" & R("city").ToString & ", " & R("state").ToString & " " & R("zip").ToString & "<br/>" & R("phone").ToString &
+        R("address1").ToString & " " & R("address2").ToString & "<br/>" & R("city").ToString & ", " & R("state").ToString & " " & R("zip").ToString & "<br/>" & R("phone").ToString &
             "                </td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("accountingVendor").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("accountingCategory").ToString & "</td>" &
@@ -132,8 +135,7 @@ Public Class Recipient
             "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
             "                        </div>" &
             "                    </div>" &
-            "                </td>" &
-            "            </tr>"
+            "                </td>"
 
     End Function
 
