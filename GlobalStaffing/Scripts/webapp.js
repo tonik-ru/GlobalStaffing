@@ -90,7 +90,6 @@ function gridEditRow(element, id) {
     let el = element;
     let title = "";
     var content = "";
-    el.closest(".gridRow").classList.add("editing");
 
     if (id != null && id == -1) {
         title = "Add New";
@@ -107,6 +106,7 @@ function gridEditRow(element, id) {
             });
         });
     } else {
+        el.closest(".gridRow").classList.add("editing");
         title = "Edit";
         postAjax(window.location.pathname, { action: 'edit', id: id }, function (data) {
             content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this," + id + ")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
