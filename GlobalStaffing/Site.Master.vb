@@ -8,7 +8,7 @@
     Private isMobile As Boolean = False 'make it work like on sce
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
-
+        'Dim isMobile = Microsoft.AspNet.FriendlyUrls.Resolvers.WebFormsFriendlyUrlResolver.IsMobileView(New HttpContextWrapper(Context))
 
         WelcomeText = SessionBasket.CurrentVisitor?.Customer?.User.Fname
         If WelcomeText <> "" Then

@@ -88,71 +88,79 @@ function postAjax(url, data, success) {
 
 function gridEditRow(element, id) {
     let el = element;
-
-    postAjax('/ajax1.aspx', 'action=edit', function (data) {
-        console.log(data);
-        // data HTML should be formatted like "fields" example below
-    });
-
-    //populate fields variable with ajax
-    let fields = "<div class='form-group row'><label class='col-sm-2 col-form-label'>Company:</label><div class='col-sm-10'><input type='text' value='Some Company' class='form-control' /></div></div>" +
-        "<div class='form-group row'><label class='col-sm-2 col-form-label'>Coin:</label><div class='col-sm-10'><select class='form-control'><option>BTC</option><option>BCD</option><option>LCT</option></select></div></div>" +
-        "<div class='form-group row'><label class='col-sm-2'>Payroll:</label><div class='col-sm-10'><div class='form-check'><input type='checkbox' checked class='form-check-input' /></div></div></div>";
-
-    let content = "<div class='editModuleBody'>" + fields +"</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this)' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
-
-    overlayBox.setup({
-        content: content,
-        width: 600,
-        customclass: "editModule gridEdit",
-        title   : "Edit",
-        //height  : null,
-        //modal   : false,
-        //padding :"0px",
-        //resize  : false,
-        //resizeType : "fixed" or "generated",
-        //CSSBG   : false,
-        //format  : "popup" or "full",
-        //loading : false,
-        //showOverlay: true,
-        //effect  : null,
-        //backgroundBlur:false,
-        //renderInForm: false,
-        //onClose : function() {},
-        //onOpen : function() {}
-    });
-
-
+    let title = "";
+    var content = "";
+    if (id != null && id == -1) {
+        title = "Add New";
+        postAjax(window.location.pathname, { action: 'new', id: id }, function (data) {
+            content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this,-1)' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+            overlayBox.setup({
+                content: content,
+                width: 600,
+                customclass: "editModule gridEdit",
+                title: title
+            });
+        });
+    } else {
+        title = "Edit";
+        postAjax(window.location.pathname, { action: 'edit', id: id }, function (data) {
+            content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this," + id + ")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+            //console.log(data);
+            overlayBox.setup({
+                content: content,
+                width: 600,
+                customclass: "editModule gridEdit",
+                title: title
+            });
+        });
+    }
 }
 
-function gridEditSave(x) {
+function gridEditSave(x,id) {
+    let frm = document.forms["frmEdit"];
+    if (frm) {
+        document.forms["frmEdit"].querySelectorAll(".form-control").forEach((el) => el.classList.remove("error"));
 
+        head.ready(["jquery"], function () {
+            $.ajax({
+                type: "POST",
+                url: window.location.pathname + "?action=save&id=" + id,
+                data: $(document.forms["frmEdit"]).serialize(),
+                success: function (data) {
+
+                },
+                error: function (data) {
+                    $("#ajaxCartLoad").remove();
+                }
+            });
+        });
+    }
 }
 
 function gridRowRemove(x, id) {
     //remove row by id...
 }
 
-function gridAddRow(id, x) {
-    //populate fields variable with ajax
-    let fields = "<div class='form-group row'><label class='col-sm-2 col-form-label'>Company:</label><div class='col-sm-10'><input type='text' value='' class='form-control' /></div></div>" +
-        "<div class='form-group row'><label class='col-sm-2 col-form-label'>Coin:</label><div class='col-sm-10'><select class='form-control'><option>BTC</option><option>BCD</option><option>LCT</option></select></div></div>" +
-        "<div class='form-group row'><label class='col-sm-2'>Payroll:</label><div class='col-sm-10'><div class='form-check'><input type='checkbox' checked class='form-check-input' /></div></div></div>";
+//function gridAddRow(id, x) {
+//    //populate fields variable with ajax
+//    let fields = "<div class='form-group row'><label class='col-sm-2 col-form-label'>Company:</label><div class='col-sm-10'><input type='text' value='' class='form-control' /></div></div>" +
+//        "<div class='form-group row'><label class='col-sm-2 col-form-label'>Coin:</label><div class='col-sm-10'><select class='form-control'><option>BTC</option><option>BCD</option><option>LCT</option></select></div></div>" +
+//        "<div class='form-group row'><label class='col-sm-2'>Payroll:</label><div class='col-sm-10'><div class='form-check'><input type='checkbox' checked class='form-check-input' /></div></div></div>";
 
-    let content = "<div class='editModuleBody'>" + fields + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridAddSave(this)' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+//    let content = "<div class='editModuleBody'>" + fields + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridAddSave(this)' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
 
 
-    var title = "Add";
-    if (x.getAttribute("data-title") != null || x.getAttribute("data-title") != "") {
-        title = x.getAttribute("data-title");
-    }
-    overlayBox.setup({
-        content: content,
-        width: 600,
-        customclass: "editModule gridAdd",
-        title: title
-    });
-}
+//    var title = "Add";
+//    if (x.getAttribute("data-title") != null || x.getAttribute("data-title") != "") {
+//        title = x.getAttribute("data-title");
+//    }
+//    overlayBox.setup({
+//        content: content,
+//        width: 600,
+//        customclass: "editModule gridAdd",
+//        title: title
+//    });
+//}
 
 function gridToggleRow(x) {
     if (isMobile || isTablet) {

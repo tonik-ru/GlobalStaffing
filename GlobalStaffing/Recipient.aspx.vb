@@ -1,0 +1,165 @@
+﻿Imports System.Data.SqlClient
+Imports System.Web.Script.Serialization
+
+Public Class Recipient
+    Inherits PageBase
+
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
+        Try
+            Dim html As New StringBuilder
+
+            Select Case Request.Params("action")
+                Case "edit"
+                    Response.Clear()
+                    Response.Write(BuildEditPopup)
+                    Response.End()
+                Case "save"
+                    Response.Clear()
+
+                    SaveAddress(Request.Params("id"), Request.Params("cboType"), Request.Params("txtName"), Request.Params("txtCompany"), Request.Params("txtCountry"), Request.Params("txtAddress1"), Request.Params("txtAddress2") _
+                                    , Request.Params("txtCity"), Request.Params("txtState"), Request.Params("txtZip"), Request.Params("txtPhone"), Request.Params("txtVendor"), Request.Params("txtCategory"))
+
+                    Response.End()
+            End Select
+
+            If Page.IsPostBack = False Then
+                html.Append(
+                    "    <Table Class=""cell-valignMiddle"">" &
+                    "        <thead>" &
+                    "            <th>Type</th>" &
+                    "            <th>Name</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Company</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Country</th>" &
+                    "            <th Class=""d-none d-lg-table-cell"">Address</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Vendor</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Category</th>" &
+                    "            <th Class=""action""></th>" &
+                    "        </thead>" &
+                    "        <tbody>")
+                Dim DT As DataTable = SessionBasket.Addresses
+                For Each R As DataRow In DT.Rows
+                    If R("type") = 3 AndAlso SessionBasket.CurrentVisitor.Customer.User.SuperUser = False Then
+                        Continue For
+                    End If
+
+                    html.Append(BuildGridRow(R))
+                Next
+
+                html.Append(
+                    "        </tbody>" &
+                    "    </table>")
+
+                phList.Controls.Add(New LiteralControl(html.ToString))
+            End If
+        Catch ex As Exception
+            Master.ShowSystemError(ex.ToString)
+        End Try
+
+    End Sub
+
+    Private Function SaveAddress(Id As Integer, TypeID As Integer, Name As String, Company As String, Country As String, Address1 As String, Address2 As String, City As String, State As String, Zip As String, Phone As String, AccountingVendor As String, AccountingCategory As String) As Boolean
+        Dim errors As New List(Of DataItem)
+
+        If TypeID < 1 Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Type is required"})
+        If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Name is required"})
+        If String.IsNullOrEmpty(Company) Then errors.Add(New DataItem With {.ID = "txtCompany", .Value = "Company is required"})
+        If String.IsNullOrEmpty(Country) Then errors.Add(New DataItem With {.ID = "txtCountry", .Value = "Country is required"})
+
+        If errors.Count = 0 Then
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", Id))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+            params.Add(New SqlParameter("@company", Company))
+            params.Add(New SqlParameter("@address1", Address1))
+            params.Add(New SqlParameter("@address2", Address2))
+            params.Add(New SqlParameter("@city", City))
+            params.Add(New SqlParameter("@state", State))
+            params.Add(New SqlParameter("@zip", Zip))
+            params.Add(New SqlParameter("@country", Country))
+            params.Add(New SqlParameter("@name", Name))
+            params.Add(New SqlParameter("@phone", Phone))
+            params.Add(New SqlParameter("@type", TypeID))
+            params.Add(New SqlParameter("@accountingVendor", AccountingVendor))
+            params.Add(New SqlParameter("@accountingCategory", AccountingCategory))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
+
+
+            DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+
+            SessionBasket.Addresses = Nothing
+
+            Dim DT As DataTable = SessionBasket.Addresses
+            Dim rows As DataRow() = DT.Select("id=" & Id)
+            If rows.Count > 0 Then
+                Response.Write(BuildGridRow(rows(0)))
+            End If
+
+            Return True
+        Else
+
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(errors))
+            Response.StatusCode = 410
+            Return False
+        End If
+    End Function
+
+    Private Function BuildGridRow(R As DataRow) As String
+        Dim typeName As String = ""
+        Select Case R("type")
+            Case 1 : typeName = "External"
+            Case 2 : typeName = "Internal"
+            Case 3 : typeName = "globalStaffing"
+        End Select
+
+        Return _
+            "               <tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
+            "                <td>" & typeName & "</td>" &
+            "                <td>" & R("name").ToString & "</td>" &
+            "                <td>" & R("Company").ToString & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & R("country").ToString & "</td>" &
+            "                <td Class=""multiline d-none d-sm-table-cell"">" &
+                                    R("address1").ToString & " " & R("address2").ToString & "<br/>" & R("city").ToString & ", " & R("state").ToString & " " & R("zip").ToString & "<br/>" & R("phone").ToString &
+            "                </td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & R("accountingVendor").ToString & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & R("accountingCategory").ToString & "</td>" &
+            "                <td Class=""action"">" &
+            "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
+            "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
+            "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ")"">Edit</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
+            "                        </div>" &
+            "                    </div>" &
+            "                </td>" &
+            "            </tr>"
+
+    End Function
+
+    Private Function BuildEditPopup() As String
+        Dim DT As DataTable = SessionBasket.Addresses
+        Dim R As DataRow = DT.Select("id=" & Request.Form("id"))(0)
+        If R Is Nothing Then
+            R = DT.NewRow
+        End If
+        Dim html As New StringBuilder
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control'><option value='1' " & If(R("type").ToString = 1, " selected ", "") & ">External</option><option value='2' " & If(R("type").ToString = 2, " selected ", "") & ">Internal</option><option value='3' " & If(R("type").ToString = 3, " selected ", "") & ">Global Staffing</option></select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtCompany' name='txtCountry' class='form-control' value='" & R("company").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Country:</label><div class='col-sm-9'><input type='text' id='txtCountry' name='txtCountry' class='form-control' value='" & R("country").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Address 1:</label><div class='col-sm-9'><input type='text' id='txtAddress1' name='txtAddress1' class='form-control' value='" & R("address1").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Address 2:</label><div class='col-sm-9'><input type='text' id='txtAddress2' name='txtAddress2' class='form-control' value='" & R("address2").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>City:</label><div class='col-sm-9'><input type='text' id='txtCity' name='txtCity' class='form-control' value='" & R("city").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>State:</label><div class='col-sm-9'><input type='text' id='txtState' name='txtState' class='form-control' value='" & R("state").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Zip:</label><div class='col-sm-9'><input type='text' id='txtZip' name='txtZip' class='form-control' value='" & R("zip").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Phone:</label><div class='col-sm-9'><input type='text' id='txtPhone' name='txtPhone' class='form-control' value='" & R("phone").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Vendor:</label><div class='col-sm-9'><input type='text' id='txtVendor' name='txtVendor' class='form-control' value='" & R("accountingVendor").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Category:</label><div class='col-sm-9'><input type='text' id='txtCategory' name='txtCategory' class='form-control' value='" & R("accountingCategory").ToString & "'/></div></div>")
+
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
+
+
+    End Function
+End Class

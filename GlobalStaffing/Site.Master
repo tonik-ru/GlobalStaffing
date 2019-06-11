@@ -160,14 +160,13 @@
                     </div>
                     <nav class="main_nav">
                         <div class="nav_item">
+                            <%If AllowProfiles OrElse AllowTransfer Then %>
                             <a href="#">Profiles</a>
                             <div class="nav_itemMega borderRadius">
-                                <%If AllowProfiles %>
-                                <a runat="server" class="dropdown-item" href="~/Profiles">Profiles</a>
+                                <a runat="server" class="dropdown-item" href="~/Recipient">Recipients</a>
                                 <a runat="server" class="dropdown-item" href="~/Schedule">Schedules</a>
-                                <%End if%>
-                                <a runat="server" class="dropdown-item" href="~/Addresses/Profile">Addresses</a>
                             </div>
+                            <%End if%>
                         </div>
                         <div class="nav_item">
                             <a href="#">Invoices</a>
@@ -198,6 +197,15 @@
                     <div runat="server" id="divError"></div>
                 </ContentTemplate> 
             </asp:UpdatePanel>
+
+
+            <asp:ContentPlaceHolder ID="MainContent" runat="server">
+            </asp:ContentPlaceHolder>
+
+            <hr />
+            <footer>
+                <p>&copy; <%: DateTime.Now.Year %> - My ASP.NET Application</p>
+            </footer>
 
 
             <div class="grid_regular borderRadius shadow-normal">
@@ -238,13 +246,6 @@
                 <a href="javascript:void(0)" onclick="gridAddRow(123, this)" data-title="Add Receiptant" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Receiptant</a>
             </div>
 
-            <asp:ContentPlaceHolder ID="MainContent" runat="server">
-            </asp:ContentPlaceHolder>
-
-            <hr />
-            <footer>
-                <p>&copy; <%: DateTime.Now.Year %> - My ASP.NET Application</p>
-            </footer>
         </div>
 
         <div class="dropdown dropdown-inline">
