@@ -372,9 +372,10 @@ Public Class SessionBasket
                     types.Add(New KeyValuePair(Of Integer, String)(1, "Incoming"))
                     types.Add(New KeyValuePair(Of Integer, String)(2, "Service Fee"))
                     types.Add(New KeyValuePair(Of Integer, String)(3, "Service Tax"))
-                    types.Add(New KeyValuePair(Of Integer, String)(4, "Payroll"))
-                    types.Add(New KeyValuePair(Of Integer, String)(5, "Pass-Through"))
-                    types.Add(New KeyValuePair(Of Integer, String)(6, "Payout"))
+                    types.Add(New KeyValuePair(Of Integer, String)(4, "Exchange Fee"))
+                    types.Add(New KeyValuePair(Of Integer, String)(5, "Payroll"))
+                    types.Add(New KeyValuePair(Of Integer, String)(6, "Pass-Through"))
+                    types.Add(New KeyValuePair(Of Integer, String)(7, "Payout"))
 
                     cache.Insert(key, types, New CreatePolicy(1440, True), True, False)
 

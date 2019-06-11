@@ -5,9 +5,15 @@ Imports VaultClient
 Public Class Profiles
     Inherits PageBase
 
+    Dim types As List(Of KeyValuePair(Of Integer, String))
+    Dim dtAddresses As DataTable
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
             Dim html As New StringBuilder
+
+            types = SessionBasket.ProfileTypes
+            dtAddresses = SessionBasket.Addresses
 
             Select Case Request.Params("action")
                 Case "edit"
@@ -17,19 +23,18 @@ Public Class Profiles
                 Case "save"
                     Response.Clear()
 
-                    SaveProfile(Request.Params("id"), Request.Form("txtName"), Request.Form("cboAddress"), Request.Form("cboType"), Request.Form("txtAPIkey"), Request.Form("txtSecretKey") _
-                                , Request.Form("txtWallet"), Request.Form("cboCoin"), Request.Form("txtLimit7"), Request.Form("txtLimit30"))
+                    SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("cboAddress"), Request.Params("cboType"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey") _
+                                , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"))
 
                     Response.End()
                 Case "remove"
                     Response.Clear()
 
-                    SaveProfile(Request.Params("id"), Request.Form("txtName"), Request.Form("cboAddress"), -1, Request.Form("txtAPIkey"), Request.Form("txtSecretKey") _
-                                , Request.Form("txtWallet"), Request.Form("cboCoin"), Request.Form("txtLimit7"), Request.Form("txtLimit30"))
+                    SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("cboAddress"), -1, Request.Params("txtAPIkey"), Request.Params("txtSecretKey") _
+                                , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"))
 
                     Response.End()
             End Select
-
 
 
             If Page.IsPostBack = False Then
@@ -64,8 +69,6 @@ Public Class Profiles
 
 
     Private Function BuildGridRow(R As DataRow, IncludeRow As Boolean) As String
-        Dim types As List(Of KeyValuePair(Of Integer, String)) = SessionBasket.ProfileTypes
-        Dim dtAddresses As DataTable = SessionBasket.Addresses
 
         Dim address As String = "n/a"
 
@@ -107,8 +110,6 @@ Public Class Profiles
         End If
         Dim html As New StringBuilder
 
-        Dim types As List(Of KeyValuePair(Of Integer, String)) = SessionBasket.ProfileTypes
-        Dim dtAddresses As DataTable = SessionBasket.Addresses
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' class='form-control'><option value=''>Select One</option>")
@@ -143,15 +144,17 @@ Public Class Profiles
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1
 
+        If TypeID <> "-1" Then
+            If String.IsNullOrEmpty(TypeID) Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Type is required"})
+            If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Profile Name is required"})
+            If String.IsNullOrEmpty(AddressID) Then errors.Add(New DataItem With {.ID = "cboAddress", .Value = "Recipient is required"})
+            If String.IsNullOrEmpty(CoinCode) Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "To Coin is required"})
+            If Id < 1 AndAlso String.IsNullOrEmpty(APIKey) Then errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "API Key is required"})
+            If Id < 1 AndAlso String.IsNullOrEmpty(SecretKey) Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Secret Key is required"})
+            If String.IsNullOrEmpty(Wallet) Then errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is required"})
+            'TODO: validate wallet type
+        End If
 
-        If String.IsNullOrEmpty(TypeID) Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Type is required"})
-        If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Profile Name is required"})
-        If String.IsNullOrEmpty(AddressID) Then errors.Add(New DataItem With {.ID = "cboAddress", .Value = "Recipient is required"})
-        If String.IsNullOrEmpty(CoinCode) Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "To Coin is required"})
-        If Id < 1 AndAlso String.IsNullOrEmpty(APIKey) Then errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "API Key is required"})
-        If Id < 1 AndAlso String.IsNullOrEmpty(SecretKey) Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Secret Key is required"})
-        If String.IsNullOrEmpty(Wallet) Then errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is required"})
-        'TODO: validate wallet type
 
         If errors.Count = 0 Then
             If String.IsNullOrEmpty(SecretKey) = False Then

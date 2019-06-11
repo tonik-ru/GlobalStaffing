@@ -14,38 +14,11 @@ Option Explicit On
 Partial Public Class Schedule
     
     '''<summary>
-    '''updSchedule control.
+    '''phList control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents updSchedule As Global.System.Web.UI.UpdatePanel
-    
-    '''<summary>
-    '''hAction control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents hAction As Global.System.Web.UI.WebControls.HiddenField
-    
-    '''<summary>
-    '''hActionValue control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents hActionValue As Global.System.Web.UI.WebControls.HiddenField
-    
-    '''<summary>
-    '''divSchedule control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents divSchedule As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    Protected WithEvents phList As Global.System.Web.UI.WebControls.PlaceHolder
 End Class

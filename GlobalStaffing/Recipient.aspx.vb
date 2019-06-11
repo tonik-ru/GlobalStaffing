@@ -23,7 +23,7 @@ Public Class Recipient
                 Case "remove"
                     Response.Clear()
 
-                    SaveAddress(Request.Params("id"), Request.Params("cboType"), Request.Params("txtName"), Request.Params("txtCompany"), Request.Params("txtCountry"), Request.Params("txtAddress1"), Request.Params("txtAddress2") _
+                    SaveAddress(Request.Params("id"), -1, Request.Params("txtName"), Request.Params("txtCompany"), Request.Params("txtCountry"), Request.Params("txtAddress1"), Request.Params("txtAddress2") _
                                     , Request.Params("txtCity"), Request.Params("txtState"), Request.Params("txtZip"), Request.Params("txtPhone"), Request.Params("txtVendor"), Request.Params("txtCategory"))
 
                     Response.End()
@@ -67,10 +67,12 @@ Public Class Recipient
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1
 
-        If TypeID < 1 Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Type is required"})
-        If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Name is required"})
-        If String.IsNullOrEmpty(Company) Then errors.Add(New DataItem With {.ID = "txtCompany", .Value = "Company is required"})
-        If String.IsNullOrEmpty(Country) Then errors.Add(New DataItem With {.ID = "txtCountry", .Value = "Country is required"})
+        If TypeID <> -1 Then
+            If TypeID < 1 Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Type is required"})
+            If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Name is required"})
+            If String.IsNullOrEmpty(Company) Then errors.Add(New DataItem With {.ID = "txtCompany", .Value = "Company is required"})
+            If String.IsNullOrEmpty(Country) Then errors.Add(New DataItem With {.ID = "txtCountry", .Value = "Country is required"})
+        End If
 
         If errors.Count = 0 Then
             Dim params As New List(Of SqlParameter)

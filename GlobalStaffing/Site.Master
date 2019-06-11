@@ -198,62 +198,9 @@
 
             <hr />
             <footer>
-                <p>&copy; <%: DateTime.Now.Year %> - My ASP.NET Application</p>
+                <p>&copy; <%: DateTime.Now.Year %> - Global Staffing</p>
             </footer>
-
-
-            <div class="grid_regular borderRadius shadow-normal">
-                <h2>Receiptants</h2>
-                <table class="cell-valignMiddle">
-                    <thead>
-                        <th>Company</th>
-                        <th class="text-center">Coin</th>
-                        <th class="d-none d-sm-table-cell">Wallet</th>
-                        <th class="text-center d-none d-lg-table-cell">Transfer</th>
-                        <th class="text-center d-none d-lg-table-cell">Amount</th>
-                        <th class="text-center d-none d-lg-table-cell">Payroll</th>
-                        <th class="action"></th>
-                    </thead>
-                    <tbody>
-                        <tr class="gridRow" onclick="gridToggleRow(this)">
-                            <td>Some Company Inc.</td>
-                            <td class="text-center">BTC</td>
-                            <td class="multiline d-none d-sm-table-cell">
-                                <span class="grid_td_multiline one svgIcon-small"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>BCDPay</span>
-                                <span class="grid_td_multiline two svgIcon-small"><svg class="icon-at"><use xlink:href="/content/icons/icons.svg#icon-at"></use></svg>1AakDCcCcaG7suG5ZsWJLAJhq6SY4UsKhS</span>
-                            </td>
-                            <td class="text-center d-none d-lg-table-cell">Monthly</td>
-                            <td class="text-center d-none d-lg-table-cell">0.000000</td>
-                            <td class="text-center d-none d-lg-table-cell"><input type="checkbox" checked disabled/></td>
-                            <td class="action">
-                                <div class="grid_tbl_actions" onclick="toggleActive(this,'',true)">
-                                    <svg class="icon-caret-down"><use xlink:href="/content/icons/icons.svg#icon-caret-down"></use></svg>
-                                    <div class="tbl_actMega borderRadius shadow-popup">
-                                        <a href="javascript:void(0)" onclick="gridEditRow(this, 123)">Edit</a>
-                                        <a href="javascript:void(0)" onclick="gridRowRemove(this, 123)" class="remove">Remove</a>
-                                    </div>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-                <a href="javascript:void(0)" onclick="gridAddRow(123, this)" data-title="Add Receiptant" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Receiptant</a>
-            </div>
-
         </div>
-
-        <div class="dropdown dropdown-inline">
-			<button type="button" class="btn btn-clean btn-icon btn-sm btn-icon-md" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-				Test
-			</button>
-			<div class="dropdown-menu dropdown-menu-right">
-				<a class="dropdown-item" href="#"><i class="la la-plus"></i> New Report</a>
-				<a class="dropdown-item" href="#"><i class="la la-user"></i> Add Customer</a>
-				<a class="dropdown-item" href="#"><i class="la la-cloud-download"></i> New Download</a>
-				<div class="dropdown-divider"></div>
-				<a class="dropdown-item" href="#"><i class="la la-cog"></i> Settings</a>
-			</div>
-		</div>
 
     </form>
 

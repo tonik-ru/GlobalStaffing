@@ -43,7 +43,17 @@
         divError.Controls.Clear()
     End Sub
     Public Sub ShowSystemError(text As String)
-        divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Unexpected Error!</strong><br>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
+        If text.Contains("ThreadAbortException") Then
+            Exit Sub
+        End If
+
+        If Request.Params("action") <> "" Then
+            Response.Clear()
+            Response.Status = 410
+            Response.Write(text)
+        Else
+            divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Unexpected Error!</strong><br>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
+        End If
     End Sub
     Public Sub ShowError(text As String)
         divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
