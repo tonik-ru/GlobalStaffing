@@ -101,7 +101,8 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .grid_tbl_actions > svg {width:18px; height:18px; margin:0 auto; text-align:center; display:table; transition:all 0.3s ease;}
 .grid_tbl_actions:hover, .grid_tbl_actions.active {background:#e8e8e8;}
 .grid_tbl_actions .tbl_actMega {display:none; position:absolute; top:100%; right:0; background:white; padding:15px; text-align:left; min-width:100px; z-index:10;}
-.grid_tbl_actions .tbl_actMega a {color:black; font-size:14px; line-height:14px; display:block; padding:5px 0;}
+.grid_tbl_actions:hover .tbl_actMega {display:block;}
+.grid_tbl_actions .tbl_actMega a {color:black; font-size:14px; line-height:14px; display:block; padding:5px 0; white-space:nowrap;}
 .grid_tbl_actions .tbl_actMega a.remove {color:#e23131;}
 .grid_tbl_actions.active .tbl_actMega {display:block;}
 
@@ -177,6 +178,9 @@ table.cell-valignMiddle tr td {vertical-align:middle;}
 .ct_col.ct_small {width:80px;}
 .ct_addnew {display:table; margin-bottom:15px;}
 
+#errorMessage {display:table; width:100%;}
+#errorMessage span:first-of-type {margin-top:10px;}
+#errorMessage span {font-size:12px; line-height:15px; display:block; margin-bottom:8px; color:#d26363;}
 
 /* SCE OVERLAYBOX - LIGHTBOX - SHADOWBOX - CUSTOM */
 html.oBoxMobile, html.oBoxMobile > body {overflow:hidden; position:fixed;

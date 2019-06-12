@@ -81,17 +81,17 @@ Public Class Users
     End Sub
 
     Private Function BuildGridRow(R As DataRow, IncludeRow As Boolean) As String
-
+        Dim check As String = "<svg class='icon-checkmark-round' style='width:12px; height:12px;'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg>"
         Return _
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td>" & R("username").ToString & "</td>" &
             "                <td>" & R("fname").ToString & "</td>" &
             "                <td>" & R("lname").ToString & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & If(CBool(R("allowTransfer")), "x", "") & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & If(CBool(R("allowProfiles")), "x", "") & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & If(CBool(R("allowInvoices")), "x", "") & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & If(CBool(R("allowUsers")), "x", "") & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & If(CBool(R("allowInternalInvoices")), "x", "") & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & If(CBool(R("allowTransfer")), check, "") & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & If(CBool(R("allowProfiles")), check, "") & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & If(CBool(R("allowInvoices")), check, "") & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & If(CBool(R("allowUsers")), check, "") & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & If(CBool(R("allowInternalInvoices")), check, "") & "</td>" &
             If(Not (Common.ConvertBoolean(R("superUser")) AndAlso SessionBasket.CurrentVisitor.Customer.User.SuperUser = False),
             "                <td Class=""action"">" &
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
@@ -119,14 +119,14 @@ Public Class Users
         End If
         Dim html As New StringBuilder
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Username:</label><div class='col-sm-9'><input type='text' id='txtUsername' name='txtUsername' class='form-control' value='" & R("username").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>First Name:</label><div class='col-sm-9'><input type='text' id='txtFname' name='txtFname' class='form-control' value='" & R("fname").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Last Name:</label><div class='col-sm-9'><input type='text' id='txtLname' name='txtLname' class='form-control' value='" & R("lname").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Allow Transfers:</label><div class='col-sm-9'><input type='checkbox' id='chkAllowTransfer' name='chkAllowTransfer' value='1' " & If(CBool(R("allowTransfer")), " checked='checked' ", "") & " /></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Allow Profiles:</label><div class='col-sm-9'><input type='checkbox' id='chkAllowProfiles' name='chkAllowProfiles' value='1' " & If(CBool(R("allowProfiles")), " checked='checked' ", "") & " /></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Allow Invoices:</label><div class='col-sm-9'><input type='checkbox' id='chkAllowInvoices' name='chkAllowInvoices' value='1' " & If(CBool(R("allowInvoices")), " checked='checked' ", "") & " /></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Allow Users:</label><div class='col-sm-9'><input type='checkbox' id='chkAllowUsers' name='chkAllowUsers' value='1' " & If(CBool(R("allowUsers")), " checked='checked' ", "") & " /></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Allow Internal:</label><div class='col-sm-9'><input type='checkbox' id='chkAllowInternal' name='chkAllowInternal' value='1' " & If(CBool(R("allowInternalInvoices")), " checked='checked' ", "") & " /></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Username:</label><div class='col-sm-8'><input type='text' id='txtUsername' name='txtUsername' class='form-control' value='" & R("username").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtFname' name='txtFname' class='form-control' value='" & R("fname").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtLname' name='txtLname' class='form-control' value='" & R("lname").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Transfers:</label><div class='col-sm-8'><input type='checkbox' id='chkAllowTransfer' name='chkAllowTransfer' value='1' " & If(CBool(R("allowTransfer")), " checked='checked' ", "") & " /></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Profiles:</label><div class='col-sm-8'><input type='checkbox' id='chkAllowProfiles' name='chkAllowProfiles' value='1' " & If(CBool(R("allowProfiles")), " checked='checked' ", "") & " /></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Invoices:</label><div class='col-sm-8'><input type='checkbox' id='chkAllowInvoices' name='chkAllowInvoices' value='1' " & If(CBool(R("allowInvoices")), " checked='checked' ", "") & " /></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Users:</label><div class='col-sm-8'><input type='checkbox' id='chkAllowUsers' name='chkAllowUsers' value='1' " & If(CBool(R("allowUsers")), " checked='checked' ", "") & " /></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Internal:</label><div class='col-sm-8'><input type='checkbox' id='chkAllowInternal' name='chkAllowInternal' value='1' " & If(CBool(R("allowInternalInvoices")), " checked='checked' ", "") & " /></div></div>")
 
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"

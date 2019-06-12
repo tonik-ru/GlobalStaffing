@@ -5,24 +5,17 @@
         function editPassword(element, id) {
             content = "<div class='editModuleBody'>" +
                   "<form name='frmPass' id='frmPass'>" +
-                  "<div class='form-group row'><Label Class='col-sm-3 col-form-label'>New Passowrd:</label><div class='col-sm-9'><input type='password' id='txtPassword' name='txtPassword' class='form-control' value=''/></div></div>" +
-                  "<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Confirm Passowrd:</label><div class='col-sm-9'><input type='password' id='txtPasswordC' name='txtPasswordC' class='form-control' value=''/></div></div>" +
-                  "</form>" +
+                  "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>New Passowrd:</label><div class='col-sm-8'><input type='password' id='txtPassword' name='txtPassword' class='form-control' value=''/></div></div>" +
+                  "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Confirm Password:</label><div class='col-sm-8'><input type='password' id='txtPasswordC' name='txtPasswordC' class='form-control' value=''/></div></div>" +
+                    "<span id='errorMessage'></span>" +
+                    "</form>" +
                   "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this," + id + ",\"frmPass\",\"password\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
 
             overlayBox.setup({
                 content: content,
                 width: 600,
-                customclass: "editModule gridEdit",
-                title: "Password Change",
-                onClose: function () {
-                    if (document.querySelector(".gridRow.editing")) {
-                        document.querySelector(".gridRow.editing").classList.remove("editing");
-                    }
-                    if (document.querySelector("table.editing")) {
-                        document.querySelector("table.editing").classList.remove("editing");
-                    }
-                }
+                customclass: "editModule passChange",
+                title: "Password Change"
             });
         }
 

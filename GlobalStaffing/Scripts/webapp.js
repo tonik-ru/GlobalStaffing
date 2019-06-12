@@ -118,8 +118,14 @@ function gridEditRow(element, id) {
 }
 
 function gridEditSave(x, id, formID, action) {
-    if (!formID || formID == undefined)
+    var isGrid = true;
+    if ((formID != undefined && formID != "" && formID != null) || (action != undefined && action != "" && action != null)) {
+        isGrid = false;
+    }
+
+    if (!formID || formID == undefined) {
         formID = 'frmEdit';
+    }
     if (!action || action == undefined)
         action = 'save';
 
@@ -134,19 +140,26 @@ function gridEditSave(x, id, formID, action) {
                 data: $(document.forms[formID]).serialize(),
                 success: function (data) {
                     overlayBoxClose();
-                    if (id != null && id != -1) {
-                        let trOrig = document.querySelector(".gridRow.editing");
-                        trOrig.innerHTML = data;
-                        flashRow(trOrig);
-                    } else {
-                        let pos = document.querySelector("table.editing tbody");
-                        pos.innerHTML += data;
+                    if (isGrid) {
+                        if (id != null && id != -1) {
+                            let trOrig = document.querySelector(".gridRow.editing");
+                            trOrig.innerHTML = data;
+                            flashRow(trOrig);
+                        } else {
+                            let pos = document.querySelector("table.editing tbody");
+                            pos.innerHTML += data;
+                        }
                     }
                 },
                 error: function (data) {
                     let error = JSON.parse(data.responseText);
+                    let errorBox = document.querySelector(".OverlayBoxWrapper").querySelector("#errorMessage");
+                    if (errorBox) { errorBox.innerHTML = ""; }
                     error.forEach(function (el) {
                         document.getElementById(el.ID).classList.add("error");
+                        if (errorBox) {
+                            errorBox.innerHTML += "<span>" + el.Value + "</span>";
+                        }
                     });
                 }
             });
