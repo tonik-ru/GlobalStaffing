@@ -8,6 +8,8 @@ Public Class User
     Public Property AllowTransfer As Boolean
     Public Property AllowProfiles As Boolean
     Public Property AllowInvoices As Boolean
+    Public Property AllowInternalInvoices As Boolean
+    Public Property AllowUsers As Boolean
 
     Public Property SuperUser As Boolean
 End Class

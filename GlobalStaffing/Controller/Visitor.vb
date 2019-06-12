@@ -81,6 +81,8 @@ Public Class Visitor
                     .AllowInvoices = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("AllowInvoices")),
                     .AllowProfiles = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("AllowProfiles")),
                     .AllowTransfer = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("AllowTransfer")),
+                    .AllowInternalInvoices = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("allowInternalInvoices")),
+                    .AllowUsers = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("allowUsers")),
                     .SuperUser = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("SuperUser"))
                 }
         End Select

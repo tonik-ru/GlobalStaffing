@@ -3,11 +3,29 @@
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <script>
         function editPassword(element, id) {
-            if (document.getElementById("divError"))
-                document.getElementById("divError").innerHTML = '';
-            document.getElementById("hPasswordID").value = id;
-            $('#divPassword').modal();
+            content = "<div class='editModuleBody'>" +
+                  "<form name='frmPass' id='frmPass'>" +
+                  "<div class='form-group row'><Label Class='col-sm-3 col-form-label'>New Passowrd:</label><div class='col-sm-9'><input type='password' id='txtPassword' name='txtPassword' class='form-control' value=''/></div></div>" +
+                  "<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Confirm Passowrd:</label><div class='col-sm-9'><input type='password' id='txtPasswordC' name='txtPasswordC' class='form-control' value=''/></div></div>" +
+                  "</form>" +
+                  "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this," + id + ",\"frmPass\",\"password\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+
+            overlayBox.setup({
+                content: content,
+                width: 600,
+                customclass: "editModule gridEdit",
+                title: "Password Change",
+                onClose: function () {
+                    if (document.querySelector(".gridRow.editing")) {
+                        document.querySelector(".gridRow.editing").classList.remove("editing");
+                    }
+                    if (document.querySelector("table.editing")) {
+                        document.querySelector("table.editing").classList.remove("editing");
+                    }
+                }
+            });
         }
+
         function savePassword() {
             if (document.getElementById("txtPassword1").value != document.getElementById("txtPassword2").value) {
                 alert('Password must match');
@@ -15,8 +33,6 @@
             }
             document.getElementById("<%=hAction.ClientID %>").value = "password";
             document.getElementById("<%=hActionValue.ClientID %>").value = document.getElementById("txtPassword1").value;
-           // $('#divPassword').modal('hide');
-            //$('#divPassword').modal('dispose');
             __doPostBack('<%= updUsers.ClientID  %>', document.getElementById("hPasswordID").value);
         }
         function saveUser(id) {
@@ -39,7 +55,16 @@
             __doPostBack('<%= updUsers.ClientID  %>', '');
         }
     </script>
-    <h2><%: Title %></h2>
+
+    <div Class="grid_regular borderRadius shadow-normal">
+        <h2><%: Title %></h2>
+
+        <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
+
+        <a href="javascript:void(0)" onclick="gridEditRow(this, -1)" data-title="Add User" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add User</a>
+    </div>
+
+
 
     <asp:UpdatePanel ID="updUsers" runat="server">
     <ContentTemplate>
@@ -71,6 +96,8 @@
     </ContentTemplate>
     </asp:UpdatePanel>
 
+
+    <div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this," + id + ")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>
 
     <div id="divPassword" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered" role="document">

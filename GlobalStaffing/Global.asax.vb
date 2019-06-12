@@ -19,7 +19,7 @@ Public Class Global_asax
             Context.Session.Item("hit") = Now
 
             Select Case Request.Url.AbsolutePath
-                Case "/Profiles", "/Transfer", "/Users", "/Recipient", "/Schedule", "/Transactions"
+                Case "/Transfer", "/Profiles", "/Recipient", "/Schedule", "/Transactions", "/Users"
 
                     If SessionBasket.CurrentVisitor.IsLoggedIn = False Then
                         SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
@@ -31,28 +31,35 @@ Public Class Global_asax
                         Exit Sub
                     End If
 
+                    SessionBasket.WaitingURL = ""
+
                     Dim U As User = SessionBasket.CurrentVisitor.Customer.User
-                    Dim permssions As Integer = 0
+
                     If U.SuperUser = False AndAlso U.AllowProfiles = False Then
                         Select Case Request.Url.AbsolutePath
-                            Case "/Recipient"
-                                Response.Redirect("~/", True)
+                            Case "/Recipient", "/Profiles"
+                                Response.Redirect("~/Login?permission=0", True)
                         End Select
-                    Else
-                        permssions += 1
                     End If
+
                     If U.SuperUser = False AndAlso U.AllowTransfer = False Then
                         Select Case Request.Url.AbsolutePath
                             Case "/Transfer", "/Schedule"
-                                Response.Redirect("~/", True)
+                                Response.Redirect("~/Login?permission=0", True)
                         End Select
-                    Else
-                        permssions += 1
                     End If
-                    If permssions < 3 Then
+
+                    If U.SuperUser = False AndAlso U.AllowUsers = False Then
                         Select Case Request.Url.AbsolutePath
                             Case "/Users"
-                                Response.Redirect("~/", True)
+                                Response.Redirect("~/Login?permission=0", True)
+                        End Select
+                    End If
+
+                    If U.SuperUser = False AndAlso U.AllowInvoices = False AndAlso U.AllowInternalInvoices = False Then
+                        Select Case Request.Url.AbsolutePath
+                            Case "/Transactions"
+                                Response.Redirect("~/Login?permission=0", True)
                         End Select
                     End If
 

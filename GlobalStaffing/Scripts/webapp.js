@@ -117,16 +117,21 @@ function gridEditRow(element, id) {
     });
 }
 
-function gridEditSave(x,id) {
-    let frm = document.forms["frmEdit"];
+function gridEditSave(x, id, formID, action) {
+    if (!formID || formID == undefined)
+        formID = 'frmEdit';
+    if (!action || action == undefined)
+        action = 'save';
+
+    let frm = document.forms[formID];
     if (frm) {
-        document.forms["frmEdit"].querySelectorAll(".form-control").forEach((el) => el.classList.remove("error"));
+        document.forms[formID].querySelectorAll(".form-control").forEach((el) => el.classList.remove("error"));
 
         head.ready(["jquery"], function () {
             $.ajax({
                 type: "POST",
-                url: window.location.pathname + "?action=save&id=" + id,
-                data: $(document.forms["frmEdit"]).serialize(),
+                url: window.location.pathname + "?action=" + action + "&id=" + id,
+                data: $(document.forms[formID]).serialize(),
                 success: function (data) {
                     overlayBoxClose();
                     if (id != null && id != -1) {
@@ -150,6 +155,9 @@ function gridEditSave(x,id) {
 }
 
 function gridRowRemove(x, id) {
+    if (!confirm("Are you sure?"))
+        return 
+
     head.ready(["jquery"], function () {
         $.ajax({
             type: "POST",

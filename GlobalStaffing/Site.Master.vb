@@ -2,9 +2,7 @@
     Inherits MasterPage
 
     Public WelcomeText As String
-    Public AllowInvoices As Boolean
-    Public AllowProfiles As Boolean
-    Public AllowTransfer As Boolean
+
     Public isMobile As Boolean = False 'make it work like on sce
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
@@ -22,13 +20,6 @@
             phCompany.Controls.Add(New LiteralControl("<span class='navbar-brand'>" & SessionBasket.CurrentVisitor?.Customer.Name & "</span>"))
         Else
             WelcomeText = "<a class='hdr_userName login' href='/Login'>Login</a>"
-        End If
-
-        If SessionBasket.CurrentVisitor.IsLoggedIn Then
-            Dim U As User = SessionBasket.CurrentVisitor.Customer.User
-            AllowInvoices = U.AllowInvoices OrElse U.SuperUser
-            AllowProfiles = U.AllowProfiles OrElse U.SuperUser
-            AllowTransfer = U.AllowTransfer OrElse U.SuperUser
         End If
 
         If isMobile Then

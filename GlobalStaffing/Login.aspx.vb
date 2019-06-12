@@ -11,7 +11,11 @@ Public Class Login
                 If Request.QueryString("authonticate") = "1" Then
                     RenderCode(SessionBasket.CurrentVisitor)
                     mvLogin.ActiveViewIndex = 1
+                    Master.ShowError("")
                 Else
+                    If Request.QueryString("permission") = "0" Then
+                        Master.ShowError("You don't have required permission.")
+                    End If
                     mvLogin.ActiveViewIndex = 0
                 End If
             End If
@@ -88,13 +92,6 @@ Public Class Login
             params.Add(New SqlParameter("@operatorUserID", V.Customer.User.ID))
             params.Add(New SqlParameter("@customerID", V.Customer.ID))
             params.Add(New SqlParameter("@id", V.Customer.User.ID))
-            params.Add(New SqlParameter("@username", V.Customer.User.Username))
-            params.Add(New SqlParameter("@fname", V.Customer.User.Fname))
-            params.Add(New SqlParameter("@lname", V.Customer.User.Lname))
-            params.Add(New SqlParameter("@allowTransfer", Convert.ToInt16(V.Customer.User.AllowTransfer)))
-            params.Add(New SqlParameter("@allowProfiles", Convert.ToInt16(V.Customer.User.AllowProfiles)))
-            params.Add(New SqlParameter("@allowInvoices", Convert.ToInt16(V.Customer.User.AllowInvoices)))
-            params.Add(New SqlParameter("@password", ""))
             params.Add(New SqlParameter("@twoFactorKeyID", pharse))
 
             DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
