@@ -18,8 +18,11 @@
         If WelcomeText <> "" Then
             WelcomeText = "Welcome <a class='hdr_userName' href='/Users'>" & WelcomeText & "</a> <a class='hdr_userName' href='/?logoff=1'>Logoff</a>"
             phCompany.Controls.Add(New LiteralControl("<span class='navbar-brand'>" & SessionBasket.CurrentVisitor?.Customer.Name & "</span>"))
+            divAvailableFunds.InnerHtml = "Available: " & FormatCurrency(100000)
+            divAvailableFunds.Visible = True
         Else
             WelcomeText = "<a class='hdr_userName login' href='/Login'>Login</a>"
+            divAvailableFunds.Visible = False
         End If
 
         If isMobile Then

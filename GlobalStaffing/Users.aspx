@@ -89,39 +89,14 @@
             <br />
             Tax Fee %<asp:TextBox ID="txtTaxFee" runat="server" CssClass="form-control"></asp:TextBox>
             <br />
+            Exchange Fee %<asp:TextBox ID="txtExchangeFee" runat="server" CssClass="form-control"></asp:TextBox>
+            <br />
             Accounting Token<asp:TextBox ID="txtToken" runat="server" CssClass="form-control"></asp:TextBox>
             <br />
             <input id="butSaveCustomer" type="button" value="Save" onclick="javascript:void(saveCustomer())" class="btn btn-primary" />
         </div>
     </ContentTemplate>
     </asp:UpdatePanel>
-
-
-    <div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this," + id + ")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>
-
-    <div id="divPassword" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalCenterTitle">Password Change</h5>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-              <span aria-hidden="true">&times;</span>
-            </button>
-          </div>
-          <div class="modal-body">
-            Password <input class='form-control' type="password" id="txtPassword1" />
-              <br />
-            Confirm <input class='form-control' type="password" id="txtPassword2" />
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-            <button type="button" class="btn btn-primary" onclick="savePassword()" data-dismiss="modal">Save changes</button>
-            <input type="hidden" id="hPasswordID" value="" /> 
-          </div>
-        </div>
-      </div>
-    </div>
-
 
 
 </asp:Content>

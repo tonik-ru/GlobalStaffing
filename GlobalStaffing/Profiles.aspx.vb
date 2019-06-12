@@ -195,7 +195,7 @@ Public Class Profiles
             SessionBasket.Profiles = Nothing
 
             If TypeID > 0 Then 'not delete
-                DT = SessionBasket.Addresses
+                DT = SessionBasket.Profiles
                 Dim rows As DataRow() = DT.Select("id=" & Id)
                 If rows.Count > 0 Then
                     Response.Write(BuildGridRow(rows(0), newRow))

@@ -113,6 +113,15 @@ Partial Public Class Users
     Protected WithEvents txtTaxFee As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''txtExchangeFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtExchangeFee As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''txtToken control.
     '''</summary>
     '''<remarks>

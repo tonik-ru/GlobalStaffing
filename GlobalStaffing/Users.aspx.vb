@@ -67,6 +67,12 @@ Public Class Users
                     "    </table>")
 
                 phList.Controls.Add(New LiteralControl(html.ToString))
+            Else
+                If hAction.Value = "customer" Then
+                    SaveCustomer()
+                End If
+
+                hAction.Value=""
             End If
         Catch ex As Exception
             Master.ShowSystemError(ex.ToString)
@@ -92,9 +98,9 @@ Public Class Users
             "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
             "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ")"">Edit</a>" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""editPassword(this, " & R("id") & ")"" >Change Password</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridEditSave(this, " & R("id") & ", document.forms[0].id, '2fa')"" >Reset 2FA</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
             "                        </div>" &
             "                    </div>" &
             "                </td>", "<td></td>") &
@@ -127,7 +133,6 @@ Public Class Users
 
 
     End Function
-
 
 
     Private Function SaveUser(ID As Integer, Username As String, Fname As String, Lname As String, AllowTransfer As Boolean, AllowProfiles As Boolean, AllowInvoices As Boolean, AllowUsers As Boolean, AllowInternalInvoices As Boolean) As Boolean
@@ -168,7 +173,6 @@ Public Class Users
         End If
     End Function
 
-
     Private Function SavePassword(ID As Integer, NewPassword As String, ConfirmPassword As String) As Boolean
         Dim errors As New List(Of DataItem)
         If String.IsNullOrEmpty(NewPassword) Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password cannot be blank"})
@@ -206,7 +210,6 @@ Public Class Users
         CType(Page.Master, SiteMaster).ShowInfo("Save Successful")
     End Sub
 
-
     Private Sub Reset2fa(ID As Integer)
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.Customer.User.ID))
@@ -229,6 +232,7 @@ Public Class Users
         txtServiceWallet.Text = C.ServiceWallet
         txtServiceFee.Text = C.ServiceFee
         txtTaxFee.Text = C.TaxFee
+        txtExchangeFee.Text = C.ExchangeFee
     End Sub
     Private Sub BuildUserGrid()
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID)})
