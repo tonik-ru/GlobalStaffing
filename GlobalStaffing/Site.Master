@@ -177,8 +177,6 @@
                     </nav>
                     <div class="hdr_user">
                         <%=WelcomeText %>  
-                    </div>
-                    <div class="hdr_user">
                         <span id="divAvailableFunds" class="divAvailableFunds" runat="server">Available: $10,000.00</span>
                     </div>
                 </div>
