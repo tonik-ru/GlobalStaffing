@@ -10,8 +10,8 @@ Public Class Customer
     Public Property ExchangeFee As Decimal
     Public Property StartDate As DateTime
     Public Property fiatCode As String
-    Public Property AccountingTokenPublic As String
-    Public Property AccountingTokenPrivate As String
+    Public Property AccountingTokenExternal As String
+    Public Property AccountingTokenInternal As String
 
     Public Property User As User
     Public Property Coins As List(Of KeyValuePair(Of String, String))
