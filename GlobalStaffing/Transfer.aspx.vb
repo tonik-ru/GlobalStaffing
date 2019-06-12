@@ -154,7 +154,7 @@ Public Class Transfer
             params.Add(New SqlParameter("@confirmStatus", 0))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
-            params.Add(New SqlParameter("@notes", txtNote.Text))
+            'params.Add(New SqlParameter("@notes", txtNote.Text))
 
             DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
 

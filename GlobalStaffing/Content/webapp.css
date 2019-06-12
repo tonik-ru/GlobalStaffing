@@ -62,7 +62,7 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .arrow10B-down { border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 10px solid black; height: 0; width: 0; }
 
 /* BTN BOOTSTRAP ALTER*/
-.btn {border-radius:25px;}
+/*.btn {border-radius:25px;}*/
 .btn-glow {box-shadow:0 4px 14px rgba(71,138,213,0.48);}
 
 .form-control.error {
@@ -143,6 +143,8 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
     fill: currentColor; 
 }
 
+.content_title {display:table; width:100%; margin-bottom:40px; padding-bottom:20px; border-bottom:1px solid #ccc;}
+
 .customTable {display:table; table-layout:auto; max-width:100%; width:100%; margin:15px 0; table-layout:fixed;}
 .customTable .ct_thead {display:table-row; background:white; font-size:14px; line-height:16px; font-weight:bold;}
 .customTable .ct_row {display:table-row;}
@@ -181,6 +183,35 @@ table.cell-valignMiddle tr td {vertical-align:middle;}
 #errorMessage {display:table; width:100%;}
 #errorMessage span:first-of-type {margin-top:10px;}
 #errorMessage span {font-size:12px; line-height:15px; display:block; margin-bottom:8px; color:#d26363;}
+
+/* transactions invoice editor */
+.tra_top {display:table; width:100%;}
+.tra_b1 {float:right; clear:none; width:340px;}
+.tra_b2 {float:left; clear:none; width:50%;}
+.tra_top .col-form-label {font-size:14px;}
+.tra_b1 .col-form-label {text-align:right;}
+.tra_top .form-group {margin-bottom:5px;}
+.tra_top .form-control {font-size:14px;}
+.tra_mid {margin:20px 0; display:table; width:100%;}
+.tra_invoice {background:white; margin:20px 0; padding:0;}
+.tra_invoice span.h4 {padding:20px; margin:0; display:block; cursor:pointer; font-size:22px; line-height:22px; position:relative;}
+.tra_invoice span.h4:hover {background:#f9f9f9;}
+.tra_invoice.active span.h4 {border-bottom:1px solid #ececec;}
+.tra_invoice_body {display:none; width:100%; padding:20px;}
+.tra_invoice.active .tra_invoice_body {display:table;}
+.invoiceToolbar {position:absolute; top:50%; right:15px; z-index:10; transform:translate(0,-50%);}
+.invoiceToolbar a {color:black; text-decoration:none; font-size:12px; background:#e8e8e8; padding:3px 7px; margin:0 3px; border-radius:5px;}
+.invoiceToolbar a:hover {background:#ccc;}
+
+.tra_invoice_fields {display:table; width:100%; border:1px solid #c7c7c7; border-radius:5px; background:#f1f1f1;}
+.tra_invoice_fields_left {float:left; clear:left; width:80%; background:white; border-right:1px solid #c7c7c7;}
+.tra_invoice_fields_left input, .tra_invoice_fields_left select, .tra_invoice_fields_left textarea {border:none; font-size:14px; line-height:19px; padding:10px; background:none;}
+.tra_invoice_fields_left input.tra_invoice_item {float:left; clear:none; width:60%;}
+.tra_invoice_fields_left input.tra_invoice_price {float:left; clear:none; width:20%;}
+.tra_invoice_fields_left select.tra_invoice_tax {float:left; clear:right; width:20%;}
+.tra_invoice_fields_left textarea.tra_invoice_desc {float:left; clear:left; width:100%; border-top:1px solid #c7c7c7; min-height:50px;}
+.tra_invoice_fields_right {float:right; width:20%; height:100%;}
+.tra_invoice_fields_right span {float:right; clear:both; padding:10px; font-weight:600; font-size:14px; line-height:14px;}
 
 /* SCE OVERLAYBOX - LIGHTBOX - SHADOWBOX - CUSTOM */
 html.oBoxMobile, html.oBoxMobile > body {overflow:hidden; position:fixed;
