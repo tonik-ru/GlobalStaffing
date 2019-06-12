@@ -352,6 +352,51 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Public Shared Function AvailableFunds() As Decimal
+        Dim id As Integer = CurrentVisitor()?.Customer?.ID
+
+        If id <= 0 Then
+            Return 0
+        End If
+
+        Dim DT As DataTable = CType(Web.HttpContext.Current.Items("AvailableFunds"), DataTable)
+        If DT IsNot Nothing Then
+            Return DT.Rows(0)("availableFiat")
+        End If
+
+
+        Dim key As String = "AvailableFunds" & id
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        DT = CType(cache.Retrieve(key, False), DataTable)
+
+        If DT Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, "lock", New CreatePolicy(5), False, False)
+
+                Try
+                    Dim params As New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@customerID", id))
+                    DT = DB.ExecuteDT(CN, "spGetAvailable", params.ToArray)
+
+                    cache.Insert(key, DT, New CreatePolicy(30, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                DT = CType(PollForCachedObj(key), DataTable)
+            Catch ex As Exception
+                Throw New Exception("Error getting Schedules", ex)
+            End Try
+        End If
+
+        Web.HttpContext.Current.Items("AvailableFunds") = DT
+        Return DT.Rows(0)("availableFiat")
+
+    End Function
+
     Public Shared Function TransactionTypes() As List(Of KeyValuePair(Of Integer, String))
         Dim types As List(Of KeyValuePair(Of Integer, String)) = CType(Web.HttpContext.Current.Items("TransactionTypes"), List(Of KeyValuePair(Of Integer, String)))
         If types IsNot Nothing Then
@@ -368,7 +413,7 @@ Public Class SessionBasket
 
                 Try
                     types = New List(Of KeyValuePair(Of Integer, String))
-                    types.Add(New KeyValuePair(Of Integer, String)(0, "Outgoing Unknown"))
+                    types.Add(New KeyValuePair(Of Integer, String)(0, "Unknown"))
                     types.Add(New KeyValuePair(Of Integer, String)(1, "Incoming"))
                     types.Add(New KeyValuePair(Of Integer, String)(2, "Service Fee"))
                     types.Add(New KeyValuePair(Of Integer, String)(3, "Service Tax"))
