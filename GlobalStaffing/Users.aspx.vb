@@ -67,6 +67,14 @@ Public Class Users
                     "    </table>")
 
                 phList.Controls.Add(New LiteralControl(html.ToString))
+
+                If SessionBasket.CurrentVisitor.Customer.User.SuperUser Then
+                    divCustomer.Visible = True
+                    BuildCustomer()
+                Else
+                    divCustomer.Visible = False
+                End If
+
             Else
                 If hAction.Value = "customer" Then
                     SaveCustomer()
@@ -233,6 +241,8 @@ Public Class Users
         txtServiceFee.Text = C.ServiceFee
         txtTaxFee.Text = C.TaxFee
         txtExchangeFee.Text = C.ExchangeFee
+        txtTokenExternal.Text = C.AccountingTokenExternal
+        txtTokenInternal.Text = C.AccountingTokenInternal
     End Sub
     Private Sub BuildUserGrid()
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID)})
@@ -325,14 +335,17 @@ Public Class Users
         params.Add(New SqlParameter("@serviceWallet", txtServiceWallet.Text))  'TODO: validate wallet type
         params.Add(New SqlParameter("@serviceFee", txtServiceFee.Text))
         params.Add(New SqlParameter("@taxFee", txtTaxFee.Text))
-        If txtToken.Text <> "" Then
-            params.Add(New SqlParameter("accountingToken", txtToken.Text))
-        End If
+        params.Add(New SqlParameter("@exchangeFee", txtExchangeFee.Text))
+        params.Add(New SqlParameter("@accountingTokenExternal", txtTokenExternal.Text))
+        params.Add(New SqlParameter("@accountingTokenInternal", txtTokenInternal.Text))
 
         C.EntryWallet = txtWallet.Text
         C.ServiceWallet = txtServiceWallet.Text
         C.ServiceFee = txtServiceFee.Text
         C.TaxFee = txtTaxFee.Text
+        C.ExchangeFee = txtExchangeFee.Text
+        C.AccountingTokenExternal = txtTokenExternal.Text
+        C.AccountingTokenInternal = txtTokenInternal.Text
 
         SessionBasket.Visitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor

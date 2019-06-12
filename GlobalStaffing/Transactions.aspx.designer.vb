@@ -113,121 +113,76 @@ Partial Public Class Transactions
     Protected WithEvents divSchedule As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
-    '''txtDebitsFromDate control.
+    '''cboType control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents txtDebitsFromDate As Global.System.Web.UI.WebControls.TextBox
+    Protected WithEvents cboType As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
-    '''txtDebitsToDate control.
+    '''txtFromDate control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents txtDebitsToDate As Global.System.Web.UI.WebControls.TextBox
+    Protected WithEvents txtFromDate As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''cboDebitsProfile control.
+    '''txtToDate control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents cboDebitsProfile As Global.System.Web.UI.WebControls.DropDownList
+    Protected WithEvents txtToDate As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''cboDebitsType control.
+    '''cboProfile control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents cboDebitsType As Global.System.Web.UI.WebControls.DropDownList
+    Protected WithEvents cboProfile As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
-    '''cboDebitsStatus control.
+    '''cboStatus control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents cboDebitsStatus As Global.System.Web.UI.WebControls.DropDownList
+    Protected WithEvents cboStatus As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
-    '''cboDebitInvoice control.
+    '''cboInvoice control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents cboDebitInvoice As Global.System.Web.UI.WebControls.DropDownList
+    Protected WithEvents cboInvoice As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
-    '''butSearchDebits control.
+    '''butSearchTransactions control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents butSearchDebits As Global.System.Web.UI.WebControls.Button
+    Protected WithEvents butSearchTransactions As Global.System.Web.UI.WebControls.Button
     
     '''<summary>
-    '''divDebits control.
+    '''divTransactions control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents divDebits As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
-    '''<summary>
-    '''txtCreditsFromDate control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtCreditsFromDate As Global.System.Web.UI.WebControls.TextBox
-    
-    '''<summary>
-    '''txtCreditsToDate control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtCreditsToDate As Global.System.Web.UI.WebControls.TextBox
-    
-    '''<summary>
-    '''cboCreditsInvoice control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents cboCreditsInvoice As Global.System.Web.UI.WebControls.DropDownList
-    
-    '''<summary>
-    '''butSearchCredits control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents butSearchCredits As Global.System.Web.UI.WebControls.Button
-    
-    '''<summary>
-    '''divCredits control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents divCredits As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    Protected WithEvents divTransactions As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
     '''txtFile control.

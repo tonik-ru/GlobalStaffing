@@ -122,11 +122,20 @@ Partial Public Class Users
     Protected WithEvents txtExchangeFee As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''txtToken control.
+    '''txtTokenExternal control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents txtToken As Global.System.Web.UI.WebControls.TextBox
+    Protected WithEvents txtTokenExternal As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtTokenInternal control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtTokenInternal As Global.System.Web.UI.WebControls.TextBox
 End Class

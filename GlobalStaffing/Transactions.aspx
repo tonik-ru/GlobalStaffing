@@ -20,8 +20,7 @@
         <nav>
           <div class="nav nav-tabs" id="nav-tab" role="tablist">
             <a class="nav-item nav-link <%=If(hTabActive.Value = "Schedule", "active", "")%>" id="nav-Scheduled-tab" data-toggle="tab" href="#nav-Scheduled" role="tab" aria-controls="nav-Scheduled" aria-selected="true">Scheduled</a>
-            <a class="nav-item nav-link <%=If(hTabActive.Value = "Debit", "active", "")%>" id="nav-Debits-tab" data-toggle="tab" href="#nav-Debits" role="tab" aria-controls="nav-Debits" aria-selected="false">Debits</a>
-            <a class="nav-item nav-link <%=If(hTabActive.Value = "Credit", "active", "")%>" id="nav-Credits-tab" data-toggle="tab" href="#nav-Credits" role="tab" aria-controls="nav-Credits" aria-selected="false">Credits</a>
+            <a class="nav-item nav-link <%=If(hTabActive.Value = "Debit", "active", "")%>" id="nav-Debits-tab" data-toggle="tab" href="#nav-Debits" role="tab" aria-controls="nav-Debits" aria-selected="false">Credit / Debits</a>
           </div>
         </nav>
 
@@ -36,25 +35,16 @@
                 </div>          
           </div>
           <div class="tab-pane fade <%=If(hTabActive.Value = "Debit", "show active", "")%>" id="nav-Debits" role="tabpanel" aria-labelledby="nav-Debits-tab">
-                From <div style="width:300px;"><asp:TextBox ID="txtDebitsFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox></div>
-                To <div style="width:300px;"><asp:TextBox ID="txtDebitsToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox></div>
-                Receipient <asp:DropDownList ID="cboDebitsProfile" runat="server" ></asp:DropDownList>
-                Type <asp:DropDownList ID="cboDebitsType" runat="server" ></asp:DropDownList>
-                Status <asp:DropDownList ID="cboDebitsStatus" runat="server" ></asp:DropDownList>
-                Invoice <asp:DropDownList ID="cboDebitInvoice" runat="server" ></asp:DropDownList>
-                <asp:Button ID="butSearchDebits" runat="server" Text="Search"/>
+                Type <div style="width:300px;"><asp:DropDownList ID="cboType" runat="server" ></asp:DropDownList></div>
+                From <div style="width:300px;"><asp:TextBox ID="txtFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox></div>
+                To <div style="width:300px;"><asp:TextBox ID="txtToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox></div>
+                Receipient <asp:DropDownList ID="cboProfile" runat="server" ></asp:DropDownList>
+                Status <asp:DropDownList ID="cboStatus" runat="server" ></asp:DropDownList>
+                Invoice <asp:DropDownList ID="cboInvoice" runat="server" ></asp:DropDownList>
+                <asp:Button ID="butSearchTransactions" runat="server" Text="Search"/>
 
-                <div id="divDebits" runat="server">
+                <div id="divTransactions" runat="server">
                 </div>    
-          </div>
-          <div class="tab-pane fade <%=If(hTabActive.Value = "Credit", "show active", "")%>" id="nav-Credits" role="tabpanel" aria-labelledby="nav-Credits-tab">
-                From <div style="width:300px;"><asp:TextBox ID="txtCreditsFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox></div>
-                To <div style="width:300px;"><asp:TextBox ID="txtCreditsToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox></div>
-                Invoice <asp:DropDownList ID="cboCreditsInvoice" runat="server" ></asp:DropDownList>
-                <asp:Button ID="butSearchCredits" runat="server" Text="Search" />
-
-                <div id="divCredits" runat="server">
-                </div>
           </div>
         </div>
 

@@ -70,22 +70,32 @@
         </div>
 
         <br /><br />
-        <div id="divCustomer" runat="server" style="width:400px;">
+        <div id="divCustomer" runat="server" style="width:800px;">
             <h4>Customer Info</h4>
-            Wallet <asp:TextBox ID="txtWallet" runat="server" CssClass="form-control"></asp:TextBox>
-            <br />
-            Private Key <asp:TextBox ID="txtPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
-            <br />
-            Service Wallet <asp:TextBox ID="txtServiceWallet" runat="server" CssClass="form-control"></asp:TextBox>
-            <br />
-            Service Fee %<asp:TextBox ID="txtServiceFee" runat="server" CssClass="form-control"></asp:TextBox>
-            <br />
-            Tax Fee %<asp:TextBox ID="txtTaxFee" runat="server" CssClass="form-control"></asp:TextBox>
-            <br />
-            Exchange Fee %<asp:TextBox ID="txtExchangeFee" runat="server" CssClass="form-control"></asp:TextBox>
-            <br />
-            Accounting Token<asp:TextBox ID="txtToken" runat="server" CssClass="form-control"></asp:TextBox>
-            <br />
+            <table width="100%" cellpadding="3">
+                <tr>
+                    <td valign="top" width="400px">
+                        Wallet <asp:TextBox ID="txtWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                        <br />
+                        Private Key <asp:TextBox ID="txtPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
+                        <br />
+                        Service Wallet <asp:TextBox ID="txtServiceWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                        <br />
+                    </td>
+                    <td valign="top">
+                        Service Fee %<asp:TextBox ID="txtServiceFee" runat="server" CssClass="form-control"></asp:TextBox>
+                        <br />
+                        Tax Fee %<asp:TextBox ID="txtTaxFee" runat="server" CssClass="form-control"></asp:TextBox>
+                        <br />
+                        Exchange Fee %<asp:TextBox ID="txtExchangeFee" runat="server" CssClass="form-control"></asp:TextBox>
+                    </td>
+                    <td valign="top">
+                        Accounting Token External<asp:TextBox ID="txtTokenExternal" runat="server" CssClass="form-control"></asp:TextBox>
+                        <br />
+                        Accounting Token Internal<asp:TextBox ID="txtTokenInternal" runat="server" CssClass="form-control"></asp:TextBox>
+                    </td>
+                </tr>
+            </table>
             <input id="butSaveCustomer" type="button" value="Save" onclick="javascript:void(saveCustomer())" class="btn btn-primary" />
         </div>
     </ContentTemplate>

@@ -456,6 +456,7 @@ Public Class SessionBasket
         End If
 
         list = New List(Of KeyValuePair(Of Integer, String))
+        list.Add(New KeyValuePair(Of Integer, String)(0, "unknown"))
         list.Add(New KeyValuePair(Of Integer, String)(1, "Pending"))
         list.Add(New KeyValuePair(Of Integer, String)(2, "Complete"))
         list.Add(New KeyValuePair(Of Integer, String)(3, "Cancelled"))
