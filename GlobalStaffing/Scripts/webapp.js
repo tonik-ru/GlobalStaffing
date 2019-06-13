@@ -244,6 +244,7 @@ function gridToggleRow(x) {
     }
 }
 
+
 function transferInvoiceAddLine(x) {
     head.ready(["jquery"], function () {
         let btn = $(x);
@@ -253,8 +254,42 @@ function transferInvoiceAddLine(x) {
     });
 }
 
+const formatter = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2
+});
+
+var amCalcTmr;
 function traInvoiceAmountCalc(x) {
-    console.log("calculate amount");
+
+    clearTimeout(amCalcTmr);
+    amCalcTmr = setTimeout(function () {
+        let parent = x.closest(".tra_invoice_body");
+        let invoiceItems = parent.querySelectorAll(".tra_invoice_fields");
+        let subTotal = 0;
+        invoiceItems.forEach(el => {
+            let amount = parseFloat(el.querySelector(".tra_invoice_price").value).toFixed(2);
+            let qty = parseFloat(el.querySelector(".tra_invoice_qty").value).toFixed(2) || 1;
+            let boxAmount = el.querySelector(".tra_invoice_fields_right span");
+            let itemCalc = amount * qty;
+            itemCalc = itemCalc || 0;
+            subTotal += itemCalc;
+            boxAmount.innerHTML = formatter.format(itemCalc);
+        });
+
+        let discount = parent.querySelector(".tra_invoice_discount").value;//parseFloat(parent.querySelector(".tra_invoice_discount").value).toFixed(2);
+        let shipping = parent.querySelector(".tra_invoice_shipping").value;//parseFloat(parent.querySelector(".tra_invoice_shipping").value).toFixed(2);
+        let tax = parent.querySelector(".tra_invoice_tax").value;//parseFloat(parent.querySelector(".tra_invoice_tax").value).toFixed(2);
+
+        let fees = (parseFloat(subTotal) * 0.2) + (parseFloat(subTotal) * 0.05);
+        let subWFee = subTotal + fees;
+        let subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)
+        let total = subWFeePlus;
+        parent.querySelector(".tra_invoice_total").innerHTML = formatter.format(total);
+        parent.querySelector(".tra_invoice_subtotal").value = formatter.format(subTotal);
+        total
+    }, 250);
 }
 
 /* TOGGLE ACTIVE TOGGLEACTIVE CLASS */

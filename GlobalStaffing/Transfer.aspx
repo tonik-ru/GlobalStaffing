@@ -100,16 +100,47 @@
                     <div class="tra_invoice_fields">
                         <div class="tra_invoice_fields_left">
                             <input type="text" class="tra_invoice_item" placeholder="Item name..." />
-                            <input type="num" class="tra_invoice_price" placeholder="Amount..." onkeypress="traInvoiceAmountCalc(this)" />
-                            <input type="num" class="tra_invoice_qty" placeholder="QTY..." onkeypress="traInvoiceAmountCalc(this)" />
+                            <input type="number" step="any" class="tra_invoice_price" placeholder="Amount..." onkeyup="traInvoiceAmountCalc(this)" onchange="traInvoiceAmountCalc(this)" />
+                            <input type="number" step="any" class="tra_invoice_qty" placeholder="QTY" value="1" onkeyup="traInvoiceAmountCalc(this)" onchange="traInvoiceAmountCalc(this)" />
                             <textarea class="tra_invoice_desc" placeholder="Enter detailed description (optional)"></textarea>
                         </div>
                         <div class="tra_invoice_fields_right">
-                            <span>$1,000.00</span>
+                            <span>0</span>
                         </div>
                     </div>
 
                     <a href="javascript:void(0)" onclick="transferInvoiceAddLine(this)" class="tra_invoice_fields_add">Add another line item</a>
+
+                    <div class="tra_invoiceSummary">
+                        <div class="tra_invSum_line">
+                            <label>Subtotal:</label>
+                            <input type="text" class="tra_invoice_subtotal form-control" disabled />
+                        </div>
+                        <div class="tra_invSum_line">
+                            <label>Exchange Fee:</label>
+                            <input type="text" class="tra_invoice_exfee form-control" step="any" value="2%" disabled />
+                        </div>
+                        <div class="tra_invSum_line">
+                            <label>Network Fee:</label>
+                            <input type="text" class="tra_invoice_netfee form-control" step="any" value="0.5%" disabled />
+                        </div>
+                        <div class="tra_invSum_line">
+                            <label>Discount:</label>
+                            <input type="number" class="tra_invoice_discount form-control" step="any" value="0" onkeyup="traInvoiceAmountCalc(this)" onchange="traInvoiceAmountCalc(this)" />
+                        </div>
+                        <div class="tra_invSum_line">
+                            <label>Shipping:</label>
+                            <input type="number" class="tra_invoice_shipping form-control" step="any" value="0" onkeyup="traInvoiceAmountCalc(this)" onchange="traInvoiceAmountCalc(this)" />
+                        </div>
+                        <div class="tra_invSum_line">
+                            <label>Tax:</label>
+                            <input type="text" class="tra_invoice_tax form-control" value="0" onkeyup="traInvoiceAmountCalc(this)" onchange="traInvoiceAmountCalc(this)" />
+                        </div>
+                        <div class="tra_invSum_line">
+                            <label class="tra_invoice_totalLabel">Total:</label>
+                            <span class="tra_invoice_total">0</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 

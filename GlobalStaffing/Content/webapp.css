@@ -215,6 +215,15 @@ table.cell-valignMiddle tr td {vertical-align:middle;}
 a.tra_invoice_fields_add {display: block;padding: 5px 10px;background:#e7f3fb;border: 1px solid #93cdff;margin: 10px 0 0; text-decoration:none !important; border-radius:5px;}
 .tra_invoice_fields_add:hover {background: #ceeaff;}
 
+.tra_invoiceSummary {float:right; width:250px; clear:both; margin-top:20px;}
+.tra_invoiceSummary .tra_invSum_line {position:relative; float:left; clear:both; width:100%; margin-bottom:4px;}
+.tra_invoiceSummary .tra_invSum_line label {font-size:14px; position:relative; top:2px;}
+.tra_invoiceSummary .tra_invSum_line input {padding:5px; height:30px; font-size:14px; line-height:20px;}
+.tra_invoiceSummary .tra_invSum_line input.form-control {width:60%; max-width:120px; float:right; clear:none; text-align:left;}
+.tra_invoiceSummary .tra_invSum_line span.tra_invoice_total {float:right; clear:none; text-align:right;}
+.tra_invoice_totalLabel, .tra_invoice_total {font-size:16px; line-height:16px; font-weight:bold;}
+.tra_invoice_total {padding:5px; position:relative; top:2px;}
+
 /* SCE OVERLAYBOX - LIGHTBOX - SHADOWBOX - CUSTOM */
 html.oBoxMobile, html.oBoxMobile > body {overflow:hidden; position:fixed;
 /* Disables pull-to-refresh but allows overscroll glow effects. */
