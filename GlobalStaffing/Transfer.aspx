@@ -99,9 +99,9 @@
                 <div class="tra_invoice_body">
                     <div class="tra_invoice_fields">
                         <div class="tra_invoice_fields_left">
-                            <input type="text" class="tra_invoice_item" placeholder="Item name" />
-                            <input type="num" class="tra_invoice_price" placeholder="0.00" />
-                            <select class="tra_invoice_tax"><option>No tax</option></select>
+                            <input type="text" class="tra_invoice_item" placeholder="Item name..." />
+                            <input type="num" class="tra_invoice_price" placeholder="Amount..." onkeypress="traInvoiceAmountCalc(this)" />
+                            <input type="num" class="tra_invoice_qty" placeholder="QTY..." onkeypress="traInvoiceAmountCalc(this)" />
                             <textarea class="tra_invoice_desc" placeholder="Enter detailed description (optional)"></textarea>
                         </div>
                         <div class="tra_invoice_fields_right">

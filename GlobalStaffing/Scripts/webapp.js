@@ -244,6 +244,19 @@ function gridToggleRow(x) {
     }
 }
 
+function transferInvoiceAddLine(x) {
+    head.ready(["jquery"], function () {
+        let btn = $(x);
+        let line = btn.parent().find(".tra_invoice_fields").first();
+        line.clone().addClass("new").insertBefore(btn);
+        btn.parent().find(".tra_invoice_fields.new").removeClass("new").find("input, textarea").val("");
+    });
+}
+
+function traInvoiceAmountCalc(x) {
+    console.log("calculate amount");
+}
+
 /* TOGGLE ACTIVE TOGGLEACTIVE CLASS */
 function toggleActive(a, b, c, d) {
     head.ready(["jquery"], function () {
