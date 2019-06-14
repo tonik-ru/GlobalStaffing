@@ -84,7 +84,7 @@
             
         </div>
 
-        <button Class="btn AlignCenter btn-primary btn-glow" onclick="saveTransfer()">Initiate Transfer</button>
+        <button type="button" Class="btn AlignCenter btn-primary btn-glow" onclick="saveTransfer()">Initiate Transfer</button>
     </div>
 
     <script>
