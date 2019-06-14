@@ -199,7 +199,9 @@ Public Class Transfer
 
             txtAmount.Text = 0
 
-            Select Case cboProfile.SelectedValue
+            Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & cboProfile.SelectedValue)(0)
+
+            Select Case Profile("type")
                 Case 1 'wallet to wallet
                     hExchangeFee.Value = SessionBasket.CurrentVisitor.Customer.ExchangeFee
                     hNetworkFee.Value = 0
