@@ -248,9 +248,34 @@ function gridToggleRow(x) {
 function transferInvoiceAddLine(x) {
     head.ready(["jquery"], function () {
         let btn = $(x);
-        let line = btn.parent().find(".tra_invoice_fields").first();
+        var fields = btn.parent().find(".tra_invoice_fields");
+        let line = fields.first();
+        var count = fields.length;
         line.clone().addClass("new").insertBefore(btn);
-        btn.parent().find(".tra_invoice_fields.new").removeClass("new").find("input, textarea").val("");
+        var lineNew = btn.parent().find(".tra_invoice_fields.new");
+
+        lineNew.find(".tra_invoice_item").val("").attr("id", lineNew.find(".tra_invoice_item").attr("id").split(".")[0] + "." + (count + 1)).attr("name", lineNew.find(".tra_invoice_item").attr("id"));
+        lineNew.find(".tra_invoice_price").val("").attr("id", lineNew.find(".tra_invoice_price").attr("id").split(".")[0] + "." + (count + 1)).attr("name", lineNew.find(".tra_invoice_price").attr("id"));
+        lineNew.find(".tra_invoice_qty").val("").attr("id", lineNew.find(".tra_invoice_qty").attr("id").split(".")[0] + "." + (count + 1)).attr("name", lineNew.find(".tra_invoice_qty").attr("id"));
+        lineNew.find(".tra_invoice_desc").val("").attr("id", lineNew.find(".tra_invoice_desc").attr("id").split(".")[0] + "." + (count + 1)).attr("name", lineNew.find(".tra_invoice_desc").attr("id"));
+        lineNew.find(".tra_invoice_fields_right span").html("$0.00");
+        lineNew.append("<a href='javascript:void(0)' class='tra_invoiceRemoveItem' onclick='invoiceRemoveItem(this)'>Remove</a>");
+        lineNew.removeClass("new");
+    });
+}
+
+function invoiceRemoveItem(x) {
+    head.ready(["jquery"], function () {
+        var parent = $(x).closest(".tra_invoice_body");
+        x.closest(".tra_invoice_fields").remove();
+        parent.find(".tra_invoice_fields").each(function (index) {
+            var lineNew = $(this);
+            lineNew.find(".tra_invoice_item").attr("id", lineNew.find(".tra_invoice_item").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_item").attr("id"));
+            lineNew.find(".tra_invoice_price").attr("id", lineNew.find(".tra_invoice_price").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_price").attr("id"));
+            lineNew.find(".tra_invoice_qty").attr("id", lineNew.find(".tra_invoice_qty").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_qty").attr("id"));
+            lineNew.find(".tra_invoice_desc").attr("id", lineNew.find(".tra_invoice_desc").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_desc").attr("id"));
+        });
+        traInvoiceAmountCalc("all");
     });
 }
 

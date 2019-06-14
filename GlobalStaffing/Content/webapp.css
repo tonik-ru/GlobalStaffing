@@ -203,8 +203,8 @@ table.cell-valignMiddle tr td {vertical-align:middle;}
 .invoiceToolbar a {color:black; text-decoration:none; font-size:12px; background:#e8e8e8; padding:3px 7px; margin:0 3px; border-radius:5px;}
 .invoiceToolbar a:hover {background:#ccc;}
 
-.tra_invoice_fields {display:table; width:100%; border:1px solid #a9a9a9; border-radius:5px; background:#f1f1f1; margin:10px 0;}
-.tra_invoice_fields_left {float:left; clear:left; width:80%; background:white; border-right:1px solid #a9a9a9;}
+.tra_invoice_fields {display:table; width:100%; border:1px solid #a9a9a9; border-radius:5px; background:#f1f1f1; margin:10px 0; position:relative;}
+.tra_invoice_fields_left {float:left; clear:left; width:80%; background:white; border-right:1px solid #a9a9a9; border-radius:5px;}
 .tra_invoice_fields_left input, .tra_invoice_fields_left select, .tra_invoice_fields_left textarea {border:none; font-size:14px; line-height:19px; padding:10px; background:none;}
 .tra_invoice_fields_left input.tra_invoice_item {float:left; clear:none; width:70%;}
 .tra_invoice_fields_left input.tra_invoice_price {float:left; clear:none; width:18%; border-left:1px solid #a9a9a9; border-right:1px solid #a9a9a9;}
@@ -212,10 +212,12 @@ table.cell-valignMiddle tr td {vertical-align:middle;}
 .tra_invoice_fields_left textarea.tra_invoice_desc {float:left; clear:left; width:100%; border-top:1px solid #a9a9a9; min-height:50px;}
 .tra_invoice_fields_right {float:right; width:20%; height:100%;}
 .tra_invoice_fields_right span {float:right; clear:both; padding:10px; font-weight:600; font-size:14px; line-height:14px;}
-a.tra_invoice_fields_add {display: block;padding: 5px 10px;background:#e7f3fb;border: 1px solid #93cdff;margin: 10px 0 0; text-decoration:none !important; border-radius:5px;}
+a.tra_invoice_fields_add {display: block;padding: 5px 10px 5px 35px;background:#e7f3fb;border: 1px solid #93cdff;margin: 10px 0 0; text-decoration:none !important; border-radius:5px; position:relative;}
 .tra_invoice_fields_add:hover {background: #ceeaff;}
+a.tra_invoice_fields_add svg {width:20px; height:20px; position:absolute; top:calc(50% - 10px); left:10px;}
+.tra_invoiceRemoveItem {position:absolute; bottom:10px; right:10px; color:black; font-size:13px;}
 
-.tra_invoiceSummary {float:right; width:250px; clear:both; margin-top:20px;}
+.tra_invoiceSummary {float:right; width:250px; clear:none; margin-top:30px;}
 .tra_invoiceSummary .tra_invSum_line {position:relative; float:left; clear:both; width:100%; margin-bottom:4px;}
 .tra_invoiceSummary .tra_invSum_line label {font-size:14px; position:relative; top:2px;}
 .tra_invoiceSummary .tra_invSum_line input {padding:5px; height:30px; font-size:14px; line-height:20px;}
@@ -223,6 +225,8 @@ a.tra_invoice_fields_add {display: block;padding: 5px 10px;background:#e7f3fb;bo
 .tra_invoiceSummary .tra_invSum_line span.tra_invoice_total {float:right; clear:none; text-align:right;}
 .tra_invoice_totalLabel, .tra_invoice_total {font-size:16px; line-height:16px; font-weight:bold;}
 .tra_invoice_total {padding:5px; position:relative; top:2px;}
+
+.tra_memo {float:left; clear:none; width:40%; max-width:450px; min-width:100px; margin-top:30px;}
 
 /* SCE OVERLAYBOX - LIGHTBOX - SHADOWBOX - CUSTOM */
 html.oBoxMobile, html.oBoxMobile > body {overflow:hidden; position:fixed;
