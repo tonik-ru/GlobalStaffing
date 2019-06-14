@@ -154,6 +154,8 @@
     <Import Include="System.Web.UI.HtmlControls" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="invoiceitemtemplate.html" />
+    <Content Include="invoicetemplate.html" />
     <Content Include="Scripts\overlaybox.js" />
     <Content Include="Transactions.aspx" />
     <Content Include="Content\icons\demo.html" />
@@ -227,6 +229,9 @@
     <Compile Include="Controller\DB.vb" />
     <Compile Include="Controller\Encryptor.vb" />
     <Compile Include="Controller\DataItem.vb" />
+    <Compile Include="Controller\Invoice.vb" />
+    <Compile Include="Controller\InvoiceItem.vb" />
+    <Compile Include="Controller\NewTransfer.vb" />
     <Compile Include="Transactions.aspx.designer.vb">
       <DependentUpon>Transactions.aspx</DependentUpon>
     </Compile>
@@ -273,7 +278,7 @@
     </Compile>
     <Compile Include="Transfer.aspx.vb">
       <DependentUpon>Transfer.aspx</DependentUpon>
-      <SubType>ASPXCodebehind</SubType>
+      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Controller\Customer.vb" />
     <Compile Include="Controller\SessionBasket.vb" />

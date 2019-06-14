@@ -31,40 +31,49 @@ Public Class Global_asax
                         Exit Sub
                     End If
 
-                    SessionBasket.WaitingURL = ""
-
                     Dim U As User = SessionBasket.CurrentVisitor.Customer.User
 
                     If U.SuperUser = False AndAlso U.AllowProfiles = False Then
                         Select Case Request.Url.AbsolutePath
                             Case "/Recipient", "/Profiles"
+                                SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
                                 Response.Redirect("~/Login?permission=0", True)
+                                Exit Sub
                         End Select
                     End If
 
                     If U.SuperUser = False AndAlso U.AllowTransfer = False Then
                         Select Case Request.Url.AbsolutePath
                             Case "/Transfer", "/Schedule"
+                                SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
                                 Response.Redirect("~/Login?permission=0", True)
+                                Exit Sub
                         End Select
                     End If
 
                     If U.SuperUser = False AndAlso U.AllowUsers = False Then
                         Select Case Request.Url.AbsolutePath
                             Case "/Users"
+                                SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
                                 Response.Redirect("~/Login?permission=0", True)
+                                Exit Sub
                         End Select
                     End If
 
                     If U.SuperUser = False AndAlso U.AllowInvoices = False AndAlso U.AllowInternalInvoices = False Then
                         Select Case Request.Url.AbsolutePath
                             Case "/Transactions"
+                                SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
                                 Response.Redirect("~/Login?permission=0", True)
+                                Exit Sub
                         End Select
                     End If
 
-                Case Else
                     SessionBasket.WaitingURL = ""
+                Case Else
+                    If Request.Url.AbsolutePath <> "/Login" Then
+                        SessionBasket.WaitingURL = ""
+                    End If
             End Select
         End If
     End Sub

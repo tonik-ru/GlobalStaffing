@@ -7,6 +7,7 @@ Public Class SessionBasket
     Const visitorCacheHours As Integer = 12
 
     Public Shared CN As New SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings("db").ConnectionString)
+    Private Shared sharedLock As New Object
 
     Public Shared Function CurrentVisitor() As Visitor
         Dim V As Visitor = Visitor
@@ -197,7 +198,7 @@ Public Class SessionBasket
 
             If DT Is Nothing Then
                 Try
-                    cache.Insert("lock-" & key, "lock", New CreatePolicy(5), False, False)
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                     Try
                         Dim params As New List(Of SqlParameter)
@@ -246,7 +247,7 @@ Public Class SessionBasket
 
             If DT Is Nothing Then
                 Try
-                    cache.Insert("lock-" & key, "lock", New CreatePolicy(5), False, False)
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                     Try
                         Dim params As New List(Of SqlParameter)
@@ -295,7 +296,7 @@ Public Class SessionBasket
 
             If DT Is Nothing Then
                 Try
-                    cache.Insert("lock-" & key, "lock", New CreatePolicy(5), False, False)
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                     Try
                         Dim params As New List(Of SqlParameter)
@@ -371,7 +372,7 @@ Public Class SessionBasket
 
         If DT Is Nothing Then
             Try
-                cache.Insert("lock-" & key, "lock", New CreatePolicy(5), False, False)
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                 Try
                     Dim params As New List(Of SqlParameter)
@@ -397,6 +398,44 @@ Public Class SessionBasket
 
     End Function
 
+    Public Shared Property PendingTransfer() As NewTransfer
+        Get
+            Dim T As NewTransfer = CType(Web.HttpContext.Current.Items("_PendingTransfer"), NewTransfer)
+
+            If T IsNot Nothing Then
+                Return T
+            End If
+
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Try
+                Dim Context As Web.HttpContext = Web.HttpContext.Current
+                Dim sessionID As String = Context.Session.SessionID
+                T = cache("transfer" & sessionID)
+            Catch ex As Exception
+                Return Nothing
+            End Try
+
+            Web.HttpContext.Current.Items("_PendingTransfer") = T
+            Return T
+        End Get
+        Set(ByVal value As NewTransfer)
+            Dim Context As Web.HttpContext = Web.HttpContext.Current
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim sessionID As String = Context.Session.SessionID
+
+            If value IsNot Nothing Then
+                cache.Insert("transfer" & sessionID, value, New CreatePolicy(20, True), True, False)
+            Else
+                If cache.Contains("transfer" & sessionID) Then
+                    cache.Remove("transfer" & sessionID)
+                End If
+            End If
+            Web.HttpContext.Current.Items("_PendingTransfer") = value
+        End Set
+    End Property
+
+    Public Const publicTransactionTypeID As Integer = 5
+
     Public Shared Function TransactionTypes() As List(Of KeyValuePair(Of Integer, String))
         Dim types As List(Of KeyValuePair(Of Integer, String)) = CType(Web.HttpContext.Current.Items("TransactionTypes"), List(Of KeyValuePair(Of Integer, String)))
         If types IsNot Nothing Then
@@ -409,7 +448,7 @@ Public Class SessionBasket
 
         If types Is Nothing Then
             Try
-                cache.Insert("lock-" & key, "lock", New CreatePolicy(5), False, False)
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                 Try
                     types = New List(Of KeyValuePair(Of Integer, String))
@@ -452,7 +491,7 @@ Public Class SessionBasket
 
         If types Is Nothing Then
             Try
-                cache.Insert("lock-" & key, "lock", New CreatePolicy(5), False, False)
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                 Try
                     types = New List(Of KeyValuePair(Of Integer, String))
@@ -511,6 +550,45 @@ Public Class SessionBasket
         Return list
     End Function
 
+    Public Shared Function InvoiceHTML() As String()
+        Dim key As String = "invoiceHTML"
+
+        Dim html As String() = CType(Web.HttpContext.Current.Items(key), String())
+        If html IsNot Nothing Then
+            Return html
+        End If
+
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+
+        html = CType(cache.Retrieve(key, False), String())
+
+        If html Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim InvoiceRaw As String = IO.File.ReadAllText(Web.HttpContext.Current.Server.MapPath("~\invoicetemplate.html"))
+                    Dim ItemRaw As String = IO.File.ReadAllText(Web.HttpContext.Current.Server.MapPath("~\invoiceitemtemplate.html"))
+
+                    html = New String() {InvoiceRaw, ItemRaw}
+
+                    cache.Insert(key, html, New CreatePolicy(1440, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                html = CType(PollForCachedObj(key), String())
+            Catch ex As Exception
+                Throw New Exception("Error getting InvoiceHTML", ex)
+            End Try
+        End If
+
+        Web.HttpContext.Current.Items(key) = html
+        Return html
+    End Function
 
     Public Shared Function PollForCachedObj(key As String) As Object
         Const POLLING_ATTEMPTS As Integer = 300

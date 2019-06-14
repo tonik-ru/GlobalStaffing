@@ -1,0 +1,28 @@
+﻿<Serializable>
+Public Class NewTransfer
+    Public Property ProfileID As Integer
+    Public Property TypeID As Integer
+    Public Property Amount As Decimal
+    Public Property FrequencyID As Integer
+    Public Property InvoiceNumber As String
+    Public Property InvoceDate As DateTime
+    Public Property PO As String
+
+    Public Property PrivateInvoice As Invoice
+    Public Property PublicInvoice As Invoice
+    Public Property InternalInvoice As Invoice
+
+    Public Sub New()
+    End Sub
+    Public Sub New(SetDefaults As Boolean)
+        If SetDefaults Then
+            InternalInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+            PublicInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+            PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+
+            InternalInvoice.Items.Add(New InvoiceItem)
+            PublicInvoice.Items.Add(New InvoiceItem)
+            PrivateInvoice.Items.Add(New InvoiceItem)
+        End If
+    End Sub
+End Class

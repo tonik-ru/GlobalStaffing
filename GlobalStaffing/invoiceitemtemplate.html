@@ -1,0 +1,12 @@
+﻿<div class="tra_invoice_fields">
+    <div class="tra_invoice_fields_left">
+        <input type="text" id="txtItemName~id~" name="txtItemName~id~" value="~itemName~" class="tra_invoice_item" placeholder="Item name..." />
+        <input type="number" id="txtItemPrice~id~" name="txtItemPrice~id~" value="~itemPrice~" step="any" class="tra_invoice_price" placeholder="Amount..." onkeyup="traInvoiceAmountCalc(this)" onchange="traInvoiceAmountCalc(this)" />
+        <input type="number" id="txtItemQty~id~" name="txtItemQty~id~" value="~itemQty~" step="any" class="tra_invoice_qty" placeholder="QTY" onkeyup="traInvoiceAmountCalc(this)" onchange="traInvoiceAmountCalc(this)" />
+        <textarea class="tra_invoice_desc" placeholder="Enter detailed description (optional)" id="txtItemNote~id~" name="txtItemNote~id~">~itemNote~</textarea>
+    </div>
+    <div class="tra_invoice_fields_right">
+        <span>~itemTotal~</span>
+    </div>
+</div>
+

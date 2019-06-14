@@ -124,7 +124,7 @@ Public Class Schedule
             "                <td Class=""text-center d-none d-lg-table-cell"">" & SessionBasket.Intervals.FirstOrDefault(Function(x) x.Key = R("interval")).Value & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("amount").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("coinCode").ToString & "</td>" &
-            If(R("type") >= publicTransactionTypeID,
+            If(R("type") >= SessionBasket.publicTransactionTypeID,
             "                <td Class=""action"">" &
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
             "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
@@ -138,8 +138,6 @@ Public Class Schedule
 
     End Function
 
-    Const publicTransactionTypeID As Integer = 5
-
     Private Function BuildEditPopup() As String
         Dim DT As DataTable = SessionBasket.Schedules
         Dim R As DataRow = Nothing
@@ -151,7 +149,7 @@ Public Class Schedule
 
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Transaction:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control'><option value=''>Select One</option>")
-        For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionTypes.Where(Function(x) x.Key >= publicTransactionTypeID).ToList
+        For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionTypes.Where(Function(x) x.Key >= SessionBasket.publicTransactionTypeID).ToList
             html.Append("<option value='" & type.Key & "' " & If(R("type").ToString = type.Key.ToString, " selected='selected' ", "") & ">" & type.Value & "</Option>")
         Next
         html.Append("</select></div></div>")

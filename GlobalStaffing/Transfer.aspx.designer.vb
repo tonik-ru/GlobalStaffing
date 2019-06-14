@@ -23,13 +23,22 @@ Partial Public Class Transfer
     Protected WithEvents divTransaction As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
-    '''cboSchedule control.
+    '''hExchangeFee control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents cboSchedule As Global.System.Web.UI.WebControls.DropDownList
+    Protected WithEvents hExchangeFee As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''hNetworkFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hNetworkFee As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
     '''cboProfile control.
@@ -41,22 +50,13 @@ Partial Public Class Transfer
     Protected WithEvents cboProfile As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
-    '''txtWallet control.
+    '''txtCoin control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents txtWallet As Global.System.Web.UI.WebControls.TextBox
-    
-    '''<summary>
-    '''cboCoin control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents cboCoin As Global.System.Web.UI.WebControls.DropDownList
+    Protected WithEvents txtCoin As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
     '''txtAmount control.
@@ -77,56 +77,38 @@ Partial Public Class Transfer
     Protected WithEvents cboType As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
-    '''DropDownList1 control.
+    '''cboFrequency control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents DropDownList1 As Global.System.Web.UI.WebControls.DropDownList
+    Protected WithEvents cboFrequency As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
-    '''TextBox1 control.
+    '''txtInvoice control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents TextBox1 As Global.System.Web.UI.WebControls.TextBox
+    Protected WithEvents txtInvoice As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''TextBox2 control.
+    '''txtDate control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents TextBox2 As Global.System.Web.UI.WebControls.TextBox
+    Protected WithEvents txtDate As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''TextBox3 control.
+    '''txtReference control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents TextBox3 As Global.System.Web.UI.WebControls.TextBox
-    
-    '''<summary>
-    '''DropDownList2 control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents DropDownList2 As Global.System.Web.UI.WebControls.DropDownList
-    
-    '''<summary>
-    '''butSaveTransfer control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents butSaveTransfer As Global.System.Web.UI.WebControls.Button
+    Protected WithEvents txtReference As Global.System.Web.UI.WebControls.TextBox
 End Class
