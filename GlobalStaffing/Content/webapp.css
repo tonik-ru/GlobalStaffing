@@ -203,13 +203,13 @@ table.cell-valignMiddle tr td {vertical-align:middle;}
 .invoiceToolbar a {color:black; text-decoration:none; font-size:12px; background:#e8e8e8; padding:3px 7px; margin:0 3px; border-radius:5px;}
 .invoiceToolbar a:hover {background:#ccc;}
 
-.tra_invoice_fields {display:table; width:100%; border:1px solid #c7c7c7; border-radius:5px; background:#f1f1f1; margin:10px 0;}
-.tra_invoice_fields_left {float:left; clear:left; width:80%; background:white; border-right:1px solid #c7c7c7;}
+.tra_invoice_fields {display:table; width:100%; border:1px solid #a9a9a9; border-radius:5px; background:#f1f1f1; margin:10px 0;}
+.tra_invoice_fields_left {float:left; clear:left; width:80%; background:white; border-right:1px solid #a9a9a9;}
 .tra_invoice_fields_left input, .tra_invoice_fields_left select, .tra_invoice_fields_left textarea {border:none; font-size:14px; line-height:19px; padding:10px; background:none;}
 .tra_invoice_fields_left input.tra_invoice_item {float:left; clear:none; width:70%;}
-.tra_invoice_fields_left input.tra_invoice_price {float:left; clear:none; width:18%;}
+.tra_invoice_fields_left input.tra_invoice_price {float:left; clear:none; width:18%; border-left:1px solid #a9a9a9; border-right:1px solid #a9a9a9;}
 .tra_invoice_fields_left input.tra_invoice_qty {float:left; clear:right; width:12%;}
-.tra_invoice_fields_left textarea.tra_invoice_desc {float:left; clear:left; width:100%; border-top:1px solid #c7c7c7; min-height:50px;}
+.tra_invoice_fields_left textarea.tra_invoice_desc {float:left; clear:left; width:100%; border-top:1px solid #a9a9a9; min-height:50px;}
 .tra_invoice_fields_right {float:right; width:20%; height:100%;}
 .tra_invoice_fields_right span {float:right; clear:both; padding:10px; font-weight:600; font-size:14px; line-height:14px;}
 a.tra_invoice_fields_add {display: block;padding: 5px 10px;background:#e7f3fb;border: 1px solid #93cdff;margin: 10px 0 0; text-decoration:none !important; border-radius:5px;}

@@ -120,7 +120,7 @@
         
         var prm = Sys.WebForms.PageRequestManager.getInstance();
         prm.add_endRequest(function (s, e) {
-           
+            getFees();
         });
         
         function saveTransfer() {
@@ -138,5 +138,23 @@
                 });
             });
         }
+
+        var profileSelected = "";
+        function getFees() {
+            var profile = document.getElementById("MainContent_cboProfile");
+            if (profileSelected != profile.value) {
+                profileSelected = profile.value;
+                var exFee = document.getElementById("MainContent_hExchangeFee").value;
+                var netFee = document.getElementById("MainContent_hNetworkFee").value;
+                document.querySelectorAll(".tra_invoice_exfee").forEach((el) => {
+                    el.value = exFee;
+                });
+                document.querySelectorAll(".tra_invoice_netfee").forEach((el) => {
+                    el.value = netFee;
+                });
+                traInvoiceAmountCalc("all");
+            }
+        }
+
     </script>
 </asp:Content>

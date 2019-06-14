@@ -262,33 +262,65 @@ const formatter = new Intl.NumberFormat('en-US', {
 
 var amCalcTmr;
 function traInvoiceAmountCalc(x) {
-
     clearTimeout(amCalcTmr);
     amCalcTmr = setTimeout(function () {
-        let parent = x.closest(".tra_invoice_body");
-        let invoiceItems = parent.querySelectorAll(".tra_invoice_fields");
-        let subTotal = 0;
-        invoiceItems.forEach(el => {
-            let amount = parseFloat(el.querySelector(".tra_invoice_price").value).toFixed(2);
-            let qty = parseFloat(el.querySelector(".tra_invoice_qty").value).toFixed(2) || 1;
-            let boxAmount = el.querySelector(".tra_invoice_fields_right span");
-            let itemCalc = amount * qty;
-            itemCalc = itemCalc || 0;
-            subTotal += itemCalc;
-            boxAmount.innerHTML = formatter.format(itemCalc);
-        });
+        if (x == "all") {
+            var parent = document.querySelectorAll(".tra_invoice_body");
+            parent.forEach((el) => {
+                var invoiceItems = el.querySelectorAll(".tra_invoice_fields");
+                var subTotal = 0;
+                invoiceItems.forEach(inner => {
+                    var amount = parseFloat(inner.querySelector(".tra_invoice_price").value).toFixed(2);
+                    var qty = parseFloat(inner.querySelector(".tra_invoice_qty").value).toFixed(2) || 1;
+                    var boxAmount = inner.querySelector(".tra_invoice_fields_right span");
+                    var itemCalc = amount * qty;
+                    itemCalc = itemCalc || 0;
+                    subTotal += itemCalc;
+                    boxAmount.innerHTML = formatter.format(itemCalc);
+                });
 
-        let discount = parent.querySelector(".tra_invoice_discount").value;//parseFloat(parent.querySelector(".tra_invoice_discount").value).toFixed(2);
-        let shipping = parent.querySelector(".tra_invoice_shipping").value;//parseFloat(parent.querySelector(".tra_invoice_shipping").value).toFixed(2);
-        let tax = parent.querySelector(".tra_invoice_tax").value;//parseFloat(parent.querySelector(".tra_invoice_tax").value).toFixed(2);
+                var discount = parseFloat(el.querySelector(".tra_invoice_discount").value) || 0;
+                var shipping = parseFloat(el.querySelector(".tra_invoice_shipping").value) || 0;
+                var tax = el.querySelector(".tra_invoice_tax").value || 0;
 
-        let fees = (parseFloat(subTotal) * 0.2) + (parseFloat(subTotal) * 0.05);
-        let subWFee = subTotal + fees;
-        let subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)
-        let total = subWFeePlus;
-        parent.querySelector(".tra_invoice_total").innerHTML = formatter.format(total);
-        parent.querySelector(".tra_invoice_subtotal").value = formatter.format(subTotal);
-        total
+                var exFee = parseFloat(document.getElementById("MainContent_hExchangeFee").value);
+                var netFee = parseFloat(document.getElementById("MainContent_hNetworkFee").value);
+                var fees = (parseFloat(subTotal) * exFee / 100) + (parseFloat(subTotal) * netFee / 100);
+
+                var subWFee = subTotal + fees;
+                var subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)
+                var total = subWFeePlus.toFixed(2);
+                el.querySelector(".tra_invoice_total").innerHTML = formatter.format(total);
+                el.querySelector(".tra_invoice_subtotal").value = formatter.format(subTotal);
+            });
+        } else {
+            var parent = x.closest(".tra_invoice_body");
+            var invoiceItems = parent.querySelectorAll(".tra_invoice_fields");
+            var subTotal = 0;
+            invoiceItems.forEach(el => {
+                var amount = parseFloat(el.querySelector(".tra_invoice_price").value).toFixed(2);
+                var qty = parseFloat(el.querySelector(".tra_invoice_qty").value).toFixed(2) || 1;
+                var boxAmount = el.querySelector(".tra_invoice_fields_right span");
+                var itemCalc = amount * qty;
+                itemCalc = itemCalc || 0;
+                subTotal += itemCalc;
+                boxAmount.innerHTML = formatter.format(itemCalc);
+            });
+
+            var discount = parseFloat(parent.querySelector(".tra_invoice_discount").value) || 0;
+            var shipping = parseFloat(parent.querySelector(".tra_invoice_shipping").value) || 0;
+            var tax = parent.querySelector(".tra_invoice_tax").value || 0;
+
+            var exFee = parseFloat(document.getElementById("MainContent_hExchangeFee").value);
+            var netFee = parseFloat(document.getElementById("MainContent_hNetworkFee").value);
+            var fees = (parseFloat(subTotal) * exFee / 100) + (parseFloat(subTotal) * netFee / 100);
+
+            var subWFee = subTotal + fees;
+            var subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)
+            var total = subWFeePlus.toFixed(2);
+            parent.querySelector(".tra_invoice_total").innerHTML = formatter.format(total);
+            parent.querySelector(".tra_invoice_subtotal").value = formatter.format(subTotal);
+        }
     }, 250);
 }
 
