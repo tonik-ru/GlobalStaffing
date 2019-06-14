@@ -136,10 +136,12 @@ Public Class Transfer
             Response.End()
             Return True
         Else
+            Response.Clear()
             Dim js As New JavaScriptSerializer()
             js.RecursionLimit = 500
             Response.Write(js.Serialize(errors))
             Response.StatusCode = 410
+            Response.End()
             Return False
         End If
     End Function

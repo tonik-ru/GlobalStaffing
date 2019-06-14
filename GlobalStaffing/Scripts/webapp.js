@@ -308,8 +308,8 @@ function traInvoiceAmountCalc(x) {
                 var shipping = parseFloat(el.querySelector(".tra_invoice_shipping").value) || 0;
                 var tax = el.querySelector(".tra_invoice_tax").value || 0;
 
-                var exFee = parseFloat(document.getElementById("MainContent_hExchangeFee").value);
-                var netFee = parseFloat(document.getElementById("MainContent_hNetworkFee").value);
+                var exFee = parseFloat(document.getElementById("MainContent_hExchangeFee").value) || 0;
+                var netFee = parseFloat(document.getElementById("MainContent_hNetworkFee").value) || 0;
                 var fees = (parseFloat(subTotal) * exFee / 100) + (parseFloat(subTotal) * netFee / 100);
 
                 var subWFee = subTotal + fees;
@@ -336,8 +336,8 @@ function traInvoiceAmountCalc(x) {
             var shipping = parseFloat(parent.querySelector(".tra_invoice_shipping").value) || 0;
             var tax = parent.querySelector(".tra_invoice_tax").value || 0;
 
-            var exFee = parseFloat(document.getElementById("MainContent_hExchangeFee").value);
-            var netFee = parseFloat(document.getElementById("MainContent_hNetworkFee").value);
+            var exFee = parseFloat(document.getElementById("MainContent_hExchangeFee").value) || 0;
+            var netFee = parseFloat(document.getElementById("MainContent_hNetworkFee").value) || 0;
             var fees = (parseFloat(subTotal) * exFee / 100) + (parseFloat(subTotal) * netFee / 100);
 
             var subWFee = subTotal + fees;

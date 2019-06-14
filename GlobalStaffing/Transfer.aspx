@@ -48,7 +48,7 @@
                 <div class="form-group row">
 	                <label for="colFormLabel" class="col-sm-5 col-form-label">Frequency:</label>
 	                <div class="col-sm-7">
-                        <asp:DropDownList ID="cboFrequency" cssClass="form-control" runat="server">
+                        <asp:DropDownList ID="cboFrequency" cssClass="form-control" runat="server" onchange="freqFields()">
                             <asp:ListItem Value="0">Single Transfer</asp:ListItem>
                             <asp:ListItem Value="1">Daily</asp:ListItem>
                             <asp:ListItem Value="2">Weekly</asp:ListItem>
@@ -133,7 +133,7 @@
                         alert("GREEN BOX");
                     },
                     error: function (data) {
-                        alert("RED BOX");
+                        console.log(JSON.parse(data.responseText))
                     }
                 });
             });
@@ -155,6 +155,21 @@
                 traInvoiceAmountCalc("all");
             }
         }
+
+        function freqFields() {
+            var freq = document.getElementById("MainContent_cboFrequency").value;
+            if (freq == 0) {
+                document.getElementById("MainContent_txtInvoice").setAttribute("disabled", "disabled");
+                document.getElementById("MainContent_txtDate").setAttribute("disabled", "disabled");
+                document.getElementById("MainContent_txtReference").setAttribute("disabled", "disabled");
+            } else {
+                document.getElementById("MainContent_txtInvoice").removeAttribute("disabled");
+                document.getElementById("MainContent_txtDate").removeAttribute("disabled");
+                document.getElementById("MainContent_txtReference").removeAttribute("disabled");
+            }
+        }
+
+        freqFields();
 
     </script>
 </asp:Content>
