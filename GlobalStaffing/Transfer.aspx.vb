@@ -6,32 +6,21 @@ Public Class Transfer
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
-            Try 'ajax logic
-                Select Case Request.Params("action")
-                    Case "renderInvoice"
-                        RenderInvoice()
-                        Exit Sub
-                    Case "save"
-                        Save()
-                        Exit Sub
-                    Case "2fa"
-                        Authonticate()
-                        Exit Sub
-                    Case "initiate"
-                        Initiate()
-                        Response.End()
-                End Select
-            Catch ex As Exception
-                Dim errors As New List(Of DataItem)
-                errors.Add(New DataItem With {.ID = "critical", .Value = ex.ToString})
-
-                Response.Clear()
-                Dim js As New JavaScriptSerializer()
-                js.RecursionLimit = 500
-                Response.Write(js.Serialize(errors))
-                Response.StatusCode = 410
-                Response.End()
-            End Try
+            'ajax logic
+            Select Case Request.Params("action")
+                Case "renderInvoice"
+                    RenderInvoice()
+                    Exit Sub
+                Case "save"
+                    Save()
+                    Exit Sub
+                Case "2fa"
+                    Authonticate()
+                    Exit Sub
+                Case "initiate"
+                    Initiate()
+                    Response.End()
+            End Select
 
 
             If Page.IsPostBack = False Then
@@ -44,6 +33,11 @@ Public Class Transfer
                 For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionTypes.Where(Function(x) x.Key >= SessionBasket.publicTransactionTypeID).ToList
                     cboType.Items.Add(New ListItem(type.Value, type.Key))
                 Next
+
+                For Each Coin As KeyValuePair(Of String, String) In SessionBasket.CurrentVisitor.Customer.Coins
+                    cboFromCoin.Items.Add(New ListItem(Coin.Key, Coin.Key))
+                Next
+                cboFromCoin.SelectedIndex = 0
 
                 ScreenControl()
 
@@ -69,6 +63,7 @@ Public Class Transfer
     Private Sub ScreenControl()
         txtAmount.Enabled = cboProfile.SelectedValue <> ""
         cboType.Enabled = cboProfile.SelectedValue <> ""
+        cboFromCoin.Enabled = cboProfile.SelectedValue <> ""
         txtCoin.Enabled = False
     End Sub
 
@@ -95,6 +90,9 @@ Public Class Transfer
                     invoice = T.PublicInvoice
                 Case 3 : invName = "Internal Invoice"
                     invoice = T.InternalInvoice
+                    If SessionBasket.CurrentVisitor.Customer.User.AllowInternalInvoices = False Then
+                        Continue For
+                    End If
             End Select
             html = InvoiceRaw
 
@@ -138,6 +136,7 @@ Public Class Transfer
         Dim errors As New List(Of DataItem)
 
         T.ProfileID = Val(Request.Params(FindKey("cboProfile")))
+        T.FromCoinCode = Request.Params(FindKey("cboFromCoin"))
         T.TypeID = Val(Request.Params(FindKey("cboType")))
         T.Amount = Val(Request.Params(FindKey("txtAmount")))
         T.FrequencyID = Request.Params(FindKey("cboFrequency"))
@@ -256,6 +255,52 @@ Public Class Transfer
         End If
 
         If errors.Count = 0 Then
+            Dim scheduleID As Integer = 0
+            Dim DT As DataTable
+            Dim params As List(Of SqlParameter)
+
+            If T.FrequencyID > 0 Then
+                'create schedule
+
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", ID))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
+                params.Add(New SqlParameter("@destinationProfileID", T.ProfileID))
+                params.Add(New SqlParameter("@startDate", Today))
+                params.Add(New SqlParameter("@interval", T.FrequencyID))
+                params.Add(New SqlParameter("@coinCode", T.FromCoinCode))
+                params.Add(New SqlParameter("@amount", T.Amount))
+
+                DT = DB.ExecuteDT(CN, "spSaveSchedule", params.ToArray)
+                scheduleID = DT.Rows(0).Item("id")
+                SessionBasket.Schedules = Nothing
+            End If
+
+            Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
+
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", 0))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+            params.Add(New SqlParameter("@type", T.TypeID))
+            If scheduleID > 0 Then params.Add(New SqlParameter("@scheduleID", scheduleID))
+            params.Add(New SqlParameter("@destinationProfileID", T.ProfileID))
+            params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.Customer.EntryWallet))
+            params.Add(New SqlParameter("@toWallet", Profile("destinationWallet").ToString))
+            params.Add(New SqlParameter("@fromCoinCode", T.FromCoinCode))
+            params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))
+            params.Add(New SqlParameter("@fromAmountFiat", T.Amount))
+            params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
+            params.Add(New SqlParameter("@confirmStatus", 0))
+            params.Add(New SqlParameter("@confirmDate", Now))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
+
+            DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+            Dim transactionID As Integer = DT.Rows(0).Item("id")
+
+            T.PrivateInvoice.Save(CN, transactionID)
+            If T.PublicInvoice.Items.Count > 0 Then T.PublicInvoice.Save(CN, transactionID)
+            If T.InternalInvoice.Items.Count > 0 Then T.InternalInvoice.Save(CN, transactionID)
 
         End If
 
@@ -279,28 +324,7 @@ Public Class Transfer
     '        Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & cboProfile.SelectedValue)(0)
 
 
-    '        Dim params As New List(Of SqlParameter)
-    '        params.Add(New SqlParameter("@id", 0))
-    '        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
-    '        params.Add(New SqlParameter("@type", cboType.SelectedValue))
-    '        'If Schedule IsNot Nothing Then params.Add(New SqlParameter("@scheduleID", Schedule("id")))
-    '        params.Add(New SqlParameter("@destinationProfileID", Profile("id")))
-    '        params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.Customer.EntryWallet))
-    '        'params.Add(New SqlParameter("@toWallet", txtWallet.Text))
-    '        'If Schedule IsNot Nothing Then
-    '        'params.Add(New SqlParameter("@fromCoinCode", Schedule("coinCode")))
-    '        'Else
-    '        'params.Add(New SqlParameter("@fromCoinCode", SessionBasket.CurrentVisitor.Customer.Coins(0).Key))
-    '        'End If
-    '        params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode")))
-    '        params.Add(New SqlParameter("@fromAmount", txtAmount.Text))
-    '        params.Add(New SqlParameter("@fromAmountFiat", txtAmount.Text)) 'TODO: fiat conversion
-    '        params.Add(New SqlParameter("@confirmStatus", 0))
-    '        params.Add(New SqlParameter("@confirmDate", Now))
-    '        params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
-    '        'params.Add(New SqlParameter("@notes", txtNote.Text))
 
-    '        DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
 
     '        Master.ShowInfo("Save Successful")
     '    Catch ex As Exception

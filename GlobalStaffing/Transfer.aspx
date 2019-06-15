@@ -22,6 +22,13 @@
                     </div>
 
                     <div class="form-group row">
+	                    <label for="colFormLabel" class="col-sm-2 col-form-label">From Coin:</label>
+	                    <div class="col-sm-10">
+                            <asp:DropDownList ID="cboFromCoin" runat="server" CssClass="form-control"></asp:DropDownList>
+	                    </div>
+                    </div>
+
+                    <div class="form-group row">
 	                    <label for="colFormLabel" class="col-sm-2 col-form-label">To Coin:</label>
 	                    <div class="col-sm-10">
                             <asp:TextBox ID="txtCoin" runat="server" CssClass="form-control" Enabled="False"></asp:TextBox> 
@@ -29,7 +36,7 @@
                     </div>
 
                     <div class="form-group row">
-	                    <label for="colFormLabel" class="col-sm-2 col-form-label">Amount:</label>
+	                    <label for="colFormLabel" class="col-sm-2 col-form-label">Amount $:</label>
 	                    <div class="col-sm-10">
                             <asp:TextBox ID="txtAmount" runat="server" CssClass="form-control" Enabled="False"></asp:TextBox> 
 	                    </div>
@@ -105,7 +112,7 @@
                         document.querySelector(".tra_mid").innerHTML = data; 
                     },
                     error: function (data) {
-                        alert("RED BOX");
+                        alert("RED BOX" + data.responseText);
                     }
                 });
             });
@@ -206,7 +213,7 @@
 
         function freqFields() {
             var freq = document.getElementById("MainContent_cboFrequency").value;
-            if (freq == 0) {
+            if (freq != 0) {
                 document.getElementById("MainContent_txtInvoice").setAttribute("disabled", "disabled");
                 document.getElementById("MainContent_txtDate").setAttribute("disabled", "disabled");
                 document.getElementById("MainContent_txtReference").setAttribute("disabled", "disabled");

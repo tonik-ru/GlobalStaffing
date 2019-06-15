@@ -50,6 +50,15 @@ Partial Public Class Transfer
     Protected WithEvents cboProfile As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
+    '''cboFromCoin control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboFromCoin As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
     '''txtCoin control.
     '''</summary>
     '''<remarks>

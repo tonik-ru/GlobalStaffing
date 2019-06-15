@@ -75,7 +75,7 @@
             <table width="100%" cellpadding="3">
                 <tr>
                     <td valign="top" width="400px">
-                        Wallet <asp:TextBox ID="txtWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                        Balance Wallet <asp:TextBox ID="txtWallet" runat="server" CssClass="form-control"></asp:TextBox>
                         <br />
                         Private Key <asp:TextBox ID="txtPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
                         <br />

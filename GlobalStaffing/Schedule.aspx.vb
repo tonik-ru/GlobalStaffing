@@ -16,13 +16,13 @@ Public Class Schedule
                 Case "save"
                     Response.Clear()
 
-                    SaveSchedule(Request.Params("id"), Request.Params("cboType"), Request.Params("cboProfile"), Request.Params("txtStartDate"), Request.Params("cboInterval"), Request.Params("cboCoin"), Request.Params("txtAmount"))
+                    SaveSchedule(Request.Params("id"), Request.Params("cboProfile"), Request.Params("txtStartDate"), Request.Params("cboInterval"), Request.Params("cboCoin"), Request.Params("txtAmount"))
 
                     Response.End()
                 Case "remove"
                     Response.Clear()
 
-                    SaveSchedule(Request.Params("id"), -1, Request.Params("cboProfile"), Request.Params("txtStartDate"), Request.Params("cboInterval"), Request.Params("cboCoin"), Request.Params("txtAmount"))
+                    SaveSchedule(Request.Params("id"), -1, Request.Params("txtStartDate"), Request.Params("cboInterval"), Request.Params("cboCoin"), Request.Params("txtAmount"))
 
                     Response.End()
             End Select
@@ -59,12 +59,11 @@ Public Class Schedule
     End Sub
 
 
-    Private Function SaveSchedule(id As Integer, Type As Integer, Profile As Integer, StartDate As DateTime, Interval As Integer, FromCoinCode As String, Amount As Decimal) As Boolean
+    Private Function SaveSchedule(id As Integer, Profile As Integer, StartDate As DateTime, Interval As Integer, FromCoinCode As String, Amount As Decimal) As Boolean
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = id = -1
 
-        If Type <> "-1" Then
-            If Type < 1 Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Type is required"})
+        If Profile <> "-1" Then
             If String.IsNullOrEmpty(Profile) Then errors.Add(New DataItem With {.ID = "cboProfile", .Value = "Profile is required"})
             If String.IsNullOrEmpty(Amount) OrElse Val(Amount) <= 0 Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount is required"})
             If String.IsNullOrEmpty(StartDate) OrElse DateTime.TryParse(StartDate, New DateTime) = False Then errors.Add(New DataItem With {.ID = "txtStartDate", .Value = "Start Date is required"})
@@ -82,20 +81,11 @@ Public Class Schedule
             params.Add(New SqlParameter("@interval", Interval))
             params.Add(New SqlParameter("@coinCode", FromCoinCode))
             params.Add(New SqlParameter("@amount", Amount))
-            params.Add(New SqlParameter("@type", Type))
 
             Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveSchedule", params.ToArray)
             id = DT.Rows(0).Item("id") 'refresh if new record
 
             SessionBasket.Schedules = Nothing
-
-            If Type > 0 Then 'not delete
-                DT = SessionBasket.Addresses
-                Dim rows As DataRow() = DT.Select("id=" & id)
-                If rows.Count > 0 Then
-                    Response.Write(BuildGridRow(rows(0), newRow))
-                End If
-            End If
 
             Return True
         Else
@@ -129,12 +119,12 @@ Public Class Schedule
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
             "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
             "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ")"">Edit</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
             "                        </div>" &
             "                    </div>" &
             "                </td>", "<td></td>") &
             If(IncludeRow, "</tr>", "")
+        '            "                   <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ")"">Edit</a>" &
 
     End Function
 

@@ -1,6 +1,7 @@
 ﻿<Serializable>
 Public Class NewTransfer
     Public Property ProfileID As Integer
+    Public Property FromCoinCode As String
     Public Property TypeID As Integer
     Public Property Amount As Decimal
     Public Property FrequencyID As Integer

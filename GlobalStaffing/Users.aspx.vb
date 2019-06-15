@@ -30,7 +30,9 @@ Public Class Users
                     Response.End()
 
                 Case "2fa"
-
+                    Response.Clear()
+                    Reset2fa(Request.Params("id"))
+                    Response.End()
                 Case "remove"
                     Response.Clear()
 
@@ -230,9 +232,6 @@ Public Class Users
         CType(Page.Master, SiteMaster).ShowInfo("Save Successful")
     End Sub
 
-
-
-
     Private Sub BuildCustomer()
         Dim C As Customer = SessionBasket.CurrentVisitor.Customer
         txtWallet.Text = C.EntryWallet
@@ -244,65 +243,6 @@ Public Class Users
         txtTokenExternal.Text = C.AccountingTokenExternal
         txtTokenInternal.Text = C.AccountingTokenInternal
     End Sub
-    Private Sub BuildUserGrid()
-        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID)})
-
-        Dim output As New StringBuilder
-        Dim disabled As String = "disabled"
-        Dim read As String = "readonly"
-
-        output.AppendLine("<div class='customTable'>")
-        output.AppendLine("<div Class='ct_thead'>")
-        output.AppendLine("<div Class='ct_col'>Username</div><div Class='ct_col'>First</div><div Class='ct_col'>Last</div><div Class='ct_col center ct_small'>Transfers</div><div Class='ct_col center ct_small'>Profiles</div><div Class='ct_col center ct_small'>Invoices</div><div class='ct_col action extraicon'></div>")
-        output.AppendLine("</div>")
-
-        For Each R As DataRow In DT.Rows
-            If Common.ConvertBoolean(R("superUser")) AndAlso SessionBasket.CurrentVisitor.Customer.User.SuperUser = False Then
-                Continue For
-            End If
-
-            Dim id As String = R("id")
-            output.AppendLine("<div Class='ct_row'>")
-
-            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtUsername" & id) & "' " & read & " type='text' id='txtUsername" & id & "' name='txtUsername" & id & "' value='" & R("username").ToString & "' placeholder='Username...' /></div>")
-            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtFname" & id) & "' " & read & " type='text' id='txtFname" & id & "' name='txtFname" & id & "' value='" & R("fname").ToString & "' placeholder='First Name...' /></div>")
-            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("txtLname" & id) & "' " & read & " type='text' id='txtLname" & id & "' name='txtLname" & id & "' value='" & R("lname").ToString & "' placeholder='Last Name...' /></div>")
-            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("chkAllowTransfer" & id) & "' " & disabled & " type='checkbox' id='chkAllowTransfer" & id & "' name='chkAllowTransfer" & id & "' value='1' " & If(CBool(R("allowTransfer")), "checked='checked'", "") & " /></div>")
-            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("chkAllowProfiles" & id) & "' " & disabled & " type='checkbox' id='chkAllowProfiles" & id & "' name='chkAllowProfiles" & id & "' value='1' " & If(CBool(R("allowProfiles")), "checked='checked'", "") & " /></div>")
-            output.Append("<div class='ct_col'><input class='form-control" & ErrorTag("chkAllowInvoices" & id) & "' " & disabled & " type='checkbox' id='chkAllowInvoices" & id & "' name='chkAllowInvoices" & id & "' value='1' " & If(CBool(R("allowInvoices")), "checked='checked'", "") & " /></div>")
-
-            output.Append("<div class='ct_col tools extraicon'><div class='ct_tools_a'><a href='javascript:void(0)' onclick='editRow(this," & id & ")' class='ct_edit' data-tooltip='Edit'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a> <a href='javascript:void(0)' onclick='removeUser(this," & id & ")' class='ct_del' data-tooltip='Remove'><svg class='icon-trash-o'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg></a></div> <div class='ct_tools_b'><a href='javascript:void(saveUser(" & id & "))' data-tooltip='Save' class='ct_save'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></a><a href='javascript:void(0)' onclick='cancelEdit(this," & id & ")' data-tooltip='Cancel' class='ct_cancel'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a> </div> <a href='javascript:void(0)' onclick='editPassword(this,""" & id & """)' data-tooltip='Password Change' class='ct_tools_pw'><svg class='icon-ccw'><use xlink:href='/content/icons/icons.svg#icon-ccw'></use></svg></a>   </div>")
-
-
-            output.AppendLine("</div>")
-        Next
-
-
-        output.AppendLine("<div Class='ct_row new'>")
-
-        output.Append("<div class='ct_col'><input type='text' id='txtUsername0' name='txtUsername0' value='' placeholder='Username...' /></div>")
-        output.Append("<div class='ct_col'><input type='text' id='txtFname0' name='txtFname0' value='' placeholder='First Name...' /></div>")
-        output.Append("<div class='ct_col'><input type='text' id='txtLname0' name='txtLname0' value='' placeholder='Last Name...' /></div>")
-        output.Append("<div class='ct_col'><input type='checkbox' id='chkAllowTransfer0' name='chkAllowTransfer0' value='1' placeholder='Allow Transfer...' /></div>")
-        output.Append("<div class='ct_col'><input type='checkbox' id='chkAllowProfiles0' name='chkAllowProfiles0' value='1' placeholder='Allow Profiles...' /></div>")
-        output.Append("<div class='ct_col'><input type='checkbox' id='chkAllowInvoices0' name='chkAllowInvoices0' value='1' placeholder='Allow Invoices...' /></div>")
-
-        output.Append("<div class='ct_col tools'><div class='ct_tools_b'><a href='javascript:void(saveUser(" & 0 & "))' data-tooltip='Save' class='ct_save'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg></a><a href='javascript:void(0)' onclick='cancelEdit(this,""" & 0 & """)' data-tooltip='Cancel' class='ct_cancel'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a> </div> </div>")
-
-
-        output.AppendLine("</div>")
-        output.AppendLine("</div>")
-
-        output.Append("<div class='ct_addnew'><a href='javascript:addRow(0)' class='btn btn-primary'>Add a User</a></div>")
-
-        divUsers.Controls.Add(New LiteralControl(output.ToString))
-
-    End Sub
-
-
-
-
-
 
     Private Sub SaveCustomer()
         Dim C As Customer = SessionBasket.CurrentVisitor.Customer
