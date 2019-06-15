@@ -130,9 +130,57 @@
                     url: window.location.pathname + "?action=save",
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
+                        show2fa();
+                    },
+                    error: function (data) {
+                        console.log(JSON.parse(data.responseText))
+                    }
+                });
+            });
+        }
+
+        function show2fa() {
+            content = "<div class='editModuleBody'>" +
+                  "<form name='frm2fa' id='frm2fa'>" +
+                  "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Enter Token:</label><div class='col-sm-8'><input type='text' id='txtCode' name='txtCode' class='form-control' placeholder='Enter Code...' value=''/></div></div>" +
+                    "</form>" +
+                  "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='authonticate2fa()' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+
+            overlayBox.setup({
+                content: content,
+                width: 600,
+                customclass: "editModule passChange",
+                title: "Two Factor Authontication"
+            });
+        }
+
+        function authonticate2fa() {
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=2fa",
+                    data: $(document.forms['frm2fa']).serialize(),
+                    success: function (data) {
+                        initiateTransfer();
+                    },
+                    error: function (data) {
+                        alert(data.responseText)
+                    }
+                });
+            });
+        }
+
+        function initiateTransfer() {
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=initiate",
+                    data: $(document.forms[0]).serialize(),
+                    success: function (data) {
                         alert("GREEN BOX");
                     },
                     error: function (data) {
+                        alert(data.responseText)
                         console.log(JSON.parse(data.responseText))
                     }
                 });

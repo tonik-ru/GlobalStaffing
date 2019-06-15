@@ -310,7 +310,7 @@ function traInvoiceAmountCalc(x) {
 
                 var exFee = parseFloat(document.getElementById("MainContent_hExchangeFee").value) || 0;
                 var netFee = parseFloat(document.getElementById("MainContent_hNetworkFee").value) || 0;
-                var fees = (parseFloat(subTotal) * exFee / 100) + (parseFloat(subTotal) * netFee / 100);
+                var fees = (parseFloat(subTotal) * exFee / 100) + parseFloat(netFee);
 
                 var subWFee = subTotal + fees;
                 var subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)

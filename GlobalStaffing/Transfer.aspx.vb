@@ -6,14 +6,33 @@ Public Class Transfer
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
-            Select Case Request.Params("action")
-                Case "renderInvoice"
-                    RenderInvoice()
-                    Exit Sub
-                Case "save"
-                    Save()
-                    Exit Sub
-            End Select
+            Try 'ajax logic
+                Select Case Request.Params("action")
+                    Case "renderInvoice"
+                        RenderInvoice()
+                        Exit Sub
+                    Case "save"
+                        Save()
+                        Exit Sub
+                    Case "2fa"
+                        Authonticate()
+                        Exit Sub
+                    Case "initiate"
+                        Initiate()
+                        Response.End()
+                End Select
+            Catch ex As Exception
+                Dim errors As New List(Of DataItem)
+                errors.Add(New DataItem With {.ID = "critical", .Value = ex.ToString})
+
+                Response.Clear()
+                Dim js As New JavaScriptSerializer()
+                js.RecursionLimit = 500
+                Response.Write(js.Serialize(errors))
+                Response.StatusCode = 410
+                Response.End()
+            End Try
+
 
             If Page.IsPostBack = False Then
                 cboProfile.Items.Add(New ListItem("< choose one >", ""))
@@ -34,6 +53,17 @@ Public Class Transfer
             Master.ShowSystemError(ex.ToString)
         End Try
 
+    End Sub
+
+    Private Sub Authonticate()
+        Dim authenticator As New Google.Authenticator.TwoFactorAuthenticator
+        Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.Customer.User.TwoFactorKeyID, Request.Params("txtCode"))
+        Response.Clear()
+        If Not IsValid Then
+            Response.StatusCode = 410
+            Response.Write("Invalid Code")
+        End If
+        Response.End()
     End Sub
 
     Private Sub ScreenControl()
@@ -73,11 +103,13 @@ Public Class Transfer
             html = html.Replace("~memo~", invoice.Memo)
             html = html.Replace("~subTotal~", FormatCurrency(invoice.SubTotal))
             html = html.Replace("~exchange~", Val(hExchangeFee.Value))
-            html = html.Replace("~netword~", Val(hNetworkFee.Value))
+            html = html.Replace("~network~", Val(hNetworkFee.Value))
             html = html.Replace("~discount~", invoice.Discount)
             html = html.Replace("~shipping~", invoice.Shipping)
             html = html.Replace("~tax~", invoice.Tax)
             html = html.Replace("~total~", FormatCurrency(invoice.Total))
+            html = html.Replace("~networkControl~", If(invCount = 1, " disabled ", ""))
+            html = html.Replace("~exchangeControl~", If(invCount = 1, " disabled ", ""))
 
             Dim fields As String = ""
             For itemCount As Integer = 1 To invoice.Items.Count
@@ -122,13 +154,15 @@ Public Class Transfer
         If T.TypeID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboType"), .Value = "Transfer Type is required"})
         If T.ProfileID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Profile Type is required"})
         If T.PrivateInvoice.TotalNoFees = 0 Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = "Private Invoice is required"})
-        If T.PublicInvoice.Total > 0 AndAlso T.PublicInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice2.1"), .Value = "Public Invoice total must equal Private Invoice total"})
-        If T.InternalInvoice.Total > 0 AndAlso T.InternalInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Internal Invoice total must equal Private Invoice total"})
 
         If errors.Count = 0 Then
             If T.Amount = 0 Then errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount is required"})
-            If T.PrivateInvoice.Total > SessionBasket.AvailableFunds Then errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds"})
-            If T.Amount <> T.PrivateInvoice.TotalNoFees Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = "Invoice Amount should equal Transfer Amount"})
+            If T.PrivateInvoice.Total >= SessionBasket.AvailableFunds Then errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds"})
+            If T.Amount <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = "Private Invoice Amount should equal Transfer Amount"})
+        End If
+        If errors.Count = 0 Then
+            If T.PublicInvoice.Items.Count > 0 AndAlso T.PublicInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice2.1"), .Value = "Public Invoice total must equal Private Invoice total"})
+            If T.InternalInvoice.Items.Count > 0 AndAlso T.InternalInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Internal Invoice total must equal Private Invoice total"})
         End If
 
         If errors.Count = 0 Then
@@ -156,16 +190,12 @@ Public Class Transfer
         Invoice.Tax = Request.Params(FindKey("txtTax" & ID))
 
         Invoice.Items.Clear()
-        Dim i As Integer = 1
-        Do While True
+        For i As Integer = 1 To Request.Params(FindKey("hrows" & ID))
             Dim newItem As New InvoiceItem
             newItem.Item = Request.Params(FindKey("txtItemName" & ID & "." & i))
 
             If newItem.Item = "" Then
-                If Invoice.Items.Count = 0 Then
-                    Invoice.Items.Add(newItem)
-                End If
-                Exit Do
+                Continue For
             End If
 
             newItem.Price = Request.Params(FindKey("txtItemPrice" & ID & "." & i))
@@ -173,8 +203,7 @@ Public Class Transfer
             newItem.Description = Request.Params(FindKey("txtItemNote" & ID & "." & i))
 
             Invoice.Items.Add(newItem)
-            i += 1
-        Loop
+        Next
     End Sub
 
     Private Function FindKey(ID As String) As String
@@ -206,10 +235,10 @@ Public Class Transfer
             Select Case Profile("type")
                 Case 1 'wallet to wallet
                     hExchangeFee.Value = SessionBasket.CurrentVisitor.Customer.ExchangeFee
-                    hNetworkFee.Value = 0
+                    hNetworkFee.Value = 0.25
                 Case Else
                     hExchangeFee.Value = SessionBasket.CurrentVisitor.Customer.ExchangeFee
-                    hNetworkFee.Value = 0.5
+                    hNetworkFee.Value = 0.25
             End Select
         Else
             txtAmount.Text = 0
@@ -217,6 +246,33 @@ Public Class Transfer
 
         ScreenControl()
     End Sub
+
+    Private Function Initiate()
+        Dim errors As New List(Of DataItem)
+        Dim T As NewTransfer = SessionBasket.PendingTransfer
+
+        If T Is Nothing Then
+            errors.Add(New DataItem With {.ID = "", .Value = "Time expired.  Please try again"})
+        End If
+
+        If errors.Count = 0 Then
+
+        End If
+
+        If errors.Count = 0 Then
+            Response.Clear()
+            Response.End()
+            Return True
+        Else
+            Response.Clear()
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(errors))
+            Response.StatusCode = 410
+            Response.End()
+            Return False
+        End If
+    End Function
 
     'Private Sub butSaveTransfer_Click(sender As Object, e As EventArgs)
     '    Try
