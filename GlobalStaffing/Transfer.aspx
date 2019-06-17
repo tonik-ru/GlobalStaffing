@@ -200,24 +200,10 @@
                         initiateTransfer();
                     },
                     error: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        var errorBox = document.querySelector(".divError");
-                        var errorData = JSON.parse(data.responseText);
-                        var prevErFields = document.querySelectorAll(".error");
-                        prevErFields.forEach((el) => {
-                            el.classList.remove("error");
-                        });
-                        if (errorBox) {
-                            var text = "";
-                            for (let i = 0; i < errorData.length; i++) {
-                                text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
-                                var eID = errorData[i].ID;
-                                if (eID != null) {
-                                    document.getElementsByName(eID)[0].classList.add("error");
-                                }
+                        if (data.responseText == "Invalid Code") {
+                            if (document.getElementById("txtCode")) {
+                                document.getElementById("txtCode").classList.add("error");
                             }
-                            errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
-                            errorBox.scrollIntoView();
                         }
                     }
                 });
