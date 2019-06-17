@@ -129,6 +129,7 @@
     
 </head>
 <body id="Body" runat="server">
+     <div class="loadingAnimation"></div>
     <form runat="server">
         <script>
             tabletClass();
@@ -189,7 +190,7 @@
         <div class="container body-content">
             <asp:UpdatePanel runat="server" >
                 <ContentTemplate>
-                    <div runat="server" id="divError"></div>
+                    <div runat="server" id="divError" class="divError"></div>
                 </ContentTemplate> 
             </asp:UpdatePanel>
 
@@ -202,7 +203,6 @@
                 <p>&copy; <%: DateTime.Now.Year %> - Global Staffing</p>
             </footer>
         </div>
-
     </form>
 
     <link href="/Scripts/tiny-date-picker.min.css" rel="stylesheet" />

@@ -338,7 +338,7 @@ function traInvoiceAmountCalc(x) {
 
             var exFee = parseFloat(document.getElementById("MainContent_hExchangeFee").value) || 0;
             var netFee = parseFloat(document.getElementById("MainContent_hNetworkFee").value) || 0;
-            var fees = (parseFloat(subTotal) * exFee / 100) + (parseFloat(subTotal) * netFee / 100);
+            var fees = (parseFloat(subTotal) * exFee / 100) + parseFloat(netFee);
 
             var subWFee = subTotal + fees;
             var subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)
@@ -347,6 +347,34 @@ function traInvoiceAmountCalc(x) {
             parent.querySelector(".tra_invoice_subtotal").value = formatter.format(subTotal);
         }
     }, 250);
+}
+
+function invoiceResetItems(x) {
+    event.stopPropagation();
+    var fBody = x.closest(".tra_invoice").querySelector(".tra_invoice_body");
+    var c = 0;
+    fBody.querySelectorAll(".tra_invoice_fields").forEach((el) => {
+        if (c > 0) {
+            el.remove();
+        } else {
+            el.querySelector(".tra_invoice_item").value = "";
+            el.querySelector(".tra_invoice_price").value = "";
+            el.querySelector(".tra_invoice_qty").value = "";
+            el.querySelector(".tra_invoice_desc").value = "";
+        }
+        c += 1;
+    });
+    x.closest(".tra_invoice").classList.add("active");
+}
+
+function invoiceClonePrivate(x) {
+    event.stopPropagation();
+    head.ready(["jquery"], function () {
+        var fBody = $(x.closest(".tra_invoice").querySelector(".tra_invoice_body"));
+        var privateBody = $(document.getElementById("traInvoice1").querySelector(".tra_invoice_body"));
+        fBody.html("");
+        privateBody.clone().appendTo(fBody);
+    });
 }
 
 /* TOGGLE ACTIVE TOGGLEACTIVE CLASS */

@@ -95,6 +95,9 @@
     </div>
 
     <script>
+
+        var loading = document.querySelector(".loadingAnimation");
+
         function assignDateFields() {
             var dateFields = document.querySelectorAll(".tinydatepicker-init");
             dateFields.forEach(function (field) {
@@ -110,6 +113,8 @@
                     data: '',
                     success: function (data) {
                         document.querySelector(".tra_mid").innerHTML = data; 
+                        var privateInvoice = document.getElementById("traInvoice1");
+                        if (privateInvoice) { privateInvoice.classList.add("active"); }
                     },
                     error: function (data) {
                         alert("RED BOX" + data.responseText);
@@ -131,16 +136,40 @@
         });
         
         function saveTransfer() {
+            loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
                     url: window.location.pathname + "?action=save",
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var prevErFields = document.querySelectorAll(".error");
+                        prevErFields.forEach((el) => {
+                            el.classList.remove("error");
+                        });
                         show2fa();
                     },
                     error: function (data) {
-                        console.log(JSON.parse(data.responseText))
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var errorBox = document.querySelector(".divError");
+                        var errorData = JSON.parse(data.responseText);
+                        var prevErFields = document.querySelectorAll(".error");
+                        prevErFields.forEach((el) => {
+                            el.classList.remove("error");
+                        });
+                        if (errorBox) {
+                            var text = "";
+                            for (let i = 0; i < errorData.length; i++) {
+                                text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+                                var eID = errorData[i].ID;
+                                if (eID != null) {
+                                    document.getElementsByName(eID)[0].classList.add("error");
+                                }
+                            }
+                            errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
+                            errorBox.scrollIntoView();
+                        }
                     }
                 });
             });
@@ -171,24 +200,62 @@
                         initiateTransfer();
                     },
                     error: function (data) {
-                        alert(data.responseText)
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var errorBox = document.querySelector(".divError");
+                        var errorData = JSON.parse(data.responseText);
+                        var prevErFields = document.querySelectorAll(".error");
+                        prevErFields.forEach((el) => {
+                            el.classList.remove("error");
+                        });
+                        if (errorBox) {
+                            var text = "";
+                            for (let i = 0; i < errorData.length; i++) {
+                                text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+                                var eID = errorData[i].ID;
+                                if (eID != null) {
+                                    document.getElementsByName(eID)[0].classList.add("error");
+                                }
+                            }
+                            errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
+                            errorBox.scrollIntoView();
+                        }
                     }
                 });
             });
         }
 
         function initiateTransfer() {
+            loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
                     url: window.location.pathname + "?action=initiate",
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
-                        alert("GREEN BOX");
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var errorBox = document.querySelector(".divError");
+                        errorBox.innerHTML = "<div class='alert alert-success alert-dismissible fade show' role='alert'><strong>Success!</strong><br>Your invoice has be submitted successfully.<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
                     },
                     error: function (data) {
-                        alert(data.responseText)
-                        console.log(JSON.parse(data.responseText))
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var errorBox = document.querySelector(".divError");
+                        var errorData = JSON.parse(data.responseText);
+                        var prevErFields = document.querySelectorAll(".error");
+                        prevErFields.forEach((el) => {
+                            el.classList.remove("error");
+                        });
+                        if (errorBox) {
+                            var text = "";
+                            for (let i = 0; i < errorData.length; i++) {
+                                text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+                                var eID = errorData[i].ID;
+                                if (eID != null) {
+                                    document.getElementsByName(eID)[0].classList.add("error");
+                                }
+                            }
+                            errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
+                            errorBox.scrollIntoView();
+                        }
                     }
                 });
             });
