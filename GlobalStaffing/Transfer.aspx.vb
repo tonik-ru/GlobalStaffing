@@ -106,8 +106,8 @@ Public Class Transfer
             html = html.Replace("~shipping~", invoice.Shipping)
             html = html.Replace("~tax~", invoice.Tax)
             html = html.Replace("~total~", FormatCurrency(invoice.Total))
-            html = html.Replace("~networkControl~", If(invCount = 1, " disabled ", ""))
-            html = html.Replace("~exchangeControl~", If(invCount = 1, " disabled ", ""))
+            html = html.Replace("~networkControl~", If(invCount = 1, " readonly ", ""))
+            html = html.Replace("~exchangeControl~", If(invCount = 1, " readonly ", ""))
 
             Dim fields As String = ""
             For itemCount As Integer = 1 To invoice.Items.Count

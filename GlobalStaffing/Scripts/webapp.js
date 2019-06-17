@@ -246,6 +246,7 @@ function gridToggleRow(x) {
 
 
 function transferInvoiceAddLine(x) {
+    var parent = x.closest(".tra_invoice");
     head.ready(["jquery"], function () {
         let btn = $(x);
         var fields = btn.parent().find(".tra_invoice_fields");
@@ -262,12 +263,19 @@ function transferInvoiceAddLine(x) {
         lineNew.append("<a href='javascript:void(0)' class='tra_invoiceRemoveItem' onclick='invoiceRemoveItem(this)'>Remove</a>");
         lineNew.removeClass("new");
     });
+    hRowCount(parent);
+}
+
+function hRowCount(x) {
+    var hrow = x.querySelector(".hrows");
+    var fields = x.querySelectorAll(".tra_invoice_fields").length;
+    hrow.value = fields;
 }
 
 function invoiceRemoveItem(x) {
+    var closest = x.closest(".tra_invoice");
     head.ready(["jquery"], function () {
         var parent = $(x).closest(".tra_invoice_body");
-        x.closest(".tra_invoice_fields").remove();
         parent.find(".tra_invoice_fields").each(function (index) {
             var lineNew = $(this);
             lineNew.find(".tra_invoice_item").attr("id", lineNew.find(".tra_invoice_item").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_item").attr("id"));
@@ -275,8 +283,10 @@ function invoiceRemoveItem(x) {
             lineNew.find(".tra_invoice_qty").attr("id", lineNew.find(".tra_invoice_qty").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_qty").attr("id"));
             lineNew.find(".tra_invoice_desc").attr("id", lineNew.find(".tra_invoice_desc").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_desc").attr("id"));
         });
+        x.closest(".tra_invoice_fields").remove();
         traInvoiceAmountCalc("all");
     });
+    hRowCount(closest);
 }
 
 const formatter = new Intl.NumberFormat('en-US', {
@@ -351,6 +361,7 @@ function traInvoiceAmountCalc(x) {
 
 function invoiceResetItems(x) {
     event.stopPropagation();
+    var parent = x.closest(".tra_invoice");
     var fBody = x.closest(".tra_invoice").querySelector(".tra_invoice_body");
     var c = 0;
     fBody.querySelectorAll(".tra_invoice_fields").forEach((el) => {
@@ -364,17 +375,42 @@ function invoiceResetItems(x) {
         }
         c += 1;
     });
-    x.closest(".tra_invoice").classList.add("active");
+    hRowCount(parent);
+    parent.classList.add("active");
 }
 
 function invoiceClonePrivate(x) {
     event.stopPropagation();
+    var parent = x.closest(".tra_invoice");
     head.ready(["jquery"], function () {
         var fBody = $(x.closest(".tra_invoice").querySelector(".tra_invoice_body"));
         var privateBody = $(document.getElementById("traInvoice1").querySelector(".tra_invoice_body"));
         fBody.html("");
         privateBody.clone().appendTo(fBody);
+
+        var did = parent.getAttribute("data-id");
+
+        fBody.find(".tra_invoice_fields").each(function() {
+            var f = $(this);
+            f.find("input, textarea").each(function () {
+                var fi = $(this);
+                // always cloning 1=private so split("1") can be hardcoded...
+                var fiD = fi.attr("id").split(".")[0].split("1")[0] + did + "." + fi.attr("id").split(".")[1];
+                fi.attr("id", fiD).attr("name", fiD);
+            });
+        });
+
+        var tMemoID = "txtMemo" + did;
+        fBody.find(".tra_memo textarea").attr("id", tMemoID).attr("name", tMemoID);
+
+        fBody.find(".tra_invoiceSummary input").each(function () {
+            var a = $(this);
+            var id = a.attr("id").split("1")[0] + did;
+            a.attr("id", id).attr("name", id);
+        });
+
     });
+    hRowCount(parent);
 }
 
 /* TOGGLE ACTIVE TOGGLEACTIVE CLASS */

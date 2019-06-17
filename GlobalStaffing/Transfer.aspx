@@ -200,6 +200,7 @@
                         initiateTransfer();
                     },
                     error: function (data) {
+                        console.log(data)
                         if (data.responseText == "Invalid Code") {
                             if (document.getElementById("txtCode")) {
                                 document.getElementById("txtCode").classList.add("error");
