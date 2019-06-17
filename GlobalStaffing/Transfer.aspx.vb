@@ -19,7 +19,7 @@ Public Class Transfer
                     Exit Sub
                 Case "initiate"
                     Initiate()
-                    Response.End()
+                    Exit Sub
             End Select
 
 
@@ -162,6 +162,18 @@ Public Class Transfer
         If errors.Count = 0 Then
             If T.PublicInvoice.Items.Count > 0 AndAlso T.PublicInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice2.1"), .Value = "Public Invoice total must equal Private Invoice total"})
             If T.InternalInvoice.Items.Count > 0 AndAlso T.InternalInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Internal Invoice total must equal Private Invoice total"})
+        End If
+        If errors.Count = 0 Then
+            Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
+            If Profile("fiatLimit7day").ToString <> "" OrElse Profile("fiatLimit30day").ToString <> "" Then
+
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetProfileSpent", New SqlParameter() {New SqlParameter("@profileID", T.ProfileID)})
+                If Profile("fiatLimit7day").ToString <> "" AndAlso Val(Profile("fiatLimit7day").ToString) >= DT.Rows(0).Item("7day") + T.Amount Then
+                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit for 7 days"})
+                ElseIf Profile("fiatLimit30day").ToString <> "" AndAlso Val(Profile("fiatLimit30day").ToString) >= DT.Rows(0).Item("30day") + T.Amount Then
+                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit for 30 days"})
+                End If
+            End If
         End If
 
         If errors.Count = 0 Then
