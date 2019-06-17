@@ -72,13 +72,13 @@ AS
 	from customer c
 	inner join @customerSubject s on c.id = s.customerID 
 
-	select cc.*, et.contractAddress 
+	select cc.*, et.contractAddress, et.decimals 
 	from dbo.customerCoinCode cc
 	inner join @customerSubject s on cc.customerID = s.customerID
-	left outer join etherToken et on cc.coinCode = et.code 
+	left outer join etherToken et on cc.coinCode = et.coinCode 
 GO
-if exists(select top 1 1 from sys.procedures where name='spSaveIncomingTransaction')
-	drop proc spSaveIncomingTransaction
+if exists(select top 1 1 from sys.procedures where name='spInsertIncomingTransaction')
+	drop proc spInsertIncomingTransaction
 GO
 create proc spInsertIncomingTransaction
 	@id int,
@@ -86,7 +86,7 @@ create proc spInsertIncomingTransaction
 	@fromWallet nvarchar(50),
 	@toWallet nvarchar(50),
 	@coinCode nvarchar(20),
-	@amount money,
+	@amount decimal(38,18),
 	@amountFiat money,
 	@txID nvarchar(128),
 	@confirmStatus tinyint=null,
@@ -130,11 +130,11 @@ AS
 			@createBy,
 			@notes
 
-		select SCOPE_IDENTITY() id
+		select SCOPE_IDENTITY() id, @id oldID
 	end
 	else
 	begin
-		select id from transactions where customerID = @customerID and txID =@txid
+		select id, id oldID from transactions where customerID = @customerID and txID =@txid
 		update transactions
 		set confirmStatus =@confirmStatus, 
 			confirmDate = @confirmDate,

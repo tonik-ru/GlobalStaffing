@@ -6,8 +6,10 @@
             Return True
         End If
     End Function
-    Public Shared Function ConvertInteger(ByVal DBField As Object) As Integer
-        If DBField Is Nothing OrElse DBField Is System.DBNull.Value OrElse DBField.ToString = "0" OrElse DBField.ToString = "" Then
+    Public Shared Function ConvertInteger(ByVal DBField As Object, Optional nullValue As Integer = 0) As Integer
+        If DBField Is Nothing OrElse DBField Is System.DBNull.Value OrElse DBField.ToString = "" Then
+            Return nullValue
+        ElseIf DBField.ToString = "0" Then
             Return 0
         Else
             Return Val(DBField)
@@ -36,8 +38,10 @@
         End If
     End Function
 
-    Shared Function ConvertDecimal(ByVal DBField As Object) As Decimal
-        If DBField Is Nothing OrElse DBField Is System.DBNull.Value OrElse DBField.ToString = "0" OrElse DBField.ToString = "" Then
+    Shared Function ConvertDecimal(ByVal DBField As Object, Optional nullValue As Decimal = 0) As Decimal
+        If DBField Is Nothing OrElse Convert.IsDBNull(DBField) OrElse DBField.ToString = "" Then
+            Return nullValue
+        ElseIf DBField.ToString = "0" Then
             Return 0
         Else
             Return System.Convert.ToDecimal(DBField)

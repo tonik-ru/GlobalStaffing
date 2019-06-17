@@ -7,9 +7,20 @@ Public Class TransferEvent
         Me.Coin = coin
         Me.From = ev.Event.From
         Me.To = ev.Event.To
-        Me.Amount = CDec(ev.Event.Value / Math.Pow(10, coin.Decimals))
+        Me.Amount = CDec(ev.Event.Value)
         Me.BlockNumber = ev.Log.BlockNumber.Value
         Me.TxID = ev.Log.TransactionHash
+    End Sub
+
+    Public Sub New(coin As CryptoCoin, receipt As Nethereum.RPC.Eth.DTOs.TransactionReceipt)
+        Me.Coin = coin
+        Dim list = receipt.DecodeAllEvents(Of TransferEventDTO)()
+        Dim ev = list(0)
+        Me.From = ev.Event.From
+        Me.To = ev.Event.To
+        Me.Amount = CDec(ev.Event.Value)
+        Me.BlockNumber = receipt.BlockNumber.Value
+        Me.TxID = receipt.TransactionHash
     End Sub
 
     Public Property Coin As CryptoCoin

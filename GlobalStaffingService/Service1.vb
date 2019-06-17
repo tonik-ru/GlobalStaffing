@@ -7,6 +7,7 @@ Public Class Service1
 
     Public Property IncomingTransactionTask As Task
     Public Property ScheduleHandlerTask As Task
+    Public Property MaintenaceTask As Task
 
     Sub New()
 
@@ -56,24 +57,41 @@ Public Class Service1
     Private Sub mainLoop()
         Try
             Thread.CurrentThread.Name = "MainLoop"
+            Dim nextMaintenance As Date = Now.AddHours(1)
             While Not ExitRequested
                 RunIncomingTransactionHandler()
                 RunScheduleHandler()
+                If nextMaintenance < Now Then
+                    RunMaintenance()
+                    nextMaintenance = Now.AddHours(1)
+                End If
                 Thread.Sleep(10)
             End While
         Catch ex As Exception
         End Try
     End Sub
 
+    Private Sub RunMaintenance()
+        If MaintenaceTask Is Nothing OrElse MaintenaceTask.IsCompleted OrElse MaintenaceTask.IsFaulted OrElse MaintenaceTask.IsCanceled Then
+            MaintenaceTask = Task.Run(Async Function() As Task
+                                          Await GlobalStaffingCrypto.Crypto.PeriodicMaintenance()
+                                      End Function)
+        End If
+    End Sub
+
     Private Sub RunScheduleHandler()
         If ScheduleHandlerTask Is Nothing OrElse ScheduleHandlerTask.IsCompleted OrElse ScheduleHandlerTask.IsFaulted OrElse ScheduleHandlerTask.IsCanceled Then
-            ScheduleHandlerTask = Task.Run(Sub() ScheduleHandler.Run())
+            ScheduleHandlerTask = Task.Run(Async Function() As Task
+                                               Await ScheduleHandler.RunAsync()
+                                           End Function)
         End If
     End Sub
 
     Private Sub RunIncomingTransactionHandler()
         If IncomingTransactionTask Is Nothing OrElse IncomingTransactionTask.IsCompleted OrElse IncomingTransactionTask.IsFaulted OrElse IncomingTransactionTask.IsCanceled Then
-            IncomingTransactionTask = Task.Run(Sub() IncomingTransactionHandler.Run())
+            IncomingTransactionTask = Task.Run(Async Function() As Task
+                                                   Await IncomingTransactionHandler.RunAsync()
+                                               End Function)
         End If
     End Sub
 

@@ -1,4 +1,5 @@
 ﻿Imports System.Data.SqlClient
+Imports System.Threading.Tasks
 
 Public Class DB
     Public Shared Function ExecuteDT(CN As SqlConnection, text As String, params As SqlParameter()) As DataTable
@@ -14,6 +15,21 @@ Public Class DB
         Return DT
     End Function
 
+    Public Shared Async Function ExecuteDTAsync(CN As SqlConnection, text As String, params As SqlParameter()) As Task(Of DataTable)
+        Dim CM As New SqlCommand(text, CN)
+        CM.CommandType = CommandType.StoredProcedure
+        If params IsNot Nothing Then CM.Parameters.AddRange(params)
+
+        Dim DA As New SqlDataAdapter(CM)
+        Dim DT As New DataTable
+        Await Task.Run(Sub()
+                           DA.Fill(DT)
+                       End Sub).ConfigureAwait(False)
+        CN.Close()
+
+        Return DT
+    End Function
+
     Public Shared Function ExecuteDS(CN As SqlConnection, text As String, params As SqlParameter()) As DataSet
         Dim CM As New SqlCommand(text, CN)
         CM.CommandType = CommandType.StoredProcedure
@@ -22,6 +38,23 @@ Public Class DB
         Dim DA As New SqlDataAdapter(CM)
         Dim DS As New DataSet
         DA.Fill(DS)
+        CN.Close()
+
+        Return DS
+    End Function
+
+    Public Shared Async Function ExecuteDSAsync(CN As SqlConnection, text As String, params As SqlParameter()) As Task(Of DataSet)
+        Dim CM As New SqlCommand(text, CN)
+        CM.CommandType = CommandType.StoredProcedure
+        If params IsNot Nothing Then CM.Parameters.AddRange(params)
+
+        Dim DA As New SqlDataAdapter(CM)
+        Dim DS As New DataSet
+
+        Await Task.Run(Sub()
+                           DA.Fill(DS)
+                       End Sub).ConfigureAwait(False)
+
         CN.Close()
 
         Return DS

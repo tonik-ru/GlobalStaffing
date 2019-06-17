@@ -29,15 +29,16 @@ Partial Class Form1
         Me.txtTo = New System.Windows.Forms.TextBox()
         Me.txtRate = New System.Windows.Forms.TextBox()
         Me.Label3 = New System.Windows.Forms.Label()
+        Me.btnTest2 = New System.Windows.Forms.Button()
         Me.SuspendLayout()
         '
         'btnTest
         '
         Me.btnTest.Location = New System.Drawing.Point(12, 12)
         Me.btnTest.Name = "btnTest"
-        Me.btnTest.Size = New System.Drawing.Size(75, 23)
+        Me.btnTest.Size = New System.Drawing.Size(111, 23)
         Me.btnTest.TabIndex = 0
-        Me.btnTest.Text = "Test"
+        Me.btnTest.Text = "Test Get Rate"
         Me.btnTest.UseVisualStyleBackColor = True
         '
         'txtFrom
@@ -91,6 +92,15 @@ Partial Class Form1
         Me.Label3.TabIndex = 4
         Me.Label3.Text = "Rate"
         '
+        'btnTest2
+        '
+        Me.btnTest2.Location = New System.Drawing.Point(12, 119)
+        Me.btnTest2.Name = "btnTest2"
+        Me.btnTest2.Size = New System.Drawing.Size(111, 23)
+        Me.btnTest2.TabIndex = 0
+        Me.btnTest2.Text = "Test 2"
+        Me.btnTest2.UseVisualStyleBackColor = True
+        '
         'Form1
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
@@ -102,6 +112,7 @@ Partial Class Form1
         Me.Controls.Add(Me.txtTo)
         Me.Controls.Add(Me.Label1)
         Me.Controls.Add(Me.txtFrom)
+        Me.Controls.Add(Me.btnTest2)
         Me.Controls.Add(Me.btnTest)
         Me.Name = "Form1"
         Me.Text = "Tester"
@@ -117,4 +128,5 @@ Partial Class Form1
     Friend WithEvents txtTo As TextBox
     Friend WithEvents txtRate As TextBox
     Friend WithEvents Label3 As Label
+    Friend WithEvents btnTest2 As Button
 End Class
