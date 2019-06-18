@@ -268,9 +268,7 @@
             });
         }
 
-        var profileSelected = "";
         function getFees() {
-            profileSelected = profile.value;
             var exFee = document.getElementById("MainContent_hExchangeFee").value;
             var netFee = document.getElementById("MainContent_hNetworkFee").value;
             document.querySelectorAll(".tra_invoice_exfee").forEach((el) => {
