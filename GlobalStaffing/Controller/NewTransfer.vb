@@ -8,6 +8,7 @@ Public Class NewTransfer
     Public Property InvoiceNumber As String
     Public Property InvoceDate As DateTime
     Public Property PO As String
+    Public Property Speed As Byte
 
     Public Property PrivateInvoice As Invoice
     Public Property PublicInvoice As Invoice

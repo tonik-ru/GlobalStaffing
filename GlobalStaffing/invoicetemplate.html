@@ -1,4 +1,5 @@
 ﻿<div id="traInvoice~id~" class="tra_invoice borderRadius shadow-normal" data-id="~id~">
+    <input type="hidden" id="hInvoiceID~id~" name="hInvoiceID~id~" value="~invoiceID~" />
     <input type="hidden" id="hrows~id~" name="hrows~id~" class="hrows" value="1" />
     <span class="h4" onclick="toggleActive(this, '-1', false, false)">~invoiceName~<div class="invoiceToolbar"><a href="javascript:void(0)" class="invTlbr clone" onclick="invoiceClonePrivate(this)">Clone Private</a><a href="javascript:void(0)" class="invTlbr reset" onclick="invoiceResetItems(this)">Reset</a></div> </span>
     <div class="tra_invoice_body">
@@ -7,7 +8,7 @@
         <a href="javascript:void(0)" onclick="transferInvoiceAddLine(this)" class="tra_invoice_fields_add"><svg class="icon-plus-1"><use xlink:href="/content/icons/icons.svg#icon-plus-1"></use></svg>Add another line item</a>
 
         <div class="tra_memo">
-            <textarea class="tra_invoice_desc form-control" placeholder="Memo (optional)..." id="txtMemo~id~" name="txtMemo~id~">~memo~</textarea>
+            <textarea class="tra_invoice_desc form-control" placeholder="Memo (optional)" id="txtMemo~id~" name="txtMemo~id~">~memo~</textarea>
         </div>
         <div class="tra_invoiceSummary">
             <div class="tra_invSum_line">

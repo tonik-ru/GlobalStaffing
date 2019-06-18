@@ -107,6 +107,31 @@
 
 
     <script>
+        function showInvoice(type, id) {
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=renderInvoice",
+                    data: { type : type, id : id },
+                    success: function (data) {
+                        overlayBox.setup({
+                            content: data,
+                            width: 600,
+                            customclass: "editModule passChange",
+                            title: "Invoice"
+                        });                       
+                    },
+                    error: function (data) {
+                        alert("RED BOX" + data.responseText);
+                    }
+                });
+            });
+            return false
+        }
+
+
+
+
         function openModal(x) {
             head.ready(["jquery"], function () {
                 switch (x) {

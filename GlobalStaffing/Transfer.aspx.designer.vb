@@ -68,15 +68,6 @@ Partial Public Class Transfer
     Protected WithEvents txtCoin As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''txtAmount control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtAmount As Global.System.Web.UI.WebControls.TextBox
-    
-    '''<summary>
     '''cboType control.
     '''</summary>
     '''<remarks>
@@ -84,6 +75,15 @@ Partial Public Class Transfer
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboType As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''cboSpeed control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboSpeed As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
     '''cboFrequency control.
@@ -120,4 +120,13 @@ Partial Public Class Transfer
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtReference As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtAmount control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtAmount As Global.System.Web.UI.WebControls.TextBox
 End Class

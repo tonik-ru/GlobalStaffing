@@ -74,7 +74,7 @@ Public Class Profiles
 
         Dim rows As DataRow() = dtAddresses.Select("id=" & R("addressID"))
         If rows.Count > 0 Then
-            address = rows(0)("name").ToString & If(rows(0)("type").ToString = "1", " (External) ", "") & If(rows(0)("type").ToString = "2", " (Internal) ", "") & If(rows(0)("type").ToString = "3", " (GlobalStaffing) ", "")
+            address = rows(0)("name").ToString & If(rows(0)("type").ToString = "1", " (Public) ", "") & If(rows(0)("type").ToString = "2", " (Private) ", "") & If(rows(0)("type").ToString = "3", " (Internal) ", "")
         End If
 
 
@@ -114,7 +114,7 @@ Public Class Profiles
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' class='form-control'><option value=''>Select One</option>")
         For Each rowA As DataRow In dtAddresses.Rows
-            html.Append("<option value='" & rowA("id") & "' " & If(R("addressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & If(rowA("type").ToString = "1", " (External) ", "") & If(rowA("type").ToString = "2", " (Internal) ", "") & If(rowA("type").ToString = "3", " (GlobalStaffing) ", "") & "</Option>")
+            html.Append("<option value='" & rowA("id") & "' " & If(R("addressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & If(rowA("type").ToString = "1", " (Public) ", "") & If(rowA("type").ToString = "2", " (Private) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "") & "</Option>")
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control'><option value=''>Select One</option>")

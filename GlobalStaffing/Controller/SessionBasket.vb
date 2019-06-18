@@ -457,9 +457,9 @@ Public Class SessionBasket
                     types.Add(New KeyValuePair(Of Integer, String)(2, "Service Fee"))
                     types.Add(New KeyValuePair(Of Integer, String)(3, "Service Tax"))
                     types.Add(New KeyValuePair(Of Integer, String)(4, "Exchange Fee"))
-                    types.Add(New KeyValuePair(Of Integer, String)(5, "Payroll"))
-                    types.Add(New KeyValuePair(Of Integer, String)(6, "Pass-Through"))
-                    types.Add(New KeyValuePair(Of Integer, String)(7, "Payout"))
+                    types.Add(New KeyValuePair(Of Integer, String)(5, "Vendor"))
+                    types.Add(New KeyValuePair(Of Integer, String)(6, "Taxable"))
+                    types.Add(New KeyValuePair(Of Integer, String)(7, "Non Taxable"))
 
                     cache.Insert(key, types, New CreatePolicy(1440, True), True, False)
 
@@ -533,18 +533,18 @@ Public Class SessionBasket
         Return list
     End Function
 
-    Public Shared Function TransactionStatuses() As List(Of KeyValuePair(Of Integer, String))
-        Dim list As List(Of KeyValuePair(Of Integer, String)) = CType(Web.HttpContext.Current.Items("TransactionStatuses"), List(Of KeyValuePair(Of Integer, String)))
+    Public Shared Function TransactionStatuses() As List(Of KeyValuePair(Of Byte, String))
+        Dim list As List(Of KeyValuePair(Of Byte, String)) = CType(Web.HttpContext.Current.Items("TransactionStatuses"), List(Of KeyValuePair(Of Byte, String)))
         If list IsNot Nothing Then
             Return list
         End If
 
-        list = New List(Of KeyValuePair(Of Integer, String))
-        list.Add(New KeyValuePair(Of Integer, String)(0, "unknown"))
-        list.Add(New KeyValuePair(Of Integer, String)(1, "Pending"))
-        list.Add(New KeyValuePair(Of Integer, String)(2, "Complete"))
-        list.Add(New KeyValuePair(Of Integer, String)(3, "Cancelled"))
-        list.Add(New KeyValuePair(Of Integer, String)(4, "Processing"))
+        list = New List(Of KeyValuePair(Of Byte, String))
+        list.Add(New KeyValuePair(Of Byte, String)(0, "unknown"))
+        list.Add(New KeyValuePair(Of Byte, String)(1, "Pending"))
+        list.Add(New KeyValuePair(Of Byte, String)(2, "Complete"))
+        list.Add(New KeyValuePair(Of Byte, String)(3, "Cancelled"))
+        list.Add(New KeyValuePair(Of Byte, String)(4, "Processing"))
 
         Web.HttpContext.Current.Items("TransactionStatuses") = list
         Return list

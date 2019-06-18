@@ -29,10 +29,10 @@ Public Class Transfer
                     cboProfile.Items.Add(New ListItem(R("name") & " (" & SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value & ")", R("id")))
                 Next
 
-                cboType.Items.Add(New ListItem("< choose one >", ""))
                 For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionTypes.Where(Function(x) x.Key >= SessionBasket.publicTransactionTypeID).ToList
                     cboType.Items.Add(New ListItem(type.Value, type.Key))
                 Next
+                cboType.SelectedIndex = 0
 
                 For Each Coin As KeyValuePair(Of String, String) In SessionBasket.CurrentVisitor.Customer.Coins
                     cboFromCoin.Items.Add(New ListItem(Coin.Key, Coin.Key))
@@ -64,6 +64,7 @@ Public Class Transfer
         txtAmount.Enabled = cboProfile.SelectedValue <> ""
         cboType.Enabled = cboProfile.SelectedValue <> ""
         cboFromCoin.Enabled = cboProfile.SelectedValue <> ""
+        cboSpeed.Enabled = cboProfile.SelectedValue <> ""
         txtCoin.Enabled = False
     End Sub
 
@@ -94,36 +95,10 @@ Public Class Transfer
                         Continue For
                     End If
             End Select
-            html = InvoiceRaw
+            invoice.ExchangeFee = Val(hExchangeFee.Value)
+            invoice.NetworkFee = Val(hNetworkFee.Value)
 
-            html = html.Replace("~id~", invCount)
-            html = html.Replace("~invoiceName~", invName)
-            html = html.Replace("~memo~", invoice.Memo)
-            html = html.Replace("~subTotal~", FormatCurrency(invoice.SubTotal))
-            html = html.Replace("~exchange~", Val(hExchangeFee.Value))
-            html = html.Replace("~network~", Val(hNetworkFee.Value))
-            html = html.Replace("~discount~", invoice.Discount)
-            html = html.Replace("~shipping~", invoice.Shipping)
-            html = html.Replace("~tax~", invoice.Tax)
-            html = html.Replace("~total~", FormatCurrency(invoice.Total))
-            html = html.Replace("~networkControl~", If(invCount = 1, " readonly ", ""))
-            html = html.Replace("~exchangeControl~", If(invCount = 1, " readonly ", ""))
-
-            Dim fields As String = ""
-            For itemCount As Integer = 1 To invoice.Items.Count
-                Dim item As InvoiceItem = invoice.Items(itemCount - 1)
-                Dim field As String = ItemRaw
-                field = field.Replace("~id~", invCount & "." & itemCount)
-                field = field.Replace("~itemName~", item.Item)
-                field = field.Replace("~itemPrice~", If(item.Price > 0, item.Price, ""))
-                field = field.Replace("~itemQty~", If(item.Qty > 0, item.Qty, ""))
-                field = field.Replace("~itemNote~", item.Description)
-                field = field.Replace("~itemTotal~", FormatCurrency(item.Price * item.Qty))
-
-                fields &= field
-            Next
-
-            output &= html.Replace("~fields~", fields)
+            output &= invoice.RenderHTML(invCount)
         Next
 
         Response.Clear()
@@ -139,6 +114,7 @@ Public Class Transfer
         T.FromCoinCode = Request.Params(FindKey("cboFromCoin"))
         T.TypeID = Val(Request.Params(FindKey("cboType")))
         T.Amount = Val(Request.Params(FindKey("txtAmount")))
+        T.Speed = Val(Request.Params(FindKey("cboSpeed")))
         T.FrequencyID = Request.Params(FindKey("cboFrequency"))
         T.InvoiceNumber = Request.Params(FindKey("txtInvoce"))
         DateTime.TryParse(Request.Params(FindKey("txtDate")), T.InvoceDate)
@@ -240,22 +216,27 @@ Public Class Transfer
             Next
 
             txtAmount.Text = 0
-
-            Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & cboProfile.SelectedValue)(0)
-
-            Select Case Profile("type")
-                Case 1 'wallet to wallet
-                    hExchangeFee.Value = SessionBasket.CurrentVisitor.Customer.ExchangeFee
-                    hNetworkFee.Value = 0.25
-                Case Else
-                    hExchangeFee.Value = SessionBasket.CurrentVisitor.Customer.ExchangeFee
-                    hNetworkFee.Value = 0.25
-            End Select
+            cboSpeed_SelectedIndexChanged(sender, e)
         Else
             txtAmount.Text = 0
         End If
 
         ScreenControl()
+    End Sub
+
+    Private Sub cboSpeed_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboSpeed.SelectedIndexChanged
+        Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & cboProfile.SelectedValue)(0)
+
+        Dim speed As Integer = cboSpeed.SelectedValue
+
+        Select Case Profile("type")
+            Case 1 'wallet to wallet
+                hExchangeFee.Value = 0 + (speed * 0.5) 'SessionBasket.CurrentVisitor.Customer.ExchangeFee
+                hNetworkFee.Value = 0.25
+            Case Else
+                hExchangeFee.Value = SessionBasket.CurrentVisitor.Customer.ExchangeFee + (speed * 0.5)
+                hNetworkFee.Value = 0.25
+        End Select
     End Sub
 
     Private Function Initiate()
@@ -283,6 +264,8 @@ Public Class Transfer
                 params.Add(New SqlParameter("@interval", T.FrequencyID))
                 params.Add(New SqlParameter("@coinCode", T.FromCoinCode))
                 params.Add(New SqlParameter("@amount", T.Amount))
+                params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
+
 
                 DT = DB.ExecuteDT(CN, "spSaveSchedule", params.ToArray)
                 scheduleID = DT.Rows(0).Item("id")
@@ -303,17 +286,17 @@ Public Class Transfer
             params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))
             params.Add(New SqlParameter("@fromAmountFiat", T.Amount))
             params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
-            params.Add(New SqlParameter("@confirmStatus", 0))
+            params.Add(New SqlParameter("@confirmStatus", 1))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
+            params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
 
             DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
             Dim transactionID As Integer = DT.Rows(0).Item("id")
 
-            T.PrivateInvoice.Save(CN, transactionID)
-            If T.PublicInvoice.Items.Count > 0 Then T.PublicInvoice.Save(CN, transactionID)
-            If T.InternalInvoice.Items.Count > 0 Then T.InternalInvoice.Save(CN, transactionID)
-
+            T.PrivateInvoice.Save(CN, 1, transactionID)
+            If T.PublicInvoice.Items.Count > 0 Then T.PublicInvoice.Save(CN, 2, transactionID)
+            If T.InternalInvoice.Items.Count > 0 Then T.InternalInvoice.Save(CN, 3, transactionID)
         End If
 
         If errors.Count = 0 Then
@@ -330,6 +313,7 @@ Public Class Transfer
             Return False
         End If
     End Function
+
 
     'Private Sub butSaveTransfer_Click(sender As Object, e As EventArgs)
     '    Try

@@ -30,7 +30,38 @@ Public Class Invoice
         Return (ExchangeFee / 100 * x) + NetworkFee
     End Function
 
-    Public Function Save(CN As SqlConnection, TransactionID As Integer) As Boolean
+    Public Function Load(CN As SqlConnection, ID As Integer) As Boolean
+        Dim DS As DataSet = DB.ExecuteDS(CN, "spGetInvoice", New SqlParameter() {New SqlParameter("@id", ID)})
+        DS.Tables(0).TableName = "Invoice"
+        DS.Tables(1).TableName = "Item"
+        DS.Relations.Add(New DataRelation("Items", DS.Tables("Invoice").Columns("id"), DS.Tables("Item").Columns("invoiceID")))
+
+        Dim rInvoice As DataRow = DS.Tables("Invoice").Rows(0)
+
+        Me.ID = rInvoice("id")
+        Me.ExchangeFee = rInvoice("exchangeFee")
+        Me.NetworkFee = rInvoice("networkFee")
+        Me.Discount = rInvoice("discount")
+        Me.Shipping = rInvoice("shipping")
+        Me.Tax = rInvoice("tax")
+        Me.Memo = rInvoice("memo").ToString
+        Me.Items = New List(Of InvoiceItem)
+
+        For Each R As DataRow In rInvoice.GetChildRows("Items")
+            Dim item As New InvoiceItem
+            item.ID = R("id")
+            item.Item = R("description")
+            item.Qty = R("qty")
+            item.Description = R("note")
+            item.Price = R("amountFiat") / R("qty")
+
+            Me.Items.Add(item)
+        Next
+
+        Return True
+    End Function
+
+    Public Function Save(CN As SqlConnection, InvoiceType As Integer, TransactionID As Integer) As Boolean
         Dim params As List(Of SqlParameter)
         Dim DT As DataTable
 
@@ -44,6 +75,7 @@ Public Class Invoice
         params.Add(New SqlParameter("@shipping", Me.Shipping))
         params.Add(New SqlParameter("@tax", Me.Tax))
         params.Add(New SqlParameter("@memo", Me.Memo))
+        params.Add(New SqlParameter("@InvoiceType", InvoiceType))
 
         DT = DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
         Me.ID = DT.Rows(0).Item("id")
@@ -62,5 +94,55 @@ Public Class Invoice
         Next
 
         Return True
+    End Function
+
+    Public Function RenderHTML(InvoiceType As Integer) As String
+        Dim InvoiceRaw As String = SessionBasket.InvoiceHTML(0)
+        Dim ItemRaw As String = SessionBasket.InvoiceHTML(1)
+
+        Dim html As String = ""
+        Dim invName As String = ""
+
+        Select Case InvoiceType
+            Case 1
+                invName = "Private Invoice"
+            Case 2 : invName = "Public Invoice"
+            Case 3 : invName = "Internal Invoice"
+                If SessionBasket.CurrentVisitor.Customer.User.AllowInternalInvoices = False Then
+                    Return ""
+                End If
+        End Select
+        html = InvoiceRaw
+
+        html = html.Replace("~invoiceID~", Me.ID)
+        html = html.Replace("~id~", InvoiceType)
+        html = html.Replace("~invoiceName~", invName)
+        html = html.Replace("~memo~", Me.Memo)
+        html = html.Replace("~subTotal~", FormatCurrency(Me.SubTotal))
+        html = html.Replace("~exchange~", Me.ExchangeFee)
+        html = html.Replace("~network~", Me.NetworkFee)
+        html = html.Replace("~discount~", Me.Discount)
+        html = html.Replace("~shipping~", Me.Shipping)
+        html = html.Replace("~tax~", Me.Tax)
+        html = html.Replace("~total~", FormatCurrency(Me.Total))
+        html = html.Replace("~networkControl~", If(InvoiceType = 1, " readonly ", ""))
+        html = html.Replace("~exchangeControl~", If(InvoiceType = 1, " readonly ", ""))
+
+        Dim fields As String = ""
+        For itemCount As Integer = 1 To Me.Items.Count
+            Dim item As InvoiceItem = Me.Items(itemCount - 1)
+            Dim field As String = ItemRaw
+            field = field.Replace("~id~", InvoiceType & "." & itemCount)
+            field = field.Replace("~itemName~", item.Item)
+            field = field.Replace("~itemPrice~", If(item.Price > 0, item.Price, ""))
+            field = field.Replace("~itemQty~", If(item.Qty > 0, item.Qty, ""))
+            field = field.Replace("~itemNote~", item.Description)
+            field = field.Replace("~itemTotal~", FormatCurrency(item.Price * item.Qty))
+
+            fields &= field
+        Next
+
+        Return html.Replace("~fields~", fields)
+
     End Function
 End Class

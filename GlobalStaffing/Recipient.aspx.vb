@@ -121,9 +121,9 @@ Public Class Recipient
     Private Function BuildGridRow(R As DataRow, IncludeRow As Boolean) As String
         Dim typeName As String = ""
         Select Case R("type")
-            Case 1 : typeName = "External"
-            Case 2 : typeName = "Internal"
-            Case 3 : typeName = "globalStaffing"
+            Case 1 : typeName = "Public"
+            Case 2 : typeName = "Private"
+            Case 3 : typeName = "Internal"
         End Select
 
         Return _
@@ -159,7 +159,7 @@ Public Class Recipient
         End If
         Dim html As New StringBuilder
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control'><option value='1' " & If(R("type").ToString = "1", " selected ", "") & ">External</option><option value='2' " & If(R("type").ToString = "2", " selected ", "") & ">Internal</option><option value='3' " & If(R("type").ToString = "3", " selected ", "") & ">Global Staffing</option></select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control'><option value='1' " & If(R("type").ToString = "1", " selected ", "") & ">Public</option><option value='2' " & If(R("type").ToString = "2", " selected ", "") & ">Private</option><option value='3' " & If(R("type").ToString = "3", " selected ", "") & ">Internal</option></select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtCompany' name='txtCompany' class='form-control' value='" & R("company").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Country:</label><div class='col-sm-9'><input type='text' id='txtCountry' name='txtCountry' class='form-control' value='" & R("country").ToString & "'/></div></div>")

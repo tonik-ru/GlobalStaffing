@@ -5,6 +5,18 @@ Public Class Transactions
 
     Private Sub Transactions_Load(sender As Object, e As EventArgs) Handles Me.Load
         Try
+            'ajax logic
+            Select Case Request.Params("action")
+                Case "renderInvoice"
+                    Dim invoice As New Invoice
+                    invoice.Load(CN, Request.Params("id"))
+                    Response.Clear()
+                    Response.Write(invoice.RenderHTML(Request.Params("type")))
+                    Response.End()
+                    Exit Sub
+            End Select
+
+
             Master.ClearErrors()
 
             Dim DT As DataTable = Nothing
@@ -26,7 +38,7 @@ Public Class Transactions
                 Next
 
                 cboStatus.Items.Add(New ListItem("< any >", ""))
-                For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionStatuses
+                For Each type As KeyValuePair(Of Byte, String) In SessionBasket.TransactionStatuses
                     cboStatus.Items.Add(New ListItem(type.Value, type.Key))
                 Next
 
@@ -226,9 +238,9 @@ Public Class Transactions
                     "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
                     "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
                     "                            <a href = ""javascript:void(0)"" onclick='editNote(""" & R("notes").ToString.Replace("'", "\'").Replace("""", "\""") & """, " & R("ID") & ")'>Edit Note</a>" &
-                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick="""" Class=""remove"">Private Invoice</a>", "") &
-                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick="""" Class=""remove"">Public Invoice</a>", "") &
-                    If(U.AllowInternalInvoices, "<a href = ""javascript:void(0)"" onclick="""" Class=""remove"">Internal Invoice</a>", "") &
+                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(1," & Val(R("externalPrivateInvoiceID").ToString) & ")"" Class=""remove"">Private Invoice</a>", "") &
+                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(2," & Val(R("externalPublicInvoiceID").ToString) & ")"" Class=""remove"">Public Invoice</a>", "") &
+                    If(U.AllowInternalInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(3," & Val(R("internalInvoiceID").ToString) & ")"" Class=""remove"">Internal Invoice</a>", "") &
                     "                        </div>" &
                     "                    </div>" &
                     "                </td>" &

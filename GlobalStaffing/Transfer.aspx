@@ -20,25 +20,25 @@
                             <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control" AutoPostBack="True"></asp:DropDownList>
 	                    </div>
                     </div>
+                    <div class="form-group row">
+	                    <label for="colFormLabel" class="col-sm-2 col-form-label"></label>
+	                    <div class="col-sm-10">
+                            Last Paid Date: --
+                            Last Paid Amount: --
+	                    </div>
+                    </div>
 
                     <div class="form-group row">
-	                    <label for="colFormLabel" class="col-sm-2 col-form-label">From Coin:</label>
+	                    <label for="colFormLabel" class="col-sm-2 col-form-label">From:</label>
 	                    <div class="col-sm-10">
                             <asp:DropDownList ID="cboFromCoin" runat="server" CssClass="form-control"></asp:DropDownList>
 	                    </div>
                     </div>
 
                     <div class="form-group row">
-	                    <label for="colFormLabel" class="col-sm-2 col-form-label">To Coin:</label>
+	                    <label for="colFormLabel" class="col-sm-2 col-form-label">To:</label>
 	                    <div class="col-sm-10">
                             <asp:TextBox ID="txtCoin" runat="server" CssClass="form-control" Enabled="False"></asp:TextBox> 
-	                    </div>
-                    </div>
-
-                    <div class="form-group row">
-	                    <label for="colFormLabel" class="col-sm-2 col-form-label">Amount $:</label>
-	                    <div class="col-sm-10">
-                            <asp:TextBox ID="txtAmount" runat="server" CssClass="form-control" Enabled="False"></asp:TextBox> 
 	                    </div>
                     </div>
 
@@ -46,6 +46,18 @@
 	                    <label for="colFormLabel" class="col-sm-2 col-form-label">Type:</label>
 	                    <div class="col-sm-10">
                             <asp:DropDownList ID="cboType" runat="server" CssClass="form-control" Enabled="False"></asp:DropDownList>
+	                    </div>
+                    </div>
+
+                    <div class="form-group row">
+	                    <label for="colFormLabel" class="col-sm-2 col-form-label">Completion:</label>
+	                    <div class="col-sm-10">
+                            <asp:DropDownList ID="cboSpeed" runat="server" CssClass="form-control" Enabled="False" AutoPostBack="True">
+                                <asp:ListItem Value="0">Normal (up to 2 days)</asp:ListItem>
+                                <asp:ListItem Value="1">Fast (up to 1 days)</asp:ListItem>
+                                <asp:ListItem Value="2">Very Fast (up to 12 hours)</asp:ListItem>
+                                <asp:ListItem Value="3">Urgent (up to 1 hours)</asp:ListItem>
+                            </asp:DropDownList>
 	                    </div>
                     </div>
                 </div>
@@ -67,21 +79,21 @@
                 <div class="form-group row">
 	                <label for="colFormLabel" class="col-sm-5 col-form-label">Invoice Number:</label>
 	                <div class="col-sm-7">
-                        <asp:TextBox ID="txtInvoice" CssClass="form-control" runat="server" ></asp:TextBox>
+                        <asp:TextBox ID="txtInvoice" CssClass="form-control" runat="server" placeholder="(optional)" ></asp:TextBox>
 	                </div>
                 </div>
 
                 <div class="form-group row">
 	                <label for="colFormLabel" class="col-sm-5 col-form-label">Invoice Date:</label>
 	                <div class="col-sm-7">
-                        <asp:TextBox ID="txtDate" CssClass="tinydatepicker-init form-control" runat="server" ></asp:TextBox>
+                        <asp:TextBox ID="txtDate" CssClass="tinydatepicker-init form-control" runat="server" placeholder="(optional)" ></asp:TextBox>
 	                </div>
                 </div>
 
                 <div class="form-group row">
 	                <label for="colFormLabel" class="col-sm-5 col-form-label">Reference:</label>
 	                <div class="col-sm-7">
-                        <asp:TextBox ID="txtReference" CssClass="form-control" runat="server" ></asp:TextBox>
+                        <asp:TextBox ID="txtReference" CssClass="form-control" runat="server" placeholder="(optional)" ></asp:TextBox>
 	                </div>
                 </div>
             </div>
@@ -89,6 +101,13 @@
 
         <div class="tra_mid">
             
+        </div>
+
+        <div class="form-group row">
+	        <label for="colFormLabel" class="col-sm-2 col-form-label">Amount $:</label>
+	        <div class="col-sm-10">
+                <asp:TextBox ID="txtAmount" runat="server" CssClass="form-control" Enabled="False"></asp:TextBox> 
+	        </div>
         </div>
 
         <button type="button" Class="btn AlignCenter btn-primary btn-glow" onclick="saveTransfer()">Initiate Transfer</button>
@@ -186,7 +205,7 @@
                 content: content,
                 width: 600,
                 customclass: "editModule passChange",
-                title: "Two Factor Authontication"
+                title: "Two Factor Authentication"
             });
         }
 
