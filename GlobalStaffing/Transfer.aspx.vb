@@ -11,6 +11,13 @@ Public Class Transfer
                 Case "renderInvoice"
                     RenderInvoice()
                     Exit Sub
+                Case "renderLastInvoice"
+                    Dim invoice As New Invoice
+                    invoice.Load(CN, Request.Params("profileID"), 0)
+                    Response.Clear()
+                    Response.Write(invoice.RenderHTML(Invoice.eInvoiceType.Private))
+                    Response.End()
+                    Exit Sub
                 Case "save"
                     Save()
                     Exit Sub
@@ -84,12 +91,14 @@ Public Class Transfer
             Dim invName As String = ""
 
             Select Case invCount
-                Case 1
+                Case Invoice.eInvoiceType.Private
                     invName = "Private Invoice"
                     invoice = T.PrivateInvoice
-                Case 2 : invName = "Public Invoice"
+                Case Invoice.eInvoiceType.Public
+                    invName = "Public Invoice"
                     invoice = T.PublicInvoice
-                Case 3 : invName = "Internal Invoice"
+                Case Invoice.eInvoiceType.Internal
+                    invName = "Internal Invoice"
                     invoice = T.InternalInvoice
                     If SessionBasket.CurrentVisitor.Customer.User.AllowInternalInvoices = False Then
                         Continue For
@@ -197,46 +206,64 @@ Public Class Transfer
         Return Request.Params.AllKeys.FirstOrDefault(Function(x) x.ToLower.EndsWith(ID.ToLower))
     End Function
     Private Sub cboProfile_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboProfile.SelectedIndexChanged
-        cboType.SelectedIndex = 0
+        Try
+            cboType.SelectedIndex = 0
 
-        Dim rows As DataRow() = Nothing
-        If cboProfile.SelectedValue <> "" Then
-            rows = SessionBasket.Profiles.Select("id = " & cboProfile.SelectedValue)
-        End If
-        If rows?.Count > 0 Then
-            Dim pRow As DataRow = rows(0)
+            Dim rows As DataRow() = Nothing
+            If cboProfile.SelectedValue <> "" Then
+                rows = SessionBasket.Profiles.Select("id = " & cboProfile.SelectedValue)
+            End If
+            If rows?.Count > 0 Then
+                Dim pRow As DataRow = rows(0)
 
-            txtCoin.Text = pRow("toCoinCode") & " - " & Microsoft.VisualBasic.Right(pRow("destinationWallet").ToString, 4)
+                txtCoin.Text = pRow("toCoinCode") & " - " & Microsoft.VisualBasic.Right(pRow("destinationWallet").ToString, 4)
 
-            For i As Integer = 0 To cboType.Items.Count - 1
-                If cboType.Items(i).Value = pRow("type").ToString Then
-                    cboType.SelectedIndex = i
-                    Exit For
+                For i As Integer = 0 To cboType.Items.Count - 1
+                    If cboType.Items(i).Value = pRow("type").ToString Then
+                        cboType.SelectedIndex = i
+                        Exit For
+                    End If
+                Next
+
+                txtAmount.Text = 0
+
+                Dim Invoice As Invoice = SessionBasket.LastInvoice(cboProfile.SelectedValue)
+                If Invoice?.Items?.Count > 0 Then
+                    lblLastPaidAmount.Text = FormatCurrency(Invoice.Total)
+                    lblLastPaidDate.Text = Invoice.CreateDate.ToShortDateString
+                Else
+                    lblLastPaidAmount.Text = "n/a"
+                    lblLastPaidDate.Text = "n/a"
                 End If
-            Next
 
-            txtAmount.Text = 0
-            cboSpeed_SelectedIndexChanged(sender, e)
-        Else
-            txtAmount.Text = 0
-        End If
+                cboSpeed_SelectedIndexChanged(sender, e)
+            Else
+                txtAmount.Text = 0
+            End If
 
-        ScreenControl()
+            ScreenControl()
+        Catch ex As Exception
+            Master.ShowSystemError(ex.ToString)
+        End Try
     End Sub
 
     Private Sub cboSpeed_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboSpeed.SelectedIndexChanged
-        Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & cboProfile.SelectedValue)(0)
+        Try
+            Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & cboProfile.SelectedValue)(0)
 
-        Dim speed As Integer = cboSpeed.SelectedValue
+            Dim speed As Integer = cboSpeed.SelectedValue
 
-        Select Case Profile("type")
-            Case 1 'wallet to wallet
-                hExchangeFee.Value = 0 + (speed * 0.5) 'SessionBasket.CurrentVisitor.Customer.ExchangeFee
-                hNetworkFee.Value = 0.25
-            Case Else
-                hExchangeFee.Value = SessionBasket.CurrentVisitor.Customer.ExchangeFee + (speed * 0.5)
-                hNetworkFee.Value = 0.25
-        End Select
+            Select Case Profile("type")
+                Case 1 'wallet to wallet
+                    hExchangeFee.Value = 0 + (speed * 0.5) 'SessionBasket.CurrentVisitor.Customer.ExchangeFee
+                    hNetworkFee.Value = 0.25
+                Case Else
+                    hExchangeFee.Value = SessionBasket.CurrentVisitor.Customer.ExchangeFee + (speed * 0.5)
+                    hNetworkFee.Value = 0.25
+            End Select
+        Catch ex As Exception
+            Master.ShowSystemError(ex.ToString)
+        End Try
     End Sub
 
     Private Function Initiate()

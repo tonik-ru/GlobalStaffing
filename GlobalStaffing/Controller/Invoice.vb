@@ -13,6 +13,7 @@ Public Class Invoice
 
     Public Property ExchangeFee As Decimal
     Public Property NetworkFee As Decimal
+    Public Property CreateDate As DateTime
 
     Public Function SubTotal() As Decimal
         Return Items.Sum(Function(x) x.Price * x.Qty)
@@ -30,15 +31,24 @@ Public Class Invoice
         Return (ExchangeFee / 100 * x) + NetworkFee
     End Function
 
-    Public Function Load(CN As SqlConnection, ID As Integer) As Boolean
-        Dim DS As DataSet = DB.ExecuteDS(CN, "spGetInvoice", New SqlParameter() {New SqlParameter("@id", ID)})
+    Public Function Load(CN As SqlConnection, ID As Integer, ProfileID As Integer) As Boolean
+        Dim params As New List(Of SqlParameter)
+        If ID > 0 Then params.Add(New SqlParameter("@id", ID))
+        If ProfileID > 0 Then params.Add(New SqlParameter("@profileid", ProfileID))
+
+        Dim DS As DataSet = DB.ExecuteDS(CN, "spGetInvoice", params.ToArray)
         DS.Tables(0).TableName = "Invoice"
         DS.Tables(1).TableName = "Item"
         DS.Relations.Add(New DataRelation("Items", DS.Tables("Invoice").Columns("id"), DS.Tables("Item").Columns("invoiceID")))
 
+        If DS.Tables("Invoice").Rows.Count = 0 Then
+            Return False
+        End If
+
         Dim rInvoice As DataRow = DS.Tables("Invoice").Rows(0)
 
         Me.ID = rInvoice("id")
+        Me.CreateDate = rInvoice("createDate")
         Me.ExchangeFee = rInvoice("exchangeFee")
         Me.NetworkFee = rInvoice("networkFee")
         Me.Discount = rInvoice("discount")
@@ -96,7 +106,7 @@ Public Class Invoice
         Return True
     End Function
 
-    Public Function RenderHTML(InvoiceType As Integer) As String
+    Public Function RenderHTML(InvoiceType As eInvoiceType) As String
         Dim InvoiceRaw As String = SessionBasket.InvoiceHTML(0)
         Dim ItemRaw As String = SessionBasket.InvoiceHTML(1)
 
@@ -145,4 +155,11 @@ Public Class Invoice
         Return html.Replace("~fields~", fields)
 
     End Function
+
+    Public Enum eInvoiceType As Integer
+        None = 0
+        [Private] = 1
+        [Public] = 2
+        [Internal] = 3
+    End Enum
 End Class

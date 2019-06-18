@@ -23,8 +23,8 @@
                     <div class="form-group row">
 	                    <label for="colFormLabel" class="col-sm-2 col-form-label"></label>
 	                    <div class="col-sm-10">
-                            Last Paid Date: --
-                            Last Paid Amount: --
+                            Last Paid Date: <asp:Label ID="lblLastPaidDate" runat="server" Text="n/a"></asp:Label>
+                            Last Paid Amount: <asp:Label ID="lblLastPaidAmount" runat="server" Text="n/a"></asp:Label> 
 	                    </div>
                     </div>
 

@@ -398,6 +398,43 @@ Public Class SessionBasket
 
     End Function
 
+    Public Shared Function LastInvoice(ProfileID As Integer) As Invoice
+        Dim id As Integer = CurrentVisitor()?.Customer?.ID
+
+        Dim I As Invoice = CType(Web.HttpContext.Current.Items("LastInvoice"), Invoice)
+        If I IsNot Nothing Then
+            Return I
+        End If
+
+        Dim key As String = "LastInvoice" & id & "-" & ProfileID
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        I = CType(cache.Retrieve(key, False), Invoice)
+
+        If I Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    I = New Invoice()
+                    I.Load(CN, 0, ProfileID)
+
+                    cache.Insert(key, I, New CreatePolicy(30, True), True, False)
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                I = CType(PollForCachedObj(key), Invoice)
+            Catch ex As Exception
+                Throw New Exception("Error getting LastInvoice", ex)
+            End Try
+        End If
+
+        Web.HttpContext.Current.Items("LastInvoice") = I
+        Return I
+    End Function
+
     Public Shared Property PendingTransfer() As NewTransfer
         Get
             Dim T As NewTransfer = CType(Web.HttpContext.Current.Items("_PendingTransfer"), NewTransfer)

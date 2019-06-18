@@ -9,7 +9,7 @@ Public Class Transactions
             Select Case Request.Params("action")
                 Case "renderInvoice"
                     Dim invoice As New Invoice
-                    invoice.Load(CN, Request.Params("id"))
+                    invoice.Load(CN, Request.Params("id"), 0)
                     Response.Clear()
                     Response.Write(invoice.RenderHTML(Request.Params("type")))
                     Response.End()
