@@ -7,6 +7,7 @@ Public Class Service1
 
     Public Property IncomingTransactionTask As Task
     Public Property ScheduleHandlerTask As Task
+    Public Property PendingHandlerTask As Task
     Public Property MaintenaceTask As Task
 
     Sub New()
@@ -61,6 +62,7 @@ Public Class Service1
             While Not ExitRequested
                 RunIncomingTransactionHandler()
                 RunScheduleHandler()
+                RunPendingHandler()
                 If nextMaintenance < Now Then
                     RunMaintenance()
                     nextMaintenance = Now.AddHours(1)
@@ -69,6 +71,14 @@ Public Class Service1
             End While
         Catch ex As Exception
         End Try
+    End Sub
+
+    Private Sub RunPendingHandler()
+        If PendingHandlerTask Is Nothing OrElse PendingHandlerTask.IsCompleted OrElse PendingHandlerTask.IsFaulted OrElse PendingHandlerTask.IsCanceled Then
+            PendingHandlerTask = Task.Run(Async Function() As Task
+                                              Await HandlerBase.RunAsync(Of PendingTransactionHandler)().ConfigureAwait(False)
+                                          End Function)
+        End If
     End Sub
 
     Private Sub RunMaintenance()
@@ -82,7 +92,7 @@ Public Class Service1
     Private Sub RunScheduleHandler()
         If ScheduleHandlerTask Is Nothing OrElse ScheduleHandlerTask.IsCompleted OrElse ScheduleHandlerTask.IsFaulted OrElse ScheduleHandlerTask.IsCanceled Then
             ScheduleHandlerTask = Task.Run(Async Function() As Task
-                                               Await ScheduleHandler.RunAsync()
+                                               Await HandlerBase.RunAsync(Of ScheduleHandler)().ConfigureAwait(False)
                                            End Function)
         End If
     End Sub
@@ -90,7 +100,7 @@ Public Class Service1
     Private Sub RunIncomingTransactionHandler()
         If IncomingTransactionTask Is Nothing OrElse IncomingTransactionTask.IsCompleted OrElse IncomingTransactionTask.IsFaulted OrElse IncomingTransactionTask.IsCanceled Then
             IncomingTransactionTask = Task.Run(Async Function() As Task
-                                                   Await IncomingTransactionHandler.RunAsync()
+                                                   Await HandlerBase.RunAsync(Of IncomingTransactionHandler)().ConfigureAwait(False)
                                                End Function)
         End If
     End Sub

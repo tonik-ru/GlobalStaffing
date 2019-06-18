@@ -75,12 +75,14 @@
     <Import Include="System.Threading.Tasks" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="HandlerBase.vb" />
     <Compile Include="IncomingTransactionHandler.vb" />
     <Compile Include="Logger.vb" />
     <Compile Include="My Project\Application.Designer.vb">
       <AutoGen>True</AutoGen>
       <DependentUpon>Application.myapp</DependentUpon>
     </Compile>
+    <Compile Include="PendingTransactionHandler.vb" />
     <Compile Include="ScheduleHandler.vb" />
     <Compile Include="Service1.vb">
       <SubType>Component</SubType>

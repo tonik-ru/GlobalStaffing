@@ -1,0 +1,70 @@
+﻿Imports System.Configuration
+Imports System.Data.SqlClient
+Imports GlobalStaffingCrypto
+
+Public MustInherit Class HandlerBase
+    Public Shared Async Function RunAsync(Of T As {HandlerBase, New})() As Task
+        Try
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0)})
+            ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
+
+            Dim tasks = ds.Tables(0).Select.Select(Function(x) RunAsync(Of T)(x))
+            Await Task.WhenAll(tasks)
+        Catch ex As Exception
+            Logger.Log(GetType(T).Name, ex)
+        End Try
+    End Function
+
+    Private Shared Async Function RunAsync(Of T As {HandlerBase, New})(R As DataRow) As Task
+        Try
+            Dim instance As New T()
+            instance.Init(R)
+
+            Await instance.RunAsync()
+        Catch ex As Exception
+            Logger.Log(GetType(T).Name, ex)
+        End Try
+    End Function
+    Protected Sub New()
+
+    End Sub
+
+    Protected Sub Init(R As DataRow)
+
+        CustomerID = GlobalStaffing.Common.ConvertInteger(R("id"))
+        'Name = GlobalStaffing.Common.ConvertString(R("name"))
+        IncomingAddress = GlobalStaffing.Common.ConvertString(R("entryWallet"))
+        PrivateKeyID = GlobalStaffing.Common.ConvertString(R("privateKeyID"))
+        PrivateKey = GetPrivateKey(PrivateKeyID)
+        ServiceAddress = GlobalStaffing.Common.ConvertString(R("serviceWallet"))
+        ServiceFee = GlobalStaffing.Common.ConvertDecimal(R("serviceFee"))
+        TaxFee = GlobalStaffing.Common.ConvertDecimal(R("taxFee"))
+        FiatCode = GlobalStaffing.Common.ConvertString(R("fiatCode"))
+        StartDate = GlobalStaffing.Common.ConvertDate(R("startDate"))
+        Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = GlobalStaffing.Common.ConvertDecimal(Row("decimals"))}).ToList()
+        CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+    End Sub
+
+    Protected MustOverride Async Function RunAsync() As Task
+
+    Property CustomerID As Integer
+    'Property Name As String
+    Property IncomingAddress As String
+    Property PrivateKeyID As String
+    Property PrivateKey As String
+    Property ServiceAddress As String
+    Property ServiceFee As Decimal
+    Property TaxFee As Decimal
+    Property FiatCode As String
+    Property StartDate As Date
+    Property Coins As List(Of CryptoCoin)
+    Property CN As SqlConnection
+
+    Private Function GetPrivateKey(privateKeyID As String) As String
+        'TODO Get from Vault
+        Return privateKeyID
+    End Function
+
+End Class
