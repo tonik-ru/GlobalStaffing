@@ -77,15 +77,14 @@ Public Class IncomingTransactionHandler
                 .NetworkFee = 0,
                 .Tax = 0,
                 .Shipping = 0,
-                .Memo = "",
-                .InvoiceType = 1}
+                .Memo = ""}
             invoice.Items.Add(New GlobalStaffing.InvoiceItem() With {
                 .ID = -1,
                 .Item = "Service fee",
                 .Description = "",
                 .Price = FiatAmount,
                 .Qty = 1})
-            invoice.Save(CN, txID)
+            invoice.Save(CN, 1, txID)
         Catch ex As Exception
             Logger.Log("IncomingTransactionHandler.CreateServiceFeeTransaction", ex)
         End Try
@@ -124,15 +123,14 @@ Public Class IncomingTransactionHandler
                 .NetworkFee = 0,
                 .Tax = 0,
                 .Shipping = 0,
-                .Memo = "",
-                .InvoiceType = 1}
+                .Memo = ""}
             invoice.Items.Add(New GlobalStaffing.InvoiceItem() With {
                 .ID = -1,
                 .Item = "Tax fee",
                 .Description = "",
                 .Price = FiatAmount,
                 .Qty = 1})
-            invoice.Save(CN, txID)
+            invoice.Save(CN, 1, txID)
         Catch ex As Exception
             Logger.Log("IncomingTransactionHandler.CreateTaxFeeTransaction", ex)
         End Try
