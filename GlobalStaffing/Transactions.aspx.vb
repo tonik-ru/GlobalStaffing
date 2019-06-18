@@ -7,11 +7,26 @@ Public Class Transactions
         Try
             'ajax logic
             Select Case Request.Params("action")
+                Case "search"
+                    Search()
+                    Exit Sub
                 Case "renderInvoice"
                     Dim invoice As New Invoice
                     invoice.Load(CN, Request.Params("id"), 0)
                     Response.Clear()
                     Response.Write(invoice.RenderHTML(Request.Params("type")))
+                    Response.End()
+                    Exit Sub
+                Case "savenote"
+                    Dim params As New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@id", hTransactionID.Value))
+                    params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+                    params.Add(New SqlParameter("@notes", hActionValue.Value))
+                    params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
+
+
+                    DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+                    Response.Clear()
                     Response.End()
                     Exit Sub
             End Select
@@ -20,9 +35,7 @@ Public Class Transactions
             Master.ClearErrors()
 
             Dim DT As DataTable = Nothing
-            If IsPostBack Then
-                DT = SessionBasket.LastTransactionReport
-            End If
+
 
             If IsPostBack = False Then
                 cboProfile.Items.Add(New ListItem("< any >", ""))
@@ -54,30 +67,11 @@ Public Class Transactions
 
                 hTabActive.Value = "Schedule"
 
-                SessionBasket.LastTransactionReport = Nothing
-
 
             Else
                 Select Case hAction.Value
                     Case "note"
-                        Dim params As New List(Of SqlParameter)
-                        params.Add(New SqlParameter("@id", hTransactionID.Value))
-                        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
-                        params.Add(New SqlParameter("@notes", hActionValue.Value))
 
-                        DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
-
-                        Master.ShowInfo("Save Successful")
-
-                        BuildReport(Nothing)
-                    Case "invoice"
-                        'TODO: save invoice
-
-                        BuildReport(Nothing)
-                    Case Else
-                        If DT IsNot Nothing Then
-                            BuildReport(DT)
-                        End If
                 End Select
             End If
 
@@ -91,76 +85,30 @@ Public Class Transactions
 
     End Sub
 
-    Private Sub butSearchTransactions_Click(sender As Object, e As EventArgs) Handles butSearchTransactions.Click
-        Try
-            hTabActive.Value = "Debit"
-
-            Dim params As New List(Of SqlParameter)
-            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
-            params.Add(New SqlParameter("@type", If(cboType.SelectedValue <> "", cboType.SelectedValue, -1)))
-            If txtFromDate.Text <> "" Then params.Add(New SqlParameter("@fromDt", txtFromDate.Text))
-            If txtToDate.Text <> "" Then params.Add(New SqlParameter("@toDt", txtToDate.Text))
-            If cboProfile.SelectedValue <> "" Then params.Add(New SqlParameter("@profileID", cboProfile.SelectedValue))
-            If cboStatus.SelectedValue <> "" Then params.Add(New SqlParameter("@status", cboStatus.SelectedValue))
-            If cboInvoice.SelectedValue <> "" Then params.Add(New SqlParameter("@invoice", cboInvoice.SelectedValue))
-
-            Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
-
-            SessionBasket.LastTransactionReport = DT
-
-            BuildReport(DT)
-        Catch ex As Exception
-            Master.ShowSystemError(ex.ToString)
-        End Try
-
-
-    End Sub
-
-    Private Sub butSearchSchedule_Click(sender As Object, e As EventArgs) Handles butSearchSchedule.Click
-        Try
-            hTabActive.Value = "Schedule"
-
-            Dim params As New List(Of SqlParameter)
-            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
-            If txtScheduleFromDate.Text <> "" Then params.Add(New SqlParameter("@fromDt", txtScheduleFromDate.Text))
-            If txtScheduleToDate.Text <> "" Then params.Add(New SqlParameter("@toDt", txtScheduleToDate.Text))
-            If choScheduleProfile.SelectedValue <> "" Then params.Add(New SqlParameter("@profileID", choScheduleProfile.SelectedValue))
-
-            Dim DT As DataTable = DB.ExecuteDT(CN, "spGetSchedules", params.ToArray)
-
-            SessionBasket.LastTransactionReport = DT
-
-            BuildReport(DT)
-        Catch ex As Exception
-            Master.ShowSystemError(ex.ToString)
-        End Try
-    End Sub
-
-    Private Sub BuildReport(DT As DataTable)
-        Dim output As New StringBuilder
-        Dim outputContainer As HtmlGenericControl = Nothing
+    Private Sub Search()
+        Dim html As New StringBuilder
         Dim totalMoney As Decimal
         Dim totalTransactions As Integer
 
-        output.AppendLine("<div class='customTable'>")
 
-        output.AppendLine("<div Class='ct_row'>")
-        output.Append("<div class='ct_col'>Total: ~totalMoney~</div>")
-        output.Append("<div class='ct_col'>Transactions: ~totalTransactions~</div>")
-        output.Append("<div class='ct_col'><a href='javascript:void(alert(""not ready""))'>Export</a></div>")
-        output.AppendLine("</div>")
-
-        Select Case hTabActive.Value
-            Case "Schedule"
-                If DT Is Nothing Then
-                    butSearchSchedule_Click(Me, EventArgs.Empty)
-                    Exit Sub
-                End If
-
-                outputContainer = divSchedule
+        html.AppendLine("<div Class='ct_row'>")
+        html.Append("<div class='ct_col'>Total: ~totalMoney~</div>")
+        html.Append("<div class='ct_col'>Transactions: ~totalTransactions~</div>")
+        html.Append("<div class='ct_col'><a href='javascript:void(alert(""not ready""))'>Export</a></div>")
+        html.AppendLine("</div>")
 
 
-                output.Append(
+        Select Case Request.Params("type")
+            Case 1 'schedule
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+                If txtScheduleFromDate.Text <> "" Then params.Add(New SqlParameter("@fromDt", txtScheduleFromDate.Text))
+                If txtScheduleToDate.Text <> "" Then params.Add(New SqlParameter("@toDt", txtScheduleToDate.Text))
+                If choScheduleProfile.SelectedValue <> "" Then params.Add(New SqlParameter("@profileID", choScheduleProfile.SelectedValue))
+
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetSchedules", params.ToArray)
+
+                html.Append(
                     "    <Table Class=""cell-valignMiddle"">" &
                     "        <thead>" &
                     "            <th Class=""d-none d-sm-table-cell"">Receipient</th>" &
@@ -169,39 +117,52 @@ Public Class Transactions
                     "            <th Class=""text-center d-none d-lg-table-cell"">Amount</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Coin</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Last Payment</th>" &
+                    "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")
 
 
                 For Each R As DataRow In DT.Rows
-                    output.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
+                    html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
                     "                <td>" & SessionBasket.Profiles.Select("id=" & R("destinationProfileID").ToString)(0)("name") & "</td>" &
-                    "                <td class='text-center d-none d-lg-table-cell'>" & SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type").ToString).Value & "</td>" &
-                    "                <td class='text-center d-none d-lg-table-cell'>" & R("nextTransaction") & "</td>" &
-                    "                <td class='text-center d-none d-lg-table-cell'>" & R("amount") & "</td>" &
-                    "                <td class='text-center d-none d-lg-table-cell'>" & R("coinCode") & "</td>" &
-                    "                <td class='text-center d-none d-lg-table-cell'>" & R("lastTransaction") & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type").ToString).Value & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("nextTransaction") & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("amount") & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("coinCode") & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("lastTransaction") & "</td>" &
+                    "                <td Class=""action"">" &
+                    "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
+                    "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
+                    "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
+                    "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
+                    "                        </div>" &
+                    "                    </div>" &
+                    "                </td>" &
                     "           </tr>")
 
                     totalTransactions += 1
+                    totalTransactions += R("amount")
                 Next
 
-                output.Append(
+                html.Append(
                     "        </tbody>" &
                     "    </table>")
-
-
-
-            Case "Debit"
-                If DT Is Nothing Then
-                    butSearchTransactions_Click(Me, EventArgs.Empty)
-                    Exit Sub
-                End If
+            Case 2 'transactions
                 Dim U As User = SessionBasket.CurrentVisitor.Customer.User
 
-                outputContainer = divTransactions
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+                params.Add(New SqlParameter("@type", If(cboType.SelectedValue <> "", cboType.SelectedValue, -1)))
+                If txtFromDate.Text <> "" Then params.Add(New SqlParameter("@fromDt", txtFromDate.Text))
+                If txtToDate.Text <> "" Then params.Add(New SqlParameter("@toDt", txtToDate.Text))
+                If cboProfile.SelectedValue <> "" Then params.Add(New SqlParameter("@profileID", cboProfile.SelectedValue))
+                If cboStatus.SelectedValue <> "" Then params.Add(New SqlParameter("@status", cboStatus.SelectedValue))
+                If cboInvoice.SelectedValue <> "" Then params.Add(New SqlParameter("@invoice", cboInvoice.SelectedValue))
 
-                output.Append(
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
+
+
+                html.Append(
                     "    <Table Class=""cell-valignMiddle"">" &
                     "        <thead>" &
                     "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
@@ -221,18 +182,18 @@ Public Class Transactions
 
 
                 For Each R As DataRow In DT.Rows
-                    output.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
+                    html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
                     "                <td>" & R("createDate") & "</td>" &
-                    "                <td class='text-center d-none d-lg-table-cell'>" & SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value & "</td>" &
-                    "                <td>" & R("invoice").ToString & "</td>" &
-                    "                <td>" & R("PO").ToString & "</td>" &
-                    "                <td>" & R("name").ToString & "</td>" &
-                    "                <td class='text-center d-none d-lg-table-cell'>" & SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value & "</td>" &
-                    "                <td class='text-center d-none d-lg-table-cell'>" & R("toAmount").ToString & "</td>" &
-                    "                <td class='text-center d-none d-lg-table-cell'>" & R("toCoinCode").ToString & "</td>" &
-                    "                <td class='multiline d-none d-sm-table-cell'>" & R("notes").ToString & "</td>" &
-                    "                <td>" & R("txID").ToString & "</td>" &
-                    "                <td class='text-center d-none d-lg-table-cell'>" & FormatCurrency(Val(R("toAmountFiat").ToString)) & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("invoice").ToString & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("PO").ToString & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("name").ToString & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toAmount").ToString & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("notes").ToString & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("txID").ToString & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Val(R("toAmountFiat").ToString)) & "</td>" &
                     "                <td Class=""action"">" &
                     "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
                     "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
@@ -250,14 +211,18 @@ Public Class Transactions
                     totalMoney += If(R.IsNull("toAmountFiat"), 0D, R("toAmountFiat"))
                 Next
 
-                output.Append(
-                    "        </tbody>" &
-                    "    </table>")
+                html.Append(
+                      "        </tbody>" &
+                      "    </table>")
         End Select
 
 
 
-        outputContainer.Controls.Add(New LiteralControl(output.ToString.Replace("~totalTransactions~", totalTransactions).Replace("~totalMoney~", totalMoney)))
+
+        Response.Clear()
+        Response.Write(html.ToString.Replace("~totalTransactions~", totalTransactions).Replace("~totalMoney~", totalMoney))
+        Response.End()
     End Sub
+
 
 End Class

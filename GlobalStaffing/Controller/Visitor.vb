@@ -63,9 +63,11 @@ Public Class Visitor
                         .ExchangeFee = Val(DS.Tables(1).Rows(0).Item("exchangeFee").ToString),
                         .fiatCode = DS.Tables(1).Rows(0).Item("fiatCode").ToString,
                         .StartDate = Common.ConvertDate(DS.Tables(1).Rows(0).Item("startDate").ToString),
-                        .AccountingTokenExternal = DS.Tables(1).Rows(0).Item("accountingTokenExternal").ToString,
-                        .AccountingTokenInternal = DS.Tables(1).Rows(0).Item("accountingTokenInternal").ToString,
-                        .Coins = New List(Of KeyValuePair(Of String, String))
+                        .AccountingTokenPublic = DS.Tables(1).Rows(0).Item("accountingTokenPublic").ToString,
+                        .AccountingTokenPrivate = DS.Tables(1).Rows(0).Item("accountingTokenPrivate").ToString,
+                        .AccountingCompanyPublic = DS.Tables(1).Rows(0).Item("accountingCompanyPublic").ToString,
+                        .AccountingCompanyPrivate = DS.Tables(1).Rows(0).Item("accountingCompanyPrivate").ToString,
+                .Coins = New List(Of KeyValuePair(Of String, String))
                 }
 
                 For Each R As DataRow In DS.Tables(2).Rows

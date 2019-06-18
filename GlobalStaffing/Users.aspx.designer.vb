@@ -50,6 +50,15 @@ Partial Public Class Users
     Protected WithEvents hActionValue As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''hRedirect control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hRedirect As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''divUsers control.
     '''</summary>
     '''<remarks>
@@ -122,20 +131,20 @@ Partial Public Class Users
     Protected WithEvents txtExchangeFee As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''txtTokenExternal control.
+    '''txtCompanyPublic control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents txtTokenExternal As Global.System.Web.UI.WebControls.TextBox
+    Protected WithEvents txtCompanyPublic As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''txtTokenInternal control.
+    '''txtCompanyPrivate control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents txtTokenInternal As Global.System.Web.UI.WebControls.TextBox
+    Protected WithEvents txtCompanyPrivate As Global.System.Web.UI.WebControls.TextBox
 End Class

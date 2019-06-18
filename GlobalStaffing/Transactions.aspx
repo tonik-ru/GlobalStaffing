@@ -29,10 +29,7 @@
                 From <div style="width:300px;"><asp:TextBox ID="txtScheduleFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox></div>
                 To <div style="width:300px;"><asp:TextBox ID="txtScheduleToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox></div>
                 Receipient <asp:DropDownList ID="choScheduleProfile" runat="server" ></asp:DropDownList>
-                <asp:Button ID="butSearchSchedule" runat="server" Text="Search" />
-
-                <div id="divSchedule" runat="server">
-                </div>          
+                <button type="button" value="Search" onclick="search(1);">Search</button>
           </div>
           <div class="tab-pane fade <%=If(hTabActive.Value = "Debit", "show active", "")%>" id="nav-Debits" role="tabpanel" aria-labelledby="nav-Debits-tab">
                 Type <div style="width:300px;"><asp:DropDownList ID="cboType" runat="server" ></asp:DropDownList></div>
@@ -41,16 +38,104 @@
                 Receipient <asp:DropDownList ID="cboProfile" runat="server" ></asp:DropDownList>
                 Status <asp:DropDownList ID="cboStatus" runat="server" ></asp:DropDownList>
                 Invoice <asp:DropDownList ID="cboInvoice" runat="server" ></asp:DropDownList>
-                <asp:Button ID="butSearchTransactions" runat="server" Text="Search"/>
-
-                <div id="divTransactions" runat="server">
-                </div>    
+                <button type="button" value="Search" onclick="search(2);">Search</button>
           </div>
         </div>
 
 
     </ContentTemplate>
     </asp:UpdatePanel>
+
+    <div id="divResult">
+    </div>          
+
+
+    <script>
+        function showInvoice(type, id) {
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=renderInvoice",
+                    data: { type : type, id : id },
+                    success: function (data) {
+                        overlayBox.setup({
+                            content: data,
+                            width: 600,
+                            customclass: "editModule passChange",
+                            title: "Invoice"
+                        });                       
+                    },
+                    error: function (data) {
+                        alert("RED BOX" + data.responseText);
+                    }
+                });
+            });
+            return false
+        }
+
+        function search(type) {
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=search&type=" + type,
+                    data: $(document.forms[0]).serialize(),
+                    success: function (data) {
+                        document.getElementById("divResult").innerHTML = data;
+                    },
+                    error: function (data) {
+                        alert("RED BOX" + data.responseText);
+                    }
+                });
+            });
+        }
+
+
+
+        function editNote(note, id) {
+            document.getElementById("<%=hTransactionID.ClientID %>").value = id;
+            document.getElementById("txtNote").value = note;
+
+            openModal("note");
+        }
+        function saveNote(type) {
+            document.getElementById("<%=hActionValue.ClientID %>").value = document.getElementById("txtNote").value;
+
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=savenote",
+                    data: $(document.forms[0]).serialize(),
+                    success: function (data) {
+                        alert("GREEN BOX");
+                    },
+                    error: function (data) {
+                        alert("RED BOX" + data.responseText);
+                    }
+                });
+            });
+        }
+
+        function assignDateFields() {
+            var dateFields = document.querySelectorAll(".tinydatepicker-init");
+            dateFields.forEach(function (field) {
+                TinyDatePicker(field, { mode: 'dp-below' });
+            });
+        }
+
+        head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
+            assignDateFields();
+        });
+
+        var prm = Sys.WebForms.PageRequestManager.getInstance();
+        prm.add_endRequest(function (s, e) {
+            head.ready(["jquery"], function () {
+                assignDateFields();
+            });
+        });
+    </script>
+
+
+
 
     <div id="divInvoice" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="invoiceModalCenterTitle" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered" role="document">
@@ -107,27 +192,7 @@
 
 
     <script>
-        function showInvoice(type, id) {
-            head.ready(["jquery"], function () {
-                $.ajax({
-                    type: "POST",
-                    url: window.location.pathname + "?action=renderInvoice",
-                    data: { type : type, id : id },
-                    success: function (data) {
-                        overlayBox.setup({
-                            content: data,
-                            width: 600,
-                            customclass: "editModule passChange",
-                            title: "Invoice"
-                        });                       
-                    },
-                    error: function (data) {
-                        alert("RED BOX" + data.responseText);
-                    }
-                });
-            });
-            return false
-        }
+
 
 
 
@@ -145,50 +210,7 @@
             });
         }
 
-        function attachInvoice(type,id) {
-            if (document.getElementById("divError"))
-                document.getElementById("divError").innerHTML = '';
 
-            document.getElementById("<%=hTransactionID.ClientID %>").value = id;
-            document.getElementById("<%=hInvoiceType.ClientID %>").value = id;
 
-            openModal("invoice");
-
-        }
-        function saveInvoice() {
-            document.getElementById("<%=hAction.ClientID %>").value = "invoice";
-            __doPostBack('', '');
-        }
-
-        function editNote(note, id) {
-            document.getElementById("<%=hTransactionID.ClientID %>").value = id;
-            document.getElementById("txtNote").value = note;
-
-            openModal("note");
-        }
-
-        function saveNote() {
-            document.getElementById("<%=hAction.ClientID %>").value = "note";
-            document.getElementById("<%=hActionValue.ClientID %>").value =  document.getElementById("txtNote").value;
-            __doPostBack('', '');
-        }
-
-        function assignDateFields() {
-            var dateFields = document.querySelectorAll(".tinydatepicker-init");
-            dateFields.forEach(function (field) {
-                TinyDatePicker(field, { mode: 'dp-below' });
-            });
-        }
-
-        head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
-            assignDateFields();
-        });
-
-        var prm = Sys.WebForms.PageRequestManager.getInstance();
-        prm.add_endRequest(function (s, e) {
-            head.ready(["jquery"], function () {
-                assignDateFields();
-            });
-        });
     </script>
 </asp:Content>

@@ -78,11 +78,27 @@ Public Class Users
                 End If
 
             Else
-                If hAction.Value = "customer" Then
-                    SaveCustomer()
-                End If
+                Select Case hAction.Value
+                    Case "customer"
+                        SaveCustomer()
+                    Case "qbURL"
+                        If hActionValue.Value = 1 AndAlso txtCompanyPublic.Text <> "" Then
+                            Dim X As New QbOnline.QbMain
+                            Dim URL As String = X.GetLoginLinkUri(txtCompanyPublic.Text)
+                            hRedirect.Value = URL
+                            SaveCustomer()
+                        ElseIf hActionValue.Value = 2 AndAlso txtCompanyPrivate.Text <> "" Then
+                            Dim X As New QbOnline.QbMain
+                            Dim URL As String = X.GetLoginLinkUri(txtCompanyPrivate.Text)
+                            hRedirect.Value = URL
+                            SaveCustomer()
+                        Else
+                            Master.ShowError("Company is required")
+                        End If
+                End Select
 
-                hAction.Value=""
+                hAction.Value = ""
+                hActionValue.Value = ""
             End If
         Catch ex As Exception
             Master.ShowSystemError(ex.ToString)
@@ -240,8 +256,15 @@ Public Class Users
         txtServiceFee.Text = C.ServiceFee
         txtTaxFee.Text = C.TaxFee
         txtExchangeFee.Text = C.ExchangeFee
-        txtTokenExternal.Text = C.AccountingTokenExternal
-        txtTokenInternal.Text = C.AccountingTokenInternal
+        txtCompanyPublic.Text = C.AccountingCompanyPublic
+        txtCompanyPrivate.Text = C.AccountingCompanyPrivate
+
+        If C.AccountingTokenPublic <> "" Then
+            txtCompanyPublic.ReadOnly = True
+        End If
+        If C.AccountingTokenPrivate <> "" Then
+            txtCompanyPrivate.ReadOnly = True
+        End If
     End Sub
 
     Private Sub SaveCustomer()
@@ -276,16 +299,14 @@ Public Class Users
         params.Add(New SqlParameter("@serviceFee", txtServiceFee.Text))
         params.Add(New SqlParameter("@taxFee", txtTaxFee.Text))
         params.Add(New SqlParameter("@exchangeFee", txtExchangeFee.Text))
-        params.Add(New SqlParameter("@accountingTokenExternal", txtTokenExternal.Text))
-        params.Add(New SqlParameter("@accountingTokenInternal", txtTokenInternal.Text))
+        params.Add(New SqlParameter("@accountingCompanyPublic", txtCompanyPublic.Text))
+        params.Add(New SqlParameter("@accountingCompanyPrivate", txtCompanyPrivate.Text))
 
         C.EntryWallet = txtWallet.Text
         C.ServiceWallet = txtServiceWallet.Text
         C.ServiceFee = txtServiceFee.Text
         C.TaxFee = txtTaxFee.Text
         C.ExchangeFee = txtExchangeFee.Text
-        C.AccountingTokenExternal = txtTokenExternal.Text
-        C.AccountingTokenInternal = txtTokenInternal.Text
 
         SessionBasket.Visitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor
@@ -315,4 +336,5 @@ Public Class Users
         ' Passed all checks.
         Return True
     End Function
+
 End Class

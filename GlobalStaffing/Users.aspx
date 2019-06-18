@@ -47,6 +47,21 @@
             document.getElementById("<%=hAction.ClientID %>").value = "customer";
             __doPostBack('<%= updUsers.ClientID  %>', '');
         }
+
+        function getQBURL(id) {
+            document.getElementById("<%=hAction.ClientID %>").value = "qbURL";
+            document.getElementById("<%=hActionValue.ClientID %>").value = id;
+            __doPostBack('<%= updUsers.ClientID  %>', '');
+        }
+
+        var prm = Sys.WebForms.PageRequestManager.getInstance();
+        prm.add_endRequest(function (s, e) {
+            console.log(document.getElementById("<%=hRedirect.ClientID %>").value);
+            if (document.getElementById("<%=hRedirect.ClientID%>").value != '') {
+                window.open(document.getElementById("<%=hRedirect.ClientID%>").value);
+                document.getElementById("<%=hRedirect.ClientID%>").value = '';
+            }
+        });
     </script>
 
     <div Class="grid_regular borderRadius shadow-normal">
@@ -61,10 +76,10 @@
 
     <asp:UpdatePanel ID="updUsers" runat="server">
     <ContentTemplate>
-
         
         <asp:HiddenField ID="hAction" runat="server" />
         <asp:HiddenField ID="hActionValue" runat="server" />
+        <asp:HiddenField ID="hRedirect" runat="server" />
 
         <div id="divUsers" runat="server">
         </div>
@@ -74,7 +89,7 @@
             <h4>Customer Info</h4>
             <table width="100%" cellpadding="3">
                 <tr>
-                    <td valign="top" width="400px">
+                    <td valign="top" width="300px" style="white-space: nowrap">
                         Balance Wallet <asp:TextBox ID="txtWallet" runat="server" CssClass="form-control"></asp:TextBox>
                         <br />
                         Private Key <asp:TextBox ID="txtPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
@@ -82,18 +97,26 @@
                         Service Wallet <asp:TextBox ID="txtServiceWallet" runat="server" CssClass="form-control"></asp:TextBox>
                         <br />
                     </td>
-                    <td valign="top">
+                    <td valign="top" style="white-space: nowrap">
                         Service Fee %<asp:TextBox ID="txtServiceFee" runat="server" CssClass="form-control"></asp:TextBox>
                         <br />
                         Tax Fee %<asp:TextBox ID="txtTaxFee" runat="server" CssClass="form-control"></asp:TextBox>
                         <br />
                         Exchange Fee %<asp:TextBox ID="txtExchangeFee" runat="server" CssClass="form-control"></asp:TextBox>
                     </td>
-                    <td valign="top">
-                        Accounting Token External<asp:TextBox ID="txtTokenExternal" runat="server" CssClass="form-control"></asp:TextBox>
-                        <br />
-                        Accounting Token Internal<asp:TextBox ID="txtTokenInternal" runat="server" CssClass="form-control"></asp:TextBox>
+                </tr>
+                <tr>
+                    <td valign="top" width="300px"  style="white-space: nowrap">
+                        Accounting Company Public<asp:TextBox ID="txtCompanyPublic" runat="server" CssClass="form-control"></asp:TextBox> 
+                        <%If txtCompanyPublic.Text = "" Then  %>
+                        <button id="butPublicToken" type="button" onclick="getQBURL(1)" >Get Token</button>
+                        <%End if %>
                     </td>
+                    <td valign="top" width="300px"  style="white-space: nowrap">
+                        Accounting Company Private<asp:TextBox ID="txtCompanyPrivate" runat="server" CssClass="form-control"></asp:TextBox> 
+                        <%If txtCompanyPrivate.Text = "" Then  %>
+                        <button id="butPrivateToken" type="button" onclick="getQBURL(2)" >Get Token</button>
+                        <%End if %>
                 </tr>
             </table>
             <input id="butSaveCustomer" type="button" value="Save" onclick="javascript:void(saveCustomer())" class="btn btn-primary" />

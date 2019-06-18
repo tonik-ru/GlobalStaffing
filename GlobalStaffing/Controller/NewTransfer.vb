@@ -8,7 +8,7 @@ Public Class NewTransfer
     Public Property InvoiceNumber As String
     Public Property InvoceDate As DateTime
     Public Property PO As String
-    Public Property Speed As Byte
+    Public Property Speed As eTransferSpeed
 
     Public Property PrivateInvoice As Invoice
     Public Property PublicInvoice As Invoice
@@ -27,4 +27,11 @@ Public Class NewTransfer
             PrivateInvoice.Items.Add(New InvoiceItem)
         End If
     End Sub
+
+    Public Enum eTransferSpeed
+        Normal = 0
+        Fast = 1
+        VeryFast = 2
+        Urgent = 3
+    End Enum
 End Class

@@ -95,24 +95,6 @@ Partial Public Class Transactions
     Protected WithEvents choScheduleProfile As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
-    '''butSearchSchedule control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents butSearchSchedule As Global.System.Web.UI.WebControls.Button
-    
-    '''<summary>
-    '''divSchedule control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents divSchedule As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
-    '''<summary>
     '''cboType control.
     '''</summary>
     '''<remarks>
@@ -165,24 +147,6 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboInvoice As Global.System.Web.UI.WebControls.DropDownList
-    
-    '''<summary>
-    '''butSearchTransactions control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents butSearchTransactions As Global.System.Web.UI.WebControls.Button
-    
-    '''<summary>
-    '''divTransactions control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents divTransactions As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
     '''txtFile control.

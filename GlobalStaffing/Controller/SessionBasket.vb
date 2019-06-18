@@ -331,28 +331,6 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Property LastTransactionReport() As DataTable
-        Get
-            Dim DT As DataTable = CType(Web.HttpContext.Current.Items("LastTransactionReport"), DataTable)
-            If DT IsNot Nothing Then
-                Return DT
-            End If
-
-            Web.HttpContext.Current.Items("LastTransactionReport") = DT
-            Return DT
-        End Get
-        Set(value As DataTable)
-            Dim key As String = "LastTransactionReport" & CurrentVisitor.Customer.ID
-            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            If value Is Nothing Then
-                cache.Remove(key)
-                Web.HttpContext.Current.Items.Remove("LastTransactionReport")
-            Else
-                cache.Insert(key, value, New CreatePolicy(60, True), True, False)
-            End If
-        End Set
-    End Property
-
     Public Shared Function AvailableFunds() As Decimal
         Dim id As Integer = CurrentVisitor()?.Customer?.ID
 
