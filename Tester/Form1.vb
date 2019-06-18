@@ -2,8 +2,8 @@
 Imports GlobalStaffingCrypto
 
 Public Class Form1
-    Private Sub btnTest_Click(sender As Object, e As EventArgs) Handles btnTest.Click
-        txtRate.Text = Global.GlobalStaffing.CoinRates.GetRateCoinMarketCap(txtFrom.Text, txtTo.Text)
+    Private Async Sub btnTest_Click(sender As Object, e As EventArgs) Handles btnTest.Click
+        txtRate.Text = Await Global.GlobalStaffing.CoinRates.GetRateCoinMarketCapAsync(txtFrom.Text, txtTo.Text)
     End Sub
 
     Private Sub btnTest2_Click(sender As Object, e As EventArgs) Handles btnTest2.Click

@@ -36,7 +36,15 @@ Public Class Crypto
 
     Public Shared Async Function GetEstimateTransactionFeeAsync(toAddress As String, coin As CryptoCoin, amount As Decimal) As Task(Of BigInteger)
         If True Then 'replace with check for ethereum blockchain
-            Await Eth.GetEstimateTransactionFeeAsync(toAddress, coin, amount)
+            Return Await Eth.GetEstimateTransactionFeeAsync(toAddress, coin, amount)
         End If
+        Return Nothing
+    End Function
+
+    Public Shared Async Function GetTransactionStatusAsync(txID As String, coin As CryptoCoin) As Task(Of Integer)
+        If True Then
+            Return Await Eth.GetTransactionStatusAsync(txID, coin)
+        End If
+        Return Nothing
     End Function
 End Class

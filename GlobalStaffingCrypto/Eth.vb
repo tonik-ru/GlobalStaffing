@@ -46,6 +46,16 @@ Public Class Eth
         Return result
     End Function
 
+    Friend Shared Async Function GetTransactionStatusAsync(txID As String, coin As CryptoCoin) As Task(Of Integer)
+        Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+        Dim T = Await web3.Eth.Transactions.GetTransactionByHash.SendRequestAsync(txID)
+        If T Is Nothing Then Return 3 ' Cancelled
+        Dim txBlockID = T.BlockNumber.Value
+        Dim LastBlockID = (Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync()).Value
+        If (LastBlockID - txBlockID) > 6 Then Return 2 ' Completed
+        Return 4 ' Processing
+    End Function
+
     Friend Shared Async Function GetEstimateTransactionFeeAsync(toAddress As String, coin As CryptoCoin, amount As Decimal) As Task(Of BigInteger)
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         Dim gasPrice = (Await web3.Eth.GasPrice.SendRequestAsync().ConfigureAwait(False)).Value

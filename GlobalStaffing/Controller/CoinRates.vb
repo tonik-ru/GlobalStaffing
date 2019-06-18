@@ -1,4 +1,6 @@
-﻿Public Class CoinRates
+﻿Imports System.Threading.Tasks
+
+Public Class CoinRates
 
     Private Shared Property CoinMarketCapApiKey As String
 
@@ -33,4 +35,15 @@
         End Try
 
     End Function
+
+    Public Shared Async Function GetAmountFromFiatAsync(coinCode As String, fiatCode As String, fiatAmount As Decimal) As Task(Of Decimal)
+        Dim rate As Decimal = Await GetRateCoinMarketCapAsync(coinCode, fiatCode).ConfigureAwait(False)
+        Return fiatAmount / rate
+    End Function
+
+    Public Shared Async Function GetAmountFromCoinAsync(coinCode As String, fiatCode As String, Amount As Decimal) As Task(Of Decimal)
+        Dim rate As Decimal = Await GetRateCoinMarketCapAsync(coinCode, fiatCode).ConfigureAwait(False)
+        Return Amount * rate
+    End Function
+
 End Class
