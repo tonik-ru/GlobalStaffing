@@ -49,7 +49,7 @@ namespace QbOnline
 #endif
 
         //private const string RedirectUrl = "https://developer.intuit.com/v2/OAuth2Playground/RedirectUrl";
-        private const string RedirectUrl = "http://www.globalstaffing.io/test.aspx";
+        private const string RedirectUrl = "http://www.globalstaffing.io/qbToken.aspx";
         private const string Scope = "com.intuit.quickbooks.accounting";
 
         #endregion
@@ -97,7 +97,8 @@ namespace QbOnline
 #else
                 //production
                 //production
-                context.IppConfiguration.BaseUrl.Qbo = "https://quickbooks.api.intuit.com/";
+                //context.IppConfiguration.BaseUrl.Qbo = "https://quickbooks.api.intuit.com/";
+                context.IppConfiguration.BaseUrl.Qbo = "https://sandbox-quickbooks.api.intuit.com/";
 #endif
 
                 context.IppConfiguration.Logger.RequestLog.EnableRequestResponseLogging = true;
