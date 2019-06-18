@@ -1,7 +1,7 @@
 ﻿<div id="traInvoice~id~" class="tra_invoice borderRadius shadow-normal" data-id="~id~">
     <input type="hidden" id="hInvoiceID~id~" name="hInvoiceID~id~" value="~invoiceID~" />
     <input type="hidden" id="hrows~id~" name="hrows~id~" class="hrows" value="1" />
-    <span class="h4" onclick="toggeActive(this, '-1', false, false)">~invoiceName~<div class="invoiceToolbar"><a href="javascript:void(0)" class="invTlbr clone" onclick="invoiceClonePrivate(this)">Clone Private</a><a href="javascript:void(0)" class="invTlbr reset" onclick="invoiceResetItems(this)">Reset</a></div> </span>
+    <span class="h4" onclick="toggleActive(this, '-1', false, false)">~invoiceName~<div class="invoiceToolbar"><a href="javascript:void(0)" class="invTlbr clone" onclick="invoiceClonePrivate(this)">Clone Private</a><a href="javascript:void(0)" class="invTlbr reset" onclick="invoiceResetItems(this)">Reset</a></div> </span>
     <div class="tra_invoice_body">
         ~fields~
 
