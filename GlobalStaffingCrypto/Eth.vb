@@ -12,6 +12,15 @@ Imports Nethereum.Web3.Accounts
 
 Public Class Eth
 
+    ''' <summary>
+    ''' Get new infura credentials:
+    ''' go to https://infura.io/register
+    ''' register new account and then create new project
+    ''' get endpoint string and set EthUrl app setting
+    ''' get project secret and set EthPassword app setting
+    ''' set EthUsername app setting as empty string
+    ''' </summary>
+
     Private Shared blockDates As Dictionary(Of BigInteger, DateTime)
     Private Shared blockRemoveDates As Dictionary(Of BigInteger, DateTime)
     Private Shared ReadOnly ReferenceDate As Date
