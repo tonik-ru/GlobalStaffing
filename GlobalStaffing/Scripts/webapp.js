@@ -97,6 +97,9 @@ function gridEditRow(element, id) {
         el.parentElement.querySelector("table").classList.add("editing");
     }
     title = "Edit";
+    if (id == -1) {
+        title = "Add";
+    }
     postAjax(window.location.pathname, { action: 'edit', id: id }, function (data) {
         content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this," + id + ")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
         //console.log(data);
@@ -496,7 +499,31 @@ function getQBLookup(x) {
             url: window.location.pathname + "?action=getQBlookup",
             data: { type: x.value },
             success: function (data) {
-                debugger;
+                var d = JSON.parse(data);
+                var v = document.getElementById("cboVendor");
+                var c = document.getElementById("txtCategory");
+                var count = 0;
+                d.forEach((a) => {
+                    count += 1;
+                    if (a == null) {
+                        if (count == 1) {
+                            v.innerHTML = "";
+                        } else if (count == 2) {
+                            c.innerHTML = "";
+                        }
+                    } else {
+                        a.forEach((i) => {
+                            var opt = document.createElement('option');
+                            opt.value = i.ID;
+                            opt.innerHTML = i.Value;
+                            if (count == 1) {
+                                v.appendChild(opt);
+                            } else if (count == 2) {
+                                c.appendChild(opt);
+                            }
+                        });
+                    }
+                });
             },
             error: function (data) {
 
