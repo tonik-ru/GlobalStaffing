@@ -58,9 +58,10 @@
                     url: window.location.pathname + "?action=renderInvoice",
                     data: { type : type, id : id },
                     success: function (data) {
+                        var content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='popupSaveInvoice()' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>"; 
                         overlayBox.setup({
-                            content: data,
-                            width: 600,
+                            content: content,
+                            width: 1000,
                             customclass: "editModule passChange",
                             title: "Invoice"
                         });                       
@@ -89,6 +90,9 @@
             });
         }
 
+        function popupSaveInvoice() {
+
+        }
 
 
         function editNote(note, id) {
