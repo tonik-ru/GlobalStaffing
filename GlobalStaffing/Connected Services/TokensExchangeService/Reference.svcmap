@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ReferenceGroup xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" ID="1a0c5dc3-42d2-470b-a4e5-01942235eb23" xmlns="urn:schemas-microsoft-com:xml-wcfservicemap">
+  <ClientOptions>
+    <GenerateAsynchronousMethods>false</GenerateAsynchronousMethods>
+    <GenerateTaskBasedAsynchronousMethod>true</GenerateTaskBasedAsynchronousMethod>
+    <EnableDataBinding>true</EnableDataBinding>
+    <ExcludedTypes />
+    <ImportXmlTypes>false</ImportXmlTypes>
+    <GenerateInternalTypes>false</GenerateInternalTypes>
+    <GenerateMessageContracts>false</GenerateMessageContracts>
+    <NamespaceMappings />
+    <CollectionMappings />
+    <GenerateSerializableTypes>true</GenerateSerializableTypes>
+    <Serializer>Auto</Serializer>
+    <UseSerializerForFaults>true</UseSerializerForFaults>
+    <ReferenceAllAssemblies>true</ReferenceAllAssemblies>
+    <ReferencedAssemblies />
+    <ReferencedDataContractTypes />
+    <ServiceContractMappings />
+  </ClientOptions>
+  <MetadataSources>
+    <MetadataSource Address="http://144.168.49.225:23505/TokensExchangeService/" Protocol="http" SourceId="1" />
+  </MetadataSources>
+  <Metadata>
+    <MetadataFile FileName="item.xsd" MetadataType="Schema" ID="7fc7dcb4-d9c9-416e-b320-c368938f5bb3" SourceId="1" SourceUrl="http://144.168.49.225:23505/TokensExchangeService/?xsd=xsd1" />
+    <MetadataFile FileName="item1.xsd" MetadataType="Schema" ID="68183cf7-e150-4840-88ed-b3f46e8e33c3" SourceId="1" SourceUrl="http://144.168.49.225:23505/TokensExchangeService/?xsd=xsd2" />
+    <MetadataFile FileName="TokensExchangeService.wsdl" MetadataType="Wsdl" ID="5b96332b-49df-4b82-84d4-df8eac7f5e84" SourceId="1" SourceUrl="http://144.168.49.225:23505/TokensExchangeService/?wsdl" />
+    <MetadataFile FileName="item2.xsd" MetadataType="Schema" ID="a536a811-9a3c-409f-abce-5b2250e10079" SourceId="1" SourceUrl="http://144.168.49.225:23505/TokensExchangeService/?xsd=xsd0" />
+    <MetadataFile FileName="item.disco" MetadataType="Disco" ID="24099569-fb75-4606-a9e3-639a43e468e1" SourceId="1" SourceUrl="http://144.168.49.225:23505/TokensExchangeService/?disco" />
+  </Metadata>
+  <Extensions>
+    <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />
+    <ExtensionFile FileName="configuration.svcinfo" Name="configuration.svcinfo" />
+  </Extensions>
+</ReferenceGroup>

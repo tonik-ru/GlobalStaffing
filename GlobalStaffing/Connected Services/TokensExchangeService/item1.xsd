@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="http://144.168.49.225:23505/TokensExchangeService/?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+  <xs:complexType name="CreateExchangeTaskRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Deadline" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="Exchange" type="tns:Exchange" />
+      <xs:element minOccurs="0" name="ExchangeApiKey" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ExchangeApiSecret" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="FromAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="InputContractAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="OuputContractAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ToAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Urgency" type="tns:ExchangeUrgency" />
+      <xs:element minOccurs="0" name="WalletPrivateKey" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="CreateExchangeTaskRequest" nillable="true" type="tns:CreateExchangeTaskRequest" />
+  <xs:simpleType name="Exchange">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Binance">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">1</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="Exchange" nillable="true" type="tns:Exchange" />
+  <xs:simpleType name="ExchangeUrgency">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Level1">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">1</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="Level2">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">2</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="Level3">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">3</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="Level4">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">4</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="ExchangeUrgency" nillable="true" type="tns:ExchangeUrgency" />
+  <xs:complexType name="CreateExchangeTaskResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="EstimatedFinishDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="CreateExchangeTaskResult" nillable="true" type="tns:CreateExchangeTaskResult" />
+  <xs:complexType name="ExchangeTaskStatus">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="DonePercent" type="xs:double" />
+      <xs:element minOccurs="0" name="EstimatedFinishDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="ExchangeAmount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
+      <xs:element minOccurs="0" name="LeftAmount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="LockedAmount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="ProcessedAmount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="WithdrawDate" nillable="true" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="WithdrawTxId" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ExchangeTaskStatus" nillable="true" type="tns:ExchangeTaskStatus" />
+</xs:schema>

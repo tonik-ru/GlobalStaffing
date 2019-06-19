@@ -473,7 +473,7 @@ function enterTotalAmount(x) {
                     $.ajax({
                         type: "POST",
                         url: window.location.pathname + "?action=transferETA",
-                        data: "",
+                        data: { amount: amount, urgency: urgency },
                         success: function (data) {
                             c.innerHTML = data;
                         },
