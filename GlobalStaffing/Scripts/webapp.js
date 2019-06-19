@@ -85,8 +85,9 @@ function postAjax(url, data, success) {
 //postAjax('http://foo.bar/', { p1: 1, p2: 'Hello World' }, function (data) { console.log(data); });
 
 
-
+var loading = document.querySelector(".loadingAnimation");
 function gridEditRow(element, id) {
+    loading ? loading.classList.add("visible") : void 0;
     let el = element;
     let title = "";
     var content = "";
@@ -101,6 +102,7 @@ function gridEditRow(element, id) {
         title = "Add";
     }
     postAjax(window.location.pathname, { action: 'edit', id: id }, function (data) {
+        loading ? loading.classList.remove("visible") : void 0;
         content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this," + id + ")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
         //console.log(data);
         overlayBox.setup({
