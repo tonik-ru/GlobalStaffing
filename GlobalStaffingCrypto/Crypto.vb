@@ -47,4 +47,66 @@ Public Class Crypto
         End If
         Return Nothing
     End Function
+
+    Private Shared _apiKey As String
+    Private Shared ReadOnly Property BinanceApiKey As String
+        Get
+            If String.IsNullOrEmpty(_apiKey) Then
+                Dim reader = New System.Configuration.AppSettingsReader
+                _apiKey = reader.GetValue("BinanceApiKey", GetType(String))
+            End If
+            Return _apiKey
+        End Get
+    End Property
+    Private Shared _apiSecret As String
+    Private Shared ReadOnly Property BinanceApiSecret As String
+        Get
+            If String.IsNullOrEmpty(_apiSecret) Then
+                Dim reader = New System.Configuration.AppSettingsReader
+                _apiSecret = reader.GetValue("BinanceApiSecret", GetType(String))
+            End If
+            Return _apiSecret
+        End Get
+    End Property
+
+    Public Shared Async Function Exchange(fromAddress As String, privateKey As String, toAddress As String, fromCoin As CryptoCoin, toCoin As CryptoCoin, deadline As Date, urgency As Integer, amount As Decimal) As Task(Of ExchangeTaskResult)
+        Dim ec As New ExchangeService.TokensExchangeServiceClient()
+        Dim req As New ExchangeService.CreateExchangeTaskRequest With {
+            .Amount = amount,
+            .Deadline = deadline,
+            .Exchange = ExchangeService.Exchange.Binance,
+            .ExchangeApiKey = BinanceApiKey,
+            .ExchangeApiSecret = BinanceApiSecret,
+            .ExtensionData = Nothing,
+            .FromAddress = fromAddress,
+            .InputContractAddress = fromCoin.ContractAddress,
+            .OuputContractAddress = toCoin.ContractAddress,
+            .ToAddress = toAddress,
+            .Urgency = urgency + 1,
+            .WalletPrivateKey = privateKey
+            }
+
+        Dim res = Await ec.CreateExchangeTaskAsync(req).ConfigureAwait(False)
+        Dim ret As New ExchangeTaskResult
+        ret.TaskID = res.ExchangeTaskId
+        ret.EstimatedFinishDate = res.EstimatedFinishDate
+        Return ret
+    End Function
+
+    Public Shared Async Function GetExchangeStatusAsync(exchangeTaskID As Integer) As Task(Of ExchangeTaskResult)
+        Dim ec As New ExchangeService.TokensExchangeServiceClient()
+        Dim status = Await ec.GetExchangeTaskStatusAsync(exchangeTaskID).ConfigureAwait(False)
+        Dim ret As New ExchangeTaskResult
+        ret.TaskID = status.ExchangeTaskId
+        ret.EstimatedFinishDate = status.EstimatedFinishDate
+        ret.PercentDone = status.DonePercent
+        ret.txID = status.WithdrawTxId
+        ret.Amount = status.Amount
+        ret.ExchangeAmount = status.ExchangeAmount
+        ret.LeftAmount = status.LeftAmount
+        ret.LockedAmount = status.LockedAmount
+        ret.ProcessedAmount = status.ProcessedAmount
+        ret.WithdrawDate = status.WithdrawDate
+        Return ret
+    End Function
 End Class

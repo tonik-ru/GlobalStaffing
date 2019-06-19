@@ -1,0 +1,12 @@
+﻿Public Class ExchangeTaskResult
+    Public Property TaskID As Integer
+    Public Property EstimatedFinishDate As Date
+    Public Property PercentDone As Double
+    Public Property txID As String
+    Public Property Amount As Decimal
+    Public Property ExchangeAmount As Decimal
+    Public Property LeftAmount As Decimal
+    Public Property LockedAmount As Decimal
+    Public Property ProcessedAmount As Decimal
+    Public Property WithdrawDate As Date?
+End Class

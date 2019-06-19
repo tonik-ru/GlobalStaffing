@@ -7,32 +7,32 @@
       <xsd:import schemaLocation="http://144.168.49.225:23505/TokensExchangeService/?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" />
     </xsd:schema>
   </wsdl:types>
-  <wsdl:message name="ITokensExchangeService_GetData_InputMessage">
-    <wsdl:part name="parameters" element="tns:GetData" />
-  </wsdl:message>
-  <wsdl:message name="ITokensExchangeService_GetData_OutputMessage">
-    <wsdl:part name="parameters" element="tns:GetDataResponse" />
-  </wsdl:message>
   <wsdl:message name="ITokensExchangeService_CreateExchangeTask_InputMessage">
     <wsdl:part name="parameters" element="tns:CreateExchangeTask" />
   </wsdl:message>
   <wsdl:message name="ITokensExchangeService_CreateExchangeTask_OutputMessage">
     <wsdl:part name="parameters" element="tns:CreateExchangeTaskResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetExchangeTaskStatus_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetExchangeTaskStatus" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetExchangeTaskStatus_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetExchangeTaskStatusResponse" />
+  </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
-    <wsdl:operation name="GetData">
-      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetData" message="tns:ITokensExchangeService_GetData_InputMessage" />
-      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetDataResponse" message="tns:ITokensExchangeService_GetData_OutputMessage" />
-    </wsdl:operation>
     <wsdl:operation name="CreateExchangeTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTaskResponse" message="tns:ITokensExchangeService_CreateExchangeTask_OutputMessage" />
     </wsdl:operation>
+    <wsdl:operation name="GetExchangeTaskStatus">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatus" message="tns:ITokensExchangeService_GetExchangeTaskStatus_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusResponse" message="tns:ITokensExchangeService_GetExchangeTaskStatus_OutputMessage" />
+    </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
     <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
-    <wsdl:operation name="GetData">
-      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetData" style="document" />
+    <wsdl:operation name="CreateExchangeTask">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>
@@ -40,8 +40,8 @@
         <soap:body use="literal" />
       </wsdl:output>
     </wsdl:operation>
-    <wsdl:operation name="CreateExchangeTask">
-      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" style="document" />
+    <wsdl:operation name="GetExchangeTaskStatus">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatus" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

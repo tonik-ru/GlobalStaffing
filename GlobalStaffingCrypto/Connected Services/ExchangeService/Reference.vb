@@ -55,6 +55,9 @@ Namespace ExchangeService
         Private ToAddressField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private UrgencyField As ExchangeService.ExchangeUrgency
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private WalletPrivateKeyField As String
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
@@ -185,6 +188,19 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Urgency() As ExchangeService.ExchangeUrgency
+            Get
+                Return Me.UrgencyField
+            End Get
+            Set
+                If (Me.UrgencyField.Equals(value) <> true) Then
+                    Me.UrgencyField = value
+                    Me.RaisePropertyChanged("Urgency")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property WalletPrivateKey() As String
             Get
                 Return Me.WalletPrivateKeyField
@@ -213,6 +229,23 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         Binance = 1
+    End Enum
+    
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="ExchangeUrgency", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
+    Public Enum ExchangeUrgency As Integer
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Level1 = 1
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Level2 = 2
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Level3 = 3
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Level4 = 4
     End Enum
     
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _
@@ -278,21 +311,212 @@ Namespace ExchangeService
         End Sub
     End Class
     
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="ExchangeTaskStatus", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class ExchangeTaskStatus
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AmountField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private DonePercentField As Double
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private EstimatedFinishDateField As Date
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExchangeAmountField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExchangeTaskIdField As Integer
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private LeftAmountField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private LockedAmountField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ProcessedAmountField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private WithdrawDateField As System.Nullable(Of Date)
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private WithdrawTxIdField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Amount() As Decimal
+            Get
+                Return Me.AmountField
+            End Get
+            Set
+                If (Me.AmountField.Equals(value) <> true) Then
+                    Me.AmountField = value
+                    Me.RaisePropertyChanged("Amount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property DonePercent() As Double
+            Get
+                Return Me.DonePercentField
+            End Get
+            Set
+                If (Me.DonePercentField.Equals(value) <> true) Then
+                    Me.DonePercentField = value
+                    Me.RaisePropertyChanged("DonePercent")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property EstimatedFinishDate() As Date
+            Get
+                Return Me.EstimatedFinishDateField
+            End Get
+            Set
+                If (Me.EstimatedFinishDateField.Equals(value) <> true) Then
+                    Me.EstimatedFinishDateField = value
+                    Me.RaisePropertyChanged("EstimatedFinishDate")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExchangeAmount() As Decimal
+            Get
+                Return Me.ExchangeAmountField
+            End Get
+            Set
+                If (Me.ExchangeAmountField.Equals(value) <> true) Then
+                    Me.ExchangeAmountField = value
+                    Me.RaisePropertyChanged("ExchangeAmount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExchangeTaskId() As Integer
+            Get
+                Return Me.ExchangeTaskIdField
+            End Get
+            Set
+                If (Me.ExchangeTaskIdField.Equals(value) <> true) Then
+                    Me.ExchangeTaskIdField = value
+                    Me.RaisePropertyChanged("ExchangeTaskId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property LeftAmount() As Decimal
+            Get
+                Return Me.LeftAmountField
+            End Get
+            Set
+                If (Me.LeftAmountField.Equals(value) <> true) Then
+                    Me.LeftAmountField = value
+                    Me.RaisePropertyChanged("LeftAmount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property LockedAmount() As Decimal
+            Get
+                Return Me.LockedAmountField
+            End Get
+            Set
+                If (Me.LockedAmountField.Equals(value) <> true) Then
+                    Me.LockedAmountField = value
+                    Me.RaisePropertyChanged("LockedAmount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ProcessedAmount() As Decimal
+            Get
+                Return Me.ProcessedAmountField
+            End Get
+            Set
+                If (Me.ProcessedAmountField.Equals(value) <> true) Then
+                    Me.ProcessedAmountField = value
+                    Me.RaisePropertyChanged("ProcessedAmount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property WithdrawDate() As System.Nullable(Of Date)
+            Get
+                Return Me.WithdrawDateField
+            End Get
+            Set
+                If (Me.WithdrawDateField.Equals(value) <> true) Then
+                    Me.WithdrawDateField = value
+                    Me.RaisePropertyChanged("WithdrawDate")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property WithdrawTxId() As String
+            Get
+                Return Me.WithdrawTxIdField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.WithdrawTxIdField, value) <> true) Then
+                    Me.WithdrawTxIdField = value
+                    Me.RaisePropertyChanged("WithdrawTxId")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0"),  _
      System.ServiceModel.ServiceContractAttribute(ConfigurationName:="ExchangeService.ITokensExchangeService")>  _
     Public Interface ITokensExchangeService
-        
-        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetData", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetDataResponse")>  _
-        Function GetData(ByVal value As Integer) As String
-        
-        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetData", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetDataResponse")>  _
-        Function GetDataAsync(ByVal value As Integer) As System.Threading.Tasks.Task(Of String)
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/CreateExchangeTask", ReplyAction:="http://tempuri.org/ITokensExchangeService/CreateExchangeTaskResponse")>  _
         Function CreateExchangeTask(ByVal req As ExchangeService.CreateExchangeTaskRequest) As ExchangeService.CreateExchangeTaskResult
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/CreateExchangeTask", ReplyAction:="http://tempuri.org/ITokensExchangeService/CreateExchangeTaskResponse")>  _
         Function CreateExchangeTaskAsync(ByVal req As ExchangeService.CreateExchangeTaskRequest) As System.Threading.Tasks.Task(Of ExchangeService.CreateExchangeTaskResult)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatus", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusResponse")>  _
+        Function GetExchangeTaskStatus(ByVal exchangeTaskId As Integer) As ExchangeService.ExchangeTaskStatus
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatus", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusResponse")>  _
+        Function GetExchangeTaskStatusAsync(ByVal exchangeTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.ExchangeTaskStatus)
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -326,20 +550,20 @@ Namespace ExchangeService
             MyBase.New(binding, remoteAddress)
         End Sub
         
-        Public Function GetData(ByVal value As Integer) As String Implements ExchangeService.ITokensExchangeService.GetData
-            Return MyBase.Channel.GetData(value)
-        End Function
-        
-        Public Function GetDataAsync(ByVal value As Integer) As System.Threading.Tasks.Task(Of String) Implements ExchangeService.ITokensExchangeService.GetDataAsync
-            Return MyBase.Channel.GetDataAsync(value)
-        End Function
-        
         Public Function CreateExchangeTask(ByVal req As ExchangeService.CreateExchangeTaskRequest) As ExchangeService.CreateExchangeTaskResult Implements ExchangeService.ITokensExchangeService.CreateExchangeTask
             Return MyBase.Channel.CreateExchangeTask(req)
         End Function
         
         Public Function CreateExchangeTaskAsync(ByVal req As ExchangeService.CreateExchangeTaskRequest) As System.Threading.Tasks.Task(Of ExchangeService.CreateExchangeTaskResult) Implements ExchangeService.ITokensExchangeService.CreateExchangeTaskAsync
             Return MyBase.Channel.CreateExchangeTaskAsync(req)
+        End Function
+        
+        Public Function GetExchangeTaskStatus(ByVal exchangeTaskId As Integer) As ExchangeService.ExchangeTaskStatus Implements ExchangeService.ITokensExchangeService.GetExchangeTaskStatus
+            Return MyBase.Channel.GetExchangeTaskStatus(exchangeTaskId)
+        End Function
+        
+        Public Function GetExchangeTaskStatusAsync(ByVal exchangeTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.ExchangeTaskStatus) Implements ExchangeService.ITokensExchangeService.GetExchangeTaskStatusAsync
+            Return MyBase.Channel.GetExchangeTaskStatusAsync(exchangeTaskId)
         End Function
     End Class
 End Namespace

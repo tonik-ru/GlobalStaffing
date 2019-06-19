@@ -127,6 +127,7 @@
     <Compile Include="Crypto.vb" />
     <Compile Include="CryptoCoin.vb" />
     <Compile Include="Eth.vb" />
+    <Compile Include="ExchangeTaskResult.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
     <Compile Include="My Project\Application.Designer.vb">
       <AutoGen>True</AutoGen>
@@ -155,6 +156,9 @@
   <ItemGroup>
     <None Include="app.config" />
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.CreateExchangeTaskResult.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.ExchangeTaskStatus.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
     <None Include="Connected Services\ExchangeService\item.xsd">
