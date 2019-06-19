@@ -377,6 +377,7 @@ function invoiceResetItems(x) {
     });
     hRowCount(parent);
     parent.classList.add("active");
+    traInvoiceAmountCalc("all");
 }
 
 function invoiceClonePrivate(x) {
@@ -427,7 +428,9 @@ function invoiceCopyLastPaid(x) {
                     var privateInvoice = document.getElementById("traInvoice1");
                     if (privateInvoice) {
                         $(privateInvoice).replaceWith(data);
-                        //privateInvoice.querySelector(".tra_invoice_body").innerHTML = data;
+                        var privateInvoice = document.getElementById("traInvoice1");
+                        privateInvoice.classList.add("active");
+                        privateInvoice.querySelector(".copyLastPaid").classList.remove("d-none");
                     }
                 },
                 error: function (data) {
