@@ -1,4 +1,4 @@
-﻿body {background:#F9F9F9; font-family: 'Open Sans', sans-serif;}
+﻿body {background:#F9F9F9; font-family: 'Open Sans', sans-serif; font-size:14px; color:#13171E;}
 
 /* general styles*/
 .borderRadius {border-radius:5px;}
@@ -266,7 +266,7 @@ html.mobile .OverlayBox { max-height:100%; height:100vh;}
 .OverlayBoxWrapper.full .OverlayBox {text-align:center; height:100%; width:100% !important;}
 .OverlayBoxWrapper.full .OverlayBox .ModalBoxContent {margin-left:auto; margin-right:auto; width:100% !important; height:100%;}
 .OverlayBoxClose { cursor: pointer; position: absolute; right:-10px; top: -40px; width:40px; height:40px; z-index: 1001; text-align:center;}
-.OverlayBoxClose svg { color: white; width:28px; height:28px; display:block; text-align:center; margin:6px auto;}
+.OverlayBoxClose svg { color: white; width:18px; height:28px; display:block; text-align:center; margin:6px auto;}
 .OverlayBoxClose:hover svg {color:#e0e0e0;}
 .OverlayBoxWrapper.full .OverlayBoxClose svg { color:black; display: block; width: 50px; height: 35px; margin: 14px auto; }
 .OverlayBoxWrapper.full .OverlayBoxClose:hover svg {color:#ccc;}
@@ -303,7 +303,12 @@ body.overlayBoxBlurBG form#Form {filter: blur(5px);}
 
 .OverlayBox form .form-group {margin-bottom:7px;}
 
-
+.editModuleFooter {text-align:center;}
+.editModuleFooter a {font-size:14px; padding:10px 20px; background:none; color:#13171E; border:2px solid black !important; font-weight:600;}
+.editModuleFooter a.btn-primary {border-color:#016EF1 !important;color:#016EF1;}
+.editModuleFooter a.btn-primary:hover {color:white;}
+.editModuleFooter a.btn-danger {color:black;}
+.editModuleFooter a.btn-danger:hover, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled):active, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled).active {color:white; background:black;}
 
 /* UNIVERSAL LOADER LOADING ANIMATION*/
 .loadingAnimation {width:100%; height:100%; position:fixed; top:0; left:0; z-index:9999; background-color: rgba(255, 255, 255, 0.7); background-position:center center; display:none;}
