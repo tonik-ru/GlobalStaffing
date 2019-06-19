@@ -131,6 +131,8 @@
         x0 = ex => (document.querySelector(ex));
     </script>
     
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700&display=swap" rel="stylesheet">
+
 </head>
 <body id="Body" runat="server">
      <div class="loadingAnimation"></div>

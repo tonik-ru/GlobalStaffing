@@ -1,4 +1,4 @@
-﻿body {background:#F9F9F9;}
+﻿body {background:#F9F9F9; font-family: 'Open Sans', sans-serif;}
 
 /* general styles*/
 .borderRadius {border-radius:5px;}
@@ -194,7 +194,7 @@ table.cell-valignMiddle tr td {vertical-align:middle;}
 .tra_b1 .col-form-label {text-align:right;}
 .tra_top .form-group {margin-bottom:5px;}
 .tra_top .form-control {font-size:14px;}
-.tra_mid {margin:20px 0; display:table; width:100%;}
+.tra_mid {margin:20px 0; display:table; width:100%; min-height:400px;}
 .tra_invoice {background:white; margin:20px 0; padding:0;}
 .tra_invoice span.h4 {padding:20px; margin:0; display:block; cursor:pointer; font-size:22px; line-height:22px; position:relative;}
 .tra_invoice span.h4:hover {background:#f9f9f9;}
@@ -244,9 +244,9 @@ a.tra_invoice_fields_add svg {width:20px; height:20px; position:absolute; top:ca
 
 .tra_bottom_action {display:table; width:100%; max-width:400px; margin:0 auto; margin-bottom:50px;}
 .tra_btm_totalLbl {display:table; width:auto; clear:both; margin:0 auto 5px auto; font-size:13px; font-weight:600;}
-.tra_bottom_action .input-group {clear:both; margin:0 auto 20px auto; width:170px;}
-.tra_bottom_action .input-group .input-group-text {border-top-left-radius:25px; border-bottom-left-radius:25px; width:40px; text-align:center; padding:0 18px; font-size:18px; line-height:18px;}
-.tra_bottom_action .input-group input {height:46px; padding:10px; border-top-right-radius:25px; border-bottom-right-radius:25px; text-align:center; font-size:16px; font-weight:500; -webkit-appearance:none; -moz-appearance:none; appearance:none;}
+.tra_bottom_action .input-group {clear:both; margin:0 auto 20px auto; width:150px;}
+.tra_bottom_action .input-group .input-group-text {border-top-left-radius:25px; border-bottom-left-radius:25px; width:40px; text-align:center; padding:0 18px; font-size:18px; line-height:18px; font-weight:600;}
+.tra_bottom_action .input-group input {height:46px; padding:10px 10px 10px 2px; border-top-right-radius:25px; border-bottom-right-radius:25px; text-align:center; font-size:16px; font-weight:600; -webkit-appearance:none; -moz-appearance:none; appearance:none;}
 .tra_bottom_action .input-group input[type=number]::-webkit-inner-spin-button, 
 .tra_bottom_action .input-group input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .tra_bottom_action button {padding:15px 70px; height:52px; clear:both; margin:0 auto; border-radius:50px; font-size:16px; line-height:16px; margin-bottom:20px;}
@@ -298,32 +298,6 @@ body.overlayBoxBlurBG form#Form {filter: blur(5px);}
 .OverlayBoxWrapper.full .OverlayBoxClose svg {color:black;}
 .OverlayBox .SearchBox a.searchTrig:hover svg {opacity:0.7;}
 .OverlayBoxWrapper.popupSearchModule .OverlayBoxClose {top: 26px; right:30px;}
-
-.OverlayBox #searchSuggestion {position:relative; padding:30px; display:table; width:100%;}
-.OverlayBox .sceSuggestion { top:20px !important; left:0 !important; width: 100%; background: white; -webkit-overflow-scrolling:touch; overflow:hidden; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; list-style: none !important; margin: 0; padding: 0; position: absolute; z-index: 9999999; }
-.OverlayBox .sceSuggestion * { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;}
-
-.OverlayBox .sceSuggestion h1 {font-size: 15px; font-weight: bold; line-height: 15px; padding: 0 10px; width: 100%; text-align:left; }
-.OverlayBox .sceSuggestion h2 { color: gray; font-size: 12px; line-height: 13px; margin: 0; padding: 0; text-align:left; }
-.OverlayBox .sceSuggestSearch { display: table; list-style: none !Important; margin: 0; padding: 0; width: 100%; text-align:left; }
-.OverlayBox .sceSuggestSearch li { border-bottom: 1px solid #ccc; clear: both; float: left; padding: 7px 10px; width: 100%; }
-.OverlayBox .sceSuggestSearch li.odd { background-color: #fafafa; }
-.OverlayBox .sceSuggestSearch li.even { background-color: white; }
-.OverlayBox .sceSuggestSearch li a {display: block; font-size: 12px; line-height: 13px; margin: 0; padding: 0; text-decoration: none !important;}
-
-.OverlayBox .suggestionProducts { padding-top: 10px; }
-.OverlayBox .sceSuggestProduct { display: table; list-style: none !Important; margin: 0; padding: 0; width: 100%; text-align:left; }
-.OverlayBox .sceSuggestProduct img { background-color: Transparent !important; border: none !Important; color: White !important; height: auto; margin-right: 10px; outline: none !important; width: 50px; }
-.OverlayBox .sceSuggestProduct .sugImgTD {width:60px;}
-.OverlayBox .sceSuggestProduct li { clear: both; float: left; width: 100%; }
-.OverlayBox .sceSuggestProduct li a {display: block; font-size: 12px; line-height: 13px; margin: 0; padding: 5px; text-decoration: none !important; }
-.OverlayBox .sceSuggestProduct li * { font-size: 12px; }
-.OverlayBox .sceSpggestProduct img { display: block; margin-right: 5px; }
-.OverlayBox .sceSuggestProduct li a table {width:100%;}
-
-.OverlayBox .sceSuggestProduct li:hover { background: #eeeeee; }
-.OverlayBox .sceSuggestSearch li:hover { background: #eeeeee; }
-.OverlayBox .suggestionsArrow { position: absolute; top:10px !important; }
 
 .OverlayBox .ModalBoxContent {display:table; width:100%;}
 
@@ -512,7 +486,7 @@ body.overlayBoxBlurBG form#Form {filter: blur(5px);}
     .grid_extra_line {display:block; margin-bottom:5px;}
     .grid_regular > table tr.tempTR td {padding-top:5px;}
     .grid_extra_actions {display:block; float:left; clear:both; margin-top:10px;}
-    .grid_extra_actions > a {display:inline-block; font-size:14px; line-height:14px; font-weight:500; padding:5px 10px; border:2px solid black; border-radius:5px; color:black; text-decoration:none;}
+    .grid_extra_actions > a {display:inline-block; font-size:14px; line-height:14px; font-weight:600; padding:5px 10px; border:2px solid black; border-radius:5px; color:black; text-decoration:none;}
     .grid_extra_actions > a:hover {background:black; color:white;}
 }
 /* ==========================================================================
