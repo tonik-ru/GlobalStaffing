@@ -2,7 +2,9 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <h2><%: Title %></h2>
+    <div class="content_title">
+        <h2><%: Title %></h2>
+    </div>
 
     <asp:UpdatePanel ID="updTransaction" runat="server">
     <ContentTemplate>
