@@ -290,8 +290,8 @@
         }
 
         function getFees() {
-            var exFee = document.getElementById("MainContent_hExchangeFee").value;
-            var netFee = document.getElementById("MainContent_hNetworkFee").value;
+            var exFee = document.getElementById("hExchangeFee").value;
+            var netFee = document.getElementById("hNetworkFee").value;
             document.querySelectorAll(".tra_invoice_exfee").forEach((el) => {
                 el.value = exFee;
             });
