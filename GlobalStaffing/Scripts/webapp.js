@@ -426,7 +426,8 @@ function invoiceCopyLastPaid(x) {
                 success: function (data) {
                     var privateInvoice = document.getElementById("traInvoice1");
                     if (privateInvoice) {
-                        privateInvoice.querySelector(".tra_invoice_body").innerHTML = data;
+                        $(privateInvoice).replaceWith(data);
+                        //privateInvoice.querySelector(".tra_invoice_body").innerHTML = data;
                     }
                 },
                 error: function (data) {
