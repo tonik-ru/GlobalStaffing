@@ -129,10 +129,10 @@ Public Class Invoice
         html = html.Replace("~invoiceName~", invName)
         html = html.Replace("~memo~", Me.Memo)
         html = html.Replace("~subTotal~", FormatCurrency(Me.SubTotal))
-        html = html.Replace("~exchange~", Me.ExchangeFee)
-        html = html.Replace("~network~", Me.NetworkFee)
-        html = html.Replace("~discount~", Me.Discount)
-        html = html.Replace("~shipping~", Me.Shipping)
+        html = html.Replace("~exchange~", Math.Floor(Me.ExchangeFee * 100) / 100)
+        html = html.Replace("~network~", Math.Floor(Me.NetworkFee * 100) / 100)
+        html = html.Replace("~discount~", Math.Floor(Me.Discount * 100) / 100)
+        html = html.Replace("~shipping~", Math.Floor(Me.Shipping * 100) / 100)
         html = html.Replace("~tax~", Me.Tax)
         html = html.Replace("~total~", FormatCurrency(Me.Total))
         html = html.Replace("~networkControl~", If(InvoiceType = 1, " readonly ", ""))
@@ -144,7 +144,7 @@ Public Class Invoice
             Dim field As String = ItemRaw
             field = field.Replace("~id~", InvoiceType & "." & itemCount)
             field = field.Replace("~itemName~", item.Item)
-            field = field.Replace("~itemPrice~", If(item.Price > 0, item.Price, ""))
+            field = field.Replace("~itemPrice~", If(item.Price > 0, Math.Floor(item.Price * 100) / 100, ""))
             field = field.Replace("~itemQty~", If(item.Qty > 0, item.Qty, ""))
             field = field.Replace("~itemNote~", item.Description)
             field = field.Replace("~itemTotal~", FormatCurrency(item.Price * item.Qty))
@@ -152,6 +152,7 @@ Public Class Invoice
 
             fields &= field
         Next
+        html = html.Replace("~hrows~", Me.Items.Count)
 
         Return html.Replace("~fields~", fields)
 

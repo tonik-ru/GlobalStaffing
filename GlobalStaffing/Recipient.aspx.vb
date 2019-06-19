@@ -144,6 +144,9 @@ Public Class Recipient
             Case 3 : typeName = "Internal"
         End Select
 
+        Dim vendor As String = SessionBasket.QBvendors(R("type"))?.FirstOrDefault(Function(x) x.ID = R("accountingVendor").ToString)?.Value
+        Dim category As String = SessionBasket.QBcategories(R("type"))?.FirstOrDefault(Function(x) x.ID = R("accountingCategory").ToString)?.Value
+
         Return _
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td>" & typeName & "</td>" &
@@ -153,8 +156,8 @@ Public Class Recipient
             "                <td Class=""multiline d-none d-sm-table-cell"">" &
         R("address1").ToString & " " & R("address2").ToString & "<br/>" & R("city").ToString & ", " & R("state").ToString & " " & R("zip").ToString & "<br/>" & R("phone").ToString &
             "                </td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & R("accountingVendor").ToString & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & R("accountingCategory").ToString & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & vendor & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & category & "</td>" &
             "                <td Class=""action"">" &
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
             "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
@@ -181,11 +184,13 @@ Public Class Recipient
         Dim venderHTML As New StringBuilder
         Dim categoryHTML As New StringBuilder
         If SessionBasket.QBvendors(Val(R("type").ToString))?.Count > 0 Then
+            venderHTML.Append("<option value=''>-none-</option>")
             For Each item As DataItem In SessionBasket.QBvendors(Val(R("type").ToString))
                 venderHTML.Append("<option value='" & item.ID & "' " & If(R("accountingVendor").ToString = item.ID, " selected ", "") & ">" & item.Value & "</option>")
             Next
         End If
         If SessionBasket.QBcategories(Val(R("type").ToString))?.Count > 0 Then
+            categoryHTML.Append("<option value=''>-none-</option>")
             For Each item As DataItem In SessionBasket.QBcategories(Val(R("type").ToString))
                 categoryHTML.Append("<option value='" & item.ID & "' " & If(R("accountingCategory").ToString = item.ID, " selected ", "") & ">" & item.Value & "</option>")
             Next
@@ -202,7 +207,7 @@ Public Class Recipient
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Zip:</label><div class='col-sm-9'><input type='text' id='txtZip' name='txtZip' class='form-control' value='" & R("zip").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Phone:</label><div class='col-sm-9'><input type='text' id='txtPhone' name='txtPhone' class='form-control' value='" & R("phone").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Vendor:</label><div class='col-sm-9'><select id='cboVendor' name='cboVendor' class='form-control'>" & venderHTML.ToString & "</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Category:</label><div class='col-sm-9'><select id='txtCategory' name='txtCategory' class='form-control'>" & categoryHTML.ToString & "</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Category:</label><div class='col-sm-9'><select id='cboCategory' name='cboCategory' class='form-control'>" & categoryHTML.ToString & "</select></div></div>")
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
 
