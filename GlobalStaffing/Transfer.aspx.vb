@@ -29,10 +29,26 @@ Public Class Transfer
                     Exit Sub
                 Case "transferETA"
                     Dim client As New TokensExchangeService.TokensExchangeServiceClient
-                    'client.GetEstimatedFinishDate()
-                    Response.Clear()
-                    Response.Write("1 hr 10 min")
-                    Response.End()
+                    Dim res As String = client.GetEstimatedFinishDate(Request.Params("amount"), Val(Request.Params("urgency") + 1))
+                    Dim dt As DateTime
+                    If DateTime.TryParse(res, dt) Then
+                        Dim span As New TimeSpan(dt.Ticks)
+                        span = span.Subtract(New TimeSpan(Now.Ticks))
+
+                        Response.Clear()
+                        If span.TotalDays >= 1 Then
+                            Response.Write(Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hours")
+                        ElseIf span.TotalHours >= 1 Then
+                            Response.Write((Math.Floor(span.TotalHours) & " hours " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " minutes"))
+                        Else
+                            Response.Write(Math.Floor(span.TotalMinutes) & " minutes")
+                        End If
+                        Response.End()
+                    Else
+                        Response.StatusCode = 410
+                        Response.Write("Invalid Data")
+                        Response.End()
+                    End If
                     Exit Sub
             End Select
 

@@ -376,6 +376,126 @@ Public Class SessionBasket
 
     End Function
 
+
+    Public Shared Function QBvendors(Type As Integer) As List(Of DataItem)
+        Dim id As Integer = CurrentVisitor()?.Customer?.ID
+
+        If id <= 0 Then
+            Return Nothing
+        End If
+
+        Dim token As String = ""
+        Dim company As String = ""
+        Select Case Type
+            Case "1"
+                token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
+                company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
+            Case "2"
+                token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
+                company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
+        End Select
+        If String.IsNullOrEmpty(token) Then
+            Return Nothing
+        End If
+
+        Dim key As String = "QBvendors-" & Type & "-" & company
+
+        Dim output As List(Of DataItem) = CType(Web.HttpContext.Current.Items(key), List(Of DataItem))
+
+        If output IsNot Nothing Then
+            Return output
+        End If
+
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        output = CType(cache.Retrieve(key, False), List(Of DataItem))
+
+        If output Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim client As New QbOnline.QbMain
+                    Dim vendors As List(Of QbOnline.DataItems.QBO.QbVendor) = client.GetVendors(token, company)
+                    output = vendors.Select(Function(x) New DataItem With {.ID = x.Id, .Value = x.Name}).ToList
+
+                    cache.Insert(key, output, New CreatePolicy(30, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                output = CType(PollForCachedObj(key), List(Of DataItem))
+            Catch ex As Exception
+                Throw New Exception("Error getting QBvendors", ex)
+            End Try
+        End If
+
+        Web.HttpContext.Current.Items(key) = output
+        Return output
+
+    End Function
+    Public Shared Function QBcategories(Type As Integer) As List(Of DataItem)
+        Dim id As Integer = CurrentVisitor()?.Customer?.ID
+
+        If id <= 0 Then
+            Return Nothing
+        End If
+
+        Dim token As String = ""
+        Dim company As String = ""
+        Select Case Type
+            Case "1"
+                token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
+                company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
+            Case "2"
+                token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
+                company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
+        End Select
+        If String.IsNullOrEmpty(token) Then
+            Return Nothing
+        End If
+
+        Dim key As String = "QBcategories-" & Type & "-" & company
+
+        Dim output As List(Of DataItem) = CType(Web.HttpContext.Current.Items(key), List(Of DataItem))
+
+        If output IsNot Nothing Then
+            Return output
+        End If
+
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        output = CType(cache.Retrieve(key, False), List(Of DataItem))
+
+        If output Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim client As New QbOnline.QbMain
+                    Dim vendors As List(Of QbOnline.DataItems.QBO.QbAccount) = client.GetCategoriesList(token, company)
+                    output = vendors.Select(Function(x) New DataItem With {.ID = x.Id, .Value = x.Name}).ToList
+
+                    cache.Insert(key, output, New CreatePolicy(30, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                output = CType(PollForCachedObj(key), List(Of DataItem))
+            Catch ex As Exception
+                Throw New Exception("Error getting QBvendors", ex)
+            End Try
+        End If
+
+        Web.HttpContext.Current.Items(key) = output
+        Return output
+
+    End Function
+
     Public Shared Function LastInvoice(ProfileID As Integer) As Invoice
         Dim id As Integer = CurrentVisitor()?.Customer?.ID
 
@@ -405,7 +525,7 @@ Public Class SessionBasket
             Catch ex As Soss.Client.ObjectExistsException
                 I = CType(PollForCachedObj(key), Invoice)
             Catch ex As Exception
-                Throw New Exception("Error getting LastInvoice", ex)
+                Throw New Exception("Error getting QBcategories", ex)
             End Try
         End If
 

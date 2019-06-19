@@ -489,6 +489,22 @@ function enterTotalAmount(x) {
     }, 250);
 }
 
+function getQBLookup(x) {
+    head.ready(["jquery"], function () {
+        $.ajax({
+            type: "POST",
+            url: window.location.pathname + "?action=getQBlookup",
+            data: { type: x.value },
+            success: function (data) {
+                debugger;
+            },
+            error: function (data) {
+
+            }
+        });
+    });
+}
+
 /* TOGGLE ACTIVE TOGGLEACTIVE CLASS */
 function toggleActive(a, b, c, d) {
     head.ready(["jquery"], function () {

@@ -17,16 +17,20 @@ Public Class Recipient
                     Response.Clear()
 
                     SaveAddress(Request.Params("id"), Request.Params("cboType"), Request.Params("txtName"), Request.Params("txtCompany"), Request.Params("txtCountry"), Request.Params("txtAddress1"), Request.Params("txtAddress2") _
-                                    , Request.Params("txtCity"), Request.Params("txtState"), Request.Params("txtZip"), Request.Params("txtPhone"), Request.Params("txtVendor"), Request.Params("txtCategory"))
+                                    , Request.Params("txtCity"), Request.Params("txtState"), Request.Params("txtZip"), Request.Params("txtPhone"), Request.Params("cboVendor"), Request.Params("cboCategory"))
 
                     Response.End()
                 Case "remove"
                     Response.Clear()
 
                     SaveAddress(Request.Params("id"), -1, Request.Params("txtName"), Request.Params("txtCompany"), Request.Params("txtCountry"), Request.Params("txtAddress1"), Request.Params("txtAddress2") _
-                                    , Request.Params("txtCity"), Request.Params("txtState"), Request.Params("txtZip"), Request.Params("txtPhone"), Request.Params("txtVendor"), Request.Params("txtCategory"))
+                                    , Request.Params("txtCity"), Request.Params("txtState"), Request.Params("txtZip"), Request.Params("txtPhone"), Request.Params("cboVendor"), Request.Params("cboCategory"))
 
                     Response.End()
+                Case "getQBlookup"
+                    GetQBLookup()
+                    Response.End()
+                    Exit Sub
             End Select
 
             If Page.IsPostBack = False Then
@@ -60,6 +64,20 @@ Public Class Recipient
         Catch ex As Exception
             Master.ShowSystemError(ex.ToString)
         End Try
+
+    End Sub
+
+    Private Sub GetQBLookup()
+        Dim output As New List(Of List(Of DataItem))
+
+        output.Add(SessionBasket.QBvendors(Request.Params("type")))
+        output.Add(SessionBasket.QBcategories(Request.Params("type")))
+
+        Response.Clear()
+        Dim js As New JavaScriptSerializer()
+        js.RecursionLimit = 500
+        Response.Write(js.Serialize(output))
+        Response.End()
 
     End Sub
 
@@ -121,8 +139,8 @@ Public Class Recipient
     Private Function BuildGridRow(R As DataRow, IncludeRow As Boolean) As String
         Dim typeName As String = ""
         Select Case R("type")
-            Case 1 : typeName = "Public"
-            Case 2 : typeName = "Private"
+            Case 1 : typeName = "Private"
+            Case 2 : typeName = "Public"
             Case 3 : typeName = "Internal"
         End Select
 
@@ -156,10 +174,24 @@ Public Class Recipient
         If Request.Params("id") <> "-1" AndAlso Request.Params("id") <> "" Then R = DT.Select("id=" & Request.Params("id"))(0)
         If R Is Nothing Then
             R = DT.NewRow
+            R("type") = 1
         End If
         Dim html As New StringBuilder
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control'><option value='1' " & If(R("type").ToString = "1", " selected ", "") & ">Public</option><option value='2' " & If(R("type").ToString = "2", " selected ", "") & ">Private</option><option value='3' " & If(R("type").ToString = "3", " selected ", "") & ">Internal</option></select></div></div>")
+        Dim venderHTML As New StringBuilder
+        Dim categoryHTML As New StringBuilder
+        If SessionBasket.QBvendors(Val(R("type").ToString))?.Count > 0 Then
+            For Each item As DataItem In SessionBasket.QBvendors(Val(R("type").ToString))
+                venderHTML.Append("<option value='" & item.ID & "' " & If(R("accountingVendor").ToString = item.ID, " selected ", "") & ">" & item.Value & "</option>")
+            Next
+        End If
+        If SessionBasket.QBcategories(Val(R("type").ToString))?.Count > 0 Then
+            For Each item As DataItem In SessionBasket.QBcategories(Val(R("type").ToString))
+                categoryHTML.Append("<option value='" & item.ID & "' " & If(R("accountingCategory").ToString = item.ID, " selected ", "") & ">" & item.Value & "</option>")
+            Next
+        End If
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' onChange='getQBLookup(this)' name='cboType' class='form-control'><option value='1' " & If(R("type").ToString = "1", " selected ", "") & ">Private</option><option value='2' " & If(R("type").ToString = "2", " selected ", "") & ">Public</option><option value='3' " & If(R("type").ToString = "3", " selected ", "") & ">Internal</option></select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtCompany' name='txtCompany' class='form-control' value='" & R("company").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Country:</label><div class='col-sm-9'><input type='text' id='txtCountry' name='txtCountry' class='form-control' value='" & R("country").ToString & "'/></div></div>")
@@ -169,8 +201,8 @@ Public Class Recipient
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>State:</label><div class='col-sm-9'><input type='text' id='txtState' name='txtState' class='form-control' value='" & R("state").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Zip:</label><div class='col-sm-9'><input type='text' id='txtZip' name='txtZip' class='form-control' value='" & R("zip").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Phone:</label><div class='col-sm-9'><input type='text' id='txtPhone' name='txtPhone' class='form-control' value='" & R("phone").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Vendor:</label><div class='col-sm-9'><input type='text' id='txtVendor' name='txtVendor' class='form-control' value='" & R("accountingVendor").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Category:</label><div class='col-sm-9'><input type='text' id='txtCategory' name='txtCategory' class='form-control' value='" & R("accountingCategory").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Vendor:</label><div class='col-sm-9'><select id='cboVendor' name='cboVendor' class='form-control'>" & venderHTML.ToString & "</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Category:</label><div class='col-sm-9'><select id='txtCategory' name='txtCategory' class='form-control'>" & categoryHTML.ToString & "</select></div></div>")
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
 
