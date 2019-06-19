@@ -16,9 +16,9 @@
 
         WelcomeText = SessionBasket.CurrentVisitor?.Customer?.User.Fname
         If WelcomeText <> "" Then
-            WelcomeText = "<div>Welcome <a href='/Users'>" & WelcomeText & "</a> <a href='/?logoff=1'>Logoff</a></div>"
-            phCompany.Controls.Add(New LiteralControl("<span class='navbar-brand'>" & SessionBasket.CurrentVisitor?.Customer.Name & "</span>"))
-            divAvailableFunds.InnerHtml = "Available: <a class='hdr_userName' href='/Transactions'>" & FormatCurrency(SessionBasket.AvailableFunds) & "</a>"
+            WelcomeText = "<div>Welcome <a href='/Users'>" & WelcomeText & "</a> <a href='/?logoff=1' class='badge badge-primary'>Logoff</a></div>"
+            phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.Customer.Name & "</span>"))
+            divAvailableFunds.InnerHtml = "Available: <a class='hdr_funds' href='/Transactions'>" & FormatCurrency(SessionBasket.AvailableFunds) & "</a>"
             divAvailableFunds.Visible = True
         Else
             WelcomeText = "<a class='hdr_userName login' href='/Login'>Login</a>"

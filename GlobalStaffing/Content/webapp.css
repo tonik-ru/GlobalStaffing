@@ -121,20 +121,26 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 }
 
 /* HEADER*/
-.main_hdr {background:#0058C1; display:table; width:100%; box-shadow:0 3px 30px rgba(4,38,83,0.2); margin-bottom:40px;}
+.main_hdr {background:#00365a; display:table; width:100%; box-shadow:0 3px 30px rgba(4,38,83,0.2); margin-bottom:40px;}
 .main_hdrInr {display:table; width:100%; table-layout:fixed;}
-.hdr_logo {display:table-cell; text-align:left; vertical-align:top;}
-.hdr_logo a {color:white;}
-.main_nav {display:table-cell; text-align:center; vertical-align:top;}
+.hdr_logo {display:table-cell; text-align:left; vertical-align:middle;}
+.logowrp {position:relative; display:table; width:auto;}
+.hdr_logo a {color:white; display:inline-block;}
+.hdr_logo img {display:block; max-width:100%; width:240px;}
+.hdr_logo span {display:inline-block; color:white; position:absolute;bottom:-2px;right:1px;font-size:12px;color:#9dadc1;}
+.main_nav {display:table-cell; text-align:center; vertical-align:middle;}
 .nav_item {display:inline-block; height:65px; position:relative;}
 .nav_item > a {display:block; font-size:17px; color:white; padding:20px; text-decoration:none !important;}
-.nav_item > a:hover {background:#123D72;}
+.nav_item:hover > a {background:#016EF1;}
 .nav_itemMega {display:none; position:absolute; background:white; box-shadow:0 3px 40px rgba(0,0,0,0.2); z-index:100;}
 .nav_item:hover .nav_itemMega {display:block; width:200px; top:65px; left:-50%;}
 
-.hdr_user {display:table-cell; text-align:right; vertical-align:top;}
-.hdr_userName {font-size:14px; line-height:14px; color:white; float:right; clear:right;}
-.divAvailableFunds {float:right; clear:left; font-size:14px; line-height:14px; color:white;}
+.hdr_user {display:table-cell; text-align:right; vertical-align:middle;}
+.hdr_userName {font-size:15px; line-height:15px; color:white; float:right; clear:right;}
+.hdr_userName a {color:white;}
+.hdr_userName .badge {position:relative; top:-1px;}
+.divAvailableFunds {float:right; clear:left; font-size:13px; line-height:13px; color:white; margin-top:1px;}
+.divAvailableFunds a {color:white;}
 
 [class^="icon-"], [class*=" icon-"] {
     height: 24px;
