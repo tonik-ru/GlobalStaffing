@@ -249,10 +249,20 @@
                     url: window.location.pathname + "?action=initiate",
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
-                        overlayBoxClose();
                         loading ? loading.classList.remove("visible") : void 0;
-                        var errorBox = document.querySelector(".divError");
-                        errorBox.innerHTML = "<div class='alert alert-success alert-dismissible fade show' role='alert'><strong>Success!</strong><br>Your invoice has be submitted successfully.<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+                        var content = "<div class='editModuleBody'>Transfer initiated successfully.</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary'>OK</a> </div>"
+                        overlayBox.setup({
+                            content: content,
+                            width: 600,
+                            customclass: "editModule saved",
+                            title: "Success",
+                            onClose: function () {
+                                window.location.href = "/Transfer";
+                            }
+                        });
+                        //overlayBoxClose();
+                        //var errorBox = document.querySelector(".divError");
+                        //errorBox.innerHTML = "<div class='alert alert-success alert-dismissible fade show' role='alert'><strong>Success!</strong><br>Your invoice has be submitted successfully.<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
