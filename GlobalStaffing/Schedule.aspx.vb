@@ -22,7 +22,7 @@ Public Class Schedule
                 Case "remove"
                     Response.Clear()
 
-                    SaveSchedule(Request.Params("id"), -1, Request.Params("txtStartDate"), Request.Params("cboInterval"), Request.Params("cboCoin"), Request.Params("txtAmount"))
+                    SaveSchedule(Request.Params("id"), -1, #1/1/2000#, 0, "", 0)
 
                     Response.End()
             End Select

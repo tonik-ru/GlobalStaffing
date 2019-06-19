@@ -27,6 +27,11 @@ Public Class Transfer
                 Case "initiate"
                     Initiate()
                     Exit Sub
+                Case "transferETA"
+                    Response.Clear()
+                    Response.Write("1 hr 10 min")
+                    Response.End()
+                    Exit Sub
             End Select
 
 

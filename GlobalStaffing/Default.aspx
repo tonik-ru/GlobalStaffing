@@ -3,38 +3,40 @@
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
     <div class="jumbotron">
-        <h1>ASP.NET</h1>
-        <p class="lead">ASP.NET is a free web framework for building great Web sites and Web applications using HTML, CSS and JavaScript.</p>
-        <p><a href="http://www.asp.net" class="btn btn-primary btn-lg">Learn more &raquo;</a></p>
+        <h1>Global Staffing</h1>
+        <p class="lead">Crypto Currency Management made easy.</p>
+        <p><a href="/Login" class="btn btn-primary btn-lg">Login &raquo;</a></p>
     </div>
 
     <div class="row">
         <div class="col-md-4">
             <h2>Getting Started</h2>
             <p>
-                ASP.NET Web Forms lets you build dynamic websites using a familiar drag-and-drop, event-driven model.
-            A design surface and hundreds of controls and components let you rapidly build sophisticated, powerful UI-driven sites with data access.
+                Set up unlimitted amount vendors and their profiles in order to pay them later at any time
             </p>
             <p>
-                <a class="btn btn-default" href="https://go.microsoft.com/fwlink/?LinkId=301948">Learn more &raquo;</a>
-            </p>
-        </div>
-        <div class="col-md-4">
-            <h2>Get more libraries</h2>
-            <p>
-                NuGet is a free Visual Studio extension that makes it easy to add, remove, and update libraries and tools in Visual Studio projects.
+                <a class="btn btn-default" href="/Recipient">Recipients &raquo;</a>
             </p>
             <p>
-                <a class="btn btn-default" href="https://go.microsoft.com/fwlink/?LinkId=301949">Learn more &raquo;</a>
+                <a class="btn btn-default" href="/Profiles">Profiles &raquo;</a>
             </p>
         </div>
         <div class="col-md-4">
-            <h2>Web Hosting</h2>
+            <h2>Transfer Payments</h2>
             <p>
-                You can easily find a web hosting company that offers the right mix of features and price for your applications.
+                Make single or recurring payments to your vendors in seconds.  All information will be automatically reflected in your Quickbooks right away
             </p>
             <p>
-                <a class="btn btn-default" href="https://go.microsoft.com/fwlink/?LinkId=301950">Learn more &raquo;</a>
+                <a class="btn btn-default" href="/Transfer">Pay &raquo;</a>
+            </p>
+        </div>
+        <div class="col-md-4">
+            <h2>Manage Team</h2>
+            <p>
+                Assign granual permissions to your employees in order to track and manage scheduled payments
+            </p>
+            <p>
+                <a class="btn btn-default" href="/Users">Users &raquo;</a>
             </p>
         </div>
     </div>

@@ -108,6 +108,7 @@
 	        <div class="col-sm-10">
                 <asp:TextBox ID="txtAmount" runat="server" CssClass="form-control" Enabled="False"></asp:TextBox> 
 	        </div>
+            Estimated Tranfer Completion: <asp:Label ID="lblTransferComplete" runat="server" Text="n/a"></asp:Label>
         </div>
 
         <button type="button" Class="btn AlignCenter btn-primary btn-glow" onclick="saveTransfer()">Initiate Transfer</button>
