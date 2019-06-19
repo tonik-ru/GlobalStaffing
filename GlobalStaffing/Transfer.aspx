@@ -17,14 +17,16 @@
                     <div class="form-group row">
 	                    <label for="colFormLabel" class="col-sm-2 col-form-label">Profile:</label>
 	                    <div class="col-sm-10">
-                            <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control" AutoPostBack="True"></asp:DropDownList>
+                            <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control cboProfile" AutoPostBack="True"></asp:DropDownList>
 	                    </div>
                     </div>
                     <div class="form-group row">
 	                    <label for="colFormLabel" class="col-sm-2 col-form-label"></label>
-	                    <div class="col-sm-10">
-                            Last Paid Date: <asp:Label ID="lblLastPaidDate" runat="server" Text="n/a"></asp:Label>
-                            Last Paid Amount: <asp:Label ID="lblLastPaidAmount" runat="server" Text="n/a"></asp:Label> 
+	                    <div class="col-sm-10 lastPaidInfo">
+                            <div class="lpiWrp">
+                                <span>Last Paid Date: <asp:Label ID="lblLastPaidDate" runat="server" Text="n/a" CssClass="lblLastPaidDate"></asp:Label></span>
+                                <span>Last Paid Amount: <asp:Label ID="lblLastPaidAmount" runat="server" Text="n/a"></asp:Label></span>
+                            </div>
 	                    </div>
                     </div>
 
@@ -103,15 +105,20 @@
             
         </div>
 
-        <div class="form-group row">
-	        <label for="colFormLabel" class="col-sm-2 col-form-label">Amount $:</label>
-	        <div class="col-sm-10">
-                <asp:TextBox ID="txtAmount" runat="server" CssClass="form-control" Enabled="False"></asp:TextBox> 
-	        </div>
-            Estimated Tranfer Completion: <asp:Label ID="lblTransferComplete" runat="server" Text="n/a"></asp:Label>
+        <div class="tra_bottom">
+            <div class="tra_bottom_action">
+                <span class="tra_btm_totalLbl">Total Amount:</span>
+                <div class="input-group">
+                    <div class="input-group-prepend">
+                        <div class="input-group-text">$</div>
+                    </div>
+                    <asp:TextBox ID="txtAmount" type="number" runat="server" CssClass="form-control txtAmount" onkeyup="enterTotalAmount(this)" onchange="enterTotalAmount(this)" Enabled="False" placeholder="Amount..."></asp:TextBox> 
+                </div>
+                <button type="button" Class="btn AlignCenter btn-primary btn-glow" onclick="saveTransfer()">Initiate Transfer</button>
+                <span class="tra_btm_estTransComp">Estimated Transfer Completion: <asp:Label ID="lblTransferComplete" runat="server" Text="n/a" CssClass="lblTransferComplete badge badge-secondary"></asp:Label></span>
+            </div>
         </div>
 
-        <button type="button" Class="btn AlignCenter btn-primary btn-glow" onclick="saveTransfer()">Initiate Transfer</button>
     </div>
 
     <script>
@@ -134,7 +141,10 @@
                     success: function (data) {
                         document.querySelector(".tra_mid").innerHTML = data; 
                         var privateInvoice = document.getElementById("traInvoice1");
-                        if (privateInvoice) { privateInvoice.classList.add("active"); }
+                        if (privateInvoice) {
+                            privateInvoice.classList.add("active");
+                            privateInvoice.querySelector(".copyLastPaid").classList.remove("d-none");
+                        }
                     },
                     error: function (data) {
                         alert("RED BOX" + data.responseText);
@@ -188,7 +198,7 @@
                                 }
                             }
                             errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
-                            errorBox.scrollIntoView();
+                            errorBox.scrollIntoView({ behavior: 'smooth' });
                         }
                     }
                 });
@@ -262,7 +272,7 @@
                                 }
                             }
                             errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
-                            errorBox.scrollIntoView();
+                            errorBox.scrollIntoView({ behavior: 'smooth' });
                         }
                     }
                 });

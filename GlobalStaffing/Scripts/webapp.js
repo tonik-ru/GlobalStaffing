@@ -413,6 +413,72 @@ function invoiceClonePrivate(x) {
     hRowCount(parent);
 }
 
+function invoiceCopyLastPaid(x) {
+    event.stopPropagation();
+    var lblDate = x0(".lblLastPaidDate");
+    if (lblDate && lblDate.innerHTML != "n/a" && lblDate.innerHTML != "") {
+        var id = x0(".cboProfile").value;
+        head.ready(["jquery"], function () {
+            $.ajax({
+                type: "POST",
+                url: window.location.pathname + "?action=renderLastInvoice&profileID=" + id,
+                data: "",
+                success: function (data) {
+                    var privateInvoice = document.getElementById("traInvoice1");
+                    if (privateInvoice) {
+                        privateInvoice.querySelector(".tra_invoice_body").innerHTML = data;
+                    }
+                },
+                error: function (data) {
+                    var errorBox = document.querySelector(".divError");
+                    var errorData = JSON.parse(data.responseText);
+                    if (errorBox) {
+                        var text = "";
+                        for (let i = 0; i < errorData.length; i++) {
+                            text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+                            var eID = errorData[i].ID;
+                            if (eID != null) {
+                                document.getElementsByName(eID)[0].classList.add("error");
+                            }
+                        }
+                        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
+                        errorBox.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }
+            });
+        });
+    } else {
+        var errorBox = document.querySelector(".divError");
+        if (errorBox) {
+            errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>Please select a profile with existing previous invoice.</div>";
+            errorBox.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+}
+
+var enTtl;
+function enterTotalAmount(x) {
+    clearTimeout(enTtl);
+    enTtl = setTimeout(function () {
+        head.ready(["jquery"], function () {
+            var c = x0(".lblTransferComplete");
+            if (c) {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=transferETA",
+                    data: "",
+                    success: function (data) {
+                        c.innerHTML = data;
+                    },
+                    error: function (data) {
+                        c.innerHTML = "Can't Calculate";
+                    }
+                });
+            }
+        });
+    }, 250);
+}
+
 /* TOGGLE ACTIVE TOGGLEACTIVE CLASS */
 function toggleActive(a, b, c, d) {
     head.ready(["jquery"], function () {

@@ -73,7 +73,7 @@ Public Class Transfer
     End Sub
 
     Private Sub ScreenControl()
-        txtAmount.Enabled = cboProfile.SelectedValue <> ""
+        txtAmount.Enabled = True
         cboType.Enabled = cboProfile.SelectedValue <> ""
         cboFromCoin.Enabled = cboProfile.SelectedValue <> ""
         cboSpeed.Enabled = cboProfile.SelectedValue <> ""
