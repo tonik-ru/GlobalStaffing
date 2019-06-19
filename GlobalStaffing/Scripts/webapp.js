@@ -460,22 +460,26 @@ var enTtl;
 function enterTotalAmount(x) {
     clearTimeout(enTtl);
     enTtl = setTimeout(function () {
-        head.ready(["jquery"], function () {
-            var c = x0(".lblTransferComplete");
-            if (c) {
-                $.ajax({
-                    type: "POST",
-                    url: window.location.pathname + "?action=transferETA",
-                    data: "",
-                    success: function (data) {
-                        c.innerHTML = data;
-                    },
-                    error: function (data) {
-                        c.innerHTML = "Can't Calculate";
-                    }
-                });
-            }
-        });
+        var c = x0(".lblTransferComplete");
+        if (x.value == "") {
+            c.innerHTML = "n/a";
+        } else {
+            head.ready(["jquery"], function () {
+                if (c) {
+                    $.ajax({
+                        type: "POST",
+                        url: window.location.pathname + "?action=transferETA",
+                        data: "",
+                        success: function (data) {
+                            c.innerHTML = data;
+                        },
+                        error: function (data) {
+                            c.innerHTML = "Can't Calculate";
+                        }
+                    });
+                }
+            });
+        }
     }, 250);
 }
 
