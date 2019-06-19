@@ -24,8 +24,8 @@
 	                    <label for="colFormLabel" class="col-sm-2 col-form-label"></label>
 	                    <div class="col-sm-10 lastPaidInfo">
                             <div class="lpiWrp">
-                                <span>Last Paid Date: <asp:Label ID="lblLastPaidDate" runat="server" Text="n/a" CssClass="lblLastPaidDate"></asp:Label></span>
-                                <span>Last Paid Amount: <asp:Label ID="lblLastPaidAmount" runat="server" Text="n/a"></asp:Label></span>
+                                <span><span class="mute">Last Paid Date: </span><asp:Label ID="lblLastPaidDate" runat="server" Text="n/a" CssClass="lblLastPaidDate lpiamt"></asp:Label></span>
+                                <span><span class="mute">Last Paid Amount: </span><asp:Label ID="lblLastPaidAmount" runat="server" CssClass="lpiamt" Text="n/a"></asp:Label></span>
                             </div>
 	                    </div>
                     </div>

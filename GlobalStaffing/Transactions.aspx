@@ -18,32 +18,49 @@
         <asp:HiddenField ID="hInvoiceType" runat="server" EnableViewState="False" />
         
 
+        <div class="switch_tabs_component">
+            <div class="switch_tabs">
+                <a class="switch_tab <%=If(hTabActive.Value = "Schedule", "active", "")%>" data-id="sw_schedule">Scheduled</a>
+                <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_debit">Credit/Debits</a>
+            </div>
 
-        <nav>
-          <div class="nav nav-tabs" id="nav-tab" role="tablist">
-            <a class="nav-item nav-link <%=If(hTabActive.Value = "Schedule", "active", "")%>" id="nav-Scheduled-tab" data-toggle="tab" href="#nav-Scheduled" role="tab" aria-controls="nav-Scheduled" aria-selected="true">Scheduled</a>
-            <a class="nav-item nav-link <%=If(hTabActive.Value = "Debit", "active", "")%>" id="nav-Debits-tab" data-toggle="tab" href="#nav-Debits" role="tab" aria-controls="nav-Debits" aria-selected="false">Credit / Debits</a>
-          </div>
-        </nav>
+            <div class="switch_tabs_content">
+                <div id="sw_schedule" class="switch_tab_box <%=If(hTabActive.Value = "Schedule", "active", "")%>">
+                    <div class="row scheduleBoxWrp">
+                        <div class="col col-sm-4">
+                            <div class="form-group">
+                                <label for="exampleInputEmail1">From:</label>
+                                <asp:TextBox ID="txtScheduleFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox>
+                            </div>
+                        </div>
+                        <div class="col col-sm-4">
+                            <div class="form-group">
+                                <label for="exampleInputEmail1">To:</label>
+                                <asp:TextBox ID="txtScheduleToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox>
+                            </div>
+                        </div>
+                        <div class="col col-sm-4">
+                            <div class="form-group">
+                                <label for="exampleInputEmail1">Receipient:</label>
+                                <asp:DropDownList ID="choScheduleProfile" runat="server" class="form-control"></asp:DropDownList>
+                            </div>
+                        </div>
+                    </div>
 
-        <div class="tab-content" id="nav-tabContent">
-          <div class="tab-pane fade <%=If(hTabActive.Value = "Schedule", "show active", "")%>" id="nav-Scheduled" role="tabpanel" aria-labelledby="nav-Scheduled-tab">
-                From <div style="width:300px;"><asp:TextBox ID="txtScheduleFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox></div>
-                To <div style="width:300px;"><asp:TextBox ID="txtScheduleToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox></div>
-                Receipient <asp:DropDownList ID="choScheduleProfile" runat="server" ></asp:DropDownList>
-                <button type="button" value="Search" onclick="search(1);">Search</button>
-          </div>
-          <div class="tab-pane fade <%=If(hTabActive.Value = "Debit", "show active", "")%>" id="nav-Debits" role="tabpanel" aria-labelledby="nav-Debits-tab">
-                Type <div style="width:300px;"><asp:DropDownList ID="cboType" runat="server" ></asp:DropDownList></div>
-                From <div style="width:300px;"><asp:TextBox ID="txtFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox></div>
-                To <div style="width:300px;"><asp:TextBox ID="txtToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox></div>
-                Receipient <asp:DropDownList ID="cboProfile" runat="server" ></asp:DropDownList>
-                Status <asp:DropDownList ID="cboStatus" runat="server" ></asp:DropDownList>
-                Invoice <asp:DropDownList ID="cboInvoice" runat="server" ></asp:DropDownList>
-                <button type="button" value="Search" onclick="search(2);">Search</button>
-          </div>
+                    <button type="button" value="Search" onclick="search(1);" class="btn btn-primary">Search</button>
+                </div>
+
+                <div id="sw_debit" class="switch_tab_box <%=If(hTabActive.Value = "Debit", "active", "")%>">
+                    Type <div style="width:300px;"><asp:DropDownList ID="cboType" runat="server" ></asp:DropDownList></div>
+                    From <div style="width:300px;"><asp:TextBox ID="txtFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox></div>
+                    To <div style="width:300px;"><asp:TextBox ID="txtToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox></div>
+                    Receipient <asp:DropDownList ID="cboProfile" runat="server" ></asp:DropDownList>
+                    Status <asp:DropDownList ID="cboStatus" runat="server" ></asp:DropDownList>
+                    Invoice <asp:DropDownList ID="cboInvoice" runat="server" ></asp:DropDownList>
+                    <button type="button" value="Search" onclick="search(2);">Search</button>
+                </div>
+            </div>
         </div>
-
 
     </ContentTemplate>
     </asp:UpdatePanel>

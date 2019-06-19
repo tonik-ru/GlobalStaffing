@@ -248,6 +248,8 @@ a.tra_invoice_fields_add svg {width:20px; height:20px; position:absolute; top:ca
 .lastPaidInfo span {font-size:14px; line-height:14px; margin-left:10px;}
 .lastPaidInfo span:first-of-type {margin-left:0;}
 .lastPaidInfo span span {margin-left:0px;}
+.lastPaidInfo span.mute {color:#a0a5ab;}
+.lastPaidInfo span.lpiamt {font-weight:600;}
 
 .tra_bottom_action {display:table; width:100%; max-width:400px; margin:0 auto; margin-bottom:50px;}
 .tra_btm_totalLbl {display:table; width:auto; clear:both; margin:0 auto 5px auto; font-size:13px; font-weight:600;}
@@ -259,6 +261,16 @@ a.tra_invoice_fields_add svg {width:20px; height:20px; position:absolute; top:ca
 .tra_bottom_action button {padding:15px 70px; height:52px; clear:both; margin:0 auto; border-radius:50px; font-size:16px; line-height:16px; margin-bottom:20px;}
 .tra_btm_estTransComp {display:table; width:auto; margin:10px auto; text-align:center; font-weight:400; font-size:14px; line-height:14px;}
 .tra_btm_estTransComp .badge {position:relative; top:-1px; left:3px; font-size:14px;}
+
+.scheduleBoxWrp {max-width:700px;}
+
+/* SWITCH TABS */
+.switch_tab_box {display:none;}
+.switch_tab_box.active {display:block;}
+.switch_tabs {display:block; margin-bottom:10px;}
+.switch_tabs > a {display:inline-block; padding:20px 30px; background:white; cursor:pointer; font-size:16px; line-height:16px; border-radius:5px; color:#13171E; text-decoration:none !important;}
+.switch_tabs > a:hover, .switch_tabs > a.active {color:white !important; background:#016EF1;}
+.switch_tabs_content {margin:20px 0;}
 
 /* SCE OVERLAYBOX - LIGHTBOX - SHADOWBOX - CUSTOM */
 html.oBoxMobile, html.oBoxMobile > body {overflow:hidden; position:fixed;

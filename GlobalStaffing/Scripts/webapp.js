@@ -554,3 +554,21 @@ head.ready(["jquery"], function () {
         });
     });
 });
+
+/* SWITCH TABS */
+document.addEventListener('click', function (e) {
+    if (e.target.classList.contains("switch_tab")) {
+        switchTabsClick(e.target);
+    }
+});
+
+function switchTabsClick(a) {
+    var tab = a;
+    var tabBox = a.getAttribute("data-id");
+    var tabs = a.closest(".switch_tabs");
+    var component = a.closest(".switch_tabs_component");
+    tabs.querySelectorAll(".switch_tab").forEach((el) => { el.classList.remove("active") });
+    tab.classList.add("active");
+    component.querySelectorAll(".switch_tab_box").forEach((el) => { el.classList.remove("active") });
+    component.querySelector("#"+ tabBox).classList.add("active");
+}
