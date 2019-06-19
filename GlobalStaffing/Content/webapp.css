@@ -224,6 +224,7 @@ a.tra_invoice_fields_add {display: block;padding: 5px 10px 5px 35px;background:#
 .tra_invoice_fields_add:hover {background: #ceeaff;}
 a.tra_invoice_fields_add svg {width:20px; height:20px; position:absolute; top:calc(50% - 10px); left:10px;}
 .tra_invoiceRemoveItem {position:absolute; bottom:10px; right:10px; color:black; font-size:13px;}
+.tra_invoice_fields:first-of-type .tra_invoiceRemoveItem {display:none !important;}
 
 .tra_invoiceSummary {float:right; width:250px; clear:none; margin-top:30px;}
 .tra_invoiceSummary .tra_invSum_line {position:relative; float:left; clear:both; width:100%; margin-bottom:4px;}
