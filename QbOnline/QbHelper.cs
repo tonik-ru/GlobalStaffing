@@ -67,23 +67,12 @@ namespace QbOnline
             try
             {
                 ClientConfiguration сlientConfiguration = GetClientConfig(companyId);
-                string token;
 
                 if (QbOnlineClient == null)
                 {
-                    token = qbToken; //get token from database
-
-                    if (!string.IsNullOrEmpty(token))
-                    {
-                        QbOnlineClient = new QBOnlineClient(new RequestFactory(), сlientConfiguration);
-                        QbOnlineClient.GetCurrentToken(token); //25/05/2018
-                    }
+                    QbOnlineClient = new QBOnlineClient(new RequestFactory(), сlientConfiguration);
+                    QbOnlineClient.GetCurrentToken(qbToken);
                 }
-
-                QbOnlineClient.GetCurrentToken(QbOnlineClient.RefreshToken);
-
-                //if (!string.IsNullOrEmpty(QbOnlineClient.RefreshToken)) // update token in database
-                //    FileHelper.UpdateRefreshToken(QbOnlineClient.RefreshToken);
 
                 OAuth2RequestValidator reqValidator = new OAuth2RequestValidator(QbOnlineClient?.AccessToken);
                 ServiceContext context = new ServiceContext(QbOnlineClient?.AccessToken,
@@ -96,7 +85,6 @@ namespace QbOnline
                 context.IppConfiguration.BaseUrl.Qbo = "https://sandbox-quickbooks.api.intuit.com/";
 #else
                 //production
-                //production
                 //context.IppConfiguration.BaseUrl.Qbo = "https://quickbooks.api.intuit.com/";
                 context.IppConfiguration.BaseUrl.Qbo = "https://sandbox-quickbooks.api.intuit.com/";
 #endif
@@ -106,6 +94,26 @@ namespace QbOnline
                 return context;
                 //MinorVersion represents the latest features/fields in the xsd supported by the QBO apis.
                 //Read more details here- https://developer.intuit.com/docs/0100_quickbooks_online/0200_dev_guides/accounting/querying_data
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Refresh QuickBooks Authorization", ex);
+            }
+        }
+
+        public string UpdateToken(string qbToken, string companyId)
+        {
+            try
+            {
+                ClientConfiguration сlientConfiguration = GetClientConfig(companyId);
+
+                if (QbOnlineClient == null)
+                {
+                    QbOnlineClient = new QBOnlineClient(new RequestFactory(), сlientConfiguration);
+                    QbOnlineClient.GetCurrentToken(qbToken);
+                }
+
+                return QbOnlineClient.RefreshToken;
             }
             catch (Exception ex)
             {
@@ -148,84 +156,9 @@ namespace QbOnline
             }; ;
         }
 
-
-        #region old
-
-        //        public static void InitializeQBOServiceContextUsingOAuth(string qbToken)
-        //        {
-        //            try
-        //            {
-        //                string token;
-
-        //                if (settings.QbOnlineClient == null)
-        //                {
-        //                    token = FileHelper.ReadRefreshToken();
-
-        //                    if (!string.IsNullOrEmpty(token))
-        //                    {
-        //                        settings.QbOnlineClient = new QBOnlineClient(settings.RequestFactory, settings.GetClientConfig());
-        //                        settings.QbOnlineClient.GetCurrentToken(token); //25/05/2018
-        //                    }
-        //                }
-
-        //                if (settings.QbOnlineClient.AccessToken == null)
-        //                {
-        //                    if (settings.BrowserBindings.Code == null)
-        //                    {
-        //                        token = FileHelper.ReadRefreshToken();
-        //                        settings.QbOnlineClient.GetCurrentToken(token); //25/05/2018
-        //                    }
-        //                    else
-        //                        settings.QbOnlineClient.GetToken(new NameValueCollection()
-        //                        {
-        //                            {"code", settings.BrowserBindings.Code},
-        //                            {"grant_type", "authorization_code"}
-        //                        });
-        //                }
-        //                else
-        //                {
-        //                    if (settings.QbOnlineClient.RefreshToken == null)
-        //                        settings.QbOnlineClient.GetCurrentToken("Q011545321351qX5kO9Lv1QTrY1okVaIlQEvI8umhQMRC3ZlYp"); //25/05/2018
-        //                    else
-        //                        settings.QbOnlineClient.GetCurrentToken(settings.QbOnlineClient.RefreshToken);
-
-        //                    if (!string.IsNullOrEmpty(settings.QbOnlineClient.RefreshToken))
-        //                        FileHelper.UpdateRefreshToken(settings.QbOnlineClient.RefreshToken);
-        //                }
-
-        //                OAuth2RequestValidator reqValidator = new OAuth2RequestValidator(settings.QbOnlineClient.AccessToken);
-        //                ServiceContext context = new ServiceContext(settings.QbOnlineClient.AccessToken,
-        //                    settings.ClientConfiguration.RealmId, IntuitServicesType.QBO, reqValidator);
-        //                //context.IppConfiguration.MinorVersion = new MinorVersion(){Qbo = "21"};
-        //                context.IppConfiguration.MinorVersion.Qbo = "8";
-
-        //#if TEST
-        //                //sandbox
-        //                context.IppConfiguration.BaseUrl.Qbo = "https://sandbox-quickbooks.api.intuit.com/";
-        //#else
-        //                //production
-        //                //production
-        //                context.IppConfiguration.BaseUrl.Qbo = "https://quickbooks.api.intuit.com/";
-        //#endif
-
-        //                context.IppConfiguration.Logger.RequestLog.EnableRequestResponseLogging = true;
-        //                context.UseDataServices();
-        //                Context = context;
-        //                //MinorVersion represents the latest features/fields in the xsd supported by the QBO apis.
-        //                //Read more details here- https://developer.intuit.com/docs/0100_quickbooks_online/0200_dev_guides/accounting/querying_data
-        //                QbOnlineClient = settings.QbOnlineClient;
-        //                //context.IppConfiguration.MinorVersion.Qbo = "8";
-        //                //return context;
-        //            }
-        //            catch
-        //            {
-        //                throw new Exception("Refresh QuickBooks Authorization on Special Setting Tab");
-        //            }
-        //        }
-
         #endregion
 
-        #endregion
+        #region Vendors
 
         public List<QbVendor> GetVendors(ServiceContext context)
         {
@@ -240,7 +173,7 @@ namespace QbOnline
 
                 QueryService<Vendor> entityQueryIntentory = new QueryService<Vendor>(context);
                 List<Vendor> vendors = entityQueryIntentory.ExecuteIdsQuery(cmdBld).ToList<Vendor>();
-
+                //WriteToXmlFile("vendors.xml", vendors);
                 foreach (Vendor qbItem in vendors)
                 {
                     var item = new QbVendor
@@ -255,237 +188,137 @@ namespace QbOnline
             return itemsList;
         }
 
-        public List<QbCategory> GetCategoriesList(ServiceContext context)
-        {
-            var categories = new List<QbCategory>();
+        #endregion
 
-            var cmd = "SELECT * FROM Item WHERE Type = 'Category'";
-            int countIteration = GetCountIteration<Item>(context, "Item");
+        #region Categories Account
+
+        public List<QbAccount> GetCategoriesList(ServiceContext context)
+        {
+            var accounts = new List<QbAccount>();
+
+            var cmd = "SELECT * FROM Account WHERE Active = True";
+
+            int countIteration = GetCountIteration<Account>(context, "Account");
 
             for (int i = 1; i <= countIteration + 1; i++)
             {
                 var cmdBld = BuildCmd(cmd, i);
 
-                QueryService<Item> entityQueryIntentory = new QueryService<Item>(context);
-                List<Item> items = entityQueryIntentory.ExecuteIdsQuery(cmdBld).ToList<Item>();
+                QueryService<Account> entityQueryIntentory = new QueryService<Account>(context);
+                List<Account> qbAccounts = entityQueryIntentory.ExecuteIdsQuery(cmdBld).ToList<Account>();
 
-                foreach (Item qbItem in items)
+                foreach (Account qbItem in qbAccounts)
                 {
-                    var item = new QbCategory
+                    var item = new QbAccount
                     {
                         Id = qbItem.Id,
                         Name = qbItem.Name,
-                        FullyQualifiedName = qbItem.FullyQualifiedName
+                        //FullyQualifiedName = qbItem.FullyQualifiedName,
+                        //AccountType = qbItem.AccountType.ToString(),
+                        //Classification = qbItem.Classification.ToString()
                     };
-                    categories.Add(item);
+                    accounts.Add(item);
                 }
             }
 
-            return categories;
+            return accounts;
         }
 
-        #region Invoice
+        #endregion
 
-        //public void InsertNetOrdersToQB(ServiceContext context, List<SyncOrder> orders, List<QBCustomer> customers, out int errorCount, string discountAccId, string customItemAccId, string customItemCategoryId, string adjustmentItemId, ExtSettings extSettings)
-        //{
-        //    errorCount = 0;
-        //    if (!customers.Any())
-        //    {
-        //        customers.AddRange(GetCustomersList());
-        //    }
+        #region Purchase
 
-        //    //if (!qbCustomFields.Any())
-        //    //{
-        //    //    qbCustomFields.AddRange(GetCustomFields());
-        //    //}
+        public void InsertPurchaseOrdersToQB(ServiceContext context, DataItems.SyncOrder syncOrder)
+        {
+            try
+            {
+                foreach (var item in syncOrder.OrderItems)
+                {
+                    //if (item.ProductID == -1)
+                    //{
+                    //    var qbItemId = FindItemBySku(item.PartNumber);
+                    //    if (qbItemId != null)
+                    //    {
+                    //        item.QuickBooksId = qbItemId;
+                    //    }
+                    //    else
+                    //    {
+                    //        item.QuickBooksId = InsertCustomItemToQB(item, customItemAccId, customItemCategoryId);
+                    //    }
+                    //}
+                }
 
-        //    //CheckCustomFields(qbCustomFields, extSettings);
+                List<Line> lines = new List<Line>();
 
-        //    foreach (var order in orders)
-        //    {
-        //        order.ProcessMessage = null;
-        //        //order.Color = ProcessColor.Empty;
-        //        try
-        //        {
-        //            var shipAddr = order.SCEOrder.ShippingAddress;
-        //            AccountAddress billAddr = null;
-        //            var billCharge = order.SCEOrder.Charges.FirstOrDefault(c => c.CC != null);
-        //            if (billCharge != null)
-        //            {
-        //                billAddr = billCharge.CC.Address;
-        //            }
+                int counter = 1;
+                foreach (var lineInfo in syncOrder.OrderItems)
+                {
+                    Line line = new Line();
 
-        //            if (order.QBCustomer?.Id == null)
-        //            {
-        //                var customer = FindCustomer(customers, order.SCEOrder.Account);
-        //                if (customer == null)
-        //                {
-        //                    customer = InsertCustomer(order.SCEOrder.Account, shipAddr, billAddr, order);
-        //                    customers.Add(customer);
-        //                }
-        //                order.QBCustomer = customer;
-        //            }
+                    //if (lineInfo.DetailType == "SalesItemLineDetail")
+                    line.DetailType = LineDetailTypeEnum.AccountBasedExpenseLineDetail;
+                    //else if (lineInfo.DetailType == "DiscountLineDetail")
+                    //    line.DetailType = LineDetailTypeEnum.DiscountLineDetail;
+                    line.DetailTypeSpecified = true;
+                    line.LineNum = counter.ToString();
+                    line.Amount = lineInfo.AmountFlat;
+                    line.AmountSpecified = true;
+                    line.Description = lineInfo.Description;
 
-        //            var shipName = order.QBCustomer.DisplayName;
-        //            if (!string.IsNullOrEmpty(shipAddr?.CustomerName))
-        //            {
-        //                shipName = shipAddr.CustomerName;
-        //            }
+                    //if (line.DetailType == LineDetailTypeEnum.AccountBasedExpenseLineDetail)
+                    //    line.AnyIntuitObject = new SalesItemLineDetail
+                    //    {
+                    //        //ItemRef = new ReferenceType { Value = lineInfo.SalesItemLineDetail?.ItemRef },
+                    //        //TaxCodeRef = new ReferenceType { Value = lineInfo.SalesItemLineDetail?.TaxCodeRef },
+                    //        Qty = lineInfo.Qty,
+                    //        QtySpecified = true
+                    //    };
 
-        //            var billName = order.QBCustomer.DisplayName;
-        //            if (!string.IsNullOrEmpty(billAddr?.CustomerName))
-        //            {
-        //                billName = billAddr.CustomerName;
-        //            }
+                    AccountBasedExpenseLineDetail lineDetail = new AccountBasedExpenseLineDetail();
+                    //Account lineAccount = Helper.FindOrAddAccount(context, AccountTypeEnum.Expense, AccountClassificationEnum.Expense);
+                    lineDetail.AccountRef = new ReferenceType { Value = "55" };
+                    lineDetail.BillableStatus = BillableStatusEnum.NotBillable;
+                    //lineDetail.TaxAmount = new Decimal(10.00);
+                    //lineDetail.TaxAmountSpecified = true;
+                    line.AnyIntuitObject = lineDetail;
+                    //else if (line.DetailType == LineDetailTypeEnum.DiscountLineDetail)
+                    //    line.AnyIntuitObject = new DiscountLineDetail
+                    //    {
+                    //        DiscountAccountRef = new ReferenceType { Value = lineInfo.DiscountLineDetail?.DiscountAccountRef },
+                    //    };
 
-        //            var lineAggregate = "";
-        //            foreach (var item in order.OrderItems)
-        //            {
-        //                if (item.ProductID == -1)
-        //                {
-        //                    var qbItemId = FindItemBySku(item.PartNumber);
-        //                    if (qbItemId != null)
-        //                    {
-        //                        item.QuickBooksId = qbItemId;
-        //                    }
-        //                    else
-        //                    {
-        //                        item.QuickBooksId = InsertCustomItemToQB(item, customItemAccId, customItemCategoryId);
-        //                        scraper.MessagePrinter.PrintMessage(string.Format("Custom Item: {0} for SCE Order: {1} has added to Quick Books", item.PartNumber, order.OrderId));
-        //                    }
-        //                }
-        //                lineAggregate += BuildLineAggregate(item, extSettings.UseBundlesSCEOnly, extSettings.AllowSendSimpleAsGroup);
-        //            }
-        //            if (order.TotalShipping > 0)
-        //            {
-        //                lineAggregate += ShippinLineAggregate(order.TotalShipping);
-        //            }
-        //            if (order.TotalDiscount < 0)
-        //            {
-        //                lineAggregate += DiscountLineAggregate(order.TotalDiscount, discountAccId);
-        //            }
-        //            if (order.TotalDiscount > 0)
-        //            {
-        //                lineAggregate += BuildAdjustmentLineAggregate(order, adjustmentItemId);
-        //            }
-        //            string shipVia = null;
-        //            if (!string.IsNullOrEmpty(order.ShippingProvider))
-        //            {
-        //                shipVia = $"{order.ShippingProvider.PrepareForSql()} - {order.ShippingDescription.PrepareForSql()}".Truncate(ShipMethodLength);
-        //            }
+                    lines.Add(line);
+                    counter++;
+                }
 
-        //            lineAggregate = $"<LineAggregate>{lineAggregate}</LineAggregate>";
+                DataService qbService = new DataService(context);
 
-        //           System.Xml.Serialization.XmlSerializer serializer = new System.Xml.Serialization.XmlSerializer(typeof(LineAggregate));
-        //            LineAggregate lineAggregatedes;
-        //            using (TextReader reader = new StringReader(lineAggregate))
-        //            {
-        //                lineAggregatedes = (LineAggregate)serializer.Deserialize(reader);
-        //            }
+                Intuit.Ipp.Data.Purchase entity = new Intuit.Ipp.Data.Purchase()
+                {
+                    //CustomerRef = new ReferenceType { Value = syncOrder.Customer.AccountingVendor },
+                    AccountRef = new ReferenceType { Value = "45" },
+                    Line = lines.ToArray(),
 
-        //            List<Line> lines = new List<Line>();
+                    PaymentType = PaymentTypeEnum.Cash,
+                    PaymentTypeSpecified = true,
 
-        //            int counter = 1;
-        //            foreach (var lineInfo in lineAggregatedes.Line)
-        //            {
-        //                Line line = new Line();
+                    TxnDate = syncOrder.OrderDate,
+                    sparseSpecified = true,
+                };
 
-        //                if (lineInfo.DetailType == "SalesItemLineDetail")
-        //                    line.DetailType = LineDetailTypeEnum.SalesItemLineDetail;
-        //                else if (lineInfo.DetailType == "DiscountLineDetail")
-        //                    line.DetailType = LineDetailTypeEnum.DiscountLineDetail;
-        //                line.DetailTypeSpecified = true;
+                var id = qbService.Add(entity);
 
-        //                line.LineNum = counter.ToString();
-        //                line.Amount = lineInfo.Amount;
-        //                line.AmountSpecified = true;
-        //                line.Description = lineInfo.Description;
+                //order.QBOrderId = id.Id;
+            }
+            catch (Exception ex)
+            {
+                string errorMsg = string.Empty;
+                if (ex.InnerException != null)
+                    errorMsg += $"{ex.InnerException.Message} ";
 
-        //                if (line.DetailType == LineDetailTypeEnum.SalesItemLineDetail)
-        //                    line.AnyIntuitObject = new SalesItemLineDetail
-        //                    {
-        //                        ItemRef = new ReferenceType { Value = lineInfo.SalesItemLineDetail?.ItemRef },
-        //                        TaxCodeRef = new ReferenceType { Value = lineInfo.SalesItemLineDetail?.TaxCodeRef },
-        //                        Qty = lineInfo.SalesItemLineDetail?.Qty ?? 0,
-        //                        QtySpecified = true
-        //                    };
-        //                else if (line.DetailType == LineDetailTypeEnum.DiscountLineDetail)
-        //                    line.AnyIntuitObject = new DiscountLineDetail
-        //                    {
-        //                        DiscountAccountRef = new ReferenceType { Value = lineInfo.DiscountLineDetail?.DiscountAccountRef },
-        //                    };
-
-        //                lines.Add(line);
-        //                counter++;
-        //            }
-
-        //            DataService qbService = new DataService(context);
-
-        //            Intuit.Ipp.Data.Invoice entity = new Intuit.Ipp.Data.Invoice
-        //            {
-        //                CustomerRef = new ReferenceType { Value = order.QBCustomer.Id },
-        //                Line = lines.ToArray(),
-
-        //                //CustomField = customfields.ToArray(),
-        //                ShipAddr = new PhysicalAddress
-        //                {
-        //                    Country = shipAddr?.CountryCode.PrepareForSql(),
-        //                    CountrySubDivisionCode = shipAddr?.StateAbbr.PrepareForSql(),
-        //                    City = shipAddr?.City.PrepareForSql(),
-        //                    Line1 = shipName.PrepareForSql(),
-        //                    Line2 = shipAddr?.Address1.PrepareForSql(),
-        //                    Line3 = shipAddr?.Address2.PrepareForSql(),
-        //                    PostalCode = shipAddr?.Zip.PrepareForSql(),
-        //                },
-        //                TrackingNum = order.TrackingNumbers.PrepareForSql().Truncate(TrackNumLength),
-        //                TxnDate = order.OrderDate,
-        //                ShipDate = Convert.ToDateTime(order.ShipDate),
-        //                ShipDateSpecified = true,
-        //                TxnTaxDetail = new TxnTaxDetail
-        //                {
-        //                    TxnTaxCodeRef = new ReferenceType { Value = order.QBSalesTax?.Id },
-        //                    TotalTax = Convert.ToDecimal(order.TotalTax),
-        //                    TotalTaxSpecified = true,
-        //                },
-        //                TxnDateSpecified = true,
-        //                ShipMethodRef = new ReferenceType { type = shipVia.PrepareForSql() },
-        //                BillEmail = new EmailAddress { Address = order.QBCustomer.Email },
-        //                BillAddr = new PhysicalAddress
-        //                {
-        //                    Country = billAddr?.CountryCode.PrepareForSql(),
-        //                    CountrySubDivisionCode = billAddr?.StateAbbr.PrepareForSql(),
-        //                    City = billAddr?.City.PrepareForSql(),
-        //                    Line1 = billName.PrepareForSql(),
-        //                    Line2 = billAddr?.Address1.PrepareForSql(),
-        //                    Line3 = billAddr?.Address2.PrepareForSql(),
-        //                    PostalCode = billAddr?.Zip.PrepareForSql(),
-        //                },
-        //                sparseSpecified = true,
-        //            };
-
-        //            var id = qbService.Add(entity);
-
-        //            order.QBOrderId = id.Id;
-
-        //            order.Import = false;
-        //            order.Color = ProcessColor.AddedColor;
-        //            order.Added = true;
-        //            order.NotMarked = true;
-        //            order.EditForbid = true;
-        //        }
-        //        catch (Exception e)
-        //        {
-        //            ++errorCount;
-        //            string errorMsg = string.Empty;
-        //            if (e.InnerException != null)
-        //                errorMsg += $"{e.InnerException.Message} ";
-
-        //            errorMsg += e.Message + e.StackTrace;
-        //            order.ProcessMessage = errorMsg;
-        //            order.Color = ProcessColor.ErrorColor;
-        //        }
-        //    }
-        //}
+                throw new Exception(errorMsg, ex);
+            }
+        }
 
         #endregion
 
@@ -503,6 +336,37 @@ namespace QbOnline
         private static string BuildCmd(string cmd, int i)
         {
             return i == 1 ? $"{cmd} STARTPOSITION {i} MAXRESULTS 1000" : $"{cmd} STARTPOSITION {(i - 1) * 1000} MAXRESULTS 1000";
+        }
+
+        public static void WriteToXmlFile<T>(string filePath, T objectToWrite, bool append = false) where T : new()
+        {
+            System.IO.TextWriter writer = null;
+            try
+            {
+                var serializer = new System.Xml.Serialization.XmlSerializer(typeof(T));
+                writer = new System.IO.StreamWriter(filePath, append);
+                serializer.Serialize(writer, objectToWrite);
+                writer.Flush();
+            }
+            finally
+            {
+                writer?.Close();
+            }
+        }
+
+        public static T ReadFromXmlFile<T>(string filePath) where T : new()
+        {
+            System.IO.TextReader reader = null;
+            try
+            {
+                var serializer = new System.Xml.Serialization.XmlSerializer(typeof(T));
+                reader = new System.IO.StreamReader(filePath);
+                return (T)serializer.Deserialize(reader);
+            }
+            finally
+            {
+                reader?.Close();
+            }
         }
 
         #endregion

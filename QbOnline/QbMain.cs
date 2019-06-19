@@ -2,11 +2,14 @@
 
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Intuit.Ipp.Data;
 using QbOnline.Client.Impl;
 using QbOnline.Client.Infrastructure;
+using QbOnline.DataItems;
 using QbOnline.DataItems.QBO;
 
 #endregion
@@ -28,6 +31,8 @@ namespace QbOnline
             var categories = qbOnline.GetCategoriesList(Token, CompanyId);
         }
 
+        #region Sync Methods
+
         public List<QbVendor> GetVendors(string token, string companyId)
         {
             var provider = new QbHelper();
@@ -35,12 +40,40 @@ namespace QbOnline
             return provider.GetVendors(context);
         }
 
-        public List<QbCategory> GetCategoriesList(string token, string companyId)
+        public List<QbAccount> GetCategoriesList(string token, string companyId)
         {
             var provider = new QbHelper();
             var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId);
             return provider.GetCategoriesList(context);
         }
+
+        public void InsertNetOrderToQb(string token, string companyId, DataItems.SyncOrder syncOrder)
+        {
+            var provider = new QbHelper();
+            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId);
+            provider.InsertPurchaseOrdersToQB(context, syncOrder);
+        }
+
+        #endregion
+
+
+        #region Auth Methods
+
+        public string GetTokenWithCode(string companyId, string code)
+        {
+            var provider = new QbHelper();
+            return provider.GetTokenWithCode(companyId, code);
+        }
+
+        public string UpdateToken(string token, string companyId)
+        {
+            var provider = new QbHelper();
+            return provider.UpdateToken(token, companyId);
+        }
+
+        #endregion
+
+        #region Help Methods
 
         public string GetLoginLinkUri(string companyId)
         {
@@ -48,10 +81,12 @@ namespace QbOnline
             return client.GetLoginLinkUri();
         }
 
-        public string GetTokenWithCode(string companyId, string code)
+        public List<SyncOrder> ConvertDtToSyncOrders(System.Data.DataTable dt, string groupColumn)
         {
-            var provider = new QbHelper();
-            return provider.GetTokenWithCode(companyId, code);
+            return SyncOrder.ConvertDtToSyncOrders(dt, groupColumn);
         }
+
+        #endregion
+
     }
 }

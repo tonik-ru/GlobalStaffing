@@ -110,8 +110,11 @@
     <Compile Include="Client\Infrastructure\IRequestFactory.cs" />
     <Compile Include="Client\Infrastructure\RequestFactory.cs" />
     <Compile Include="Client\OAuth2Client.cs" />
-    <Compile Include="DataItems\QBO\QbCategory.cs" />
+    <Compile Include="DataItems\Customer.cs" />
+    <Compile Include="DataItems\QBO\QbAcount.cs" />
     <Compile Include="DataItems\QBO\QbVendor.cs" />
+    <Compile Include="DataItems\SyncOrder.cs" />
+    <Compile Include="DataItems\OrderItem.cs" />
     <Compile Include="Extensions\NameValueCollectionExtensions.cs" />
     <Compile Include="Extensions\RequestFactoryExtensions.cs" />
     <Compile Include="Extensions\RestClientExtensions.cs" />
