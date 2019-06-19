@@ -468,6 +468,8 @@ function enterTotalAmount(x) {
         if (x.value == "") {
             c.innerHTML = "n/a";
         } else {
+            var amount = x.value;
+            var urgency = document.getElementById("cboSpeed").value;
             head.ready(["jquery"], function () {
                 if (c) {
                     $.ajax({

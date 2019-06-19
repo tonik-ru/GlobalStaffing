@@ -54,7 +54,7 @@
                     <div class="form-group row">
 	                    <label for="colFormLabel" class="col-sm-2 col-form-label">Completion:</label>
 	                    <div class="col-sm-10">
-                            <asp:DropDownList ID="cboSpeed" runat="server" CssClass="form-control" Enabled="False" AutoPostBack="True">
+                            <asp:DropDownList ID="cboSpeed" runat="server" CssClass="form-control" Enabled="False" AutoPostBack="True" ClientIDMode="Static">
                                 <asp:ListItem Value="0">Normal</asp:ListItem>
                                 <asp:ListItem Value="1">Fast</asp:ListItem>
                                 <asp:ListItem Value="2">Very Fast</asp:ListItem>

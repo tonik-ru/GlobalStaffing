@@ -29,7 +29,7 @@ Public Class Transfer
                     Exit Sub
                 Case "transferETA"
                     Dim client As New TokensExchangeService.TokensExchangeServiceClient
-                    client.GetEstimatedFinishDate()
+                    'client.GetEstimatedFinishDate()
                     Response.Clear()
                     Response.Write("1 hr 10 min")
                     Response.End()
