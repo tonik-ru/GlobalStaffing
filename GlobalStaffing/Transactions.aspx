@@ -60,7 +60,7 @@
                     url: window.location.pathname + "?action=renderInvoice",
                     data: { type : type, id : id },
                     success: function (data) {
-                        var content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='popupSaveInvoice()' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>"; 
+                        var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='popupSaveInvoice()' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>"; 
                         overlayBox.setup({
                             content: content,
                             width: 1000,
@@ -93,7 +93,20 @@
         }
 
         function popupSaveInvoice() {
-
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=saveInvoice",
+                    data:  $(document.forms['frmEdit']).serialize(),
+                    success: function (data) {
+                        alert("GREEN BOX");
+                    },
+                    error: function (data) {
+                        alert("RED BOX" + data.responseText);
+                    }
+                });
+            });
+            return false
         }
 
 

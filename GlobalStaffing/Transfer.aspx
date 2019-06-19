@@ -9,8 +9,8 @@
         <div class="tra_top">
             <asp:UpdatePanel runat="server">
             <ContentTemplate >
-                <asp:HiddenField ID="hExchangeFee" Value="" runat="server"  />
-                <asp:HiddenField ID="hNetworkFee" Value="" runat="server"  />
+                <asp:HiddenField ID="hExchangeFee" Value="" runat="server" ClientIDMode="Static" />
+                <asp:HiddenField ID="hNetworkFee" Value="" runat="server"  ClientIDMode="Static" />
 
                 <div class="tra_b2">
 

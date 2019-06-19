@@ -148,6 +148,7 @@ Public Class Invoice
             field = field.Replace("~itemQty~", If(item.Qty > 0, item.Qty, ""))
             field = field.Replace("~itemNote~", item.Description)
             field = field.Replace("~itemTotal~", FormatCurrency(item.Price * item.Qty))
+            field = field.Replace("~itemRemove~", If(itemCount = 1, "", "<a href='javascript:void(0)' class='tra_invoiceRemoveItem' onclick='invoiceRemoveItem(this)'>Remove</a>"))
 
             fields &= field
         Next

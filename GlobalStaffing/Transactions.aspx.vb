@@ -14,6 +14,8 @@ Public Class Transactions
                     Dim invoice As New Invoice
                     invoice.Load(CN, Request.Params("id"), 0)
                     Response.Clear()
+                    Response.Write("<input type='hidden' name='hExchangeFee' id='hExchangeFee' value='" & invoice.ExchangeFee & "'>")
+                    Response.Write("<input type='hidden' name='hNetworkFee' id='hNetworkFee' value='" & invoice.NetworkFee & "'>")
                     Response.Write(invoice.RenderHTML(Request.Params("type")))
                     Response.End()
                     Exit Sub
@@ -29,6 +31,8 @@ Public Class Transactions
                     Response.Clear()
                     Response.End()
                     Exit Sub
+                Case "saveInvoice"
+
             End Select
 
 
@@ -92,7 +96,7 @@ Public Class Transactions
 
 
         html.AppendLine("<div Class='ct_row'>")
-        html.Append("<div class='ct_col'>Total: ~totalMoney~</div>")
+                    html.Append("<div class='ct_col'>Total: ~totalMoney~</div>")
         html.Append("<div class='ct_col'>Transactions: ~totalTransactions~</div>")
         html.Append("<div class='ct_col'><a href='javascript:void(alert(""not ready""))'>Export</a></div>")
         html.AppendLine("</div>")

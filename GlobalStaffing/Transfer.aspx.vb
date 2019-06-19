@@ -13,7 +13,7 @@ Public Class Transfer
                     Exit Sub
                 Case "renderLastInvoice"
                     Dim invoice As New Invoice
-                    invoice.Load(CN, Request.Params("profileID"), 0)
+                    invoice.Load(CN, 0, Request.Params("profileID"))
                     Response.Clear()
                     Response.Write(invoice.RenderHTML(Invoice.eInvoiceType.Private))
                     Response.End()
