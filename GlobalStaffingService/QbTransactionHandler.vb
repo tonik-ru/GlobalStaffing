@@ -6,10 +6,7 @@ Public Class QbTransactionHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-
-            Dim CN As New SqlConnection("Data Source=.\SQLEXPRESS;Initial Catalog=globalStaffing;User ID=sa;Password=sce")
-
-            Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetInvoiceToSync", New SqlParameter() {})
+            Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetInvoiceToSync", New SqlParameter() {}).ConfigureAwait(False)
             ds.Relations.Add(New DataRelation("Items", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("invoiceID")))
 
             Dim qbOnline As Global.QbOnline.QbMain = New Global.QbOnline.QbMain()
@@ -40,7 +37,7 @@ Public Class QbTransactionHandler
                 t2 = Task.Delay(10)
             End If
 
-            Await Task.WhenAll(New Task() {t1, t2})
+            Await Task.WhenAll(New Task() {t1, t2}).ConfigureAwait(False)
 
         Catch ex As Exception
             Logger.Log("QbTransactionHandler.CreateServiceFeeTransaction", ex)
@@ -62,12 +59,12 @@ Public Class QbTransactionHandler
                 Dim tokenParams As New List(Of SqlParameter)
                 tokenParams.Add(New SqlParameter("@company", syncOrder.Customer.CompanyId))
                 tokenParams.Add(New SqlParameter("@token", newToken))
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveQBtoken", tokenParams.ToArray())
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveQBtoken", tokenParams.ToArray()).ConfigureAwait(False)
 
                 Dim id = qbOnline.InsertPaymentToQb(syncOrder.Customer.Token, syncOrder.Customer.CompanyId, syncOrder)
 
                 If syncOrder.Customer.AccountingCustomerUpdated Then
-                   Await UpdateAccountingCustomer(syncOrder.Customer.Type, syncOrder.coinId, syncOrder.Customer.AccountingCustomer)
+                   Await UpdateAccountingCustomer(syncOrder.Customer.Type, syncOrder.coinId, syncOrder.Customer.AccountingCustomer).ConfigureAwait(False)
                 End If
 
                 updateParams.Add(New SqlParameter("@accountingID ", id))
@@ -78,7 +75,7 @@ Public Class QbTransactionHandler
                 updateParams.Add(New SqlParameter("@accountingError", errorMsg))
             End Try
 
-            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvoice", updateParams.ToArray())
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvoice", updateParams.ToArray()).ConfigureAwait(False)
         Next
     End Function
 
@@ -96,7 +93,7 @@ Public Class QbTransactionHandler
                 Dim tokenParams As New List(Of SqlParameter)
                 tokenParams.Add(New SqlParameter("@company", syncOrder.Customer.CompanyId))
                 tokenParams.Add(New SqlParameter("@token", newToken))
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveQBtoken", tokenParams.ToArray())
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveQBtoken", tokenParams.ToArray()).ConfigureAwait(False)
 
                 Dim id = qbOnline.InsertNetOrderToQb(syncOrder.Customer.Token, syncOrder.Customer.CompanyId, syncOrder)
 
@@ -107,7 +104,7 @@ Public Class QbTransactionHandler
                 updateParams.Add(New SqlParameter("@accountingError", errorMsg))
             End Try
 
-            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvoice", updateParams.ToArray())
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvoice", updateParams.ToArray()).ConfigureAwait(False)
         Next
     End Function
 
@@ -124,6 +121,6 @@ Public Class QbTransactionHandler
             updateParams.Add(New SqlParameter("@accountingCustomerIDPublic", customerId))
         End If
 
-        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCoinCode", updateParams.ToArray())
+        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCoinCode", updateParams.ToArray()).ConfigureAwait(False)
     End Function
 End Class
