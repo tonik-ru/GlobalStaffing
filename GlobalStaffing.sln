@@ -9,6 +9,7 @@ Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "GlobalStaffingService", "Gl
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "sql", "sql", "{79E2C037-CEFA-4AAA-B263-971BA3481568}"
 	ProjectSection(SolutionItems) = preProject
+		nick-script.sql = nick-script.sql
 		Pavel-script.sql = Pavel-script.sql
 	EndProjectSection
 EndProject
