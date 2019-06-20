@@ -90,6 +90,7 @@
     <Compile Include="ProjectInstaller.vb">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="QbTransactionHandler.vb" />
     <Compile Include="ScheduleHandler.vb" />
     <Compile Include="Service1.vb">
       <SubType>Component</SubType>
@@ -150,6 +151,10 @@
     <ProjectReference Include="..\GlobalStaffing\GlobalStaffing.vbproj">
       <Project>{cd8e53d2-b177-494b-ae08-1ceef98e43d7}</Project>
       <Name>GlobalStaffing</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\QbOnline\QbOnline.csproj">
+      <Project>{eb22393c-e8a7-4cac-9586-882f918271d1}</Project>
+      <Name>QbOnline</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />

@@ -24,17 +24,23 @@ Public Class IncomingTransactionHandler
                 pList.Add(New SqlParameter("@txID", T.TxID))
                 pList.Add(New SqlParameter("@confirmStatus", 2))
                 pList.Add(New SqlParameter("@confirmDate", Now)) 'TODO get latest block date (ask Nick)
-                pList.Add(New SqlParameter("@createBy", 0))
+                'pList.Add(New SqlParameter("@createBy", 0))
                 'pList.Add(New SqlParameter("@notes", -1))
                 Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spInsertIncomingTransaction", pList.ToArray())
-                Dim newID = dt.Rows(0)("id")
-                Dim oldID = dt.Rows(0)("oldID")
-                If Not Convert.IsDBNull(newID) AndAlso Not Convert.IsDBNull(oldID) AndAlso CInt(newID) <> CInt(oldID) Then
-                    If ServiceFee > 0 Then
-                        Await CreateServiceFeeTransactionAsync(T)
+                Dim newID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("id"))
+                Dim oldID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("oldID"))
+
+                If Not dt.Rows(0).IsNull("id") Then
+                    pList.Clear()
+                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                    pList.Add(New SqlParameter("@type", -1))
+                    pList.Add(New SqlParameter("@parentTransactionID", newID))
+                    dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", pList.ToArray())
+                    If ServiceFee > 0 AndAlso dt.Select("type=2").Length = 0 Then
+                        Await CreateServiceFeeTransactionAsync(T, newID)
                     End If
-                    If TaxFee > 0 Then
-                        Await CreateTaxFeeTransactionAsync(T)
+                    If TaxFee > 0 AndAlso dt.Select("type=3").Length = 0 Then
+                        Await CreateTaxFeeTransactionAsync(T, newID)
                     End If
                 End If
             Next
@@ -44,28 +50,30 @@ Public Class IncomingTransactionHandler
         End Try
     End Function
 
-    Private Async Function CreateServiceFeeTransactionAsync(ev As TransferEvent) As Task
+    Private Async Function CreateServiceFeeTransactionAsync(ev As TransferEvent, parentTx As Integer) As Task
         Try
             Dim amount As Decimal = ev.Amount * ServiceFee / 100D
-            Dim t = Await Crypto.SendAsync(IncomingAddress, PrivateKey, ServiceAddress, ev.Coin, amount)
-
-            Dim CoinAmount As Decimal = CDec(t.Amount) / CDec(Math.Pow(10, t.Coin.Decimals))
-            Dim FiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetRateCoinMarketCapAsync(t.Coin.CoinCode, FiatCode).ConfigureAwait(False) * CoinAmount
+            Dim fromFiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ev.Coin.CoinCode, FiatCode, amount).ConfigureAwait(False)
+            'Dim t = Await Crypto.SendAsync(IncomingAddress, PrivateKey, ServiceAddress, ev.Coin, amount)
+            'Dim CoinAmount As Decimal = CDec(t.Amount) / CDec(Math.Pow(10, t.Coin.Decimals))
+            'Dim toFiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ev.Coin.CoinCode, FiatCode, CoinAmount).ConfigureAwait(False)
 
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@id", -1))
             pList.Add(New SqlParameter("@customerID", CustomerID))
-            pList.Add(New SqlParameter("@fromWallet", t.From))
-            pList.Add(New SqlParameter("@toWallet", t.To))
-            pList.Add(New SqlParameter("@coinCode", t.Coin.CoinCode))
-            pList.Add(New SqlParameter("@amount", CoinAmount))
-            pList.Add(New SqlParameter("@amountFiat", FiatAmount))
-            pList.Add(New SqlParameter("@txID", t.TxID))
+            pList.Add(New SqlParameter("@fromWallet", IncomingAddress))
+            pList.Add(New SqlParameter("@toWallet", ServiceAddress))
+            pList.Add(New SqlParameter("@fromCoinCode", ev.Coin.CoinCode))
+            pList.Add(New SqlParameter("@toCoinCode", ev.Coin.CoinCode))
+            pList.Add(New SqlParameter("@fromAmount", amount))
+            'pList.Add(New SqlParameter("@toAmount", CoinAmount))
+            pList.Add(New SqlParameter("@fromAmountFiat", fromFiatAmount))
+            'pList.Add(New SqlParameter("@toAmountFiat", toFiatAmount))
+            'pList.Add(New SqlParameter("@txID", t.TxID))
             pList.Add(New SqlParameter("@type", 2))
-            pList.Add(New SqlParameter("@confirmStatus", 2))
+            pList.Add(New SqlParameter("@confirmStatus", 1))
             pList.Add(New SqlParameter("@confirmDate", Now))
-            pList.Add(New SqlParameter("@createBy", 0))
-            'pList.Add(New SqlParameter("@notes", $"Service fee {ServiceFee}%"))
+            pList.Add(New SqlParameter("@parentTransactionID", parentTx))
             Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray())
             Dim txID As Integer = dt.Rows(0)("id")
 
@@ -82,7 +90,7 @@ Public Class IncomingTransactionHandler
                 .ID = -1,
                 .Item = "Service fee",
                 .Description = "",
-                .Price = FiatAmount,
+                .Price = fromFiatAmount,
                 .Qty = 1})
             invoice.Save(CN, 1, txID)
         Catch ex As Exception
@@ -90,28 +98,31 @@ Public Class IncomingTransactionHandler
         End Try
     End Function
 
-    Private Async Function CreateTaxFeeTransactionAsync(ev As TransferEvent) As Task
+    Private Async Function CreateTaxFeeTransactionAsync(ev As TransferEvent, parentTx As Integer) As Task
         Try
             Dim amount As Decimal = ev.Amount * TaxFee / 100D
-            Dim t = Await Crypto.SendAsync(IncomingAddress, PrivateKey, ServiceAddress, ev.Coin, amount)
+            Dim fromFiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ev.Coin.CoinCode, FiatCode, amount).ConfigureAwait(False)
+            'Dim t = Await Crypto.SendAsync(IncomingAddress, PrivateKey, ServiceAddress, ev.Coin, amount)
 
-            Dim CoinAmount As Decimal = CDec(t.Amount) / CDec(Math.Pow(10, t.Coin.Decimals))
-            Dim FiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetRateCoinMarketCapAsync(t.Coin.CoinCode, FiatCode).ConfigureAwait(False) * CoinAmount
+            'Dim CoinAmount As Decimal = CDec(t.Amount) / CDec(Math.Pow(10, t.Coin.Decimals))
+            'Dim toFiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ev.Coin.CoinCode, FiatCode, CoinAmount).ConfigureAwait(False)
 
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@id", -1))
             pList.Add(New SqlParameter("@customerID", CustomerID))
-            pList.Add(New SqlParameter("@fromWallet", t.From))
-            pList.Add(New SqlParameter("@toWallet", t.To))
-            pList.Add(New SqlParameter("@coinCode", t.Coin.CoinCode))
-            pList.Add(New SqlParameter("@amount", CoinAmount))
-            pList.Add(New SqlParameter("@amountFiat", FiatAmount))
-            pList.Add(New SqlParameter("@txID", t.TxID))
+            pList.Add(New SqlParameter("@fromWallet", IncomingAddress))
+            pList.Add(New SqlParameter("@toWallet", ServiceAddress))
+            pList.Add(New SqlParameter("@fromCoinCode", ev.Coin.CoinCode))
+            pList.Add(New SqlParameter("@toCoinCode", ev.Coin.CoinCode))
+            pList.Add(New SqlParameter("@fromAmount", amount))
+            'pList.Add(New SqlParameter("@toAmount", CoinAmount))
+            pList.Add(New SqlParameter("@fromAmountFiat", fromFiatAmount))
+            'pList.Add(New SqlParameter("@toAmountFiat", toFiatAmount))
+            'pList.Add(New SqlParameter("@txID", t.TxID))
             pList.Add(New SqlParameter("@type", 3))
-            pList.Add(New SqlParameter("@confirmStatus", 2))
+            pList.Add(New SqlParameter("@confirmStatus", 1))
             pList.Add(New SqlParameter("@confirmDate", Now))
-            pList.Add(New SqlParameter("@createBy", 0))
-            'pList.Add(New SqlParameter("@notes", -1))
+            pList.Add(New SqlParameter("@parentTransactionID", parentTx))
             Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray())
             Dim txID As Integer = dt.Rows(0)("id")
 
@@ -128,7 +139,7 @@ Public Class IncomingTransactionHandler
                 .ID = -1,
                 .Item = "Tax fee",
                 .Description = "",
-                .Price = FiatAmount,
+                .Price = fromFiatAmount,
                 .Qty = 1})
             invoice.Save(CN, 1, txID)
         Catch ex As Exception
