@@ -7,16 +7,16 @@ Public Class PendingTransactionHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-            Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@status", 4)}).ConfigureAwait(False)
+            Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", 4)}).ConfigureAwait(False)
             If DT.Rows.Count > 0 Then
                 For Each R As DataRow In DT.Rows
-                    Await CheckProcessingStatusTransaction(R)
+                    Await CheckProcessingStatusTransaction(R).ConfigureAwait(False)
                 Next
             End If
-            DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@status", 1)}).ConfigureAwait(False)
+            DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", 1)}).ConfigureAwait(False)
             If DT.Rows.Count > 0 Then
                 For Each R As DataRow In DT.Rows
-                    Await ProcessTransaction(R)
+                    Await ProcessTransaction(R).ConfigureAwait(False)
                 Next
 
                 'Dim tasks = DT.Select.Select(Function(x) ProcessTransaction(x))
@@ -32,7 +32,7 @@ Public Class PendingTransactionHandler
         Dim ScheduleID As Integer = GlobalStaffing.Common.ConvertInteger(R("scheduleID"))
         Dim ParentTxID As Integer = GlobalStaffing.Common.ConvertInteger(R("parentTransactionID"))
         Dim profileID As Integer = GlobalStaffing.Common.ConvertInteger(R("destinationProfileID"))
-        Dim fromAddress As Decimal = GlobalStaffing.Common.ConvertString(R("fromWallet"))
+        Dim fromAddress As String = GlobalStaffing.Common.ConvertString(R("fromWallet"))
         Dim toAddress As String = GlobalStaffing.Common.ConvertString(R("toWallet"))
         Dim fromCoinCode As String = GlobalStaffing.Common.ConvertString(R("fromCoinCode"))
         Dim toCoinCode As String = GlobalStaffing.Common.ConvertString(R("toCoinCode"))
@@ -52,39 +52,52 @@ Public Class PendingTransactionHandler
         Dim name As String = GlobalStaffing.Common.ConvertString(R("name"))
         Dim invoice As String = GlobalStaffing.Common.ConvertString(R("invoice"))
         Dim po As String = GlobalStaffing.Common.ConvertString(R("po"))
-        Dim transactionSpeed As Integer = GlobalStaffing.Common.ConvertInteger(R("transactionSpeed"))
+        Dim transactionSpeed As Integer = GlobalStaffing.Common.ConvertInteger(R("transactionSpeeed"))
         Dim ProfileType As Integer = GlobalStaffing.Common.ConvertInteger(R("profileType"))
         If String.IsNullOrEmpty(txID) Then
             If fromCoinCode = toCoinCode AndAlso ProfileType = 1 Then 'Wallet to wallet
                 Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = fromCoinCode)
                 If coin IsNot Nothing Then
-                    Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoinCode, FiatCode, fromAmountFiat).ConfigureAwait(False)
+                    Dim amount As Decimal = fromAmount * CDec(Math.Pow(10, coin.Decimals))
+                    If type > 3 Then
+                        amount = (Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoinCode, FiatCode, fromAmountFiat).ConfigureAwait(False)) * CDec(Math.Pow(10, coin.Decimals))
+                    Else
+                        fromAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromCoinCode, FiatCode, fromAmount).ConfigureAwait(False)
+                    End If
                     Dim t = Await Crypto.SendAsync(fromAddress, PrivateKey, toAddress, coin, amount).ConfigureAwait(False)
                     txID = t.TxID
-                    fromAmount = amount
-                    toAmount = amount
-                    toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromCoinCode, FiatCode, amount).ConfigureAwait(False)
+                    If type > 3 Then
+                        fromAmount = amount / CDec(Math.Pow(10, coin.Decimals))
+                    End If
+                    toAmount = fromAmount
+                    toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromCoinCode, FiatCode, toAmount).ConfigureAwait(False)
                     Dim pList As New List(Of SqlParameter)
                     pList.Add(New SqlParameter("@id", id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
-                    'pList.Add(New SqlParameter("@createBy", 0))
+                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
                     pList.Add(New SqlParameter("@txID", txID))
                     pList.Add(New SqlParameter("@confirmStatus", 4))
                     pList.Add(New SqlParameter("@confirmDate", Now))
                     pList.Add(New SqlParameter("@fromAmount", fromAmount))
                     pList.Add(New SqlParameter("@toAmount", toAmount))
+                    pList.Add(New SqlParameter("@fromAmountFiat", fromAmountFiat))
                     pList.Add(New SqlParameter("@toAmountFiat", toAmountFiat))
                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                 End If
             Else ' Wallet to binance
                 Dim fromCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = fromCoinCode)
                 Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = toCoinCode)
-                Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoinCode, FiatCode, fromAmountFiat).ConfigureAwait(False)
+                Dim amount As Decimal = fromAmount
+                If type > 3 Then
+                    amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoinCode, FiatCode, fromAmountFiat).ConfigureAwait(False)
+                Else
+                    fromAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromCoinCode, FiatCode, fromAmount).ConfigureAwait(False)
+                End If
                 Dim result = Await Crypto.Exchange(fromAddress, PrivateKey, toAddress, fromCoin, toCoin, Now.AddDays(7), transactionSpeed, amount).ConfigureAwait(False)
                 Dim pList As New List(Of SqlParameter)
                 pList.Add(New SqlParameter("@id", id))
                 pList.Add(New SqlParameter("@customerID", CustomerID))
-                'pList.Add(New SqlParameter("@createBy", 0))
+                pList.Add(New SqlParameter("@createBy", DBNull.Value))
                 pList.Add(New SqlParameter("@confirmStatus", 4))
                 pList.Add(New SqlParameter("@confirmDate", Now))
                 pList.Add(New SqlParameter("@fromAmount", amount))
@@ -100,7 +113,7 @@ Public Class PendingTransactionHandler
         Dim ScheduleID As Integer = GlobalStaffing.Common.ConvertInteger(R("scheduleID"))
         Dim ParentTxID As Integer = GlobalStaffing.Common.ConvertInteger(R("parentTransactionID"))
         Dim profileID As Integer = GlobalStaffing.Common.ConvertInteger(R("destinationProfileID"))
-        Dim fromAddress As Decimal = GlobalStaffing.Common.ConvertString(R("fromWallet"))
+        Dim fromAddress As String = GlobalStaffing.Common.ConvertString(R("fromWallet"))
         Dim toAddress As String = GlobalStaffing.Common.ConvertString(R("toWallet"))
         Dim fromCoinCode As String = GlobalStaffing.Common.ConvertString(R("fromCoinCode"))
         Dim toCoinCode As String = GlobalStaffing.Common.ConvertString(R("toCoinCode"))
@@ -120,22 +133,42 @@ Public Class PendingTransactionHandler
         Dim name As String = GlobalStaffing.Common.ConvertString(R("name"))
         Dim invoice As String = GlobalStaffing.Common.ConvertString(R("invoice"))
         Dim po As String = GlobalStaffing.Common.ConvertString(R("po"))
-        Dim transactionSpeed As Integer = GlobalStaffing.Common.ConvertInteger(R("transactionSpeed"))
+        Dim transactionSpeed As Integer = GlobalStaffing.Common.ConvertInteger(R("transactionSpeeed"))
         Dim ProfileType As Integer = GlobalStaffing.Common.ConvertInteger(R("profileType"))
         Dim exchangeTicketID As Integer = GlobalStaffing.Common.ConvertInteger(R("exchangeTicketID"))
 
         If Not String.IsNullOrEmpty(txID) Then
             Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = fromCoinCode)
             If coin IsNot Nothing Then
-                Dim newConfirmStatus As Integer = Await Crypto.GetTransactionStatusAsync(txID, coin)
+                Dim newConfirmStatus As Integer = Await Crypto.GetTransactionStatusAsync(txID, coin).ConfigureAwait(False)
                 If newConfirmStatus <> confirmStatus Then
                     Dim pList As New List(Of SqlParameter)
                     pList.Add(New SqlParameter("@id", id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
-                    'pList.Add(New SqlParameter("@createBy", 0))
+                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
                     pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
                     pList.Add(New SqlParameter("@confirmDate", Now))
-                    Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray)
+                    Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+
+                    If newConfirmStatus = 2 AndAlso (type = 2 OrElse type = 3) Then
+                        Dim newInvoice As New GlobalStaffing.Invoice() With {
+                            .ID = -1,
+                            .Items = New List(Of GlobalStaffing.InvoiceItem),
+                            .Discount = 0,
+                            .ExchangeFee = 0,
+                            .NetworkFee = 0,
+                            .Tax = 0,
+                            .Shipping = 0,
+                            .Memo = ""}
+                        newInvoice.Items.Add(New GlobalStaffing.InvoiceItem() With {
+                            .ID = -1,
+                            .Item = If(type = 2, "Service fee", "Tax fee"),
+                            .Description = "",
+                            .Price = fromAmountFiat,
+                            .Qty = 1})
+                        Await newInvoice.SaveAsync(CN, CustomerID, 1, txID).ConfigureAwait(False)
+
+                    End If
                 End If
             End If
         ElseIf exchangeTicketID > 0 AndAlso confirmDate.AddMinutes(5) < Now Then
@@ -151,10 +184,10 @@ Public Class PendingTransactionHandler
             End If
             pList.Add(New SqlParameter("@id", id))
             pList.Add(New SqlParameter("@customerID", CustomerID))
-            ' pList.Add(New SqlParameter("@createBy", 0))
+            pList.Add(New SqlParameter("@createBy", DBNull.Value))
             pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
             pList.Add(New SqlParameter("@confirmDate", Now))
-            Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray)
+            Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
         End If
     End Function
 

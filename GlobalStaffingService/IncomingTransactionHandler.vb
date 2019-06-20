@@ -52,7 +52,7 @@ Public Class IncomingTransactionHandler
 
     Private Async Function CreateServiceFeeTransactionAsync(ev As TransferEvent, parentTx As Integer) As Task
         Try
-            Dim amount As Decimal = ev.Amount * ServiceFee / 100D
+            Dim amount As Decimal = CDec(ev.Amount * ServiceFee / 100D) / CDec(Math.Pow(10, ev.Coin.Decimals))
             Dim fromFiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ev.Coin.CoinCode, FiatCode, amount).ConfigureAwait(False)
             'Dim t = Await Crypto.SendAsync(IncomingAddress, PrivateKey, ServiceAddress, ev.Coin, amount)
             'Dim CoinAmount As Decimal = CDec(t.Amount) / CDec(Math.Pow(10, t.Coin.Decimals))
@@ -67,32 +67,33 @@ Public Class IncomingTransactionHandler
             pList.Add(New SqlParameter("@toCoinCode", ev.Coin.CoinCode))
             pList.Add(New SqlParameter("@fromAmount", amount))
             'pList.Add(New SqlParameter("@toAmount", CoinAmount))
-            pList.Add(New SqlParameter("@fromAmountFiat", fromFiatAmount))
+            'pList.Add(New SqlParameter("@fromAmountFiat", fromFiatAmount))
             'pList.Add(New SqlParameter("@toAmountFiat", toFiatAmount))
             'pList.Add(New SqlParameter("@txID", t.TxID))
             pList.Add(New SqlParameter("@type", 2))
             pList.Add(New SqlParameter("@confirmStatus", 1))
             pList.Add(New SqlParameter("@confirmDate", Now))
             pList.Add(New SqlParameter("@parentTransactionID", parentTx))
+            pList.Add(New SqlParameter("@createBy", DBNull.Value))
             Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray())
             Dim txID As Integer = dt.Rows(0)("id")
 
-            Dim invoice As New GlobalStaffing.Invoice() With {
-                .ID = -1,
-                .Items = New List(Of GlobalStaffing.InvoiceItem),
-                .Discount = 0,
-                .ExchangeFee = 0,
-                .NetworkFee = 0,
-                .Tax = 0,
-                .Shipping = 0,
-                .Memo = ""}
-            invoice.Items.Add(New GlobalStaffing.InvoiceItem() With {
-                .ID = -1,
-                .Item = "Service fee",
-                .Description = "",
-                .Price = fromFiatAmount,
-                .Qty = 1})
-            invoice.Save(CN, 1, txID)
+            'Dim invoice As New GlobalStaffing.Invoice() With {
+            '    .ID = -1,
+            '    .Items = New List(Of GlobalStaffing.InvoiceItem),
+            '    .Discount = 0,
+            '    .ExchangeFee = 0,
+            '    .NetworkFee = 0,
+            '    .Tax = 0,
+            '    .Shipping = 0,
+            '    .Memo = ""}
+            'invoice.Items.Add(New GlobalStaffing.InvoiceItem() With {
+            '    .ID = -1,
+            '    .Item = "Service fee",
+            '    .Description = "",
+            '    .Price = fromFiatAmount,
+            '    .Qty = 1})
+            'invoice.Save(CN, 1, txID)
         Catch ex As Exception
             Logger.Log("IncomingTransactionHandler.CreateServiceFeeTransaction", ex)
         End Try
@@ -100,7 +101,7 @@ Public Class IncomingTransactionHandler
 
     Private Async Function CreateTaxFeeTransactionAsync(ev As TransferEvent, parentTx As Integer) As Task
         Try
-            Dim amount As Decimal = ev.Amount * TaxFee / 100D
+            Dim amount As Decimal = CDec(ev.Amount * TaxFee / 100D) / CDec(Math.Pow(10, ev.Coin.Decimals))
             Dim fromFiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ev.Coin.CoinCode, FiatCode, amount).ConfigureAwait(False)
             'Dim t = Await Crypto.SendAsync(IncomingAddress, PrivateKey, ServiceAddress, ev.Coin, amount)
 
@@ -116,32 +117,34 @@ Public Class IncomingTransactionHandler
             pList.Add(New SqlParameter("@toCoinCode", ev.Coin.CoinCode))
             pList.Add(New SqlParameter("@fromAmount", amount))
             'pList.Add(New SqlParameter("@toAmount", CoinAmount))
-            pList.Add(New SqlParameter("@fromAmountFiat", fromFiatAmount))
+            'pList.Add(New SqlParameter("@fromAmountFiat", fromFiatAmount))
             'pList.Add(New SqlParameter("@toAmountFiat", toFiatAmount))
             'pList.Add(New SqlParameter("@txID", t.TxID))
             pList.Add(New SqlParameter("@type", 3))
             pList.Add(New SqlParameter("@confirmStatus", 1))
             pList.Add(New SqlParameter("@confirmDate", Now))
             pList.Add(New SqlParameter("@parentTransactionID", parentTx))
+            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+
             Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray())
             Dim txID As Integer = dt.Rows(0)("id")
 
-            Dim invoice As New GlobalStaffing.Invoice() With {
-                .ID = -1,
-                .Items = New List(Of GlobalStaffing.InvoiceItem),
-                .Discount = 0,
-                .ExchangeFee = 0,
-                .NetworkFee = 0,
-                .Tax = 0,
-                .Shipping = 0,
-                .Memo = ""}
-            invoice.Items.Add(New GlobalStaffing.InvoiceItem() With {
-                .ID = -1,
-                .Item = "Tax fee",
-                .Description = "",
-                .Price = fromFiatAmount,
-                .Qty = 1})
-            invoice.Save(CN, 1, txID)
+            'Dim invoice As New GlobalStaffing.Invoice() With {
+            '    .ID = -1,
+            '    .Items = New List(Of GlobalStaffing.InvoiceItem),
+            '    .Discount = 0,
+            '    .ExchangeFee = 0,
+            '    .NetworkFee = 0,
+            '    .Tax = 0,
+            '    .Shipping = 0,
+            '    .Memo = ""}
+            'invoice.Items.Add(New GlobalStaffing.InvoiceItem() With {
+            '    .ID = -1,
+            '    .Item = "Tax fee",
+            '    .Description = "",
+            '    .Price = fromFiatAmount,
+            '    .Qty = 1})
+            'invoice.Save(CN, 1, txID)
         Catch ex As Exception
             Logger.Log("IncomingTransactionHandler.CreateTaxFeeTransaction", ex)
         End Try

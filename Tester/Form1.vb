@@ -8,7 +8,7 @@ Public Class Form1
 
     Private Sub btnTest2_Click(sender As Object, e As EventArgs) Handles btnTest2.Click
         Dim service = New GlobalStaffingService.Service1
-        service.RunIncomingTransactionHandler()
+        service.RunPendingHandler()
     End Sub
 
 End Class
