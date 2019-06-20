@@ -86,13 +86,14 @@ Public Class Invoice
         params.Add(New SqlParameter("@tax", Me.Tax))
         params.Add(New SqlParameter("@memo", Me.Memo))
         params.Add(New SqlParameter("@InvoiceType", InvoiceType))
+        params.Add(New SqlParameter("@deleteItems", 1))  'clear all items before saving  items again
 
         DT = DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
         Me.ID = DT.Rows(0).Item("id")
 
         For Each item As InvoiceItem In Items
             params = New List(Of SqlParameter)
-            params.Add(New SqlParameter("@id", item.ID))
+            params.Add(New SqlParameter("@id", 0)) 'item.ID
             params.Add(New SqlParameter("@invoiceID", Me.ID))
             params.Add(New SqlParameter("@description", item.Item))
             params.Add(New SqlParameter("@qty", item.Qty))
@@ -133,7 +134,7 @@ Public Class Invoice
         html = html.Replace("~network~", Math.Floor(Me.NetworkFee * 100) / 100)
         html = html.Replace("~discount~", Math.Floor(Me.Discount * 100) / 100)
         html = html.Replace("~shipping~", Math.Floor(Me.Shipping * 100) / 100)
-        html = html.Replace("~tax~", Me.Tax)
+        html = html.Replace("~tax~", Math.Floor(Me.Tax * 100) / 100)
         html = html.Replace("~total~", FormatCurrency(Me.Total))
         html = html.Replace("~networkControl~", If(InvoiceType = 1, " readonly ", ""))
         html = html.Replace("~exchangeControl~", If(InvoiceType = 1, " readonly ", ""))

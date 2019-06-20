@@ -1,4 +1,5 @@
 ﻿Imports System.Data.SqlClient
+Imports System.Web.Script.Serialization
 
 Public Class Transactions
     Inherits PageBase
@@ -13,6 +14,11 @@ Public Class Transactions
                 Case "renderInvoice"
                     Dim invoice As New Invoice
                     invoice.Load(CN, Request.Params("id"), 0)
+                    If invoice.Items Is Nothing Then
+                        invoice.Items = New List(Of InvoiceItem)
+                        invoice.Items.Add(New InvoiceItem)
+                    End If
+
                     Response.Clear()
                     Response.Write("<input type='hidden' name='hExchangeFee' id='hExchangeFee' value='" & invoice.ExchangeFee & "'>")
                     Response.Write("<input type='hidden' name='hNetworkFee' id='hNetworkFee' value='" & invoice.NetworkFee & "'>")
@@ -32,7 +38,7 @@ Public Class Transactions
                     Response.End()
                     Exit Sub
                 Case "saveInvoice"
-
+                    SaveInvoice()
             End Select
 
 
@@ -89,6 +95,60 @@ Public Class Transactions
 
     End Sub
 
+    Private Sub SaveInvoice()
+        Dim invoice As New Invoice
+        Dim errors As New List(Of DataItem)
+
+        Dim startTotal As Decimal = Val(Request.Params("hAmount"))
+        Dim type As Invoice.eInvoiceType = Val(Request.Params("hType"))
+        Dim transactionID As Integer = Val(Request.Params("hTransaction"))
+
+        Dim ID As Integer = type
+
+        invoice.ID = Request.Params(FindKey("hInvoiceID" & ID))
+        invoice.Memo = Request.Params(FindKey("txtMemo" & ID))
+        invoice.ExchangeFee = Request.Params(FindKey("txtExchange" & ID))
+        invoice.NetworkFee = Request.Params(FindKey("txtNetword" & ID))
+        invoice.Discount = Request.Params(FindKey("txtDiscount" & ID))
+        invoice.Shipping = Request.Params(FindKey("txtShipping" & ID))
+        invoice.Tax = Request.Params(FindKey("txtTax" & ID))
+
+        invoice.Items = New List(Of InvoiceItem)
+        For i As Integer = 1 To Request.Params(FindKey("hrows" & ID))
+            Dim newItem As New InvoiceItem
+            newItem.Item = Request.Params(FindKey("txtItemName" & ID & "." & i))
+
+            If newItem.Item = "" Then
+                Continue For
+            End If
+
+            newItem.Price = Request.Params(FindKey("txtItemPrice" & ID & "." & i))
+            newItem.Qty = Request.Params(FindKey("txtItemQty" & ID & "." & i))
+            newItem.Description = Request.Params(FindKey("txtItemNote" & ID & "." & i))
+
+            invoice.Items.Add(newItem)
+        Next
+
+
+        If startTotal = invoice.Total Then
+            invoice.Save(CN, type, transactionID)
+            Response.Clear()
+            Response.End()
+        Else
+            errors.Add(New DataItem With {.ID = "txtItemPrice1.1", .Value = "Invoice Amount should equal Transfer Amount"})
+            Response.Clear()
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(errors))
+            Response.StatusCode = 410
+            Response.End()
+        End If
+    End Sub
+
+    Private Function FindKey(ID As String) As String
+        Return Request.Params.AllKeys.FirstOrDefault(Function(x) x.ToLower.EndsWith(ID.ToLower))
+    End Function
+
     Private Sub Search()
         Dim html As New StringBuilder
         Dim totalMoney As Decimal
@@ -96,7 +156,7 @@ Public Class Transactions
 
 
         html.AppendLine("<div Class='ct_row'>")
-                    html.Append("<div class='ct_col'>Total: ~totalMoney~</div>")
+        html.Append("<div class='ct_col'>Total: ~totalMoney~</div>")
         html.Append("<div class='ct_col'>Transactions: ~totalTransactions~</div>")
         html.Append("<div class='ct_col'><a href='javascript:void(alert(""not ready""))'>Export</a></div>")
         html.AppendLine("</div>")
@@ -175,11 +235,11 @@ Public Class Transactions
                     "            <th Class=""text-center d-none d-lg-table-cell"">PO</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Receipient</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Status</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Amount</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">From</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">To</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Coin</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Note</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">TxID</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">USD</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")
@@ -193,19 +253,19 @@ Public Class Transactions
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("PO").ToString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("name").ToString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toAmount").ToString & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Val(R("toAmountFiat").ToString)) & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toAmount").ToString & " " & R("toCoinCode").ToString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("notes").ToString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("txID").ToString & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Val(R("toAmountFiat").ToString)) & "</td>" &
                     "                <td Class=""action"">" &
                     "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
                     "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
                     "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
                     "                            <a href = ""javascript:void(0)"" onclick='editNote(""" & R("notes").ToString.Replace("'", "\'").Replace("""", "\""") & """, " & R("ID") & ")'>Edit Note</a>" &
-                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(1," & Val(R("externalPrivateInvoiceID").ToString) & ")"" Class=""remove"">Private Invoice</a>", "") &
-                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(2," & Val(R("externalPublicInvoiceID").ToString) & ")"" Class=""remove"">Public Invoice</a>", "") &
-                    If(U.AllowInternalInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(3," & Val(R("internalInvoiceID").ToString) & ")"" Class=""remove"">Internal Invoice</a>", "") &
+                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(1," & Val(R("externalPrivateInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ")"" Class=""remove"">Private Invoice</a>", "") &
+                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(2," & Val(R("externalPublicInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ")"" Class=""remove"">Public Invoice</a>", "") &
+                    If(U.AllowInternalInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(3," & Val(R("internalInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ")"" Class=""remove"">Internal Invoice</a>", "") &
                     "                        </div>" &
                     "                    </div>" &
                     "                </td>" &

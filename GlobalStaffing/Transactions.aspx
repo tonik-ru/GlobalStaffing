@@ -70,14 +70,14 @@
 
 
     <script>
-        function showInvoice(type, id) {
+        function showInvoice(type, id, amount, transactionID) {
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
                     url: window.location.pathname + "?action=renderInvoice",
                     data: { type : type, id : id },
                     success: function (data) {
-                        var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='popupSaveInvoice()' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>"; 
+                        var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'><input type='hidden' id='hTransaction' name='hTransaction' value='" + transactionID + "'/><input type='hidden' id='hamount' name='hamount' value='" + amount + "'/><input type='hidden' id='htype' name='htype' value='" + type + "'/>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='popupSaveInvoice()' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>"; 
                         overlayBox.setup({
                             content: content,
                             width: 1000,

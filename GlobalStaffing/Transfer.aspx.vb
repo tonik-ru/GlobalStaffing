@@ -306,7 +306,7 @@ Public Class Transfer
                 'create schedule
 
                 params = New List(Of SqlParameter)
-                params.Add(New SqlParameter("@id", ID))
+                params.Add(New SqlParameter("@id", 0))
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
                 params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
                 params.Add(New SqlParameter("@destinationProfileID", T.ProfileID))
