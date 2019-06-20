@@ -1,4 +1,6 @@
-﻿Public Class SiteMaster
+﻿Imports QRCoder
+
+Public Class SiteMaster
     Inherits MasterPage
 
     Public WelcomeText As String
@@ -12,13 +14,33 @@
             Exit Sub
         End If
 
+        If Request.Params("action") = "qrimg" Then
+            Response.ContentType = "image/png"
+            Response.Clear()
+            Response.BufferOutput = True
+
+            Dim wallet As String = SessionBasket.CurrentVisitor?.Customer?.EntryWallet
+            If String.IsNullOrEmpty(wallet) = False Then
+                Dim qrGenerator As New QRCoder.QRCodeGenerator()
+                Dim qrCodeData As QRCodeData = qrGenerator.CreateQrCode(wallet, QRCodeGenerator.ECCLevel.Q)
+                Dim QRCode As New QRCode(qrCodeData)
+                Dim qr As System.Drawing.Image = QRCode.GetGraphic(5)
+                qr.Save(Response.OutputStream, System.Drawing.Imaging.ImageFormat.Png)
+                Response.Flush()
+                qr.Dispose()
+            End If
+            Response.End()
+            Exit Sub
+        End If
+
         isMobile = Microsoft.AspNet.FriendlyUrls.Resolvers.WebFormsFriendlyUrlResolver.IsMobileView(New HttpContextWrapper(Context))
 
         WelcomeText = SessionBasket.CurrentVisitor?.Customer?.User.Fname
         If WelcomeText <> "" Then
             WelcomeText = "<div>Welcome <a href='/Users'>" & WelcomeText & "</a> <a href='/?logoff=1' class='badge badge-primary'>Logoff</a></div>"
             phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.Customer.Name & "</span>"))
-            divAvailableFunds.InnerHtml = "Available: <a class='hdr_funds' href='/Transactions'>" & FormatCurrency(SessionBasket.AvailableFunds) & "</a>"
+            divAvailableFunds.InnerHtml = "Available: <a class='hdr_funds' href='/Transactions'>" & FormatCurrency(SessionBasket.AvailableFunds) & "</a>" &
+                "<a href='javascript:void(showDepositQr(""" & SessionBasket.CurrentVisitor?.Customer?.EntryWallet & """))' class='badge badge-primary'>Depost</a>"
             divAvailableFunds.Visible = True
         Else
             WelcomeText = "<a class='hdr_userName login' href='/Login'>Login</a>"

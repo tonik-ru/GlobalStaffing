@@ -418,7 +418,7 @@ Public Class SessionBasket
                     Dim vendors As List(Of QbOnline.DataItems.QBO.QbVendor) = client.GetVendors(token, company)
                     output = vendors.Select(Function(x) New DataItem With {.ID = x.Id, .Value = x.Name}).ToList
 
-                    cache.Insert(key, output, New CreatePolicy(30, True), True, False)
+                    cache.Insert(key, output, New CreatePolicy(1440, True), True, False)
 
                 Catch ex As Exception
                     Throw New Exception("Populate Cache Error", ex)
@@ -477,7 +477,7 @@ Public Class SessionBasket
                     Dim vendors As List(Of QbOnline.DataItems.QBO.QbAccount) = client.GetCategoriesList(token, company)
                     output = vendors.Select(Function(x) New DataItem With {.ID = x.Id, .Value = x.Name}).ToList
 
-                    cache.Insert(key, output, New CreatePolicy(30, True), True, False)
+                    cache.Insert(key, output, New CreatePolicy(1440, True), True, False)
 
                 Catch ex As Exception
                     Throw New Exception("Populate Cache Error", ex)

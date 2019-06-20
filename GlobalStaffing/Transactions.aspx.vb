@@ -284,7 +284,9 @@ Public Class Transactions
 
 
         Response.Clear()
-        Response.Write(html.ToString.Replace("~totalTransactions~", totalTransactions).Replace("~totalMoney~", totalMoney))
+        Response.Write("<div Class='grid_regular borderRadius shadow-normal'>" &
+                html.ToString.Replace("~totalTransactions~", totalTransactions).Replace("~totalMoney~", totalMoney) &
+                "</div>")
         Response.End()
     End Sub
 

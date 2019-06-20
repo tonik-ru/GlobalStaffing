@@ -617,3 +617,26 @@ function switchTabsClick(a) {
     component.querySelectorAll(".switch_tab_box").forEach((el) => { el.classList.remove("active") });
     component.querySelector("#"+ tabBox).classList.add("active");
 }
+
+function showDepositQr(address) {
+    var content = '<div class="column col-xs-12 col-sm-8 col-md-8 col-lg-7 bL">' +
+        '    <div runat="server" id="divQRCode" class="db fl cl mfn mAlignCenter dw30 tw40"><img id="cQi" src="/?action=qrimg"/></div>' +
+               '        <div class="fl cr db mfn mAlignCenter dw70 tw60 qrInfo">' +
+               '            <span class="lbl db fl cb hidden-xs" style="margin-bottom:20px;">To pay scan the QR-code or use the address below</span>' +
+               '            <span class="db lbl fl cb mfn mdb mAlignCenter" style="margin-bottom:5px;"><b>Payment Address:</b><i class="clipAlert adrClpbrdAlrt" style="display:none;">Copied to clipboard</i></span>' +
+        '            <div id="divAddress" class="dib fl cb mdt mfn mw100" onclick="clipBoard(event, \'adrClpbrdAlrt\')">' + address + '</div>' +
+               '    </div>' +
+               '</div >'
+
+    overlayBox.setup({
+        content: content,
+        width: 600,
+        customclass: "editModule gridEdit",
+        title: 'Depoist',
+        onClose: function () {
+           
+        }
+    });
+
+    return false
+}

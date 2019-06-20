@@ -68,7 +68,6 @@
     <div id="divResult">
     </div>          
 
-
     <script>
         function showInvoice(type, id, amount, transactionID) {
             head.ready(["jquery"], function () {
