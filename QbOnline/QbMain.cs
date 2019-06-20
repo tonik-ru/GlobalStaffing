@@ -18,58 +18,46 @@ namespace QbOnline
 {
     public class QbMain
     {
-        private const string Token = "Q011569605419GWZDGtNbWwqNtu0jCY7AXc4jDSavIk118Fs4h";
-        private const string CompanyId = "193514662293019";
-
-        static void Main(string[] args)
-        {
-            QbMain qbOnline = new QbMain();
-            var loginUri = qbOnline.GetLoginLinkUri(CompanyId);
-            var token = qbOnline.GetTokenWithCode(CompanyId, "Q011560892477yc8ykItOoTXq0FSIKVz6SeJavbTqzHAvEKlQy");
-            var vendors = qbOnline.GetVendors(Token, CompanyId);
-
-            var categories = qbOnline.GetCategoriesList(Token, CompanyId);
-        }
-
         #region Sync Methods
 
         public List<QbVendor> GetVendors(string token, string companyId)
         {
             var provider = new QbHelper();
-            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId);
+            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId, out token);
             return provider.GetVendors(context);
         }
 
         public List<QbAccount> GetCategoriesList(string token, string companyId)
         {
             var provider = new QbHelper();
-            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId);
+            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId, out token);
             return provider.GetCategoriesList(context);
         }
 
         public List<QbPaymentMethod> GetPaymentMethodsList(string token, string companyId)
         {
             var provider = new QbHelper();
-            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId);
+            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId, out token);
             return provider.GetPaymentMethodsList(context);
         }
 
-        public string InsertNetOrderToQb(string token, string companyId, DataItems.SyncOrder syncOrder)
+        public string InsertPurchaseOrder(string token, string companyId, DataItems.SyncOrder syncOrder, out string currentToken)
         {
             var provider = new QbHelper();
-            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId);
+            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId, out token);
+            currentToken = token;
             return provider.InsertPurchaseOrder(context, syncOrder);
         }
 
-        public string InsertPaymentToQb(string token, string companyId, DataItems.SyncOrder syncOrder)
+        public string InsertPayment(string token, string companyId, DataItems.SyncOrder syncOrder, out string currentToken)
         {
             var provider = new QbHelper();
-            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId);
+            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId, out token);
+            currentToken = token;
             return provider.InsertPayment(context, syncOrder);
         }
 
         #endregion
-
 
         #region Auth Methods
 
@@ -79,10 +67,10 @@ namespace QbOnline
             return provider.GetTokenWithCode(companyId, code);
         }
 
-        public string UpdateToken(string token, string companyId)
+        public string GetCurrentToken(string token, string companyId)
         {
             var provider = new QbHelper();
-            return provider.UpdateToken(token, companyId);
+            return provider.GetCurrentToken(token, companyId);
         }
 
         #endregion

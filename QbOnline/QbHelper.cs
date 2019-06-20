@@ -71,8 +71,9 @@ namespace QbOnline
 
         #region Authorization
 
-        public ServiceContext InitializeQBOServiceContextUsingOAuth(string qbToken, string companyId)
+        public ServiceContext InitializeQBOServiceContextUsingOAuth(string qbToken, string companyId, out string currentToken)
         {
+            currentToken = "";
             try
             {
                 ClientConfiguration сlientConfiguration = GetClientConfig(companyId);
@@ -81,6 +82,7 @@ namespace QbOnline
                 {
                     QbOnlineClient = new QBOnlineClient(new RequestFactory(), сlientConfiguration);
                     QbOnlineClient.GetCurrentToken(qbToken);
+                    currentToken = QbOnlineClient.RefreshToken;
                 }
 
                 OAuth2RequestValidator reqValidator = new OAuth2RequestValidator(QbOnlineClient?.AccessToken);
@@ -110,7 +112,7 @@ namespace QbOnline
             }
         }
 
-        public string UpdateToken(string qbToken, string companyId)
+        public string GetCurrentToken(string qbToken, string companyId)
         {
             try
             {
