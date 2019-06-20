@@ -1,11 +1,129 @@
-﻿Public Class QbTransactionHandler
+﻿Imports System.Data.SqlClient
+Imports System.Security.Cryptography
+
+Public Class QbTransactionHandler
     Inherits HandlerBase
 
-    Protected Overrides Function RunAsync() As Task
+    Protected Overrides Async Function RunAsync() As Task
         Try
+
+            Dim CN As New SqlConnection("Data Source=.\SQLEXPRESS;Initial Catalog=globalStaffing;User ID=sa;Password=sce")
+
+            Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetInvoiceToSync", New SqlParameter() {})
+            ds.Relations.Add(New DataRelation("Items", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("invoiceID")))
+
+            Dim qbOnline As Global.QbOnline.QbMain = New Global.QbOnline.QbMain()
+            Dim orders = qbOnline.ConvertDsToSyncOrders(ds)
+
+            Dim t1 As Task = Nothing
+            Dim t2 As Task = Nothing
+
+            If orders.Any() Then
+
+                Dim expenseOrders = orders.Where(Function(order) order.TransactionType <> 1).ToList()
+                If expenseOrders.Any() Then
+                    t1 = ProcessExpenseOrders(expenseOrders)
+                End If
+
+                Dim depositOrders = orders.Where(Function(order) order.TransactionType = 1).ToList()
+                If depositOrders.Any() Then
+                    t2 = ProcessDepositOrders(depositOrders)
+                End If
+
+            End If
+
+            If t1 Is Nothing Then
+                t1 = Task.Delay(10)
+            End If
+
+            If t2 Is Nothing Then
+                t2 = Task.Delay(10)
+            End If
+
+            Await Task.WhenAll(New Task() {t1, t2})
 
         Catch ex As Exception
             Logger.Log("QbTransactionHandler.CreateServiceFeeTransaction", ex)
-        End Try 
+        End Try
+    End Function
+
+        Private Async Function ProcessDepositOrders(depositOrders As List(Of  Global.QbOnline.DataItems.SyncOrder)) As Task
+
+        Dim qbOnline As Global.QbOnline.QbMain = New Global.QbOnline.QbMain()
+
+        For Each syncOrder As Global.QbOnline.DataItems.SyncOrder In depositOrders
+            Dim errorMsg As String = String.Empty
+            Dim updateParams As New List(Of SqlParameter)
+            updateParams.Add(New SqlParameter("@id", syncOrder.OrderId))
+            updateParams.Add(New SqlParameter("@customerID", syncOrder.Customer.CustomerId))
+
+            Try
+                Dim newToken = qbOnline.UpdateToken(syncOrder.Customer.Token, syncOrder.Customer.CompanyId)
+                Dim tokenParams As New List(Of SqlParameter)
+                tokenParams.Add(New SqlParameter("@company", syncOrder.Customer.CompanyId))
+                tokenParams.Add(New SqlParameter("@token", newToken))
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveQBtoken", tokenParams.ToArray())
+
+                Dim id = qbOnline.InsertPaymentToQb(syncOrder.Customer.Token, syncOrder.Customer.CompanyId, syncOrder)
+
+                If syncOrder.Customer.AccountingCustomerUpdated Then
+                   Await UpdateAccountingCustomer(syncOrder.Customer.Type, syncOrder.coinId, syncOrder.Customer.AccountingCustomer)
+                End If
+
+                updateParams.Add(New SqlParameter("@accountingID ", id))
+                updateParams.Add(New SqlParameter("@accountingSyncDate", DateTime.Now))
+
+            Catch ex As Exception
+                errorMsg = ex.Message
+                updateParams.Add(New SqlParameter("@accountingError", errorMsg))
+            End Try
+
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvoice", updateParams.ToArray())
+        Next
+    End Function
+
+    Private Async Function ProcessExpenseOrders(expenseOrders As List(Of Global.QbOnline.DataItems.SyncOrder)) As Task
+        Dim qbOnline As Global.QbOnline.QbMain = New Global.QbOnline.QbMain()
+
+        For Each syncOrder As Global.QbOnline.DataItems.SyncOrder In expenseOrders
+            Dim errorMsg As String = String.Empty
+            Dim updateParams As New List(Of SqlParameter)
+            updateParams.Add(New SqlParameter("@id", syncOrder.OrderId))
+            updateParams.Add(New SqlParameter("@customerID", syncOrder.Customer.CustomerId))
+
+            Try
+                Dim newToken = qbOnline.UpdateToken(syncOrder.Customer.Token, syncOrder.Customer.CompanyId)
+                Dim tokenParams As New List(Of SqlParameter)
+                tokenParams.Add(New SqlParameter("@company", syncOrder.Customer.CompanyId))
+                tokenParams.Add(New SqlParameter("@token", newToken))
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveQBtoken", tokenParams.ToArray())
+
+                Dim id = qbOnline.InsertNetOrderToQb(syncOrder.Customer.Token, syncOrder.Customer.CompanyId, syncOrder)
+
+                updateParams.Add(New SqlParameter("@accountingID ", id))
+                updateParams.Add(New SqlParameter("@accountingSyncDate", DateTime.Now))
+            Catch ex As Exception
+                errorMsg = ex.Message
+                updateParams.Add(New SqlParameter("@accountingError", errorMsg))
+            End Try
+
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvoice", updateParams.ToArray())
+        Next
+    End Function
+
+
+    Public Async Function UpdateAccountingCustomer(type As Integer, coinCode As Integer, customerId As String) As Task
+
+        Dim updateParams As New List(Of SqlParameter)
+
+        updateParams.Add(New SqlParameter("@id", customerId))
+
+        If type = 1 Then
+            updateParams.Add(New SqlParameter("@accountingCustomerIDPrivate", customerId))
+        ElseIf type = 2 Then
+            updateParams.Add(New SqlParameter("@accountingCustomerIDPublic", customerId))
+        End If
+
+        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCoinCode", updateParams.ToArray())
     End Function
 End Class

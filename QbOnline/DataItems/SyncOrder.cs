@@ -13,42 +13,66 @@ namespace QbOnline.DataItems
 {
     public class SyncOrder
     {
-        public int OrderId { get; set; }
-        public List<OrderItem> OrderItems { get; set; }
-        public Customer Customer { get; set; }
-        public DateTime OrderDate { get; set; }
 
-        public static List<SyncOrder> ConvertDtToSyncOrders(DataTable dt, string groupColumn)
+        #region Props
+
+        public int OrderId { get; set; }
+        public decimal Discount { get; set; }
+        public decimal Shipping { get; set; }
+        public decimal Tax { get; set; }
+        public decimal ExchangeFee { get; set; }
+        public decimal NetworkFee { get; set; }
+        public string Coin { get; set; }
+        public int TransactionType { get; set; }
+        public string AccountingId { get; set; }
+        public List<SyncOrderItem> OrderItems { get; set; }
+        public SyncCustomer Customer { get; set; }
+        public DateTime OrderDate { get; set; }
+        public int coinId { get; set; }
+
+        #endregion
+
+
+        public static List<SyncOrder> ConvertDtToSyncOrders(DataSet ds)
         {
             List<SyncOrder> syncOrders = new List<SyncOrder>();
-            var transactions = dt.AsEnumerable()
-                .GroupBy(r => new { TransactionId = r.Field<int>(groupColumn) });
 
-            foreach (var transactionInfo in transactions)
+            foreach (DataRow dataRow in ds.Tables[0].Rows)
             {
-                syncOrders.Add(new SyncOrder
+                var syncOrder = new SyncOrder
                 {
-                    Customer = new Customer
+                    OrderId = dataRow.Field<int>("id"),
+                    OrderDate = dataRow.Field<DateTime>("invoiceDate"),
+                    Discount = dataRow.Field<decimal>("discount"),
+                    Shipping = dataRow.Field<decimal>("shipping"),
+                    Tax = dataRow.Field<decimal>("tax"),
+                    ExchangeFee = dataRow.Field<decimal>("exchangeFee"),
+                    NetworkFee = dataRow.Field<decimal>("networkFee"),
+                    Coin = dataRow.Field<string>("toCoin"),
+                    TransactionType = dataRow.Field<int>("transactionType"),
+                    AccountingId =  dataRow.Field<string>("accountingID"),
+                    coinId = dataRow.Field<int>("coinID"),
+
+                    Customer = new SyncCustomer
                     {
-                        CompanyId = transactionInfo.First().Field<string>("accountingCompany"),
-                        Token = transactionInfo.First().Field<string>("accountingToken"),
-                        TokenExpireDate = transactionInfo.First().Field<DateTime>("accountingTokenExpireDate"),
-                        CustomerId = transactionInfo.First().Field<int>("customerID"),
-                        AccountingVendor = transactionInfo.First().Field<string>("accountingVendor"),
-                        AccountingCategory = transactionInfo.First().Field<string>("accountingCategory"),
+                        CompanyId = dataRow.Field<string>("accountingCompany"),
+                        Token = dataRow.Field<string>("accountingToken"),
+                        TokenExpireDate = dataRow.Field<DateTime>("accountingTokenExpireDate"),
+                        CustomerId = dataRow.Field<int>("customerID"),
+                        AccountingVendor = dataRow.Field<string>("accountingVendor"),
+                        AccountingCategory = dataRow.Field<string>("accountingCategory"),
+                        Type = dataRow.Field<Byte>("type"),
+                        AccountingCustomer = dataRow.Field<string>("accountingCustomer")
                     },
 
-                    OrderDate = transactionInfo.First().Field<DateTime>("invoiceDate"),
-                    OrderId = transactionInfo.First().Field<int>("invoiceID"),
+                    OrderItems = (dataRow.GetChildRows("Items").Select(i => new SyncOrderItem
+                                                {
+                                                    Amount = i.Field<decimal>("amount"),
+                                                    Description = i.Field<string>("description")
+                                                })).ToList()
+                };
 
-                    OrderItems = (transactionInfo.Select(i => new OrderItem()
-                    {
-                        AmountFlat = i.Field<decimal>("amountFiat"),
-                        Description = i.Field<string>("description"),
-                        Note = i.Field<string>("note"),
-                        Qty = i.Field<int>("qty")
-                    })).ToList()
-                });
+                syncOrders.Add(syncOrder);
             }
 
             return syncOrders;

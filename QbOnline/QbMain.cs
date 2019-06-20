@@ -47,11 +47,25 @@ namespace QbOnline
             return provider.GetCategoriesList(context);
         }
 
-        public void InsertNetOrderToQb(string token, string companyId, DataItems.SyncOrder syncOrder)
+        public List<QbPaymentMethod> GetPaymentMethodsList(string token, string companyId)
         {
             var provider = new QbHelper();
             var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId);
-            provider.InsertPurchaseOrdersToQB(context, syncOrder);
+            return provider.GetPaymentMethodsList(context);
+        }
+
+        public string InsertNetOrderToQb(string token, string companyId, DataItems.SyncOrder syncOrder)
+        {
+            var provider = new QbHelper();
+            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId);
+            return provider.InsertPurchaseOrder(context, syncOrder);
+        }
+
+        public string InsertPaymentToQb(string token, string companyId, DataItems.SyncOrder syncOrder)
+        {
+            var provider = new QbHelper();
+            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId);
+            return provider.InsertPayment(context, syncOrder);
         }
 
         #endregion
@@ -81,9 +95,9 @@ namespace QbOnline
             return client.GetLoginLinkUri();
         }
 
-        public List<SyncOrder> ConvertDtToSyncOrders(System.Data.DataTable dt, string groupColumn)
+        public List<SyncOrder> ConvertDsToSyncOrders(System.Data.DataSet ds)
         {
-            return SyncOrder.ConvertDtToSyncOrders(dt, groupColumn);
+            return SyncOrder.ConvertDtToSyncOrders(ds);
         }
 
         #endregion
