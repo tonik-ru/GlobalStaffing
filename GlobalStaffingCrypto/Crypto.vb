@@ -2,10 +2,9 @@
 Imports GlobalStaffingCrypto
 
 Public Class Crypto
-    Public Shared Async Function GetNewTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date) As Task(Of List(Of TransferEvent))
+    Public Shared Async Function GetNewTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0) As Task(Of List(Of TransferEvent))
         If True Then 'replace with check for ethereum blockchain
-
-            Return Await Eth.GetNewTransactionsAsync(incomingAddress, coins, startDate)
+            Return Await Eth.GetNewTransactionsAsync(incomingAddress, coins, startDate, startBlock)
         End If
         Return Nothing
     End Function
@@ -107,6 +106,8 @@ Public Class Crypto
         ret.LockedAmount = status.LockedAmount
         ret.ProcessedAmount = status.ProcessedAmount
         ret.WithdrawDate = status.WithdrawDate
+        If status.State = ExchangeService.ExchangeTaskState.New Then ret.Status = ExchangeTaskStatus.StatusNew
+        If status.State = ExchangeService.ExchangeTaskState.Cancelled Then ret.Status = ExchangeTaskStatus.StatusCancelled
         Return ret
     End Function
 End Class

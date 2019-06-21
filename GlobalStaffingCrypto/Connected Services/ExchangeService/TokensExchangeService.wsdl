@@ -19,6 +19,12 @@
   <wsdl:message name="ITokensExchangeService_GetExchangeTaskStatus_OutputMessage">
     <wsdl:part name="parameters" element="tns:GetExchangeTaskStatusResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetEstimatedFinishDate_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetEstimatedFinishDate" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetEstimatedFinishDate_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetEstimatedFinishDateResponse" />
+  </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
@@ -27,6 +33,10 @@
     <wsdl:operation name="GetExchangeTaskStatus">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatus" message="tns:ITokensExchangeService_GetExchangeTaskStatus_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusResponse" message="tns:ITokensExchangeService_GetExchangeTaskStatus_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="GetEstimatedFinishDate">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetEstimatedFinishDate" message="tns:ITokensExchangeService_GetEstimatedFinishDate_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetEstimatedFinishDateResponse" message="tns:ITokensExchangeService_GetEstimatedFinishDate_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -42,6 +52,15 @@
     </wsdl:operation>
     <wsdl:operation name="GetExchangeTaskStatus">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatus" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetEstimatedFinishDate">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetEstimatedFinishDate" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

@@ -8,42 +8,50 @@ Public Class IncomingTransactionHandler
     Protected Overrides Async Function RunAsync() As Task
         Try
             If StartDate > Now Then Return
-            Dim trans = Await Crypto.GetNewTransactionsAsync(IncomingAddress, Coins, StartDate.ToUniversalTime)
-
-            For Each T In trans
-                Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
+            Dim trans = Await Crypto.GetNewTransactionsAsync(IncomingAddress, Coins, StartDate.ToUniversalTime, LastBlock + 1)
+            If trans IsNot Nothing AndAlso trans.Count > 0 Then
                 Dim pList As New List(Of SqlParameter)
-                pList.Add(New SqlParameter("@id", -1))
-                pList.Add(New SqlParameter("@customerID", CustomerID))
-                pList.Add(New SqlParameter("@fromWallet", T.From))
-                pList.Add(New SqlParameter("@toWallet", T.To))
-                pList.Add(New SqlParameter("@coinCode", T.Coin.CoinCode))
-                pList.Add(New SqlParameter("@amount", CoinAmount))
-                pList.Add(New SqlParameter("@amountFiat", Await GlobalStaffing.CoinRates.GetRateCoinMarketCapAsync(T.Coin.CoinCode, FiatCode).ConfigureAwait(False) * CoinAmount))
-                'pList.Add(New SqlParameter("@type", 1))
-                pList.Add(New SqlParameter("@txID", T.TxID))
-                pList.Add(New SqlParameter("@confirmStatus", 2))
-                pList.Add(New SqlParameter("@confirmDate", Now)) 'TODO get latest block date (ask Nick)
-                'pList.Add(New SqlParameter("@createBy", 0))
-                'pList.Add(New SqlParameter("@notes", -1))
-                Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spInsertIncomingTransaction", pList.ToArray())
-                Dim newID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("id"))
-                Dim oldID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("oldID"))
 
-                If Not dt.Rows(0).IsNull("id") Then
+                For Each T In trans
+                    Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
                     pList.Clear()
+                    pList.Add(New SqlParameter("@id", -1))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
-                    pList.Add(New SqlParameter("@type", -1))
-                    pList.Add(New SqlParameter("@parentTransactionID", newID))
-                    dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", pList.ToArray())
-                    If ServiceFee > 0 AndAlso dt.Select("type=2").Length = 0 Then
-                        Await CreateServiceFeeTransactionAsync(T, newID)
+                    pList.Add(New SqlParameter("@fromWallet", T.From))
+                    pList.Add(New SqlParameter("@toWallet", T.To))
+                    pList.Add(New SqlParameter("@coinCode", T.Coin.CoinCode))
+                    pList.Add(New SqlParameter("@amount", CoinAmount))
+                    pList.Add(New SqlParameter("@amountFiat", Await GlobalStaffing.CoinRates.GetRateCoinMarketCapAsync(T.Coin.CoinCode, FiatCode).ConfigureAwait(False) * CoinAmount))
+                    'pList.Add(New SqlParameter("@type", 1))
+                    pList.Add(New SqlParameter("@txID", T.TxID))
+                    pList.Add(New SqlParameter("@confirmStatus", 2))
+                    pList.Add(New SqlParameter("@confirmDate", Now)) 'TODO get latest block date (ask Nick)
+                    'pList.Add(New SqlParameter("@createBy", 0))
+                    'pList.Add(New SqlParameter("@notes", -1))
+                    Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spInsertIncomingTransaction", pList.ToArray())
+                    Dim newID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("id"))
+                    Dim oldID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("oldID"))
+
+                    If Not dt.Rows(0).IsNull("id") Then
+                        pList.Clear()
+                        pList.Add(New SqlParameter("@customerID", CustomerID))
+                        pList.Add(New SqlParameter("@type", -1))
+                        pList.Add(New SqlParameter("@parentTransactionID", newID))
+                        dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", pList.ToArray())
+                        If ServiceFee > 0 AndAlso dt.Select("type=2").Length = 0 Then
+                            Await CreateServiceFeeTransactionAsync(T, newID)
+                        End If
+                        If TaxFee > 0 AndAlso dt.Select("type=3").Length = 0 Then
+                            Await CreateTaxFeeTransactionAsync(T, newID)
+                        End If
                     End If
-                    If TaxFee > 0 AndAlso dt.Select("type=3").Length = 0 Then
-                        Await CreateTaxFeeTransactionAsync(T, newID)
-                    End If
-                End If
-            Next
+                Next
+                LastBlock = CULng(trans.Max(Function(x) x.BlockNumber))
+                pList.Clear()
+                pList.Add(New SqlParameter("@id", CustomerID))
+                pList.Add(New SqlParameter("@lastBlock", CLng(LastBlock)))
+                Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)
+            End If
 
         Catch ex As Exception
             Logger.Log("IncomingTransactionHandler.RunAsync", ex)

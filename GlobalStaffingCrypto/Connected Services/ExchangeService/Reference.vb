@@ -347,6 +347,9 @@ Namespace ExchangeService
         Private ProcessedAmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private StateField As ExchangeService.ExchangeTaskState
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private WithdrawDateField As System.Nullable(Of Date)
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -467,6 +470,19 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property State() As ExchangeService.ExchangeTaskState
+            Get
+                Return Me.StateField
+            End Get
+            Set
+                If (Me.StateField.Equals(value) <> true) Then
+                    Me.StateField = value
+                    Me.RaisePropertyChanged("State")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property WithdrawDate() As System.Nullable(Of Date)
             Get
                 Return Me.WithdrawDateField
@@ -502,6 +518,17 @@ Namespace ExchangeService
         End Sub
     End Class
     
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="ExchangeTaskState", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
+    Public Enum ExchangeTaskState As Integer
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        [New] = 0
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Cancelled = 100
+    End Enum
+    
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0"),  _
      System.ServiceModel.ServiceContractAttribute(ConfigurationName:="ExchangeService.ITokensExchangeService")>  _
     Public Interface ITokensExchangeService
@@ -517,6 +544,12 @@ Namespace ExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatus", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusResponse")>  _
         Function GetExchangeTaskStatusAsync(ByVal exchangeTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.ExchangeTaskStatus)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetEstimatedFinishDate", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetEstimatedFinishDateResponse")>  _
+        Function GetEstimatedFinishDate(ByVal amount As Decimal, ByVal urgency As ExchangeService.ExchangeUrgency) As Date
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetEstimatedFinishDate", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetEstimatedFinishDateResponse")>  _
+        Function GetEstimatedFinishDateAsync(ByVal amount As Decimal, ByVal urgency As ExchangeService.ExchangeUrgency) As System.Threading.Tasks.Task(Of Date)
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -564,6 +597,14 @@ Namespace ExchangeService
         
         Public Function GetExchangeTaskStatusAsync(ByVal exchangeTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.ExchangeTaskStatus) Implements ExchangeService.ITokensExchangeService.GetExchangeTaskStatusAsync
             Return MyBase.Channel.GetExchangeTaskStatusAsync(exchangeTaskId)
+        End Function
+        
+        Public Function GetEstimatedFinishDate(ByVal amount As Decimal, ByVal urgency As ExchangeService.ExchangeUrgency) As Date Implements ExchangeService.ITokensExchangeService.GetEstimatedFinishDate
+            Return MyBase.Channel.GetEstimatedFinishDate(amount, urgency)
+        End Function
+        
+        Public Function GetEstimatedFinishDateAsync(ByVal amount As Decimal, ByVal urgency As ExchangeService.ExchangeUrgency) As System.Threading.Tasks.Task(Of Date) Implements ExchangeService.ITokensExchangeService.GetEstimatedFinishDateAsync
+            Return MyBase.Channel.GetEstimatedFinishDateAsync(amount, urgency)
         End Function
     End Class
 End Namespace

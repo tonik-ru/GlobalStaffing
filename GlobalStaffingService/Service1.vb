@@ -90,6 +90,7 @@ Public Class Service1
     End Sub
 
     Public Sub RunScheduleHandler()
+        Return
         If ScheduleHandlerTask Is Nothing OrElse ScheduleHandlerTask.IsCompleted OrElse ScheduleHandlerTask.IsFaulted OrElse ScheduleHandlerTask.IsCanceled Then
             ScheduleHandlerTask = Task.Run(Async Function() As Task
                                                Await HandlerBase.RunAsync(Of ScheduleHandler)().ConfigureAwait(False)

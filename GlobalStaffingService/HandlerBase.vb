@@ -42,6 +42,7 @@ Public MustInherit Class HandlerBase
         TaxFee = GlobalStaffing.Common.ConvertDecimal(R("taxFee"))
         FiatCode = GlobalStaffing.Common.ConvertString(R("fiatCode"))
         StartDate = GlobalStaffing.Common.ConvertDate(R("startDate"))
+        LastBlock = GlobalStaffing.Common.ConvertLong(R("lastBlock"))
         Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -59,6 +60,7 @@ Public MustInherit Class HandlerBase
     Property TaxFee As Decimal
     Property FiatCode As String
     Property StartDate As Date
+    Property LastBlock As ULong
     Property Coins As List(Of CryptoCoin)
     Property CN As SqlConnection
 

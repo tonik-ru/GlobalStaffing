@@ -175,7 +175,9 @@ Public Class PendingTransactionHandler
             Dim result = Await Crypto.GetExchangeStatusAsync(exchangeTicketID).ConfigureAwait(False)
             Dim newConfirmStatus As Integer = 4
             Dim pList As New List(Of SqlParameter)
-            If result.PercentDone = 100 AndAlso result.LeftAmount = 0 AndAlso Not String.IsNullOrEmpty(result.txID) Then
+            If result.Status = ExchangeTaskStatus.StatusCancelled Then
+                newConfirmStatus = 3
+            ElseIf result.PercentDone = 100 AndAlso result.LeftAmount = 0 AndAlso Not String.IsNullOrEmpty(result.txID) Then
                 newConfirmStatus = 2
                 pList.Add(New SqlParameter("@toAmount", result.Amount))
                 toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(toCoinCode, FiatCode, result.Amount).ConfigureAwait(False)

@@ -9,4 +9,5 @@
     Public Property LockedAmount As Decimal
     Public Property ProcessedAmount As Decimal
     Public Property WithdrawDate As Date?
+    Public Property Status As ExchangeTaskStatus
 End Class
