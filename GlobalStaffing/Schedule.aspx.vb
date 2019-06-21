@@ -12,19 +12,19 @@ Public Class Schedule
                 Case "edit"
                     Response.Clear()
                     Response.Write(BuildEditPopup)
-                    Response.End()
+                    Exit Sub
                 Case "save"
                     Response.Clear()
 
                     SaveSchedule(Request.Params("id"), Request.Params("cboProfile"), Request.Params("txtStartDate"), Request.Params("cboInterval"), Request.Params("cboCoin"), Request.Params("txtAmount"))
 
-                    Response.End()
+                    Exit Sub
                 Case "remove"
                     Response.Clear()
 
                     SaveSchedule(Request.Params("id"), -1, #1/1/2000#, 0, "", 0)
 
-                    Response.End()
+                    Exit Sub
             End Select
 
 
@@ -93,7 +93,7 @@ Public Class Schedule
             Dim js As New JavaScriptSerializer()
             js.RecursionLimit = 500
             Response.Write(js.Serialize(errors))
-            Response.StatusCode = 410
+            Response.StatusCode = 300
             Return False
         End If
 

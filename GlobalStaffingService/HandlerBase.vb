@@ -1,6 +1,7 @@
 ﻿Imports System.Configuration
 Imports System.Data.SqlClient
 Imports GlobalStaffingCrypto
+Imports VaultClient
 
 Public MustInherit Class HandlerBase
     Public Shared Async Function RunAsync(Of T As {HandlerBase, New})() As Task
@@ -65,6 +66,13 @@ Public MustInherit Class HandlerBase
     Property CN As SqlConnection
 
     Private Function GetPrivateKey(privateKeyID As String) As String
+        Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+
+        vault.GetString(, New StorageKey(privateKeyID))
         'TODO Get from Vault
         Return privateKeyID
     End Function

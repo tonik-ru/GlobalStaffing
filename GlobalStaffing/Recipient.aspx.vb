@@ -12,14 +12,14 @@ Public Class Recipient
                 Case "edit"
                     Response.Clear()
                     Response.Write(BuildEditPopup)
-                    Response.End()
+                    Exit Sub
                 Case "save"
                     Response.Clear()
 
                     SaveAddress(Request.Params("id"), Request.Params("cboType"), Request.Params("txtName"), Request.Params("txtCompany"), Request.Params("txtCountry"), Request.Params("txtAddress1"), Request.Params("txtAddress2") _
                                     , Request.Params("txtCity"), Request.Params("txtState"), Request.Params("txtZip"), Request.Params("txtPhone"), Request.Params("cboVendor"), Request.Params("cboCategory"))
 
-                    Response.End()
+                    Exit Sub
                 Case "remove"
                     Response.Clear()
 
@@ -29,7 +29,6 @@ Public Class Recipient
                     Response.End()
                 Case "getQBlookup"
                     GetQBLookup()
-                    Response.End()
                     Exit Sub
             End Select
 
@@ -77,8 +76,6 @@ Public Class Recipient
         Dim js As New JavaScriptSerializer()
         js.RecursionLimit = 500
         Response.Write(js.Serialize(output))
-        Response.End()
-
     End Sub
 
     Private Function SaveAddress(Id As Integer, TypeID As Integer, Name As String, Company As String, Country As String, Address1 As String, Address2 As String, City As String, State As String, Zip As String, Phone As String, AccountingVendor As String, AccountingCategory As String) As Boolean
@@ -131,7 +128,7 @@ Public Class Recipient
             Dim js As New JavaScriptSerializer()
             js.RecursionLimit = 500
             Response.Write(js.Serialize(errors))
-            Response.StatusCode = 410
+            Response.StatusCode = 300
             Return False
         End If
     End Function

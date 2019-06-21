@@ -16,7 +16,6 @@ Public Class Transfer
                     invoice.Load(CN, 0, Request.Params("profileID"))
                     Response.Clear()
                     Response.Write(invoice.RenderHTML(Invoice.eInvoiceType.Private))
-                    Response.End()
                     Exit Sub
                 Case "save"
                     Save()
@@ -43,11 +42,9 @@ Public Class Transfer
                         Else
                             Response.Write(Math.Floor(span.TotalMinutes) & " minutes")
                         End If
-                        Response.End()
                     Else
-                        Response.StatusCode = 410
+                        Response.StatusCode = 300
                         Response.Write("Invalid Data")
-                        Response.End()
                     End If
                     Exit Sub
             End Select
@@ -84,10 +81,9 @@ Public Class Transfer
         Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.Customer.User.TwoFactorKeyID, Request.Params("txtCode"))
         Response.Clear()
         If Not IsValid Then
-            Response.StatusCode = 410
+            Response.StatusCode = 300
             Response.Write("Invalid Code")
         End If
-        Response.End()
     End Sub
 
     Private Sub ScreenControl()
@@ -135,7 +131,6 @@ Public Class Transfer
 
         Response.Clear()
         Response.Write(output)
-        Response.End()
     End Sub
 
     Private Function Save() As Boolean
@@ -186,15 +181,13 @@ Public Class Transfer
 
         If errors.Count = 0 Then
             Response.Clear()
-            Response.End()
             Return True
         Else
             Response.Clear()
             Dim js As New JavaScriptSerializer()
             js.RecursionLimit = 500
             Response.Write(js.Serialize(errors))
-            Response.StatusCode = 410
-            Response.End()
+            Response.StatusCode = 300
             Return False
         End If
     End Function
@@ -351,15 +344,13 @@ Public Class Transfer
 
         If errors.Count = 0 Then
             Response.Clear()
-            Response.End()
             Return True
         Else
             Response.Clear()
             Dim js As New JavaScriptSerializer()
             js.RecursionLimit = 500
             Response.Write(js.Serialize(errors))
-            Response.StatusCode = 410
-            Response.End()
+            Response.StatusCode = 300
             Return False
         End If
     End Function

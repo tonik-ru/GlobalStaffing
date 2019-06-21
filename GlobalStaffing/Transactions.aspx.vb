@@ -23,7 +23,6 @@ Public Class Transactions
                     Response.Write("<input type='hidden' name='hExchangeFee' id='hExchangeFee' value='" & invoice.ExchangeFee & "'>")
                     Response.Write("<input type='hidden' name='hNetworkFee' id='hNetworkFee' value='" & invoice.NetworkFee & "'>")
                     Response.Write(invoice.RenderHTML(Request.Params("type")))
-                    Response.End()
                     Exit Sub
                 Case "savenote"
                     Dim params As New List(Of SqlParameter)
@@ -35,10 +34,10 @@ Public Class Transactions
 
                     DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
                     Response.Clear()
-                    Response.End()
                     Exit Sub
                 Case "saveInvoice"
                     SaveInvoice()
+                    Exit Sub
             End Select
 
 
@@ -133,15 +132,13 @@ Public Class Transactions
         If startTotal = invoice.Total Then
             invoice.Save(CN, type, transactionID)
             Response.Clear()
-            Response.End()
         Else
             errors.Add(New DataItem With {.ID = "txtItemPrice1.1", .Value = "Invoice Amount should equal Transfer Amount"})
             Response.Clear()
             Dim js As New JavaScriptSerializer()
             js.RecursionLimit = 500
             Response.Write(js.Serialize(errors))
-            Response.StatusCode = 410
-            Response.End()
+            Response.StatusCode = 300
         End If
     End Sub
 
@@ -222,7 +219,6 @@ Public Class Transactions
             Response.Output.Write(output.ToString)
             Response.Flush()
         End If
-        Response.End()
     End Sub
 
     Private Sub Search()
@@ -363,7 +359,7 @@ Public Class Transactions
         Response.Write("<div Class='grid_regular borderRadius shadow-normal'>" &
                 html.ToString.Replace("~totalTransactions~", totalTransactions).Replace("~totalMoney~", totalMoney) &
                 "</div>")
-        Response.End()
+
     End Sub
 
 

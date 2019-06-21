@@ -19,21 +19,21 @@ Public Class Profiles
                 Case "edit"
                     Response.Clear()
                     Response.Write(BuildEditPopup)
-                    Response.End()
+                    Exit Sub
                 Case "save"
                     Response.Clear()
 
                     SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("cboAddress"), Request.Params("cboType"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey") _
                                 , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"))
 
-                    Response.End()
+                    Exit Sub
                 Case "remove"
                     Response.Clear()
 
                     SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("cboAddress"), -1, Request.Params("txtAPIkey"), Request.Params("txtSecretKey") _
                                 , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"))
 
-                    Response.End()
+                    Exit Sub
             End Select
 
 
@@ -208,7 +208,7 @@ Public Class Profiles
             Dim js As New JavaScriptSerializer()
             js.RecursionLimit = 500
             Response.Write(js.Serialize(errors))
-            Response.StatusCode = 410
+            Response.StatusCode = 300
             Return False
         End If
 

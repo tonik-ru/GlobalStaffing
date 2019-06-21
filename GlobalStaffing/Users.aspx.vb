@@ -15,30 +15,30 @@ Public Class Users
                 Case "edit"
                     Response.Clear()
                     Response.Write(BuildEditPopup)
-                    Response.End()
+                    Exit Sub
                 Case "save"
                     Response.Clear()
 
                     SaveUser(Request.Params("id"), Request.Params("txtUsername"), Request.Params("txtFname"), Request.Params("txtLname"), Request.Params("chkAllowTransfer") = "1", Request.Params("chkAllowProfiles") = "1", Request.Params("chkAllowInvoices") = "1", Request.Params("chkAllowUsers") = "1", Request.Params("chkAllowInternal") = "1")
 
-                    Response.End()
+                    Exit Sub
                 Case "password"
                     Response.Clear()
 
                     SavePassword(Request.Params("id"), Request.Params("txtPassword"), Request.Params("txtPasswordC"))
 
-                    Response.End()
+                    Exit Sub
 
                 Case "2fa"
                     Response.Clear()
                     Reset2fa(Request.Params("id"))
-                    Response.End()
+                    Exit Sub
                 Case "remove"
                     Response.Clear()
 
                     RemoveUser(Request.Params("id"))
 
-                    Response.End()
+                    Exit Sub
 
             End Select
 
@@ -194,7 +194,7 @@ Public Class Users
             Dim js As New JavaScriptSerializer()
             js.RecursionLimit = 500
             Response.Write(js.Serialize(errors))
-            Response.StatusCode = 410
+            Response.StatusCode = 300
             Return False
         End If
     End Function
@@ -219,7 +219,7 @@ Public Class Users
             Dim js As New JavaScriptSerializer()
             js.RecursionLimit = 500
             Response.Write(js.Serialize(errors))
-            Response.StatusCode = 410
+            Response.StatusCode = 300
             Return False
         End If
     End Function
@@ -280,13 +280,11 @@ Public Class Users
 
 
             If String.IsNullOrEmpty(C.WalletKeyID) = False Then
-                If String.IsNullOrEmpty(C.WalletKeyID) = False Then
-                    vault.RemoveData(New StorageKey(C.WalletKeyID))
-                End If
-
-                Dim temp As IStorageKey = vault.AddString(txtPrivateKey.Text)
-                keyID = temp.EncodedKey
+                vault.RemoveData(New StorageKey(C.WalletKeyID))
             End If
+
+            Dim temp As IStorageKey = vault.AddString(txtPrivateKey.Text)
+            keyID = temp.EncodedKey
         End If
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", C.ID))
