@@ -64,7 +64,7 @@ head.load({ jquery: "https://code.jquery.com/jquery-2.2.4.min.js" }, { bootstrap
 //    }
 //}
 
-function postAjax(url, data, success) {
+function postAjax(url, data, success, error) {
     var params = typeof data == 'string' ? data : Object.keys(data).map(
         function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]) }
     ).join('&');
@@ -72,7 +72,7 @@ function postAjax(url, data, success) {
     var xhr = window.XMLHttpRequest ? new XMLHttpRequest() : new ActiveXObject("Microsoft.XMLHTTP");
     xhr.open('POST', url);
     xhr.onreadystatechange = function () {
-        if (xhr.readyState > 3 && xhr.status == 200) { success(xhr.responseText); }
+        if (xhr.readyState > 3 && xhr.status == 200) { success(xhr.responseText); } else if (xhr.readyState > 3 && xhr.status > 200 && error != undefined && error != null) { error(xhr.responseText); }
     };
     xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
     xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
@@ -119,7 +119,11 @@ function gridEditRow(element, id) {
                 }
             }
         });
-    });
+    }
+        , function (data) {
+            alert("RED BOX " + data);
+        }
+    );
 }
 
 function gridEditSave(x, id, formID, action) {

@@ -74,7 +74,7 @@ Public Class Profiles
 
         Dim rows As DataRow() = dtAddresses.Select("id=" & R("addressID"))
         If rows.Count > 0 Then
-            address = rows(0)("name").ToString & If(rows(0)("type").ToString = "1", " (Public) ", "") & If(rows(0)("type").ToString = "2", " (Private) ", "") & If(rows(0)("type").ToString = "3", " (Internal) ", "")
+            address = rows(0)("name").ToString & If(rows(0)("type").ToString = "1", " (Private) ", "") & If(rows(0)("type").ToString = "2", " (Public) ", "") & If(rows(0)("type").ToString = "3", " (Internal) ", "")
         End If
 
 
@@ -84,8 +84,8 @@ Public Class Profiles
             "                <td>" & address & "</td>" &
             "                <td>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & R("fiatLimit7day").ToString & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & R("fiatLimit30day").ToString & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Val(R("fiatLimit7day").ToString)) & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Val(R("fiatLimit30day").ToString)) & "</td>" &
             If(Common.ConvertBoolean(R("locked")) = False,
             "                <td Class=""action"">" &
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
@@ -114,7 +114,7 @@ Public Class Profiles
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' class='form-control'><option value=''>Select One</option>")
         For Each rowA As DataRow In dtAddresses.Rows
-            html.Append("<option value='" & rowA("id") & "' " & If(R("addressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & If(rowA("type").ToString = "1", " (Public) ", "") & If(rowA("type").ToString = "2", " (Private) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "") & "</Option>")
+            html.Append("<option value='" & rowA("id") & "' " & If(R("addressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "") & "</Option>")
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control'><option value=''>Select One</option>")
@@ -129,8 +129,8 @@ Public Class Profiles
         html.Append("</select></div></div>")
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'><input type='text' id='txtWallet' name='txtWallet' class='form-control' value='" & R("destinationWallet").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>7-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit7' name='txtLimit7' class='form-control' value='" & R("fiatLimit7day").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>30-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit30' name='txtLimit30' class='form-control' value='" & R("fiatLimit30day").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>7-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit7' name='txtLimit7' class='form-control' value='" & Math.Floor(Val(R("fiatLimit7day").ToString) * 100) / 100 & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>30-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit30' name='txtLimit30' class='form-control' value='" & Math.Floor(Val(R("fiatLimit30day").ToString) * 100) / 100 & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value=''/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secrect Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value=''/></div></div>")
 

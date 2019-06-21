@@ -69,6 +69,27 @@
     </div>          
 
     <script>
+        function download(type) {
+            document.getElementById('<%=hAction.ClientID%>').value = 'download';
+            document.getElementById('<%=hActionValue.ClientID%>').value = type;
+            __doPostBack('','');
+/*
+            head.ready(["jquery"], function () {
+                var frm =$(document.forms[0]).clone();
+                $(document.body).append(frm);
+                frm.action = path;
+                frm.target = "_blank";
+                frm.name = "download";
+
+                console.log(frm.action);
+                console.log(frm.target);
+                debugger;
+                frm.submit();
+                debugger;
+                $(document.body).remove(frm);
+            });*/
+        }
+
         function showInvoice(type, id, amount, transactionID) {
             head.ready(["jquery"], function () {
                 $.ajax({

@@ -147,6 +147,13 @@ Public Class Recipient
         Dim vendor As String = SessionBasket.QBvendors(R("type"))?.FirstOrDefault(Function(x) x.ID = R("accountingVendor").ToString)?.Value
         Dim category As String = SessionBasket.QBcategories(R("type"))?.FirstOrDefault(Function(x) x.ID = R("accountingCategory").ToString)?.Value
 
+        If String.IsNullOrEmpty(vendor) AndAlso R("accountingVendor").ToString <> "" Then
+            vendor = "- missing -"
+        End If
+        If String.IsNullOrEmpty(category) AndAlso R("accountingCategory").ToString <> "" Then
+            category = "- missing -"
+        End If
+
         Return _
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td>" & typeName & "</td>" &

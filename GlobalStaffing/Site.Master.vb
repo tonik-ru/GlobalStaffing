@@ -71,6 +71,7 @@ Public Class SiteMaster
             js.RecursionLimit = 500
             Response.Write(js.Serialize(errors))
             Response.StatusCode = 410
+            Response.End()
         Else
             divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Unexpected Error!</strong><br>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
         End If

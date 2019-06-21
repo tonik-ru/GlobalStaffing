@@ -421,7 +421,11 @@ Public Class SessionBasket
                     cache.Insert(key, output, New CreatePolicy(1440, True), True, False)
 
                 Catch ex As Exception
-                    Throw New Exception("Populate Cache Error", ex)
+                    If ex.ToString.Contains("Refresh QuickBooks Authorization") Then
+                        cache.Insert(key, New List(Of DataItem), New CreatePolicy(360, True), True, False)
+                    Else
+                        Throw New Exception("Populate Cache Error", ex)
+                    End If
                 Finally
                     cache.Remove("lock-" & key)
                 End Try
@@ -480,7 +484,11 @@ Public Class SessionBasket
                     cache.Insert(key, output, New CreatePolicy(1440, True), True, False)
 
                 Catch ex As Exception
-                    Throw New Exception("Populate Cache Error", ex)
+                    If ex.ToString.Contains("Refresh QuickBooks Authorization") Then
+                        cache.Insert(key, New List(Of DataItem), New CreatePolicy(360, True), True, False)
+                    Else
+                        Throw New Exception("Populate Cache Error", ex)
+                    End If
                 Finally
                     cache.Remove("lock-" & key)
                 End Try

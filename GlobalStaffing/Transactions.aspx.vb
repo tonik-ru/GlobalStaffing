@@ -80,8 +80,8 @@ Public Class Transactions
 
             Else
                 Select Case hAction.Value
-                    Case "note"
-
+                    Case "download"
+                        Download(hActionValue.Value)
                 End Select
             End If
 
@@ -148,6 +148,82 @@ Public Class Transactions
     Private Function FindKey(ID As String) As String
         Return Request.Params.AllKeys.FirstOrDefault(Function(x) x.ToLower.EndsWith(ID.ToLower))
     End Function
+    Private Function CSVReady(Text As String) As String
+        Return """" & Text.Replace("""", """""").Replace(vbCr, " ").Replace(vbLf, " ") & """"
+    End Function
+
+    Private Sub Download(Type As Integer)
+        Dim output As New StringBuilder
+        Dim filename As String = ""
+
+        Select Case Type
+            Case 1 'schedule
+                filename = "schedule.csv"
+
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+                If txtScheduleFromDate.Text <> "" Then params.Add(New SqlParameter("@fromDt", txtScheduleFromDate.Text))
+                If txtScheduleToDate.Text <> "" Then params.Add(New SqlParameter("@toDt", txtScheduleToDate.Text))
+                If choScheduleProfile.SelectedValue <> "" Then params.Add(New SqlParameter("@profileID", choScheduleProfile.SelectedValue))
+
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetSchedules", params.ToArray)
+                output.AppendLine("Receipient,Type,Next Payment,Amount,Coin,Last Payment")
+                For Each R As DataRow In DT.Rows
+                    output.AppendLine(
+                        CSVReady(SessionBasket.Profiles.Select("id=" & R("destinationProfileID").ToString)(0)("name")) & "," &
+                        CSVReady(SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type").ToString).Value) & "," &
+                        CSVReady(R("nextTransaction")) & "," &
+                        CSVReady(R("amount")) & "," &
+                        CSVReady(R("coinCode").ToString) & "," &
+                        CSVReady(R("lastTransaction").ToString)
+                    )
+                Next
+
+            Case 2 'transactions
+                filename = "transactions.csv"
+
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+                params.Add(New SqlParameter("@type", If(cboType.SelectedValue <> "", cboType.SelectedValue, -1)))
+                If txtFromDate.Text <> "" Then params.Add(New SqlParameter("@fromDt", txtFromDate.Text))
+                If txtToDate.Text <> "" Then params.Add(New SqlParameter("@toDt", txtToDate.Text))
+                If cboProfile.SelectedValue <> "" Then params.Add(New SqlParameter("@profileID", cboProfile.SelectedValue))
+                If cboStatus.SelectedValue <> "" Then params.Add(New SqlParameter("@status", cboStatus.SelectedValue))
+                If cboInvoice.SelectedValue <> "" Then params.Add(New SqlParameter("@invoice", cboInvoice.SelectedValue))
+
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
+
+                output.AppendLine("Date,Type,Invoice,PO,Receipient,Status,From,To,Coin,Note,TxID")
+                For Each R As DataRow In DT.Rows
+                    output.AppendLine(
+                        CSVReady(R("createDate").ToString) & "," &
+                        CSVReady(SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value) & "," &
+                        CSVReady(R("invoice").ToString) & "," &
+                        CSVReady(R("PO").ToString) & "," &
+                        CSVReady(R("name").ToString) & "," &
+                        CSVReady(SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value) & "," &
+                        CSVReady(Val(R("fromAmountFiat").ToString)) & "," &
+                        CSVReady(Val(R("toAmountFiat").ToString)) & "," &
+                        CSVReady(R("toAmount").ToString & " " & R("toCoinCode").ToString) & "," &
+                        CSVReady(R("notes").ToString) & "," &
+                        CSVReady(R("txID").ToString)
+                    )
+                Next
+        End Select
+
+
+        Response.Clear()
+        If output.Length > 0 Then
+            Response.Buffer = True
+            Response.AddHeader("Content-Length", output.Length)
+            Response.AddHeader("content-disposition", "attachment;filename=" & filename)
+            Response.Charset = ""
+            Response.ContentType = "text/csv" '"application/text"
+            Response.Output.Write(output.ToString)
+            Response.Flush()
+        End If
+        Response.End()
+    End Sub
 
     Private Sub Search()
         Dim html As New StringBuilder
@@ -158,7 +234,7 @@ Public Class Transactions
         html.AppendLine("<div Class='ct_row'>")
         html.Append("<div class='ct_col'>Total: ~totalMoney~</div>")
         html.Append("<div class='ct_col'>Transactions: ~totalTransactions~</div>")
-        html.Append("<div class='ct_col'><a href='javascript:void(alert(""not ready""))'>Export</a></div>")
+        html.Append("<div class='ct_col'><a href=""javascript:void(download('" & Request.Params("type") & "'))"">Download</a></div>")
         html.AppendLine("</div>")
 
 
