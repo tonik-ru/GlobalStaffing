@@ -15,30 +15,30 @@ Public Class Users
                 Case "edit"
                     Response.Clear()
                     Response.Write(BuildEditPopup)
-                    Exit Sub
+                    Response.End()
                 Case "save"
                     Response.Clear()
 
                     SaveUser(Request.Params("id"), Request.Params("txtUsername"), Request.Params("txtFname"), Request.Params("txtLname"), Request.Params("chkAllowTransfer") = "1", Request.Params("chkAllowProfiles") = "1", Request.Params("chkAllowInvoices") = "1", Request.Params("chkAllowUsers") = "1", Request.Params("chkAllowInternal") = "1")
 
-                    Exit Sub
+                    Response.End()
                 Case "password"
                     Response.Clear()
 
                     SavePassword(Request.Params("id"), Request.Params("txtPassword"), Request.Params("txtPasswordC"))
 
-                    Exit Sub
+                    Response.End()
 
                 Case "2fa"
                     Response.Clear()
                     Reset2fa(Request.Params("id"))
-                    Exit Sub
+                    Response.End()
                 Case "remove"
                     Response.Clear()
 
                     RemoveUser(Request.Params("id"))
 
-                    Exit Sub
+                    Response.End()
 
             End Select
 

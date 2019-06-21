@@ -9,24 +9,27 @@ Public Class Transfer
             'ajax logic
             Select Case Request.Params("action")
                 Case "renderInvoice"
+                    Response.Clear()
                     RenderInvoice()
-                    Exit Sub
+                    Response.End()
                 Case "renderLastInvoice"
                     Dim invoice As New Invoice
                     invoice.Load(CN, 0, Request.Params("profileID"))
                     Response.Clear()
                     Response.Write(invoice.RenderHTML(Invoice.eInvoiceType.Private))
-                    Exit Sub
+
+                    Response.End()
                 Case "save"
                     Save()
-                    Exit Sub
+                    Response.End()
                 Case "2fa"
                     Authonticate()
-                    Exit Sub
+                    Response.End()
                 Case "initiate"
                     Initiate()
-                    Exit Sub
+                    Response.End()
                 Case "transferETA"
+                    Response.Clear()
                     Dim client As New TokensExchangeService.TokensExchangeServiceClient
                     Dim res As String = client.GetEstimatedFinishDate(Request.Params("amount"), Val(Request.Params("urgency") + 1))
                     Dim dt As DateTime
@@ -46,7 +49,7 @@ Public Class Transfer
                         Response.StatusCode = 300
                         Response.Write("Invalid Data")
                     End If
-                    Exit Sub
+                    Response.End()
             End Select
 
 
@@ -275,7 +278,7 @@ Public Class Transfer
                     hNetworkFee.Value = 0.25
                 Case Else
                     hExchangeFee.Value = SessionBasket.CurrentVisitor.Customer.ExchangeFee + (speed * 0.5)
-                    hNetworkFee.Value = 0.25
+                    hNetworkFee.Value = 2
             End Select
         Catch ex As Exception
             Master.ShowSystemError(ex.ToString)

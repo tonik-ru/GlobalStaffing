@@ -66,15 +66,17 @@ Public MustInherit Class HandlerBase
     Property CN As SqlConnection
 
     Private Function GetPrivateKey(privateKeyID As String) As String
-        Dim vault As New DataManager(Nothing) With {
+        If String.IsNullOrEmpty(privateKeyID) = False Then
+            Dim vault As New DataManager(Nothing) With {
                     .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                     .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
                     .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
 
-        Return vault.GetString(0, New StorageKey(privateKeyID))
-        'TODO Get from Vault
-        'Return privateKeyID
+            Return vault.GetString(0, New StorageKey(privateKeyID))
+        Else
+            Return ""
+        End If
     End Function
 
 End Class

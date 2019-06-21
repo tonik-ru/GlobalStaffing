@@ -77,4 +77,8 @@ Public Class Global_asax
             End Select
         End If
     End Sub
+
+    Private Sub Global_asax_EndRequest(sender As Object, e As EventArgs) Handles Me.EndRequest
+
+    End Sub
 End Class

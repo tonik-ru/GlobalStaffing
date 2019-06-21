@@ -12,14 +12,14 @@ Public Class Recipient
                 Case "edit"
                     Response.Clear()
                     Response.Write(BuildEditPopup)
-                    Exit Sub
+                    Response.End()
                 Case "save"
                     Response.Clear()
 
                     SaveAddress(Request.Params("id"), Request.Params("cboType"), Request.Params("txtName"), Request.Params("txtCompany"), Request.Params("txtCountry"), Request.Params("txtAddress1"), Request.Params("txtAddress2") _
                                     , Request.Params("txtCity"), Request.Params("txtState"), Request.Params("txtZip"), Request.Params("txtPhone"), Request.Params("cboVendor"), Request.Params("cboCategory"))
 
-                    Exit Sub
+                    Response.End()
                 Case "remove"
                     Response.Clear()
 
@@ -29,7 +29,7 @@ Public Class Recipient
                     Response.End()
                 Case "getQBlookup"
                     GetQBLookup()
-                    Exit Sub
+                    Response.End()
             End Select
 
             If Page.IsPostBack = False Then

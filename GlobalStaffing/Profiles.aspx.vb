@@ -19,21 +19,21 @@ Public Class Profiles
                 Case "edit"
                     Response.Clear()
                     Response.Write(BuildEditPopup)
-                    Exit Sub
+                    Response.End()
                 Case "save"
                     Response.Clear()
 
                     SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("cboAddress"), Request.Params("cboType"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey") _
                                 , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"))
 
-                    Exit Sub
+                    Response.End()
                 Case "remove"
                     Response.Clear()
 
                     SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("cboAddress"), -1, Request.Params("txtAPIkey"), Request.Params("txtSecretKey") _
                                 , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"))
 
-                    Exit Sub
+                    Response.End()
             End Select
 
 

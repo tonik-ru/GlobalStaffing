@@ -10,7 +10,7 @@ Public Class Transactions
             Select Case Request.Params("action")
                 Case "search"
                     Search()
-                    Exit Sub
+                    Response.End()
                 Case "renderInvoice"
                     Dim invoice As New Invoice
                     invoice.Load(CN, Request.Params("id"), 0)
@@ -23,7 +23,7 @@ Public Class Transactions
                     Response.Write("<input type='hidden' name='hExchangeFee' id='hExchangeFee' value='" & invoice.ExchangeFee & "'>")
                     Response.Write("<input type='hidden' name='hNetworkFee' id='hNetworkFee' value='" & invoice.NetworkFee & "'>")
                     Response.Write(invoice.RenderHTML(Request.Params("type")))
-                    Exit Sub
+                    Response.End()
                 Case "savenote"
                     Dim params As New List(Of SqlParameter)
                     params.Add(New SqlParameter("@id", hTransactionID.Value))
@@ -34,10 +34,10 @@ Public Class Transactions
 
                     DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
                     Response.Clear()
-                    Exit Sub
+                    Response.End()
                 Case "saveInvoice"
                     SaveInvoice()
-                    Exit Sub
+                    Response.End()
             End Select
 
 

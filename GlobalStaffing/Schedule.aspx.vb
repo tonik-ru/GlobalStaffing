@@ -12,19 +12,19 @@ Public Class Schedule
                 Case "edit"
                     Response.Clear()
                     Response.Write(BuildEditPopup)
-                    Exit Sub
+                    Response.End()
                 Case "save"
                     Response.Clear()
 
                     SaveSchedule(Request.Params("id"), Request.Params("cboProfile"), Request.Params("txtStartDate"), Request.Params("cboInterval"), Request.Params("cboCoin"), Request.Params("txtAmount"))
 
-                    Exit Sub
+                    Response.End()
                 Case "remove"
                     Response.Clear()
 
                     SaveSchedule(Request.Params("id"), -1, #1/1/2000#, 0, "", 0)
 
-                    Exit Sub
+                    Response.End()
             End Select
 
 
