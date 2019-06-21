@@ -2,8 +2,9 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="content_title">
+    <div class="content_title wMod">
         <h2><%: Title %></h2>
+        <span class="wModWrp">Available: <b>$1,123.45</b> <a href='javascript:void(showDepositQr(""" & SessionBasket.CurrentVisitor?.Customer?.EntryWallet & """))' class='badge badge-default'>Depost</a></span>
     </div>
 
     <asp:UpdatePanel ID="updTransaction" runat="server">
@@ -26,7 +27,7 @@
 
             <div class="switch_tabs_content">
                 <div id="sw_schedule" class="switch_tab_box <%=If(hTabActive.Value = "Schedule", "active", "")%>">
-                    <div class="row scheduleBoxWrp">
+                    <div class="row tight scheduleBoxWrp">
                         <div class="col col-sm-4">
                             <div class="form-group">
                                 <label for="exampleInputEmail1">From:</label>
@@ -47,17 +48,53 @@
                         </div>
                     </div>
 
-                    <button type="button" value="Search" onclick="search(1);" class="btn btn-primary">Search</button>
+                    <button type="button" value="Search" onclick="search(1);" class="btn btn-primary round btn-lg btn-glow trans_acBtn">Search</button>
+                    <div id="divResultScheduled" class="trans_results"></div>
                 </div>
 
                 <div id="sw_debit" class="switch_tab_box <%=If(hTabActive.Value = "Debit", "active", "")%>">
-                    Type <div style="width:300px;"><asp:DropDownList ID="cboType" runat="server" ></asp:DropDownList></div>
-                    From <div style="width:300px;"><asp:TextBox ID="txtFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox></div>
-                    To <div style="width:300px;"><asp:TextBox ID="txtToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox></div>
-                    Receipient <asp:DropDownList ID="cboProfile" runat="server" ></asp:DropDownList>
-                    Status <asp:DropDownList ID="cboStatus" runat="server" ></asp:DropDownList>
-                    Invoice <asp:DropDownList ID="cboInvoice" runat="server" ></asp:DropDownList>
-                    <button type="button" value="Search" onclick="search(2);">Search</button>
+                    <div class="row tight scheduleBoxWrp">
+                        <div class="col col-sm-4">
+                            <div class="form-group">
+                                <label for="exampleInputEmail1">Type:</label>
+                                <asp:DropDownList ID="cboType" runat="server" CssClass="form-control" ></asp:DropDownList>
+                            </div>
+                        </div>
+                        <div class="col col-sm-4">
+                            <div class="form-group">
+                                <label for="exampleInputEmail1">From:</label>
+                                <asp:TextBox ID="txtFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox>
+                            </div>
+                        </div>
+                        <div class="col col-sm-4">
+                            <div class="form-group">
+                                <label for="exampleInputEmail1">To:</label>
+                                <asp:TextBox ID="txtToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row tight scheduleBoxWrp">
+                        <div class="col col-sm-4">
+                            <div class="form-group">
+                                <label for="exampleInputEmail1">Receipient:</label>
+                                <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control" ></asp:DropDownList>
+                            </div>
+                        </div>
+                        <div class="col col-sm-4">
+                            <div class="form-group">
+                                <label for="exampleInputEmail1">Status:</label>
+                                <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control" ></asp:DropDownList>
+                            </div>
+                        </div>
+                        <div class="col col-sm-4">
+                            <div class="form-group">
+                                <label for="exampleInputEmail1">Invoice:</label>
+                                <asp:DropDownList ID="cboInvoice" runat="server" CssClass="form-control" ></asp:DropDownList>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" value="Search" onclick="search(2);" class="btn btn-primary round btn-lg btn-glow trans_acBtn">Search</button>
+                    <div id="divResultDebit" class="trans_results"></div>    
                 </div>
             </div>
         </div>
@@ -101,8 +138,8 @@
                         overlayBox.setup({
                             content: content,
                             width: 1000,
-                            customclass: "editModule passChange",
-                            title: "Invoice"
+                            customclass: "editModule invoicePopup",
+                            title: ""
                         });                       
                     },
                     error: function (data) {
@@ -120,7 +157,13 @@
                     url: window.location.pathname + "?action=search&type=" + type,
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
-                        document.getElementById("divResult").innerHTML = data;
+                        if (type == 1) {
+                            document.getElementById("divResultScheduled").innerHTML = data;
+                            document.getElementById("divResultScheduled").scrollIntoView({ behavior: 'smooth' });
+                        } else if (type == 2) {
+                            document.getElementById("divResultDebit").innerHTML = data;
+                            document.getElementById("divResultDebit").scrollIntoView({ behavior: 'smooth' });
+                        }
                     },
                     error: function (data) {
                         alert("RED BOX" + data.responseText);
@@ -236,7 +279,7 @@
             </button>
           </div>
           <div class="modal-body">
-              <textarea cols="50" rows="3" id="txtNote" placeholder='Note...'></textarea>
+              <textarea cols="50" rows="3" id="txtNote" class="form-control" placeholder='Note...'></textarea>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>

@@ -390,6 +390,7 @@ function invoiceResetItems(x) {
 }
 
 function invoiceClonePrivate(x) {
+
     event.stopPropagation();
     var parent = x.closest(".tra_invoice");
     head.ready(["jquery"], function () {
@@ -397,7 +398,6 @@ function invoiceClonePrivate(x) {
         var privateBody = $(document.getElementById("traInvoice1").querySelector(".tra_invoice_body"));
         fBody.html("");
         privateBody.clone().appendTo(fBody);
-
         var did = parent.getAttribute("data-id");
 
         fBody.find(".tra_invoice_fields").each(function() {
@@ -595,6 +595,7 @@ head.ready(["jquery"], function () {
                 position: {
                     my: 'bottom center',  // Position my top left...
                     at: 'top center', // at the bottom right of...
+                    viewport: $(window)
                 },
                 style: {
                     classes: 'qtip-bootstrap'

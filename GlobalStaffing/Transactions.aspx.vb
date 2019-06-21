@@ -45,7 +45,6 @@ Public Class Transactions
 
             Dim DT As DataTable = Nothing
 
-
             If IsPostBack = False Then
                 cboProfile.Items.Add(New ListItem("< any >", ""))
                 choScheduleProfile.Items.Add(New ListItem("< any >", ""))
@@ -227,10 +226,10 @@ Public Class Transactions
         Dim totalTransactions As Integer
 
 
-        html.AppendLine("<div Class='ct_row'>")
-        html.Append("<div class='ct_col'>Total: ~totalMoney~</div>")
-        html.Append("<div class='ct_col'>Transactions: ~totalTransactions~</div>")
-        html.Append("<div class='ct_col'><a href=""javascript:void(download('" & Request.Params("type") & "'))"">Download</a></div>")
+        html.AppendLine("<div class='trans_resultsHead'>")
+        html.Append("<div class='trans_resLine'><span><span class='muted'>Total:</span> ~totalMoney~</span></div>")
+        html.Append("<div class='trans_resLine'><span><span class='muted'>Transactions:</span> ~totalTransactions~</span></div>")
+        html.Append("<div class='trans_resLine'><a href=""javascript:void(download('" & Request.Params("type") & "'))"" class='btn btn-secondary btn-sm'>Download</a></div>")
         html.AppendLine("</div>")
 
 
@@ -263,7 +262,7 @@ Public Class Transactions
                     "                <td>" & SessionBasket.Profiles.Select("id=" & R("destinationProfileID").ToString)(0)("name") & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type").ToString).Value & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("nextTransaction") & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("amount") & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & R("amount") & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("coinCode") & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("lastTransaction") & "</td>" &
                     "                <td Class=""action"">" &
@@ -325,9 +324,9 @@ Public Class Transactions
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("PO").ToString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("name").ToString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Val(R("toAmountFiat").ToString)) & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toAmount").ToString & " " & R("toCoinCode").ToString & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("toAmountFiat").ToString)) & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & R("toAmount").ToString & " " & R("toCoinCode").ToString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("notes").ToString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("txID").ToString & "</td>" &
                     "                <td Class=""action"">" &
@@ -335,9 +334,9 @@ Public Class Transactions
                     "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
                     "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
                     "                            <a href = ""javascript:void(0)"" onclick='editNote(""" & R("notes").ToString.Replace("'", "\'").Replace("""", "\""") & """, " & R("ID") & ")'>Edit Note</a>" &
-                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(1," & Val(R("externalPrivateInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ")"" Class=""remove"">Private Invoice</a>", "") &
-                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(2," & Val(R("externalPublicInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ")"" Class=""remove"">Public Invoice</a>", "") &
-                    If(U.AllowInternalInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(3," & Val(R("internalInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ")"" Class=""remove"">Internal Invoice</a>", "") &
+                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(1," & Val(R("externalPrivateInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ")"">Private Invoice</a>", "") &
+                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(2," & Val(R("externalPublicInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ")"">Public Invoice</a>", "") &
+                    If(U.AllowInternalInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(3," & Val(R("internalInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ")"">Internal Invoice</a>", "") &
                     "                        </div>" &
                     "                    </div>" &
                     "                </td>" &
