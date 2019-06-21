@@ -72,9 +72,9 @@ Public MustInherit Class HandlerBase
                     .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
 
-        vault.GetString(, New StorageKey(privateKeyID))
+        Return vault.GetString(0, New StorageKey(privateKeyID))
         'TODO Get from Vault
-        Return privateKeyID
+        'Return privateKeyID
     End Function
 
 End Class
