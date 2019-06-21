@@ -149,7 +149,7 @@ Public Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
                     pList.Add(New SqlParameter("@confirmDate", Now))
                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-
+                    Dim transactionID As Integer = DT.Rows(0)("id")
                     If newConfirmStatus = 2 AndAlso (type = 2 OrElse type = 3) Then
                         Dim newInvoice As New GlobalStaffing.Invoice() With {
                             .ID = -1,
@@ -166,7 +166,7 @@ Public Class PendingTransactionHandler
                             .Description = "",
                             .Price = fromAmountFiat,
                             .Qty = 1})
-                        Await newInvoice.SaveAsync(CN, CustomerID, 1, txID).ConfigureAwait(False)
+                        Await newInvoice.SaveAsync(CN, CustomerID, 1, transactionID).ConfigureAwait(False)
 
                     End If
                 End If
