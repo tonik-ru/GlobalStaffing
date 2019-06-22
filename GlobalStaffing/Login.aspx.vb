@@ -84,8 +84,6 @@ Public Class Login
               .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
               .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
-            Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls11
-
             Dim temp As IStorageKey = vault.AddString(pharse)
             pharse = temp.EncodedKey
 
