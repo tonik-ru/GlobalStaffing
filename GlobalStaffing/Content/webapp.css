@@ -45,6 +45,8 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .ml0 {margin-left:0;}
 .mr0 {margin-right:0;}
 
+.p30 {padding:30px;}
+
 .opacity0 {opacity:0;}
 .opacity1 {opacity:1;}
 
@@ -300,6 +302,12 @@ a.tra_invoice_fields_add svg {width:20px; height:20px; position:absolute; top:ca
 .switch_tabs > a {display:inline-block; padding:20px 30px; background:white; cursor:pointer; font-size:16px; line-height:16px; border-radius:5px; color:#13171E; text-decoration:none !important;}
 .switch_tabs > a:hover, .switch_tabs > a.active {color:white !important; background:#016EF1;}
 .switch_tabs_content {margin:20px 0;}
+
+/* login */
+.loginBoxWrp {width:100%; max-width:500px;}
+.login2FAQRImg {float:left; clear:none; width:50%;}
+.login2FAManual {float:left; clear:none; width:50%;}
+.login2FAAction {display:table; width:100%;}
 
 /* SCE OVERLAYBOX - LIGHTBOX - SHADOWBOX - CUSTOM */
 html.oBoxMobile, html.oBoxMobile > body {overflow:hidden; position:fixed;

@@ -119,10 +119,13 @@ function gridEditRow(element, id) {
                 }
             }
         });
+    }, function (data) {
+        loading ? loading.classList.remove("visible") : void 0;
+        var errorBox = document.querySelector(".divError");
+        var errorData = JSON.parse(data.responseText);
+        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "</div>";
+        errorBox.scrollIntoView({ behavior: 'smooth' });
     }
-        , function (data) {
-            alert("RED BOX " + data);
-        }
     );
 }
 
@@ -273,6 +276,9 @@ function transferInvoiceAddLine(x) {
         lineNew.removeClass("new");
     });
     hRowCount(parent);
+    if (x0(".OverlayBoxWrapper")) {
+        overlayBox.setsize();
+    }
 }
 
 function hRowCount(x) {
@@ -296,6 +302,9 @@ function invoiceRemoveItem(x) {
         traInvoiceAmountCalc("all");
     });
     hRowCount(closest);
+    if (x0(".OverlayBoxWrapper")) {
+        overlayBox.setsize();
+    }
 }
 
 const formatter = new Intl.NumberFormat('en-US', {
@@ -387,6 +396,9 @@ function invoiceResetItems(x) {
     hRowCount(parent);
     parent.classList.add("active");
     traInvoiceAmountCalc("all");
+    if (x0(".OverlayBoxWrapper")) {
+        overlayBox.setsize();
+    }
 }
 
 function invoiceClonePrivate(x) {
@@ -421,6 +433,9 @@ function invoiceClonePrivate(x) {
 
     });
     hRowCount(parent);
+    if (x0(".OverlayBoxWrapper")) {
+        overlayBox.setsize();
+    }
 }
 
 function invoiceCopyLastPaid(x) {
@@ -450,7 +465,7 @@ function invoiceCopyLastPaid(x) {
                         for (let i = 0; i < errorData.length; i++) {
                             text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
                             var eID = errorData[i].ID;
-                            if (eID != null) {
+                            if (eID != null && eID != "critical") {
                                 document.getElementsByName(eID)[0].classList.add("error");
                             }
                         }

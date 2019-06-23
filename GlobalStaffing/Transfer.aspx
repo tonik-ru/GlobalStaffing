@@ -147,7 +147,10 @@
                         }
                     },
                     error: function (data) {
-                        alert("RED BOX" + data.responseText);
+                        var errorBox = document.querySelector(".divError");
+                        var errorData = JSON.parse(data.responseText);
+                        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "</div>";
+                        errorBox.scrollIntoView({ behavior: 'smooth' });
                     }
                 });
             });
@@ -193,7 +196,7 @@
                             for (let i = 0; i < errorData.length; i++) {
                                 text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
                                 var eID = errorData[i].ID;
-                                if (eID != null) {
+                                if (eID != null && eID != "critical") {
                                     document.getElementsByName(eID)[0].classList.add("error");
                                 }
                             }
@@ -260,9 +263,6 @@
                                 window.location.href = "/Transfer";
                             }
                         });
-                        //overlayBoxClose();
-                        //var errorBox = document.querySelector(".divError");
-                        //errorBox.innerHTML = "<div class='alert alert-success alert-dismissible fade show' role='alert'><strong>Success!</strong><br>Your invoice has be submitted successfully.<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -277,7 +277,7 @@
                             for (let i = 0; i < errorData.length; i++) {
                                 text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
                                 var eID = errorData[i].ID;
-                                if (eID != null) {
+                                if (eID != null && eID != "critical") {
                                     document.getElementsByName(eID)[0].classList.add("error");
                                 }
                             }

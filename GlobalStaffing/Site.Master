@@ -206,7 +206,7 @@
             <asp:ContentPlaceHolder ID="MainContent" runat="server">
             </asp:ContentPlaceHolder>
 
-            <footer>
+            <footer class="w100">
                 <p>&copy; <%: DateTime.Now.Year %> - Global Staffing</p>
             </footer>
         </div>

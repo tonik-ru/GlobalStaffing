@@ -10,7 +10,7 @@ Public Class Global_asax
     End Sub
 
     Private Sub Global_asax_BeginRequest(sender As Object, e As EventArgs) Handles Me.BeginRequest
-
+        Threading.Thread.CurrentThread.CurrentUICulture = New Globalization.CultureInfo("en-US")
     End Sub
 
     Private Sub Global_asax_AcquireRequestState(sender As Object, e As EventArgs) Handles Me.AcquireRequestState

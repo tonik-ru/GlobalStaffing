@@ -106,7 +106,7 @@ Public Class Login
 
         If qrNeeded Then
             imgQR.ImageUrl = result.QrCodeSetupImageUrl
-            lblManualSecret.Text = result.ManualEntryKey
+            lblManualSecret.Value = result.ManualEntryKey
         Else
             imgQR.Visible = False
             lblManualSecret.Visible = False

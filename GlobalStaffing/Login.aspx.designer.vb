@@ -14,6 +14,15 @@ Option Explicit On
 Partial Public Class Login
     
     '''<summary>
+    '''divError control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divError As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''mvLogin control.
     '''</summary>
     '''<remarks>
@@ -83,7 +92,7 @@ Partial Public Class Login
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents lblManualSecret As Global.System.Web.UI.WebControls.Label
+    Protected WithEvents lblManualSecret As Global.System.Web.UI.HtmlControls.HtmlInputText
     
     '''<summary>
     '''txtToken control.
@@ -111,13 +120,4 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lnkRetry As Global.System.Web.UI.WebControls.HyperLink
-    
-    '''<summary>
-    '''divError control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents divError As Global.System.Web.UI.HtmlControls.HtmlGenericControl
 End Class

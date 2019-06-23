@@ -326,7 +326,7 @@ Public Class Transactions
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("toAmountFiat").ToString)) & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & R("toAmount").ToString & " " & R("toCoinCode").ToString & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toAmount").ToString & " " & R("toCoinCode").ToString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("notes").ToString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("txID").ToString & "</td>" &
                     "                <td Class=""action"">" &

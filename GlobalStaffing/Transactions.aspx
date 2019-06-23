@@ -143,7 +143,10 @@
                         });                       
                     },
                     error: function (data) {
-                        alert("RED BOX" + data.responseText);
+                        var errorBox = document.querySelector(".divError");
+                        var errorData = JSON.parse(data.responseText);
+                        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "</div>";
+                        errorBox.scrollIntoView({ behavior: 'smooth' });
                     }
                 });
             });
@@ -166,7 +169,10 @@
                         }
                     },
                     error: function (data) {
-                        alert("RED BOX" + data.responseText);
+                        var errorBox = document.querySelector(".divError");
+                        var errorData = JSON.parse(data.responseText);
+                        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "</div>";
+                        errorBox.scrollIntoView({ behavior: 'smooth' });
                     }
                 });
             });
@@ -182,7 +188,10 @@
                         alert("GREEN BOX");
                     },
                     error: function (data) {
-                        alert("RED BOX" + data.responseText);
+                        var errorBox = document.querySelector(".divError");
+                        var errorData = JSON.parse(data.responseText);
+                        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "</div>";
+                        errorBox.scrollIntoView({ behavior: 'smooth' });
                     }
                 });
             });
@@ -208,7 +217,10 @@
                         alert("GREEN BOX");
                     },
                     error: function (data) {
-                        alert("RED BOX" + data.responseText);
+                        var errorBox = document.querySelector(".divError");
+                        var errorData = JSON.parse(data.responseText);
+                        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "</div>";
+                        errorBox.scrollIntoView({ behavior: 'smooth' });
                     }
                 });
             });
