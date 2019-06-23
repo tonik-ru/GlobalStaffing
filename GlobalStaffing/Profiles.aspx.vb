@@ -91,7 +91,7 @@ Public Class Profiles
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
             "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
             "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ")"">Edit</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ", 0)"">Edit</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
             "                        </div>" &
             "                    </div>" &
@@ -149,8 +149,8 @@ Public Class Profiles
             If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Profile Name is required"})
             If String.IsNullOrEmpty(AddressID) Then errors.Add(New DataItem With {.ID = "cboAddress", .Value = "Recipient is required"})
             If String.IsNullOrEmpty(CoinCode) Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "To Coin is required"})
-            If Id < 1 AndAlso String.IsNullOrEmpty(APIKey) Then errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "API Key is required"})
-            If Id < 1 AndAlso String.IsNullOrEmpty(SecretKey) Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Secret Key is required"})
+            If Id < 1 AndAlso TypeID <> 1 AndAlso String.IsNullOrEmpty(APIKey) Then errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "API Key is required"})
+            If Id < 1 AndAlso TypeID <> 1 AndAlso String.IsNullOrEmpty(SecretKey) Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Secret Key is required"})
             If String.IsNullOrEmpty(Wallet) Then errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is required"})
             'TODO: validate wallet type
         End If

@@ -10,7 +10,7 @@
 
         <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
 
-        <a href="javascript:void(0)" onclick="gridEditRow(this, -1)" data-title="Add Receiptant" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Recipient</a>
+        <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0)" data-title="Add Receiptant" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Recipient</a>
     </div>
 
    

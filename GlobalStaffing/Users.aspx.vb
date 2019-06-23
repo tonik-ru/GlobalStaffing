@@ -123,7 +123,7 @@ Public Class Users
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
             "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
             "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ")"">Edit</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ", 0)"">Edit</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""editPassword(this, " & R("id") & ")"" >Change Password</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridEditSave(this, " & R("id") & ", document.forms[0].id, '2fa')"" >Reset 2FA</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &

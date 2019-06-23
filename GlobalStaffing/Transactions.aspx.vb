@@ -164,7 +164,7 @@ Public Class Transactions
                 If choScheduleProfile.SelectedValue <> "" Then params.Add(New SqlParameter("@profileID", choScheduleProfile.SelectedValue))
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetSchedules", params.ToArray)
-                output.AppendLine("Receipient,Type,Next Payment,Amount,Coin,Last Payment")
+                output.AppendLine("Recipient,Type,Next Payment,Amount,Coin,Last Payment")
                 For Each R As DataRow In DT.Rows
                     output.AppendLine(
                         CSVReady(SessionBasket.Profiles.Select("id=" & R("destinationProfileID").ToString)(0)("name")) & "," &

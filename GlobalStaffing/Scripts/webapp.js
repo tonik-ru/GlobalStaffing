@@ -86,7 +86,7 @@ function postAjax(url, data, success, error) {
 
 
 var loading = document.querySelector(".loadingAnimation");
-function gridEditRow(element, id) {
+function gridEditRow(element, id, cloneFromId) {
     loading ? loading.classList.add("visible") : void 0;
     let el = element;
     let title = "";
@@ -101,7 +101,7 @@ function gridEditRow(element, id) {
     if (id == -1) {
         title = "Add";
     }
-    postAjax(window.location.pathname, { action: 'edit', id: id }, function (data) {
+    postAjax(window.location.pathname, { action: 'edit', id: id, cloneFromId: cloneFromId }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
         content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this," + id + ")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
         //console.log(data);
@@ -652,7 +652,7 @@ function showDepositQr(address) {
         content: content,
         width: 600,
         customclass: "editModule gridEdit",
-        title: 'Depoist',
+        title: 'Deposit',
         onClose: function () {
            
         }

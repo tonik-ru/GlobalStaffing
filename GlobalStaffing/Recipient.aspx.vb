@@ -166,7 +166,8 @@ Public Class Recipient
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
             "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
             "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ")"">Edit</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ", 0)"">Edit</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), -1 , " & R("id") & ")"">Clone</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
             "                        </div>" &
             "                    </div>" &
@@ -178,7 +179,12 @@ Public Class Recipient
     Private Function BuildEditPopup() As String
         Dim DT As DataTable = SessionBasket.Addresses
         Dim R As DataRow = Nothing
-        If Request.Params("id") <> "-1" AndAlso Request.Params("id") <> "" Then R = DT.Select("id=" & Request.Params("id"))(0)
+        If Request.Params("id") <> "-1" AndAlso Request.Params("id") <> "" Then
+            R = DT.Select("id=" & Request.Params("id"))(0)
+        ElseIf Val(Request.Params("clonefromid")) > 0 Then
+            R = DT.Select("id=" & Request.Params("clonefromid"))(0)
+        End If
+
         If R Is Nothing Then
             R = DT.NewRow
             R("type") = 1
