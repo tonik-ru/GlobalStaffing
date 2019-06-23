@@ -228,9 +228,9 @@ Public Class Transactions
 
 
         html.AppendLine("<div class='trans_resultsHead'>")
-        html.Append("<div class='trans_resLine'><span><span class='muted'>Total:</span> ~totalMoney~</span></div>")
-        html.Append("<div class='trans_resLine'><span><span class='muted'>Transactions:</span> ~totalTransactions~</span></div>")
-        html.Append("<div class='trans_resLine'><a href=""javascript:void(download('" & Request.Params("type") & "'))"" class='btn btn-secondary btn-sm'>Download</a></div>")
+        html.Append("<div class='trans_resLine left'><span><span class='muted'>Total</span> ~totalMoney~</span></div>")
+        html.Append("<div class='trans_resLine left'><span><span class='muted'>Transactions</span> ~totalTransactions~</span></div>")
+        html.Append("<div class='trans_resLine right'><a href=""javascript:void(download('" & Request.Params("type") & "'))"" class='btn btn-secondary btn-sm black wire downloadCSV'>Download</a></div>")
         html.AppendLine("</div>")
 
 

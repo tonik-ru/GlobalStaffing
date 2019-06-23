@@ -639,24 +639,33 @@ function switchTabsClick(a) {
 }
 
 function showDepositQr(address) {
-    var content = '<div class="column col-xs-12 col-sm-8 col-md-8 col-lg-7 bL">' +
-        '    <div runat="server" id="divQRCode" class="db fl cl mfn mAlignCenter dw30 tw40"><img id="cQi" src="/?action=qrimg"/></div>' +
-               '        <div class="fl cr db mfn mAlignCenter dw70 tw60 qrInfo">' +
-               '            <span class="lbl db fl cb hidden-xs" style="margin-bottom:20px;">To pay scan the QR-code or use the address below</span>' +
-               '            <span class="db lbl fl cb mfn mdb mAlignCenter" style="margin-bottom:5px;"><b>Payment Address:</b><i class="clipAlert adrClpbrdAlrt" style="display:none;">Copied to clipboard</i></span>' +
-        '            <div id="divAddress" class="dib fl cb mdt mfn mw100" onclick="clipBoard(event, \'adrClpbrdAlrt\')">' + address + '</div>' +
+    var content = '<div class="depoQRPopup">' +
+        '   <h2>Deposit</h2>' +
+        '    <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="/?action=qrimg"/></div>' +
+               '        <div class="qrDepoInfo">' +
+               '            <span class="qrDepoInst">To pay scan the QR-code or use the address below</span>' +
+               '            <span class="qrDepoAddressTtl"><b>Payment Address:</b></span>' +
+        '            <input id="divAddress" class="qrDepoAddress" value="' + address +'" readonly onclick="clipBoard(this)" />' +
                '    </div>' +
                '</div >'
 
     overlayBox.setup({
         content: content,
-        width: 600,
-        customclass: "editModule gridEdit",
-        title: 'Deposit',
+        width: 450,
+        padding: '20px',
+        customclass: "editModule depo",
         onClose: function () {
            
         }
     });
 
     return false
+}
+
+function clipBoard(x) {
+    head.ready(["jquery"], function () {
+        var box = $(x);
+        box.select();
+        document.execCommand("copy");
+    });
 }
