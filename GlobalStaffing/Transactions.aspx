@@ -106,6 +106,8 @@
     </div>          
 
     <script>
+        var loading = document.querySelector(".loadingAnimation");
+
         function download(type) {
             document.getElementById('<%=hAction.ClientID%>').value = 'download';
             document.getElementById('<%=hActionValue.ClientID%>').value = type;
@@ -127,22 +129,33 @@
             });*/
         }
 
-        function showInvoice(type, id, amount, transactionID) {
+        function showInvoice(type, id, amount, transactionID, x) {
+            loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
                     url: window.location.pathname + "?action=renderInvoice",
                     data: { type : type, id : id },
                     success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var cEl = x;
+                        if (cEl != null) {
+                            cEl.closest(".gridRow").classList.add("editing");
+                        }
                         var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'><input type='hidden' id='hTransaction' name='hTransaction' value='" + transactionID + "'/><input type='hidden' id='hamount' name='hamount' value='" + amount + "'/><input type='hidden' id='htype' name='htype' value='" + type + "'/>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='popupSaveInvoice()' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>"; 
                         overlayBox.setup({
                             content: content,
                             width: 1000,
                             customclass: "editModule invoicePopup",
-                            title: ""
+                            onClose: function () {
+                                if (cEl != null) {
+                                    cEl.closest(".gridRow").classList.remove("editing");
+                                }
+                            }
                         });                       
                     },
                     error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
                         var errorBox = document.querySelector(".divError");
                         var errorData = JSON.parse(data.responseText);
                         errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "</div>";
@@ -179,19 +192,46 @@
         }
 
         function popupSaveInvoice() {
+            loading ? loading.classList.add("visible") : void 0;
+            var cRow = document.querySelector(".gridRow.editing");
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
                     url: window.location.pathname + "?action=saveInvoice",
                     data:  $(document.forms['frmEdit']).serialize(),
                     success: function (data) {
-                        alert("GREEN BOX");
+                        loading ? loading.classList.remove("visible") : void 0;
+                        overlayBoxClose();
+                        if (cRow) {
+                            cRow.scrollIntoView({ behavior: 'smooth' });
+                            cRow.classList.add("invoiceEditing");
+                        }
+                        setTimeout(function () { flashRow(cRow); }, 500);
+                        setTimeout(function () { cRow.classList.remove("invoiceEditing"); }, 2500);
                     },
                     error: function (data) {
-                        var errorBox = document.querySelector(".divError");
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var errorBox = document.querySelector(".editModuleBody");
                         var errorData = JSON.parse(data.responseText);
-                        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "</div>";
-                        errorBox.scrollIntoView({ behavior: 'smooth' });
+                        if (errorBox) {
+                        var text = "";
+                        for (let i = 0; i < errorData.length; i++) {
+                            text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+                            var eID = errorData[i].ID;
+                            if (eID != null && eID != "critical") {
+                                console.log(eID)
+                                if (document.getElementsByName(eID)[0]) {
+                                    document.getElementsByName(eID)[0].classList.add("error");
+                                }
+                            }
+                        }
+                        if (errorBox.querySelector(".alert")) {
+                            errorBox.querySelector(".alert").remove();
+                        }
+                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
+                        $(errorBox).prepend(contentEr)
+                        overlayBox.setsize();
+                    }
                     }
                 });
             });
@@ -199,14 +239,29 @@
         }
 
 
-        function editNote(note, id) {
+        function editNote(note, id, x) {
             document.getElementById("<%=hTransactionID.ClientID %>").value = id;
             document.getElementById("txtNote").value = note;
 
             openModal("note");
+
+            if (x != null && x) {
+                x.closest(".gridRow").classList.add("editing");
+            }
+
+            $('#divNote').on('hidden.bs.modal', function () {
+                if (x != null && x) {
+                    x.closest(".gridRow").classList.remove("editing");
+                }
+            });
         }
         function saveNote(type) {
             document.getElementById("<%=hActionValue.ClientID %>").value = document.getElementById("txtNote").value;
+
+            var cEl = x0(".gridRow.editing");
+            if (cEl) {
+                cEl.classList.add("noteEditing");
+            }
 
             head.ready(["jquery"], function () {
                 $.ajax({
@@ -214,7 +269,12 @@
                     url: window.location.pathname + "?action=savenote",
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
-                        alert("GREEN BOX");
+                        $('#divNote').modal('hide');
+                        if (cEl) {
+                            cEl.scrollIntoView({ behavior: 'smooth' });
+                            setTimeout(function () { flashRow(cEl); }, 500);
+                            setTimeout(function () { cEl.classList.remove("noteEditing"); }, 2500);
+                        }
                     },
                     error: function (data) {
                         var errorBox = document.querySelector(".divError");

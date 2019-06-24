@@ -40,8 +40,10 @@
                 </div>
                 <div class="login2FAAction">
                     <p>Enter Your Token:</p>
-                    <asp:TextBox runat="server" ID="txtToken" CssClass="form-control"  placeholder="Token"></asp:TextBox>
-                    <asp:Button ID="butAuthonticate" runat="server" Text="Submit" CssClass="btn btn-primary butAuthonticate" />
+                    <div class="fa2AuthAct">
+                        <asp:TextBox runat="server" ID="txtToken" CssClass="form-control"  placeholder="Token"></asp:TextBox>
+                        <asp:Button ID="butAuthonticate" runat="server" Text="Submit" CssClass="btn btn-primary butAuthonticate" />
+                    </div>
                     <asp:HyperLink ID="lnkRetry" runat="server" NavigateUrl="~/Login?authonticate=1" Text="Retry" CssClass="lnkRetry"></asp:HyperLink>
                 </div>
             </div>

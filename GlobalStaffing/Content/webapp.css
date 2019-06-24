@@ -312,12 +312,22 @@ a.tra_invoice_fields_add svg {width:20px; height:20px; position:absolute; top:ca
 .switch_tabs_content {margin:20px 0;}
 
 /* login */
-.loginBoxWrp {width:100%; max-width:500px;}
-.login2FAQRImg {float:left; clear:none; width:40%; text-align:center;border-right: 1px solid #e6e6e6;}
+.loginBox2FAWrp {max-width:550px; margin:0 auto; padding:0;}
+.loginBoxWrp {width:100%; max-width:550px; margin:0 auto; padding:30px;}
+.login2FAQRImg {float:left; clear:both; width:100%; max-width:550px; text-align:center; padding:30px 30px 0 30px;}
 .login2FAQRImg .h4 {display:block; text-align:center;}
-.login2FAQRImg img {display:block; text-align:center;}
-.login2FAManual {float:left; clear:none; width:60%; padding-left:70px;}
-.login2FAAction {display:table; width:100%;}
+.login2FAQRImg img { text-align:center; max-width:100%;}
+.login2FAManual {float:left; clear:both; width:100%; max-width:550px;padding:30px;border-top: 1px solid #eaeaea;border-bottom: 1px solid #eaeaea; text-align:center;}
+.login2FAManual input.form-control[readonly] {padding: 22px;font-size: 12px;background: whitesmoke;}
+.login2FAManual h5 {font-size:16px;}
+.login2FAManual p {font-size:12px;}
+.login2FAAction {display:table; width:100%; padding:30px; background:#f9f9f9; text-align:center;}
+.login2FAAction p {font-size:20px;}
+.fa2AuthAct {display:table; margin:0 auto; width:220px;}
+.fa2AuthAct input {float:left; clear:none; width:60%; margin:0; text-align:center; padding:10px; height:50px; line-height:28px; font-size:15px;}
+.fa2AuthAct input:nth-child(1) {border-top-right-radius:0; border-bottom-right-radius:0;}
+.fa2AuthAct input:nth-child(2) {border-top-left-radius:0; border-bottom-left-radius:0; width:40%;}
+.lnkRetry {display:inline-block; margin:20px auto 0; color:black;}
 
 /* SCE OVERLAYBOX - LIGHTBOX - SHADOWBOX - CUSTOM */
 html.oBoxMobile, html.oBoxMobile > body {overflow:hidden; position:fixed;

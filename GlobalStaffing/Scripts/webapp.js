@@ -641,21 +641,21 @@ function switchTabsClick(a) {
 function showDepositQr(address) {
     var content = '<div class="depoQRPopup">' +
         '   <h2>Deposit</h2>' +
-        '    <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="/?action=qrimg"/></div>' +
-               '        <div class="qrDepoInfo">' +
-               '            <span class="qrDepoInst">To pay scan the QR-code or use the address below</span>' +
-               '            <span class="qrDepoAddressTtl"><b>Payment Address:</b></span>' +
-        '            <input id="divAddress" class="qrDepoAddress" value="' + address +'" readonly onclick="clipBoard(this)" />' +
-               '    </div>' +
-               '</div >'
+        '    <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="/?action=qrimg" width="205" height="205"/></div>' +
+        '        <div class="qrDepoInfo">' +
+        '            <span class="qrDepoInst">To pay scan the QR-code or use the address below</span>' +
+        '            <span class="qrDepoAddressTtl"><b>Payment Address:</b></span>' +
+        '            <input id="divAddress" class="qrDepoAddress" value="' + address + '" readonly onclick="clipBoard(this)" />' +
+        '    </div>' +
+        '</div >';
 
     overlayBox.setup({
         content: content,
         width: 450,
         padding: '20px',
         customclass: "editModule depo",
-        onClose: function () {
-           
+        onOpen: function () {
+            overlayBox.setsize();
         }
     });
 
