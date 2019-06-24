@@ -85,9 +85,11 @@
         </div>
 
         <br /><br />
-        <div id="divCustomer" runat="server" style="width:800px;">
-            <h4>Customer Info</h4>
-            <table width="100%" cellpadding="3">
+        <div id="divCustomer" runat="server" class="w100">
+            <div class="content_title">
+                <h4>Customer Info</h4>
+            </div>
+            <table width="100%" cellpadding="3" style="max-width:600px;">
                 <tr>
                     <td valign="top" width="300px" style="white-space: nowrap">
                         Balance Wallet <asp:TextBox ID="txtWallet" runat="server" CssClass="form-control"></asp:TextBox>
@@ -119,7 +121,7 @@
                         <%End if %>
                 </tr>
             </table>
-            <input id="butSaveCustomer" type="button" value="Save" onclick="javascript:void(saveCustomer())" class="btn btn-primary" />
+            <input id="butSaveCustomer" type="button" value="Save" onclick="javascript:void(saveCustomer())" class="btn btn-primary" style="margin-top:20px;" />
         </div>
     </ContentTemplate>
     </asp:UpdatePanel>
