@@ -5,6 +5,8 @@ Public Class Transactions
     Inherits PageBase
 
     Public entryWallet As String
+    Public availableFunds As String
+
     Private Sub Transactions_Load(sender As Object, e As EventArgs) Handles Me.Load
         Try
             'ajax logic
@@ -42,6 +44,7 @@ Public Class Transactions
             End Select
 
             entryWallet = SessionBasket.CurrentVisitor?.Customer?.EntryWallet
+            availableFunds = FormatCurrency(SessionBasket.AvailableFunds)
             Master.ClearErrors()
 
             Dim DT As DataTable = Nothing
@@ -362,5 +365,7 @@ Public Class Transactions
 
     End Sub
 
+    Private Sub Transactions_PreRender(sender As Object, e As EventArgs) Handles Me.PreRender
 
+    End Sub
 End Class

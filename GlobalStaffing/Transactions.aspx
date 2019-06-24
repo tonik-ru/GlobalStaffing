@@ -4,7 +4,7 @@
 
     <div class="content_title wMod">
         <h2><%: Title %></h2>
-        <span class="wModWrp">Available: <b>$1,123.45</b> <a href='javascript:void(showDepositQr("<%=entryWallet %>"))' class='badge badge-default'>Depost</a></span>
+        <span class="wModWrp">Available: <b><%=availableFunds %></b> <a href='javascript:void(showDepositQr("<%=entryWallet %>"))' class='badge badge-default'>Depost</a></span>
     </div>
 
     <asp:UpdatePanel ID="updTransaction" runat="server">

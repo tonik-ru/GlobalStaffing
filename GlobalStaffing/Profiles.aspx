@@ -8,4 +8,12 @@
 
         <a href="javascript:void(0)" onclick="gridEditRow(this, -1, 0)" data-title="Add Profile" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Profile</a>
     </div>
+
+    <script>
+        function prefillName(cbo) {
+            if (document.getElementById("txtName").value == '')
+                document.getElementById("txtName").value = cbo.options[cbo.selectedIndex].innerHTML;
+        }
+
+    </script>
 </asp:Content>
