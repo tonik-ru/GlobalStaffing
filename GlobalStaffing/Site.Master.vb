@@ -10,6 +10,9 @@ Public Class SiteMaster
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         If Request.QueryString("logoff") = "1" Then
             SessionBasket.CurrentVisitor.Customer = Nothing
+            SessionBasket.Visitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.Visitor
+
             Response.Redirect("~/", True)
             Exit Sub
         End If

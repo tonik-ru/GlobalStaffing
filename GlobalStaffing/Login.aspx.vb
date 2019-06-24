@@ -14,7 +14,7 @@ Public Class Login
                 If Request.QueryString("authonticate") = "1" Then
                     RenderCode(SessionBasket.CurrentVisitor)
                     mvLogin.ActiveViewIndex = 1
-                    Master.ShowError("")
+                    Master.ShowError("Additional Authentication Required")
                 Else
                     If Request.QueryString("permission") = "0" Then
                         Master.ShowError("You don't have required permission.")
