@@ -52,6 +52,9 @@ Namespace TokensExchangeService
         Private OuputContractAddressField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private OutputAmountField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ToAddressField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -170,6 +173,19 @@ Namespace TokensExchangeService
                 If (Object.ReferenceEquals(Me.OuputContractAddressField, value) <> true) Then
                     Me.OuputContractAddressField = value
                     Me.RaisePropertyChanged("OuputContractAddress")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property OutputAmount() As Decimal
+            Get
+                Return Me.OutputAmountField
+            End Get
+            Set
+                If (Me.OutputAmountField.Equals(value) <> true) Then
+                    Me.OutputAmountField = value
+                    Me.RaisePropertyChanged("OutputAmount")
                 End If
             End Set
         End Property
@@ -347,6 +363,12 @@ Namespace TokensExchangeService
         Private ProcessedAmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private SentAmountField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private StateField As TokensExchangeService.ExchangeTaskState
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private WithdrawDateField As System.Nullable(Of Date)
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -467,6 +489,32 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property SentAmount() As Decimal
+            Get
+                Return Me.SentAmountField
+            End Get
+            Set
+                If (Me.SentAmountField.Equals(value) <> true) Then
+                    Me.SentAmountField = value
+                    Me.RaisePropertyChanged("SentAmount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property State() As TokensExchangeService.ExchangeTaskState
+            Get
+                Return Me.StateField
+            End Get
+            Set
+                If (Me.StateField.Equals(value) <> true) Then
+                    Me.StateField = value
+                    Me.RaisePropertyChanged("State")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property WithdrawDate() As System.Nullable(Of Date)
             Get
                 Return Me.WithdrawDateField
@@ -501,6 +549,17 @@ Namespace TokensExchangeService
             End If
         End Sub
     End Class
+    
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="ExchangeTaskState", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
+    Public Enum ExchangeTaskState As Integer
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        [New] = 0
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Cancelled = 100
+    End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0"),  _
      System.ServiceModel.ServiceContractAttribute(ConfigurationName:="TokensExchangeService.ITokensExchangeService")>  _

@@ -52,6 +52,9 @@ Namespace ExchangeService
         Private OuputContractAddressField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private OutputAmountField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ToAddressField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -170,6 +173,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.OuputContractAddressField, value) <> true) Then
                     Me.OuputContractAddressField = value
                     Me.RaisePropertyChanged("OuputContractAddress")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property OutputAmount() As Decimal
+            Get
+                Return Me.OutputAmountField
+            End Get
+            Set
+                If (Me.OutputAmountField.Equals(value) <> true) Then
+                    Me.OutputAmountField = value
+                    Me.RaisePropertyChanged("OutputAmount")
                 End If
             End Set
         End Property
@@ -347,6 +363,9 @@ Namespace ExchangeService
         Private ProcessedAmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private SentAmountField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private StateField As ExchangeService.ExchangeTaskState
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -465,6 +484,19 @@ Namespace ExchangeService
                 If (Me.ProcessedAmountField.Equals(value) <> true) Then
                     Me.ProcessedAmountField = value
                     Me.RaisePropertyChanged("ProcessedAmount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property SentAmount() As Decimal
+            Get
+                Return Me.SentAmountField
+            End Get
+            Set
+                If (Me.SentAmountField.Equals(value) <> true) Then
+                    Me.SentAmountField = value
+                    Me.RaisePropertyChanged("SentAmount")
                 End If
             End Set
         End Property

@@ -4,6 +4,7 @@
     Public Property PercentDone As Double
     Public Property txID As String
     Public Property Amount As Decimal
+    Public Property SentAmount As Decimal
     Public Property ExchangeAmount As Decimal
     Public Property LeftAmount As Decimal
     Public Property LockedAmount As Decimal

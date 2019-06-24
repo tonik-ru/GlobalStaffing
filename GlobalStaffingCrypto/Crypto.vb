@@ -68,10 +68,11 @@ Public Class Crypto
         End Get
     End Property
 
-    Public Shared Async Function Exchange(fromAddress As String, privateKey As String, toAddress As String, fromCoin As CryptoCoin, toCoin As CryptoCoin, deadline As Date, urgency As Integer, amount As Decimal) As Task(Of ExchangeTaskResult)
+    Public Shared Async Function Exchange(fromAddress As String, privateKey As String, toAddress As String, fromCoin As CryptoCoin, toCoin As CryptoCoin, deadline As Date, urgency As Integer, amount As Decimal, outputAmount As Decimal) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim req As New ExchangeService.CreateExchangeTaskRequest With {
             .Amount = amount,
+            .OutputAmount = outputAmount,
             .Deadline = deadline,
             .Exchange = ExchangeService.Exchange.Binance,
             .ExchangeApiKey = BinanceApiKey,
@@ -101,6 +102,7 @@ Public Class Crypto
         ret.PercentDone = status.DonePercent
         ret.txID = status.WithdrawTxId
         ret.Amount = status.Amount
+        ret.SentAmount = status.SentAmount
         ret.ExchangeAmount = status.ExchangeAmount
         ret.LeftAmount = status.LeftAmount
         ret.LockedAmount = status.LockedAmount

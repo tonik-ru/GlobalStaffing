@@ -11,6 +11,7 @@
       <xs:element minOccurs="0" name="FromAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="InputContractAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="OuputContractAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="OutputAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="ToAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Urgency" type="tns:ExchangeUrgency" />
       <xs:element minOccurs="0" name="WalletPrivateKey" nillable="true" type="xs:string" />
@@ -79,6 +80,7 @@
       <xs:element minOccurs="0" name="LeftAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="LockedAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="ProcessedAmount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="SentAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="State" type="tns:ExchangeTaskState" />
       <xs:element minOccurs="0" name="WithdrawDate" nillable="true" type="xs:dateTime" />
       <xs:element minOccurs="0" name="WithdrawTxId" nillable="true" type="xs:string" />
