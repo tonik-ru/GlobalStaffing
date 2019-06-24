@@ -9,39 +9,9 @@ Public Class Transactions
 
     Private Sub Transactions_Load(sender As Object, e As EventArgs) Handles Me.Load
         Try
-            'ajax logic
-            Select Case Request.Params("action")
-                Case "search"
-                    Search()
-                    Response.End()
-                Case "renderInvoice"
-                    Dim invoice As New Invoice
-                    invoice.Load(CN, Request.Params("id"), 0)
-                    If invoice.Items Is Nothing Then
-                        invoice.Items = New List(Of InvoiceItem)
-                        invoice.Items.Add(New InvoiceItem)
-                    End If
-
-                    Response.Clear()
-                    Response.Write("<input type='hidden' name='hExchangeFee' id='hExchangeFee' value='" & invoice.ExchangeFee & "'>")
-                    Response.Write("<input type='hidden' name='hNetworkFee' id='hNetworkFee' value='" & invoice.NetworkFee & "'>")
-                    Response.Write(invoice.RenderHTML(Request.Params("type")))
-                    Response.End()
-                Case "savenote"
-                    Dim params As New List(Of SqlParameter)
-                    params.Add(New SqlParameter("@id", hTransactionID.Value))
-                    params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
-                    params.Add(New SqlParameter("@notes", hActionValue.Value))
-                    params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
-
-
-                    DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
-                    Response.Clear()
-                    Response.End()
-                Case "saveInvoice"
-                    SaveInvoice()
-                    Response.End()
-            End Select
+            If Context.Items("ajaxProcessed") = 1 Then
+                Exit Sub
+            End If
 
             entryWallet = SessionBasket.CurrentVisitor?.Customer?.EntryWallet
             availableFunds = FormatCurrency(SessionBasket.AvailableFunds)
@@ -97,7 +67,7 @@ Public Class Transactions
 
     End Sub
 
-    Private Sub SaveInvoice()
+    Private Function SaveInvoice() As List(Of DataItem)
         Dim invoice As New Invoice
         Dim errors As New List(Of DataItem)
 
@@ -134,16 +104,14 @@ Public Class Transactions
 
         If startTotal = invoice.Total Then
             invoice.Save(CN, type, transactionID)
-            Response.Clear()
+
+            Return Nothing
         Else
             errors.Add(New DataItem With {.ID = "txtItemPrice1.1", .Value = "Invoice Amount should equal Transfer Amount"})
-            Response.Clear()
-            Dim js As New JavaScriptSerializer()
-            js.RecursionLimit = 500
-            Response.Write(js.Serialize(errors))
-            Response.StatusCode = 300
+
+            Return errors
         End If
-    End Sub
+    End Function
 
     Private Function FindKey(ID As String) As String
         Return Request.Params.AllKeys.FirstOrDefault(Function(x) x.ToLower.EndsWith(ID.ToLower))
@@ -162,9 +130,9 @@ Public Class Transactions
 
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
-                If txtScheduleFromDate.Text <> "" Then params.Add(New SqlParameter("@fromDt", txtScheduleFromDate.Text))
-                If txtScheduleToDate.Text <> "" Then params.Add(New SqlParameter("@toDt", txtScheduleToDate.Text))
-                If choScheduleProfile.SelectedValue <> "" Then params.Add(New SqlParameter("@profileID", choScheduleProfile.SelectedValue))
+                If Request.Params(FindKey("txtScheduleFromDate")) <> "" Then params.Add(New SqlParameter("@fromDt", Request.Params(FindKey("txtScheduleFromDate"))))
+                If Request.Params(FindKey("txtScheduleToDate")) <> "" Then params.Add(New SqlParameter("@toDt", Request.Params(FindKey("txtScheduleToDate"))))
+                If Request.Params(FindKey("choScheduleProfile")) <> "" Then params.Add(New SqlParameter("@profileID", Request.Params(FindKey("choScheduleProfile"))))
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetSchedules", params.ToArray)
                 output.AppendLine("Recipient,Type,Next Payment,Amount,Coin,Last Payment")
@@ -211,7 +179,6 @@ Public Class Transactions
                 Next
         End Select
 
-
         Response.Clear()
         If output.Length > 0 Then
             Response.Buffer = True
@@ -221,10 +188,11 @@ Public Class Transactions
             Response.ContentType = "text/csv" '"application/text"
             Response.Output.Write(output.ToString)
             Response.Flush()
+            Response.End()
         End If
     End Sub
 
-    Private Sub Search()
+    Private Function Search() As String
         Dim html As New StringBuilder
         Dim totalMoney As Decimal
         Dim totalTransactions As Integer
@@ -241,9 +209,9 @@ Public Class Transactions
             Case 1 'schedule
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
-                If txtScheduleFromDate.Text <> "" Then params.Add(New SqlParameter("@fromDt", txtScheduleFromDate.Text))
-                If txtScheduleToDate.Text <> "" Then params.Add(New SqlParameter("@toDt", txtScheduleToDate.Text))
-                If choScheduleProfile.SelectedValue <> "" Then params.Add(New SqlParameter("@profileID", choScheduleProfile.SelectedValue))
+                If Request.Params(FindKey("txtScheduleFromDate")) <> "" Then params.Add(New SqlParameter("@fromDt", Request.Params(FindKey("txtScheduleFromDate"))))
+                If Request.Params(FindKey("txtScheduleToDate")) <> "" Then params.Add(New SqlParameter("@toDt", Request.Params(FindKey("txtScheduleToDate"))))
+                If Request.Params(FindKey("choScheduleProfile")) <> "" Then params.Add(New SqlParameter("@profileID", Request.Params(FindKey("choScheduleProfile"))))
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetSchedules", params.ToArray)
 
@@ -291,12 +259,12 @@ Public Class Transactions
 
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
-                params.Add(New SqlParameter("@type", If(cboType.SelectedValue <> "", cboType.SelectedValue, -1)))
-                If txtFromDate.Text <> "" Then params.Add(New SqlParameter("@fromDt", txtFromDate.Text))
-                If txtToDate.Text <> "" Then params.Add(New SqlParameter("@toDt", txtToDate.Text))
-                If cboProfile.SelectedValue <> "" Then params.Add(New SqlParameter("@profileID", cboProfile.SelectedValue))
-                If cboStatus.SelectedValue <> "" Then params.Add(New SqlParameter("@status", cboStatus.SelectedValue))
-                If cboInvoice.SelectedValue <> "" Then params.Add(New SqlParameter("@invoice", cboInvoice.SelectedValue))
+                params.Add(New SqlParameter("@type", If(Request.Params(FindKey("cboType")) <> "", Request.Params(FindKey("cboType")), -1)))
+                If Request.Params(FindKey("txtFromDate")) <> "" Then params.Add(New SqlParameter("@fromDt", Request.Params(FindKey("txtFromDate"))))
+                If Request.Params(FindKey("txtToDate")) <> "" Then params.Add(New SqlParameter("@toDt", Request.Params(FindKey("txtToDate"))))
+                If Request.Params(FindKey("cboProfile")) <> "" Then params.Add(New SqlParameter("@profileID", Request.Params(FindKey("cboProfile"))))
+                If Request.Params(FindKey("cboStatus")) <> "" Then params.Add(New SqlParameter("@status", Request.Params(FindKey("cboStatus"))))
+                If Request.Params(FindKey("cboInvoice")) <> "" Then params.Add(New SqlParameter("@invoice", Request.Params(FindKey("cboInvoice"))))
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
 
@@ -357,15 +325,62 @@ Public Class Transactions
 
 
 
-
-        Response.Clear()
-        Response.Write("<div Class='grid_regular borderRadius shadow-normal'>" &
+        Return "<div Class='grid_regular borderRadius shadow-normal'>" &
                 html.ToString.Replace("~totalTransactions~", totalTransactions).Replace("~totalMoney~", totalMoney) &
-                "</div>")
+                "</div>"
+    End Function
 
-    End Sub
 
-    Private Sub Transactions_PreRender(sender As Object, e As EventArgs) Handles Me.PreRender
+    Private Sub Transactions_Init(sender As Object, e As EventArgs) Handles Me.Init
+        If Request.Params("action") <> "" Then
+            'ajax logic
 
+            Select Case Request.Params("action")
+                Case "search"
+                    Dim html As String = Search()
+                    Controls.Clear()
+                    Response.Clear()
+                    Response.Write(html)
+                Case "renderInvoice"
+                    Dim invoice As New Invoice
+                    invoice.Load(CN, Request.Params("id"), 0)
+                    If invoice.Items Is Nothing Then
+                        invoice.Items = New List(Of InvoiceItem)
+                        invoice.Items.Add(New InvoiceItem)
+                    End If
+
+                    Controls.Clear()
+                    Response.Clear()
+                    Response.Write("<input type='hidden' name='hExchangeFee' id='hExchangeFee' value='" & invoice.ExchangeFee & "'>")
+                    Response.Write("<input type='hidden' name='hNetworkFee' id='hNetworkFee' value='" & invoice.NetworkFee & "'>")
+                    Response.Write(invoice.RenderHTML(Request.Params("type")))
+                Case "savenote"
+                    Dim params As New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@id", Request.Params(FindKey("hTransactionID"))))
+                    params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+                    params.Add(New SqlParameter("@notes", Request.Params(FindKey("hActionValue"))))
+                    params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
+
+
+                    DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+
+                    Controls.Clear()
+                    Response.Clear()
+                Case "saveInvoice"
+                    Dim errors As List(Of DataItem) = SaveInvoice()
+
+                    Controls.Clear()
+                    Response.Clear()
+                    If errors IsNot Nothing Then
+                        Dim js As New JavaScriptSerializer()
+                        js.RecursionLimit = 500
+                        Response.Write(js.Serialize(errors))
+                        Response.StatusCode = 300
+                    End If
+            End Select
+
+            Context.Items("ajaxProcessed") = 1
+            Exit Sub
+        End If
     End Sub
 End Class

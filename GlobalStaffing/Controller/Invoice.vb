@@ -19,15 +19,15 @@ Public Class Invoice
         Return Items.Sum(Function(x) x.Price * x.Qty)
     End Function
     Public Function Total() As Decimal
-        Dim x As Decimal = SubTotal() + Tax + Shipping + Tax - Discount
+        Dim x As Decimal = SubTotal() + Tax + Shipping - Discount
         x += (ExchangeFee / 100 * x) + NetworkFee
         Return x
     End Function
     Public Function TotalNoFees() As Decimal
-        Return SubTotal() + Tax + Shipping + Tax - Discount
+        Return SubTotal() + Tax + Shipping - Discount
     End Function
     Public Function TotalFees() As Decimal
-        Dim x As Decimal = SubTotal() + Tax + Shipping + Tax - Discount
+        Dim x As Decimal = SubTotal() + Tax + Shipping - Discount
         Return (ExchangeFee / 100 * x) + NetworkFee
     End Function
 

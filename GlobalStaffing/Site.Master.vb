@@ -82,4 +82,11 @@ Public Class SiteMaster
     Public Sub ShowInfo(text As String)
         divError.Controls.Add(New LiteralControl("<div class='alert alert-success alert-dismissible fade show' role='alert'>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
     End Sub
+
+    Private Sub SiteMaster_PreRender(sender As Object, e As EventArgs) Handles Me.PreRender
+        'If Context.Items.Contains("ajaxHTML") Then
+        ''Response.Clear()
+        'Response.Write(Context.Items("ajaxHTML"))
+        'End If
+    End Sub
 End Class

@@ -247,40 +247,6 @@
 
 
 
-
-    <div id="divInvoice" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="invoiceModalCenterTitle" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="invoiceModalCenterTitle">Attach Invoice</h5>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-              <span aria-hidden="true">&times;</span>
-            </button>
-          </div>
-          <div class="modal-body">
-              <asp:FileUpload ID="txtFile" placeholder="Invoice File" runat="server" />
-              <br />or <br />
-              <asp:DropDownList ID="cboAddress" runat="server"></asp:DropDownList>
-              <br />
-              <asp:TextBox runat="server" ID="txtLine1Desc"  placeholder='Line 1...' />
-              <asp:TextBox runat="server" ID="txtLine1Amount"  placeholder='Amount 1...' />
-              <br />
-              <asp:TextBox runat="server" ID="txtLine2Desc"  placeholder='Line 2...' />
-              <asp:TextBox runat="server" ID="txtLine2Amount"  placeholder='Amount 2...' />
-              <br />
-              <asp:TextBox runat="server" ID="txtLine3Desc"  placeholder='Line 3...' />
-              <asp:TextBox runat="server" ID="txtLine3Amount"  placeholder='Amount 3...' />
-              <br />
-
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-            <button type="button" class="btn btn-primary" onclick="saveInvoice()" data-dismiss="modal">Save changes</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <div id="divNote" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="noteModalCenterTitle" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
