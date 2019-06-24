@@ -604,23 +604,27 @@ function toggleActive(a, b, c, d) {
 
 head.ready(["jquery"], function () {
     $(document).ready(function () {
-        head.ready(["qtip"], function () {
-            $('[data-tooltip!=""]').qtip({ // Grab all elements with a non-blank data-tooltip attr.
-                content: {
-                    attr: 'data-tooltip' // Tell qTip2 to look inside this attr for its content
-                },
-                position: {
-                    my: 'bottom center',  // Position my top left...
-                    at: 'top center', // at the bottom right of...
-                    viewport: $(window)
-                },
-                style: {
-                    classes: 'qtip-bootstrap'
-                }
-            });
-        });
+        qTipLoad();
     });
 });
+
+function qTipLoad() {
+    head.ready(["qtip"], function () {
+        $('[data-tooltip!=""]').qtip({ // Grab all elements with a non-blank data-tooltip attr.
+            content: {
+                attr: 'data-tooltip' // Tell qTip2 to look inside this attr for its content
+            },
+            position: {
+                my: 'bottom center',  // Position my top left...
+                at: 'top center', // at the bottom right of...
+                viewport: $(window)
+            },
+            style: {
+                classes: 'qtip-bootstrap'
+            }
+        });
+    });
+}
 
 /* SWITCH TABS */
 document.addEventListener('click', function (e) {

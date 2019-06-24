@@ -292,8 +292,8 @@ Public Class Transactions
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("toAmountFiat").ToString)) & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & Math.Floor(Val(R("toAmount").ToString) * 10000) / 10000 & " " & R("toCoinCode").ToString & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("notes").ToString & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("txID").ToString & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell tdTransNote"">" & R("notes").ToString & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell txID""><input type='text' readonly class='form-control' value='" & R("txID").ToString & "' data-tooltip='" & R("txID").ToString & "' onclick='clipBoard(this)'/></td>" &
                     "                <td Class=""action"">" &
                     "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
                     "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &

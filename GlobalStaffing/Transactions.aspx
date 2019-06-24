@@ -181,6 +181,7 @@
                             document.getElementById("divResultDebit").innerHTML = data;
                             document.getElementById("divResultDebit").scrollIntoView({ behavior: 'smooth' });
                         }
+                        qTipLoad();
                     },
                     error: function (data) {
                         var errorBox = document.querySelector(".divError");
@@ -257,11 +258,13 @@
             });
         }
         function saveNote(type) {
-            document.getElementById("<%=hActionValue.ClientID %>").value = document.getElementById("txtNote").value;
+            var newNote = document.getElementById("txtNote").value;
+            document.getElementById("<%=hActionValue.ClientID %>").value = newNote;
 
             var cEl = x0(".gridRow.editing");
             if (cEl) {
                 cEl.classList.add("noteEditing");
+                cEl.querySelector(".tdTransNote").innerHTML = newNote;
             }
 
             head.ready(["jquery"], function () {

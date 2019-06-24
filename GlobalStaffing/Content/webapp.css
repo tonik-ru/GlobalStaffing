@@ -297,6 +297,7 @@ a.tra_invoice_fields_add svg {width:20px; height:20px; position:absolute; top:ca
 .trans_resLine.left span span.muted {font-size:14px;}
 .trans_resLine.right {float:right; clear:none;}
 
+td.txID input {padding:4px; width:80px; max-width:100px; text-align:center; font-size:12px; height:28px;}
 
 .OverlayBoxWrapper.invoicePopup .overlayBoxTitle {display:none;}
 .OverlayBoxWrapper.invoicePopup .editModuleBody {padding:40px;}
