@@ -36,7 +36,7 @@
                 <div class="login2FAManual">
                     <h5>Manual Setup Up</h5>
                     <p>Use the following code in your Google Authenticator App to generate your token.</p>
-                    <input type="text" readonly value="" runat="server" id="lblManualSecret" class="lblManualSecret form-control" />
+                    <input type="text" readonly value="" runat="server" id="lblManualSecret" class="lblManualSecret form-control" onclick="clipBoard(this)" />
                 </div>
                 <div class="login2FAAction">
                     <p>Enter Your Token:</p>

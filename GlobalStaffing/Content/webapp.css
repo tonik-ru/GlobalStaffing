@@ -314,15 +314,18 @@ a.tra_invoice_fields_add svg {width:20px; height:20px; position:absolute; top:ca
 /* login */
 .loginBox2FAWrp {max-width:550px; margin:0 auto; padding:0;}
 .loginBoxWrp {width:100%; max-width:550px; margin:0 auto; padding:30px;}
-.login2FAQRImg {float:left; clear:both; width:100%; max-width:550px; text-align:center; padding:30px 30px 0 30px;}
-.login2FAQRImg .h4 {display:block; text-align:center;}
+.login2FAQRImg {float:left; clear:both; width:100%; max-width:550px; text-align:center; padding:30px 30px 20px 30px;}
+.login2FAQRImg .h4 {display:block; text-align:center; position:relative;}
+.login2FAQRImg .h4:before {content:"Step 1"; color:black; font-size:13px; font-weight:600; text-align:center; display:block; width:100%; padding:4px 0;}
 .login2FAQRImg img { text-align:center; max-width:100%;}
-.login2FAManual {float:left; clear:both; width:100%; max-width:550px;padding:30px;border-top: 1px solid #eaeaea;border-bottom: 1px solid #eaeaea; text-align:center;}
+.login2FAManual {float:left; clear:both; width:100%; max-width:550px;padding:30px;border-top: 1px solid #eaeaea;border-bottom: 1px solid #eaeaea; text-align:center; position:relative;}
+.login2FAManual:before {content:"OR"; width:25px; height:25px; background:white; border:1px solid #eaeaea; border-radius:50%; position:absolute; top:-13px; left:calc(50% - 12px); font-size:12px; line-height:23px; font-weight:600;}
 .login2FAManual input.form-control[readonly] {padding: 22px;font-size: 12px;background: whitesmoke;}
 .login2FAManual h5 {font-size:16px;}
 .login2FAManual p {font-size:12px;}
 .login2FAAction {display:table; width:100%; padding:30px; background:#f9f9f9; text-align:center;}
 .login2FAAction p {font-size:20px;}
+.login2FAAction p:before {content:"Step 2"; color:black; font-size:13px; font-weight:600; text-align:center; display:block; width:100%; padding:4px 0;}
 .fa2AuthAct {display:table; margin:0 auto; width:220px;}
 .fa2AuthAct input {float:left; clear:none; width:60%; margin:0; text-align:center; padding:10px; height:50px; line-height:28px; font-size:15px;}
 .fa2AuthAct input:nth-child(1) {border-top-right-radius:0; border-bottom-right-radius:0;}
