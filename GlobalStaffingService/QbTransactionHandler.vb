@@ -22,12 +22,16 @@ Public Class QbTransactionHandler
 
             If orders.Any() Then
 
-                Dim expenseOrders = orders.Where(Function(order) order.TransactionType <> 1).ToList()
+                Dim expenseOrders = orders.Where(Function(order) order.TransactionType <> 1 _
+                    AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingCategory) _
+                    AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingVendor)).ToList()
                 If expenseOrders.Any() Then
                     t1 = ProcessExpenseOrders(expenseOrders)
                 End If
 
-                Dim depositOrders = orders.Where(Function(order) order.TransactionType = 1).ToList()
+                Dim depositOrders = orders.Where(Function(order) order.TransactionType = 1 _
+                    AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingCategory) _
+                    AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingVendor)).ToList()
                 If depositOrders.Any() Then
                     t2 = ProcessDepositOrders(depositOrders)
                 End If

@@ -34,32 +34,16 @@ namespace QbOnline
         private const string NetworkFee = "NetworkFee";
         private const string Tax = "Tax";
 
-
-        //quickbooks.api.intuit.com
-        //api.intuit.com
-
-#if TEST
-        //sandbox Keys
-        private const string ClientId = "Q0Qjc867cluzaxjSDVpvDEgecxBXXjSe2ksfTSjzLH1YSZtlrp";
-        private const string ClientSecret = "FGcfeXc18SjQtPVE3I9dzHDkGhiBSH7NSoGlprHm";
-        //private const string Scope = "com.intuit.quickbooks.accounting com.intuit.quickbooks.payment";
-#else
-        //Production
-        //private const string ClientId = "qyprdWUdWkIgZbD9wDyJEqyPWOj2c0";
-        //private const string ClientSecret = "lovqlScqU4HRN24vaEvQX102F02s7KGbXE20HRuc";
-
         //Production Igor
-        private const string ClientIdProduction = "Q0SGCeV2NQaGQUJlC5by9qprktMvW3wVjrUGsoDwqNcw6k8Mpl";
-        private const string ClientSecretProduction = "bOYASN0VbKxQSDDb43ieS8rWJ5n6fcqXTYnar1Rh";
+        private const string ClientIdProduction = "Q0GbHkeSL53bz3Ow98nsT09yG1ZpVTZs7P9A9RnIJQdU3t22YK";
+        private const string ClientSecretProduction = "7UQ8sSO5t9QoVuyvgKpepPeDRnuWuEs6Ocp0nIaQ";
 
         //sandbox
         private const string ClientIdSandBox = "Q0Qjc867cluzaxjSDVpvDEgecxBXXjSe2ksfTSjzLH1YSZtlrp";
         private const string ClientSecretSandBox = "FGcfeXc18SjQtPVE3I9dzHDkGhiBSH7NSoGlprHm";
 
-#endif
-
         //private const string RedirectUrl = "https://developer.intuit.com/v2/OAuth2Playground/RedirectUrl";
-        private const string RedirectUrl = "http://www.globalstaffing.io/qbToken.aspx";
+        private const string RedirectUrl = "https://www.globalstaffing.io/qbToken.aspx";
         private const string Scope = "com.intuit.quickbooks.accounting";
         private const string SandboxUrl = "https://sandbox-quickbooks.api.intuit.com/";
         private const string ProductionUrl = "https://quickbooks.api.intuit.com/";
@@ -201,6 +185,7 @@ namespace QbOnline
         #endregion
 
         #region Categories Account Customers
+
 
         #region Get
 
@@ -594,6 +579,7 @@ namespace QbOnline
         #endregion
 
         #region Payements
+
 
         #region Get
 

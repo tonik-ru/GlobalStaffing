@@ -18,6 +18,7 @@ namespace QbOnline
 {
     public class QbMain
     {
+
         #region Sync Methods
 
         public List<QbVendor> GetVendors(string token, string companyId)
