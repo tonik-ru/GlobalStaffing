@@ -43,7 +43,7 @@ Public Class SiteMaster
                 "<a href='javascript:void(showDepositQr(""" & SessionBasket.CurrentVisitor?.Customer?.EntryWallet & """))' class='badge badge-default'>Depost</a>"
             divAvailableFunds.Visible = True
         Else
-            WelcomeText = "<a class='hdr_userName login' href='/Login'>Login</a>"
+            WelcomeText = "<a class='hdr_userName login' style='padding-top:10px;' href='/Login'>Login</a>"
             divAvailableFunds.Visible = False
         End If
 
