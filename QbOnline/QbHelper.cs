@@ -29,7 +29,7 @@ namespace QbOnline
         #region const
 
         private const string Discount = "Discount";
-        private const string ExchangeFee = "ExchangeFee";
+        private const string TransferFee = "TransferFee";
         private const string UndepositedFunds = "UndepositedFunds";
         private const string Shipping = "Shipping";
         private const string NetworkFee = "NetworkFee";
@@ -438,36 +438,6 @@ namespace QbOnline
 
                 #endregion
 
-                #region ExchangeFee
-
-                if (syncOrder.ExchangeFee > 0)
-                {
-                    string exchangeFeeId = FindItemBySku(context, ExchangeFee);
-                    if (string.IsNullOrEmpty(exchangeFeeId))
-                        exchangeFeeId = InsertCustomItem(context, ExchangeFee, ExchangeFee, accountId);
-
-                    Line line = new Line();
-
-                    line.DetailType = LineDetailTypeEnum.ItemBasedExpenseLineDetail;
-                    line.DetailTypeSpecified = true;
-                    line.LineNum = counter.ToString();
-                    line.Amount = syncOrder.ExchangeFee;
-                    line.AmountSpecified = true;
-                    line.Description = ExchangeFee;
-
-                    line.AnyIntuitObject = new ItemBasedExpenseLineDetail
-                    {
-                        ItemRef = new ReferenceType { Value = exchangeFeeId },
-                        Qty = 1,
-                        QtySpecified = true
-                    };
-
-                    counter++;
-                    lines.Add(line);
-                }
-
-                #endregion
-
                 #region Shipping
 
                 if (syncOrder.Shipping > 0)
@@ -558,6 +528,38 @@ namespace QbOnline
 
                 #endregion
 
+                #region ExchangeFee
+
+                if (syncOrder.ExchangeFee > 0)
+                {
+                    //formula - SubTotal() + Tax + Shipping - Discount
+
+                    string exchangeFeeId = FindItemBySku(context, TransferFee);
+                    if (string.IsNullOrEmpty(exchangeFeeId))
+                        exchangeFeeId = InsertCustomItem(context, TransferFee, TransferFee, accountId);
+
+                    Line line = new Line();
+
+                    line.DetailType = LineDetailTypeEnum.ItemBasedExpenseLineDetail;
+                    line.DetailTypeSpecified = true;
+                    line.LineNum = counter.ToString();
+                    line.Amount = (syncOrder.OrderItems.Sum(i => i.Amount) + syncOrder.Tax - syncOrder.Discount) / 100 * syncOrder.ExchangeFee;
+                    line.AmountSpecified = true;
+                    line.Description = TransferFee;
+
+                    line.AnyIntuitObject = new ItemBasedExpenseLineDetail
+                    {
+                        ItemRef = new ReferenceType { Value = exchangeFeeId },
+                        Qty = 1,
+                        QtySpecified = true
+                    };
+
+                    counter++;
+                    lines.Add(line);
+                }
+
+                #endregion
+
                 DataService qbService = new DataService(context);
                 Intuit.Ipp.Data.Purchase entity = new Intuit.Ipp.Data.Purchase()
                 {
@@ -584,6 +586,8 @@ namespace QbOnline
                 string errorMsg = string.Empty;
                 if (ex.InnerException != null)
                     errorMsg += $"{ex.InnerException.Message} ";
+                else
+                    errorMsg += ex.Message;
 
                 throw new Exception(errorMsg, ex);
             }
@@ -682,6 +686,8 @@ namespace QbOnline
                 string errorMsg = string.Empty;
                 if (ex.InnerException != null)
                     errorMsg += $"{ex.InnerException.Message} ";
+                else
+                    errorMsg += ex.Message;
 
                 throw new Exception(errorMsg, ex);
             }
