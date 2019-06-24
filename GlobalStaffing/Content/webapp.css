@@ -134,7 +134,7 @@ span.muted {color:#767c8c;}
 }
 
 /* HEADER*/
-.main_hdr {background:#00365a; display:table; width:100%; box-shadow:0 3px 30px rgba(4,38,83,0.2); margin-bottom:40px;}
+.main_hdr {background:#00365a; display:table; width:100%; box-shadow:0 3px 30px rgba(4,38,83,0.2); margin-bottom:40px; height:65px;}
 .main_hdrInr {display:table; width:100%;}
 .hdr_logo {display:block; text-align:left; float:left; clear:none; margin-top:10px;}
 .logowrp {position:relative; display:table; width:auto;}
