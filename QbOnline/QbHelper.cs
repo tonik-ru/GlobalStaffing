@@ -157,7 +157,7 @@ namespace QbOnline
             {
                 ClientId = isSandbox != null && isSandbox == "1"?  ClientIdSandBox : ClientIdProduction,
                 ClientSecret = isSandbox != null && isSandbox == "1" ? ClientSecretSandBox : ClientSecretProduction,
-                RedirectUri = "https://developer.intuit.com/v2/OAuth2Playground/RedirectUrl",
+                RedirectUri = RedirectUrl,
                 Scope = Scope,
                 RealmId = companyId
             }; ;
