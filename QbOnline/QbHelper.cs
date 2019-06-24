@@ -61,6 +61,8 @@ namespace QbOnline
         //private const string RedirectUrl = "https://developer.intuit.com/v2/OAuth2Playground/RedirectUrl";
         private const string RedirectUrl = "http://www.globalstaffing.io/qbToken.aspx";
         private const string Scope = "com.intuit.quickbooks.accounting";
+        private const string SandboxUrl = "https://sandbox-quickbooks.api.intuit.com/";
+        private const string ProductionUrl = "https://quickbooks.api.intuit.com/";
 
         #endregion
 
@@ -92,14 +94,8 @@ namespace QbOnline
                 //context.IppConfiguration.MinorVersion = new MinorVersion(){Qbo = "21"};
                 context.IppConfiguration.MinorVersion.Qbo = "8";
 
-#if TEST
-                //sandbox
-                context.IppConfiguration.BaseUrl.Qbo = "https://sandbox-quickbooks.api.intuit.com/";
-#else
-                //production
-                //context.IppConfiguration.BaseUrl.Qbo = "https://quickbooks.api.intuit.com/";
-                context.IppConfiguration.BaseUrl.Qbo = "https://sandbox-quickbooks.api.intuit.com/";
-#endif
+                var isSandbox = ConfigurationManager.AppSettings["QbSandbox"];
+                context.IppConfiguration.BaseUrl.Qbo = isSandbox != null && isSandbox == "1" ? SandboxUrl : ProductionUrl;
 
                 context.IppConfiguration.Logger.RequestLog.EnableRequestResponseLogging = true;
                 context.UseDataServices();
@@ -133,7 +129,7 @@ namespace QbOnline
             }
         }
 
-        public string GetTokenWithCode(string companyId, string code, bool isProduction = true)
+        public string GetTokenWithCode(string companyId, string code)
         {
             try
             {
@@ -163,7 +159,7 @@ namespace QbOnline
             return new ClientConfiguration
             {
                 ClientId = isSandbox != null && isSandbox == "1"?  ClientIdSandBox : ClientIdProduction,
-                ClientSecret = isSandbox != null && isSandbox == "1" ? ClientIdSandBox : ClientIdProduction,
+                ClientSecret = isSandbox != null && isSandbox == "1" ? ClientSecretSandBox : ClientSecretProduction,
                 RedirectUri = RedirectUrl,
                 Scope = Scope,
                 RealmId = companyId
