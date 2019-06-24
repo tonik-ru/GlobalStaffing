@@ -331,6 +331,10 @@ a.tra_invoice_fields_add svg {width:20px; height:20px; position:absolute; top:ca
 .fa2AuthAct input:nth-child(1) {border-top-right-radius:0; border-bottom-right-radius:0;}
 .fa2AuthAct input:nth-child(2) {border-top-left-radius:0; border-bottom-left-radius:0; width:40%;}
 .lnkRetry {display:inline-block; margin:20px auto 0; color:black;}
+.loginBox2FAWrp.qrNotNeeded .login2FAQRImg {display:none;}
+.loginBox2FAWrp.qrNotNeeded .login2FAManual {display:none;}
+.loginBox2FAWrp.qrNotNeeded .login2FAAction {background:white;}
+.loginBox2FAWrp.qrNotNeeded .login2FAAction p:before {content:""; display:none;}
 
 /* home */
 .homeBnr {background:url(/content/images/home-bannerbg.png) center center no-repeat; background-size: cover; text-align:center;}
