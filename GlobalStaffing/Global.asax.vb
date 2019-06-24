@@ -10,6 +10,9 @@ Public Class Global_asax
     End Sub
 
     Private Sub Global_asax_BeginRequest(sender As Object, e As EventArgs) Handles Me.BeginRequest
+        If Request.IsSecureConnection = False Then
+            Response.Redirect(Request.Url.ToString.Replace("http:/", "https:/"), True)
+        End If
         Threading.Thread.CurrentThread.CurrentUICulture = New Globalization.CultureInfo("en-US")
     End Sub
 
