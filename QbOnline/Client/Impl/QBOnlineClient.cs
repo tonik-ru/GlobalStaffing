@@ -51,28 +51,6 @@ namespace QbOnline.Client.Impl
             }
         }
 
-        /// <summary>
-        /// Defines URI of service which allows to obtain information about user which is currently logged in.
-        /// </summary>
-        protected override Endpoint UserInfoServiceEndpoint
-        {
-            get
-            {
-                return new Endpoint
-                {
-#if TEST
-                    //sandbox
-                    BaseUri = "https://sandbox-accounts.platform.intuit.com",
-#else                    
-                    //production
-                    //BaseUri = "https://accounts.platform.intuit.com",
-                    BaseUri = "https://sandbox-accounts.platform.intuit.com",
-#endif
-                    Resource = "/v1/openid_connect/userinfo"
-                };
-            }
-        }
-
         public override string GetLoginLinkUri(string state = null)
         {
             return base.GetLoginLinkUri(state ?? Guid.NewGuid().ToString("N"));

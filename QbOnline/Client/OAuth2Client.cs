@@ -154,7 +154,7 @@ namespace QbOnline.Client
         /// Defines URI of service which allows to obtain information about user 
         /// who is currently logged in.
         /// </summary>
-        protected abstract Endpoint UserInfoServiceEndpoint { get; }
+        //protected abstract Endpoint UserInfoServiceEndpoint { get; }
 
         private void CheckErrorAndSetState(NameValueCollection parameters)
         {

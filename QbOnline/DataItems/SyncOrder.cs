@@ -24,7 +24,7 @@ namespace QbOnline.DataItems
         public decimal NetworkFee { get; set; }
         public string Coin { get; set; }
         public int TransactionType { get; set; }
-        public string AccountingId { get; set; }
+        public int? AccountingId { get; set; }
         public List<SyncOrderItem> OrderItems { get; set; }
         public SyncCustomer Customer { get; set; }
         public DateTime OrderDate { get; set; }
@@ -50,7 +50,7 @@ namespace QbOnline.DataItems
                     NetworkFee = dataRow.Field<decimal>("networkFee"),
                     Coin = dataRow.Field<string>("toCoin"),
                     TransactionType = dataRow.Field<int>("transactionType"),
-                    AccountingId =  dataRow.Field<string>("accountingID"),
+                    AccountingId =  dataRow.Field<int?>("accountingID"),
                     coinId = dataRow.Field<int>("coinID"),
 
                     Customer = new SyncCustomer

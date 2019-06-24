@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.Configuration;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -48,12 +49,12 @@ namespace QbOnline
         //private const string ClientSecret = "lovqlScqU4HRN24vaEvQX102F02s7KGbXE20HRuc";
 
         //Production Igor
-        //private const string ClientId = "Q0SGCeV2NQaGQUJlC5by9qprktMvW3wVjrUGsoDwqNcw6k8Mpl";
-        //private const string ClientSecret = "bOYASN0VbKxQSDDb43ieS8rWJ5n6fcqXTYnar1Rh";
+        private const string ClientIdProduction = "Q0SGCeV2NQaGQUJlC5by9qprktMvW3wVjrUGsoDwqNcw6k8Mpl";
+        private const string ClientSecretProduction = "bOYASN0VbKxQSDDb43ieS8rWJ5n6fcqXTYnar1Rh";
 
         //sandbox
-        private const string ClientId = "Q0Qjc867cluzaxjSDVpvDEgecxBXXjSe2ksfTSjzLH1YSZtlrp";
-        private const string ClientSecret = "FGcfeXc18SjQtPVE3I9dzHDkGhiBSH7NSoGlprHm";
+        private const string ClientIdSandBox = "Q0Qjc867cluzaxjSDVpvDEgecxBXXjSe2ksfTSjzLH1YSZtlrp";
+        private const string ClientSecretSandBox = "FGcfeXc18SjQtPVE3I9dzHDkGhiBSH7NSoGlprHm";
 
 #endif
 
@@ -132,7 +133,7 @@ namespace QbOnline
             }
         }
 
-        public string GetTokenWithCode(string companyId, string code)
+        public string GetTokenWithCode(string companyId, string code, bool isProduction = true)
         {
             try
             {
@@ -157,10 +158,12 @@ namespace QbOnline
 
         public static ClientConfiguration GetClientConfig(string companyId)
         {
+            var isSandbox = ConfigurationManager.AppSettings["QbSandbox"];
+
             return new ClientConfiguration
             {
-                ClientId = ClientId,
-                ClientSecret = ClientSecret,
+                ClientId = isSandbox != null && isSandbox == "1"?  ClientIdSandBox : ClientIdProduction,
+                ClientSecret = isSandbox != null && isSandbox == "1" ? ClientIdSandBox : ClientIdProduction,
                 RedirectUri = RedirectUrl,
                 Scope = Scope,
                 RealmId = companyId

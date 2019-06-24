@@ -8,6 +8,10 @@ Public Class QbTransactionHandler
         Try
 
             Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetInvoiceToSync", New SqlParameter() {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
+            If ds.Tables(0).Rows.Count = 0 Then
+                Return
+            End If
+
             ds.Relations.Add(New DataRelation("Items", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("invoiceID")))
 
             Dim qbOnline As Global.QbOnline.QbMain = New Global.QbOnline.QbMain()
