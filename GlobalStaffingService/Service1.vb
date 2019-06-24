@@ -8,6 +8,7 @@ Public Class Service1
     Public Property IncomingTransactionTask As Task
     Public Property ScheduleHandlerTask As Task
     Public Property PendingHandlerTask As Task
+    Public Property QbTransactionTask As Task
     Public Property MaintenaceTask As Task
 
     Sub New()
@@ -63,6 +64,7 @@ Public Class Service1
                 RunIncomingTransactionHandler()
                 RunScheduleHandler()
                 RunPendingHandler()
+                RunQbTransactionHandler()
                 If nextMaintenance < Now Then
                     RunMaintenance()
                     nextMaintenance = Now.AddHours(1)
@@ -103,6 +105,14 @@ Public Class Service1
             IncomingTransactionTask = Task.Run(Async Function() As Task
                                                    Await HandlerBase.RunAsync(Of IncomingTransactionHandler)().ConfigureAwait(False)
                                                End Function)
+        End If
+    End Sub
+
+    Private Sub RunQbTransactionHandler()
+        If QbTransactionTask Is Nothing OrElse QbTransactionTask.IsCompleted OrElse QbTransactionTask.IsFaulted OrElse QbTransactionTask.IsCanceled Then
+            QbTransactionTask = Task.Run(Async Function() As Task
+                Await HandlerBase.RunAsync(Of QbTransactionHandler)().ConfigureAwait(False)
+            End Function)
         End If
     End Sub
 
