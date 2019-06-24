@@ -135,20 +135,20 @@ span.muted {color:#767c8c;}
 
 /* HEADER*/
 .main_hdr {background:#00365a; display:table; width:100%; box-shadow:0 3px 30px rgba(4,38,83,0.2); margin-bottom:40px;}
-.main_hdrInr {display:table; width:100%; table-layout:fixed;}
-.hdr_logo {display:table-cell; text-align:left; vertical-align:middle;}
+.main_hdrInr {display:table; width:100%;}
+.hdr_logo {display:block; text-align:left; float:left; clear:none; margin-top:10px;}
 .logowrp {position:relative; display:table; width:auto;}
 .hdr_logo a {color:white; display:inline-block;}
 .hdr_logo img {display:block; max-width:100%; width:240px;}
 .hdr_logo span {display:inline-block; color:white; position:absolute;bottom:-2px;right:1px;font-size:12px;color:#9dadc1;}
-.main_nav {display:table-cell; text-align:center; vertical-align:middle;}
+.main_nav {display:table; text-align:center; margin:0 auto;}
 .nav_item {display:inline-block; height:65px; position:relative;}
 .nav_item > a {display:block; font-size:17px; color:white; padding:20px; text-decoration:none !important;}
 .nav_item:hover > a {background:#016EF1;}
 .nav_itemMega {display:none; position:absolute; background:white; box-shadow:0 3px 40px rgba(0,0,0,0.2); z-index:100;}
 .nav_item:hover .nav_itemMega {display:block; width:200px; top:65px; left:-50%;}
 
-.hdr_user {display:table-cell; text-align:right; vertical-align:middle;}
+.hdr_user {display:block; text-align:right; float:right; clear:none; margin-top:13px;}
 .hdr_userName {font-size:15px; line-height:15px; color:white; float:right; clear:right;}
 .hdr_userName a {color:white;}
 .hdr_userName .badge {position:relative; top:-2px;}
@@ -584,6 +584,7 @@ footer {margin-top:40px; padding-top:20px; border-top:1px solid #ccc;}
    MOBILE AND TABLET ONLY
    ========================================================================== */
 @media (max-width:991px) {
+    .main_nav {display:none;}
     table tr.gridRow {cursor:pointer;}
     table tr.gridRow.gridRowToggled td {border-bottom:1px solid transparent;}
 
