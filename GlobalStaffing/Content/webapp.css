@@ -332,6 +332,19 @@ a.tra_invoice_fields_add svg {width:20px; height:20px; position:absolute; top:ca
 .fa2AuthAct input:nth-child(2) {border-top-left-radius:0; border-bottom-left-radius:0; width:40%;}
 .lnkRetry {display:inline-block; margin:20px auto 0; color:black;}
 
+/* home */
+.homeBnr {background:url(/content/images/home-bannerbg.png) center center no-repeat; background-size: cover; text-align:center;}
+.homeBnr h1 {color:white;}
+.homeBnr p {color:white;}
+.homeBnr a.btn {background:none; border:2px solid white; color:white;}
+.homeBnr a.btn:hover {background:white; color:black;}
+.homeInfoBoxes {margin-top:30px;}
+.homeInfoBoxes .homeInfoBox {background:white; height:100%; padding:30px; box-shadow:0 3px 27px rgba(0,0,0,0.05);}
+.homeInfoBoxes h2 {font-size:25px; margin-bottom:20px;}
+.homeInfoBoxes p {font-size:14px; height:90px;}
+.homeInfoBoxBtns {display:table; width:auto; margin:0 auto;}
+.homeInfoBoxBtns a.btn {margin:5px; border-radius:30px; padding-left:30px; padding-right:20px; text-align:center; min-width:120px;}
+
 /* SCE OVERLAYBOX - LIGHTBOX - SHADOWBOX - CUSTOM */
 html.oBoxMobile, html.oBoxMobile > body {overflow:hidden; position:fixed;
 /* Disables pull-to-refresh but allows overscroll glow effects. */
