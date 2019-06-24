@@ -335,6 +335,7 @@ a.tra_invoice_fields_add svg {width:20px; height:20px; position:absolute; top:ca
 .loginBox2FAWrp.qrNotNeeded .login2FAManual {display:none;}
 .loginBox2FAWrp.qrNotNeeded .login2FAAction {background:white;}
 .loginBox2FAWrp.qrNotNeeded .login2FAAction p:before {content:""; display:none;}
+.loginBox2FAWrp.qrNotNeeded .lnkRetry {display:none;}
 
 /* home */
 .homeBnr {background:url(/content/images/home-bannerbg.png) center center no-repeat; background-size: cover; text-align:center;}
