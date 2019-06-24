@@ -340,10 +340,11 @@ function traInvoiceAmountCalc(x) {
 
                 var exFee = parseFloat(document.getElementById("hExchangeFee").value) || 0;
                 var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
-                var fees = (parseFloat(subTotal) * exFee / 100) + parseFloat(netFee);
+                var fees = ((parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee / 100) + parseFloat(netFee);
 
-                var subWFee = subTotal + fees;
-                var subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)
+                //var subWFee = subTotal + fees;
+                //var subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)
+                var subWFeePlus = (subTotal + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) + fees;
                 var total = subWFeePlus.toFixed(2);
                 el.querySelector(".tra_invoice_total").innerHTML = formatter.format(total);
                 el.querySelector(".tra_invoice_subtotal").value = formatter.format(subTotal);
@@ -368,10 +369,11 @@ function traInvoiceAmountCalc(x) {
 
             var exFee = parseFloat(document.getElementById("hExchangeFee").value) || 0;
             var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
-            var fees = (parseFloat(subTotal) * exFee / 100) + parseFloat(netFee);
+            var fees = ((parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee / 100) + parseFloat(netFee);
 
-            var subWFee = subTotal + fees;
-            var subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)
+            //var subWFee = subTotal + fees;
+            //var subWFeePlus = subWFee - parseFloat(discount) + parseFloat(shipping) + parseFloat(tax)
+            var subWFeePlus = (subTotal + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) + fees;
             var total = subWFeePlus.toFixed(2);
             parent.querySelector(".tra_invoice_total").innerHTML = formatter.format(total);
             parent.querySelector(".tra_invoice_subtotal").value = formatter.format(subTotal);
