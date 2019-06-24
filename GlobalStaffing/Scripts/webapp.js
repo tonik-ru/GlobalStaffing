@@ -141,7 +141,8 @@ function gridEditSave(x, id, formID, action) {
     if (!action || action == undefined)
         action = 'save';
 
-    let frm = document.forms[formID];
+    var frm = document.forms[formID];
+    var pos = document.querySelector("table.editing tbody");
     if (frm) {
         document.forms[formID].querySelectorAll(".form-control").forEach((el) => el.classList.remove("error"));
 
@@ -151,17 +152,18 @@ function gridEditSave(x, id, formID, action) {
                 url: window.location.pathname + "?action=" + action + "&id=" + id,
                 data: $(document.forms[formID]).serialize(),
                 success: function (data) {
-                    overlayBoxClose();
                     if (isGrid) {
                         if (id != null && id != -1) {
-                            let trOrig = document.querySelector(".gridRow.editing");
+                            var trOrig = document.querySelector(".gridRow.editing");
                             trOrig.innerHTML = data;
                             flashRow(trOrig);
                         } else {
-                            let pos = document.querySelector("table.editing tbody");
-                            pos.innerHTML += data;
+                            if (pos) {
+                                pos.innerHTML += data;
+                            }
                         }
                     }
+                    overlayBoxClose();
                 },
                 error: function (data) {
                     let error = JSON.parse(data.responseText);
