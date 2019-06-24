@@ -30,6 +30,7 @@ Partial Class Form1
         Me.txtRate = New System.Windows.Forms.TextBox()
         Me.Label3 = New System.Windows.Forms.Label()
         Me.btnTest2 = New System.Windows.Forms.Button()
+        Me.btnRun = New System.Windows.Forms.Button()
         Me.SuspendLayout()
         '
         'btnTest
@@ -101,6 +102,15 @@ Partial Class Form1
         Me.btnTest2.Text = "Test 2"
         Me.btnTest2.UseVisualStyleBackColor = True
         '
+        'btnRun
+        '
+        Me.btnRun.Location = New System.Drawing.Point(140, 12)
+        Me.btnRun.Name = "btnRun"
+        Me.btnRun.Size = New System.Drawing.Size(111, 23)
+        Me.btnRun.TabIndex = 0
+        Me.btnRun.Text = "Run"
+        Me.btnRun.UseVisualStyleBackColor = True
+        '
         'Form1
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
@@ -112,6 +122,7 @@ Partial Class Form1
         Me.Controls.Add(Me.txtTo)
         Me.Controls.Add(Me.Label1)
         Me.Controls.Add(Me.txtFrom)
+        Me.Controls.Add(Me.btnRun)
         Me.Controls.Add(Me.btnTest2)
         Me.Controls.Add(Me.btnTest)
         Me.Name = "Form1"
@@ -129,4 +140,5 @@ Partial Class Form1
     Friend WithEvents txtRate As TextBox
     Friend WithEvents Label3 As Label
     Friend WithEvents btnTest2 As Button
+    Friend WithEvents btnRun As Button
 End Class

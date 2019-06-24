@@ -2,7 +2,7 @@
 
 Public Class Service1
 
-    Friend ExitRequested As Boolean
+    Public ExitRequested As Boolean
     Protected mainThread As Thread
 
     Public Property IncomingTransactionTask As Task
