@@ -48,13 +48,6 @@ Public Class Transactions
 
 
                 hTabActive.Value = "Schedule"
-
-
-            Else
-                Select Case hAction.Value
-                    Case "download"
-                        Download(hActionValue.Value)
-                End Select
             End If
 
             hAction.Value = ""
@@ -107,7 +100,7 @@ Public Class Transactions
 
             Return Nothing
         Else
-            errors.Add(New DataItem With {.ID = "txtItemPrice1.1", .Value = "Invoice Amount should equal Transfer Amount"})
+            errors.Add(New DataItem With {.ID = "txtItemPrice1.1", .Value = "Invoice Amount should equal Transfer Amount (" & FormatCurrency(startTotal) & ")"})
 
             Return errors
         End If
@@ -326,7 +319,7 @@ Public Class Transactions
 
 
         Return "<div Class='grid_regular borderRadius shadow-normal'>" &
-                html.ToString.Replace("~totalTransactions~", totalTransactions).Replace("~totalMoney~", totalMoney) &
+                html.ToString.Replace("~totalTransactions~", totalTransactions).Replace("~totalMoney~", FormatCurrency(totalMoney)) &
                 "</div>"
     End Function
 
@@ -377,6 +370,8 @@ Public Class Transactions
                         Response.Write(js.Serialize(errors))
                         Response.StatusCode = 300
                     End If
+                Case "download"
+                    Download(Request.Params("type"))
             End Select
 
             Context.Items("ajaxProcessed") = 1

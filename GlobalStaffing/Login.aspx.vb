@@ -5,6 +5,9 @@ Imports VaultClient
 Public Class Login
     Inherits PageBase
 
+    Protected qrNeeded As Boolean = False
+
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
             If IsPostBack = False Then
@@ -51,7 +54,6 @@ Public Class Login
     End Sub
 
     Private Sub RenderCode(V As Visitor)
-        Dim qrNeeded As Boolean = False
         If V.Customer.User.TwoFactorKeyID = "" Then
             qrNeeded = True
 

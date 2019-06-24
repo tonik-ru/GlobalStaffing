@@ -109,9 +109,10 @@
         var loading = document.querySelector(".loadingAnimation");
 
         function download(type) {
-            document.getElementById('<%=hAction.ClientID%>').value = 'download';
-            document.getElementById('<%=hActionValue.ClientID%>').value = type;
-            __doPostBack('','');
+            window.open('/Transactions?action=download&type=' + type);
+//            document.getElementById('<%=hAction.ClientID%>').value = 'download';
+//            document.getElementById('<%=hActionValue.ClientID%>').value = type;
+//            __doPostBack('','');
 /*
             head.ready(["jquery"], function () {
                 var frm =$(document.forms[0]).clone();

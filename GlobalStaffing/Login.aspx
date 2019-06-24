@@ -28,7 +28,7 @@
             <div class="content_title">
                 <h2>Two-Factor Authentication</h2>
             </div>
-            <div class="grid_regular p30 borderRadius shadow-normal loginBox2FAWrp">
+            <div class="grid_regular p30 borderRadius shadow-normal loginBox2FAWrp <%=If(qrNeeded = False, "qrNotNeeded", "") %>">
                 <div class="login2FAQRImg">
                     <span class="h4">Scan the QR Code</span>
                     <asp:Image runat="server" ID="imgQR" />
