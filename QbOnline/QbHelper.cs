@@ -18,6 +18,7 @@ using QbOnline.Client.Impl;
 using QbOnline.Client.Infrastructure;
 using QbOnline.DataItems;
 using QbOnline.DataItems.QBO;
+using QbOnline.Extensions;
 
 #endregion
 
@@ -87,9 +88,13 @@ namespace QbOnline
                 //MinorVersion represents the latest features/fields in the xsd supported by the QBO apis.
                 //Read more details here- https://developer.intuit.com/docs/0100_quickbooks_online/0200_dev_guides/accounting/querying_data
             }
+            catch (UnexpectedResponseException ex)
+            {
+                throw new Exception(ex.FieldName, ex);
+            }
             catch (Exception ex)
             {
-                throw new Exception("Refresh QuickBooks Authorization", ex);
+                throw new Exception(ex.Message, ex);
             }
         }
 
@@ -107,9 +112,13 @@ namespace QbOnline
 
                 return QbOnlineClient.RefreshToken;
             }
+            catch (UnexpectedResponseException ex)
+            {
+                throw new Exception(ex.FieldName, ex);
+            }
             catch (Exception ex)
             {
-                throw new Exception("Refresh QuickBooks Authorization", ex);
+                throw new Exception(ex.Message, ex);
             }
         }
 
@@ -121,18 +130,22 @@ namespace QbOnline
                 QbOnlineClient = new QBOnlineClient(new RequestFactory(), сlientConfiguration);
 
                 QbOnlineClient?.GetToken(new NameValueCollection
-                    {
-                        {"code", code},
-                        {"grant_type", "authorization_code"}
-                    });
+                {
+                    {"code", code},
+                    {"grant_type", "authorization_code"}
+                });
 
                 QbOnlineClient.GetCurrentToken(QbOnlineClient.RefreshToken);
 
                 return QbOnlineClient.RefreshToken;
             }
+            catch (UnexpectedResponseException ex)
+            {
+                throw new Exception(ex.FieldName, ex);
+            }
             catch (Exception ex)
             {
-                throw new Exception("Refresh QuickBooks Authorization on Special Setting Tab", ex);
+                throw new Exception(ex.Message, ex);
             }
         }
 
@@ -144,7 +157,7 @@ namespace QbOnline
             {
                 ClientId = isSandbox != null && isSandbox == "1"?  ClientIdSandBox : ClientIdProduction,
                 ClientSecret = isSandbox != null && isSandbox == "1" ? ClientSecretSandBox : ClientSecretProduction,
-                RedirectUri = RedirectUrl,
+                RedirectUri = "https://developer.intuit.com/v2/OAuth2Playground/RedirectUrl",
                 Scope = Scope,
                 RealmId = companyId
             }; ;

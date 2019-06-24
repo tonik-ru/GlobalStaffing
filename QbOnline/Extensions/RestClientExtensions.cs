@@ -11,7 +11,7 @@ namespace QbOnline.Extensions
             if (response.Content.IsEmpty() ||
                 (response.StatusCode != HttpStatusCode.OK && response.StatusCode != HttpStatusCode.Created))
             {
-                throw new UnexpectedResponseException(response);
+                throw new UnexpectedResponseException(response.Content);
             }
             return response;
         }
