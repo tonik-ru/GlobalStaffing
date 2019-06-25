@@ -5,17 +5,33 @@ Imports VaultClient
 
 Public MustInherit Class HandlerBase
     Public Shared Async Function RunAsync(Of T As {HandlerBase, New})() As Task
+        Dim period As Long = (Stopwatch.Frequency * 15L)
+        Dim type As String = GetType(T).FullName
         Try
-            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-            Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0)})
-            ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
+            Dim attrArray As WorkingPeriodAttribute() = GetType(T).GetCustomAttributes(GetType(WorkingPeriodAttribute), True)
+            If attrArray IsNot Nothing AndAlso attrArray.Length > 0 Then
+                period = attrArray(0).Period
+            End If
+            Dim timestamp = Stopwatch.GetTimestamp()
+            Dim last As Long = 0
+            If Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0) Then
+                'conditions: first run will not find the record, next run with set period or if timestamp jumped over positive/negative barrier of long value
 
-            Dim tasks = ds.Tables(0).Select.Select(Function(x) RunAsync(Of T)(x))
-            Await Task.WhenAll(tasks)
+                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0)})
+                ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
+
+                Dim tasks = ds.Tables(0).Select.Select(Function(x) RunAsync(Of T)(x))
+                Await Task.WhenAll(tasks)
+                LastRun(type) = Stopwatch.GetTimestamp()
+            End If
         Catch ex As Exception
             Logger.Log(GetType(T).Name, ex)
+            LastRun(type) = Stopwatch.GetTimestamp() - period / 2
         End Try
     End Function
+
+    Protected Shared ReadOnly Property LastRun As New Dictionary(Of String, Long)
 
     Private Shared Async Function RunAsync(Of T As {HandlerBase, New})(R As DataRow) As Task
         Try
@@ -66,6 +82,7 @@ Public MustInherit Class HandlerBase
     Property CN As SqlConnection
 
     Private Function GetPrivateKey(privateKeyID As String) As String
+        Return privateKeyID
         If String.IsNullOrEmpty(privateKeyID) = False Then
             Dim vault As New DataManager(Nothing) With {
                     .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),

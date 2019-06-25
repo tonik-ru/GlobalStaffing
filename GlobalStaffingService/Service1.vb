@@ -11,19 +11,27 @@ Public Class Service1
     Public Property QbTransactionTask As Task
     Public Property MaintenaceTask As Task
 
-    Sub New()
+    Shared Sub New()
 
         AddHandler AppDomain.CurrentDomain.UnhandledException, AddressOf AppDomainUnhandledException
+    End Sub
+
+    Sub New()
 
         ' This call is required by the designer.
         InitializeComponent()
+
         IncomingTransactionTask = Nothing
+        PendingHandlerTask = Nothing
         ScheduleHandlerTask = Nothing
+        QbTransactionTask = Nothing
+        MaintenaceTask = Nothing
+
         ExitRequested = True
 
     End Sub
 
-    Private Sub AppDomainUnhandledException(sender As Object, e As UnhandledExceptionEventArgs)
+    Private Shared Sub AppDomainUnhandledException(sender As Object, e As UnhandledExceptionEventArgs)
         Try
             System.IO.File.AppendAllText("c:\Log\GSS_UnhandledExceptions.log", DateTime.Now.ToString("O") + " - " + e.ExceptionObject.ToString() + Environment.NewLine)
         Catch ex As Exception
@@ -69,7 +77,7 @@ Public Class Service1
                     RunMaintenance()
                     nextMaintenance = Now.AddHours(1)
                 End If
-                Thread.Sleep(15000)
+                Thread.Sleep(100)
             End While
         Catch ex As Exception
         End Try

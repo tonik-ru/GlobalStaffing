@@ -1,6 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Security.Cryptography
 
+<WorkingPeriod(15.0)>
 Public Class QbTransactionHandler
     Inherits HandlerBase
 

@@ -2,6 +2,7 @@
 Imports System.Data.SqlClient
 Imports GlobalStaffingCrypto
 
+<WorkingPeriod(15.0)>
 Public Class PendingTransactionHandler
     Inherits HandlerBase
 

@@ -3,6 +3,7 @@ Imports System.Data.SqlClient
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingService
 
+<WorkingPeriod(15.0)>
 Public Class ScheduleHandler
     Inherits HandlerBase
 
