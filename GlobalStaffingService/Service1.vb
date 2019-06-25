@@ -69,7 +69,7 @@ Public Class Service1
                     RunMaintenance()
                     nextMaintenance = Now.AddHours(1)
                 End If
-                Thread.Sleep(10)
+                Thread.Sleep(15000)
             End While
         Catch ex As Exception
         End Try

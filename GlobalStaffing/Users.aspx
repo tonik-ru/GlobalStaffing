@@ -54,6 +54,13 @@
             __doPostBack('<%= updUsers.ClientID  %>', '');
         }
 
+        function qbReset() {
+            if (document.getElementById("divError"))
+                document.getElementById("divError").innerHTML = '';
+            document.getElementById("<%=hAction.ClientID %>").value = "qbReset";
+            __doPostBack('<%= updUsers.ClientID  %>', '');
+        }
+
         var prm = Sys.WebForms.PageRequestManager.getInstance();
         prm.add_endRequest(function (s, e) {
             console.log(document.getElementById("<%=hRedirect.ClientID %>").value);
@@ -107,22 +114,33 @@
                         Exchange Fee %<asp:TextBox ID="txtExchangeFee" runat="server" CssClass="form-control"></asp:TextBox>
                     </td>
                 </tr>
-                <tr>
-                    <td valign="top" width="300px"  style="white-space: nowrap">
-                        Accounting Company Public<asp:TextBox ID="txtCompanyPublic" runat="server" CssClass="form-control"></asp:TextBox> 
-                        <%If txtCompanyPublic.Text = "" Then  %>
-                        <button id="butPublicToken" type="button" onclick="getQBURL(1)" >Get Token</button>
-                        <%End if %>
-                    </td>
-                    <td valign="top" width="300px"  style="white-space: nowrap">
-                        Accounting Company Private<asp:TextBox ID="txtCompanyPrivate" runat="server" CssClass="form-control"></asp:TextBox> 
-                        <%If txtCompanyPrivate.Text = "" Then  %>
-                        <button id="butPrivateToken" type="button" onclick="getQBURL(2)" >Get Token</button>
-                        <%End if %>
-                </tr>
             </table>
-            <input id="butSaveCustomer" type="button" value="Save" onclick="javascript:void(saveCustomer())" class="btn btn-primary" style="margin-top:20px;" />
+            <input id="butSaveCustomer" type="button" value="Save" onclick="javascript:void(saveCustomer())" class="btn btn-primary" style="margin-top:20px; margin-bottom:40px;" />
         </div>
+
+        <div class="content_title">
+            <h4>Quickbooks Info</h4>
+        </div>
+        <table width="100%" cellpadding="3" style="max-width:600px;">
+            <tr>
+                <td valign="top" width="300px"  style="white-space: nowrap">
+                    Accounting Company Public ID<asp:TextBox ID="txtCompanyPublic" runat="server" CssClass="form-control"></asp:TextBox> 
+                    <%If txtCompanyPublic.Text = "" Then  %>
+                    <button id="butPublicToken" type="button" onclick="getQBURL(1)" >Get Token</button>
+                    <%End if %>
+                </td>
+                <td valign="top" width="300px"  style="white-space: nowrap">
+                    Accounting Company Private ID<asp:TextBox ID="txtCompanyPrivate" runat="server" CssClass="form-control"></asp:TextBox> 
+                    <%If txtCompanyPrivate.Text = "" Then  %>
+                    <button id="butPrivateToken" type="button" onclick="getQBURL(2)" >Get Token</button>
+                    <%End if %>
+                </td>
+            </tr>
+            <tr>
+                <td><a href="javascript:void(qbReset())">reset quickbooks cache</a></td>
+            </tr>
+        </table>
+
     </ContentTemplate>
     </asp:UpdatePanel>
 

@@ -82,19 +82,21 @@ Public Class Users
                     Case "customer"
                         SaveCustomer()
                     Case "qbURL"
-                        If hActionValue.Value = 1 AndAlso txtCompanyPublic.Text <> "" Then
+                        If hActionValue.Value = 1 AndAlso txtCompanyPublic.Text.Replace(" ", "") <> "" Then
                             Dim X As New QbOnline.QbMain
-                            Dim URL As String = X.GetLoginLinkUri(txtCompanyPublic.Text)
+                            Dim URL As String = X.GetLoginLinkUri(txtCompanyPublic.Text.Replace(" ", ""))
                             hRedirect.Value = URL
                             SaveCustomer()
-                        ElseIf hActionValue.Value = 2 AndAlso txtCompanyPrivate.Text <> "" Then
+                        ElseIf hActionValue.Value = 2 AndAlso txtCompanyPrivate.Text.Replace(" ", "") <> "" Then
                             Dim X As New QbOnline.QbMain
-                            Dim URL As String = X.GetLoginLinkUri(txtCompanyPrivate.Text)
+                            Dim URL As String = X.GetLoginLinkUri(txtCompanyPrivate.Text.Replace(" ", ""))
                             hRedirect.Value = URL
                             SaveCustomer()
                         Else
                             Master.ShowError("Company is required")
                         End If
+                    Case "qbReset"
+                        SessionBasket.ResetQbCache()
                 End Select
 
                 hAction.Value = ""
@@ -297,8 +299,8 @@ Public Class Users
         params.Add(New SqlParameter("@serviceFee", txtServiceFee.Text))
         params.Add(New SqlParameter("@taxFee", txtTaxFee.Text))
         params.Add(New SqlParameter("@exchangeFee", txtExchangeFee.Text))
-        params.Add(New SqlParameter("@accountingCompanyPublic", txtCompanyPublic.Text))
-        params.Add(New SqlParameter("@accountingCompanyPrivate", txtCompanyPrivate.Text))
+        params.Add(New SqlParameter("@accountingCompanyPublic", txtCompanyPublic.Text.Replace(" ", "")))
+        params.Add(New SqlParameter("@accountingCompanyPrivate", txtCompanyPrivate.Text.Replace(" ", "")))
 
         C.EntryWallet = txtWallet.Text
         C.ServiceWallet = txtServiceWallet.Text

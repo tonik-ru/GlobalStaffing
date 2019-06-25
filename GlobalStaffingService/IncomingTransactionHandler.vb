@@ -21,7 +21,7 @@ Public Class IncomingTransactionHandler
                     pList.Add(New SqlParameter("@toWallet", T.To))
                     pList.Add(New SqlParameter("@coinCode", T.Coin.CoinCode))
                     pList.Add(New SqlParameter("@amount", CoinAmount))
-                    pList.Add(New SqlParameter("@amountFiat", Await GlobalStaffing.CoinRates.GetRateCoinMarketCapAsync(T.Coin.CoinCode, FiatCode).ConfigureAwait(False) * CoinAmount))
+                    pList.Add(New SqlParameter("@amountFiat", Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.Coin.CoinCode, FiatCode, CoinAmount).ConfigureAwait(False)))
                     'pList.Add(New SqlParameter("@type", 1))
                     pList.Add(New SqlParameter("@txID", T.TxID))
                     pList.Add(New SqlParameter("@confirmStatus", 2))

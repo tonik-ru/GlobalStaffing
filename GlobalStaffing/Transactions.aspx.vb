@@ -188,11 +188,17 @@ Public Class Transactions
     Private Function Search() As String
         Dim html As New StringBuilder
         Dim totalMoney As Decimal
+        Dim totalMoney2 As Decimal
         Dim totalTransactions As Integer
 
 
         html.AppendLine("<div class='trans_resultsHead'>")
-        html.Append("<div class='trans_resLine left'><span><span class='muted'>Total</span> ~totalMoney~</span></div>")
+        Select Case Request.Params("type")
+            Case 1 'schedule 
+                html.Append("<div class='trans_resLine left'><span><span class='muted'>Total</span> ~totalMoney~</span></div>")
+            Case 2 'transactions
+                html.Append("<div class='trans_resLine left'><span><span class='muted'>Credits</span> ~totalCredits~</span></div><div class='trans_resLine left'><span><span class='muted'>Debits</span> ~totalDebits~</span></div>")
+        End Select
         html.Append("<div class='trans_resLine left'><span><span class='muted'>Transactions</span> ~totalTransactions~</span></div>")
         html.Append("<div class='trans_resLine right'><a href=""javascript:void(download('" & Request.Params("type") & "'))"" class='btn btn-secondary btn-sm black wire downloadCSV'>Download</a></div>")
         html.AppendLine("</div>")
@@ -247,6 +253,11 @@ Public Class Transactions
                 html.Append(
                     "        </tbody>" &
                     "    </table>")
+
+                Return "<div Class='grid_regular borderRadius shadow-normal'>" &
+                html.ToString.Replace("~totalTransactions~", totalTransactions).Replace("~totalMoney~", FormatCurrency(totalMoney)) &
+                "</div>"
+
             Case 2 'transactions
                 Dim U As User = SessionBasket.CurrentVisitor.Customer.User
 
@@ -273,9 +284,9 @@ Public Class Transactions
                     "            <th Class=""text-center d-none d-lg-table-cell"">Status</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">From</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">To</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Fees</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Coin</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Note</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">TxID</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")
@@ -290,10 +301,10 @@ Public Class Transactions
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("name").ToString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("toAmountFiat").ToString)) & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("subTotal").ToString)) & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString) - Val(R("subTotal").ToString)) & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & Math.Floor(Val(R("toAmount").ToString) * 10000) / 10000 & " " & R("toCoinCode").ToString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell tdTransNote"">" & R("notes").ToString & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell txID""><input type='text' readonly class='form-control' value='" & R("txID").ToString & "' data-tooltip='" & R("txID").ToString & "' onclick='clipBoard(this)'/></td>" &
                     "                <td Class=""action"">" &
                     "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
                     "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
@@ -302,80 +313,90 @@ Public Class Transactions
                     If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(1," & Val(R("externalPrivateInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Private Invoice</a>", "") &
                     If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(2," & Val(R("externalPublicInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Public Invoice</a>", "") &
                     If(U.AllowInternalInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(3," & Val(R("internalInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Internal Invoice</a>", "") &
+                    If(R("txID").ToString <> "", "<a href = ""https://etherscan.io/tx/" & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
                     "                        </div>" &
                     "                    </div>" &
                     "                </td>" &
                     "           </tr>")
 
                     totalTransactions += 1
-                    totalMoney += If(R.IsNull("toAmountFiat"), 0D, R("toAmountFiat"))
+                    If R("Type") = 1 Then
+                        totalMoney += If(R.IsNull("toAmountFiat"), 0D, R("toAmountFiat"))
+                    Else
+                        totalMoney2 += If(R.IsNull("toAmountFiat"), 0D, R("toAmountFiat"))
+                    End If
                 Next
 
                 html.Append(
                       "        </tbody>" &
                       "    </table>")
-        End Select
 
 
-
-        Return "<div Class='grid_regular borderRadius shadow-normal'>" &
-                html.ToString.Replace("~totalTransactions~", totalTransactions).Replace("~totalMoney~", FormatCurrency(totalMoney)) &
+                Return "<div Class='grid_regular borderRadius shadow-normal'>" &
+                html.ToString.Replace("~totalTransactions~", totalTransactions).Replace("~totalCredits~", FormatCurrency(totalMoney)).Replace("~totalDebits~", FormatCurrency(totalMoney2)) &
                 "</div>"
+            Case Else
+                Return ""
+        End Select
     End Function
 
 
     Private Sub Transactions_Init(sender As Object, e As EventArgs) Handles Me.Init
-        If Request.Params("action") <> "" Then
-            'ajax logic
+        Try
+            If Request.Params("action") <> "" Then
+                'ajax logic
 
-            Select Case Request.Params("action")
-                Case "search"
-                    Dim html As String = Search()
-                    Controls.Clear()
-                    Response.Clear()
-                    Response.Write(html)
-                Case "renderInvoice"
-                    Dim invoice As New Invoice
-                    invoice.Load(CN, Request.Params("id"), 0)
-                    If invoice.Items Is Nothing Then
-                        invoice.Items = New List(Of InvoiceItem)
-                        invoice.Items.Add(New InvoiceItem)
-                    End If
+                Select Case Request.Params("action")
+                    Case "search"
+                        Dim html As String = Search()
+                        Controls.Clear()
+                        Response.Clear()
+                        Response.Write(html)
+                    Case "renderInvoice"
+                        Dim invoice As New Invoice
+                        invoice.Load(CN, Request.Params("id"), 0)
+                        If invoice.Items Is Nothing Then
+                            invoice.Items = New List(Of InvoiceItem)
+                            invoice.Items.Add(New InvoiceItem)
+                        End If
 
-                    Controls.Clear()
-                    Response.Clear()
-                    Response.Write("<input type='hidden' name='hExchangeFee' id='hExchangeFee' value='" & invoice.ExchangeFee & "'>")
-                    Response.Write("<input type='hidden' name='hNetworkFee' id='hNetworkFee' value='" & invoice.NetworkFee & "'>")
-                    Response.Write(invoice.RenderHTML(Request.Params("type")))
-                Case "savenote"
-                    Dim params As New List(Of SqlParameter)
-                    params.Add(New SqlParameter("@id", Request.Params(FindKey("hTransactionID"))))
-                    params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
-                    params.Add(New SqlParameter("@notes", Request.Params(FindKey("hActionValue"))))
-                    params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
+                        Controls.Clear()
+                        Response.Clear()
+                        Response.Write("<input type='hidden' name='hExchangeFee' id='hExchangeFee' value='" & invoice.ExchangeFee & "'>")
+                        Response.Write("<input type='hidden' name='hNetworkFee' id='hNetworkFee' value='" & invoice.NetworkFee & "'>")
+                        Response.Write(invoice.RenderHTML(Request.Params("type")))
+                    Case "savenote"
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@id", Request.Params(FindKey("hTransactionID"))))
+                        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+                        params.Add(New SqlParameter("@notes", Request.Params(FindKey("hActionValue"))))
+                        params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
 
 
-                    DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+                        DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
 
-                    Controls.Clear()
-                    Response.Clear()
-                Case "saveInvoice"
-                    Dim errors As List(Of DataItem) = SaveInvoice()
+                        Controls.Clear()
+                        Response.Clear()
+                    Case "saveInvoice"
+                        Dim errors As List(Of DataItem) = SaveInvoice()
 
-                    Controls.Clear()
-                    Response.Clear()
-                    If errors IsNot Nothing Then
-                        Dim js As New JavaScriptSerializer()
-                        js.RecursionLimit = 500
-                        Response.Write(js.Serialize(errors))
-                        Response.StatusCode = 300
-                    End If
-                Case "download"
-                    Download(Request.Params("type"))
-            End Select
+                        Controls.Clear()
+                        Response.Clear()
+                        If errors IsNot Nothing Then
+                            Dim js As New JavaScriptSerializer()
+                            js.RecursionLimit = 500
+                            Response.Write(js.Serialize(errors))
+                            Response.StatusCode = 300
+                        End If
+                    Case "download"
+                        Download(Request.Params("type"))
+                End Select
 
-            Context.Items("ajaxProcessed") = 1
-            Exit Sub
-        End If
+                Context.Items("ajaxProcessed") = 1
+                Exit Sub
+            End If
+        Catch ex As Exception
+            Master.ShowSystemError(ex.ToString)
+        End Try
     End Sub
 End Class

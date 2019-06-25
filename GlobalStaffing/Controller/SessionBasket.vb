@@ -203,7 +203,7 @@ Public Class SessionBasket
                     Try
                         Dim params As New List(Of SqlParameter)
                         params.Add(New SqlParameter("@customerID", CurrentVisitor.Customer.ID))
-                        DT = DB.ExecuteDT(CN, "spGetAddresses", params.ToArray)
+                        DT = DB.ExecuteDT(CN, "c", params.ToArray)
 
                         cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
 
@@ -357,7 +357,7 @@ Public Class SessionBasket
                     params.Add(New SqlParameter("@customerID", id))
                     DT = DB.ExecuteDT(CN, "spGetAvailable", params.ToArray)
 
-                    cache.Insert(key, DT, New CreatePolicy(30, True), True, False)
+                    cache.Insert(key, DT, New CreatePolicy(3, True), True, False)
 
                 Catch ex As Exception
                     Throw New Exception("Populate Cache Error", ex)
@@ -376,6 +376,15 @@ Public Class SessionBasket
 
     End Function
 
+    Public Shared Sub ResetQbCache()
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+
+        cache.Remove("QBvendors-1-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate)
+        cache.Remove("QBvendors-2-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic)
+
+        cache.Remove("QBcategories-1-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate)
+        cache.Remove("QBcategories-2-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic)
+    End Sub
 
     Public Shared Function QBvendors(Type As Integer) As List(Of DataItem)
         Dim id As Integer = CurrentVisitor()?.Customer?.ID

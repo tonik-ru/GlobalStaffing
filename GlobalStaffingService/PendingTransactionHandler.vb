@@ -177,7 +177,7 @@ Public Class PendingTransactionHandler
                     End If
                 End If
             End If
-        ElseIf exchangeTicketID > 0 AndAlso confirmDate.AddMinutes(5) < Now Then
+        ElseIf exchangeTicketID > 0 AndAlso confirmDate.AddMinutes(1) < Now Then
             Dim result = Await Crypto.GetExchangeStatusAsync(exchangeTicketID).ConfigureAwait(False)
             Dim newConfirmStatus As Integer = 4
             Dim pList As New List(Of SqlParameter)
