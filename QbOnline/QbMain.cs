@@ -50,6 +50,14 @@ namespace QbOnline
             return provider.InsertPurchaseOrder(context, syncOrder);
         }
 
+        public string InsertSalesReceipt(string token, string companyId, DataItems.SyncOrder syncOrder, out string currentToken)
+        {
+            var provider = new QbHelper();
+            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId, out token);
+            currentToken = token;
+            return provider.InsertSalesReceipt(context, syncOrder);
+        }
+
         public string InsertPayment(string token, string companyId, DataItems.SyncOrder syncOrder, out string currentToken)
         {
             var provider = new QbHelper();

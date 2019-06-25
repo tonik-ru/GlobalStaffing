@@ -77,7 +77,7 @@ Public Class QbTransactionHandler
 
             Try
                 Dim qbCurrentToken = String.Empty
-                Dim id = qbOnline.InsertPayment(currentToken, syncOrder.Customer.CompanyId, syncOrder, qbCurrentToken)
+                Dim id = qbOnline.InsertSalesReceipt(currentToken, syncOrder.Customer.CompanyId, syncOrder, qbCurrentToken)
                 If TokenUpdated(currentToken, qbCurrentToken) Then
                     currentToken = qbCurrentToken
                 End If

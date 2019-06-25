@@ -26,14 +26,33 @@ namespace QbOnline
 {
     class QbHelper
     {
+
         #region const
 
+        #region Old
+
+        //private const string Discount = "Discount";
+        //private const string TransferFee = "TransferFee";
+        //private const string UndepositedFunds = "UndepositedFunds";
+        //private const string Shipping = "Shipping";
+        //private const string NetworkFee = "NetworkFee";
+        //private const string Tax = "Tax";
+
+        #endregion
+
         private const string Discount = "Discount";
-        private const string TransferFee = "TransferFee";
-        private const string UndepositedFunds = "UndepositedFunds";
-        private const string Shipping = "Shipping";
-        private const string NetworkFee = "NetworkFee";
+        private const string TransferFee = "Transfer Fee";
+        private const string Shipping = "Shipping Fee";
+        private const string ExchangeFee = "Exchange Fee";
         private const string Tax = "Tax";
+        private const string IncomeItem = "Incoming";
+        private const string SaleAccount = "Sales";
+        private const string SalesOfProductIncomeSubType = "SalesOfProductIncome";
+        private const string CashOnHandSubType = "CashOnHand";
+        private const string BankChargesSubType = "BankCharges";
+
+        private const string CashOnHand = "Cash on hand";
+        private const string DefaultEmail = "alex@globalstaffing.io";
 
         //Production Igor
         private const string ClientIdProduction = "Q0GbHkeSL53bz3Ow98nsT09yG1ZpVTZs7P9A9RnIJQdU3t22YK";
@@ -155,7 +174,7 @@ namespace QbOnline
 
             return new ClientConfiguration
             {
-                ClientId = isSandbox != null && isSandbox == "1"?  ClientIdSandBox : ClientIdProduction,
+                ClientId = isSandbox != null && isSandbox == "1" ? ClientIdSandBox : ClientIdProduction,
                 ClientSecret = isSandbox != null && isSandbox == "1" ? ClientSecretSandBox : ClientSecretProduction,
                 RedirectUri = RedirectUrl,
                 Scope = Scope,
@@ -234,7 +253,7 @@ namespace QbOnline
             return customers;
         }
 
-        public List<QbAccount> GetCategoriesList(ServiceContext context, string name = "", string accountSubType = "")
+        public List<QbAccount> GetCategoriesList(ServiceContext context, string name = "", string accountSubType = "", IEnumerable<string> names = null)
         {
             var accounts = new List<QbAccount>();
 
@@ -245,6 +264,12 @@ namespace QbOnline
 
             if (!string.IsNullOrEmpty(accountSubType))
                 cmd += $" AND AccountSubType = '{accountSubType}'";
+
+            if (names != null)
+            {
+                var namesForIn = string.Join(",", names.Select(i=>$"'{i}'"));
+                cmd += $" AND name IN ({namesForIn})";
+            }
 
             int countIteration = GetCountIteration<Account>(context, "Account");
 
@@ -290,7 +315,7 @@ namespace QbOnline
             return id.Id;
         }
 
-        private string InsertAccount(ServiceContext context, AccountTypeEnum accountType, AccountClassificationEnum classification, string name)
+        private string InsertAccount(ServiceContext context, AccountTypeEnum accountType, AccountClassificationEnum classification, string name, string accountSubType = "")
         {
             DataService qbService = new DataService(context);
 
@@ -299,9 +324,9 @@ namespace QbOnline
                 Name = name,
                 AccountType = accountType,
                 AccountTypeSpecified = true,
+                AccountSubType = !string.IsNullOrEmpty(accountSubType) ? accountSubType : null,                
                 Classification = classification,
                 ClassificationSpecified = true
-
             };
 
             var id = qbService.Add(entity);
@@ -344,7 +369,7 @@ namespace QbOnline
                 Name = name,
                 Type = ItemTypeEnum.NonInventory,
                 TypeSpecified = true,
-                ExpenseAccountRef = new ReferenceType() { Value = accountId },
+                IncomeAccountRef = new ReferenceType() { Value = accountId },
                 Description = description,
                 sparseSpecified = true,
             };
@@ -359,7 +384,349 @@ namespace QbOnline
 
         #endregion
 
+        #region Sales Receipt
+
+        public string InsertSalesReceipt(ServiceContext context, SyncOrder syncOrder)
+        {
+            try
+            {
+                var payments = GetPaymentMethodsList(context, syncOrder.Coin);
+                string paymentMethodId = payments.Find(i => string.Equals(i.Name, syncOrder.Coin, StringComparison.OrdinalIgnoreCase))?.Id;
+                if (string.IsNullOrEmpty(paymentMethodId))
+                    paymentMethodId = CreatePaymentMethod(context, syncOrder.Coin);
+
+                var accounts = GetCategoriesList(context,
+                    names: new List<string> { CashOnHand, SaleAccount });
+
+                string accountId = accounts.Find(i => string.Equals(i.Name, CashOnHand))?.Id;
+                if (string.IsNullOrEmpty(accountId))
+                {
+                    accountId = InsertAccount(context, AccountTypeEnum.Bank, AccountClassificationEnum.Asset, CashOnHand, CashOnHandSubType);
+                }
+
+                string salesAccountId = accounts.Find(i => string.Equals(i.Name, SaleAccount))?.Id;
+                if (string.IsNullOrEmpty(salesAccountId))
+                {
+                    salesAccountId = InsertAccount(context,AccountTypeEnum.Income, AccountClassificationEnum.Asset, SaleAccount, SalesOfProductIncomeSubType);
+                }
+
+                string customerId = string.Empty;
+                if (string.IsNullOrEmpty(syncOrder.Customer.AccountingCustomer))
+                {
+                    var customers = GetCustomersList(context, syncOrder.Coin);
+                    customerId = customers.Find(i => string.Equals(i.DisplayName, syncOrder.Coin))?.Id;
+                    if (string.IsNullOrEmpty(customerId))
+                    {
+                        customerId = InsertCustomer(context, syncOrder.Coin);
+                        syncOrder.Customer.AccountingCustomer = customerId;
+                        syncOrder.Customer.AccountingCustomerUpdated = true;
+                    }
+                }
+
+                List<Line> lines = new List<Line>();
+                int counter = 1;
+
+                #region Items
+
+                string lineItemId = FindItemBySku(context, IncomeItem);
+                if (string.IsNullOrEmpty(lineItemId))
+                    lineItemId = InsertCustomItem(context, IncomeItem, IncomeItem, salesAccountId);
+
+                Line line = new Line();
+                line.LineNum = counter.ToString();
+                line.DetailType = LineDetailTypeEnum.SalesItemLineDetail;
+                line.DetailTypeSpecified = true;
+                line.Amount = syncOrder.OrderItems.Sum(i => i.Amount);
+                line.AmountSpecified = true;
+                line.Description = IncomeItem;
+
+                SalesItemLineDetail lineDetail = new SalesItemLineDetail();
+                lineDetail.ItemRef = new ReferenceType { name =  IncomeItem ,Value = lineItemId };
+                lineDetail.Qty = 1;
+                lineDetail.QtySpecified = true;
+                line.AnyIntuitObject = lineDetail;
+                lines.Add(line);
+
+                #endregion
+
+                DataService qbService = new DataService(context);
+                Intuit.Ipp.Data.SalesReceipt entity = new Intuit.Ipp.Data.SalesReceipt()
+                {
+                    Line = lines.ToArray(),
+                    BillEmail = new EmailAddress { Address = DefaultEmail },
+                    TotalAmt = syncOrder.OrderItems.Sum(i => i.Amount),
+                    TotalAmtSpecified = true,
+                    TxnDate = DateTime.Now,
+                    TxnDateSpecified = true,
+                    CustomerRef = new ReferenceType { Value = customerId },
+                    PaymentMethodRef = new ReferenceType { Value = paymentMethodId },
+                    DepositToAccountRef = new ReferenceType { Value = accountId },
+                };
+
+                var id = qbService.Add(entity);
+                return id.Id;
+            }
+            catch (Exception ex)
+            {
+                string errorMsg = string.Empty;
+                if (ex.InnerException != null)
+                    errorMsg += $"{ex.InnerException.Message} ";
+                else
+                    errorMsg += ex.Message;
+
+                throw new Exception(errorMsg, ex);
+            }
+        }
+
+        #endregion
+
         #region Purchase
+
+        #region Old
+
+        //public string InsertPurchaseOrder(ServiceContext context, SyncOrder syncOrder)
+        //{
+        //    try
+        //    {
+        //        var payments = GetPaymentMethodsList(context, syncOrder.Coin);
+        //        string paymentMethodId = payments.Find(i => string.Equals(i.Name, syncOrder.Coin, StringComparison.OrdinalIgnoreCase))?.Id;
+        //        if (string.IsNullOrEmpty(paymentMethodId))
+        //            paymentMethodId = CreatePaymentMethod(context, syncOrder.Coin);
+
+        //        var accounts = GetCategoriesList(context, accountSubType: UndepositedFunds);
+        //        string accountId = accounts.Find(i => string.Equals(i.AccountSubType, UndepositedFunds))?.Id;
+        //        if (string.IsNullOrEmpty(accountId))
+        //        {
+        //            // we can't create this account it should be default  - https://quickbooks.intuit.com/community/Reports-and-accounting/How-do-I-create-a-new-Undeposited-Funds-account/td-p/183068
+        //            //accountId = InsertAccount(context, "UndepositedFunds");
+        //            throw new Exception($"not found [Other Current Assets] account, with Detail Type -[{UndepositedFunds}]");
+        //        }
+
+        //        var accountsFees = GetCategoriesList(context, name: "Bank Charges & Fees");
+        //        string accountFeeId = accountsFees.Find(i => string.Equals(i.AccountSubType, "Bank Charges & Fees"))?.Id;
+        //        if (string.IsNullOrEmpty(accountFeeId))
+        //        {
+        //            // we can't create this account it should be default  - https://quickbooks.intuit.com/community/Reports-and-accounting/How-do-I-create-a-new-Undeposited-Funds-account/td-p/183068
+        //            //accountId = InsertAccount(context, "UndepositedFunds");
+        //            throw new Exception($"not found [Other Current Assets] account, with Detail Type -[{"Bank Charges & Fees"}]");
+        //        }
+
+
+        //        //var customers = GetCustomersList(context, syncOrder.Coin);
+        //        //string customerId = customers.Find(i => string.Equals(i.DisplayName, syncOrder.Coin))?.Id;
+        //        //if (string.IsNullOrEmpty(customerId))
+        //        //    customerId = InsertCustomer(context, syncOrder.Coin);
+
+        //        List<Line> lines = new List<Line>();
+        //        int counter = 1;
+
+        //        #region Items
+
+        //        foreach (var lineInfo in syncOrder.OrderItems)
+        //        {
+        //            Line line = new Line();
+        //            line.DetailType = LineDetailTypeEnum.AccountBasedExpenseLineDetail;
+        //            line.DetailTypeSpecified = true;
+        //            line.Amount = lineInfo.Amount;
+        //            line.AmountSpecified = true;
+        //            line.Description = lineInfo.Description;
+
+        //            AccountBasedExpenseLineDetail lineDetail = new AccountBasedExpenseLineDetail();
+        //            lineDetail.AccountRef = new ReferenceType { Value = syncOrder.Customer.AccountingCategory };
+        //            lineDetail.BillableStatus = BillableStatusEnum.NotBillable;
+        //            lineDetail.BillableStatusSpecified = true;
+        //            line.AnyIntuitObject = lineDetail;
+        //            lines.Add(line);
+        //        }
+
+        //        #endregion
+
+        //        #region Discount
+
+        //        if (syncOrder.Discount > 0)
+        //        {
+        //            string discountItemId = FindItemBySku(context, Discount);
+        //            if (string.IsNullOrEmpty(discountItemId))
+        //                discountItemId = InsertCustomItem(context, Discount, Discount, accountId);
+
+        //            Line line = new Line();
+
+        //            line.DetailType = LineDetailTypeEnum.ItemBasedExpenseLineDetail;
+        //            line.DetailTypeSpecified = true;
+        //            line.LineNum = counter.ToString();
+        //            line.Amount = syncOrder.Discount;
+        //            line.AmountSpecified = true;
+        //            line.Description = Discount;
+
+        //            line.AnyIntuitObject = new ItemBasedExpenseLineDetail
+        //            {
+        //                ItemRef = new ReferenceType { Value = discountItemId },
+        //                Qty = 1,
+        //                QtySpecified = true
+        //            };
+
+        //            counter++;
+        //            lines.Add(line);
+        //        }
+
+        //        #endregion
+
+        //        #region Shipping
+
+        //        if (syncOrder.Shipping > 0)
+        //        {
+        //            string shippingItemId = FindItemBySku(context, Shipping);
+        //            if (string.IsNullOrEmpty(shippingItemId))
+        //                shippingItemId = InsertCustomItem(context, Shipping, Shipping, accountId);
+
+        //            Line line = new Line();
+
+        //            line.DetailType = LineDetailTypeEnum.ItemBasedExpenseLineDetail;
+        //            line.DetailTypeSpecified = true;
+        //            line.LineNum = counter.ToString();
+        //            line.Amount = syncOrder.Shipping;
+        //            line.AmountSpecified = true;
+        //            line.Description = Shipping;
+
+        //            line.AnyIntuitObject = new ItemBasedExpenseLineDetail
+        //            {
+        //                ItemRef = new ReferenceType { Value = shippingItemId },
+        //                Qty = 1,
+        //                QtySpecified = true
+        //            };
+
+        //            counter++;
+        //            lines.Add(line);
+        //        }
+
+        //        #endregion
+
+        //        #region NetworkFee
+
+        //        if (syncOrder.NetworkFee > 0)
+        //        {
+        //            string networkFee = FindItemBySku(context, NetworkFee);
+        //            if (string.IsNullOrEmpty(networkFee))
+        //                networkFee = InsertCustomItem(context, NetworkFee, NetworkFee, accountId); // map on bank account
+
+        //            Line line = new Line();
+
+        //            line.DetailType = LineDetailTypeEnum.ItemBasedExpenseLineDetail;
+        //            line.DetailTypeSpecified = true;
+        //            line.LineNum = counter.ToString();
+        //            line.Amount = syncOrder.NetworkFee;
+        //            line.AmountSpecified = true;
+        //            line.Description = NetworkFee;
+
+        //            line.AnyIntuitObject = new ItemBasedExpenseLineDetail
+        //            {
+        //                ItemRef = new ReferenceType { Value = networkFee },
+        //                Qty = 1,
+        //                QtySpecified = true
+        //            };
+
+        //            counter++;
+        //            lines.Add(line);
+        //        }
+
+        //        #endregion
+
+        //        #region Tax
+
+        //        if (syncOrder.Tax > 0)
+        //        {
+        //            string taxItemId = FindItemBySku(context, Tax);
+        //            if (string.IsNullOrEmpty(taxItemId))
+        //                taxItemId = InsertCustomItem(context, Tax, Tax, accountId);
+
+        //            Line line = new Line();
+
+        //            line.DetailType = LineDetailTypeEnum.ItemBasedExpenseLineDetail;
+        //            line.DetailTypeSpecified = true;
+        //            line.LineNum = counter.ToString();
+        //            line.Amount = syncOrder.Tax;
+        //            line.AmountSpecified = true;
+        //            line.Description = Tax;
+
+        //            line.AnyIntuitObject = new ItemBasedExpenseLineDetail
+        //            {
+        //                ItemRef = new ReferenceType { Value = taxItemId },
+        //                Qty = 1,
+        //                QtySpecified = true
+        //            };
+
+        //            counter++;
+        //            lines.Add(line);
+        //        }
+
+        //        #endregion
+
+        //        #region ExchangeFee
+
+        //        if (syncOrder.ExchangeFee > 0)
+        //        {
+        //            //formula - SubTotal() + Tax + Shipping - Discount
+
+        //            string exchangeFeeId = FindItemBySku(context, TransferFee);
+        //            if (string.IsNullOrEmpty(exchangeFeeId))
+        //                exchangeFeeId = InsertCustomItem(context, TransferFee, TransferFee, accountId); // map on bank account
+
+        //            Line line = new Line();
+
+        //            line.DetailType = LineDetailTypeEnum.ItemBasedExpenseLineDetail;
+        //            line.DetailTypeSpecified = true;
+        //            line.LineNum = counter.ToString();
+        //            line.Amount = (syncOrder.OrderItems.Sum(i => i.Amount) + syncOrder.Tax - syncOrder.Discount) / 100 * syncOrder.ExchangeFee;
+        //            line.AmountSpecified = true;
+        //            line.Description = TransferFee;
+
+        //            line.AnyIntuitObject = new ItemBasedExpenseLineDetail
+        //            {
+        //                ItemRef = new ReferenceType { Value = exchangeFeeId },
+        //                Qty = 1,
+        //                QtySpecified = true
+        //            };
+
+        //            counter++;
+        //            lines.Add(line);
+        //        }
+
+        //        #endregion
+
+        //        DataService qbService = new DataService(context);
+        //        Intuit.Ipp.Data.Purchase entity = new Intuit.Ipp.Data.Purchase()
+        //        {
+        //            AccountRef = new ReferenceType { Value = accountId },
+        //            Line = lines.ToArray(),
+        //            EntityRef = new ReferenceType { Value = syncOrder.Customer.AccountingVendor },
+        //            PaymentTypeSpecified = true,
+        //            PaymentType = PaymentTypeEnum.Cash,
+        //            PaymentMethodRef = new ReferenceType { Value = paymentMethodId },
+        //            Credit = false,
+        //            CreditSpecified = true,
+        //            PrintStatus = PrintStatusEnum.NotSet,
+        //            PrintStatusSpecified = true,
+        //            TxnDate = syncOrder.OrderDate,
+        //            sparseSpecified = true,
+        //        };
+
+        //        var id = qbService.Add(entity);
+
+        //        return id.Id;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        string errorMsg = string.Empty;
+        //        if (ex.InnerException != null)
+        //            errorMsg += $"{ex.InnerException.Message} ";
+        //        else
+        //            errorMsg += ex.Message;
+
+        //        throw new Exception(errorMsg, ex);
+        //    }
+        //}
+
+        #endregion
 
         public string InsertPurchaseOrder(ServiceContext context, SyncOrder syncOrder)
         {
@@ -370,19 +737,14 @@ namespace QbOnline
                 if (string.IsNullOrEmpty(paymentMethodId))
                     paymentMethodId = CreatePaymentMethod(context, syncOrder.Coin);
 
-                var accounts = GetCategoriesList(context, accountSubType: UndepositedFunds);
-                string accountId = accounts.Find(i => string.Equals(i.AccountSubType, UndepositedFunds))?.Id;
+                var accounts = GetCategoriesList(context,
+                    names: new List<string> {CashOnHand, Discount, Tax, ExchangeFee, TransferFee});
+
+                string accountId = accounts.Find(i => string.Equals(i.Name, CashOnHand))?.Id;
                 if (string.IsNullOrEmpty(accountId))
                 {
-                    // we can't create this account it should be default  - https://quickbooks.intuit.com/community/Reports-and-accounting/How-do-I-create-a-new-Undeposited-Funds-account/td-p/183068
-                    //accountId = InsertAccount(context, "UndepositedFunds");
-                    throw new Exception($"not found [Other Current Assets] account, with Detail Type -[{UndepositedFunds}]");
+                    accountId = InsertAccount(context, AccountTypeEnum.Bank, AccountClassificationEnum.Asset, CashOnHand, CashOnHandSubType);
                 }
-
-                //var customers = GetCustomersList(context, syncOrder.Coin);
-                //string customerId = customers.Find(i => string.Equals(i.DisplayName, syncOrder.Coin))?.Id;
-                //if (string.IsNullOrEmpty(customerId))
-                //    customerId = InsertCustomer(context, syncOrder.Coin);
 
                 List<Line> lines = new List<Line>();
                 int counter = 1;
@@ -410,29 +772,26 @@ namespace QbOnline
 
                 #region Discount
 
-                if (syncOrder.Discount > 0)
+                if (syncOrder.Discount != 0)
                 {
-                    string discountItemId = FindItemBySku(context, Discount);
-                    if (string.IsNullOrEmpty(discountItemId))
-                        discountItemId = InsertCustomItem(context, Discount, Discount, accountId);
+                    string discountFeeAccountId = accounts.Find(i => string.Equals(i.Name, Discount))?.Id;
+                    if (string.IsNullOrEmpty(discountFeeAccountId))
+                    {
+                        discountFeeAccountId = InsertAccount(context, AccountTypeEnum.Expense, AccountClassificationEnum.Expense, Discount, BankChargesSubType);
+                    }
 
                     Line line = new Line();
-
-                    line.DetailType = LineDetailTypeEnum.ItemBasedExpenseLineDetail;
+                    line.DetailType = LineDetailTypeEnum.AccountBasedExpenseLineDetail;
                     line.DetailTypeSpecified = true;
-                    line.LineNum = counter.ToString();
                     line.Amount = syncOrder.Discount;
                     line.AmountSpecified = true;
                     line.Description = Discount;
 
-                    line.AnyIntuitObject = new ItemBasedExpenseLineDetail
-                    {
-                        ItemRef = new ReferenceType { Value = discountItemId },
-                        Qty = 1,
-                        QtySpecified = true
-                    };
-
-                    counter++;
+                    AccountBasedExpenseLineDetail lineDetail = new AccountBasedExpenseLineDetail();
+                    lineDetail.AccountRef = new ReferenceType { Value = discountFeeAccountId };
+                    lineDetail.BillableStatus = BillableStatusEnum.NotBillable;
+                    lineDetail.BillableStatusSpecified = true;
+                    line.AnyIntuitObject = lineDetail;
                     lines.Add(line);
                 }
 
@@ -442,27 +801,24 @@ namespace QbOnline
 
                 if (syncOrder.Shipping > 0)
                 {
-                    string shippingItemId = FindItemBySku(context, Shipping);
-                    if (string.IsNullOrEmpty(shippingItemId))
-                        shippingItemId = InsertCustomItem(context, Shipping, Shipping, accountId);
+                    string shippingFeeAccountId = accounts.Find(i => string.Equals(i.Name, Shipping))?.Id;
+                    if (string.IsNullOrEmpty(shippingFeeAccountId))
+                    {
+                        shippingFeeAccountId = InsertAccount(context, AccountTypeEnum.Expense, AccountClassificationEnum.Expense, Shipping, BankChargesSubType);
+                    }
 
                     Line line = new Line();
-
-                    line.DetailType = LineDetailTypeEnum.ItemBasedExpenseLineDetail;
+                    line.DetailType = LineDetailTypeEnum.AccountBasedExpenseLineDetail;
                     line.DetailTypeSpecified = true;
-                    line.LineNum = counter.ToString();
                     line.Amount = syncOrder.Shipping;
                     line.AmountSpecified = true;
                     line.Description = Shipping;
 
-                    line.AnyIntuitObject = new ItemBasedExpenseLineDetail
-                    {
-                        ItemRef = new ReferenceType { Value = shippingItemId },
-                        Qty = 1,
-                        QtySpecified = true
-                    };
-
-                    counter++;
+                    AccountBasedExpenseLineDetail lineDetail = new AccountBasedExpenseLineDetail();
+                    lineDetail.AccountRef = new ReferenceType { Value = shippingFeeAccountId };
+                    lineDetail.BillableStatus = BillableStatusEnum.NotBillable;
+                    lineDetail.BillableStatusSpecified = true;
+                    line.AnyIntuitObject = lineDetail;
                     lines.Add(line);
                 }
 
@@ -472,27 +828,24 @@ namespace QbOnline
 
                 if (syncOrder.NetworkFee > 0)
                 {
-                    string networkFee = FindItemBySku(context, NetworkFee);
-                    if (string.IsNullOrEmpty(networkFee))
-                        networkFee = InsertCustomItem(context, NetworkFee, NetworkFee, accountId);
+                    string transferFeeAccountId = accounts.Find(i => string.Equals(i.Name, TransferFee))?.Id;
+                    if (string.IsNullOrEmpty(transferFeeAccountId))
+                    {
+                        transferFeeAccountId = InsertAccount(context, AccountTypeEnum.Expense, AccountClassificationEnum.Expense, TransferFee, BankChargesSubType);
+                    }
 
                     Line line = new Line();
-
-                    line.DetailType = LineDetailTypeEnum.ItemBasedExpenseLineDetail;
+                    line.DetailType = LineDetailTypeEnum.AccountBasedExpenseLineDetail;
                     line.DetailTypeSpecified = true;
-                    line.LineNum = counter.ToString();
                     line.Amount = syncOrder.NetworkFee;
                     line.AmountSpecified = true;
-                    line.Description = NetworkFee;
+                    line.Description = TransferFee;
 
-                    line.AnyIntuitObject = new ItemBasedExpenseLineDetail
-                    {
-                        ItemRef = new ReferenceType { Value = networkFee },
-                        Qty = 1,
-                        QtySpecified = true
-                    };
-
-                    counter++;
+                    AccountBasedExpenseLineDetail lineDetail = new AccountBasedExpenseLineDetail();
+                    lineDetail.AccountRef = new ReferenceType { Value = transferFeeAccountId };
+                    lineDetail.BillableStatus = BillableStatusEnum.NotBillable;
+                    lineDetail.BillableStatusSpecified = true;
+                    line.AnyIntuitObject = lineDetail;
                     lines.Add(line);
                 }
 
@@ -502,27 +855,24 @@ namespace QbOnline
 
                 if (syncOrder.Tax > 0)
                 {
-                    string taxItemId = FindItemBySku(context, Tax);
-                    if (string.IsNullOrEmpty(taxItemId))
-                        taxItemId = InsertCustomItem(context, Tax, Tax, accountId);
+                    string taxAccountId = accounts.Find(i => string.Equals(i.Name, Tax))?.Id;
+                    if (string.IsNullOrEmpty(taxAccountId))
+                    {
+                        taxAccountId = InsertAccount(context, AccountTypeEnum.Expense, AccountClassificationEnum.Expense, Tax, BankChargesSubType);
+                    }
 
                     Line line = new Line();
-
-                    line.DetailType = LineDetailTypeEnum.ItemBasedExpenseLineDetail;
+                    line.DetailType = LineDetailTypeEnum.AccountBasedExpenseLineDetail;
                     line.DetailTypeSpecified = true;
-                    line.LineNum = counter.ToString();
                     line.Amount = syncOrder.Tax;
                     line.AmountSpecified = true;
                     line.Description = Tax;
 
-                    line.AnyIntuitObject = new ItemBasedExpenseLineDetail
-                    {
-                        ItemRef = new ReferenceType { Value = taxItemId },
-                        Qty = 1,
-                        QtySpecified = true
-                    };
-
-                    counter++;
+                    AccountBasedExpenseLineDetail lineDetail = new AccountBasedExpenseLineDetail();
+                    lineDetail.AccountRef = new ReferenceType { Value = taxAccountId };
+                    lineDetail.BillableStatus = BillableStatusEnum.NotBillable;
+                    lineDetail.BillableStatusSpecified = true;
+                    line.AnyIntuitObject = lineDetail;
                     lines.Add(line);
                 }
 
@@ -534,27 +884,24 @@ namespace QbOnline
                 {
                     //formula - SubTotal() + Tax + Shipping - Discount
 
-                    string exchangeFeeId = FindItemBySku(context, TransferFee);
-                    if (string.IsNullOrEmpty(exchangeFeeId))
-                        exchangeFeeId = InsertCustomItem(context, TransferFee, TransferFee, accountId);
+                    string exchangeFeeAccountId = accounts.Find(i => string.Equals(i.Name, ExchangeFee))?.Id;
+                    if (string.IsNullOrEmpty(exchangeFeeAccountId))
+                    {
+                        exchangeFeeAccountId = InsertAccount(context, AccountTypeEnum.Expense, AccountClassificationEnum.Expense, ExchangeFee, BankChargesSubType);
+                    }
 
                     Line line = new Line();
-
-                    line.DetailType = LineDetailTypeEnum.ItemBasedExpenseLineDetail;
+                    line.DetailType = LineDetailTypeEnum.AccountBasedExpenseLineDetail;
                     line.DetailTypeSpecified = true;
-                    line.LineNum = counter.ToString();
                     line.Amount = (syncOrder.OrderItems.Sum(i => i.Amount) + syncOrder.Tax - syncOrder.Discount) / 100 * syncOrder.ExchangeFee;
                     line.AmountSpecified = true;
-                    line.Description = TransferFee;
+                    line.Description = ExchangeFee;
 
-                    line.AnyIntuitObject = new ItemBasedExpenseLineDetail
-                    {
-                        ItemRef = new ReferenceType { Value = exchangeFeeId },
-                        Qty = 1,
-                        QtySpecified = true
-                    };
-
-                    counter++;
+                    AccountBasedExpenseLineDetail lineDetail = new AccountBasedExpenseLineDetail();
+                    lineDetail.AccountRef = new ReferenceType { Value = exchangeFeeAccountId };
+                    lineDetail.BillableStatus = BillableStatusEnum.NotBillable;
+                    lineDetail.BillableStatusSpecified = true;
+                    line.AnyIntuitObject = lineDetail;
                     lines.Add(line);
                 }
 
@@ -645,13 +992,11 @@ namespace QbOnline
                 if (string.IsNullOrEmpty(paymentMethodId))
                     paymentMethodId = CreatePaymentMethod(context, syncOrder.Coin);
 
-                var accounts = GetCategoriesList(context, accountSubType: UndepositedFunds);
-                string accountId = accounts.Find(i => string.Equals(i.AccountSubType, UndepositedFunds))?.Id;
+                var accounts = GetCategoriesList(context, name: CashOnHand);
+                string accountId = accounts.Find(i => string.Equals(i.Name, CashOnHand))?.Id;
                 if (string.IsNullOrEmpty(accountId))
                 {
-                    // we can't create this account it should be default  - https://quickbooks.intuit.com/community/Reports-and-accounting/How-do-I-create-a-new-Undeposited-Funds-account/td-p/183068
-                    //accountId = InsertAccount(context, "UndepositedFunds");
-                    throw new Exception($"not found [Other Current Assets] account, with Detail Type -[{UndepositedFunds}]");
+                    accountId = InsertAccount(context, AccountTypeEnum.Bank, AccountClassificationEnum.Asset, CashOnHand, CashOnHandSubType);
                 }
 
                 string customerId = string.Empty;
