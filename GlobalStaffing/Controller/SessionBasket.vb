@@ -409,7 +409,7 @@ Public Class SessionBasket
                         DB.ExecuteDT(CN, "spSaveQBtoken", tokenParams.ToArray())
                     End If
 
-                    cache.Insert(key, client, New CreatePolicy(30, True), True, False)
+                    cache.Insert(key, QbOnlineClient, New CreatePolicy(30, True), True, False)
 
                 Catch ex As Exception
                     Throw New Exception("Populate Cache Error", ex)
@@ -478,7 +478,7 @@ Public Class SessionBasket
                         SessionBasket.Visitor = CurrentVisitor()
                     End If
 
-                    Dim vendors As List(Of QbOnline.DataItems.QBO.QbVendor) = client.GetVendors(token, company)
+                    Dim vendors As List(Of QbOnline.DataItems.QBO.QbVendor) = client.GetVendors(qbClient)
                     output = vendors.Select(Function(x) New DataItem With {.ID = x.Id, .Value = x.Name}).ToList
 
                     cache.Insert(key, output, New CreatePolicy(1440, True), True, False)
@@ -541,7 +541,19 @@ Public Class SessionBasket
 
                 Try
                     Dim client As New QbOnline.QbMain
-                    Dim vendors As List(Of QbOnline.DataItems.QBO.QbAccount) = client.GetCategoriesList(token, company)
+                    Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = GetQBclient(company, token)
+                    If qbClient.RefreshToken <> token Then
+                        Select Case Type
+                            Case "1"
+                                SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate = token
+                            Case "2"
+                                SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic = token
+                        End Select
+                        CurrentVisitor.IsDirty = True
+                        SessionBasket.Visitor = CurrentVisitor()
+                    End If
+
+                    Dim vendors As List(Of QbOnline.DataItems.QBO.QbAccount) = client.GetCategoriesList(qbClient)
                     output = vendors.Select(Function(x) New DataItem With {.ID = x.Id, .Value = x.Name}).ToList
 
                     cache.Insert(key, output, New CreatePolicy(1440, True), True, False)
