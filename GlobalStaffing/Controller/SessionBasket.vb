@@ -386,6 +386,47 @@ Public Class SessionBasket
         cache.Remove("QBcategories-2-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic)
     End Sub
 
+    Public Shared Function GetQBclient(company As String, token As String) As QbOnline.Client.Impl.QBOnlineClient
+        Dim key As String = "token-" & company
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        Dim QbOnlineClient As QbOnline.Client.Impl.QBOnlineClient
+
+        QbOnlineClient = CType(cache.Retrieve(key, False), QbOnline.Client.Impl.QBOnlineClient)
+
+        If QbOnlineClient Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim client As New QbOnline.QbMain
+                    QbOnlineClient = client.InitilizeQbClient(token, company)
+
+                    If QbOnlineClient.RefreshToken <> token Then
+                        Dim tokenParams As New List(Of SqlParameter)
+                        tokenParams.Add(New SqlParameter("@company", company))
+                        tokenParams.Add(New SqlParameter("@token", QbOnlineClient.RefreshToken))
+
+                        DB.ExecuteDT(CN, "spSaveQBtoken", tokenParams.ToArray())
+                    End If
+
+                    cache.Insert(key, client, New CreatePolicy(30, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                QbOnlineClient = CType(PollForCachedObj(key), QbOnline.Client.Impl.QBOnlineClient)
+            Catch ex As Exception
+                Throw New Exception("Error getting GetQBclient", ex)
+            End Try
+        End If
+
+
+        Return QbOnlineClient
+
+    End Function
     Public Shared Function QBvendors(Type As Integer) As List(Of DataItem)
         Dim id As Integer = CurrentVisitor()?.Customer?.ID
 
@@ -407,6 +448,7 @@ Public Class SessionBasket
             Return Nothing
         End If
 
+
         Dim key As String = "QBvendors-" & Type & "-" & company
 
         Dim output As List(Of DataItem) = CType(Web.HttpContext.Current.Items(key), List(Of DataItem))
@@ -424,6 +466,18 @@ Public Class SessionBasket
 
                 Try
                     Dim client As New QbOnline.QbMain
+                    Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = GetQBclient(company, token)
+                    If qbClient.RefreshToken <> token Then
+                        Select Case Type
+                            Case "1"
+                                SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate = token
+                            Case "2"
+                                SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic = token
+                        End Select
+                        CurrentVisitor.IsDirty = True
+                        SessionBasket.Visitor = CurrentVisitor()
+                    End If
+
                     Dim vendors As List(Of QbOnline.DataItems.QBO.QbVendor) = client.GetVendors(token, company)
                     output = vendors.Select(Function(x) New DataItem With {.ID = x.Id, .Value = x.Name}).ToList
 

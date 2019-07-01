@@ -14,6 +14,7 @@ using QbOnline.Extensions;
 
 namespace QbOnline.Client
 {
+    [Serializable]
     public abstract class OAuth2Client : IClient
     {
         private const string AccessTokenKey = "access_token";

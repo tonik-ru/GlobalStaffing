@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Intuit.Ipp.Data;
+using QbOnline.Client.Configuration;
 using QbOnline.Client.Impl;
 using QbOnline.Client.Infrastructure;
 using QbOnline.DataItems;
@@ -21,10 +22,18 @@ namespace QbOnline
 
         #region Sync Methods
 
-        public List<QbVendor> GetVendors(string token, string companyId)
+        public QBOnlineClient InitilizeQbClient(string token, string companyId) {
+            ClientConfiguration сlientConfiguration = QbHelper.GetClientConfig(companyId);
+
+            var QbOnlineClient = new QBOnlineClient(new RequestFactory(), сlientConfiguration);
+            QbOnlineClient.GetCurrentToken(token);
+            return QbOnlineClient;
+        }
+
+        public List<QbVendor> GetVendors(QBOnlineClient QbOnlineClient)
         {
             var provider = new QbHelper();
-            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId, out token);
+            var context //= provider.InitializeQBOServiceContextUsingOAuth(token, companyId, out token);
             return provider.GetVendors(context);
         }
 
