@@ -25,7 +25,7 @@ Public Class Users
                 Case "password"
                     Response.Clear()
 
-                    SavePassword(Request.Params("id"), Request.Params("txtPassword"), Request.Params("txtPasswordC"))
+                    SavePassword(Request.Params("id"), Request.Params("txtPassword"), Request.Params("txtPasswordC"), Request.Params("chkReset"))
 
                     Response.End()
 
@@ -201,11 +201,11 @@ Public Class Users
         End If
     End Function
 
-    Private Function SavePassword(ID As Integer, NewPassword As String, ConfirmPassword As String) As Boolean
+    Private Function SavePassword(ID As Integer, NewPassword As String, ConfirmPassword As String, ResetRequired As String) As Boolean
         Dim errors As New List(Of DataItem)
         If String.IsNullOrEmpty(NewPassword) Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password cannot be blank"})
         If NewPassword <> ConfirmPassword Then errors.Add(New DataItem With {.ID = "txtPasswordC", .Value = "Password don't match"})
-        If ValidatePassword(NewPassword) = False Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit"})
+        If Common.ValidatePassword(NewPassword) = False Then errors.Add(New DataItem With {.ID = "txtPassword", .Value = "Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit"})
 
         If errors.Count = 0 Then
             Dim params As New List(Of SqlParameter)
@@ -213,6 +213,7 @@ Public Class Users
             params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
             params.Add(New SqlParameter("@id", ID))
             params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(NewPassword, Common.Key)))
+            params.Add(New SqlParameter("@passResetRequired", If(ResetRequired = "1", 1, 0)))
 
             DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
@@ -316,25 +317,5 @@ Public Class Users
         CType(Page.Master, SiteMaster).ShowInfo("Save Successful")
     End Sub
 
-    Function ValidatePassword(ByVal pwd As String, Optional ByVal minLength As Integer = 8, Optional ByVal numUpper As Integer = 1, Optional ByVal numLower As Integer = 1, Optional ByVal numNumbers As Integer = 1, Optional ByVal numSpecial As Integer = 0) As Boolean
-
-        ' Replace [A-Z] with \p{Lu}, to allow for Unicode uppercase letters.
-        Dim upper As New System.Text.RegularExpressions.Regex("[A-Z]")
-        Dim lower As New System.Text.RegularExpressions.Regex("[a-z]")
-        Dim number As New System.Text.RegularExpressions.Regex("[0-9]")
-        ' Special is "none of the above".
-        Dim special As New System.Text.RegularExpressions.Regex("[^a-zA-Z0-9]")
-
-        ' Check the length.
-        If Len(pwd) < minLength Then Return False
-        ' Check for minimum number of occurrences.
-        If upper.Matches(pwd).Count < numUpper Then Return False
-        If lower.Matches(pwd).Count < numLower Then Return False
-        If number.Matches(pwd).Count < numNumbers Then Return False
-        If special.Matches(pwd).Count < numSpecial Then Return False
-
-        ' Passed all checks.
-        Return True
-    End Function
 
 End Class

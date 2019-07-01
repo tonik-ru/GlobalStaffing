@@ -5,6 +5,7 @@ Public Class User
     Public Property Fname As String
     Public Property Lname As String
     Public Property TwoFactorKeyID As String
+    Public Property ResetPassRequired As Boolean
     Public Property AllowTransfer As Boolean
     Public Property AllowProfiles As Boolean
     Public Property AllowInvoices As Boolean

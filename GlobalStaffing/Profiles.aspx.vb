@@ -23,14 +23,14 @@ Public Class Profiles
                 Case "save"
                     Response.Clear()
 
-                    SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("cboAddress"), Request.Params("cboType"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey") _
+                    SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("cboAddress"), Request.Params("cboType"), Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey") _
                                 , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"))
 
                     Response.End()
                 Case "remove"
                     Response.Clear()
 
-                    SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("cboAddress"), -1, Request.Params("txtAPIkey"), Request.Params("txtSecretKey") _
+                    SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("cboAddress"), -1, Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey") _
                                 , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"))
 
                     Response.End()
@@ -131,7 +131,11 @@ Public Class Profiles
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'><input type='text' id='txtWallet' name='txtWallet' class='form-control' value='" & R("destinationWallet").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>7-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit7' name='txtLimit7' class='form-control' value='" & Math.Floor(Val(R("fiatLimit7day").ToString) * 100) / 100 & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>30-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit30' name='txtLimit30' class='form-control' value='" & Math.Floor(Val(R("fiatLimit30day").ToString) * 100) / 100 & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value=''/></div></div>")
+
+        html.Append("<div class='form-group row'><hr style='width:100%'/><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawalExchange' name='cboWithdrawalExchange' onChange='' class='form-control'><option value=''>None</option>")
+        html.Append("<option value='1' " & If(R("withdrawExchangeID").ToString = "1", " selected='selected' ", "") & ">Coinbase</Option>")
+        html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("withdrawapiKey").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secrect Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value=''/></div></div>")
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
@@ -140,7 +144,7 @@ Public Class Profiles
     End Function
 
 
-    Private Function SaveProfile(Id As Integer, Name As String, AddressID As String, TypeID As String, APIKey As String, SecretKey As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String) As Boolean
+    Private Function SaveProfile(Id As Integer, Name As String, AddressID As String, TypeID As String, ExchangeID As String, APIKey As String, SecretKey As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String) As Boolean
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1
 
@@ -149,8 +153,19 @@ Public Class Profiles
             If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Profile Name is required"})
             If String.IsNullOrEmpty(AddressID) Then errors.Add(New DataItem With {.ID = "cboAddress", .Value = "Recipient is required"})
             If String.IsNullOrEmpty(CoinCode) Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "To Coin is required"})
-            If Id < 1 AndAlso TypeID <> 1 AndAlso String.IsNullOrEmpty(APIKey) Then errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "API Key is required"})
-            If Id < 1 AndAlso TypeID <> 1 AndAlso String.IsNullOrEmpty(SecretKey) Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Secret Key is required"})
+            If TypeID <> 1 Then
+                If ExchangeID <> "" Then
+                    If String.IsNullOrEmpty(APIKey) Then errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Withdrawal API Key is required"})
+                    If String.IsNullOrEmpty(SecretKey) AndAlso Id <= 0 Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Withdrawal Secret Key is required"})
+                Else
+                    If String.IsNullOrEmpty(APIKey) = False Then errors.Add(New DataItem With {.ID = "cboWithdrawalExchange", .Value = "Withdrawal Excahnge required or API Key must be blank"})
+                    If String.IsNullOrEmpty(SecretKey) = False Then errors.Add(New DataItem With {.ID = "cboWithdrawalExchange", .Value = "Withdrawal Excahnge required or Secret Key must be blank"})
+                End If
+            Else
+                If ExchangeID <> "" Then errors.Add(New DataItem With {.ID = "cboWithdrawalExchange", .Value = "Withdrawal Excahnge is not applicable"})
+                If String.IsNullOrEmpty(APIKey) = False Then errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Withdrawal API Key is not applicable"})
+                If String.IsNullOrEmpty(SecretKey) = False Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Withdrawal Secret Key is not applicable"})
+            End If
             If String.IsNullOrEmpty(Wallet) Then errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is required"})
             'TODO: validate wallet type
         End If
@@ -165,7 +180,7 @@ Public Class Profiles
 
                 If Id > 0 Then
                     Dim R As DataRow = SessionBasket.Profiles.Select("id = " & Id)(0)
-                    Dim extKey As String = R("secretKeyID").ToString
+                    Dim extKey As String = R("withdrawSecretKeyID").ToString
                     If String.IsNullOrEmpty(extKey) = False Then
                         vault.RemoveData(New StorageKey(extKey))
                     End If
@@ -182,8 +197,9 @@ Public Class Profiles
             params.Add(New SqlParameter("@name", Name))
             params.Add(New SqlParameter("@AddressID", Val(AddressID)))
             params.Add(New SqlParameter("@Type", TypeID))
-            params.Add(New SqlParameter("@APIKey", APIKey))
-            If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@secretKeyID", SecretKey))
+            params.Add(New SqlParameter("@withdrawExchangeID", ExchangeID))
+            params.Add(New SqlParameter("@withdrawAPIKey", APIKey))
+            If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@withdrawSecretKeyID", SecretKey))
             params.Add(New SqlParameter("@destinationWallet", Wallet))
             params.Add(New SqlParameter("@toCoinCode", CoinCode))
             params.Add(New SqlParameter("@fiatLimit7day", Limit7))

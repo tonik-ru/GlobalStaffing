@@ -21,8 +21,8 @@
 
         <div class="switch_tabs_component">
             <div class="switch_tabs">
-                <a class="switch_tab <%=If(hTabActive.Value = "Schedule", "active", "")%>" data-id="sw_schedule">Scheduled</a>
                 <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_debit">Credit/Debits</a>
+                <a class="switch_tab <%=If(hTabActive.Value = "Schedule", "active", "")%>" data-id="sw_schedule">Scheduled</a>
             </div>
 
             <div class="switch_tabs_content">

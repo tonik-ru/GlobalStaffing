@@ -28,6 +28,10 @@ Public Class Global_asax
                         SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
                         Response.Redirect("~/Login", True)
                         Exit Sub
+                    ElseIf SessionBasket.CurrentVisitor.Customer.User.ResetPassRequired Then
+                        SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
+                        Response.Redirect("~/Login?passreset=1", True)
+                        Exit Sub
                     ElseIf SessionBasket.CurrentVisitor.DeviceAuthorized = False Then
                         SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
                         Response.Redirect("~/Login?authonticate=1", True)

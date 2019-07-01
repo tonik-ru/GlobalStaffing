@@ -80,6 +80,7 @@ Public Class Visitor
                     .TwoFactorKeyID = DS.Tables(3).Rows(0).Item("twoFactorKeyID").ToString,
                     .Fname = DS.Tables(3).Rows(0).Item("fname").ToString,
                     .Lname = DS.Tables(3).Rows(0).Item("lname").ToString,
+                    .ResetPassRequired = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("passResetRequired")),
                     .AllowInvoices = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("AllowInvoices")),
                     .AllowProfiles = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("AllowProfiles")),
                     .AllowTransfer = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("AllowTransfer")),

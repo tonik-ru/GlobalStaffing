@@ -161,7 +161,13 @@ Public Class Transfer
         If T.PrivateInvoice.TotalNoFees = 0 Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = "Private Invoice is required"})
 
         If errors.Count = 0 Then
-            If T.Amount = 0 Then errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount is required"})
+            If T.Amount = 0 Then
+                errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount is required"})
+            ElseIf T.Amount < 10 Then
+                errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal or greater than 10"})
+            End If
+        End If
+        If errors.Count = 0 Then
             If T.PrivateInvoice.Total >= SessionBasket.AvailableFunds Then errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds"})
             If T.Amount <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = "Private Invoice Amount should equal Transfer Amount"})
         End If
@@ -181,6 +187,7 @@ Public Class Transfer
                 End If
             End If
         End If
+
 
         If errors.Count = 0 Then
             Response.Clear()

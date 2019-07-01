@@ -13,8 +13,11 @@ Public Class Login
             If IsPostBack = False Then
                 If Request.QueryString("authonticate") = "1" Then
                     RenderCode(SessionBasket.CurrentVisitor)
-                    mvLogin.ActiveViewIndex = 1
+                    mvLogin.ActiveViewIndex = 2
                     Master.ShowError("Additional Authentication Required")
+                ElseIf Request.QueryString("passreset") = "1" Then
+                    mvLogin.ActiveViewIndex = 1
+                    Master.ShowError("Password Reset Required")
                 Else
                     If Request.QueryString("permission") = "0" Then
                         Master.ShowError("You don't have required permission.")
@@ -35,9 +38,56 @@ Public Class Login
             Dim errors As String = V.Login(CN, txtUsername.Text, txtPassword.Text)
 
             If errors = "" Then
+                If V.Customer.User.ResetPassRequired Then
+                    mvLogin.ActiveViewIndex = 1
+                ElseIf V.DeviceAuthorized = False Then
+                    RenderCode(V)
+                    mvLogin.ActiveViewIndex = 2
+                Else
+                    If SessionBasket.WaitingURL = "" Then
+                        Response.Redirect("/", True)
+                    Else
+                        Response.Redirect(SessionBasket.WaitingURL, True)
+                    End If
+                End If
+            Else
+                divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & errors & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
+            End If
+        Catch ex As Exception
+            Master.ShowSystemError(ex.ToString)
+        End Try
+    End Sub
+
+    Private Sub butPass_Click(sender As Object, e As EventArgs) Handles butPass.Click
+        Try
+            Dim V As Visitor = SessionBasket.CurrentVisitor
+            Dim errors As String = ""
+
+            If String.IsNullOrEmpty(txtPasswordN.Text) Then
+                errors = "Password cannot be blank"
+            ElseIf txtPasswordN.Text <> txtPasswordC.Text Then
+                errors = "Password don't match"
+            ElseIf Common.ValidatePassword(txtPasswordN.Text) = False Then
+                errors = "Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit"
+            End If
+
+            If errors = "" Then
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.Customer.User.ID))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+                params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.Customer.User.ID))
+                params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(txtPasswordN.Text, Common.Key)))
+                params.Add(New SqlParameter("@passResetRequired", 0))
+
+                DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+                SessionBasket.CurrentVisitor.Customer.User.ResetPassRequired = False
+                SessionBasket.CurrentVisitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.CurrentVisitor
+
                 If V.DeviceAuthorized = False Then
                     RenderCode(V)
-                    mvLogin.ActiveViewIndex = 1
+                    mvLogin.ActiveViewIndex = 2
                 Else
                     If SessionBasket.WaitingURL = "" Then
                         Response.Redirect("/", True)
@@ -138,4 +188,5 @@ Public Class Login
             Master.ShowSystemError(ex.ToString)
         End Try
     End Sub
+
 End Class

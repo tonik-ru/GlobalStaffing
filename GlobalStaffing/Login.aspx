@@ -24,6 +24,26 @@
                 <asp:Button ID="butLogin" runat="server" Text="Login" CssClass="btn btn-primary" />
             </div>
         </asp:View>
+
+        <asp:View ID="viewResetPass" runat="server">
+            <div class="content_title">
+                <h2>Choose New Password</h2>
+            </div>
+
+            <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
+                <div class="form-group">
+                    <label for="exampleInputEmail1">New Password</label>
+                    <asp:TextBox ID="txtPasswordN" runat="server" CssClass="form-control"  aria-describedby="emailHelp" placeholder="New Password" TextMode="Password"></asp:TextBox>
+                    <small id="emailHelp" class="form-text text-muted">At least 8 characters long and include at least one Upper Case, Lower Case, and Digit</small>
+                </div>
+                <div class="form-group">
+                    <label for="exampleInputPassword1">Confirm Password</label>
+                    <asp:TextBox ID="txtPasswordC" runat="server" CssClass="form-control"  aria-describedby="emailHelp" placeholder="Confirm Password" TextMode="Password"></asp:TextBox>
+                </div>
+                <asp:Button ID="butPass" runat="server" Text="Proceed" CssClass="btn btn-primary" />
+            </div>
+        </asp:View>
+
         <asp:View ID="viewAuthonticate" runat="server">
             <div class="content_title">
                 <h2>Two-Factor Authentication</h2>

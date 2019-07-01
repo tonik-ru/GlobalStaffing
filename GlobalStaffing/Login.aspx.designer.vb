@@ -68,6 +68,42 @@ Partial Public Class Login
     Protected WithEvents butLogin As Global.System.Web.UI.WebControls.Button
     
     '''<summary>
+    '''viewResetPass control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents viewResetPass As Global.System.Web.UI.WebControls.View
+    
+    '''<summary>
+    '''txtPasswordN control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtPasswordN As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtPasswordC control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtPasswordC As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''butPass control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents butPass As Global.System.Web.UI.WebControls.Button
+    
+    '''<summary>
     '''viewAuthonticate control.
     '''</summary>
     '''<remarks>

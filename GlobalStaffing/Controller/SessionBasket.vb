@@ -203,7 +203,7 @@ Public Class SessionBasket
                     Try
                         Dim params As New List(Of SqlParameter)
                         params.Add(New SqlParameter("@customerID", CurrentVisitor.Customer.ID))
-                        DT = DB.ExecuteDT(CN, "c", params.ToArray)
+                        DT = DB.ExecuteDT(CN, "spGetAddresses", params.ToArray)
 
                         cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
 
@@ -647,8 +647,8 @@ Public Class SessionBasket
 
                 Try
                     types = New List(Of KeyValuePair(Of Integer, String))
-                    types.Add(New KeyValuePair(Of Integer, String)(1, "Wallet / Wallet"))
                     types.Add(New KeyValuePair(Of Integer, String)(2, "Binance / Wallet"))
+                    types.Add(New KeyValuePair(Of Integer, String)(1, "Wallet / Wallet"))
                     types.Add(New KeyValuePair(Of Integer, String)(3, "Exmo / Wallet"))
 
                     cache.Insert(key, types, New CreatePolicy(1440, True), True, False)

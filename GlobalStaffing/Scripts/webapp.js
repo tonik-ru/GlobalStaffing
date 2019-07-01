@@ -122,7 +122,12 @@ function gridEditRow(element, id, cloneFromId) {
     }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
         var errorBox = document.querySelector(".divError");
-        var errorData = JSON.parse(data.responseText);
+        var errorData
+        if (data.responseText == undefined)
+            errorData = JSON.parse(data)[0].Value;
+        else
+            errorData = JSON.parse(data.responseText)[0].Value;
+
         errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "</div>";
         errorBox.scrollIntoView({ behavior: 'smooth' });
     }

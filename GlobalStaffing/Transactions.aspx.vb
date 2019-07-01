@@ -46,8 +46,9 @@ Public Class Transactions
                 cboInvoice.Items.Add(New ListItem("Pending Public", "6"))
                 cboInvoice.Items.Add(New ListItem("Pending Private", "7"))
 
+                txtFromDate.Text = Today.AddDays(-3)
 
-                hTabActive.Value = "Schedule"
+                hTabActive.Value = "Debit"
             End If
 
             hAction.Value = ""
