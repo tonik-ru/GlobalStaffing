@@ -88,8 +88,8 @@ function postAjax(url, data, success, error) {
 var loading = document.querySelector(".loadingAnimation");
 function gridEditRow(element, id, cloneFromId) {
     loading ? loading.classList.add("visible") : void 0;
-    let el = element;
-    let title = "";
+    var el = element;
+    var title = "";
     var content = "";
 
     if (id != null && id != -1) {
@@ -110,6 +110,14 @@ function gridEditRow(element, id, cloneFromId) {
             width: 600,
             customclass: "editModule gridEdit",
             title: title,
+            onOpen: function () {
+                var load = el.getAttribute("data-load");
+                if (load != undefined && load != null) {
+                    if (load.indexOf("()") > -1) {
+                        eval(load);
+                    }
+                }
+            },
             onClose: function () {
                 if (document.querySelector(".gridRow.editing")) {
                     document.querySelector(".gridRow.editing").classList.remove("editing");
@@ -133,6 +141,41 @@ function gridEditRow(element, id, cloneFromId) {
     }
     );
 }
+
+function profilesEditXtra() {
+    var cboType = document.getElementById("cboType");
+    var cboWdrExchange = document.getElementById("cboWithdrawalExchange");
+    var txtAPIkey = document.getElementById("txtAPIkey");
+    var txtSecretKey = document.getElementById("txtSecretKey");
+    if (cboType) {
+        var selType = cboType.options[cboType.selectedIndex].value;
+        if (selType == "1") {
+            // 1 = wallet to wallet
+            cboWdrExchange.setAttribute("disabled", "disabled");
+            txtAPIkey.setAttribute("disabled", "disabled");
+            txtAPIkey.value = "";
+            txtSecretKey.setAttribute("disabled", "disabled");
+            txtSecretKey.value = "";
+        } else {
+            cboWdrExchange.removeAttribute("disabled");
+            txtAPIkey.removeAttribute("disabled");
+            txtSecretKey.removeAttribute("disabled");
+        }
+        if (cboWdrExchange) {
+            var selWdrl = cboWdrExchange.options[cboWdrExchange.selectedIndex].value;
+            if (selWdrl == "") {
+                txtAPIkey.setAttribute("disabled", "disabled");
+                txtAPIkey.value = "";
+                txtSecretKey.setAttribute("disabled", "disabled");
+                txtSecretKey.value = "";
+            } else {
+                txtAPIkey.removeAttribute("disabled");
+                txtSecretKey.removeAttribute("disabled");
+            }
+        }
+    }
+}
+
 
 function gridEditSave(x, id, formID, action) {
     var isGrid = true;
