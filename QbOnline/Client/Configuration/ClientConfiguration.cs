@@ -1,5 +1,8 @@
-﻿namespace QbOnline.Client.Configuration
+﻿using System;
+
+namespace QbOnline.Client.Configuration
 {
+    [Serializable]
     public class ClientConfiguration : IClientConfiguration
     {
         /// <summary>

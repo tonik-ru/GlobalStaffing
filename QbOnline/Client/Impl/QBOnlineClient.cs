@@ -9,6 +9,7 @@ using RestSharp;
 
 namespace QbOnline.Client.Impl
 {
+    [Serializable]
     public class QBOnlineClient : OAuth2Client
     {
         /// <summary>

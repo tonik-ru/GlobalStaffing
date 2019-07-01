@@ -1,7 +1,9 @@
-﻿using RestSharp;
+﻿using System;
+using RestSharp;
 
 namespace QbOnline.Client.Infrastructure
 {
+    [Serializable]
     public class RequestFactory : IRequestFactory
     {
         /// <summary>

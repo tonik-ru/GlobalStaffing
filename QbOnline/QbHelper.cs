@@ -70,31 +70,15 @@ namespace QbOnline
 
         #endregion
 
-        #region properties
-
-        private QBOnlineClient QbOnlineClient { get; set; }
-
-        #endregion
-
         #region Authorization
 
-        public ServiceContext InitializeQBOServiceContextUsingOAuth(string qbToken, string companyId, out string currentToken)
+        public ServiceContext InitializeQBOServiceContextUsingOAuth(QBOnlineClient qbOnlineClient)
         {
-            currentToken = "";
             try
             {
-                ClientConfiguration сlientConfiguration = GetClientConfig(companyId);
-
-                if (QbOnlineClient == null)
-                {
-                    QbOnlineClient = new QBOnlineClient(new RequestFactory(), сlientConfiguration);
-                    QbOnlineClient.GetCurrentToken(qbToken);
-                    currentToken = QbOnlineClient.RefreshToken;
-                }
-
-                OAuth2RequestValidator reqValidator = new OAuth2RequestValidator(QbOnlineClient?.AccessToken);
-                ServiceContext context = new ServiceContext(QbOnlineClient?.AccessToken,
-                    сlientConfiguration.RealmId, IntuitServicesType.QBO, reqValidator);
+                OAuth2RequestValidator reqValidator = new OAuth2RequestValidator(qbOnlineClient?.AccessToken);
+                ServiceContext context = new ServiceContext(qbOnlineClient?.AccessToken,
+                    ((ClientConfiguration)qbOnlineClient.Configuration).RealmId, IntuitServicesType.QBO, reqValidator);
                 //context.IppConfiguration.MinorVersion = new MinorVersion(){Qbo = "21"};
                 context.IppConfiguration.MinorVersion.Qbo = "8";
 
@@ -122,14 +106,10 @@ namespace QbOnline
             try
             {
                 ClientConfiguration сlientConfiguration = GetClientConfig(companyId);
+                var client = new QBOnlineClient(new RequestFactory(), сlientConfiguration);
+                client.GetCurrentToken(qbToken);
 
-                if (QbOnlineClient == null)
-                {
-                    QbOnlineClient = new QBOnlineClient(new RequestFactory(), сlientConfiguration);
-                    QbOnlineClient.GetCurrentToken(qbToken);
-                }
-
-                return QbOnlineClient.RefreshToken;
+                return client.RefreshToken;
             }
             catch (UnexpectedResponseException ex)
             {
@@ -146,17 +126,17 @@ namespace QbOnline
             try
             {
                 ClientConfiguration сlientConfiguration = GetClientConfig(companyId);
-                QbOnlineClient = new QBOnlineClient(new RequestFactory(), сlientConfiguration);
+                var client = new QBOnlineClient(new RequestFactory(), сlientConfiguration);
 
-                QbOnlineClient?.GetToken(new NameValueCollection
+                client?.GetToken(new NameValueCollection
                 {
                     {"code", code},
                     {"grant_type", "authorization_code"}
                 });
 
-                QbOnlineClient.GetCurrentToken(QbOnlineClient.RefreshToken);
+                client.GetCurrentToken(client.RefreshToken);
 
-                return QbOnlineClient.RefreshToken;
+                return client.RefreshToken;
             }
             catch (UnexpectedResponseException ex)
             {
@@ -267,7 +247,7 @@ namespace QbOnline
 
             if (names != null)
             {
-                var namesForIn = string.Join(",", names.Select(i=>$"'{i}'"));
+                var namesForIn = string.Join(",", names.Select(i => $"'{i}'"));
                 cmd += $" AND name IN ({namesForIn})";
             }
 
@@ -324,7 +304,7 @@ namespace QbOnline
                 Name = name,
                 AccountType = accountType,
                 AccountTypeSpecified = true,
-                AccountSubType = !string.IsNullOrEmpty(accountSubType) ? accountSubType : null,                
+                AccountSubType = !string.IsNullOrEmpty(accountSubType) ? accountSubType : null,
                 Classification = classification,
                 ClassificationSpecified = true
             };
@@ -407,7 +387,7 @@ namespace QbOnline
                 string salesAccountId = accounts.Find(i => string.Equals(i.Name, SaleAccount))?.Id;
                 if (string.IsNullOrEmpty(salesAccountId))
                 {
-                    salesAccountId = InsertAccount(context,AccountTypeEnum.Income, AccountClassificationEnum.Asset, SaleAccount, SalesOfProductIncomeSubType);
+                    salesAccountId = InsertAccount(context, AccountTypeEnum.Income, AccountClassificationEnum.Asset, SaleAccount, SalesOfProductIncomeSubType);
                 }
 
                 string customerId = string.Empty;
@@ -441,7 +421,7 @@ namespace QbOnline
                 line.Description = IncomeItem;
 
                 SalesItemLineDetail lineDetail = new SalesItemLineDetail();
-                lineDetail.ItemRef = new ReferenceType { name =  IncomeItem ,Value = lineItemId };
+                lineDetail.ItemRef = new ReferenceType { name = IncomeItem, Value = lineItemId };
                 lineDetail.Qty = 1;
                 lineDetail.QtySpecified = true;
                 line.AnyIntuitObject = lineDetail;
@@ -738,7 +718,7 @@ namespace QbOnline
                     paymentMethodId = CreatePaymentMethod(context, syncOrder.Coin);
 
                 var accounts = GetCategoriesList(context,
-                    names: new List<string> {CashOnHand, Discount, Tax, ExchangeFee, TransferFee});
+                    names: new List<string> { CashOnHand, Discount, Tax, ExchangeFee, TransferFee });
 
                 string accountId = accounts.Find(i => string.Equals(i.Name, CashOnHand))?.Id;
                 if (string.IsNullOrEmpty(accountId))

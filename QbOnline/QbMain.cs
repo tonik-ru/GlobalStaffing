@@ -25,53 +25,50 @@ namespace QbOnline
         public QBOnlineClient InitilizeQbClient(string token, string companyId) {
             ClientConfiguration сlientConfiguration = QbHelper.GetClientConfig(companyId);
 
-            var QbOnlineClient = new QBOnlineClient(new RequestFactory(), сlientConfiguration);
-            QbOnlineClient.GetCurrentToken(token);
-            return QbOnlineClient;
+            var qbOnlineClient = new QBOnlineClient(new RequestFactory(), сlientConfiguration);
+            qbOnlineClient.GetCurrentToken(token);
+            return qbOnlineClient;
         }
 
-        public List<QbVendor> GetVendors(QBOnlineClient QbOnlineClient)
+        public List<QbVendor> GetVendors(QBOnlineClient qbOnlineClient)
         {
             var provider = new QbHelper();
-            var context //= provider.InitializeQBOServiceContextUsingOAuth(token, companyId, out token);
+            var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
             return provider.GetVendors(context);
         }
 
-        public List<QbAccount> GetCategoriesList(string token, string companyId)
+        public List<QbAccount> GetCategoriesList(QBOnlineClient qbOnlineClient)
         {
             var provider = new QbHelper();
-            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId, out token);
+            var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
             return provider.GetCategoriesList(context);
         }
 
-        public List<QbPaymentMethod> GetPaymentMethodsList(string token, string companyId)
+        public List<QbPaymentMethod> GetPaymentMethodsList(QBOnlineClient qbOnlineClient)
         {
             var provider = new QbHelper();
-            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId, out token);
+            var context = provider.InitializeQBOServiceContextUsingOAuth(null);
             return provider.GetPaymentMethodsList(context);
         }
 
-        public string InsertPurchaseOrder(string token, string companyId, DataItems.SyncOrder syncOrder, out string currentToken)
+        public string InsertPurchaseOrder(QBOnlineClient qbOnlineClient, DataItems.SyncOrder syncOrder)
         {
             var provider = new QbHelper();
-            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId, out token);
-            currentToken = token;
+            var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
             return provider.InsertPurchaseOrder(context, syncOrder);
         }
 
-        public string InsertSalesReceipt(string token, string companyId, DataItems.SyncOrder syncOrder, out string currentToken)
+        public string InsertSalesReceipt(QBOnlineClient qbOnlineClient, DataItems.SyncOrder syncOrder)
         {
             var provider = new QbHelper();
-            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId, out token);
-            currentToken = token;
+            var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
             return provider.InsertSalesReceipt(context, syncOrder);
         }
 
-        public string InsertPayment(string token, string companyId, DataItems.SyncOrder syncOrder, out string currentToken)
+        public string InsertPayment(QBOnlineClient qbOnlineClient, DataItems.SyncOrder syncOrder)
         {
             var provider = new QbHelper();
-            var context = provider.InitializeQBOServiceContextUsingOAuth(token, companyId, out token);
-            currentToken = token;
+            var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
             return provider.InsertPayment(context, syncOrder);
         }
 
