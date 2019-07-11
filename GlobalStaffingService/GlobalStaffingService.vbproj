@@ -80,6 +80,7 @@
     <Import Include="System.Threading.Tasks" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DestinationProfile.vb" />
     <Compile Include="HandlerBase.vb" />
     <Compile Include="IncomingTransactionHandler.vb" />
     <Compile Include="Logger.vb" />

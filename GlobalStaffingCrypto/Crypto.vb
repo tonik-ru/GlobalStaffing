@@ -68,8 +68,15 @@ Public Class Crypto
         End Get
     End Property
 
-    Public Shared Async Function Exchange(fromAddress As String, privateKey As String, toAddress As String, fromCoin As CryptoCoin, toCoin As CryptoCoin, deadline As Date, urgency As Integer, amount As Decimal, outputAmount As Decimal) As Task(Of ExchangeTaskResult)
+    Public Shared Async Function Exchange(fromAddress As String, privateKey As String, toAddress As String, fromCoin As CryptoCoin, toCoin As CryptoCoin, deadline As Date, urgency As Integer, amount As Decimal, outputAmount As Decimal, Optional coinBaseApi As String = Nothing, Optional coinBaseSecret As String = Nothing, Optional withdrawToBank As Boolean = False) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
+        Dim bankInfo As ExchangeService.ExchangeApi = Nothing
+        If withdrawToBank AndAlso Not String.IsNullOrEmpty(coinBaseApi) Then
+            bankInfo = New ExchangeService.ExchangeApi With {
+                .ApiKey = coinBaseApi,
+                .ApiSecret = coinBaseSecret
+            }
+        End If
         Dim req As New ExchangeService.CreateExchangeTaskRequest With {
             .Amount = amount,
             .OutputAmount = outputAmount,
@@ -83,7 +90,9 @@ Public Class Crypto
             .OuputContractAddress = toCoin.ContractAddress,
             .ToAddress = toAddress,
             .Urgency = urgency + 1,
-            .WalletPrivateKey = privateKey
+            .WalletPrivateKey = privateKey,
+            .BankExchangeInfo = bankInfo,
+            .WithdrawToBank = bankInfo IsNot Nothing AndAlso withdrawToBank
             }
 
         Dim res = Await ec.CreateExchangeTaskAsync(req).ConfigureAwait(False)
@@ -100,14 +109,14 @@ Public Class Crypto
         ret.TaskID = status.ExchangeTaskId
         ret.EstimatedFinishDate = status.EstimatedFinishDate
         ret.PercentDone = status.DonePercent
-        ret.txID = status.WithdrawTxId
+        ret.txID = status.Withdrawal.TxId
         ret.Amount = status.Amount
         ret.SentAmount = status.SentAmount
-        ret.ExchangeAmount = status.ExchangeAmount
+        ret.ExchangeAmount = status.Withdrawal.Amount
         ret.LeftAmount = status.LeftAmount
         ret.LockedAmount = status.LockedAmount
         ret.ProcessedAmount = status.ProcessedAmount
-        ret.WithdrawDate = status.WithdrawDate
+        ret.WithdrawDate = status.Withdrawal.Date
         If status.State = ExchangeService.ExchangeTaskState.New Then ret.Status = ExchangeTaskStatus.StatusNew
         If status.State = ExchangeService.ExchangeTaskState.Cancelled Then ret.Status = ExchangeTaskStatus.StatusCancelled
         Return ret

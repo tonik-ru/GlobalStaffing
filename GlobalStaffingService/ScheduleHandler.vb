@@ -7,25 +7,18 @@ Imports GlobalStaffingService
 Public Class ScheduleHandler
     Inherits HandlerBase
 
-    Shared Property ethcoin As New CryptoCoin With {.CoinCode = "eth", .Decimals = 18, .ContractAddress = ""}
-    Private Property Profiles As List(Of Profile)
+    Private Property Profiles As List(Of DestinationProfile)
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-            ' Commented out for presentation
-            ' Uncomment when continue developing
-            '
-            '
-            '
-            '
-            'Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetSchedules", {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
-            'If DT.Rows.Count > 0 Then
-            '    Dim dtProfiles = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetProfiles", {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
-            '    Profiles = dtProfiles.Select.Select(Function(x) New Profile(x)).ToList
-            '    Dim sList = DT.Select.Select(Function(x) New Schedule(x)).ToList
-            '    Dim tasks = sList.Select(Function(x) ProcessScheduleAsync(x))
-            '    Await Task.WhenAll(tasks).ConfigureAwait(False)
-            'End If
+            Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetSchedules", {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
+            If DT.Rows.Count > 0 Then
+                Dim dtProfiles = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetProfiles", {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
+                Profiles = dtProfiles.Select.Select(Function(x) New DestinationProfile(x)).ToList
+                For Each R As DataRow In DT.Rows ' execute one by one, not simultaneously
+                    Await ProcessScheduleAsync(New Schedule(R))
+                Next
+            End If
         Catch ex As Exception
             Logger.Log("ScheduleHandler.RunAsync", ex)
         End Try
@@ -36,50 +29,51 @@ Public Class ScheduleHandler
             If S.NextTransaction <= Now Then
                 Dim P = Profiles.FirstOrDefault(Function(x) x.ID = S.ProfileID)
                 If P IsNot Nothing Then
-                    Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.CoinCode)
-                    If coin.Decimals < 0 Then
-                        Await GlobalStaffingCrypto.Crypto.GetCoinDecimalsAsync(coin)
-                    End If
-                    Dim bal = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, coin)
-                    Dim balance As Decimal = CDec(bal) / CDec(Math.Pow(10, coin.Decimals))
-                    Dim ethBalance As Decimal
-                    If coin.CoinCode <> "eth" Then
-                        bal = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, ethcoin)
-                        ethBalance = CDec(bal) / CDec(Math.Pow(10, ethcoin.Decimals))
-                    Else
-                        ethBalance = balance
-                    End If
-                    Dim amount = S.Amount
-                    Dim estimateFee = CDec((Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(P.destination, coin, amount).ConfigureAwait(False)))
-                    If coin.CoinCode = "eth" Then
-                        amount += estimateFee
-                    End If
-                    If balance >= amount AndAlso ethBalance >= estimateFee Then
+                    'Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.CoinCode)
+                    'If coin Is Nothing Then Return
+                    'If coin.Decimals < 0 Then
+                    '    Await GlobalStaffingCrypto.Crypto.GetCoinDecimalsAsync(coin)
+                    'End If
 
-                    End If
+                    Dim pList As New List(Of SqlParameter)
+                    pList.Add(New SqlParameter("@id", -1))
+                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                    pList.Add(New SqlParameter("@fromWallet", IncomingAddress))
+                    pList.Add(New SqlParameter("@toWallet", P.toAddress))
+                    pList.Add(New SqlParameter("@fromCoinCode", S.CoinCode))
+                    pList.Add(New SqlParameter("@toCoinCode", P.toCoinCode))
+                    pList.Add(New SqlParameter("@fromAmountFiat", S.Amount))
+                    pList.Add(New SqlParameter("@type", S.TransactionType))
+                    pList.Add(New SqlParameter("@confirmStatus", 1))
+                    pList.Add(New SqlParameter("@confirmDate", Now))
+                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                    Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray())
+                    Dim txID As Integer = dt.Rows(0)("id")
+
+
+                    'Dim bal = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, coin)
+                    'Dim balance As Decimal = CDec(bal) / CDec(Math.Pow(10, coin.Decimals))
+                    'Dim ethBalance As Decimal
+                    'If coin.CoinCode <> "eth" Then
+                    '    bal = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, ethcoin)
+                    '    ethBalance = CDec(bal) / CDec(Math.Pow(10, ethcoin.Decimals))
+                    'Else
+                    '    ethBalance = balance
+                    'End If
+                    'Dim amount = S.Amount
+                    'Dim estimateFee = CDec((Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(P.toAddress, coin, amount).ConfigureAwait(False)))
+                    'If coin.CoinCode = "eth" Then
+                    '    amount += estimateFee
+                    'End If
+                    'If balance >= amount AndAlso ethBalance >= estimateFee Then
+
+                    'End If
                 End If
             End If
         Catch ex As Exception
             Logger.Log("ScheduleHandler.ProcessScheduleAsync", ex)
         End Try
     End Function
-
-    Friend Class Profile
-        Public Sub New(R As DataRow)
-
-        End Sub
-        Public Property ID As Integer
-        Public Property addressID As Integer
-        Public Property TransactionType As Integer
-        Public Property apiKey As String
-        Public Property secretKey As String
-        Public Property destination As String
-        Public Property toCoinCode As String
-        Public Property createDate As Date
-        Public Property fiatLimit7Day As Decimal
-        Public Property fiatLimit30Day As Decimal
-        Public Property Locked As Boolean
-    End Class
 
     Friend Class Schedule
 

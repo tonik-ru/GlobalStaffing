@@ -15,6 +15,7 @@ Public Class IncomingTransactionHandler
 
                 For Each T In trans
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
+                    Dim fromAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.Coin.CoinCode, FiatCode, CoinAmount).ConfigureAwait(False)
                     pList.Clear()
                     pList.Add(New SqlParameter("@id", -1))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -22,7 +23,7 @@ Public Class IncomingTransactionHandler
                     pList.Add(New SqlParameter("@toWallet", T.To))
                     pList.Add(New SqlParameter("@coinCode", T.Coin.CoinCode))
                     pList.Add(New SqlParameter("@amount", CoinAmount))
-                    pList.Add(New SqlParameter("@amountFiat", Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.Coin.CoinCode, FiatCode, CoinAmount).ConfigureAwait(False)))
+                    pList.Add(New SqlParameter("@amountFiat", fromAmountFiat))
                     'pList.Add(New SqlParameter("@type", 1))
                     pList.Add(New SqlParameter("@txID", T.TxID))
                     pList.Add(New SqlParameter("@confirmStatus", 2))
@@ -34,6 +35,26 @@ Public Class IncomingTransactionHandler
                     Dim oldID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("oldID"))
 
                     If Not dt.Rows(0).IsNull("id") Then
+                        If oldID <> -1 Then
+                            Dim newInvoice As New GlobalStaffing.Invoice() With {
+                            .ID = -1,
+                            .Items = New List(Of GlobalStaffing.InvoiceItem),
+                            .Discount = 0,
+                            .ExchangeFee = 0,
+                            .NetworkFee = 0,
+                            .Tax = 0,
+                            .Shipping = 0,
+                            .Memo = ""}
+                            newInvoice.Items.Add(New GlobalStaffing.InvoiceItem() With {
+                            .ID = -1,
+                            .Item = T.Coin.CoinCode + " deposit",
+                            .Description = "",
+                            .Price = fromAmountFiat,
+                            .Qty = 1})
+                            Await newInvoice.SaveAsync(CN, CustomerID, 1, newID).ConfigureAwait(False)
+                            newInvoice.ID = -1
+                            Await newInvoice.SaveAsync(CN, CustomerID, 2, newID).ConfigureAwait(False)
+                        End If
                         pList.Clear()
                         pList.Add(New SqlParameter("@customerID", CustomerID))
                         pList.Add(New SqlParameter("@type", -1))

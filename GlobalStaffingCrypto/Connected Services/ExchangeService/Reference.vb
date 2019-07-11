@@ -31,6 +31,9 @@ Namespace ExchangeService
         Private AmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private BankExchangeInfoField As ExchangeService.ExchangeApi
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private DeadlineField As Date
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -63,6 +66,9 @@ Namespace ExchangeService
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private WalletPrivateKeyField As String
         
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private WithdrawToBankField As Boolean
+        
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
             Get
@@ -82,6 +88,19 @@ Namespace ExchangeService
                 If (Me.AmountField.Equals(value) <> true) Then
                     Me.AmountField = value
                     Me.RaisePropertyChanged("Amount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property BankExchangeInfo() As ExchangeService.ExchangeApi
+            Get
+                Return Me.BankExchangeInfoField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.BankExchangeInfoField, value) <> true) Then
+                    Me.BankExchangeInfoField = value
+                    Me.RaisePropertyChanged("BankExchangeInfo")
                 End If
             End Set
         End Property
@@ -229,6 +248,82 @@ Namespace ExchangeService
             End Set
         End Property
         
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property WithdrawToBank() As Boolean
+            Get
+                Return Me.WithdrawToBankField
+            End Get
+            Set
+                If (Me.WithdrawToBankField.Equals(value) <> true) Then
+                    Me.WithdrawToBankField = value
+                    Me.RaisePropertyChanged("WithdrawToBank")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="ExchangeApi", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class ExchangeApi
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ApiKeyField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ApiSecretField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ApiKey() As String
+            Get
+                Return Me.ApiKeyField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ApiKeyField, value) <> true) Then
+                    Me.ApiKeyField = value
+                    Me.RaisePropertyChanged("ApiKey")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ApiSecret() As String
+            Get
+                Return Me.ApiSecretField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ApiSecretField, value) <> true) Then
+                    Me.ApiSecretField = value
+                    Me.RaisePropertyChanged("ApiSecret")
+                End If
+            End Set
+        End Property
+        
         Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
         
         Protected Sub RaisePropertyChanged(ByVal propertyName As String)
@@ -245,6 +340,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         Binance = 1
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Coinbase = 2
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -348,9 +446,6 @@ Namespace ExchangeService
         Private EstimatedFinishDateField As Date
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ExchangeAmountField As Decimal
-        
-        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ExchangeTaskIdField As Integer
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -369,10 +464,10 @@ Namespace ExchangeService
         Private StateField As ExchangeService.ExchangeTaskState
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private WithdrawDateField As System.Nullable(Of Date)
+        Private WithdrawalField As ExchangeService.WithdrawInfo
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private WithdrawTxIdField As String
+        Private WithdrawalToBankField As ExchangeService.WithdrawInfo
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -419,19 +514,6 @@ Namespace ExchangeService
                 If (Me.EstimatedFinishDateField.Equals(value) <> true) Then
                     Me.EstimatedFinishDateField = value
                     Me.RaisePropertyChanged("EstimatedFinishDate")
-                End If
-            End Set
-        End Property
-        
-        <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property ExchangeAmount() As Decimal
-            Get
-                Return Me.ExchangeAmountField
-            End Get
-            Set
-                If (Me.ExchangeAmountField.Equals(value) <> true) Then
-                    Me.ExchangeAmountField = value
-                    Me.RaisePropertyChanged("ExchangeAmount")
                 End If
             End Set
         End Property
@@ -515,27 +597,122 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property WithdrawDate() As System.Nullable(Of Date)
+        Public Property Withdrawal() As ExchangeService.WithdrawInfo
             Get
-                Return Me.WithdrawDateField
+                Return Me.WithdrawalField
             End Get
             Set
-                If (Me.WithdrawDateField.Equals(value) <> true) Then
-                    Me.WithdrawDateField = value
-                    Me.RaisePropertyChanged("WithdrawDate")
+                If (Object.ReferenceEquals(Me.WithdrawalField, value) <> true) Then
+                    Me.WithdrawalField = value
+                    Me.RaisePropertyChanged("Withdrawal")
                 End If
             End Set
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property WithdrawTxId() As String
+        Public Property WithdrawalToBank() As ExchangeService.WithdrawInfo
             Get
-                Return Me.WithdrawTxIdField
+                Return Me.WithdrawalToBankField
             End Get
             Set
-                If (Object.ReferenceEquals(Me.WithdrawTxIdField, value) <> true) Then
-                    Me.WithdrawTxIdField = value
-                    Me.RaisePropertyChanged("WithdrawTxId")
+                If (Object.ReferenceEquals(Me.WithdrawalToBankField, value) <> true) Then
+                    Me.WithdrawalToBankField = value
+                    Me.RaisePropertyChanged("WithdrawalToBank")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="WithdrawInfo", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class WithdrawInfo
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AmountField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private DateField As Date
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private TxIdField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private WithdrawStatusField As ExchangeService.WithdrawStatus
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Amount() As Decimal
+            Get
+                Return Me.AmountField
+            End Get
+            Set
+                If (Me.AmountField.Equals(value) <> true) Then
+                    Me.AmountField = value
+                    Me.RaisePropertyChanged("Amount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property [Date]() As Date
+            Get
+                Return Me.DateField
+            End Get
+            Set
+                If (Me.DateField.Equals(value) <> true) Then
+                    Me.DateField = value
+                    Me.RaisePropertyChanged("Date")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property TxId() As String
+            Get
+                Return Me.TxIdField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.TxIdField, value) <> true) Then
+                    Me.TxIdField = value
+                    Me.RaisePropertyChanged("TxId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property WithdrawStatus() As ExchangeService.WithdrawStatus
+            Get
+                Return Me.WithdrawStatusField
+            End Get
+            Set
+                If (Me.WithdrawStatusField.Equals(value) <> true) Then
+                    Me.WithdrawStatusField = value
+                    Me.RaisePropertyChanged("WithdrawStatus")
                 End If
             End Set
         End Property
@@ -558,7 +735,36 @@ Namespace ExchangeService
         [New] = 0
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Done = 50
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
         Cancelled = 100
+    End Enum
+    
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="WithdrawStatus", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
+    Public Enum WithdrawStatus As Integer
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        EmailSent = 0
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Cancelled = 1
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        AwaitingApproval = 2
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Rejected = 3
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Processing = 4
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Failure = 5
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Completed = 6
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0"),  _
