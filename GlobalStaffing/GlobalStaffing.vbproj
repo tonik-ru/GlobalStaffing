@@ -19,12 +19,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -183,11 +180,14 @@
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.vb</LastGenOutput>
     </None>
+    <Content Include="Contact.aspx" />
     <Content Include="Content\images\home-bannerbg.png" />
     <Content Include="invoiceitemtemplate.html" />
     <Content Include="invoicetemplate.html" />
     <Content Include="logo.png" />
+    <Content Include="Privacy.aspx" />
     <Content Include="Scripts\overlaybox.js" />
+    <Content Include="Terms.aspx" />
     <Content Include="Transactions.aspx" />
     <Content Include="Content\icons\demo.html" />
     <Content Include="Content\icons\icons.svg" />
@@ -274,6 +274,13 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Compile>
+    <Compile Include="Contact.aspx.designer.vb">
+      <DependentUpon>Contact.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Contact.aspx.vb">
+      <DependentUpon>Contact.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
     <Compile Include="Controller\CoinRates.vb" />
     <Compile Include="Controller\DB.vb" />
     <Compile Include="Controller\Encryptor.vb" />
@@ -281,6 +288,20 @@
     <Compile Include="Controller\Invoice.vb" />
     <Compile Include="Controller\InvoiceItem.vb" />
     <Compile Include="Controller\NewTransfer.vb" />
+    <Compile Include="Privacy.aspx.designer.vb">
+      <DependentUpon>Privacy.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Privacy.aspx.vb">
+      <DependentUpon>Privacy.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="Terms.aspx.designer.vb">
+      <DependentUpon>Terms.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Terms.aspx.vb">
+      <DependentUpon>Terms.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
     <Compile Include="Transactions.aspx.designer.vb">
       <DependentUpon>Transactions.aspx</DependentUpon>
     </Compile>

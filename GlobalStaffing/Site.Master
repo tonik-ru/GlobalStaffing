@@ -207,7 +207,7 @@
             </asp:ContentPlaceHolder>
 
             <footer class="w100">
-                <p>&copy; <%: DateTime.Now.Year %> - Global Staffing</p>
+                <p>&copy; <%: DateTime.Now.Year %> - Global Staffing   <a href="/terms">Terms Of Use</a> <a href="/privacy">Privacy Policy</a> <a href="/contact">Contact Us</a></p>
             </footer>
         </div>
     </form>

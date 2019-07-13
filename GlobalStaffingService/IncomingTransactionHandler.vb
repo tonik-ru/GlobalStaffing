@@ -47,7 +47,7 @@ Public Class IncomingTransactionHandler
                             .Memo = ""}
                             newInvoice.Items.Add(New GlobalStaffing.InvoiceItem() With {
                             .ID = -1,
-                            .Item = T.Coin.CoinCode + " deposit",
+                            .Item = "Deposit USD to " + T.Coin.CoinCode,
                             .Description = "",
                             .Price = fromAmountFiat,
                             .Qty = 1})
