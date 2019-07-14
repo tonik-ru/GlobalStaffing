@@ -1,15 +1,27 @@
 ﻿<%@ Page Title="Contact Us" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Contact.aspx.vb" Inherits="GlobalStaffing.Contact" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-    <div Class="grid_regular borderRadius shadow-normal">
+
+    <div class="content_title wMod">
         <h2><%: Title %></h2>
+    </div>
 
-        Name <asp:TextBox ID="txtName" runat="server"></asp:TextBox>
-        
-        Email Address <span style="display:none"><input id="txtEmail" name="txtEmail" type="email" value="" /></span> <asp:TextBox ID="txtFrom" type="email" runat="server"></asp:TextBox>
-        
-        Message <asp:TextBox ID="txtMessage" Columns="40" Rows="5" runat="server" TextMode="MultiLine" MaxLength="1000"></asp:TextBox>
+    <div class="form_regular borderRadius shadow-normal">        
+        <div class="form-group">
+            <label for="txtName">Your Name:</label>
+             <asp:TextBox ID="txtName" runat="server" type="name" CssClass="form-control" placeholder="Your name"></asp:TextBox>
+        </div>
+        <div class="form-group">
+            <label for="txtEmail">Your Email Address:</label>
+            <span style="display:none"><input id="txtEmail" name="txtEmail" type="email" value="" /></span>
+            <asp:TextBox ID="txtFrom" type="email" runat="server" CssClass="form-control" placeholder="Your email address"></asp:TextBox>
+        </div>
 
-        <asp:Button ID="butMessage" runat="server" Text="Send Message" />
+        <div class="form-group">
+            <label for="txtMessage">Your Message:</label>
+            <asp:TextBox ID="txtMessage" CssClass="form-control" Columns="40" Rows="5" runat="server" TextMode="MultiLine" MaxLength="1000"></asp:TextBox>
+        </div>
+               
+        <asp:Button ID="butMessage" runat="server" Text="Send Message" CssClass="btn btn-primary" />
     </div>
 
 </asp:Content>

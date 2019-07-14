@@ -98,50 +98,62 @@
             <div class="content_title">
                 <h4>Customer Info</h4>
             </div>
-            <table width="100%" cellpadding="3" style="max-width:600px;">
-                <tr>
-                    <td valign="top" width="300px" style="white-space: nowrap">
-                        Balance Wallet <asp:TextBox ID="txtWallet" runat="server" CssClass="form-control"></asp:TextBox>
-                        <br />
-                        Private Key <asp:TextBox ID="txtPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
-                        <br />
-                        Service Wallet <asp:TextBox ID="txtServiceWallet" runat="server" CssClass="form-control"></asp:TextBox>
-                        <br />
-                    </td>
-                    <td valign="top" style="white-space: nowrap">
-                        Service Fee %<asp:TextBox ID="txtServiceFee" runat="server" CssClass="form-control"></asp:TextBox>
-                        <br />
-                        Tax Fee %<asp:TextBox ID="txtTaxFee" runat="server" CssClass="form-control"></asp:TextBox>
-                        <br />
-                        Exchange Fee %<asp:TextBox ID="txtExchangeFee" runat="server" CssClass="form-control"></asp:TextBox>
-                    </td>
-                </tr>
-            </table>
-            <input id="butSaveCustomer" type="button" value="Save" onclick="javascript:void(saveCustomer())" class="btn btn-primary" style="margin-top:20px; margin-bottom:40px;" />
+
+            <div class="form_regular fl cb borderRadius shadow-normal">        
+                <div class="form-group">
+                    <label for="txtWallet">Balance Wallet:</label>
+                    <asp:TextBox ID="txtWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                </div>
+                <div class="form-group">
+                    <label for="txtPrivateKey">Private Key:</label>
+                    <asp:TextBox ID="txtPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
+                </div>
+                <div class="form-group">
+                    <label for="txtServiceWallet">Service Wallet:</label>
+                    <asp:TextBox ID="txtServiceWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                </div>
+                <div class="form-group">
+                    <label for="txtServiceFee">Service Fee %:</label>
+                    <asp:TextBox ID="txtServiceFee" runat="server" CssClass="form-control"></asp:TextBox>
+                </div>
+                <div class="form-group">
+                    <label for="txtTaxFee">Tax Fee %:</label>
+                    <asp:TextBox ID="txtTaxFee" runat="server" CssClass="form-control"></asp:TextBox>
+                </div>
+                <div class="form-group">
+                    <label for="txtExchangeFee">Exchange Fee %:</label>
+                    <asp:TextBox ID="txtExchangeFee" runat="server" CssClass="form-control"></asp:TextBox>
+                </div>
+                <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary" />
+            </div>
         </div>
+
+        <br><br>
 
         <div class="content_title">
             <h4>Quickbooks Info</h4>
         </div>
-        <table width="100%" cellpadding="3" style="max-width:600px;">
-            <tr>
-                <td valign="top" width="300px"  style="white-space: nowrap">
-                    Accounting Company Public ID<asp:TextBox ID="txtCompanyPublic" runat="server" CssClass="form-control"></asp:TextBox> 
-                    <%If txtCompanyPublic.Text = "" Then  %>
-                    <button id="butPublicToken" type="button" onclick="getQBURL(1)" >Get Token</button>
-                    <%End if %>
-                </td>
-                <td valign="top" width="300px"  style="white-space: nowrap">
-                    Accounting Company Private ID<asp:TextBox ID="txtCompanyPrivate" runat="server" CssClass="form-control"></asp:TextBox> 
-                    <%If txtCompanyPrivate.Text = "" Then  %>
-                    <button id="butPrivateToken" type="button" onclick="getQBURL(2)" >Get Token</button>
-                    <%End if %>
-                </td>
-            </tr>
-            <tr>
-                <td><a href="javascript:void(qbReset())">reset quickbooks cache</a></td>
-            </tr>
-        </table>
+
+        <div class="form_regular fl cb borderRadius shadow-normal">        
+            <div class="form-group">
+                <label for="txtCompanyPublic">Accounting Company Public ID:</label>
+                <asp:TextBox ID="txtCompanyPublic" runat="server" CssClass="form-control"></asp:TextBox> 
+                <%If txtCompanyPublic.Text = "" Then  %>
+                <button id="butPublicToken" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
+                <%End if %>
+            </div>
+            <hr>
+            <div class="form-group">
+                <label for="txtCompanyPrivate">Accounting Company Private ID:</label>
+                <asp:TextBox ID="txtCompanyPrivate" runat="server" CssClass="form-control"></asp:TextBox> 
+                <%If txtCompanyPrivate.Text = "" Then  %>
+                <button id="butPrivateToken" type="button" onclick="getQBURL(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
+                <%End if %>
+            </div>
+            <hr>
+            <a href="javascript:void(qbReset())" class="btn btn-primary black wire">Reset QuickBooks Cache</a>
+        </div>
+
 
     </ContentTemplate>
     </asp:UpdatePanel>
