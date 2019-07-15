@@ -1,10 +1,13 @@
-﻿Public Class DestinationProfile
+﻿Imports System.Configuration
+Imports VaultClient
+
+Public Class DestinationProfile
     Public Sub New(R As DataRow)
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
         addressID = GlobalStaffing.Common.ConvertInteger(R("addressID"))
         Type = GlobalStaffing.Common.ConvertInteger(R("type"))
         withdrawApiKey = GlobalStaffing.Common.ConvertString(R("withdrawApiKey"))
-        withdrawSecretKeyID = GlobalStaffing.Common.ConvertString(R("withdrawSecretKeyID"))
+        withdrawSecretKeyID = GetSecretKey(GlobalStaffing.Common.ConvertString(R("withdrawSecretKeyID")))
         withdrawExchangeID = GlobalStaffing.Common.ConvertInteger(R("withdrawExchangeID"))
         withdrawBankID = GlobalStaffing.Common.ConvertInteger(R("withdrawBankID"))
         toAddress = GlobalStaffing.Common.ConvertString(R("destinationWallet"))
@@ -28,4 +31,18 @@
     Public Property fiatLimit30Day As Decimal
     Public Property Locked As Boolean
 
+    Private Function GetSecretKey(keyID As String) As String
+        'Return privateKeyID
+        If String.IsNullOrEmpty(keyID) = False Then
+            Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+
+            Return vault.GetString(0, New StorageKey(keyID))
+        Else
+            Return ""
+        End If
+    End Function
 End Class
