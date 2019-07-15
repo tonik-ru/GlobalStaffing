@@ -22,7 +22,8 @@ namespace QbOnline
 
         #region Sync Methods
 
-        public QBOnlineClient InitilizeQbClient(string token, string companyId) {
+        public QBOnlineClient InitilizeQbClient(string token, string companyId)
+        {
             ClientConfiguration сlientConfiguration = QbHelper.GetClientConfig(companyId);
 
             var qbOnlineClient = new QBOnlineClient(new RequestFactory(), сlientConfiguration);
@@ -70,6 +71,14 @@ namespace QbOnline
             var provider = new QbHelper();
             var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
             return provider.InsertPayment(context, syncOrder);
+        }
+
+        public string CreateVendor(QBOnlineClient qbOnlineClient, string name, string companyName = "", string phone = "", string country = "", string city = "",
+           string state = "", string zip = "", string address1 = "", string address2 = "")
+        {
+            var provider = new QbHelper();
+            var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
+            return provider.CreateVendor(context, name, companyName, phone, country, city, state, zip, address1, address2);
         }
 
         #endregion
