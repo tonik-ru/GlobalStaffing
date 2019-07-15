@@ -6,6 +6,7 @@
         withdrawApiKey = GlobalStaffing.Common.ConvertString(R("withdrawApiKey"))
         withdrawSecretKeyID = GlobalStaffing.Common.ConvertString(R("withdrawSecretKeyID"))
         withdrawExchangeID = GlobalStaffing.Common.ConvertInteger(R("withdrawExchangeID"))
+        withdrawBankID = GlobalStaffing.Common.ConvertInteger(R("withdrawBankID"))
         toAddress = GlobalStaffing.Common.ConvertString(R("destinationWallet"))
         toCoinCode = GlobalStaffing.Common.ConvertString(R("toCoinCode"))
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
@@ -19,6 +20,7 @@
     Public Property withdrawApiKey As String
     Public Property withdrawSecretKeyID As String
     Public Property withdrawExchangeID As Integer
+    Public Property withdrawBankID As String
     Public Property toAddress As String
     Public Property toCoinCode As String
     Public Property createDate As Date

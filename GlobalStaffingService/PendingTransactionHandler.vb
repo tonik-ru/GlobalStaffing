@@ -119,6 +119,7 @@ Public Class PendingTransactionHandler
                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                 End If
             ElseIf inv IsNot Nothing Then ' Wallet to binance
+                Dim P = Profiles.FirstOrDefault(Function(x) x.ID = profileID)
                 Dim fromCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = fromCoinCode)
                 Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = toCoinCode)
                 Dim amount As Decimal = fromAmount
@@ -128,7 +129,7 @@ Public Class PendingTransactionHandler
                     fromAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromCoinCode, FiatCode, fromAmount).ConfigureAwait(False)
                 End If
                 Dim outputAmount As Decimal = inv.TotalNoFees
-                Dim result = Await Crypto.Exchange(fromAddress, PrivateKey, toAddress, fromCoin, toCoin, Now.AddDays(7), transactionSpeed, amount, outputAmount,).ConfigureAwait(False)
+                Dim result = Await Crypto.Exchange(fromAddress, PrivateKey, toAddress, fromCoin, toCoin, Now.AddDays(7), transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKeyID, True, P.withdrawBankID).ConfigureAwait(False)
                 Dim pList As New List(Of SqlParameter)
                 pList.Add(New SqlParameter("@id", id))
                 pList.Add(New SqlParameter("@customerID", CustomerID))

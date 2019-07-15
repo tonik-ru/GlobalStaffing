@@ -4,6 +4,7 @@
   <xs:complexType name="CreateExchangeTaskRequest">
     <xs:sequence>
       <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="BankAccountId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="BankExchangeInfo" nillable="true" type="tns:ExchangeApi" />
       <xs:element minOccurs="0" name="Deadline" type="xs:dateTime" />
       <xs:element minOccurs="0" name="Exchange" type="tns:Exchange" />
@@ -143,4 +144,30 @@
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="WithdrawStatus" nillable="true" type="tns:WithdrawStatus" />
+  <xs:complexType name="ListBankAccountsRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Exchange" type="tns:Exchange" />
+      <xs:element minOccurs="0" name="ExchangeApi" nillable="true" type="tns:ExchangeApi" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ListBankAccountsRequest" nillable="true" type="tns:ListBankAccountsRequest" />
+  <xs:complexType name="ListBankAccountsResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Accounts" nillable="true" type="tns:ArrayOfBankAccount" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ListBankAccountsResult" nillable="true" type="tns:ListBankAccountsResult" />
+  <xs:complexType name="ArrayOfBankAccount">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="BankAccount" nillable="true" type="tns:BankAccount" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfBankAccount" nillable="true" type="tns:ArrayOfBankAccount" />
+  <xs:complexType name="BankAccount">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Id" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Name" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="BankAccount" nillable="true" type="tns:BankAccount" />
 </xs:schema>
