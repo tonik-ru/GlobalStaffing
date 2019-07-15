@@ -55,12 +55,12 @@ namespace QbOnline
         private const string DefaultEmail = "alex@globalstaffing.io";
 
         //Production Igor
-        private const string ClientIdProduction = "Q0GbHkeSL53bz3Ow98nsT09yG1ZpVTZs7P9A9RnIJQdU3t22YK";
-        private const string ClientSecretProduction = "7UQ8sSO5t9QoVuyvgKpepPeDRnuWuEs6Ocp0nIaQ";
+        private const string ClientIdProduction = "BBrOVkari6yG9ib18ZMLSBLxIVpGAJgEZWu8ZDBc9BcvYD9fO5";
+        private const string ClientSecretProduction = "ImaOfIRnd4QyYmaaEMANfVyxViIeWDsuGEgOMxVX";
 
         //sandbox
-        private const string ClientIdSandBox = "Q0Qjc867cluzaxjSDVpvDEgecxBXXjSe2ksfTSjzLH1YSZtlrp";
-        private const string ClientSecretSandBox = "FGcfeXc18SjQtPVE3I9dzHDkGhiBSH7NSoGlprHm";
+        private const string ClientIdSandBox = "BBgZ4qldV3x8bl7lKqj25Utst4NUFvYmRORJVuh51wMyu4VFQs";
+        private const string ClientSecretSandBox = "SXZpcy91ceb6JZLMzUBAUD75a7I4P71bcGa6GWnk";
 
         //private const string RedirectUrl = "https://developer.intuit.com/v2/OAuth2Playground/RedirectUrl";
         private const string RedirectUrl = "https://www.globalstaffing.io/qbToken.aspx";
