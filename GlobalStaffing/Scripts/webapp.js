@@ -574,8 +574,11 @@ function getQBLookup(x) {
             success: function (data) {
                 var d = JSON.parse(data);
                 var v = document.getElementById("cboVendor");
-                var c = document.getElementById("txtCategory");
+                var c = document.getElementById("cboCategory");
                 var count = 0;
+                //v.options.length = 0;
+                //c.options.length = 0;
+
                 d.forEach((a) => {
                     count += 1;
                     if (a == null) {
