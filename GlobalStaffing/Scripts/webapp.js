@@ -344,9 +344,9 @@ function transferInvoiceAddLine(x) {
         line.clone().addClass("new").insertBefore(btn);
         var lineNew = btn.parent().find(".tra_invoice_fields.new");
 
-        lineNew.find(".tra_invoice_item").val("").attr("id", lineNew.find(".tra_invoice_item").attr("id").split(".")[0] + "." + (count + 1)).attr("name", lineNew.find(".tra_invoice_item").attr("id"));
-        lineNew.find(".tra_invoice_price").val("").attr("id", lineNew.find(".tra_invoice_price").attr("id").split(".")[0] + "." + (count + 1)).attr("name", lineNew.find(".tra_invoice_price").attr("id"));
-        lineNew.find(".tra_invoice_qty").val("").attr("id", lineNew.find(".tra_invoice_qty").attr("id").split(".")[0] + "." + (count + 1)).attr("name", lineNew.find(".tra_invoice_qty").attr("id"));
+        lineNew.find(".tra_invoice_item input").val("").attr("id", lineNew.find(".tra_invoice_item input").attr("id").split(".")[0] + "." + (count + 1)).attr("name", lineNew.find(".tra_invoice_item input").attr("id"));
+        lineNew.find(".tra_invoice_price input").val("").attr("id", lineNew.find(".tra_invoice_price input").attr("id").split(".")[0] + "." + (count + 1)).attr("name", lineNew.find(".tra_invoice_price input").attr("id"));
+        lineNew.find(".tra_invoice_qty input").val("").attr("id", lineNew.find(".tra_invoice_qty input").attr("id").split(".")[0] + "." + (count + 1)).attr("name", lineNew.find(".tra_invoice_qty input").attr("id"));
         lineNew.find(".tra_invoice_desc").val("").attr("id", lineNew.find(".tra_invoice_desc").attr("id").split(".")[0] + "." + (count + 1)).attr("name", lineNew.find(".tra_invoice_desc").attr("id"));
         lineNew.find(".tra_invoice_fields_right span").html("$0.00");
         lineNew.append("<a href='javascript:void(0)' class='tra_invoiceRemoveItem' onclick='invoiceRemoveItem(this)'>Remove</a>");
@@ -370,9 +370,9 @@ function invoiceRemoveItem(x) {
         var parent = $(x).closest(".tra_invoice_body");
         parent.find(".tra_invoice_fields").each(function (index) {
             var lineNew = $(this);
-            lineNew.find(".tra_invoice_item").attr("id", lineNew.find(".tra_invoice_item").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_item").attr("id"));
-            lineNew.find(".tra_invoice_price").attr("id", lineNew.find(".tra_invoice_price").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_price").attr("id"));
-            lineNew.find(".tra_invoice_qty").attr("id", lineNew.find(".tra_invoice_qty").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_qty").attr("id"));
+            lineNew.find(".tra_invoice_item input").attr("id", lineNew.find(".tra_invoice_item input").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_item input").attr("id"));
+            lineNew.find(".tra_invoice_price input").attr("id", lineNew.find(".tra_invoice_price input").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_price input").attr("id"));
+            lineNew.find(".tra_invoice_qty input").attr("id", lineNew.find(".tra_invoice_qty input").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_qty input").attr("id"));
             lineNew.find(".tra_invoice_desc").attr("id", lineNew.find(".tra_invoice_desc").attr("id").split(".")[0] + "." + (index + 1)).attr("name", lineNew.find(".tra_invoice_desc").attr("id"));
         });
         x.closest(".tra_invoice_fields").remove();
@@ -400,8 +400,8 @@ function traInvoiceAmountCalc(x) {
                 var invoiceItems = el.querySelectorAll(".tra_invoice_fields");
                 var subTotal = 0;
                 invoiceItems.forEach(inner => {
-                    var amount = parseFloat(inner.querySelector(".tra_invoice_price").value).toFixed(2);
-                    var qty = parseFloat(inner.querySelector(".tra_invoice_qty").value).toFixed(2) || 1;
+                    var amount = parseFloat(inner.querySelector(".tra_invoice_price input").value).toFixed(2);
+                    var qty = parseFloat(inner.querySelector(".tra_invoice_qty input").value).toFixed(2) || 1;
                     var boxAmount = inner.querySelector(".tra_invoice_fields_right span");
                     var itemCalc = amount * qty;
                     itemCalc = itemCalc || 0;
@@ -429,8 +429,8 @@ function traInvoiceAmountCalc(x) {
             var invoiceItems = parent.querySelectorAll(".tra_invoice_fields");
             var subTotal = 0;
             invoiceItems.forEach(el => {
-                var amount = parseFloat(el.querySelector(".tra_invoice_price").value).toFixed(2);
-                var qty = parseFloat(el.querySelector(".tra_invoice_qty").value).toFixed(2) || 1;
+                var amount = parseFloat(el.querySelector(".tra_invoice_price input").value).toFixed(2);
+                var qty = parseFloat(el.querySelector(".tra_invoice_qty input").value).toFixed(2) || 1;
                 var boxAmount = el.querySelector(".tra_invoice_fields_right span");
                 var itemCalc = amount * qty;
                 itemCalc = itemCalc || 0;
@@ -465,9 +465,9 @@ function invoiceResetItems(x) {
         if (c > 0) {
             el.remove();
         } else {
-            el.querySelector(".tra_invoice_item").value = "";
-            el.querySelector(".tra_invoice_price").value = "";
-            el.querySelector(".tra_invoice_qty").value = "";
+            el.querySelector(".tra_invoice_item input").value = "";
+            el.querySelector(".tra_invoice_price input").value = "";
+            el.querySelector(".tra_invoice_qty input").value = "";
             el.querySelector(".tra_invoice_desc").value = "";
         }
         c += 1;

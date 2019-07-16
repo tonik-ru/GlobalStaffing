@@ -19,8 +19,8 @@
                 title: "Password Change"
             });
         }
-/*
-        function savePassword() {
+
+<%--        function savePassword() {
             if (document.getElementById("txtPassword1").value != document.getElementById("txtPassword2").value) {
                 alert('Password must match');
                 return 
@@ -28,8 +28,8 @@
             document.getElementById("<%=hAction.ClientID %>").value = "password";
             document.getElementById("<%=hActionValue.ClientID %>").value = document.getElementById("txtPassword1").value;
             __doPostBack('<%= updUsers.ClientID  %>', document.getElementById("hPasswordID").value);
-        }
-*/
+        }--%>
+
         function saveUser(id) {
             if (document.getElementById("divError"))
                 document.getElementById("divError").innerHTML = '';
