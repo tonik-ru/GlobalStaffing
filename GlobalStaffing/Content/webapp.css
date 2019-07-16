@@ -121,6 +121,8 @@ span.muted {color:#767c8c;}
 
 .gridRow.flash {animation: flash 2s ease; animation-iteration-count: 1;}
 
+.OverlayBoxWrapper.gridEdit .col-form-label {white-space:nowrap}
+
 @keyframes flash {
     0% {
         opacity: 0;
@@ -582,7 +584,7 @@ footer {margin-top:40px; padding-top:20px; border-top:1px solid #ccc; display:ta
     /* EDIT MODULE GENERAL OVERLAYBOX POPUP - REUSING */
     .editModule .overlayBoxTitle {padding:40px !important;}
     .editModuleBody {display:table; width:100%; padding:0 40px 20px 40px; margin-bottom:20px;}
-    .editModuleBody .form-control {height:45px;}
+    .editModuleBody .form-control {height:40px;}
     .editModuleFooter {background:#f3f3f3; padding:20px 40px; display:block; float:left; clear:both; width:100%;}
 
 }

@@ -23,14 +23,16 @@ Public Class Profiles
                 Case "save"
                     Response.Clear()
 
-                    SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("cboAddress"), Request.Params("cboPublicAddress"), Request.Params("cboType"), Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank") _
+                    SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
+                                , Request.Params("cboPublicAddress"), Request.Params("cboType"), Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank") _
                                 , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"))
 
                     Response.End()
                 Case "remove"
                     Response.Clear()
 
-                    SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("cboAddress"), Request.Params("cboPublicAddress"), -1, Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank") _
+                    SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
+                                , Request.Params("cboPublicAddress"), -1, Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank") _
                                 , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"))
 
                     Response.End()
@@ -47,6 +49,7 @@ Public Class Profiles
                     "        <thead>" &
                     "            <th>Name</th>" &
                     "            <th>Recipient</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Description</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">Type</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">To Coin</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">7day Limit</th>" &
@@ -107,12 +110,19 @@ Public Class Profiles
         If rows.Count > 0 Then
             address = rows(0)("name").ToString & If(rows(0)("type").ToString = "1", " (Private) ", "") & If(rows(0)("type").ToString = "2", " (Public) ", "") & If(rows(0)("type").ToString = "3", " (Internal) ", "")
         End If
+        If R("publicAddressID").ToString <> "" Then
+            rows = dtAddresses.Select("id=" & R("publicAddressID"))
+            If rows.Count > 0 Then
+                address = address & "<br/>" & rows(0)("name").ToString & If(rows(0)("type").ToString = "1", " (Private) ", "") & If(rows(0)("type").ToString = "2", " (Public) ", "") & If(rows(0)("type").ToString = "3", " (Internal) ", "")
+            End If
+        End If
 
 
         Return _
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td>" & R("name").ToString & "</td>" &
             "                <td>" & address & "</td>" &
+            "                <td>" & Left(R("description").ToString, 20) & If(Len(R("description").ToString) > 20, "...", "") & "</td>" &
             "                <td>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Val(R("fiatLimit7day").ToString)) & "</td>" &
@@ -153,6 +163,7 @@ Public Class Profiles
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' maxlength='255' class='form-control' value='" & R("description").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control' onchange='profilesEditXtra()'><option value=''>Select One</option>")
         For Each type As KeyValuePair(Of Integer, String) In types
             html.Append("<option value='" & type.Key & "' " & If(R("type").ToString = type.Key.ToString, " selected='selected' ", "") & ">" & type.Value & "</Option>")
@@ -182,7 +193,7 @@ Public Class Profiles
     End Function
 
 
-    Private Function SaveProfile(Id As Integer, Name As String, AddressID As String, PublicAddressID As String, TypeID As String, ExchangeID As String, APIKey As String, SecretKey As String, withdrawBankID As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String) As Boolean
+    Private Function SaveProfile(Id As Integer, Name As String, Description As String, AddressID As String, PublicAddressID As String, TypeID As String, ExchangeID As String, APIKey As String, SecretKey As String, withdrawBankID As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String) As Boolean
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1
 
@@ -234,6 +245,7 @@ Public Class Profiles
             params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
             params.Add(New SqlParameter("@name", Name))
+            params.Add(New SqlParameter("@description", Description))
             params.Add(New SqlParameter("@AddressID", Val(AddressID)))
             params.Add(New SqlParameter("@PublicAddressID", Val(PublicAddressID)))
             params.Add(New SqlParameter("@Type", TypeID))
