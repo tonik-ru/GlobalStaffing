@@ -81,6 +81,14 @@ namespace QbOnline
             return provider.CreateVendor(context, name, companyName, phone, country, city, state, zip, address1, address2);
         }
 
+        public string CreateCategory(QBOnlineClient qbOnlineClient, AccountTypeEnum accountType,
+             string name, AccountClassificationEnum classification = AccountClassificationEnum.Revenue, string accountSubType = "")
+        {
+            var provider = new QbHelper();
+            var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
+            return provider.InsertAccount(context, accountType, name, classification, accountSubType);
+        }
+
         #endregion
 
         #region Auth Methods

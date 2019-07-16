@@ -166,6 +166,9 @@ namespace QbOnline
 
         #region Vendors
 
+
+        #region Get
+
         public List<QbVendor> GetVendors(ServiceContext context)
         {
             var itemsList = new List<QbVendor>();
@@ -194,6 +197,10 @@ namespace QbOnline
             return itemsList;
         }
 
+        #endregion
+
+        #region Insert
+
         public string CreateVendor(ServiceContext context, string name, string companyName = "", string phone = "", string country = "", string city = "",
             string state = "", string zip = "", string address1 = "", string address2 = "")
         {
@@ -218,7 +225,7 @@ namespace QbOnline
                         CountrySubDivisionCode = state.PrepareForSql(),
                         PostalCode = zip.PrepareForSql(),
                         Line1 = address1.PrepareForSql(),
-                        Line2 = address2.PrepareForSql()                     
+                        Line2 = address2.PrepareForSql()
                     },
                     PrimaryPhone = new TelephoneNumber
                     {
@@ -246,7 +253,10 @@ namespace QbOnline
         }
 
         #endregion
-        
+
+
+        #endregion
+
         #region Categories Account Customers
 
 
@@ -346,22 +356,35 @@ namespace QbOnline
             return id.Id;
         }
 
-        private string InsertAccount(ServiceContext context, AccountTypeEnum accountType, AccountClassificationEnum classification, string name, string accountSubType = "")
+        public string InsertAccount(ServiceContext context, AccountTypeEnum accountType, string name, AccountClassificationEnum classification = AccountClassificationEnum.Revenue, string accountSubType = "")
         {
-            DataService qbService = new DataService(context);
-
-            Intuit.Ipp.Data.Account entity = new Intuit.Ipp.Data.Account()
+            try
             {
-                Name = name.PrepareForSql(),
-                AccountType = accountType,
-                AccountTypeSpecified = true,
-                AccountSubType = !string.IsNullOrEmpty(accountSubType) ? accountSubType : null,
-                Classification = classification,
-                ClassificationSpecified = true
-            };
+                DataService qbService = new DataService(context);
 
-            var id = qbService.Add(entity);
-            return id.Id;
+                Intuit.Ipp.Data.Account entity = new Intuit.Ipp.Data.Account()
+                {
+                    Name = name.PrepareForSql(),
+                    AccountType = accountType,
+                    AccountTypeSpecified = true,
+                    AccountSubType = !string.IsNullOrEmpty(accountSubType) ? accountSubType : null,
+                    Classification = classification,
+                    ClassificationSpecified = true
+                };
+
+                var id = qbService.Add(entity);
+                return id.Id;
+            }
+            catch (Exception ex)
+            {
+                string errorMsg = string.Empty;
+                if (ex.InnerException != null)
+                    errorMsg += $"{ex.InnerException.Message} ";
+                else
+                    errorMsg += ex.Message;
+
+                throw new Exception(errorMsg, ex);
+            }
         }
 
         #endregion
@@ -432,13 +455,13 @@ namespace QbOnline
                 string accountId = accounts.Find(i => string.Equals(i.Name, CashOnHand))?.Id;
                 if (string.IsNullOrEmpty(accountId))
                 {
-                    accountId = InsertAccount(context, AccountTypeEnum.Bank, AccountClassificationEnum.Asset, CashOnHand, CashOnHandSubType);
+                    accountId = InsertAccount(context, AccountTypeEnum.Bank, CashOnHand, AccountClassificationEnum.Asset, CashOnHandSubType);
                 }
 
                 string salesAccountId = accounts.Find(i => string.Equals(i.Name, SaleAccount))?.Id;
                 if (string.IsNullOrEmpty(salesAccountId))
                 {
-                    salesAccountId = InsertAccount(context, AccountTypeEnum.Income, AccountClassificationEnum.Asset, SaleAccount, SalesOfProductIncomeSubType);
+                    salesAccountId = InsertAccount(context, AccountTypeEnum.Income, SaleAccount, AccountClassificationEnum.Asset, SalesOfProductIncomeSubType);
                 }
 
                 string customerId = string.Empty;
@@ -528,7 +551,7 @@ namespace QbOnline
                 string accountId = accounts.Find(i => string.Equals(i.Name, CashOnHand))?.Id;
                 if (string.IsNullOrEmpty(accountId))
                 {
-                    accountId = InsertAccount(context, AccountTypeEnum.Bank, AccountClassificationEnum.Asset, CashOnHand, CashOnHandSubType);
+                    accountId = InsertAccount(context, AccountTypeEnum.Bank, CashOnHand, AccountClassificationEnum.Asset, CashOnHandSubType);
                 }
 
                 List<Line> lines = new List<Line>();
@@ -562,7 +585,7 @@ namespace QbOnline
                     string discountFeeAccountId = accounts.Find(i => string.Equals(i.Name, Discount))?.Id;
                     if (string.IsNullOrEmpty(discountFeeAccountId))
                     {
-                        discountFeeAccountId = InsertAccount(context, AccountTypeEnum.Expense, AccountClassificationEnum.Expense, Discount, BankChargesSubType);
+                        discountFeeAccountId = InsertAccount(context, AccountTypeEnum.Expense, Discount, AccountClassificationEnum.Expense, BankChargesSubType);
                     }
 
                     Line line = new Line();
@@ -589,7 +612,7 @@ namespace QbOnline
                     string shippingFeeAccountId = accounts.Find(i => string.Equals(i.Name, Shipping))?.Id;
                     if (string.IsNullOrEmpty(shippingFeeAccountId))
                     {
-                        shippingFeeAccountId = InsertAccount(context, AccountTypeEnum.Expense, AccountClassificationEnum.Expense, Shipping, BankChargesSubType);
+                        shippingFeeAccountId = InsertAccount(context, AccountTypeEnum.Expense, Shipping, AccountClassificationEnum.Expense, BankChargesSubType);
                     }
 
                     Line line = new Line();
@@ -616,7 +639,7 @@ namespace QbOnline
                     string transferFeeAccountId = accounts.Find(i => string.Equals(i.Name, TransferFee))?.Id;
                     if (string.IsNullOrEmpty(transferFeeAccountId))
                     {
-                        transferFeeAccountId = InsertAccount(context, AccountTypeEnum.Expense, AccountClassificationEnum.Expense, TransferFee, BankChargesSubType);
+                        transferFeeAccountId = InsertAccount(context, AccountTypeEnum.Expense, TransferFee, AccountClassificationEnum.Expense, BankChargesSubType);
                     }
 
                     Line line = new Line();
@@ -643,7 +666,7 @@ namespace QbOnline
                     string taxAccountId = accounts.Find(i => string.Equals(i.Name, Tax))?.Id;
                     if (string.IsNullOrEmpty(taxAccountId))
                     {
-                        taxAccountId = InsertAccount(context, AccountTypeEnum.Expense, AccountClassificationEnum.Expense, Tax, BankChargesSubType);
+                        taxAccountId = InsertAccount(context, AccountTypeEnum.Expense, Tax, AccountClassificationEnum.Expense, BankChargesSubType);
                     }
 
                     Line line = new Line();
@@ -672,7 +695,7 @@ namespace QbOnline
                     string exchangeFeeAccountId = accounts.Find(i => string.Equals(i.Name, ExchangeFee))?.Id;
                     if (string.IsNullOrEmpty(exchangeFeeAccountId))
                     {
-                        exchangeFeeAccountId = InsertAccount(context, AccountTypeEnum.Expense, AccountClassificationEnum.Expense, ExchangeFee, BankChargesSubType);
+                        exchangeFeeAccountId = InsertAccount(context, AccountTypeEnum.Expense, ExchangeFee, AccountClassificationEnum.Expense, BankChargesSubType);
                     }
 
                     Line line = new Line();
@@ -781,7 +804,7 @@ namespace QbOnline
                 string accountId = accounts.Find(i => string.Equals(i.Name, CashOnHand))?.Id;
                 if (string.IsNullOrEmpty(accountId))
                 {
-                    accountId = InsertAccount(context, AccountTypeEnum.Bank, AccountClassificationEnum.Asset, CashOnHand, CashOnHandSubType);
+                    accountId = InsertAccount(context, AccountTypeEnum.Bank, CashOnHand, AccountClassificationEnum.Asset, CashOnHandSubType);
                 }
 
                 string customerId = string.Empty;
