@@ -115,4 +115,38 @@
         ' Passed all checks.
         Return True
     End Function
+
+
+    Public Shared Function isValidEmailPattern(ByVal Email As String) As Boolean
+        Dim regEx As Regex
+
+        regEx = New Regex("^((?>[a-zA-Z\d!#$%&'*+\-/=?^_`{|}~]+\x20*|""((?=[\x01-\x7f])[^""\\]|\\[\x01-\x7f])*""\x20*)*(?<angle><))?((?!\.)(?>\.?[a-zA-Z\d!#$%&'*+\-/=?^_`{|}~]+)+|""((?=[\x01-\x7f])[^""\\]|\\[\x01-\x7f])*"")@(((?!-)[a-zA-Z\d\-]+(?<!-)\.)+[a-zA-Z]{2,}|\[(((?(?<!\[)\.)(25[0-5]|2[0-4]\d|[01]?\d?\d)){4}|[a-zA-Z\d\-]*[a-zA-Z\d]:((?=[\x01-\x7f])[^\\\[\]]|\\[\x01-\x7f])+)\])(?(angle)>)$", RegexOptions.IgnoreCase)
+
+        Return regEx.IsMatch(Email)
+    End Function
+
+
+    Public Shared Function isValidEthAddress(address As String) As Boolean
+        If Regex.IsMatch(address, "^(0x)?[0-9a-f]{40}$", RegexOptions.IgnoreCase) Then
+            Return True
+        Else
+            Return False
+        End If
+        'If Regex.IsMatch(address, "^(0x)?[0-9a-f]{40}$") OrElse Regex.IsMatch(address, "^(0x)?[0-9A-F]{40}$") Then
+        '    Return True
+        'Else
+        ' next code is originated from js
+        '    // Check each case
+        '    address = address.replace('0x','');
+        '    var addressHash = sha3(address.toLowerCase());
+        '    for (var i = 0; i < 40; i++ ) {
+        '        // the nth letter should be uppercase if the nth digit of casemap is 1
+        '        if ((parseInt(addressHash[i], 16) > 7 && address[i].toUpperCase() !== address[i]) || (parseInt(addressHash[i], 16) <= 7 && address[i].toLowerCase() !== address[i])) {
+        '            return false;
+        '        }
+        '    }
+        '    return true;
+
+        'End If
+    End Function
 End Class

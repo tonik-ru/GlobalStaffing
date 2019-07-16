@@ -219,7 +219,7 @@ Public Class Profiles
             If String.IsNullOrEmpty(Wallet) Then
                 errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is required"})
             Else
-                If Wallet <> "123" AndAlso SessionBasket.isValidEthAddress(Wallet) = False Then
+                If Wallet <> "123" AndAlso Common.isValidEthAddress(Wallet) = False Then
                     errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is not valid"})
                 End If
             End If

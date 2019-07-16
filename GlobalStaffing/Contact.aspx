@@ -12,8 +12,8 @@
         </div>
         <div class="form-group">
             <label for="txtEmail">Your Email Address:</label>
-            <span style="display:none"><input id="txtEmail" name="txtEmail" type="email" value="" /></span>
-            <asp:TextBox ID="txtFrom" type="email" runat="server" CssClass="form-control" placeholder="Your email address"></asp:TextBox>
+            <span style="display:none"><input id="txtEmail" name="txtEmail" value="" placeholder="Your email address" /></span>
+            <asp:TextBox ID="txtFrom" type="text" runat="server" CssClass="form-control" placeholder="Your email address"></asp:TextBox>
         </div>
 
         <div class="form-group">
