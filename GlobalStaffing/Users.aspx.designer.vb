@@ -50,6 +50,15 @@ Partial Public Class Users
     Protected WithEvents hActionValue As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''hActionValue2 control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hActionValue2 As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''hRedirect control.
     '''</summary>
     '''<remarks>

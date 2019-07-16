@@ -413,7 +413,7 @@ Public Class SessionBasket
 
                     Dim secretKey As String = vault.GetString(0, New VaultClient.StorageKey(SecretID))
                     Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
-                    Dim res As TokensExchangeService.ListBankAccountsResult = ec.ListBankAccounts(New TokensExchangeService.ListBankAccountsRequest With {.Exchange = TokensExchangeService.Exchange.Coinbase, .ExchangeApi = New TokensExchangeService.ExchangeApi With {.APIKey = APIKey, .ApiSecret = secretKey}})
+                    Dim res As TokensExchangeService.ListBankAccountsResult = ec.ListBankAccounts(New TokensExchangeService.ListBankAccountsRequest With {.Exchange = TokensExchangeService.Exchange.Coinbase, .ExchangeApi = New TokensExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey}})
 
                     accounts = New List(Of DataItem)
 
@@ -894,8 +894,11 @@ Public Class SessionBasket
     End Function
 
     Public Shared Function isValidEthAddress(address As String) As Boolean
-        If Not Regex.IsMatch(address, "^(0x)?[0-9a-f]{40}$", RegexOptions.IgnoreCase) Then Return False
-        Return False
+        If Regex.IsMatch(address, "^(0x)?[0-9a-f]{40}$", RegexOptions.IgnoreCase) Then
+            Return True
+        Else
+            Return False
+        End If
         'If Regex.IsMatch(address, "^(0x)?[0-9a-f]{40}$") OrElse Regex.IsMatch(address, "^(0x)?[0-9A-F]{40}$") Then
         '    Return True
         'Else

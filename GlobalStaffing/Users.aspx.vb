@@ -81,6 +81,7 @@ Public Class Users
                 Select Case hAction.Value
                     Case "customer"
                         SaveCustomer()
+                        Master.ShowInfo("Information Saved")
                     Case "qbURL"
                         If hActionValue.Value = 1 AndAlso txtCompanyPublic.Text.Replace(" ", "") <> "" Then
                             Dim X As New QbOnline.QbMain
@@ -97,10 +98,34 @@ Public Class Users
                         End If
                     Case "qbReset"
                         SessionBasket.ResetQbCache()
+                        Master.ShowInfo("Cache was cleared")
+                    Case "newIncomeCategory"
+                        Dim comp As String = ""
+                        Dim token As String = ""
+                        Select Case hActionValue.Value
+                            Case "1"
+                                token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
+                                comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
+                            Case "2"
+                                token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
+                                comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
+                        End Select
+
+                        Dim client As New QbOnline.QbMain
+                        Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = SessionBasket.GetQBclient(comp, token)
+
+                        Try
+                            client.CreateCategory(qbClient, QbOnline.QbMain.eAccountType.Income, hActionValue2.Value, QbOnline.QbMain.eAccountClassification.Revenue)
+                            SessionBasket.ResetQbCache()
+                            Master.ShowInfo("Income Category saved")
+                        Catch ex As Exception
+                            Master.ShowError(ex.ToString)
+                        End Try
                 End Select
 
                 hAction.Value = ""
                 hActionValue.Value = ""
+                hActionValue2.Value = ""
             End If
         Catch ex As Exception
             Master.ShowSystemError(ex.ToString)

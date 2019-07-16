@@ -14,4 +14,19 @@
     </div>
 
    
+    <script>
+        function checkNewCat(box) {
+            if (box.value == '-1') {
+                var res = prompt('Enter new name for EXPENSE category', '');
+                if (res != '' && res != null && res != undefined) {
+                    box.options[box.selectedIndex].text = 'new: ' + res;
+                    hCategory.value = res;
+                }
+                else
+                    box.selectedIndex = 0;
+            }
+
+        }
+
+    </script>
 </asp:Content>

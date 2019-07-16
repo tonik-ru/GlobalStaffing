@@ -81,12 +81,16 @@ namespace QbOnline
             return provider.CreateVendor(context, name, companyName, phone, country, city, state, zip, address1, address2);
         }
 
-        public string CreateCategory(QBOnlineClient qbOnlineClient, AccountTypeEnum accountType,
-             string name, AccountClassificationEnum classification = AccountClassificationEnum.Revenue, string accountSubType = "")
+        public string CreateCategory(QBOnlineClient qbOnlineClient, eAccountType accountType,
+             string name, eAccountClassification classification = eAccountClassification.Revenue, string accountSubType = "")
         {
+
+            AccountTypeEnum t = (AccountTypeEnum)accountType;
+            AccountClassificationEnum c = (AccountClassificationEnum) classification;
+
             var provider = new QbHelper();
             var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
-            return provider.InsertAccount(context, accountType, name, classification, accountSubType);
+            return provider.InsertAccount(context, t, name, c, accountSubType);
         }
 
         #endregion
@@ -122,5 +126,19 @@ namespace QbOnline
 
         #endregion
 
+        #region enums 
+
+        public enum eAccountType
+        {
+            Income = 10,
+            Expense = 12,
+        }
+
+        public enum eAccountClassification
+        {
+            Expense = 2,
+            Revenue = 4
+        }
+        #endregion
     }
 }

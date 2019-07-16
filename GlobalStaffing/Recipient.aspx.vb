@@ -81,6 +81,7 @@ Public Class Recipient
     Private Function SaveAddress(Id As Integer, TypeID As Integer, Name As String, Company As String, Country As String, Address1 As String, Address2 As String, City As String, State As String, Zip As String, Phone As String, AccountingVendor As String, AccountingCategory As String) As Boolean
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1
+        Dim resetQB As Boolean = False
 
         If TypeID <> -1 Then
             If TypeID < 1 Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Type is required"})
@@ -106,13 +107,41 @@ Public Class Recipient
                 Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = SessionBasket.GetQBclient(comp, token)
 
                 Try
-                    AccountingVendor = 1 / 0
-                    AccountingVendor = client.CreateVendor(qbClient, Name, Company, Phone, Country, City, State, Zip, Address1, Address2)
+                    AccountingVendor = client.CreateVendor(qbClient, Left(Name, 16), Company, Phone, Country, City, State, Zip, Address1, Address2)
                 Catch ex As Exception
                     errors.Add(New DataItem With {.ID = "cboVendor", .Value = "Vendor could not be saved - " & ex.ToString})
                 End Try
-                SessionBasket.ResetQbCache()
+                resetQB = True
             End If
+        End If
+
+        If errors.Count = 0 Then
+            If AccountingCategory = "-1" Then
+                Dim comp As String = ""
+                Dim token As String = ""
+                Select Case TypeID
+                    Case "1"
+                        token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
+                        comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
+                    Case "2"
+                        token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
+                        comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
+                End Select
+
+                Dim client As New QbOnline.QbMain
+                Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = SessionBasket.GetQBclient(comp, token)
+
+                Try
+                    AccountingCategory = client.CreateCategory(qbClient, QbOnline.QbMain.eAccountType.Expense, Request.Params("hCategory"), QbOnline.QbMain.eAccountClassification.Expense)
+                Catch ex As Exception
+                    errors.Add(New DataItem With {.ID = "cboCategory", .Value = "Category could not be saved - " & ex.ToString})
+                End Try
+                resetQB = True
+            End If
+        End If
+
+        If resetQB Then
+            SessionBasket.ResetQbCache()
         End If
 
         If errors.Count = 0 Then
@@ -231,6 +260,7 @@ Public Class Recipient
             For Each item As DataItem In SessionBasket.QBcategories(Val(R("type").ToString))
                 categoryHTML.Append("<option value='" & item.ID & "' " & If(R("accountingCategory").ToString = item.ID, " selected ", "") & ">" & item.Value & "</option>")
             Next
+            categoryHTML.Append("<option value='-1'>-- new record --</option>")
         End If
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' onChange='getQBLookup(this)' name='cboType' class='form-control'><option value='1' " & If(R("type").ToString = "1", " selected ", "") & ">Private</option><option value='2' " & If(R("type").ToString = "2", " selected ", "") & ">Public</option><option value='3' " & If(R("type").ToString = "3", " selected ", "") & ">Internal</option></select></div></div>")
@@ -244,7 +274,8 @@ Public Class Recipient
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Zip:</label><div class='col-sm-9'><input type='text' id='txtZip' name='txtZip' class='form-control' value='" & R("zip").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Phone:</label><div class='col-sm-9'><input type='text' id='txtPhone' name='txtPhone' class='form-control' value='" & R("phone").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Vendor:</label><div class='col-sm-9'><select id='cboVendor' name='cboVendor' class='form-control'>" & venderHTML.ToString & "</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Category:</label><div class='col-sm-9'><select id='cboCategory' name='cboCategory' class='form-control'>" & categoryHTML.ToString & "</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Category:</label><div class='col-sm-9'><select id='cboCategory' name='cboCategory' class='form-control' onChange='checkNewCat(this)'>" & categoryHTML.ToString & "</select></div></div>")
+        html.Append("<input type='hidden' id='hCategory' name='hCategory' value=''/>")
         html.Append("<span id='errorMessage'></span>")
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
 

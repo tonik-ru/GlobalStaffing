@@ -154,12 +154,12 @@ Public Class Profiles
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>")
         For Each rowA As DataRow In dtAddresses.Select("type=1")
-            html.Append("<option value='" & rowA("id") & "' " & If(R("addressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "") & "</Option>")
+            html.Append("<option value='" & rowA("id") & "' " & If(R("addressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") '& If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Public Recipient:</label><div class='col-sm-9'><select id='cboPublicAddress' name='cboPublicAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>")
         For Each rowA As DataRow In dtAddresses.Select("type=2")
-            html.Append("<option value='" & rowA("id") & "' " & If(R("publicAddressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "") & "</Option>")
+            html.Append("<option value='" & rowA("id") & "' " & If(R("publicAddressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") ' & If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
@@ -216,8 +216,13 @@ Public Class Profiles
                 If String.IsNullOrEmpty(APIKey) = False Then errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Withdrawal API Key is not applicable"})
                 If String.IsNullOrEmpty(SecretKey) = False Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Withdrawal Secret Key is not applicable"})
             End If
-            If String.IsNullOrEmpty(Wallet) Then errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is required"})
-            'TODO: validate wallet type
+            If String.IsNullOrEmpty(Wallet) Then
+                errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is required"})
+            Else
+                If Wallet <> "123" AndAlso SessionBasket.isValidEthAddress(Wallet) = False Then
+                    errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is not valid"})
+                End If
+            End If
         End If
 
 

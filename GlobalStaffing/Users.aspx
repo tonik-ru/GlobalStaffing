@@ -56,6 +56,17 @@
             __doPostBack('<%= updUsers.ClientID  %>', '');
         }
 
+        function newIncomeCategory(id) {
+            var res = prompt('Enter new name for INCOME category', '');
+            if (res != '' && res != null && res != undefined) {
+                document.getElementById("<%=hAction.ClientID %>").value = "newIncomeCategory";
+                document.getElementById("<%=hActionValue.ClientID %>").value = id;
+                document.getElementById("<%=hActionValue2.ClientID %>").value = res;
+
+                __doPostBack('<%= updUsers.ClientID  %>', '');
+            }
+        }
+
         function qbReset() {
             if (document.getElementById("divError"))
                 document.getElementById("divError").innerHTML = '';
@@ -88,6 +99,7 @@
         
         <asp:HiddenField ID="hAction" runat="server" />
         <asp:HiddenField ID="hActionValue" runat="server" />
+        <asp:HiddenField ID="hActionValue2" runat="server" />
         <asp:HiddenField ID="hRedirect" runat="server" />
 
         <div id="divUsers" runat="server">
@@ -140,6 +152,8 @@
                 <asp:TextBox ID="txtCompanyPublic" runat="server" CssClass="form-control"></asp:TextBox> 
                 <%If txtCompanyPublic.Text = "" Then  %>
                 <button id="butPublicToken" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
+                <%else %>
+                <button id="butPublicIncome" type="button" onclick="newIncomeCategory(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">New Income Category</button>
                 <%End if %>
             </div>
             <hr>
@@ -148,6 +162,8 @@
                 <asp:TextBox ID="txtCompanyPrivate" runat="server" CssClass="form-control"></asp:TextBox> 
                 <%If txtCompanyPrivate.Text = "" Then  %>
                 <button id="butPrivateToken" type="button" onclick="getQBURL(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
+                <%else %>
+                <button id="butPrivateIncome" type="button" onclick="newIncomeCategory(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">New Income Category</button>
                 <%End if %>
             </div>
             <hr>
