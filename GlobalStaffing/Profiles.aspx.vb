@@ -23,16 +23,20 @@ Public Class Profiles
                 Case "save"
                     Response.Clear()
 
-                    SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("cboAddress"), Request.Params("cboType"), Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey") _
+                    SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("cboAddress"), Request.Params("cboPublicAddress"), Request.Params("cboType"), Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank") _
                                 , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"))
 
                     Response.End()
                 Case "remove"
                     Response.Clear()
 
-                    SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("cboAddress"), -1, Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey") _
+                    SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("cboAddress"), Request.Params("cboPublicAddress"), -1, Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank") _
                                 , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"))
 
+                    Response.End()
+                Case "bankAccount"
+                    Response.Clear()
+                    Response.Write(GetBankAccountsString(Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("id"), ""))
                     Response.End()
             End Select
 
@@ -66,6 +70,33 @@ Public Class Profiles
         End Try
 
     End Sub
+
+    Private Function GetBankAccountsString(apiK As String, secretK As String, ID As String, SelectedValue As String) As String
+        Dim output As String = ""
+        Dim secretKey As String = ""
+        Dim list As List(Of DataItem) = Nothing
+        If secretK <> "" Then
+            secretKey = secretK
+        ElseIf ID <> "" Then
+            Dim rows As DataRow() = SessionBasket.Profiles.Select("id = " & ID)
+            If rows.Count > 0 Then
+                secretKey = rows(0)("withdrawsecretKeyID").ToString
+            End If
+        End If
+        If secretKey <> "" Then
+            Try
+                list = SessionBasket.ExchangeBankAccounts(apiK, secretKey)
+            Catch ex As Exception
+            End Try
+        End If
+        output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">none</option>"
+        If list IsNot Nothing Then
+            For Each a As DataItem In list
+                output &= "<option value='" & a.ID & "' " & If(SelectedValue = a.ID, "selected", "") & ">" & a.Value & "</option>"
+            Next
+        End If
+        Return output
+    End Function
 
 
     Private Function BuildGridRow(R As DataRow, IncludeRow As Boolean) As String
@@ -111,9 +142,14 @@ Public Class Profiles
         Dim html As New StringBuilder
 
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>")
-        For Each rowA As DataRow In dtAddresses.Rows
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>")
+        For Each rowA As DataRow In dtAddresses.Select("type=1")
             html.Append("<option value='" & rowA("id") & "' " & If(R("addressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "") & "</Option>")
+        Next
+        html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Public Recipient:</label><div class='col-sm-9'><select id='cboPublicAddress' name='cboPublicAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>")
+        For Each rowA As DataRow In dtAddresses.Select("type=2")
+            html.Append("<option value='" & rowA("id") & "' " & If(R("publicAddressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "") & "</Option>")
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
@@ -135,16 +171,18 @@ Public Class Profiles
         html.Append("<div class='form-group row'><hr style='width:100%'/><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawalExchange' name='cboWithdrawalExchange' onChange='profilesEditXtra()' class='form-control'><option value=''>None</option>")
         html.Append("<option value='1' " & If(R("withdrawExchangeID").ToString = "1", " selected='selected' ", "") & ">Coinbase</Option>")
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("withdrawapiKey").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secrect Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value=''/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("withdrawapiKey").ToString & "' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secrect Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'><select id='cboBank' name='cboBank' class='form-control'>")
+        html.Append(GetBankAccountsString(R("withdrawapiKey").ToString, R("withdrawsecretKeyID").ToString, R("id").ToString, R("withdrawBankID").ToString))
+        html.Append("</select></div></div>")
 
-        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
-
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>" & "<script>profilesEditXtra();</script>"
 
     End Function
 
 
-    Private Function SaveProfile(Id As Integer, Name As String, AddressID As String, TypeID As String, ExchangeID As String, APIKey As String, SecretKey As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String) As Boolean
+    Private Function SaveProfile(Id As Integer, Name As String, AddressID As String, PublicAddressID As String, TypeID As String, ExchangeID As String, APIKey As String, SecretKey As String, withdrawBankID As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String) As Boolean
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1
 
@@ -152,6 +190,7 @@ Public Class Profiles
             If String.IsNullOrEmpty(TypeID) Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Type is required"})
             If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Profile Name is required"})
             If String.IsNullOrEmpty(AddressID) Then errors.Add(New DataItem With {.ID = "cboAddress", .Value = "Recipient is required"})
+            If String.IsNullOrEmpty(PublicAddressID) Then errors.Add(New DataItem With {.ID = "cboPublicAddress", .Value = "Public Recipient is required"})
             If String.IsNullOrEmpty(CoinCode) Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "To Coin is required"})
             If TypeID <> 1 Then
                 If ExchangeID <> "" Then
@@ -196,10 +235,12 @@ Public Class Profiles
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
             params.Add(New SqlParameter("@name", Name))
             params.Add(New SqlParameter("@AddressID", Val(AddressID)))
+            params.Add(New SqlParameter("@PublicAddressID", Val(PublicAddressID)))
             params.Add(New SqlParameter("@Type", TypeID))
             params.Add(New SqlParameter("@withdrawExchangeID", ExchangeID))
             params.Add(New SqlParameter("@withdrawAPIKey", APIKey))
             If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@withdrawSecretKeyID", SecretKey))
+            params.Add(New SqlParameter("@withdrawBankID", withdrawBankID))
             params.Add(New SqlParameter("@destinationWallet", Wallet))
             params.Add(New SqlParameter("@toCoinCode", CoinCode))
             params.Add(New SqlParameter("@fiatLimit7day", Limit7))

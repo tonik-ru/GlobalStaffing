@@ -376,6 +376,71 @@ Public Class SessionBasket
 
     End Function
 
+    Public Shared Function ExchangeBankAccounts(APIKey As String, SecretID As String) As List(Of DataItem)
+        Dim id As Integer = CurrentVisitor()?.Customer?.ID
+
+        If id <= 0 Then
+            Return Nothing
+        End If
+
+        If APIKey = "" Then
+            Return Nothing
+        End If
+
+        Dim accounts As List(Of DataItem) = CType(Web.HttpContext.Current.Items("ExchangeBankAccounts"), List(Of DataItem))
+
+        If accounts IsNot Nothing Then
+            Return accounts
+        End If
+
+        Dim key As String = "ExchangeBankAccounts" & APIKey
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        accounts = CType(cache.Retrieve(key, False), List(Of DataItem))
+
+        If accounts Is Nothing Then
+            If SecretID = "" Then
+                Return Nothing
+            End If
+
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim vault As New VaultClient.DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                    Dim secretKey As String = vault.GetString(0, New VaultClient.StorageKey(SecretID))
+                    Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
+                    Dim res As TokensExchangeService.ListBankAccountsResult = ec.ListBankAccounts(New TokensExchangeService.ListBankAccountsRequest With {.Exchange = TokensExchangeService.Exchange.Coinbase, .ExchangeApi = New TokensExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey}})
+
+                    accounts = New List(Of DataItem)
+
+                    For Each a As TokensExchangeService.BankAccount In res.Accounts
+                        accounts.Add(New DataItem With {.ID = a.Id, .Value = a.Name})
+                    Next
+
+                    cache.Insert(key, accounts, New CreatePolicy(120, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                accounts = CType(PollForCachedObj(key), List(Of DataItem))
+            Catch ex As Exception
+                Throw New Exception("Error getting ExchangeBankAccounts", ex)
+            End Try
+        End If
+
+
+        Web.HttpContext.Current.Items("ExchangeBankAccounts") = accounts
+        Return accounts
+
+    End Function
+
     Public Shared Sub ResetQbCache()
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
 

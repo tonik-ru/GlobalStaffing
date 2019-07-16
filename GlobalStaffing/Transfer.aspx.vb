@@ -150,9 +150,9 @@ Public Class Transfer
         DateTime.TryParse(Request.Params(FindKey("txtDate")), T.InvoceDate)
         T.PO = Request.Params(FindKey("txtReference"))
 
-        PopulateInvoice(1, T.PrivateInvoice)
-        PopulateInvoice(2, T.PublicInvoice)
-        PopulateInvoice(3, T.InternalInvoice)
+        PopulateInvoice(1, T)
+        PopulateInvoice(2, T)
+        PopulateInvoice(3, T)
 
         SessionBasket.PendingTransfer = T
 
@@ -202,7 +202,21 @@ Public Class Transfer
         End If
     End Function
 
-    Private Sub PopulateInvoice(ID As Integer, Invoice As Invoice)
+    Private Sub PopulateInvoice(ID As Integer, T As NewTransfer)
+
+        Dim Invoice As Invoice
+        Select Case ID
+            Case 1
+                Invoice = T.PrivateInvoice
+                Invoice.AddressID = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0).Item("addressID")
+            Case 2
+                Invoice = T.PublicInvoice
+                Invoice.AddressID = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0).Item("publicAddressID")
+            Case 3
+                Invoice = T.InternalInvoice
+            Case Else
+                Exit Sub
+        End Select
 
         Invoice.Memo = Request.Params(FindKey("txtMemo" & ID))
         Invoice.ExchangeFee = Request.Params(FindKey("txtExchange" & ID))

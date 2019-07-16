@@ -5,6 +5,7 @@ Public Class Invoice
     Public Property ID As Integer
 
     Public Property Memo As String
+    Public Property AddressID As Integer
 
     Public Property Items As List(Of InvoiceItem)
     Public Property Discount As Decimal
@@ -86,6 +87,7 @@ Public Class Invoice
         params.Add(New SqlParameter("@tax", Me.Tax))
         params.Add(New SqlParameter("@memo", Me.Memo))
         params.Add(New SqlParameter("@InvoiceType", InvoiceType))
+        If AddressID > 0 Then params.Add(New SqlParameter("@addressID", AddressID))
         params.Add(New SqlParameter("@deleteItems", 1))  'clear all items before saving  items again
 
         DT = DB.ExecuteDT(CN, "spSaveInvoice", params.ToArray)
@@ -182,7 +184,7 @@ Public Class Invoice
             field = field.Replace("~id~", InvoiceType & "." & itemCount)
             field = field.Replace("~itemName~", item.Item)
             field = field.Replace("~itemPrice~", If(item.Price > 0, Math.Floor(item.Price * 100) / 100, ""))
-            field = field.Replace("~itemQty~", If(item.Qty > 0, item.Qty, ""))
+            field = field.Replace("~itemQty~", If(item.Qty > 0, item.Qty, "1"))
             field = field.Replace("~itemNote~", item.Description)
             field = field.Replace("~itemTotal~", FormatCurrency(item.Price * item.Qty))
             field = field.Replace("~itemRemove~", If(itemCount = 1, "", "<a href='javascript:void(0)' class='tra_invoiceRemoveItem' onclick='invoiceRemoveItem(this)'>Remove</a>"))

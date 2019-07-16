@@ -147,6 +147,7 @@ function profilesEditXtra() {
     var cboWdrExchange = document.getElementById("cboWithdrawalExchange");
     var txtAPIkey = document.getElementById("txtAPIkey");
     var txtSecretKey = document.getElementById("txtSecretKey");
+    var cboBank = document.getElementById("cboBank");
     if (cboType) {
         var selType = cboType.options[cboType.selectedIndex].value;
         if (selType == "1") {
@@ -156,10 +157,13 @@ function profilesEditXtra() {
             txtAPIkey.value = "";
             txtSecretKey.setAttribute("disabled", "disabled");
             txtSecretKey.value = "";
+            cboBank.setAttribute("disabled", "disabled");
+            cboBank.value = "";
         } else {
             cboWdrExchange.removeAttribute("disabled");
             txtAPIkey.removeAttribute("disabled");
             txtSecretKey.removeAttribute("disabled");
+            cboBank.removeAttribute("disabled");
         }
         if (cboWdrExchange) {
             var selWdrl = cboWdrExchange.options[cboWdrExchange.selectedIndex].value;
@@ -168,14 +172,37 @@ function profilesEditXtra() {
                 txtAPIkey.value = "";
                 txtSecretKey.setAttribute("disabled", "disabled");
                 txtSecretKey.value = "";
+                cboBank.setAttribute("disabled", "disabled");
+                cboBank.value = "";
             } else {
                 txtAPIkey.removeAttribute("disabled");
                 txtSecretKey.removeAttribute("disabled");
+                cboBank.removeAttribute("disabled");
             }
         }
     }
 }
 
+function getProfileBankAccounts(profileID) {
+    var frm = document.forms['frmEdit'];
+    if (frm) {
+        head.ready(["jquery"], function () {
+            $.ajax({
+                type: "POST",
+                url: window.location.pathname + "?action=bankAccount&id=" + profileID,
+                data: $(document.forms['frmEdit']).serialize(),
+                success: function (data) {
+                    document.getElementById("cboBank").innerHTML = data;
+                },
+                error: function (data) {
+                    let error = JSON.parse(data.responseText);
+                    alert(error);
+                }
+            });
+        });
+    }
+
+}
 
 function gridEditSave(x, id, formID, action) {
     var isGrid = true;

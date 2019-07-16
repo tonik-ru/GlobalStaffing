@@ -6,7 +6,13 @@ begin
 	alter table users add passResetRequired bit null
 end
 GO
+IF EXISTS(SELECT 1 FROM sys.columns WHERE Name = 'withdrawBankID' AND Object_ID = Object_ID('destinationProfile'))
+	alter table destinationProfile add withdrawBankID nvarchar(50) null
+GO
 
+USE [globalStaffing]
+GO
+/****** Object:  StoredProcedure [dbo].[spGetProfiles]    Script Date: 7/15/2019 5:23:51 PM ******/
 ALTER proc [dbo].[spGetProfiles]
 @customerID int
 as
@@ -17,6 +23,7 @@ as
       ,withdrawExchangeID
 	  ,[withdrawApiKey]
       ,[withdrawSecretKeyID]
+	  ,[withdrawBankID]
       ,[destinationWallet]
       ,[toCoinCode]
       ,[createDate]
@@ -30,79 +37,83 @@ as
 GO
 
 ALTER proc [dbo].[spSaveProfile]
-@id int,
-@customerID int = null,
-@addressID int = null,
-@type int = null,
-@name nvarchar(50) = null,
-@withdrawExchangeID int = null,
-@withdrawApiKey nvarchar(50) = null,
-@withdrawSecretKeyID nvarchar(500) = null,
-@destinationWallet nvarchar(50) = null,
-@toCoinCode nvarchar(20) = null,
-@createBy int = null,
-@fiatLimit7day money = null,
-@fiatLimit30day money = null,
-@locked bit = null
-as
-	if @type < 0
-		update [destinationProfile] set deleteDate = getdate(), updateDate = getdate(), updateBy = @createBy where id = @id
-	else if @id <= 0
-	begin
-		INSERT INTO [dbo].[destinationProfile]
-           ([customerID]
-           ,[addressID]
-           ,[profileType]
-           ,[name]
-		   ,[withdrawExchangeID]
-           ,[withdrawapiKey]
-           ,[withdrawsecretKeyID]
-           ,[destinationWallet]
-           ,[toCoinCode]
-           ,[createDate]
-           ,[createBy]
-		   ,updateBy
-		   ,updateDate
-           ,[fiatLimit7day]
-           ,[fiatLimit30day]
-           ,[locked])
-		SELECT
-			@customerID,
-			@addressID,
-			@type,
-			@name,
-			@withdrawExchangeID,
-			@withdrawapiKey,
-			@withdrawsecretKeyID,
-			@destinationWallet,
-			@toCoinCode,
-			getdate(),
-			@createBy,
-			@createBy,
-			getdate(), 
-			@fiatLimit7day,
-			@fiatLimit30day,
-			@locked          
+	@id int,
+	@customerID int = null,
+	@addressID int = null,
+	@type int = null,
+	@name nvarchar(50) = null,
+	@withdrawExchangeID int = null,
+	@withdrawApiKey nvarchar(50) = null,
+	@withdrawSecretKeyID nvarchar(500) = null,
+	@withdrawBankID nvarchar(50) = null,
+	@destinationWallet nvarchar(50) = null,
+	@toCoinCode nvarchar(20) = null,
+	@createBy int = null,
+	@fiatLimit7day money = null,
+	@fiatLimit30day money = null,
+	@locked bit = null
+	as
+		if @type < 0
+			update [destinationProfile] set deleteDate = getdate(), updateDate = getdate(), updateBy = @createBy where id = @id
+		else if @id <= 0
+		begin
+			INSERT INTO [dbo].[destinationProfile]
+			   ([customerID]
+			   ,[addressID]
+			   ,[profileType]
+			   ,[name]
+			   ,[withdrawExchangeID]
+			   ,[withdrawapiKey]
+			   ,[withdrawsecretKeyID]
+			   ,[withdrawBankID]
+			   ,[destinationWallet]
+			   ,[toCoinCode]
+			   ,[createDate]
+			   ,[createBy]
+			   ,updateBy
+			   ,updateDate
+			   ,[fiatLimit7day]
+			   ,[fiatLimit30day]
+			   ,[locked])
+			SELECT
+				@customerID,
+				@addressID,
+				@type,
+				@name,
+				@withdrawExchangeID,
+				@withdrawapiKey,
+				@withdrawsecretKeyID,
+				@withdrawBankID,
+				@destinationWallet,
+				@toCoinCode,
+				getdate(),
+				@createBy,
+				@createBy,
+				getdate(), 
+				@fiatLimit7day,
+				@fiatLimit30day,
+				@locked          
 
-		select @id = SCOPE_IDENTITY()
-	end
-	else
-		UPDATE [dbo].[destinationProfile]
-			SET [addressID] = @addressID
-			,[profileType] = @type
-			,[name] = @name
-			,withdrawExchangeID = @withdrawExchangeID
-			,[withdrawapiKey] = @withdrawapiKey 
-			,[withdrawsecretKeyID] = isnull(@withdrawsecretKeyID,withdrawsecretKeyID)  
-	        ,[destinationWallet] = @destinationWallet 
-			,[toCoinCode] = @toCoinCode 
-			,[updateDate] = getdate()
-			,[updateBy] = @createBy 
-			,[fiatLimit7day] = @fiatLimit7day 
-			,[fiatLimit30day] = @fiatLimit30day 
-		WHERE id = @id
+			select @id = SCOPE_IDENTITY()
+		end
+		else
+			UPDATE [dbo].[destinationProfile]
+				SET [addressID] = @addressID
+				,[profileType] = @type
+				,[name] = @name
+				,withdrawExchangeID = @withdrawExchangeID
+				,[withdrawapiKey] = @withdrawapiKey 
+				,[withdrawsecretKeyID] = isnull(@withdrawsecretKeyID,withdrawsecretKeyID)
+				,[withdrawBankID] = @withdrawBankID  
+				,[destinationWallet] = @destinationWallet 
+				,[toCoinCode] = @toCoinCode 
+				,[updateDate] = getdate()
+				,[updateBy] = @createBy 
+				,[fiatLimit7day] = @fiatLimit7day 
+				,[fiatLimit30day] = @fiatLimit30day 
+			WHERE id = @id
 
-select 'id' = @id
+	select 'id' = @id
 GO
 
 ALTER proc [dbo].[spGetTransactions]

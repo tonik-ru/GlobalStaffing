@@ -90,6 +90,32 @@ Public Class Recipient
         End If
 
         If errors.Count = 0 Then
+            If AccountingVendor = "-1" Then
+                Dim comp As String = ""
+                Dim token As String = ""
+                Select Case TypeID
+                    Case "1"
+                        token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
+                        comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
+                    Case "2"
+                        token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
+                        comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
+                End Select
+
+                Dim client As New QbOnline.QbMain
+                Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = SessionBasket.GetQBclient(comp, token)
+
+                Try
+                    AccountingVendor = 1 / 0
+                    AccountingVendor = client.CreateVendor(qbClient, Name, Company, Phone, Country, City, State, Zip, Address1, Address2)
+                Catch ex As Exception
+                    errors.Add(New DataItem With {.ID = "cboVendor", .Value = "Vendor could not be saved - " & ex.ToString})
+                End Try
+                SessionBasket.ResetQbCache()
+            End If
+        End If
+
+        If errors.Count = 0 Then
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", Id))
             params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
@@ -168,7 +194,7 @@ Public Class Recipient
             "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ", 0)"">Edit</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), -1 , " & R("id") & ")"">Clone</a>" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
+            If(Common.ConvertBoolean(R("locked")), "", "  <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>") &
             "                        </div>" &
             "                    </div>" &
             "                </td>" &
@@ -198,6 +224,7 @@ Public Class Recipient
             For Each item As DataItem In SessionBasket.QBvendors(Val(R("type").ToString))
                 venderHTML.Append("<option value='" & item.ID & "' " & If(R("accountingVendor").ToString = item.ID, " selected ", "") & ">" & item.Value & "</option>")
             Next
+            venderHTML.Append("<option value='-1'>-- new record --</option>")
         End If
         If SessionBasket.QBcategories(Val(R("type").ToString))?.Count > 0 Then
             categoryHTML.Append("<option value=''>-none-</option>")
@@ -218,7 +245,7 @@ Public Class Recipient
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Phone:</label><div class='col-sm-9'><input type='text' id='txtPhone' name='txtPhone' class='form-control' value='" & R("phone").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Vendor:</label><div class='col-sm-9'><select id='cboVendor' name='cboVendor' class='form-control'>" & venderHTML.ToString & "</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Category:</label><div class='col-sm-9'><select id='cboCategory' name='cboCategory' class='form-control'>" & categoryHTML.ToString & "</select></div></div>")
-
+        html.Append("<span id='errorMessage'></span>")
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
 
 
