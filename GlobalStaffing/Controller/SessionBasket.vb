@@ -413,7 +413,7 @@ Public Class SessionBasket
 
                     Dim secretKey As String = vault.GetString(0, New VaultClient.StorageKey(SecretID))
                     Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
-                    Dim res As TokensExchangeService.ListBankAccountsResult = ec.ListBankAccounts(New TokensExchangeService.ListBankAccountsRequest With {.Exchange = TokensExchangeService.Exchange.Coinbase, .ExchangeApi = New TokensExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey}})
+                    Dim res As TokensExchangeService.ListBankAccountsResult = ec.ListBankAccounts(New TokensExchangeService.ListBankAccountsRequest With {.Exchange = TokensExchangeService.Exchange.Coinbase, .ExchangeApi = New TokensExchangeService.ExchangeApi With {.APIKey = APIKey, .ApiSecret = secretKey}})
 
                     accounts = New List(Of DataItem)
 
