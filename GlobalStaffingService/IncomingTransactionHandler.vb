@@ -35,7 +35,7 @@ Public Class IncomingTransactionHandler
                     Dim oldID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("oldID"))
 
                     If Not dt.Rows(0).IsNull("id") Then
-                        If oldID <> -1 Then
+                        If oldID = -1 Then
                             Dim newInvoice As New GlobalStaffing.Invoice() With {
                             .ID = -1,
                             .Items = New List(Of GlobalStaffing.InvoiceItem),
