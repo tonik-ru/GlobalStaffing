@@ -95,7 +95,7 @@ Public Class Invoice
 
         For Each item As InvoiceItem In Items
             params = New List(Of SqlParameter)
-            params.Add(New SqlParameter("@id", 0)) 'item.ID
+            params.Add(New SqlParameter("@id", item.ID))
             params.Add(New SqlParameter("@invoiceID", Me.ID))
             params.Add(New SqlParameter("@description", item.Item))
             params.Add(New SqlParameter("@qty", item.Qty))
@@ -124,6 +124,7 @@ Public Class Invoice
         params.Add(New SqlParameter("@tax", Me.Tax))
         params.Add(New SqlParameter("@memo", Me.Memo))
         params.Add(New SqlParameter("@InvoiceType", InvoiceType))
+        If AddressID > 0 Then params.Add(New SqlParameter("@addressID", AddressID))
         params.Add(New SqlParameter("@deleteItems", 1))  'clear all items before saving  items again
 
         DT = Await DB.ExecuteDTAsync(CN, "spSaveInvoice", params.ToArray).ConfigureAwait(False)
@@ -131,7 +132,7 @@ Public Class Invoice
 
         For Each item As InvoiceItem In Items
             params = New List(Of SqlParameter)
-            params.Add(New SqlParameter("@id", 0)) 'item.ID
+            params.Add(New SqlParameter("@id", item.ID))
             params.Add(New SqlParameter("@invoiceID", Me.ID))
             params.Add(New SqlParameter("@description", item.Item))
             params.Add(New SqlParameter("@qty", item.Qty))

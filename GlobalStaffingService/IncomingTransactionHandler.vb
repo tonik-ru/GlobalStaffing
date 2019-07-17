@@ -53,6 +53,7 @@ Public Class IncomingTransactionHandler
                             .Qty = 1})
                             Await newInvoice.SaveAsync(CN, CustomerID, 1, newID).ConfigureAwait(False)
                             newInvoice.ID = -1
+                            newInvoice.Items(0).ID = -1
                             Await newInvoice.SaveAsync(CN, CustomerID, 2, newID).ConfigureAwait(False)
                         End If
                         pList.Clear()

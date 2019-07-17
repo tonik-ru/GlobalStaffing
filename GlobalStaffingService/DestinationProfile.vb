@@ -5,6 +5,7 @@ Public Class DestinationProfile
     Public Sub New(R As DataRow)
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
         addressID = GlobalStaffing.Common.ConvertInteger(R("addressID"))
+        publicAddressID = GlobalStaffing.Common.ConvertInteger(R("publicAddressID"))
         Type = GlobalStaffing.Common.ConvertInteger(R("type"))
         withdrawApiKey = GlobalStaffing.Common.ConvertString(R("withdrawApiKey"))
         withdrawSecretKeyID = GetSecretKey(GlobalStaffing.Common.ConvertString(R("withdrawSecretKeyID")))
@@ -19,6 +20,7 @@ Public Class DestinationProfile
     End Sub
     Public Property ID As Integer
     Public Property addressID As Integer
+    Public Property publicAddressID As Integer
     Public Property Type As Integer
     Public Property withdrawApiKey As String
     Public Property withdrawSecretKeyID As String

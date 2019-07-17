@@ -203,7 +203,11 @@ Public Class PendingTransactionHandler
                             .Price = fromAmountFiat,
                             .Qty = 1})
                         Await newInvoice.SaveAsync(CN, CustomerID, 1, transactionID).ConfigureAwait(False)
-
+                        If P.publicAddresID <> 0 Then
+                            newInvoice.ID = -1
+                            newInvoice.Items(0).ID = -1
+                            Await newInvoice.SaveAsync(CN, CustomerID, 2, transactionID).ConfigureAwait(False)
+                        End If
                     End If
                 End If
             End If
