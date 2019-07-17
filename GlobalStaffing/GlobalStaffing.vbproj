@@ -185,10 +185,12 @@
     </None>
     <Content Include="Contact.aspx" />
     <Content Include="Content\images\home-bannerbg.png" />
+    <Content Include="Deposits.aspx" />
     <Content Include="invoiceitemtemplate.html" />
     <Content Include="invoicetemplate.html" />
     <Content Include="logo.png" />
     <Content Include="Privacy.aspx" />
+    <Content Include="rightSignature.aspx" />
     <Content Include="Scripts\overlaybox.js" />
     <Content Include="Terms.aspx" />
     <Content Include="Transactions.aspx" />
@@ -291,11 +293,25 @@
     <Compile Include="Controller\Invoice.vb" />
     <Compile Include="Controller\InvoiceItem.vb" />
     <Compile Include="Controller\NewTransfer.vb" />
+    <Compile Include="Deposits.aspx.designer.vb">
+      <DependentUpon>Deposits.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Deposits.aspx.vb">
+      <DependentUpon>Deposits.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
     <Compile Include="Privacy.aspx.designer.vb">
       <DependentUpon>Privacy.aspx</DependentUpon>
     </Compile>
     <Compile Include="Privacy.aspx.vb">
       <DependentUpon>Privacy.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="rightSignature.aspx.designer.vb">
+      <DependentUpon>rightSignature.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="rightSignature.aspx.vb">
+      <DependentUpon>rightSignature.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="Terms.aspx.designer.vb">

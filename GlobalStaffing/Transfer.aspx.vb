@@ -56,7 +56,11 @@ Public Class Transfer
             If Page.IsPostBack = False Then
                 cboProfile.Items.Add(New ListItem("< choose one >", ""))
                 For Each R As DataRow In SessionBasket.Profiles.Rows
-                    cboProfile.Items.Add(New ListItem(R("name") & " (" & SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value & ")", R("id")))
+                    Dim desc As String = Left(R("description").ToString, 25)
+                    If desc = "" Then
+                        desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value
+                    End If
+                    cboProfile.Items.Add(New ListItem(R("name") & " (" & desc & ")", R("id")))
                 Next
 
                 For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionTypes.Where(Function(x) x.Key >= SessionBasket.publicTransactionTypeID).ToList

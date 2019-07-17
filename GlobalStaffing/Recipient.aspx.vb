@@ -132,7 +132,7 @@ Public Class Recipient
                 Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = SessionBasket.GetQBclient(comp, token)
 
                 Try
-                    AccountingCategory = client.CreateCategory(qbClient, QbOnline.QbMain.eAccountType.Expense, Request.Params("hCategory"), QbOnline.QbMain.eAccountClassification.Expense)
+                    AccountingCategory = client.CreateCategory(qbClient, QbOnline.QbMain.eAccountType.Expense, Request.Params("hCategory"), QbOnline.QbMain.eAccountClassification.Expense, "OfficeGeneralAdministrativeExpenses")
                 Catch ex As Exception
                     errors.Add(New DataItem With {.ID = "cboCategory", .Value = "Category could not be saved - " & ex.ToString})
                 End Try
