@@ -507,7 +507,7 @@ namespace QbOnline
                 Intuit.Ipp.Data.SalesReceipt entity = new Intuit.Ipp.Data.SalesReceipt()
                 {
                     Line = lines.ToArray(),
-                    BillEmail = new EmailAddress { Address = DefaultEmail },
+                    //BillEmail = new EmailAddress { Address = DefaultEmail },
                     TotalAmt = syncOrder.OrderItems.Sum(i => i.Amount),
                     TotalAmtSpecified = true,
                     TxnDate = DateTime.Now,
