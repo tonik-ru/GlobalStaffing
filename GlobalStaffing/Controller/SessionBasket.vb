@@ -249,7 +249,7 @@ Public Class SessionBasket
                 Try
                     Dim params As New List(Of SqlParameter)
                     params.Add(New SqlParameter("@customerID", CustomerID))
-                    DT = Await DB.ExecuteDTAsync(CN, "spGetProfiles", params.ToArray)
+                    DT = Await DB.ExecuteDTAsync(CN, "spGetProfiles", params.ToArray).ConfigureAwait(False)
 
                     cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
 
@@ -911,7 +911,7 @@ Public Class SessionBasket
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
 
         For i As Integer = 0 To POLLING_ATTEMPTS
-            Await Task.Delay(SLEEP_INTERVAL_MS)
+            Await Task.Delay(SLEEP_INTERVAL_MS).ConfigureAwait(False)
             obj = cache.Retrieve(key, False)
             If obj IsNot Nothing Then
                 Return obj

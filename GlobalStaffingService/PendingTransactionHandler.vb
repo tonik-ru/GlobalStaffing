@@ -21,7 +21,7 @@ Public Class PendingTransactionHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-            Dim dtProfiles = GlobalStaffing.SessionBasket.ProfilesForCustomer(CustomerID)
+            Dim dtProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
             'Dim dtProfiles = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetProfiles", {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
             Profiles = dtProfiles.Select.Select(Function(x) New DestinationProfile(x)).ToList
 

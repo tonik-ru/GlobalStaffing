@@ -14,7 +14,7 @@ Public Class ScheduleHandler
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetSchedules", {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
             If DT.Rows.Count > 0 Then
                 'Dim dtProfiles = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetProfiles", {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
-                Dim dtProfiles = GlobalStaffing.SessionBasket.ProfilesForCustomer(CustomerID)
+                Dim dtProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
                 Profiles = dtProfiles.Select.Select(Function(x) New DestinationProfile(x)).ToList
                 For Each R As DataRow In DT.Rows ' execute one by one, not simultaneously
                     Await ProcessScheduleAsync(New Schedule(R))
