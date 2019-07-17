@@ -200,7 +200,7 @@ Public Class PendingTransactionHandler
                             .Memo = ""}
                         newInvoice.Items.Add(New GlobalStaffing.InvoiceItem() With {
                             .ID = -1,
-                            .Item = If(type = 2, "Service fee", "Transfer fee"),
+                            .Item = If(type = 2, "Transfer fee", "Service fee"),
                             .Description = "",
                             .Price = fromAmountFiat,
                             .Qty = 1})
