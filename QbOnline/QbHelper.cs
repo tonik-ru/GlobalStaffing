@@ -51,7 +51,7 @@ namespace QbOnline
         private const string CashOnHandSubType = "CashOnHand";
         private const string BankChargesSubType = "BankCharges";
 
-        private const string CashOnHand = "Cash on hand";
+        private const string Coins = "Coins";
         private const string DefaultEmail = "alex@globalstaffing.io";
 
         //Production Igor
@@ -450,12 +450,12 @@ namespace QbOnline
                     paymentMethodId = CreatePaymentMethod(context, syncOrder.Coin);
 
                 var accounts = GetCategoriesList(context,
-                    names: new List<string> { CashOnHand, SaleAccount });
+                    names: new List<string> { Coins, SaleAccount });
 
-                string accountId = accounts.Find(i => string.Equals(i.Name, CashOnHand))?.Id;
+                string accountId = accounts.Find(i => string.Equals(i.Name, Coins))?.Id;
                 if (string.IsNullOrEmpty(accountId))
                 {
-                    accountId = InsertAccount(context, AccountTypeEnum.Bank, CashOnHand, AccountClassificationEnum.Asset, CashOnHandSubType);
+                    accountId = InsertAccount(context, AccountTypeEnum.Bank, Coins, AccountClassificationEnum.Asset, CashOnHandSubType);
                 }
 
                 string salesAccountId = accounts.Find(i => string.Equals(i.Name, SaleAccount))?.Id;
@@ -546,12 +546,12 @@ namespace QbOnline
                     paymentMethodId = CreatePaymentMethod(context, syncOrder.Coin);
 
                 var accounts = GetCategoriesList(context,
-                    names: new List<string> { CashOnHand, Discount, Tax, ExchangeFee, TransferFee });
+                    names: new List<string> { Coins, Discount, Tax, ExchangeFee, TransferFee });
 
-                string accountId = accounts.Find(i => string.Equals(i.Name, CashOnHand))?.Id;
+                string accountId = accounts.Find(i => string.Equals(i.Name, Coins))?.Id;
                 if (string.IsNullOrEmpty(accountId))
                 {
-                    accountId = InsertAccount(context, AccountTypeEnum.Bank, CashOnHand, AccountClassificationEnum.Asset, CashOnHandSubType);
+                    accountId = InsertAccount(context, AccountTypeEnum.Bank, Coins, AccountClassificationEnum.Asset, CashOnHandSubType);
                 }
 
                 List<Line> lines = new List<Line>();
@@ -800,11 +800,11 @@ namespace QbOnline
                 if (string.IsNullOrEmpty(paymentMethodId))
                     paymentMethodId = CreatePaymentMethod(context, syncOrder.Coin);
 
-                var accounts = GetCategoriesList(context, name: CashOnHand);
-                string accountId = accounts.Find(i => string.Equals(i.Name, CashOnHand))?.Id;
+                var accounts = GetCategoriesList(context, name: Coins);
+                string accountId = accounts.Find(i => string.Equals(i.Name, Coins))?.Id;
                 if (string.IsNullOrEmpty(accountId))
                 {
-                    accountId = InsertAccount(context, AccountTypeEnum.Bank, CashOnHand, AccountClassificationEnum.Asset, CashOnHandSubType);
+                    accountId = InsertAccount(context, AccountTypeEnum.Bank, Coins, AccountClassificationEnum.Asset, CashOnHandSubType);
                 }
 
                 string customerId = string.Empty;
