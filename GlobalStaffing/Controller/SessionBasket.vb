@@ -1,4 +1,5 @@
 ﻿Imports System.Data.SqlClient
+Imports System.Threading.Tasks
 Imports Soss.Client
 
 <Serializable()>
@@ -233,7 +234,7 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Function ProfilesForCustomer(CustomerID As Integer) As DataTable
+    Public Shared Async Function ProfilesForCustomerAsync(CustomerID As Integer) As Threading.Tasks.Task(Of DataTable)
         Dim DT As DataTable
 
         Dim key As String = "profiles" & CustomerID
@@ -241,13 +242,14 @@ Public Class SessionBasket
         DT = CType(cache.Retrieve(key, False), DataTable)
 
         If DT Is Nothing Then
+            Dim doPoll As Boolean = False
             Try
                 cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                 Try
                     Dim params As New List(Of SqlParameter)
                     params.Add(New SqlParameter("@customerID", CustomerID))
-                    DT = DB.ExecuteDT(CN, "spGetProfiles", params.ToArray)
+                    DT = Await DB.ExecuteDTAsync(CN, "spGetProfiles", params.ToArray)
 
                     cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
 
@@ -257,10 +259,11 @@ Public Class SessionBasket
                     cache.Remove("lock-" & key)
                 End Try
             Catch ex As Soss.Client.ObjectExistsException
-                DT = CType(PollForCachedObj(key), DataTable)
+                doPoll = True
             Catch ex As Exception
                 Throw New Exception("Error getting Profiles", ex)
             End Try
+            If doPoll Then DT = CType(Await PollForCachedObjAsync(key), DataTable)
         End If
 
         Return DT
@@ -273,7 +276,7 @@ Public Class SessionBasket
                 Return DT
             End If
 
-            DT = ProfilesForCustomer(CurrentVisitor.Customer.ID)
+            DT = ProfilesForCustomerAsync(CurrentVisitor.Customer.ID).GetAwaiter().GetResult()
 
             Web.HttpContext.Current.Items("_Profiles") = DT
             Return DT
@@ -889,6 +892,26 @@ Public Class SessionBasket
 
         For i As Integer = 0 To POLLING_ATTEMPTS
             System.Threading.Thread.Sleep(SLEEP_INTERVAL_MS)
+            obj = cache.Retrieve(key, False)
+            If obj IsNot Nothing Then
+                Return obj
+            End If
+        Next
+
+        'Log(Store, "Object Poll Failed. Key:  " & key)
+
+        Return Nothing
+    End Function
+
+    Public Shared Async Function PollForCachedObjAsync(key As String) As Threading.Tasks.Task(Of Object)
+        Const POLLING_ATTEMPTS As Integer = 300
+        Const SLEEP_INTERVAL_MS As Integer = 100
+
+        Dim obj As Object = Nothing
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+
+        For i As Integer = 0 To POLLING_ATTEMPTS
+            Await Task.Delay(SLEEP_INTERVAL_MS)
             obj = cache.Retrieve(key, False)
             If obj IsNot Nothing Then
                 Return obj

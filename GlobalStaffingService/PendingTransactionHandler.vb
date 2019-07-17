@@ -21,7 +21,8 @@ Public Class PendingTransactionHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-            Dim dtProfiles = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetProfiles", {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
+            Dim dtProfiles = GlobalStaffing.SessionBasket.ProfilesForCustomer(CustomerID)
+            'Dim dtProfiles = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetProfiles", {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
             Profiles = dtProfiles.Select.Select(Function(x) New DestinationProfile(x)).ToList
 
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", 4)}).ConfigureAwait(False)
@@ -186,6 +187,7 @@ Public Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@confirmDate", Now))
                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                     Dim transactionID As Integer = DT.Rows(0)("id")
+                    Dim P = Profiles.FirstOrDefault(Function(x) x.ID = profileID)
                     If newConfirmStatus = 2 AndAlso (type = 2 OrElse type = 3) Then
                         Dim newInvoice As New GlobalStaffing.Invoice() With {
                             .ID = -1,
@@ -203,9 +205,10 @@ Public Class PendingTransactionHandler
                             .Price = fromAmountFiat,
                             .Qty = 1})
                         Await newInvoice.SaveAsync(CN, CustomerID, 1, transactionID).ConfigureAwait(False)
-                        If P.publicAddresID <> 0 Then
+                        If P IsNot Nothing AndAlso P.publicAddressID <> 0 Then
                             newInvoice.ID = -1
                             newInvoice.Items(0).ID = -1
+                            newInvoice.AddressID = P.publicAddressID
                             Await newInvoice.SaveAsync(CN, CustomerID, 2, transactionID).ConfigureAwait(False)
                         End If
                     End If
