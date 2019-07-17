@@ -233,6 +233,39 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Public Shared Function ProfilesForCustomer(CustomerID As Integer) As DataTable
+        Dim DT As DataTable
+
+        Dim key As String = "profiles" & CustomerID
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        DT = CType(cache.Retrieve(key, False), DataTable)
+
+        If DT Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim params As New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@customerID", CustomerID))
+                    DT = DB.ExecuteDT(CN, "spGetProfiles", params.ToArray)
+
+                    cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                DT = CType(PollForCachedObj(key), DataTable)
+            Catch ex As Exception
+                Throw New Exception("Error getting Profiles", ex)
+            End Try
+        End If
+
+        Return DT
+    End Function
+
     Public Shared Property Profiles() As DataTable
         Get
             Dim DT As DataTable = CType(Web.HttpContext.Current.Items("_Profiles"), DataTable)
@@ -240,33 +273,7 @@ Public Class SessionBasket
                 Return DT
             End If
 
-
-            Dim key As String = "profiles" & CurrentVisitor.Customer.ID
-            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            DT = CType(cache.Retrieve(key, False), DataTable)
-
-            If DT Is Nothing Then
-                Try
-                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
-
-                    Try
-                        Dim params As New List(Of SqlParameter)
-                        params.Add(New SqlParameter("@customerID", CurrentVisitor.Customer.ID))
-                        DT = DB.ExecuteDT(CN, "spGetProfiles", params.ToArray)
-
-                        cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
-
-                    Catch ex As Exception
-                        Throw New Exception("Populate Cache Error", ex)
-                    Finally
-                        cache.Remove("lock-" & key)
-                    End Try
-                Catch ex As Soss.Client.ObjectExistsException
-                    DT = CType(PollForCachedObj(key), DataTable)
-                Catch ex As Exception
-                    Throw New Exception("Error getting Profiles", ex)
-                End Try
-            End If
+            DT = ProfilesForCustomer(CurrentVisitor.Customer.ID)
 
             Web.HttpContext.Current.Items("_Profiles") = DT
             Return DT
