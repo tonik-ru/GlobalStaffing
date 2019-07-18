@@ -50,22 +50,22 @@ Partial Public Class Deposits
     Protected WithEvents hActionValue As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
-    '''hTransactionID control.
+    '''hDollarMax control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents hTransactionID As Global.System.Web.UI.WebControls.HiddenField
+    Protected WithEvents hDollarMax As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
-    '''hInvoiceType control.
+    '''hCoinMax control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents hInvoiceType As Global.System.Web.UI.WebControls.HiddenField
+    Protected WithEvents hCoinMax As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
     '''optCoinbaseD control.

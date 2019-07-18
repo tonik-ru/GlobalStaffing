@@ -14,8 +14,8 @@
         <asp:HiddenField ID="hAction" runat="server" EnableViewState="False" />
         <asp:HiddenField ID="hActionValue" runat="server" EnableViewState="False" />
         
-        <asp:HiddenField ID="hTransactionID" runat="server" EnableViewState="False" />
-        <asp:HiddenField ID="hInvoiceType" runat="server" EnableViewState="False" />
+        <asp:HiddenField ID="hDollarMax" runat="server" EnableViewState="False" />
+        <asp:HiddenField ID="hCoinMax" runat="server" EnableViewState="False" />
         
 
         <div class="switch_tabs_component">
