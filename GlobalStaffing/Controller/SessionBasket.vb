@@ -451,6 +451,78 @@ Public Class SessionBasket
 
     End Function
 
+    Public Shared Sub ResetExchangeBalances()
+        Dim APIKey As String = CurrentVisitor()?.Customer?.APIKey
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        cache.Remove("ExchangeBalances" & APIKey)
+    End Sub
+
+    Public Shared Function ExchangeBalances() As List(Of DataItem)
+        Dim id As Integer = CurrentVisitor()?.Customer?.ID
+        Dim APIKey As String = CurrentVisitor()?.Customer?.APIKey
+        Dim SecretID As String = CurrentVisitor()?.Customer?.SecretKeyID
+
+        If id <= 0 Then
+            Return Nothing
+        End If
+
+        If APIKey = "" Then
+            Return Nothing
+        End If
+
+        Dim balance As List(Of DataItem) = CType(Web.HttpContext.Current.Items("ExchangeBalances"), List(Of DataItem))
+
+        If balance IsNot Nothing Then
+            Return balance
+        End If
+
+        Dim key As String = "ExchangeBalances" & APIKey
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        balance = CType(cache.Retrieve(key, False), List(Of DataItem))
+
+        If balance Is Nothing Then
+            If SecretID = "" Then
+                Return Nothing
+            End If
+
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim vault As New VaultClient.DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                    Dim secretKey As String = vault.GetString(0, New VaultClient.StorageKey(SecretID))
+                    Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
+                    Dim res As TokensExchangeService.GetBalancesResult = ec.GetBalances(New TokensExchangeService.GetBalancesRequest With {.Exchange = TokensExchangeService.Exchange.Coinbase, .ExchangeApi = New TokensExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey}})
+
+                    balance = New List(Of DataItem)
+
+                    For Each a As TokensExchangeService.BalanceInfo In res.Balances
+                        balance.Add(New DataItem With {.ID = a.Asset, .Value = a.Balance})
+                    Next
+
+                    cache.Insert(key, balance, New CreatePolicy(5, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                balance = CType(PollForCachedObj(key), List(Of DataItem))
+            Catch ex As Exception
+                Throw New Exception("Error getting ExchangeBalances", ex)
+            End Try
+        End If
+
+
+        Web.HttpContext.Current.Items("ExchangeBalances") = balance
+        Return balance
+    End Function
+
     Public Shared Sub ResetQbCache()
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
 

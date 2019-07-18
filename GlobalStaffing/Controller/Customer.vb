@@ -14,6 +14,8 @@ Public Class Customer
     Public Property AccountingCompanyPrivate As String
     Public Property AccountingTokenPublic As String
     Public Property AccountingTokenPrivate As String
+    Public Property APIKey As String
+    Public Property SecretKeyID As String
 
     Public Property User As User
     Public Property Coins As List(Of KeyValuePair(Of String, String))

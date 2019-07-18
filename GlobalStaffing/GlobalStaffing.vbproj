@@ -176,6 +176,9 @@
     <Content Include="Connected Services\TokensExchangeService\GlobalStaffing.TokensExchangeService.ListBankAccountsResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Content>
+    <Content Include="Connected Services\TokensExchangeService\GlobalStaffing.TokensExchangeService.GetBalancesResult.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Content>
     <None Include="Connected Services\TokensExchangeService\item.disco" />
     <None Include="Connected Services\TokensExchangeService\configuration91.svcinfo" />
     <None Include="Connected Services\TokensExchangeService\configuration.svcinfo" />

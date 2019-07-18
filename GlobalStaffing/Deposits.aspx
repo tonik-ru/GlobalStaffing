@@ -30,10 +30,10 @@
                     <div class="tra_bottom">
                         <div class="tra_bottom_action">
                             <input type='radio' name='optCoinbase' id='optCoinbaseD' value='usd' runat="server" />
-                            <label for='<%= optCoinbaseD.ClientID %>'>Dollar - (Available: $1,000)</label>
+                            <label for='<%= optCoinbaseD.ClientID %>'>Dollar - (Available: <%=FormatCurrency(hDollarMax.Value) %>)</label>
 
                             <input type='radio' name='optCoinbase' id='optCoinbaseC' value='usdc' runat="server" />
-                            <label for='<%= optCoinbaseC.ClientID %>'>Coin - (Available: 333)</label>
+                            <label for='<%= optCoinbaseC.ClientID %>'>Coin - (Available: <%=hCoinMax.Value %>))</label>
 
 
                             <span class="tra_btm_totalLbl">Total Amount:</span>
@@ -43,7 +43,7 @@
                                 </div>
                                 <asp:TextBox ID="txtAmount" type="number" runat="server" CssClass="form-control txtAmount" onkeyup="enterTotalAmount(this)" onchange="enterTotalAmount(this)" Enabled="False" placeholder="Amount"></asp:TextBox> 
                             </div>
-                            <button type="button" Class="btn AlignCenter btn-primary btn-glow" onclick="saveDeposit()">Initiate Deposit</button>
+                            <button type="button" Class="btn AlignCenter btn-primary btn-glow" onclick="saveDeposit(100)">Initiate Deposit</button>
                         </div>
                     </div>
                 </div>
@@ -96,4 +96,10 @@
 
     </ContentTemplate>
     </asp:UpdatePanel>
+
+    <script>
+        function saveDeposit(amount) {
+            __doPostBack('saveDeposit',amount);
+        }
+    </script>
 </asp:Content>
