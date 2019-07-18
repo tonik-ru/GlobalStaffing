@@ -14,11 +14,119 @@ Option Explicit On
 Partial Public Class Deposits
     
     '''<summary>
-    '''phList control.
+    '''updTransaction control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents phList As Global.System.Web.UI.WebControls.PlaceHolder
+    Protected WithEvents updTransaction As Global.System.Web.UI.UpdatePanel
+    
+    '''<summary>
+    '''hTabActive control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hTabActive As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''hAction control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hAction As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''hActionValue control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hActionValue As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''hTransactionID control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hTransactionID As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''hInvoiceType control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hInvoiceType As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''optCoinbaseD control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents optCoinbaseD As Global.System.Web.UI.HtmlControls.HtmlInputRadioButton
+    
+    '''<summary>
+    '''optCoinbaseC control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents optCoinbaseC As Global.System.Web.UI.HtmlControls.HtmlInputRadioButton
+    
+    '''<summary>
+    '''txtAmount control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtAmount As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''divQRCode control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divQRCode As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
+    '''txtHistoryFromDate control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtHistoryFromDate As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtHistoryToDate control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtHistoryToDate As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''cboHistoryStatus control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboHistoryStatus As Global.System.Web.UI.WebControls.DropDownList
 End Class

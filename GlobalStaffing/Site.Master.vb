@@ -1,4 +1,5 @@
-﻿Imports QRCoder
+﻿Imports System.Drawing
+Imports QRCoder
 
 Public Class SiteMaster
     Inherits MasterPage
@@ -22,8 +23,21 @@ Public Class SiteMaster
             Response.Clear()
             Response.BufferOutput = True
 
-            Dim wallet As String = SessionBasket.CurrentVisitor?.Customer?.EntryWallet
-            If String.IsNullOrEmpty(wallet) = False Then
+            Dim wallet As String = "" '= SessionBasket.CurrentVisitor?.Customer?.EntryWallet
+
+            If String.IsNullOrEmpty(wallet) Then
+                Dim Img As New Bitmap(205, 120, Imaging.PixelFormat.Format24bppRgb)
+                Dim g As Graphics = Graphics.FromImage(Img)
+                Dim theFont As New Font("Times New Roman", 10, FontStyle.Regular)
+                g.FillRectangle(Brushes.White, New Drawing.RectangleF(0, 0, 205, 205))
+                Img = Common.OverlayTextToImage(Img, "Not Available", theFont, Color.Black, False, False, ContentAlignment.MiddleCenter, 1)
+
+                Img.Save(Response.OutputStream, System.Drawing.Imaging.ImageFormat.Png)
+                Response.Flush()
+                Img.Dispose()
+
+            Else
+
                 Dim qrGenerator As New QRCoder.QRCodeGenerator()
                 Dim qrCodeData As QRCodeData = qrGenerator.CreateQrCode(wallet, QRCodeGenerator.ECCLevel.Q)
                 Dim QRCode As New QRCode(qrCodeData)
@@ -32,6 +46,13 @@ Public Class SiteMaster
                 Response.Flush()
                 qr.Dispose()
             End If
+
+            Response.End()
+            Exit Sub
+
+        ElseIf Request.Params("action") = "availbalance" Then
+            Response.Clear()
+            FormatCurrency(SessionBasket.AvailableFunds)
             Response.End()
             Exit Sub
         End If
