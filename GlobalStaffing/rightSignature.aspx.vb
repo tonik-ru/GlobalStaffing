@@ -8,7 +8,9 @@
             Dim filename = Request.QueryString("signedpdf")
             If Not String.IsNullOrEmpty(status) AndAlso status.ToLower = "signed" AndAlso Not String.IsNullOrEmpty(guid) AndAlso Not String.IsNullOrEmpty(filename) Then
                 SessionBasket.AgreementSigned(status, guid, filename)
+                SessionBasket.ResetExchangeBalances()
             End If
+
             Dim output As New StringBuilder
             output.Append("<p>Params</p>")
             For Each x In Request.Params

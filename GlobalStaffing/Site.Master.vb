@@ -52,7 +52,7 @@ Public Class SiteMaster
 
         ElseIf Request.Params("action") = "availbalance" Then
             Response.Clear()
-            FormatCurrency(SessionBasket.AvailableFunds)
+            Response.Write(FormatCurrency(SessionBasket.AvailableFunds))
             Response.End()
             Exit Sub
         End If

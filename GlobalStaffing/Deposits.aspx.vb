@@ -3,7 +3,6 @@
 Public Class Deposits
     Inherits PageBase
 
-    Public availableFunds As String
 
     Public availDollar As String
     Public availCoin As String
@@ -11,6 +10,8 @@ Public Class Deposits
     Public avCoin As String
     Public pendingDollar As String
     Public pendingCoin As String
+    Public maxDollar As Decimal
+    Public maxCoin As Decimal
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
@@ -19,6 +20,8 @@ Public Class Deposits
             End If
 
             Master.ClearErrors()
+
+            PopulateVariables()
 
             If Page.IsPostBack = False Then
                 hTabActive.Value = "DepositC"
@@ -39,6 +42,14 @@ Public Class Deposits
                     Dim dtUS As String = Today.ToString("MM.dd.yyyy")
                     Dim dtUA As String = Today.ToString("dd.MM.yyyy")
                     Dim C As Customer = SessionBasket.CurrentVisitor.Customer
+
+                    If type = "usd" AndAlso (usdc = 0 OrElse usdc > maxDollar) Then
+                        Master.ShowError("Insufficient funds")
+                        Exit Sub
+                    ElseIf type = "usdc" AndAlso (usdc = 0 OrElse usdc > maxCoin) Then
+                        Master.ShowError("Insufficient funds")
+                        Exit Sub
+                    End If
 
                     Dim DT As DataTable = DB.ExecuteDT(CN, "spCreateAgreement", New SqlParameter() {New SqlParameter("@customerID", C.ID), New SqlParameter("@amount", usdc), New SqlParameter("@source", 1)})
                     Dim counter As Integer = DT.Rows(0).Item("counterID")
@@ -61,6 +72,9 @@ Public Class Deposits
 
                                 DB.ExecuteDT(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)})
 
+                                SessionBasket.ResetExchangeBalances()
+                                PopulateVariables()
+
                                 Master.ShowInfo("Deposit was initiated successfully")
                             Else
                                 Master.ShowError("Signature request failed. Agreement ID" & agreementID)
@@ -76,35 +90,42 @@ Public Class Deposits
                 End If
             End If
 
-            availableFunds = FormatCurrency(SessionBasket.AvailableFunds)
-
-            Dim item As DataItem
-            item = SessionBasket.ExchangeBalances()?.FirstOrDefault(Function(x) x.ID = "USD")
-            hDollarMax.Value = Val(item?.Value) - Val(item?.Value2)
-            If item?.Value2 <> "" Then
-                availDollar = "Available: " & FormatCurrency(item.Value) & " / Pending: " & FormatCurrency(item.Value2)
-                avDollar = FormatCurrency(item.Value)
-                pendingDollar = FormatCurrency(item.Value2)
-            Else
-                availDollar = "Available: " & FormatCurrency(item.Value)
-                avDollar = FormatCurrency(item.Value)
-            End If
-
-            item = SessionBasket.ExchangeBalances()?.FirstOrDefault(Function(x) x.ID = "USDC")
-            hCoinMax.Value = Math.Floor(Val(item?.Value) - Val(item?.Value2))
-            If item?.Value2 <> "" Then
-                availCoin = "Available: " & Math.Floor(Val(item?.Value)) & " / Pending: " & Math.Floor(Val(item.Value2))
-                avCoin = Math.Floor(Val(item?.Value))
-                pendingCoin = Math.Floor(Val(item.Value2))
-            Else
-                availCoin = "Available: " & Math.Floor(Val(item?.Value))
-                avCoin = Math.Floor(Val(item?.Value))
-            End If
 
 
         Catch ex As Exception
             Master.ShowSystemError(ex.ToString)
         End Try
+    End Sub
+
+    Private Sub PopulateVariables()
+        Dim item As DataItem
+        Dim balances As List(Of DataItem) = SessionBasket.ExchangeBalances
+
+        item = balances?.FirstOrDefault(Function(x) x.ID = "USD")
+        maxDollar = Val(item?.Value) - Val(item?.Value2)
+        If String.IsNullOrEmpty(item?.Value2) = False Then
+            availDollar = "Available: " & FormatCurrency(item?.Value) & " / Pending: " & FormatCurrency(item?.Value2)
+            avDollar = FormatCurrency(item?.Value)
+            pendingDollar = FormatCurrency(item?.Value2)
+        Else
+            availDollar = "Available: " & FormatCurrency(Val(item?.Value))
+            avDollar = FormatCurrency(Val(item?.Value))
+            pendingDollar = FormatCurrency(0)
+        End If
+
+        item = balances?.FirstOrDefault(Function(x) x.ID = "USDC")
+        maxCoin = Math.Floor(Val(item?.Value) - Val(item?.Value2))
+        If String.IsNullOrEmpty(item?.Value2) = False Then
+            availCoin = "Available: " & Math.Floor(Val(item?.Value)) & " / Pending: " & Math.Floor(Val(item.Value2))
+            avCoin = Math.Floor(Val(item?.Value))
+            pendingCoin = Math.Floor(Val(item?.Value2))
+        Else
+            availCoin = "Available: " & Math.Floor(Val(item?.Value))
+            avCoin = Math.Floor(Val(item?.Value))
+            pendingCoin = 0
+        End If
+
+
     End Sub
 
     Private Sub Transactions_Init(sender As Object, e As EventArgs) Handles Me.Init

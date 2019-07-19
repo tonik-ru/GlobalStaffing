@@ -452,7 +452,9 @@ Public Class SessionBasket
     End Function
 
     Public Shared Sub ResetExchangeBalances()
-        Dim APIKey As String = CurrentVisitor()?.Customer?.APIKey
+        ResetExchangeBalances(CurrentVisitor()?.Customer?.APIKey)
+    End Sub
+    Public Shared Sub ResetExchangeBalances(APIKey As String)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         cache.Remove("ExchangeBalances" & APIKey)
     End Sub
@@ -507,7 +509,7 @@ Public Class SessionBasket
                         Dim pending As Decimal = 0
                         If rows.Count > 0 Then pending = rows(0)("amount")
 
-                        balance.Add(New DataItem With {.ID = a.Asset, .Value = a.Balance, .Value2 = pending})
+                        balance.Add(New DataItem With {.ID = a.Asset, .Value = Math.Max(0, a.Balance - 1), .Value2 = pending})
                     Next
 
                     cache.Insert(key, balance, New CreatePolicy(5, True), True, False)

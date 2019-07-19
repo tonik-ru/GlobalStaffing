@@ -17,10 +17,6 @@
         <asp:HiddenField ID="hAction" runat="server" EnableViewState="False" />
         <asp:HiddenField ID="hActionValue" runat="server" EnableViewState="False" />
         
-        <asp:HiddenField ID="hDollarMax" runat="server" Value="1000" />
-        <asp:HiddenField ID="hCoinMax" runat="server" Value="350" />
-        
-
         <div class="switch_tabs_component">
             <div class="switch_tabs">
                 <a class="switch_tab <%=If(hTabActive.Value = "DepositC", "active", "")%>" data-id="sw_depositc">Coinbase Deposit</a>
