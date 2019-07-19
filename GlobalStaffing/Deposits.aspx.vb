@@ -7,6 +7,10 @@ Public Class Deposits
 
     Public availDollar As String
     Public availCoin As String
+    Public avDollar As String
+    Public avCoin As String
+    Public pendingDollar As String
+    Public pendingCoin As String
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
@@ -79,16 +83,22 @@ Public Class Deposits
             hDollarMax.Value = Val(item?.Value) - Val(item?.Value2)
             If item?.Value2 <> "" Then
                 availDollar = "Available: " & FormatCurrency(item.Value) & " / Pending: " & FormatCurrency(item.Value2)
+                avDollar = FormatCurrency(item.Value)
+                pendingDollar = FormatCurrency(item.Value2)
             Else
                 availDollar = "Available: " & FormatCurrency(item.Value)
+                avDollar = FormatCurrency(item.Value)
             End If
 
             item = SessionBasket.ExchangeBalances()?.FirstOrDefault(Function(x) x.ID = "USDC")
             hCoinMax.Value = Math.Floor(Val(item?.Value) - Val(item?.Value2))
             If item?.Value2 <> "" Then
                 availCoin = "Available: " & Math.Floor(Val(item?.Value)) & " / Pending: " & Math.Floor(Val(item.Value2))
+                avCoin = Math.Floor(Val(item?.Value))
+                pendingCoin = Math.Floor(Val(item.Value2))
             Else
                 availCoin = "Available: " & Math.Floor(Val(item?.Value))
+                avCoin = Math.Floor(Val(item?.Value))
             End If
 
 

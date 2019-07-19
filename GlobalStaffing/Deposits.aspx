@@ -1,9 +1,13 @@
 ﻿<%@ Page Title="Deposits" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Deposits.aspx.vb" Inherits="GlobalStaffing.Deposits" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-    <div Class="grid_regular borderRadius shadow-normal">
+
+    <div class="content_title wMod deposit">
         <h2><%: Title %></h2>
-        <span class="wModWrp">Available: <b><%=availableFunds %></b></span>
+        <span class="wModWrp">
+            <span>Available:</span><b><%=availableFunds %> (<%=avCoin %>)</b>
+            <div><span>Pending:</span><%=pendingDollar %> (<%=pendingCoin  %>)</div>
+        </span>
     </div>
 
     <asp:UpdatePanel ID="updTransaction" runat="server">
@@ -27,42 +31,64 @@
 
             <div class="switch_tabs_content">
                 <div id="sw_depositc" class="switch_tab_box <%=If(hTabActive.Value = "DepositC", "active", "")%>">
-                    <div class="tra_bottom">
-                        <div class="tra_bottom_action">
-                            <input type='radio' name='optCoinbase' id='optCoinbaseD' value='usd' runat="server" />
-                            <label for='<%= optCoinbaseD.ClientID %>'>Dollar - (<%=availDollar %>)</label>
-                            <br />
-                            <input type='radio' name='optCoinbase' id='optCoinbaseC' value='usdc' runat="server" />
-                            <label for='<%= optCoinbaseC.ClientID %>'>Coin - (<%=availCoin %>)</label>
+                    <div class="form_regular deposit fl cb borderRadius shadow-normal">
+                        <h3>Deposit</h3>
+                        <p>Select a currency and enter the amount you want to deposit.</p>
 
-
-                            <span class="tra_btm_totalLbl">Total Amount:</span>
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <div class="input-group-text">$</div>
-                                </div>
-                                <asp:TextBox ID="txtAmount" type="number" runat="server" CssClass="form-control txtAmount" onkeyup="enterTotalAmount(this)" onchange="enterTotalAmount(this)" Enabled="False" placeholder="Amount"></asp:TextBox> 
+                        <div class="dep_widget_funds">
+                            <div class="dep_widget_fundsline">
+                                <span>Available:</span>
+                                <div><span><%=avDollar %> (<%=avCoin %>)</span></div>
                             </div>
-                            <button type="button" Class="btn AlignCenter btn-primary btn-glow" onclick="saveDeposit(100)">Initiate Deposit</button>
+                            <%If pendingDollar <> "" OrElse pendingCoin <> "" %>
+                            <div class="dep_widget_fundsline">
+                                <span>Pending:</span>
+                                <div><span><%=pendingDollar %> (<%=pendingCoin %>)</span></div>
+                            </div>
+                            <%end if %>
                         </div>
+
+                        <div class="d-none">
+                            <input type='radio' name='optCoinbase' id='optCoinbaseD' class="optCoinbaseD" value='usd' runat="server" checked />
+                            <label for='<%= optCoinbaseD.ClientID %>'>Dollar - (<%=availDollar %>)</label>
+                            <input type='radio' name='optCoinbase' id='optCoinbaseC' class="optCoinbaseC" value='usdc' runat="server" />
+                            <label for='<%= optCoinbaseC.ClientID %>'>Coin - (<%=availCoin %>)</label>
+                        </div>
+
+                        <hr style="margin-left:-30px; margin-right:-30px;">
+
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <div class="dropdown show dep_widget_curdd">
+                                  <a class="btn btn-default dropdown-toggle" href="#" role="button" id="dep_curDD" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Dollar
+                                  </a>
+                                  <div class="dropdown-menu" aria-labelledby="dep_curDD">
+                                    <a class="dropdown-item" href="javascript:void(0)" onclick="depCurrencySel('Dollar')"><p>Dollar</p><span> - (<%=availDollar %>)</span></a>
+                                    <a class="dropdown-item" href="javascript:void(0)" onclick="depCurrencySel('Coin')"><p>Coin</p><span> - (<%=availCoin %>)</span></a>
+                                  </div>
+                                </div>
+                            </div>
+                            <asp:TextBox ID="txtAmount" type="number" runat="server" CssClass="form-control depositAmount" Enabled="True" placeholder="Amount"></asp:TextBox> 
+                        </div>
+                        <button type="button" Class="btn btn-block btn-primary btn-glow depositSubmit" onclick="saveDeposit(100)">Initiate Deposit</button>
                     </div>
                 </div>
 
                 <div id="sw_depositw" class="switch_tab_box <%=If(hTabActive.Value = "DepositW", "active", "")%>">
-                    <div class="tra_bottom">
-                        <div class="tra_bottom_action">
 
-                            <div class="depoQRPopup" style="padding:30px; margin-bottom:10px;">
-                                <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="/?action=qrimg" width="205" height="205"/></div>
-                                <div class="qrDepoInfo">
-                                    <span class="qrDepoInst">Scan the QR-code to deposit the funds or use the address below.</span>
-                                    <span class="qrDepoAddressTtl"><b>Payment Address:</b></span>
-                                    <input id="divAddress" class="qrDepoAddress" value="< not available >" readonly onclick="clipBoard(this)" />
-                                </div>
-                           </div >
-
+                    <div class="form_regular deposit fl cb borderRadius shadow-normal">
+                        <div class="depoQRPopup">
+                            <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="/?action=qrimg" width="205" height="205"/></div>
+                            <div class="qrDepoInfo">
+                                <span class="qrDepoInst">Scan the QR-code to deposit the funds or use the address below.</span>
+                                <span class="qrDepoAddressTtl"><b>Payment Address:</b></span>
+                                <input id="divAddress" class="qrDepoAddress" value="< not available >" readonly onclick="clipBoard(this)" />
+                            </div>
                         </div>
                     </div>
+
+
                 </div>
 
                 <div id="sw_history" class="switch_tab_box <%=If(hTabActive.Value = "History", "active", "")%>">
@@ -121,6 +147,17 @@
                     }
                 });
             });
+        }
+
+        function depCurrencySel(a) {
+            var dd = document.getElementById("dep_curDD");
+            dd.innerHTML = a;
+            document.querySelector(".depositAmount").value = "";
+            if (a == "Dollar") {
+                document.querySelector(".optCoinbaseD").checked = true;
+            } else {
+                document.querySelector(".optCoinbaseC").checked = true;
+            }
         }
     </script>
 </asp:Content>
