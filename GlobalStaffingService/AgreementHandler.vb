@@ -36,7 +36,7 @@ Public Class AgreementHandler
                     Dim amount = GlobalStaffing.Common.ConvertDecimal(R("amount"))
                     Dim amountFiat As Decimal = 0
                     If source Then amountFiat = amount
-                    Dim result = Await GlobalStaffingCrypto.Crypto.Exchange(Nothing, Nothing, IncomingAddress, Nothing, toCoin, DateTime.MinValue, 0, amountFiat, amount, apiKey, apiSecretKey).ConfigureAwait(False)
+                    Dim result = Await GlobalStaffingCrypto.Crypto.Transfer(IncomingAddress, toCoin, amountFiat, amount, GlobalStaffingCrypto.ExchangeService.Exchange.Coinbase, apiKey, apiSecretKey, GlobalStaffingCrypto.ExchangeService.ExchangeUrgency.Level1).ConfigureAwait(False)
 
                     pList.Clear()
                     pList.Add(New SqlParameter("@id", R("id")))
