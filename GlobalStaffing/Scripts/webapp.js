@@ -686,7 +686,23 @@ head.ready(["jquery"], function () {
     $(document).ready(function () {
         qTipLoad();
     });
+
+    var headAmountTmr = setInterval(function () {
+        refreshHeadAmount();
+    }, 60 * 1000); 
+
 });
+
+function refreshHeadAmount() {
+    $.ajax({
+        type: "POST",
+        url: window.location.pathname + "/?action=availbalance",
+        data: "",
+        success: function (data) {
+            document.querySelector(".hdr_funds").innerHTML = data;
+        }
+    });
+}
 
 function qTipLoad() {
     head.ready(["qtip"], function () {
