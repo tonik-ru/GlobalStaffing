@@ -70,7 +70,7 @@
                             </div>
                             <asp:TextBox ID="txtAmount" type="number" runat="server" CssClass="form-control depositAmount" Enabled="False" placeholder="Amount"></asp:TextBox> 
                         </div>
-                        <button type="button" Class="btn btn-block btn-primary btn-glow depositSubmit" onclick="saveDeposit(100)">Initiate Deposit</button>
+                        <button type="button" Class="btn btn-block btn-primary btn-glow depositSubmit" onclick="saveDeposit()">Initiate Deposit</button>
                     </div>
                 </div>
 
@@ -126,7 +126,7 @@
         function saveDeposit(amount) {
             var ddinput = document.querySelector(".depositAmount");
             if (ddinput.value != "") {
-                __doPostBack('saveDeposit', amount);
+                __doPostBack('saveDeposit', ddinput.value);
             } else {
                 ddinput.classList.add("error");
             }
