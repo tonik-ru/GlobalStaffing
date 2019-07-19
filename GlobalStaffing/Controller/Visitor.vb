@@ -69,6 +69,8 @@ Public Class Visitor
                         .AccountingCompanyPrivate = DS.Tables(1).Rows(0).Item("accountingCompanyPrivate").ToString,
                         .APIKey = DS.Tables(1).Rows(0).Item("apiKey").ToString,
                         .SecretKeyID = DS.Tables(1).Rows(0).Item("secretKeyID").ToString,
+                        .SignerEmail = DS.Tables(1).Rows(0).Item("SignerEmail").ToString,
+                        .SignerName = DS.Tables(1).Rows(0).Item("SignerName").ToString,
                 .Coins = New List(Of KeyValuePair(Of String, String))
                 }
 

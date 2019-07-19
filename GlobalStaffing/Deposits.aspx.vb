@@ -24,13 +24,16 @@ Public Class Deposits
                 If Request("__EVENTTARGET") = "saveDeposit" Then
                     Dim usdc As Integer = Request("__EVENTARGUMENT")
                     Dim type As String = If(optCoinbaseC.Checked, "usdc", "usd")
-                    Dim usd As Decimal = usdc * 0.02
+                    Dim usd As Decimal = usdc * 0.01
+                    Dim dtUS As String = Today.ToString("MM.dd.yyyy")
+                    Dim dtUA As String = Today.ToString("dd.MM.yyyy")
+                    Dim C As Customer = SessionBasket.CurrentVisitor.Customer
 
-                    Dim DT As DataTable = DB.ExecuteDT(CN, "spCreateAgreement", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID), New SqlParameter("@amount", usdc)})
+                    Dim DT As DataTable = DB.ExecuteDT(CN, "spCreateAgreement", New SqlParameter() {New SqlParameter("@customerID", C.ID), New SqlParameter("@amount", usdc), New SqlParameter("@source", 1)})
                     Dim counter As Integer = DT.Rows(0).Item("counterID")
                     Dim agreementID As Integer = DT.Rows(0).Item("id")
 
-                    Dim url As String = "https://hooks.zapier.com/hooks/catch/12661/ood2vws/?name=Jerry Ellefson&email=xishnik19@yahoo.com&number=" & counter & "&usd=" & usd & "&usdc=" & usdc
+                    Dim url As String = "https://hooks.zapier.com/hooks/catch/12661/ood2vws/?name=" & C.SignerName & "&email=" & C.SignerEmail & "&number=" & counter & "&usd=" & usd & "&usdc=" & usdc & "&dt1=" & dtUA & "&dt2=" & dtUS
                     Dim req As Net.HttpWebRequest = Net.WebRequest.Create(url)
                     req.Method = "GET"
                     Dim res As Net.HttpWebResponse = req.GetResponse()
@@ -45,7 +48,7 @@ Public Class Deposits
                             If CType(o, Generic.Dictionary(Of String, Object))("status") = "success" Then
                                 Dim id As String = CType(o, Generic.Dictionary(Of String, Object))("id")
 
-                                DB.ExecuteDT(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1), New SqlParameter("@source", 1)})
+                                DB.ExecuteDT(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)})
 
                                 Master.ShowInfo("Deposit was initiated successfully")
                             Else

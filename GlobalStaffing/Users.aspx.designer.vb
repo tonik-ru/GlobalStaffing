@@ -77,6 +77,24 @@ Partial Public Class Users
     Protected WithEvents divUsers As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
+    '''txtCompanyPublic control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtCompanyPublic As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtCompanyPrivate control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtCompanyPrivate As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''divCustomer control.
     '''</summary>
     '''<remarks>
@@ -140,20 +158,20 @@ Partial Public Class Users
     Protected WithEvents txtExchangeFee As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''txtCompanyPublic control.
+    '''txtSignerName control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents txtCompanyPublic As Global.System.Web.UI.WebControls.TextBox
+    Protected WithEvents txtSignerName As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''txtCompanyPrivate control.
+    '''txtSignerEmail control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents txtCompanyPrivate As Global.System.Web.UI.WebControls.TextBox
+    Protected WithEvents txtSignerEmail As Global.System.Web.UI.WebControls.TextBox
 End Class

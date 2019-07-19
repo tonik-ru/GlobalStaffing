@@ -286,6 +286,8 @@ Public Class Users
         txtExchangeFee.Text = C.ExchangeFee
         txtCompanyPublic.Text = C.AccountingCompanyPublic
         txtCompanyPrivate.Text = C.AccountingCompanyPrivate
+        txtSignerEmail.Text = C.SignerEmail
+        txtSignerName.Text = C.SignerName
 
         If C.AccountingTokenPublic <> "" Then
             txtCompanyPublic.ReadOnly = True
@@ -325,6 +327,8 @@ Public Class Users
         params.Add(New SqlParameter("@serviceFee", txtServiceFee.Text))
         params.Add(New SqlParameter("@taxFee", txtTaxFee.Text))
         params.Add(New SqlParameter("@exchangeFee", txtExchangeFee.Text))
+        params.Add(New SqlParameter("@signerName", txtSignerName.Text))
+        params.Add(New SqlParameter("@signerEmail", txtSignerEmail.Text))
         params.Add(New SqlParameter("@accountingCompanyPublic", txtCompanyPublic.Text.Replace(" ", "")))
         params.Add(New SqlParameter("@accountingCompanyPrivate", txtCompanyPrivate.Text.Replace(" ", "")))
 
@@ -333,6 +337,8 @@ Public Class Users
         C.ServiceFee = txtServiceFee.Text
         C.TaxFee = txtTaxFee.Text
         C.ExchangeFee = txtExchangeFee.Text
+        C.SignerName = txtSignerName.Text
+        C.SignerEmail = txtSignerEmail.Text
 
         SessionBasket.Visitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor

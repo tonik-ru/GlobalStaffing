@@ -106,6 +106,37 @@
         </div>
 
         <br /><br />
+        
+        <div class="content_title">
+            <h4>Quickbooks Info</h4>
+        </div>
+
+        <div class="form_regular fl cb borderRadius shadow-normal">        
+            <div class="form-group">
+                <label for="txtCompanyPublic">Accounting Company Public ID:</label>
+                <asp:TextBox ID="txtCompanyPublic" runat="server" CssClass="form-control"></asp:TextBox> 
+                <%If txtCompanyPublic.Text = "" Then  %>
+                <button id="butPublicToken" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
+                <%else %>
+                <button id="butPublicIncome" type="button" onclick="newIncomeCategory(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">New Income Category</button>
+                <%End if %>
+            </div>
+            <hr>
+            <div class="form-group">
+                <label for="txtCompanyPrivate">Accounting Company Private ID:</label>
+                <asp:TextBox ID="txtCompanyPrivate" runat="server" CssClass="form-control"></asp:TextBox> 
+                <%If txtCompanyPrivate.Text = "" Then  %>
+                <button id="butPrivateToken" type="button" onclick="getQBURL(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
+                <%else %>
+                <button id="butPrivateIncome" type="button" onclick="newIncomeCategory(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">New Income Category</button>
+                <%End if %>
+            </div>
+            <hr>
+            <a href="javascript:void(qbReset())" class="btn btn-primary black wire">Reset QuickBooks Cache</a>
+        </div>
+
+        <br><br>        
+        
         <div id="divCustomer" runat="server" class="w100">
             <div class="content_title">
                 <h4>Customer Info</h4>
@@ -136,39 +167,19 @@
                     <label for="txtExchangeFee">Exchange Fee %:</label>
                     <asp:TextBox ID="txtExchangeFee" runat="server" CssClass="form-control"></asp:TextBox>
                 </div>
+                <div class="form-group">
+                    <label for="txtSignerName">Signer Name:</label>
+                    <asp:TextBox ID="txtSignerName" runat="server" CssClass="form-control"></asp:TextBox>
+                </div>
+                <div class="form-group">
+                    <label for="txtSignerEmail">Signer Email:</label>
+                    <asp:TextBox ID="txtSignerEmail" runat="server" CssClass="form-control"></asp:TextBox>
+                </div>
                 <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary" />
             </div>
         </div>
 
-        <br><br>
 
-        <div class="content_title">
-            <h4>Quickbooks Info</h4>
-        </div>
-
-        <div class="form_regular fl cb borderRadius shadow-normal">        
-            <div class="form-group">
-                <label for="txtCompanyPublic">Accounting Company Public ID:</label>
-                <asp:TextBox ID="txtCompanyPublic" runat="server" CssClass="form-control"></asp:TextBox> 
-                <%If txtCompanyPublic.Text = "" Then  %>
-                <button id="butPublicToken" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
-                <%else %>
-                <button id="butPublicIncome" type="button" onclick="newIncomeCategory(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">New Income Category</button>
-                <%End if %>
-            </div>
-            <hr>
-            <div class="form-group">
-                <label for="txtCompanyPrivate">Accounting Company Private ID:</label>
-                <asp:TextBox ID="txtCompanyPrivate" runat="server" CssClass="form-control"></asp:TextBox> 
-                <%If txtCompanyPrivate.Text = "" Then  %>
-                <button id="butPrivateToken" type="button" onclick="getQBURL(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
-                <%else %>
-                <button id="butPrivateIncome" type="button" onclick="newIncomeCategory(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">New Income Category</button>
-                <%End if %>
-            </div>
-            <hr>
-            <a href="javascript:void(qbReset())" class="btn btn-primary black wire">Reset QuickBooks Cache</a>
-        </div>
 
 
     </ContentTemplate>
