@@ -163,6 +163,7 @@
                 document.querySelector(".dep_widget_fundsline.c").classList.add("active");
                 document.querySelector(".dep_widget_fundsline.d").classList.remove("active");
             }
+            ddinput.focus();
         }
     </script>
 </asp:Content>
