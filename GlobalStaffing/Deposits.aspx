@@ -5,7 +5,7 @@
     <div class="content_title wMod">
         <h2><%: Title %></h2>
         <span class="wModWrp">
-            <span>Pending: </span><b> <%=pendingDollar %> | USDC: <%=pendingCoin %></b>
+            <span>Pending: <%=pendingDollar %> | USDC: <%=pendingCoin %></span>
         </span>
     </div>
 
