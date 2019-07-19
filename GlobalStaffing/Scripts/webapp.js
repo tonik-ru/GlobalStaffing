@@ -694,14 +694,16 @@ head.ready(["jquery"], function () {
 });
 
 function refreshHeadAmount() {
-    $.ajax({
-        type: "POST",
-        url: window.location.pathname + "/?action=availbalance",
-        data: "",
-        success: function (data) {
-            document.querySelector(".hdr_funds").innerHTML = data;
-        }
-    });
+    if (document.getElementById("WelcomeName")) {
+        $.ajax({
+            type: "POST",
+            url: window.location.pathname + "/?action=availbalance",
+            data: "",
+            success: function (data) {
+                document.querySelector(".hdr_funds").innerHTML = data;
+            }
+        });
+    }
 }
 
 function qTipLoad() {

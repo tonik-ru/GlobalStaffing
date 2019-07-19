@@ -61,7 +61,7 @@ Public Class SiteMaster
 
         WelcomeText = SessionBasket.CurrentVisitor?.Customer?.User.Fname
         If WelcomeText <> "" Then
-            WelcomeText = "<div>Welcome <a href='/Users'>" & WelcomeText & "</a> <a href='/?logoff=1' class='badge badge-primary' data-tooltip='Logoff' ><svg class='icon-power-off'><use xlink:href='/Content/icons/icons.svg#icon-power-off'></use></svg></a></div>"
+            WelcomeText = "<div id='WelcomeName'>Welcome <a href='/Users'>" & WelcomeText & "</a> <a href='/?logoff=1' class='badge badge-primary' data-tooltip='Logoff' ><svg class='icon-power-off'><use xlink:href='/Content/icons/icons.svg#icon-power-off'></use></svg></a></div>"
             phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.Customer.Name & "</span>"))
             divAvailableFunds.InnerHtml = "Available: <a class='hdr_funds' href='/Transactions'>" & FormatCurrency(SessionBasket.AvailableFunds) & "</a>" &
                 "<a href='/Deposits' class='badge badge-default'>Deposit</a>"
