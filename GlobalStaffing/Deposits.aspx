@@ -124,7 +124,12 @@
 
     <script>
         function saveDeposit(amount) {
-            __doPostBack('saveDeposit',amount);
+            var ddinput = document.querySelector(".depositAmount");
+            if (ddinput.value != "") {
+                __doPostBack('saveDeposit', amount);
+            } else {
+                ddinput.classList.add("error");
+            }
         }
 
         function search() {
