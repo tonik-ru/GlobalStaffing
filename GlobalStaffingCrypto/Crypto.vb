@@ -87,7 +87,7 @@ Public Class Crypto
             .ExtensionData = Nothing,
             .FromAddress = fromAddress,
             .InputContractAddress = fromCoin.ContractAddress,
-            .OuputContractAddress = toCoin.ContractAddress,
+            .OutputContractAddress = toCoin.ContractAddress,
             .ToAddress = toAddress,
             .Urgency = urgency + 1,
             .WalletPrivateKey = privateKey,

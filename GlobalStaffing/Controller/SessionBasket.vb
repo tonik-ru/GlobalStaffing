@@ -1001,4 +1001,49 @@ Public Class SessionBasket
         Return Nothing
     End Function
 
+    Public Shared Function AgreementSigned(status As String, documentID As String, filename As String) As Boolean
+        Try
+            Dim pList As New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@documentID", documentID))
+            If Not String.IsNullOrEmpty(filename) Then pList.Add(New SqlParameter("@filename", filename))
+            If status.ToLower = "signed" Then
+                pList.Add(New SqlParameter("@status", 1))
+            Else
+                pList.Add(New SqlParameter("@status", 0))
+            End If
+            Dim dt = DB.ExecuteDT(CN, "spSaveAgreement", pList.ToArray)
+            'Dim customerID As Integer = Common.ConvertInteger(dt.Rows(0)("customerID"))
+            'Dim sourceID As Integer = Common.ConvertInteger(dt.Rows(0)("source"))
+            'Dim agreementID As Integer = Common.ConvertInteger(dt.Rows(0)("id"))
+            'Dim amount As Decimal = Common.ConvertDecimal(dt.Rows(0)("amount"))
+            '' get customer
+            'Dim ds As DataSet = GlobalStaffing.DB.ExecuteDS(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0)})
+            'ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
+            'Dim cRows = ds.Tables(0).Select("customerID=" + customerID)
+            'If cRows.Length > 0 Then
+            '    Dim coinRows = cRows(0).GetChildRows("CustomerCoins")
+            '    If coinRows.Length > 0 Then
+            '        Dim toCoin As New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coinRows(0)("coinCode").ToString(), .ContractAddress = coinRows(0)("contractAddress").ToString()}
+            '        Dim tes As New TokensExchangeService.TokensExchangeServiceClient()
+            '        Dim req As New TokensExchangeService.CreateExchangeTaskRequest With {
+            '            .Amount = If(sourceID = 1, amount, 0),
+            '            .OutputAmount = amount,
+            '            .Exchange = TokensExchangeService.Exchange.Coinbase,
+            '            .ExchangeApiKey = cRows(0)("apiKey"), 'ConfigurationManager.AppSettings.Item("ExchangeApiKey"),  '"eiCAnPiJmwYJvman",
+            '            .ExchangeApiSecret = cRows(0)("secretKeyID"), 'ConfigurationManager.AppSettings.Item("ExchangeApiSecret"), '"clnRg35aauA8X7CY7zwcobRoXqlzeCmh",
+            '            .OutputContractAddress = toCoin.ContractAddress, '"0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            '            .ToAddress = cRows(0)("entryWallet").ToString(), '"0x32a95D40266F74D9E7083DdF3a72C0A6e7F452ac",
+            '            .Urgency = TokensExchangeService.ExchangeUrgency.Level1
+            '            }
+            '        Dim resp = tes.CreateExchangeTask(req)
+            '        Return True
+            '    End If
+            'End If
+            Return True
+        Catch ex As Exception
+            'skip exception. do not send it back to Zapier
+        End Try
+        Return False
+    End Function
+
 End Class
