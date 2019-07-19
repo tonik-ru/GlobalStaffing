@@ -5,14 +5,21 @@ Public Class Deposits
 
     Public availableFunds As String
 
+    Public availDollar As String
+    Public availCoin As String
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
+            If Context.Items("ajaxProcessed") = 1 Then
+                Exit Sub
+            End If
+
             Master.ClearErrors()
 
             If Page.IsPostBack = False Then
                 hTabActive.Value = "DepositC"
 
-                cboHistoryStatus.Items.Add(New ListItem("<any>", "0"))
+                cboHistoryStatus.Items.Add(New ListItem("<any>", ""))
                 cboHistoryStatus.Items.Add(New ListItem("Waiting Signature", "1"))
                 cboHistoryStatus.Items.Add(New ListItem("Signed", "2"))
                 cboHistoryStatus.Items.Add(New ListItem("Completed", "3"))
@@ -67,12 +74,106 @@ Public Class Deposits
 
             availableFunds = FormatCurrency(SessionBasket.AvailableFunds)
 
-            hDollarMax.Value = Val(SessionBasket.ExchangeBalances()?.FirstOrDefault(Function(x) x.ID = "USD")?.Value)
-            hCoinMax.Value = Math.Floor(Val(SessionBasket.ExchangeBalances()?.FirstOrDefault(Function(x) x.ID = "USDC")?.Value))
+            Dim item As DataItem
+            item = SessionBasket.ExchangeBalances()?.FirstOrDefault(Function(x) x.ID = "USD")
+            hDollarMax.Value = Val(item?.Value) - Val(item?.Value2)
+            If item?.Value2 <> "" Then
+                availDollar = "Available: " & FormatCurrency(item.Value) & " / Pending: " & FormatCurrency(item.Value2)
+            Else
+                availDollar = "Available: " & FormatCurrency(item.Value)
+            End If
+
+            item = SessionBasket.ExchangeBalances()?.FirstOrDefault(Function(x) x.ID = "USDC")
+            hCoinMax.Value = Math.Floor(Val(item?.Value) - Val(item?.Value2))
+            If item?.Value2 <> "" Then
+                availCoin = "Available: " & Math.Floor(Val(item?.Value)) & " / Pending: " & Math.Floor(Val(item.Value2))
+            Else
+                availCoin = "Available: " & Math.Floor(Val(item?.Value))
+            End If
+
 
         Catch ex As Exception
             Master.ShowSystemError(ex.ToString)
         End Try
     End Sub
 
+    Private Sub Transactions_Init(sender As Object, e As EventArgs) Handles Me.Init
+        Try
+            If Request.Params("action") <> "" Then
+                'ajax logic
+
+                Select Case Request.Params("action")
+                    Case "search"
+                        Dim html As String = Search()
+                        Controls.Clear()
+                        Response.Clear()
+                        Response.Write(html)
+                End Select
+
+                Context.Items("ajaxProcessed") = 1
+                Exit Sub
+            End If
+        Catch ex As Exception
+            Master.ShowSystemError(ex.ToString)
+        End Try
+    End Sub
+
+    Private Function Search() As String
+        Dim html As New StringBuilder
+        Dim totalMoney As Decimal
+        Dim totalTransactions As Integer
+
+
+        html.AppendLine("<div class='trans_resultsHead'>")
+        html.Append("<div class='trans_resLine left'><span><span class='muted'>Total</span> ~totalMoney~</span></div>")
+        html.Append("<div class='trans_resLine left'><span><span class='muted'>Transactions</span> ~totalTransactions~</span></div>")
+        html.AppendLine("</div>")
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+        If Request.Params(FindKey("txtHistoryFromDate")) <> "" Then params.Add(New SqlParameter("@fromDt", Request.Params(FindKey("txtHistoryFromDate"))))
+        If Request.Params(FindKey("txtHistoryToDate")) <> "" Then params.Add(New SqlParameter("@toDt", Request.Params(FindKey("txtHistoryToDate"))))
+        If Request.Params(FindKey("cboHistoryStatus")) <> "" Then params.Add(New SqlParameter("@status", Request.Params(FindKey("cboHistoryStatus"))))
+
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetAgreements", params.ToArray)
+
+        html.Append(
+                    "    <Table Class=""cell-valignMiddle"">" &
+                    "        <thead>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Status</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Amount</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
+                    "        </thead>" &
+                    "        <tbody>")
+
+        For Each R As DataRow In DT.Rows
+            Dim status As String
+            Select Case R("status").ToString
+                Case 1 : status = "Waiting Signature"
+                Case 2 : status = "Signed"
+                Case 3 : status = "Completed"
+                Case Else : status = "Pending"
+            End Select
+
+            html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
+                    "                <td>" & CDate(R("createDate")).ToShortDateString & " " & CDate(R("createDate")).ToShortTimeString & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & status & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(R("amount")) & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & If(R("source") = 1, "Coinbase", "Wallet") & "</td>" &
+                    "           </tr>")
+
+            totalTransactions += 1
+            totalMoney += R("amount")
+        Next
+
+        html.Append(
+                    "        </tbody>" &
+                    "    </table>")
+
+        Return "<div Class='grid_regular borderRadius shadow-normal'>" &
+                html.ToString.Replace("~totalTransactions~", totalTransactions).Replace("~totalMoney~", FormatCurrency(totalMoney)) &
+                "</div>"
+
+    End Function
 End Class

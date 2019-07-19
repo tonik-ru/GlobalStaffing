@@ -30,10 +30,10 @@
                     <div class="tra_bottom">
                         <div class="tra_bottom_action">
                             <input type='radio' name='optCoinbase' id='optCoinbaseD' value='usd' runat="server" />
-                            <label for='<%= optCoinbaseD.ClientID %>'>Dollar - (Available: <%=FormatCurrency(hDollarMax.Value) %>)</label>
-
+                            <label for='<%= optCoinbaseD.ClientID %>'>Dollar - (<%=availDollar %>)</label>
+                            <br />
                             <input type='radio' name='optCoinbase' id='optCoinbaseC' value='usdc' runat="server" />
-                            <label for='<%= optCoinbaseC.ClientID %>'>Coin - (Available: <%=hCoinMax.Value %>))</label>
+                            <label for='<%= optCoinbaseC.ClientID %>'>Coin - (<%=availCoin %>)</label>
 
 
                             <span class="tra_btm_totalLbl">Total Amount:</span>
@@ -87,8 +87,8 @@
                         </div>
                     </div>
 
-                    <button type="button" value="Search" onclick="search(1);" class="btn btn-primary round btn-lg btn-glow trans_acBtn">Search</button>
-                    <div id="divResultScheduled" class="trans_results"></div>
+                    <button type="button" value="Search" onclick="search();" class="btn btn-primary round btn-lg btn-glow trans_acBtn">Search</button>
+                    <div id="divHistory" class="trans_results"></div>
                 </div>
 
             </div>
@@ -100,6 +100,27 @@
     <script>
         function saveDeposit(amount) {
             __doPostBack('saveDeposit',amount);
+        }
+
+        function search() {
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=search",
+                    data: $(document.forms[0]).serialize(),
+                    success: function (data) {
+                        document.getElementById("divHistory").innerHTML = data;
+                        document.getElementById("divHistory").scrollIntoView({ behavior: 'smooth' });
+                        qTipLoad();
+                    },
+                    error: function (data) {
+                        var errorBox = document.querySelector(".divError");
+                        var errorData = JSON.parse(data.responseText);
+                        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "</div>";
+                        errorBox.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
         }
     </script>
 </asp:Content>

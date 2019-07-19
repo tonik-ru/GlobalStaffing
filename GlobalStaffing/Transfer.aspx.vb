@@ -246,9 +246,7 @@ Public Class Transfer
         Next
     End Sub
 
-    Private Function FindKey(ID As String) As String
-        Return Request.Params.AllKeys.FirstOrDefault(Function(x) x.ToLower.EndsWith(ID.ToLower))
-    End Function
+
     Private Sub cboProfile_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboProfile.SelectedIndexChanged
         Try
             cboType.SelectedIndex = 0

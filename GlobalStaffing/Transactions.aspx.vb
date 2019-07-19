@@ -107,9 +107,6 @@ Public Class Transactions
         End If
     End Function
 
-    Private Function FindKey(ID As String) As String
-        Return Request.Params.AllKeys.FirstOrDefault(Function(x) x.ToLower.EndsWith(ID.ToLower))
-    End Function
     Private Function CSVReady(Text As String) As String
         Return """" & Text.Replace("""", """""").Replace(vbCr, " ").Replace(vbLf, " ") & """"
     End Function
@@ -248,7 +245,7 @@ Public Class Transactions
                     "           </tr>")
 
                     totalTransactions += 1
-                    totalTransactions += R("amount")
+                    totalMoney += R("amount")
                 Next
 
                 html.Append(

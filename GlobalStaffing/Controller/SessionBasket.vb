@@ -498,10 +498,16 @@ Public Class SessionBasket
                     Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
                     Dim res As TokensExchangeService.GetBalancesResult = ec.GetBalances(New TokensExchangeService.GetBalancesRequest With {.Exchange = TokensExchangeService.Exchange.Coinbase, .ExchangeApi = New TokensExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey}})
 
+                    Dim DT As DataTable = DB.ExecuteDT(CN, "spGetAgreements", New SqlParameter() {New SqlParameter("@customerID", id), New SqlParameter("@pending", 1)})
+
                     balance = New List(Of DataItem)
 
                     For Each a As TokensExchangeService.BalanceInfo In res.Balances
-                        balance.Add(New DataItem With {.ID = a.Asset, .Value = a.Balance})
+                        Dim rows As DataRow() = DT.Select("source=" & If(a.Asset = "USD", "1", "2"))
+                        Dim pending As Decimal = 0
+                        If rows.Count > 0 Then pending = rows(0)("amount")
+
+                        balance.Add(New DataItem With {.ID = a.Asset, .Value = a.Balance, .Value2 = pending})
                     Next
 
                     cache.Insert(key, balance, New CreatePolicy(5, True), True, False)
