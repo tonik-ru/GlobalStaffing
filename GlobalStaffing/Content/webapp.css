@@ -424,15 +424,14 @@ body.overlayBoxBlurBG form#Form {filter: blur(5px);}
 .editModuleFooter a.btn-danger:hover, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled):active, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled).active {color:white; background:black;}
 
 /* depo */
-.content_title.wMod.deposit span.wModWrp {top:18px;}
-.content_title.wMod.deposit span.wModWrp span {display:inline-block; width:77px;}
-.content_title.wMod.deposit span.wModWrp div {color:#13171E;}
-.content_title.wMod.deposit span.wModWrp div span {color:#767c8c;}
 .form_regular.deposit {max-width:320px;}
 .dep_widget_funds {display:table; width:100%; margin:20px 0;}
-.dep_widget_fundsline {display:table; width:100%; padding:3px 0;}
-.dep_widget_fundsline span {float:left; clear:left;}
+.dep_widget_fundsline {display:table;padding:3px 0; width:100%;}
+.dep_widget_fundsline.active {background:#e7f0f9;}
+.dep_widget_fundsline > span {float:left; clear:left; font-size:14px;}
 .dep_widget_fundsline div {float:right; clear:right; font-weight:600;}
+.dep_widget_fundsline div span {font-size:14px;}
+.dep_widget_fundsline div span span {font-size:12px; font-style:italic; font-weight:400;}
 .dep_widget_curdd > a {border-radius:45px 0 0 45px; background:#F1F1F1; font-size:14px; line-height:18px; height:45px; padding:13px 15px; width:85px; border:1px solid #ccc;}
 .dep_widget_curdd > div > a {display:block; white-space:nowrap; font-size:14px; padding:5px 15px;}
 .dep_widget_curdd > div > a p {display:inline-block; margin:0; padding:0; font-size:14px; line-height:14px; font-weight:600;}

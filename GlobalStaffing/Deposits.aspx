@@ -2,11 +2,10 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="content_title wMod deposit">
+    <div class="content_title wMod">
         <h2><%: Title %></h2>
         <span class="wModWrp">
-            <span>Available:</span><b><%=availableFunds %> (<%=avCoin %>)</b>
-            <div><span>Pending:</span><%=pendingDollar %> (<%=pendingCoin  %>)</div>
+            <span>Pending: </span><b> <%=pendingDollar %> | USDC: <%=pendingCoin %></b>
         </span>
     </div>
 
@@ -36,20 +35,20 @@
                         <p>Select a currency and enter the amount you want to deposit.</p>
 
                         <div class="dep_widget_funds">
-                            <div class="dep_widget_fundsline">
-                                <span>Available:</span>
-                                <div><span><%=avDollar %> (<%=avCoin %>)</span></div>
+                            <div class="dep_widget_fundsline d">
+                                <span>Dollar:</span>
+                                <div><span><%=avDollar %> <span>(Pending: <%=pendingDollar %>)</span></span></div>
                             </div>
-                            <%If pendingDollar <> "" OrElse pendingCoin <> "" %>
-                            <div class="dep_widget_fundsline">
-                                <span>Pending:</span>
-                                <div><span><%=pendingDollar %> (<%=pendingCoin %>)</span></div>
+                            <%If pendingDollar <> "" OrElse pendingCoin <> ""Then %>
+                            <div class="dep_widget_fundsline c">
+                                <span>Coin:</span>
+                                <div><span><%=avCoin %> <span>(Pending: <%=pendingCoin %>)</span></span></div>
                             </div>
                             <%end if %>
                         </div>
 
                         <div class="d-none">
-                            <input type='radio' name='optCoinbase' id='optCoinbaseD' class="optCoinbaseD" value='usd' runat="server" checked />
+                            <input type='radio' name='optCoinbase' id='optCoinbaseD' class="optCoinbaseD" value='usd' runat="server" />
                             <label for='<%= optCoinbaseD.ClientID %>'>Dollar - (<%=availDollar %>)</label>
                             <input type='radio' name='optCoinbase' id='optCoinbaseC' class="optCoinbaseC" value='usdc' runat="server" />
                             <label for='<%= optCoinbaseC.ClientID %>'>Coin - (<%=availCoin %>)</label>
@@ -61,7 +60,7 @@
                             <div class="input-group-prepend">
                                 <div class="dropdown show dep_widget_curdd">
                                   <a class="btn btn-default dropdown-toggle" href="#" role="button" id="dep_curDD" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    Dollar
+                                    Select
                                   </a>
                                   <div class="dropdown-menu" aria-labelledby="dep_curDD">
                                     <a class="dropdown-item" href="javascript:void(0)" onclick="depCurrencySel('Dollar')"><p>Dollar</p><span> - (<%=availDollar %>)</span></a>
@@ -69,7 +68,7 @@
                                   </div>
                                 </div>
                             </div>
-                            <asp:TextBox ID="txtAmount" type="number" runat="server" CssClass="form-control depositAmount" Enabled="True" placeholder="Amount"></asp:TextBox> 
+                            <asp:TextBox ID="txtAmount" type="number" runat="server" CssClass="form-control depositAmount" Enabled="False" placeholder="Amount"></asp:TextBox> 
                         </div>
                         <button type="button" Class="btn btn-block btn-primary btn-glow depositSubmit" onclick="saveDeposit(100)">Initiate Deposit</button>
                     </div>
@@ -151,12 +150,18 @@
 
         function depCurrencySel(a) {
             var dd = document.getElementById("dep_curDD");
+            var ddinput = document.querySelector(".depositAmount")
             dd.innerHTML = a;
-            document.querySelector(".depositAmount").value = "";
+            ddinput.value = "";
+            ddinput.removeAttribute("disabled");
             if (a == "Dollar") {
                 document.querySelector(".optCoinbaseD").checked = true;
+                document.querySelector(".dep_widget_fundsline.d").classList.add("active");
+                document.querySelector(".dep_widget_fundsline.c").classList.remove("active");
             } else {
                 document.querySelector(".optCoinbaseC").checked = true;
+                document.querySelector(".dep_widget_fundsline.c").classList.add("active");
+                document.querySelector(".dep_widget_fundsline.d").classList.remove("active");
             }
         }
     </script>
