@@ -123,7 +123,7 @@
     </asp:UpdatePanel>
 
     <script>
-        function saveDeposit(amount) {
+        function saveDeposit() {
             var ddinput = document.querySelector(".depositAmount");
             if (ddinput.value != "") {
                 __doPostBack('saveDeposit', ddinput.value);
