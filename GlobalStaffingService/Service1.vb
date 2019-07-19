@@ -10,6 +10,7 @@ Public Class Service1
     Public Property PendingHandlerTask As Task
     Public Property QbTransactionTask As Task
     Public Property MaintenaceTask As Task
+    Public Property AgreementHandlerTask As Task
 
     Shared Sub New()
 
@@ -26,6 +27,7 @@ Public Class Service1
         ScheduleHandlerTask = Nothing
         QbTransactionTask = Nothing
         MaintenaceTask = Nothing
+        AgreementHandlerTask = Nothing
 
         ExitRequested = True
 
@@ -81,6 +83,14 @@ Public Class Service1
             End While
         Catch ex As Exception
         End Try
+    End Sub
+
+    Public Sub RunAgreementHandler()
+        If AgreementHandlerTask Is Nothing OrElse AgreementHandlerTask.IsCompleted OrElse AgreementHandlerTask.IsFaulted OrElse AgreementHandlerTask.IsCanceled Then
+            AgreementHandlerTask = Task.Run(Async Function() As Task
+                                                Await HandlerBase.RunAsync(Of AgreementHandler)().ConfigureAwait(False)
+                                            End Function)
+        End If
     End Sub
 
     Public Sub RunPendingHandler()

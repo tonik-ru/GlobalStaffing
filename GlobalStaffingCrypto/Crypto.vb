@@ -68,6 +68,25 @@ Public Class Crypto
         End Get
     End Property
 
+    Public Shared Async Function Transfer(toAddress As String, tocoin As CryptoCoin, amountFiat As Decimal, amount As Decimal, exchange As ExchangeService.Exchange, apiKey As String, apiSecretKey As String, urgency As ExchangeService.ExchangeUrgency) As Task(Of ExchangeTaskResult)
+        Dim ec As New ExchangeService.TokensExchangeServiceClient()
+        Dim req As New ExchangeService.CreateExchangeTaskRequest With {
+            .Amount = amountFiat,
+            .OutputAmount = amount,
+            .Exchange = exchange,
+            .ExchangeApiKey = apiKey,
+            .ExchangeApiSecret = apiSecretKey,
+            .OutputContractAddress = tocoin.ContractAddress,
+            .ToAddress = toAddress,
+            .Urgency = urgency
+            }
+        Dim res = Await ec.CreateExchangeTaskAsync(req).ConfigureAwait(False)
+        Dim ret As New ExchangeTaskResult
+        ret.TaskID = res.ExchangeTaskId
+        ret.EstimatedFinishDate = res.EstimatedFinishDate
+        Return ret
+    End Function
+
     Public Shared Async Function Exchange(fromAddress As String, privateKey As String, toAddress As String, fromCoin As CryptoCoin, toCoin As CryptoCoin, deadline As Date, urgency As Integer, amount As Decimal, outputAmount As Decimal, Optional coinBaseApi As String = Nothing, Optional coinBaseSecret As String = Nothing, Optional withdrawToBank As Boolean = False, Optional coinBaseAccountID As String = Nothing) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim bankInfo As ExchangeService.ExchangeApi = Nothing

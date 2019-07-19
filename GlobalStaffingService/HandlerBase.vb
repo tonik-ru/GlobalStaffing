@@ -60,6 +60,8 @@ Public MustInherit Class HandlerBase
         FiatCode = GlobalStaffing.Common.ConvertString(R("fiatCode"))
         StartDate = GlobalStaffing.Common.ConvertDate(R("startDate"))
         LastBlock = GlobalStaffing.Common.ConvertLong(R("lastBlock"))
+        apiKey = GlobalStaffing.Common.ConvertString(R("apiKey"))
+        apiSecretKey = GetPrivateKey(GlobalStaffing.Common.ConvertString(R("secretKeyID")))
         Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -78,6 +80,8 @@ Public MustInherit Class HandlerBase
     Property FiatCode As String
     Property StartDate As Date
     Property LastBlock As ULong
+    Property apiKey As String
+    Property apiSecretKey As String
     Property Coins As List(Of CryptoCoin)
     Property CN As SqlConnection
 
