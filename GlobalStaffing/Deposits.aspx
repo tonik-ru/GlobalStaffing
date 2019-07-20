@@ -78,7 +78,7 @@
                             <div class="qrDepoInfo">
                                 <span class="qrDepoInst">Scan the QR-code to deposit the funds or use the address below.</span>
                                 <span class="qrDepoAddressTtl"><b>Payment Address:</b></span>
-                                <input id="divAddress" class="qrDepoAddress" value="< not available >" readonly onclick="clipBoard(this)" />
+                                <input id="divAddress" class="qrDepoAddress" value="<%=tempWallet %>" readonly onclick="clipBoard(this)" />
                             </div>
                         </div>
                     </div>

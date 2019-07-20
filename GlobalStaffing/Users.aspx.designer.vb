@@ -140,6 +140,24 @@ Partial Public Class Users
     Protected WithEvents txtServiceFee As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''txtTempWallet control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtTempWallet As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtTempWalletPrivateKey control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtTempWalletPrivateKey As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''txtTaxFee control.
     '''</summary>
     '''<remarks>

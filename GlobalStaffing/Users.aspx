@@ -160,6 +160,14 @@
                     <asp:TextBox ID="txtServiceFee" runat="server" CssClass="form-control"></asp:TextBox>
                 </div>
                 <div class="form-group">
+                    <label for="txtTempWallet">Temporary Wallet:</label>
+                    <asp:TextBox ID="txtTempWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                </div>
+                <div class="form-group">
+                    <label for="txtTempWalletPrivateKey">Temporary Wallet Private Key:</label>
+                    <asp:TextBox ID="txtTempWalletPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
+                </div>
+                <div class="form-group">
                     <label for="txtTaxFee">Tax Fee %:</label>
                     <asp:TextBox ID="txtTaxFee" runat="server" CssClass="form-control"></asp:TextBox>
                 </div>

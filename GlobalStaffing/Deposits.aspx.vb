@@ -13,6 +13,8 @@ Public Class Deposits
     Public maxDollar As Decimal
     Public maxCoin As Decimal
 
+    Public tempWallet As String
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
             If Context.Items("ajaxProcessed") = 1 Then
@@ -33,6 +35,11 @@ Public Class Deposits
 
                 If Not SessionBasket.ExchangeBalances()?.FirstOrDefault(Function(x) x.ID = "USD")?.Value <> "" Then
                     Master.ShowError("Could not connect to Coinbase")
+                End If
+
+                tempWallet = SessionBasket.CurrentVisitor?.Customer?.TempWallet
+                If String.IsNullOrEmpty(tempWallet) Then
+                    tempWallet = "< not available >"
                 End If
             Else
                 If Request("__EVENTTARGET") = "saveDeposit" Then
@@ -169,12 +176,12 @@ Public Class Deposits
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetAgreements", params.ToArray)
 
         html.Append(
-                    "    <Table Class=""cell-valignMiddle"">" &
+                    "    <Table Class="" cell-valignMiddle"">" &
                     "        <thead>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Status</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Amount</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
+                    "            <th Class="" d-none d-sm-table-cell"">Date</th>" &
+                    "            <th Class="" text-center d-none d-lg-table-cell"">Status</th>" &
+                    "            <th Class="" text-center d-none d-lg-table-cell"">Amount</th>" &
+                    "            <th Class="" text-center d-none d-lg-table-cell"">Type</th>" &
                     "        </thead>" &
                     "        <tbody>")
 
@@ -187,11 +194,11 @@ Public Class Deposits
                 Case Else : status = "Pending"
             End Select
 
-            html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
+            html.Append("<tr Class="" gridRow"" onclick="" gridToggleRow(this)"">" &
                     "                <td>" & CDate(R("createDate")).ToShortDateString & " " & CDate(R("createDate")).ToShortTimeString & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & status & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(R("amount")) & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & If(R("source") = 1, "Coinbase", "Wallet") & "</td>" &
+                    "                <td Class="" text-center d-none d-lg-table-cell"">" & status & "</td>" &
+                    "                <td Class="" text-center d-none d-lg-table-cell"">" & FormatCurrency(R("amount")) & "</td>" &
+                    "                <td Class="" text-center d-none d-lg-table-cell nowrap"">" & If(R("source") = 1, "Coinbase", "Wallet") & "</td>" &
                     "           </tr>")
 
             totalTransactions += 1

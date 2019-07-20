@@ -57,6 +57,8 @@ Public Class Visitor
                         .Name = DS.Tables(1).Rows(0).Item("name").ToString,
                         .EntryWallet = DS.Tables(1).Rows(0).Item("entryWallet").ToString,
                         .WalletKeyID = DS.Tables(1).Rows(0).Item("privateKeyID").ToString,
+                        .TempWallet = DS.Tables(1).Rows(0).Item("tempWallet").ToString,
+                        .TempWalletPrivateKeyID = DS.Tables(1).Rows(0).Item("tempWalletPrivateKeyID").ToString,
                         .ServiceWallet = DS.Tables(1).Rows(0).Item("serviceWallet").ToString,
                         .ServiceFee = Val(DS.Tables(1).Rows(0).Item("serviceFee").ToString),
                         .TaxFee = Val(DS.Tables(1).Rows(0).Item("taxFee").ToString),

@@ -280,6 +280,8 @@ Public Class Users
         Dim C As Customer = SessionBasket.CurrentVisitor.Customer
         txtWallet.Text = C.EntryWallet
         txtPrivateKey.Text = ""
+        txtTempWallet.Text = C.TempWallet
+        txtTempWalletPrivateKey.Text = C.TempWalletPrivateKeyID
         txtServiceWallet.Text = C.ServiceWallet
         txtServiceFee.Text = C.ServiceFee
         txtTaxFee.Text = C.TaxFee
@@ -316,12 +318,35 @@ Public Class Users
             Dim temp As IStorageKey = vault.AddString(txtPrivateKey.Text)
             keyID = temp.EncodedKey
         End If
+
+        Dim tempKeyID As String = ""
+        If txtTempWalletPrivateKey.Text <> "" Then
+            Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+
+            If String.IsNullOrEmpty(C.TempWalletPrivateKeyID) = False Then
+                vault.RemoveData(New StorageKey(C.TempWalletPrivateKeyID))
+            End If
+
+            Dim temp As IStorageKey = vault.AddString(txtTempWalletPrivateKey.Text)
+            tempKeyID = temp.EncodedKey
+        End If
+
+
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", C.ID))
         params.Add(New SqlParameter("@entryWallet", txtWallet.Text))  'TODO: validate wallet type
+        params.Add(New SqlParameter("@tempWallet", txtTempWallet.Text))  'TODO: validate wallet type
         If keyID <> "" Then
             params.Add(New SqlParameter("@privateKeyID", keyID))
             C.WalletKeyID = keyID
+        End If
+        If tempKeyID <> "" Then
+            params.Add(New SqlParameter("@tempWalletPrivateKeyID", tempKeyID))
+            C.TempWalletPrivateKeyID = tempKeyID
         End If
         params.Add(New SqlParameter("@serviceWallet", txtServiceWallet.Text))  'TODO: validate wallet type
         params.Add(New SqlParameter("@serviceFee", txtServiceFee.Text))
@@ -333,6 +358,7 @@ Public Class Users
         params.Add(New SqlParameter("@accountingCompanyPrivate", txtCompanyPrivate.Text.Replace(" ", "")))
 
         C.EntryWallet = txtWallet.Text
+        C.TempWallet = txtTempWallet.Text
         C.ServiceWallet = txtServiceWallet.Text
         C.ServiceFee = txtServiceFee.Text
         C.TaxFee = txtTaxFee.Text
