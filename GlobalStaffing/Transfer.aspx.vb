@@ -279,6 +279,20 @@ Public Class Transfer
                 End If
 
                 cboSpeed_SelectedIndexChanged(sender, e)
+
+                rows = SessionBasket.Addresses.Select("id=" & Val(pRow("publicAddressID").ToString))
+                If rows.Count > 0 Then
+                    hProfilePublic.Value = rows(0).Item("name")
+                Else
+                    hProfilePublic.Value = ""
+                End If
+                rows = SessionBasket.Addresses.Select("id=" & Val(pRow("addressID").ToString))
+                If rows.Count > 0 Then
+                    hProfilePrivate.Value = rows(0).Item("name")
+                Else
+                    hProfilePrivate.Value = ""
+                End If
+
             Else
                 txtAmount.Text = 0
             End If

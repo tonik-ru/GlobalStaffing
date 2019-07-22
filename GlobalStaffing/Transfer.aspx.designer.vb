@@ -41,6 +41,24 @@ Partial Public Class Transfer
     Protected WithEvents hNetworkFee As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''hProfilePublic control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hProfilePublic As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''hProfilePrivate control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hProfilePrivate As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''cboProfile control.
     '''</summary>
     '''<remarks>

@@ -18,13 +18,14 @@ Public Class TempWalletHandler
 
                 Dim wc As New WebClient
 
+                Dim pList As New List(Of SqlParameter)
                 For Each T In trans
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
                     Dim usd As Decimal = CoinAmount * 0.01
-                    Dim pList As New List(Of SqlParameter)
                     pList.Add(New SqlParameter("@amount", CoinAmount))
-                    pList.Add(New SqlParameter("@source", 2))
+                    pList.Add(New SqlParameter("@source", 3))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
+                    pList.Add(New SqlParameter("@tempWalletTxID", T.TxID))
                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spCreateAgreement", pList.ToArray())
 
                     Dim counter As Integer = DT.Rows(0).Item("counterID")
@@ -49,6 +50,12 @@ Public Class TempWalletHandler
                         Logger.Log("TempWalletHandler.RunAsync", "cannot to decode the response. " + resp)
                     End If
                 Next
+
+                TempWalletLastBlock = CULng(trans.Max(Function(x) x.BlockNumber))
+                pList.Clear()
+                pList.Add(New SqlParameter("@id", CustomerID))
+                pList.Add(New SqlParameter("@tempWalletLastBlock", CLng(TempWalletLastBlock)))
+                Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)
 
             End If
 

@@ -4,9 +4,6 @@
 
     <div class="content_title wMod">
         <h2><%: Title %></h2>
-        <span class="wModWrp">
-            <span>Pending: <%=pendingDollar %> | USDC: <%=pendingCoin %></span>
-        </span>
     </div>
 
     <asp:UpdatePanel ID="updTransaction" runat="server">
@@ -83,6 +80,12 @@
                         </div>
                     </div>
 
+                    <div class="dep_widget_funds">
+                        <div class="dep_widget_fundsline c">
+                            <span>Coin:</span>
+                            <div>Pending: <%=walletPendingCoin %>)</span></span></div>
+                        </div>
+                    </div>
 
                 </div>
 

@@ -7,19 +7,41 @@ Public Class AgreementHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
+            Dim toCoin = Coins.FirstOrDefault()
+
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@customerID", CustomerID))
-            pList.Add(New SqlParameter("@status", 2))
+            pList.Add(New SqlParameter("@status", 3))
             Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetAgreements", pList.ToArray()).ConfigureAwait(False)
             If dt.Rows.Count > 0 Then
                 For Each R As DataRow In dt.Rows
-                    Dim result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(R("exchangeTask")).ConfigureAwait(False)
-                    If Not String.IsNullOrEmpty(result.txID) Then
-                        pList.Clear()
-                        pList.Add(New SqlParameter("@id", R("id")))
-                        pList.Add(New SqlParameter("@status", 3))
-                        Dim dtA = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray()).ConfigureAwait(False)
-                        GlobalStaffing.SessionBasket.ResetExchangeBalances(apiKey)
+                    If GlobalStaffing.Common.ConvertInteger(R("source")) = 3 Then 'from Wallet
+                        Dim newConfirmStatus As Integer = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(R("entryWalletTxID").ToString, toCoin).ConfigureAwait(False)
+                        If newConfirmStatus = 2 Then 'complete
+                            pList.Clear()
+                            pList.Add(New SqlParameter("@id", R("id")))
+                            pList.Add(New SqlParameter("@status", 4))
+                            Dim dtA = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray()).ConfigureAwait(False)
+                            GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID)
+                            GlobalStaffing.SessionBasket.ResetExchangeBalances(apiKey)
+                        ElseIf newConfirmStatus = 3 Then 'cancelled
+                            pList.Clear()
+                            pList.Add(New SqlParameter("@id", R("id")))
+                            pList.Add(New SqlParameter("@status", 2))
+                            Dim dtA = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray()).ConfigureAwait(False)
+
+                            Logger.Log("AgreementHandler.RunAsync", "Transasation Cancelled will try again: " & R("id"))
+                        End If
+                    Else 'from exchange
+                        Dim result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(R("exchangeTask")).ConfigureAwait(False)
+                        If Not String.IsNullOrEmpty(result.txID) Then
+                            pList.Clear()
+                            pList.Add(New SqlParameter("@id", R("id")))
+                            pList.Add(New SqlParameter("@status", 4))
+                            Dim dtA = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray()).ConfigureAwait(False)
+                            GlobalStaffing.SessionBasket.ResetExchangeBalances(apiKey)
+                            GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID)
+                        End If
                     End If
                 Next
             End If
@@ -27,21 +49,31 @@ Public Class AgreementHandler
             pList.Clear()
 
             pList.Add(New SqlParameter("@customerID", CustomerID))
-            pList.Add(New SqlParameter("@status", 1))
+            pList.Add(New SqlParameter("@status", 2))
             dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetAgreements", pList.ToArray()).ConfigureAwait(False)
-            Dim toCoin = Coins.FirstOrDefault()
             If dt.Rows.Count > 0 Then
                 For Each R As DataRow In dt.Rows
-                    Dim source = GlobalStaffing.Common.ConvertBoolean(R("source"))
-                    Dim amount = GlobalStaffing.Common.ConvertDecimal(R("amount"))
-                    Dim amountFiat As Decimal = 0
-                    If source Then amountFiat = amount
-                    Dim result = Await GlobalStaffingCrypto.Crypto.Transfer(IncomingAddress, toCoin, amountFiat, amount, GlobalStaffingCrypto.ExchangeService.Exchange.Coinbase, apiKey, apiSecretKey, GlobalStaffingCrypto.ExchangeService.ExchangeUrgency.Level1).ConfigureAwait(False)
+                    Dim source As Integer = GlobalStaffing.Common.ConvertInteger(R("source"))
+                    Dim amount As Decimal = GlobalStaffing.Common.ConvertDecimal(R("amount"))
 
                     pList.Clear()
                     pList.Add(New SqlParameter("@id", R("id")))
-                    pList.Add(New SqlParameter("@exchangeTask", result.TaskID))
-                    pList.Add(New SqlParameter("@status", 2))
+                    If source = 3 Then
+
+                        Dim T = Await GlobalStaffingCrypto.Crypto.SendAsync(TempWallet, TempWalletPrivateKey, IncomingAddress, toCoin, amount * Math.Pow(10, toCoin.Decimals)).ConfigureAwait(False)
+                        If String.IsNullOrEmpty(T.TxID) Then
+                            Logger.Log("AgreementHandler.RunAsync", "Failed to transfer from TempWallet: " & amount & " - " & TempWallet)
+                        End If
+                        pList.Add(New SqlParameter("@entryWalletTxID", T.TxID))
+                        pList.Add(New SqlParameter("@status", 3))
+                    Else
+                        Dim amountFiat As Decimal = If(source = 2, amount, 0)  'convert USD if needed
+                        Dim result = Await GlobalStaffingCrypto.Crypto.Transfer(IncomingAddress, toCoin, amountFiat, amount, GlobalStaffingCrypto.ExchangeService.Exchange.Coinbase, apiKey, apiSecretKey, GlobalStaffingCrypto.ExchangeService.ExchangeUrgency.Level1).ConfigureAwait(False)
+
+                        pList.Add(New SqlParameter("@exchangeTask", result.TaskID))
+                        pList.Add(New SqlParameter("@status", 3))
+                    End If
+
                     Dim dtA = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray()).ConfigureAwait(False)
                 Next
             End If

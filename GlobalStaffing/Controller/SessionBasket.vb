@@ -341,6 +341,11 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Public Shared Sub ResetAvailableFunds(CustomerID As Integer)
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        cache.Remove("AvailableFunds" & CustomerID)
+    End Sub
+
     Public Shared Function AvailableFunds() As Decimal
         Dim id As Integer = CurrentVisitor()?.Customer?.ID
 
@@ -491,6 +496,16 @@ Public Class SessionBasket
                 cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                 Try
+                    balance = New List(Of DataItem)
+
+                    Dim DT As DataTable = DB.ExecuteDT(CN, "spGetAgreements", New SqlParameter() {New SqlParameter("@customerID", id), New SqlParameter("@pending", 1)})
+
+                    Dim pending As Decimal = 0
+                    Dim rows As DataRow() = DT.Select("source=3")
+                    If rows.Count > 0 Then pending = rows(0)("amount")
+                    balance.Add(New DataItem With {.ID = "wallet", .Value = 0, .Value2 = pending})
+
+
                     Dim vault As New VaultClient.DataManager(Nothing) With {
                     .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                     .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
@@ -500,13 +515,9 @@ Public Class SessionBasket
                     Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
                     Dim res As TokensExchangeService.GetBalancesResult = ec.GetBalances(New TokensExchangeService.GetBalancesRequest With {.Exchange = TokensExchangeService.Exchange.Coinbase, .ExchangeApi = New TokensExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey}})
 
-                    Dim DT As DataTable = DB.ExecuteDT(CN, "spGetAgreements", New SqlParameter() {New SqlParameter("@customerID", id), New SqlParameter("@pending", 1)})
-
-                    balance = New List(Of DataItem)
-
                     For Each a As TokensExchangeService.BalanceInfo In res.Balances
-                        Dim rows As DataRow() = DT.Select("source=" & If(a.Asset = "USD", "1", "2"))
-                        Dim pending As Decimal = 0
+                        rows = DT.Select("source=" & If(a.Asset = "USD", "1", "2"))
+                        pending = 0
                         If rows.Count > 0 Then pending = rows(0)("amount")
 
                         balance.Add(New DataItem With {.ID = a.Asset, .Value = Math.Max(0, a.Balance - 1), .Value2 = pending})
@@ -1009,11 +1020,12 @@ Public Class SessionBasket
             pList.Add(New SqlParameter("@documentID", documentID))
             If Not String.IsNullOrEmpty(filename) Then pList.Add(New SqlParameter("@filename", filename))
             If status.ToLower = "signed" Then
-                pList.Add(New SqlParameter("@status", 1))
-            Else
-                pList.Add(New SqlParameter("@status", 0))
+                pList.Add(New SqlParameter("@status", 2))
+                Dim dt = DB.ExecuteDT(CN, "spSaveAgreement", pList.ToArray)
+                'Else
+                '    pList.Add(New SqlParameter("@status", 0))
             End If
-            Dim dt = DB.ExecuteDT(CN, "spSaveAgreement", pList.ToArray)
+
             'Dim customerID As Integer = Common.ConvertInteger(dt.Rows(0)("customerID"))
             'Dim sourceID As Integer = Common.ConvertInteger(dt.Rows(0)("source"))
             'Dim agreementID As Integer = Common.ConvertInteger(dt.Rows(0)("id"))

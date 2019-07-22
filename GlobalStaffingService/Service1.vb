@@ -91,7 +91,7 @@ Public Class Service1
     Public Sub RunTempWalletHandler()
         If TempWalletHandlerTask Is Nothing OrElse TempWalletHandlerTask.IsCompleted OrElse TempWalletHandlerTask.IsFaulted OrElse TempWalletHandlerTask.IsCanceled Then
             TempWalletHandlerTask = Task.Run(Async Function() As Task
-                                                 Await HandlerBase.RunAsync(Of AgreementHandler)().ConfigureAwait(False)
+                                                 Await HandlerBase.RunAsync(Of TempWalletHandler)().ConfigureAwait(False)
                                              End Function)
         End If
     End Sub

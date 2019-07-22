@@ -11,7 +11,7 @@
 
     Public Shared Sub Log(where As String, err As String)
         Try
-            WriteLog(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + " " + where + " - " + err + Environment.NewLine)
+            WriteLog(Environment.NewLine + "-----" + Environment.NewLine + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + " " + where + " - " + err + Environment.NewLine)
         Catch
         End Try
     End Sub

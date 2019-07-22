@@ -18,6 +18,7 @@ Public Class Form1
         If service Is Nothing Then service = New GlobalStaffingService.Service1
         service.ExitRequested = False
         service.RunPendingHandler()
+        service.RunTempWalletHandler()
     End Sub
 
     Private Sub btnRun_Click(sender As Object, e As EventArgs) Handles btnRun.Click

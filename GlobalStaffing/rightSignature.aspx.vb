@@ -1,18 +1,33 @@
-﻿Public Class rightSignature
-    Inherits System.Web.UI.Page
+﻿Imports System.Data.SqlClient
+
+Public Class rightSignature
+    Inherits PageBase
 
     Private Sub rightSignature_Load(sender As Object, e As EventArgs) Handles Me.Load
         Try
             Dim status = Request.QueryString("status")
+            Dim sendLog = Request.QueryString("sendlog")
             Dim guid = Request.QueryString("guid")
             Dim filename = Request.QueryString("signedpdf")
             If Not String.IsNullOrEmpty(status) AndAlso status.ToLower = "signed" AndAlso Not String.IsNullOrEmpty(guid) AndAlso Not String.IsNullOrEmpty(filename) Then
                 SessionBasket.AgreementSigned(status, guid, filename)
                 SessionBasket.ResetExchangeBalances()
+            ElseIf String.IsNullOrEmpty(sendLog) = False Then
+                Dim ser As Web.Script.Serialization.JavaScriptSerializer = New Web.Script.Serialization.JavaScriptSerializer()
+                Dim o As Object = ser.DeserializeObject(sendLog)
+                If TypeOf o Is Generic.Dictionary(Of String, Object) Then
+                    Dim doc As Generic.Dictionary(Of String, Object) = CType(o, Generic.Dictionary(Of String, Object))("document")
+                    Dim id As String = doc("guid").ToString
+                    Dim email As String = Request.Headers("email").ToString
+                    Dim num As String = Request.Headers("number").ToString
+
+                    DB.ExecuteDT(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@email", email), New SqlParameter("@number", num), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)})
+
+                End If
             End If
 
             Dim output As New StringBuilder
-            output.Append("<p>Params</p>")
+            output.Append(vbCrLf & "-----" & vbCrLf & "<p>Params</p>")
             For Each x In Request.Params
                 output.Append("<b>" & x & "</b> - " & Request.Params(x) & "<br>")
             Next

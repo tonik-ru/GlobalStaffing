@@ -12,7 +12,7 @@ Public Class Deposits
     Public pendingCoin As String
     Public maxDollar As Decimal
     Public maxCoin As Decimal
-
+    Public walletPendingCoin As String
     Public tempWallet As String
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
@@ -31,7 +31,8 @@ Public Class Deposits
                 cboHistoryStatus.Items.Add(New ListItem("<any>", ""))
                 cboHistoryStatus.Items.Add(New ListItem("Waiting Signature", "1"))
                 cboHistoryStatus.Items.Add(New ListItem("Signed", "2"))
-                cboHistoryStatus.Items.Add(New ListItem("Completed", "3"))
+                cboHistoryStatus.Items.Add(New ListItem("In-Progress", "3"))
+                cboHistoryStatus.Items.Add(New ListItem("Completed", "4"))
 
                 If Not SessionBasket.ExchangeBalances()?.FirstOrDefault(Function(x) x.ID = "USD")?.Value <> "" Then
                     Master.ShowError("Could not connect to Coinbase")
@@ -48,6 +49,7 @@ Public Class Deposits
                     Dim usd As Decimal = usdc * 0.01
                     Dim dtUS As String = Today.ToString("MM.dd.yyyy")
                     Dim dtUA As String = Today.ToString("dd.MM.yyyy")
+                    Dim source As Integer = If(type = "usdc", 1, 2)
                     Dim C As Customer = SessionBasket.CurrentVisitor.Customer
 
                     If type = "usd" AndAlso (usdc = 0 OrElse usdc > maxDollar) Then
@@ -58,7 +60,9 @@ Public Class Deposits
                         Exit Sub
                     End If
 
-                    Dim DT As DataTable = DB.ExecuteDT(CN, "spCreateAgreement", New SqlParameter() {New SqlParameter("@customerID", C.ID), New SqlParameter("@amount", usdc), New SqlParameter("@source", 1)})
+
+
+                    Dim DT As DataTable = DB.ExecuteDT(CN, "spCreateAgreement", New SqlParameter() {New SqlParameter("@customerID", C.ID), New SqlParameter("@amount", usdc), New SqlParameter("@source", source)})
                     Dim counter As Integer = DT.Rows(0).Item("counterID")
                     Dim agreementID As Integer = DT.Rows(0).Item("id")
 
@@ -132,7 +136,8 @@ Public Class Deposits
             pendingCoin = 0
         End If
 
-
+        item = balances?.FirstOrDefault(Function(x) x.ID = "wallet")
+        walletPendingCoin = Math.Floor(Val(item?.Value2))
     End Sub
 
     Private Sub Transactions_Init(sender As Object, e As EventArgs) Handles Me.Init
@@ -190,15 +195,20 @@ Public Class Deposits
             Select Case R("status").ToString
                 Case 1 : status = "Waiting Signature"
                 Case 2 : status = "Signed"
-                Case 3 : status = "Completed"
+                Case 3 : status = "In-Progress"
+                Case 4 : status = "Completed"
                 Case Else : status = "Pending"
             End Select
+
+            If R("lastError").ToString <> "" Then
+                status &= " <img src='error.png' data='" & Left(R("lastError").ToString, 200) & "' />"
+            End If
 
             html.Append("<tr Class="" gridRow"" onclick="" gridToggleRow(this)"">" &
                     "                <td>" & CDate(R("createDate")).ToShortDateString & " " & CDate(R("createDate")).ToShortTimeString & "</td>" &
                     "                <td Class="" text-center d-none d-lg-table-cell"">" & status & "</td>" &
                     "                <td Class="" text-center d-none d-lg-table-cell"">" & FormatCurrency(R("amount")) & "</td>" &
-                    "                <td Class="" text-center d-none d-lg-table-cell nowrap"">" & If(R("source") = 1, "Coinbase", "Wallet") & "</td>" &
+                    "                <td Class="" text-center d-none d-lg-table-cell nowrap"">" & If(R("source") = 1 OrElse R("source") = 2, "Coinbase", "Wallet") & "</td>" &
                     "           </tr>")
 
             totalTransactions += 1
