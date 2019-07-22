@@ -1,0 +1,59 @@
+﻿
+Imports System.Data.SqlClient
+Imports System.Net
+Imports System.Web.Script.Serialization
+Imports GlobalStaffingCrypto
+
+<WorkingPeriod(30.0)>
+Public Class TempWalletHandler
+    Inherits HandlerBase
+
+    Protected Overrides Async Function RunAsync() As Task
+        Try
+            If StartDate > Now Then Return
+            Dim trans = Await Crypto.GetNewTransactionsAsync(TempWallet, Coins, StartDate.ToUniversalTime, TempWalletLastBlock + 1)
+            If trans IsNot Nothing AndAlso trans.Count > 0 Then
+                Dim dtUS As String = Today.ToString("MM.dd.yyyy")
+                Dim dtUA As String = Today.ToString("dd.MM.yyyy")
+
+                Dim wc As New WebClient
+
+                For Each T In trans
+                    Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
+                    Dim usd As Decimal = CoinAmount * 0.01
+                    Dim pList As New List(Of SqlParameter)
+                    pList.Add(New SqlParameter("@amount", CoinAmount))
+                    pList.Add(New SqlParameter("@source", 2))
+                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                    Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spCreateAgreement", pList.ToArray())
+
+                    Dim counter As Integer = DT.Rows(0).Item("counterID")
+                    Dim agreementID As Integer = DT.Rows(0).Item("id")
+
+                    Dim url As String = "https://hooks.zapier.com/hooks/catch/12661/ood2vws/?name=" & SignerName & "&email=" & SignerEmail & "&number=" & counter & "&usd=" & usd & "&usdc=" & CoinAmount & "&dt1=" & dtUA & "&dt2=" & dtUS
+                    Dim resp = Await wc.DownloadStringTaskAsync(url)
+                    Dim ser As New JavaScriptSerializer()
+                    Dim o As Object = ser.DeserializeObject(resp)
+                    If TypeOf o Is Generic.Dictionary(Of String, Object) Then
+                        Dim d = CType(o, Generic.Dictionary(Of String, Object))
+                        If d("status") = "success" Then
+                            Dim id As String = d("id")
+
+                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)})
+
+                            GlobalStaffing.SessionBasket.ResetExchangeBalances(apiKey)
+                        Else
+                            Logger.Log("TempWalletHandler.RunAsync", "response status is not succesful. " + resp)
+                        End If
+                    Else
+                        Logger.Log("TempWalletHandler.RunAsync", "cannot to decode the response. " + resp)
+                    End If
+                Next
+
+            End If
+
+        Catch ex As Exception
+            Logger.Log("TempWalletHandler.RunAsync", ex)
+        End Try
+    End Function
+End Class

@@ -62,6 +62,11 @@ Public MustInherit Class HandlerBase
         LastBlock = GlobalStaffing.Common.ConvertLong(R("lastBlock"))
         apiKey = GlobalStaffing.Common.ConvertString(R("apiKey"))
         apiSecretKey = GetPrivateKey(GlobalStaffing.Common.ConvertString(R("secretKeyID")))
+        TempWallet = GlobalStaffing.Common.ConvertString(R("tempWallet"))
+        TempWalletPrivateKey = GetPrivateKey(GlobalStaffing.Common.ConvertString(R("tempWalletPrivateKeyID")))
+        TempWalletLastBlock = GlobalStaffing.Common.ConvertLong(R("tempWalletLastBlock"))
+        SignerName = GlobalStaffing.Common.ConvertString(R("SignerName"))
+        SignerEmail = GlobalStaffing.Common.ConvertString(R("SignerEmail"))
         Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -74,6 +79,9 @@ Public MustInherit Class HandlerBase
     Property IncomingAddress As String
     Property PrivateKeyID As String
     Property PrivateKey As String
+    Property TempWallet As String
+    Property TempWalletPrivateKey As String
+    Property TempWalletLastBlock As ULong
     Property ServiceAddress As String
     Property ServiceFee As Decimal
     Property TaxFee As Decimal
@@ -82,6 +90,8 @@ Public MustInherit Class HandlerBase
     Property LastBlock As ULong
     Property apiKey As String
     Property apiSecretKey As String
+    Property SignerName As String
+    Property SignerEmail As String
     Property Coins As List(Of CryptoCoin)
     Property CN As SqlConnection
 

@@ -1,7 +1,7 @@
 ﻿
 Imports System.Data.SqlClient
 
-<WorkingPeriod(10.0)>
+<WorkingPeriod(30.0)>
 Public Class AgreementHandler
     Inherits HandlerBase
 
