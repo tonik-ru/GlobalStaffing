@@ -198,6 +198,7 @@
     <Content Include="Privacy.aspx" />
     <Content Include="rightSignature.aspx" />
     <Content Include="Scripts\overlaybox.js" />
+    <Content Include="Settings.aspx" />
     <Content Include="Terms.aspx" />
     <Content Include="Transactions.aspx" />
     <Content Include="Content\icons\demo.html" />
@@ -321,6 +322,13 @@
     </Compile>
     <Compile Include="rightSignature.aspx.vb">
       <DependentUpon>rightSignature.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="Settings.aspx.designer.vb">
+      <DependentUpon>Settings.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Settings.aspx.vb">
+      <DependentUpon>Settings.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="Terms.aspx.designer.vb">

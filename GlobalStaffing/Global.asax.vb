@@ -22,7 +22,7 @@ Public Class Global_asax
             Context.Session.Item("hit") = Now
 
             Select Case Request.Url.AbsolutePath
-                Case "/Transfer", "/Profiles", "/Recipient", "/Schedule", "/Transactions", "/Users", "/Deposits"
+                Case "/Transfer", "/Profiles", "/Recipient", "/Schedule", "/Transactions", "/Users", "/Deposits", "/Settings"
 
                     If SessionBasket.CurrentVisitor.IsLoggedIn = False Then
                         SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath

@@ -61,7 +61,10 @@ Public Class SiteMaster
 
         WelcomeText = SessionBasket.CurrentVisitor?.Customer?.User.Fname
         If WelcomeText <> "" Then
-            Dim userPopup As String = "<div class='userSettingsPopup'><a href='/Users'>Edit Users</a><a href='/settings'>Settings</a><a href='/?logoff=1' class='logoff'>Logoff</a></div>"
+            Dim userPopup As String = "<div class='userSettingsPopup'>" &
+                If(SessionBasket.CurrentVisitor?.Customer?.User?.AllowUsers OrElse SessionBasket.CurrentVisitor?.Customer?.User?.SuperUser, "<a href='/Users'>Edit Users</a>", "") &
+                "<a href='/settings'>Settings</a>" &
+                "<a href='/?logoff=1' class='logoff'>Logoff</a></div>"
             WelcomeText = "<div id='WelcomeName'><span class='wnusersspn'>Welcome <a href='/Users' class='wnuserslnk'>" & WelcomeText & "</a>" & userPopup & "</span></div>" '<a href='/?logoff=1' class='badge badge-primary' data-tooltip='Logoff' ><svg class='icon-power-off'><use xlink:href='/Content/icons/icons.svg#icon-power-off'></use></svg></a>
             phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.Customer.Name & "</span>"))
             divAvailableFunds.InnerHtml = "Available: <a class='hdr_funds' href='/Transactions'>" & FormatCurrency(SessionBasket.AvailableFunds) & "</a>" &

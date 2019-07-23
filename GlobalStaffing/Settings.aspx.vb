@@ -1,0 +1,178 @@
+﻿Imports System.Data.SqlClient
+Imports VaultClient
+
+Public Class Settings
+    Inherits PageBase
+
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+        Try
+
+            If Page.IsPostBack = False Then
+
+                If SessionBasket.CurrentVisitor.Customer.User.SuperUser Then
+                    divCustomer.Visible = True
+                    BuildCustomer()
+                Else
+                    divCustomer.Visible = False
+                End If
+
+            Else
+                Select Case hAction.Value
+                    Case "customer"
+                        SaveCustomer()
+                        Master.ShowInfo("Information Saved")
+                    Case "qbURL"
+                        If hActionValue.Value = 1 AndAlso txtCompanyPublic.Text.Replace(" ", "") <> "" Then
+                            Dim X As New QbOnline.QbMain
+                            Dim URL As String = X.GetLoginLinkUri(txtCompanyPublic.Text.Replace(" ", ""))
+                            hRedirect.Value = URL
+                            SaveCustomer()
+                        ElseIf hActionValue.Value = 2 AndAlso txtCompanyPrivate.Text.Replace(" ", "") <> "" Then
+                            Dim X As New QbOnline.QbMain
+                            Dim URL As String = X.GetLoginLinkUri(txtCompanyPrivate.Text.Replace(" ", ""))
+                            hRedirect.Value = URL
+                            SaveCustomer()
+                        Else
+                            Master.ShowError("Company is required")
+                        End If
+                    Case "qbReset"
+                        SessionBasket.ResetQbCache()
+                        Master.ShowInfo("Cache was cleared")
+                    Case "newIncomeCategory"
+                        Dim comp As String = ""
+                        Dim token As String = ""
+                        Select Case hActionValue.Value
+                            Case "1"
+                                token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
+                                comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
+                            Case "2"
+                                token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
+                                comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
+                        End Select
+
+                        Dim client As New QbOnline.QbMain
+                        Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = SessionBasket.GetQBclient(comp, token)
+
+                        Try
+                            client.CreateCategory(qbClient, QbOnline.QbMain.eAccountType.Income, hActionValue2.Value, QbOnline.QbMain.eAccountClassification.Revenue)
+                            SessionBasket.ResetQbCache()
+                            Master.ShowInfo("Income Category saved")
+                        Catch ex As Exception
+                            Master.ShowError(ex.ToString)
+                        End Try
+                End Select
+
+                hAction.Value = ""
+                hActionValue.Value = ""
+                hActionValue2.Value = ""
+            End If
+        Catch ex As Exception
+            Master.ShowSystemError(ex.ToString)
+        End Try
+    End Sub
+
+
+    Private Sub BuildCustomer()
+        Dim C As Customer = SessionBasket.CurrentVisitor.Customer
+        txtWallet.Text = C.EntryWallet
+        txtPrivateKey.Text = ""
+        If C.WalletKeyID <> "" Then
+            txtPrivateKey.Attributes("placeholder") = "<hidden>"
+        End If
+        txtTempWallet.Text = C.TempWallet
+        txtTempWalletPrivateKey.Text = ""
+        If C.TempWalletPrivateKeyID <> "" Then
+            txtTempWalletPrivateKey.Attributes("placeholder") = "<hidden>"
+        End If
+        txtServiceWallet.Text = C.ServiceWallet
+        txtServiceFee.Text = C.ServiceFee
+        txtTaxFee.Text = C.TaxFee
+        txtExchangeFee.Text = C.ExchangeFee
+        txtCompanyPublic.Text = C.AccountingCompanyPublic
+        txtCompanyPrivate.Text = C.AccountingCompanyPrivate
+        txtSignerEmail.Text = C.SignerEmail
+        txtSignerName.Text = C.SignerName
+
+        If C.AccountingTokenPublic <> "" Then
+            txtCompanyPublic.ReadOnly = True
+        End If
+        If C.AccountingTokenPrivate <> "" Then
+            txtCompanyPrivate.ReadOnly = True
+        End If
+    End Sub
+
+    Private Sub SaveCustomer()
+        Dim C As Customer = SessionBasket.CurrentVisitor.Customer
+
+
+        Dim keyID As String = ""
+        If txtPrivateKey.Text <> "" Then
+            Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+
+            If String.IsNullOrEmpty(C.WalletKeyID) = False Then
+                vault.RemoveData(New StorageKey(C.WalletKeyID))
+            End If
+
+            Dim temp As IStorageKey = vault.AddString(txtPrivateKey.Text)
+            keyID = temp.EncodedKey
+        End If
+
+        Dim tempKeyID As String = ""
+        If txtTempWalletPrivateKey.Text <> "" Then
+            Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+
+            If String.IsNullOrEmpty(C.TempWalletPrivateKeyID) = False Then
+                vault.RemoveData(New StorageKey(C.TempWalletPrivateKeyID))
+            End If
+
+            Dim temp As IStorageKey = vault.AddString(txtTempWalletPrivateKey.Text)
+            tempKeyID = temp.EncodedKey
+        End If
+
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", C.ID))
+        params.Add(New SqlParameter("@entryWallet", txtWallet.Text))  'TODO: validate wallet type
+        params.Add(New SqlParameter("@tempWallet", txtTempWallet.Text))  'TODO: validate wallet type
+        If keyID <> "" Then
+            params.Add(New SqlParameter("@privateKeyID", keyID))
+            C.WalletKeyID = keyID
+        End If
+        If tempKeyID <> "" Then
+            params.Add(New SqlParameter("@tempWalletPrivateKeyID", tempKeyID))
+            C.TempWalletPrivateKeyID = tempKeyID
+        End If
+        params.Add(New SqlParameter("@serviceWallet", txtServiceWallet.Text))  'TODO: validate wallet type
+        params.Add(New SqlParameter("@serviceFee", txtServiceFee.Text))
+        params.Add(New SqlParameter("@taxFee", txtTaxFee.Text))
+        params.Add(New SqlParameter("@exchangeFee", txtExchangeFee.Text))
+        params.Add(New SqlParameter("@signerName", txtSignerName.Text))
+        params.Add(New SqlParameter("@signerEmail", txtSignerEmail.Text))
+        params.Add(New SqlParameter("@accountingCompanyPublic", txtCompanyPublic.Text.Replace(" ", "")))
+        params.Add(New SqlParameter("@accountingCompanyPrivate", txtCompanyPrivate.Text.Replace(" ", "")))
+
+        C.EntryWallet = txtWallet.Text
+        C.TempWallet = txtTempWallet.Text
+        C.ServiceWallet = txtServiceWallet.Text
+        C.ServiceFee = txtServiceFee.Text
+        C.TaxFee = txtTaxFee.Text
+        C.ExchangeFee = txtExchangeFee.Text
+        C.SignerName = txtSignerName.Text
+        C.SignerEmail = txtSignerEmail.Text
+
+        SessionBasket.Visitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+
+        DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+
+        CType(Page.Master, SiteMaster).ShowInfo("Save Successful")
+    End Sub
+End Class
