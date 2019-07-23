@@ -69,7 +69,7 @@
 
                 <div id="sw_depositw" class="switch_tab_box <%=If(hTabActive.Value = "DepositW", "active", "")%>">
 
-                    <div class="form_regular deposit fl cb borderRadius shadow-normal">
+                    <div class="form_regular deposit fl cl borderRadius shadow-normal">
                         <div class="depoQRPopup">
                             <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="/?action=qrimg" width="205" height="205"/></div>
                             <div class="qrDepoInfo">
@@ -77,13 +77,9 @@
                                 <span class="qrDepoAddressTtl"><b>Payment Address:</b></span>
                                 <input id="divAddress" class="qrDepoAddress" value="<%=tempWallet %>" readonly onclick="clipBoard(this)" />
                             </div>
-                        </div>
-                    </div>
-
-                    <div class="dep_widget_funds">
-                        <div class="dep_widget_fundsline c">
-                            <span>Coin:</span>
-                            <div>Pending: <%=walletPendingCoin %>)</span></span></div>
+                            <div class="dep_wallet_pending d-block w100">
+                                <span>Coin Pending: <strong><%=walletPendingCoin %></strong></span>
+                            </div>
                         </div>
                     </div>
 

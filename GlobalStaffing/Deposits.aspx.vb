@@ -201,7 +201,7 @@ Public Class Deposits
             End Select
 
             If R("lastError").ToString <> "" Then
-                status &= " <img src='error.png' data='" & Left(R("lastError").ToString, 200) & "' />"
+                status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
             End If
 
             html.Append("<tr Class="" gridRow"" onclick="" gridToggleRow(this)"">" &
