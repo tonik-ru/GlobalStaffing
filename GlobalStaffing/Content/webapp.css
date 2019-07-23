@@ -663,7 +663,7 @@ footer {margin-top:40px; padding-top:20px; border-top:1px solid #ccc; display:ta
     
     .userSettingsPopup {position:absolute; top:100%; left:calc(50% - 75px + 35px); background:white; padding:15px; width:150px;box-shadow: 0 3px 40px rgba(0,0,0,0.2);z-index: 100; border-radius:5px;}
     .userSettingsPopup:before { bottom: 98%; left:50%; border: solid transparent; content: " "; height: 0; width: 0; position: absolute; pointer-events: none; border-color: rgba(255, 255, 255, 0); border-bottom-color: #fff; border-width: 5px; margin-left: -5px; }
-    .userSettingsPopup a {display:block; font-size:13px; line-height:13px; color:#13171E; text-align:center; padding:4px 0;}
+    .userSettingsPopup a {display:block; font-size:13px; line-height:13px; color:#13171E; text-align:center; padding:7px 0;}
     .userSettingsPopup a.logoff {color:#c74949;}
     #WelcomeName {padding-bottom:6px;}
     .wnusersspn:hover .userSettingsPopup {display:block;}
