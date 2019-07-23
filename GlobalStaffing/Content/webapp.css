@@ -166,10 +166,13 @@ span.muted {color:#767c8c;}
 .hdr_userName a {color:white;}
 .hdr_userName .badge {position:relative; top:-2px;}
 .hdr_userName .badge svg {width:14px; height:14px;}
-.divAvailableFunds {float:right; clear:left; font-size:13px; line-height:13px; color:white; margin-top:0;}
+.divAvailableFunds {float:right; clear:left; font-size:13px; line-height:13px; color:white; margin-top:4px; position:relative;}
 .divAvailableFunds a {color:white;}
-.divAvailableFunds a.badge.badge-default {border:1px solid white; position:relative; top:-1px; margin-left:3px;}
-.divAvailableFunds a.badge.badge-default:hover {background:white; color:black;}
+.divAvailableFunds a.badge.badge-default {border:1px solid white; background:white; color:black; position:relative; top:-1px; margin-left:5px;}
+.divAvailableFunds a.badge.badge-default:hover {background:#007bff; color:white; border-color:#007bff;}
+
+a.wnuserslnk { font-style: italic; background: #3d6692; padding: 2px 5px; border-radius: 4px; font-size: 13px; line-height: 12px; text-decoration:none !important;}
+a.wnuserslnk:hover {background:#557eab;}
 
 [class^="icon-"], [class*=" icon-"] {
     height: 24px;
@@ -657,7 +660,7 @@ footer {margin-top:40px; padding-top:20px; border-top:1px solid #ccc; display:ta
 @media (min-width:992px) {
     tr.tempTR {display:none;}
     .wnusersspn {position:relative;}
-    a.wnuserslnk {font-style:italic;}
+    
     .userSettingsPopup {position:absolute; top:100%; left:calc(50% - 75px + 35px); background:white; padding:15px; width:150px;box-shadow: 0 3px 40px rgba(0,0,0,0.2);z-index: 100; border-radius:5px;}
     .userSettingsPopup:before { bottom: 98%; left:50%; border: solid transparent; content: " "; height: 0; width: 0; position: absolute; pointer-events: none; border-color: rgba(255, 255, 255, 0); border-bottom-color: #fff; border-width: 5px; margin-left: -5px; }
     .userSettingsPopup a {display:block; font-size:13px; line-height:13px; color:#13171E; text-align:center; padding:4px 0;}
