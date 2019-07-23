@@ -20,6 +20,8 @@ Public Class PendingTransactionHandler
     Private Property Profiles As List(Of DestinationProfile)
 
     Protected Overrides Async Function RunAsync() As Task
+        Dim currentTransaction As DataRow = Nothing
+        Dim lastException As Exception = Nothing
         Try
             Dim dtProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
             'Dim dtProfiles = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetProfiles", {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
@@ -28,8 +30,10 @@ Public Class PendingTransactionHandler
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", 4)}).ConfigureAwait(False)
             If DT.Rows.Count > 0 Then
                 For Each R As DataRow In DT.Rows
+                    currentTransaction = R
                     Await CheckProcessingStatusTransaction(R).ConfigureAwait(False)
                 Next
+                currentTransaction = Nothing
             End If
             DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", 1)}).ConfigureAwait(False)
             If DT.Rows.Count > 0 Then
@@ -41,20 +45,32 @@ Public Class PendingTransactionHandler
                         Dim amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, fiatAmount).ConfigureAwait(False)
                         Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(EthReplenishment.FromAddress, EthReplenishment.PrivateKey, IncomingAddress, ethcoin, amount).ConfigureAwait(False)
                         If result Is Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
-                            Throw New Exception("Got error on eth replenishment for gas attempt")
+                            Throw New Exception("Got error on gas replenishment attempt")
                         End If
                     End If
                 End If
                 For Each R As DataRow In DT.Rows
+                    currentTransaction = R
                     Await ProcessTransaction(R).ConfigureAwait(False)
                 Next
-
+                currentTransaction = Nothing
                 'Dim tasks = DT.Select.Select(Function(x) ProcessTransaction(x))
                 'Await Task.WhenAll(tasks).ConfigureAwait(False)
             End If
         Catch ex As Exception
             Logger.Log("PendingTransactionHandler.RunAsync", ex)
+            lastException = ex
         End Try
+        If lastException IsNot Nothing AndAlso currentTransaction IsNot Nothing Then
+            Try
+                Dim pList As New List(Of SqlParameter)
+                pList.Add(New SqlParameter("@id", currentTransaction("id")))
+                pList.Add(New SqlParameter("@lastError", "Unexpected error: " & lastException.Message))
+                Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray())
+            Catch ex As Exception
+                Logger.Log("PendingTransactionHandler.RunAsync.ExceptionHandler", ex)
+            End Try
+        End If
     End Function
 
     Private Async Function ProcessTransaction(R As DataRow) As Task

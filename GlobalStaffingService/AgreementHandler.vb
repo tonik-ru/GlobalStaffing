@@ -6,15 +6,18 @@ Public Class AgreementHandler
     Inherits HandlerBase
 
     Protected Overrides Async Function RunAsync() As Task
+        Dim currentRow As DataRow = Nothing
+        Dim pList As New List(Of SqlParameter)
+        Dim lastException As Exception = Nothing
         Try
             Dim toCoin = Coins.FirstOrDefault()
 
-            Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@customerID", CustomerID))
             pList.Add(New SqlParameter("@status", 3))
             Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetAgreements", pList.ToArray()).ConfigureAwait(False)
             If dt.Rows.Count > 0 Then
                 For Each R As DataRow In dt.Rows
+                    currentRow = R
                     If GlobalStaffing.Common.ConvertInteger(R("source")) = 3 Then 'from Wallet
                         Dim newConfirmStatus As Integer = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(R("entryWalletTxID").ToString, toCoin).ConfigureAwait(False)
                         If newConfirmStatus = 2 Then 'complete
@@ -25,12 +28,14 @@ Public Class AgreementHandler
                             GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID)
                             GlobalStaffing.SessionBasket.ResetExchangeBalances(apiKey)
                         ElseIf newConfirmStatus = 3 Then 'cancelled
+                            Dim lastError As String = "Transasation cancelled, will try again "
                             pList.Clear()
                             pList.Add(New SqlParameter("@id", R("id")))
                             pList.Add(New SqlParameter("@status", 2))
+                            pList.Add(New SqlParameter("@lastError", lastError))
                             Dim dtA = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray()).ConfigureAwait(False)
 
-                            Logger.Log("AgreementHandler.RunAsync", "Transasation Cancelled will try again: " & R("id"))
+                            Logger.Log("AgreementHandler.RunAsync", lastError & R("id"))
                         End If
                     Else 'from exchange
                         Dim result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(R("exchangeTask")).ConfigureAwait(False)
@@ -53,16 +58,19 @@ Public Class AgreementHandler
             dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetAgreements", pList.ToArray()).ConfigureAwait(False)
             If dt.Rows.Count > 0 Then
                 For Each R As DataRow In dt.Rows
+                    currentRow = R
                     Dim source As Integer = GlobalStaffing.Common.ConvertInteger(R("source"))
                     Dim amount As Decimal = GlobalStaffing.Common.ConvertDecimal(R("amount"))
 
                     pList.Clear()
                     pList.Add(New SqlParameter("@id", R("id")))
+                    Dim lastError = Nothing
                     If source = 3 Then
 
                         Dim T = Await GlobalStaffingCrypto.Crypto.SendAsync(TempWallet, TempWalletPrivateKey, IncomingAddress, toCoin, amount * Math.Pow(10, toCoin.Decimals)).ConfigureAwait(False)
                         If String.IsNullOrEmpty(T.TxID) Then
                             Logger.Log("AgreementHandler.RunAsync", "Failed to transfer from TempWallet: " & amount & " - " & TempWallet)
+                            lastError = "Failed to transfer from entry wallet"
                         End If
                         pList.Add(New SqlParameter("@entryWalletTxID", T.TxID))
                         pList.Add(New SqlParameter("@status", 3))
@@ -73,7 +81,9 @@ Public Class AgreementHandler
                         pList.Add(New SqlParameter("@exchangeTask", result.TaskID))
                         pList.Add(New SqlParameter("@status", 3))
                     End If
-
+                    If Not String.IsNullOrEmpty(lastError) Then
+                        pList.Add(New SqlParameter("@lastError", lastError))
+                    End If
                     Dim dtA = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray()).ConfigureAwait(False)
                 Next
             End If
@@ -81,6 +91,19 @@ Public Class AgreementHandler
 
         Catch ex As Exception
             Logger.Log("AgreementHandler.RunAsync", ex)
+            If currentRow IsNot Nothing Then
+                lastException = ex
+            End If
         End Try
+        If lastException IsNot Nothing Then
+            Try
+                pList.Clear()
+                pList.Add(New SqlParameter("@id", currentRow("id")))
+                pList.Add(New SqlParameter("@lastError", "Unexpected error: " & lastException.Message))
+                Dim dtA = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray()).ConfigureAwait(False)
+            Catch ex As Exception
+                Logger.Log("AgreementHandler.RunAsync.ExceptionHandler", ex)
+            End Try
+        End If
     End Function
 End Class
