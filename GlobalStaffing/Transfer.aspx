@@ -169,8 +169,22 @@
         var prm = Sys.WebForms.PageRequestManager.getInstance();
         prm.add_endRequest(function (s, e) {
             getFees();
+            profileSet();
         });
-        
+
+        function profileSet() {
+            var hProfilePrivate = document.getElementById("hProfilePrivate");
+            var hProfilePublic = document.getElementById("hProfilePublic");
+            var tra1 = document.getElementById("traInvoice1"); //private
+            var tra2 = document.getElementById("traInvoice2"); //public
+            if (hProfilePrivate && tra1) {
+                document.getElementById("txtItemName1.1").value = hProfilePrivate.value;
+            }
+            if (hProfilePublic && tra2) {
+                document.getElementById("txtItemName2.1").value = hProfilePublic.value;
+            }
+        }
+
         function saveTransfer() {
             loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {
