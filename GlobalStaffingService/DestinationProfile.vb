@@ -8,7 +8,14 @@ Public Class DestinationProfile
         publicAddressID = GlobalStaffing.Common.ConvertInteger(R("publicAddressID"))
         Type = GlobalStaffing.Common.ConvertInteger(R("type"))
         withdrawApiKey = GlobalStaffing.Common.ConvertString(R("withdrawApiKey"))
-        withdrawSecretKeyID = GetSecretKey(GlobalStaffing.Common.ConvertString(R("withdrawSecretKeyID")))
+        Try
+            withdrawSecretKeyID = GetSecretKey(GlobalStaffing.Common.ConvertString(R("withdrawSecretKeyID")))
+        Catch ex As Security.Cryptography.CryptographicException
+            If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                Throw New Exception("Wrong data in withdrawSecretKeyID column of destinationProfile table for record with id=" & ID.ToString())
+            End If
+            Throw New Exception("Unexpected error.", ex)
+        End Try
         withdrawExchangeID = GlobalStaffing.Common.ConvertInteger(R("withdrawExchangeID"))
         withdrawBankID = GlobalStaffing.Common.ConvertInteger(R("withdrawBankID"))
         toAddress = GlobalStaffing.Common.ConvertString(R("destinationWallet"))

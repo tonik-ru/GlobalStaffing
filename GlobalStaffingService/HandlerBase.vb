@@ -53,7 +53,14 @@ Public MustInherit Class HandlerBase
         'Name = GlobalStaffing.Common.ConvertString(R("name"))
         IncomingAddress = GlobalStaffing.Common.ConvertString(R("entryWallet"))
         PrivateKeyID = GlobalStaffing.Common.ConvertString(R("privateKeyID"))
-        PrivateKey = GetPrivateKey(PrivateKeyID)
+        Try
+            PrivateKey = GetPrivateKey(PrivateKeyID)
+        Catch ex As Security.Cryptography.CryptographicException
+            If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                Throw New Exception("Wrong data in privateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
+            End If
+            Throw New Exception("Unexpected error.", ex)
+        End Try
         ServiceAddress = GlobalStaffing.Common.ConvertString(R("serviceWallet"))
         ServiceFee = GlobalStaffing.Common.ConvertDecimal(R("serviceFee"))
         TaxFee = GlobalStaffing.Common.ConvertDecimal(R("taxFee"))
@@ -61,9 +68,23 @@ Public MustInherit Class HandlerBase
         StartDate = GlobalStaffing.Common.ConvertDate(R("startDate"))
         LastBlock = GlobalStaffing.Common.ConvertLong(R("lastBlock"))
         apiKey = GlobalStaffing.Common.ConvertString(R("apiKey"))
-        apiSecretKey = GetPrivateKey(GlobalStaffing.Common.ConvertString(R("secretKeyID")))
+        Try
+            apiSecretKey = GetPrivateKey(GlobalStaffing.Common.ConvertString(R("secretKeyID")))
+        Catch ex As Security.Cryptography.CryptographicException
+            If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                Throw New Exception("Wrong data in secretKeyID column of customer table for record with customerID=" & CustomerID.ToString())
+            End If
+            Throw New Exception("Unexpected error.", ex)
+        End Try
         TempWallet = GlobalStaffing.Common.ConvertString(R("tempWallet"))
-        TempWalletPrivateKey = GetPrivateKey(GlobalStaffing.Common.ConvertString(R("tempWalletPrivateKeyID")))
+        Try
+            TempWalletPrivateKey = GetPrivateKey(GlobalStaffing.Common.ConvertString(R("tempWalletPrivateKeyID")))
+        Catch ex As Security.Cryptography.CryptographicException
+            If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                Throw New Exception("Wrong data in tempWalletPrivateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
+            End If
+            Throw New Exception("Unexpected error.", ex)
+        End Try
         TempWalletLastBlock = GlobalStaffing.Common.ConvertLong(R("tempWalletLastBlock"))
         SignerName = GlobalStaffing.Common.ConvertString(R("SignerName"))
         SignerEmail = GlobalStaffing.Common.ConvertString(R("SignerEmail"))
