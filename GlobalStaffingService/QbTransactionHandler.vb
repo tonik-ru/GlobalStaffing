@@ -59,7 +59,9 @@ Public Class QbTransactionHandler
                 updateParams.Add(New SqlParameter("@accountingID ", id))
             Catch ex As Exception
                 errorMsg = ex.Message
-                updateParams.Add(New SqlParameter("@accountingError", errorMsg))
+                If Not Unauthorized(ex.Message) Then
+                    updateParams.Add(New SqlParameter("@accountingError", errorMsg))
+                End If
             End Try
 
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvoice", updateParams.ToArray()).ConfigureAwait(False)
@@ -85,7 +87,9 @@ Public Class QbTransactionHandler
                 updateParams.Add(New SqlParameter("@accountingID ", id))
             Catch ex As Exception
                 errorMsg = ex.Message
-                updateParams.Add(New SqlParameter("@accountingError", errorMsg))
+                If Not Unauthorized(ex.Message) Then
+                    updateParams.Add(New SqlParameter("@accountingError", errorMsg))
+                End If
             End Try
 
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvoice", updateParams.ToArray()).ConfigureAwait(False)
@@ -93,6 +97,13 @@ Public Class QbTransactionHandler
 
     End Function
 
+    Private Function Unauthorized(message As String) As Boolean
+        If String.Equals("Unauthorized-401", message, StringComparison.InvariantCulture) Then
+            Return True
+        Else
+            Return False
+        End If
+    End Function
 
     Public Async Function UpdateAccountingCustomer(type As Integer, coinCode As Integer, customerId As String) As Task
 

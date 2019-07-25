@@ -241,6 +241,10 @@ namespace QbOnline
                 var id = qbService.Add(entity);
                 return id.Id;
             }
+            catch (Intuit.Ipp.Exception.ValidationException ex)
+            {
+                throw new Exception(ex.Message, ex);
+            }
             catch (Exception ex)
             {
                 string errorMsg = string.Empty;
@@ -375,6 +379,10 @@ namespace QbOnline
 
                 var id = qbService.Add(entity);
                 return id.Id;
+            }
+            catch (Intuit.Ipp.Exception.ValidationException ex)
+            {
+                throw new Exception(ex.Message, ex);
             }
             catch (Exception ex)
             {
@@ -520,6 +528,10 @@ namespace QbOnline
 
                 var id = qbService.Add(entity);
                 return id.Id;
+            }
+            catch (Intuit.Ipp.Exception.ValidationException ex)
+            {
+                throw new Exception(ex.Message, ex);
             }
             catch (Exception ex)
             {
@@ -737,6 +749,10 @@ namespace QbOnline
 
                 return id.Id;
             }
+            catch (Intuit.Ipp.Exception.ValidationException ex)
+            {
+                throw new Exception(ex.Message, ex);
+            }
             catch (Exception ex)
             {
                 string errorMsg = string.Empty;
@@ -835,6 +851,10 @@ namespace QbOnline
                 var id = qbService.Add(entity);
                 return id.Id;
             }
+            catch (Intuit.Ipp.Exception.ValidationException ex)
+            {
+                throw new Exception(ex.Message, ex);
+            }
             catch (Exception ex)
             {
                 string errorMsg = string.Empty;
@@ -849,16 +869,33 @@ namespace QbOnline
 
         private string CreatePaymentMethod(ServiceContext context, string name)
         {
-            DataService qbService = new DataService(context);
-            Intuit.Ipp.Data.PaymentMethod entity = new Intuit.Ipp.Data.PaymentMethod()
+            try
             {
-                Name = name.PrepareForSql(),
-                Active = true,
-                ActiveSpecified = true,
-            };
+                DataService qbService = new DataService(context);
+                Intuit.Ipp.Data.PaymentMethod entity = new Intuit.Ipp.Data.PaymentMethod()
+                {
+                    Name = name.PrepareForSql(),
+                    Active = true,
+                    ActiveSpecified = true,
+                };
+                var id = qbService.Add(entity);
+                return id.Id;
+            }
+            catch (Intuit.Ipp.Exception.ValidationException ex)
+            {
+                throw new Exception(ex.Message, ex);
+            }
+            catch (Exception ex)
+            {
+                string errorMsg = string.Empty;
+                if (ex.InnerException != null)
+                    errorMsg += $"{ex.InnerException.Message} ";
+                else
+                    errorMsg += ex.Message;
 
-            var id = qbService.Add(entity);
-            return id.Id;
+                throw new Exception(errorMsg, ex);
+            }
+
         }
 
         #endregion
