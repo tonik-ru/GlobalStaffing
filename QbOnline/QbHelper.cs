@@ -63,7 +63,8 @@ namespace QbOnline
         private const string ClientSecretSandBox = "SXZpcy91ceb6JZLMzUBAUD75a7I4P71bcGa6GWnk";
 
         //private const string RedirectUrl = "https://developer.intuit.com/v2/OAuth2Playground/RedirectUrl";
-        private const string RedirectUrl = "https://www.globalstaffing.io/qbToken.aspx";
+        private const string RedirectUrlProduction = "https://www.globalstaffing.io/qbToken.aspx";
+        private const string RedirectUrlSandbox = "https://developer.intuit.com/v2/OAuth2Playground/RedirectUrl";
         private const string Scope = "com.intuit.quickbooks.accounting";
         private const string SandboxUrl = "https://sandbox-quickbooks.api.intuit.com/";
         private const string ProductionUrl = "https://quickbooks.api.intuit.com/";
@@ -156,10 +157,10 @@ namespace QbOnline
             {
                 ClientId = isSandbox != null && isSandbox == "1" ? ClientIdSandBox : ClientIdProduction,
                 ClientSecret = isSandbox != null && isSandbox == "1" ? ClientSecretSandBox : ClientSecretProduction,
-                RedirectUri = RedirectUrl,
+                RedirectUri = isSandbox != null && isSandbox == "1" ? RedirectUrlSandbox : RedirectUrlProduction,
                 Scope = Scope,
                 RealmId = companyId
-            }; ;
+            };
         }
 
         #endregion

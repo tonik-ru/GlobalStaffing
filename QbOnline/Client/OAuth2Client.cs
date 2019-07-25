@@ -185,6 +185,7 @@ namespace QbOnline.Client
                 Parameters = parameters,
                 Configuration = Configuration
             });
+            request.AddHeader($"Authorization",$"Basic {Base64Encode($"{Configuration.ClientId}:{Configuration.ClientSecret}")}");
 
             var response = client.ExecuteAndVerify(request);
 
@@ -233,8 +234,6 @@ namespace QbOnline.Client
                 args.Request.AddObject(new
                 {
                     refresh_token = args.Parameters.GetOrThrowUnexpectedResponse("refresh_token"),
-                    client_id = Configuration.ClientId,
-                    client_secret = Configuration.ClientSecret,
                     grant_type = GrantType
                 });
             }
@@ -243,8 +242,6 @@ namespace QbOnline.Client
                 args.Request.AddObject(new
                 {
                     code = args.Parameters.GetOrThrowUnexpectedResponse("code"),
-                    client_id = Configuration.ClientId,
-                    client_secret = Configuration.ClientSecret,
                     redirect_uri = Configuration.RedirectUri,
                     grant_type = GrantType
                 });
@@ -265,6 +262,18 @@ namespace QbOnline.Client
         /// </summary>
         protected virtual void BeforeGetUserInfo(BeforeAfterRequestArgs args)
         {
+        }
+
+        public static string Base64Encode(string plainText)
+        {
+            var plainTextBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
+            return System.Convert.ToBase64String(plainTextBytes);
+        }
+
+        public static string Base64Decode(string base64EncodedData)
+        {
+            var base64EncodedBytes = System.Convert.FromBase64String(base64EncodedData);
+            return System.Text.Encoding.UTF8.GetString(base64EncodedBytes);
         }
     }
 }

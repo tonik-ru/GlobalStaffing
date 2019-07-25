@@ -18,36 +18,19 @@ Public Class QbTransactionHandler
             Dim qbOnline As Global.QbOnline.QbMain = New Global.QbOnline.QbMain()
             Dim orders = qbOnline.ConvertDsToSyncOrders(ds)
 
-            Dim t1 As Task = Nothing
-            Dim t2 As Task = Nothing
-
-            If orders.Any() Then
-
-                Dim expenseOrders = orders.Where(Function(order) order.TransactionType <> 1 _
-                    AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingCategory) _
-                    AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingVendor)).ToList()
-                If expenseOrders.Any() Then
-                    t1 = ProcessExpenseOrders(expenseOrders)
-                End If
-
-                Dim depositOrders = orders.Where(Function(order) order.TransactionType = 1 _
-                    AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingCategory) _
-                    AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingVendor)).ToList()
-                If depositOrders.Any() Then
-                    t2 = ProcessDepositOrders(depositOrders)
-                End If
-
+            Dim expenseOrders = orders.Where(Function(order) order.TransactionType <> 1 _
+                                         AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingCategory) _
+                                         AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingVendor)).ToList()
+            If expenseOrders.Any() Then
+                Await ProcessExpenseOrders(expenseOrders).ConfigureAwait(False)
             End If
 
-            If t1 Is Nothing Then
-                t1 = Task.Delay(10)
+            Dim depositOrders = orders.Where(Function(order) order.TransactionType = 1 _
+                                         AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingCategory) _
+                                         AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingVendor)).ToList()
+            If depositOrders.Any() Then
+                Await ProcessDepositOrders(depositOrders).ConfigureAwait(False)
             End If
-
-            If t2 Is Nothing Then
-                t2 = Task.Delay(10)
-            End If
-
-            Await Task.WhenAll(New Task() {t1, t2}).ConfigureAwait(False)
 
         Catch ex As Exception
             Logger.Log("QbTransactionHandler.CreateServiceFeeTransaction", ex)
@@ -66,7 +49,7 @@ Public Class QbTransactionHandler
             updateParams.Add(New SqlParameter("@accountingSyncDate", DateTime.Now))
 
             Try
-                Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId,syncOrder.Customer.Token)
+                Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token)
                 Dim id = qbOnline.InsertSalesReceipt(qbClient, syncOrder)
 
                 If syncOrder.Customer.AccountingCustomerUpdated Then
@@ -96,7 +79,7 @@ Public Class QbTransactionHandler
             updateParams.Add(New SqlParameter("@accountingSyncDate", DateTime.Now))
 
             Try
-                Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId,syncOrder.Customer.Token)
+                Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token)
                 Dim id = qbOnline.InsertPurchaseOrder(qbClient, syncOrder)
 
                 updateParams.Add(New SqlParameter("@accountingID ", id))
