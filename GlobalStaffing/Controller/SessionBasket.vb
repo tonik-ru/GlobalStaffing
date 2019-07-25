@@ -585,7 +585,7 @@ Public Class SessionBasket
             Catch ex As Soss.Client.ObjectExistsException
                 QbOnlineClient = CType(PollForCachedObj(key), QbOnline.Client.Impl.QBOnlineClient)
             Catch ex As Exception
-                Throw New Exception("Error getting GetQBclient", ex)
+                Throw New Exception("Error getting GetQBclient for company " & company, ex)
             End Try
         End If
 
@@ -661,7 +661,7 @@ Public Class SessionBasket
             Catch ex As Soss.Client.ObjectExistsException
                 output = CType(PollForCachedObj(key), List(Of DataItem))
             Catch ex As Exception
-                Throw New Exception("Error getting QBvendors", ex)
+                Throw New Exception("Error getting QBvendors-" & Type & "-" & company, ex)
             End Try
         End If
 
@@ -736,7 +736,7 @@ Public Class SessionBasket
             Catch ex As Soss.Client.ObjectExistsException
                 output = CType(PollForCachedObj(key), List(Of DataItem))
             Catch ex As Exception
-                Throw New Exception("Error getting QBvendors", ex)
+                Throw New Exception("Error getting QBcategories-" & Type & "-" & company, ex)
             End Try
         End If
 

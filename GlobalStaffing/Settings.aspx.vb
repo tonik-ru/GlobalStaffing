@@ -171,7 +171,7 @@ Public Class Settings
         SessionBasket.Visitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor
 
-        DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+        DB.ExecuteDT(CN, "FspSaveCustomer", params.ToArray)
 
         CType(Page.Master, SiteMaster).ShowInfo("Save Successful")
     End Sub

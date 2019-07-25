@@ -188,6 +188,10 @@ Public Class Recipient
         End If
     End Function
 
+
+    Private vendors As New Dictionary(Of Integer, List(Of DataItem))
+    Private categories As New Dictionary(Of Integer, List(Of DataItem))
+
     Private Function BuildGridRow(R As DataRow, IncludeRow As Boolean) As String
         Dim typeName As String = ""
         Select Case R("type")
@@ -196,8 +200,24 @@ Public Class Recipient
             Case 3 : typeName = "Internal"
         End Select
 
-        Dim vendor As String = SessionBasket.QBvendors(R("type"))?.FirstOrDefault(Function(x) x.ID = R("accountingVendor").ToString)?.Value
-        Dim category As String = SessionBasket.QBcategories(R("type"))?.FirstOrDefault(Function(x) x.ID = R("accountingCategory").ToString)?.Value
+        If vendors.ContainsKey(R("type")) = False Then
+            Try
+                vendors.Add(R("type"), SessionBasket.QBvendors(R("type")))
+            Catch ex As Exception
+                Master.ShowError(ex.Message)
+                vendors.Add(R("type"), Nothing)
+            End Try
+
+            Try
+                categories.Add(R("type"), SessionBasket.QBcategories(R("type")))
+            Catch ex As Exception
+                Master.ShowError(ex.Message)
+                categories.Add(R("type"), Nothing)
+            End Try
+        End If
+
+        Dim vendor As String = vendors(R("type"))?.FirstOrDefault(Function(x) x.ID = R("accountingVendor").ToString)?.Value
+        Dim category As String = categories(R("type"))?.FirstOrDefault(Function(x) x.ID = R("accountingCategory").ToString)?.Value
 
         If String.IsNullOrEmpty(vendor) AndAlso R("accountingVendor").ToString <> "" Then
             vendor = "- missing -"
