@@ -17,7 +17,15 @@ Public Class WebForm1
                 Dim list As New List(Of SqlParameter)
                 list.Add(New SqlParameter("@company", company))
                 list.Add(New SqlParameter("@token", token))
-                DB.ExecuteDT(CN, "spSaveQBtoken", list.ToArray)
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveQBtoken", list.ToArray)
+
+                If DT.Rows.Count > 0 Then
+                    SessionBasket.ResetQbClientCache(DT.Rows(0).Item("accountingCompanyPublic"))
+                    SessionBasket.ResetQbClientCache(DT.Rows(0).Item("accountingCompanyPrivate"))
+                Else
+                    Response.Write("<p>Tokent couldn't be updated for </p>" & company)
+                End If
+
                 Response.Clear()
             Catch ex As Exception
                 Response.Write("<p>ERROR</p>" & ex.ToString)

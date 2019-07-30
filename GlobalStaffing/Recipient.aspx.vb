@@ -268,20 +268,28 @@ Public Class Recipient
 
         Dim venderHTML As New StringBuilder
         Dim categoryHTML As New StringBuilder
-        If SessionBasket.QBvendors(Val(R("type").ToString))?.Count > 0 Then
-            venderHTML.Append("<option value=''>-none-</option>")
-            For Each item As DataItem In SessionBasket.QBvendors(Val(R("type").ToString))
-                venderHTML.Append("<option value='" & item.ID & "' " & If(R("accountingVendor").ToString = item.ID, " selected ", "") & ">" & item.Value & "</option>")
-            Next
-            venderHTML.Append("<option value='-1'>-- new record --</option>")
-        End If
-        If SessionBasket.QBcategories(Val(R("type").ToString))?.Count > 0 Then
-            categoryHTML.Append("<option value=''>-none-</option>")
-            For Each item As DataItem In SessionBasket.QBcategories(Val(R("type").ToString))
-                categoryHTML.Append("<option value='" & item.ID & "' " & If(R("accountingCategory").ToString = item.ID, " selected ", "") & ">" & item.Value & "</option>")
-            Next
-            categoryHTML.Append("<option value='-1'>-- new record --</option>")
-        End If
+        Try
+            If SessionBasket.QBvendors(Val(R("type").ToString))?.Count > 0 Then
+                venderHTML.Append("<option value=''>-none-</option>")
+                For Each item As DataItem In SessionBasket.QBvendors(Val(R("type").ToString))
+                    venderHTML.Append("<option value='" & item.ID & "' " & If(R("accountingVendor").ToString = item.ID, " selected ", "") & ">" & item.Value & "</option>")
+                Next
+                venderHTML.Append("<option value='-1'>-- new record --</option>")
+            End If
+        Catch ex As Exception
+            venderHTML.Append("<option value='" & R("accountingVendor").ToString & "'>ERROR RETRIEVING</option>")
+        End Try
+        Try
+            If SessionBasket.QBcategories(Val(R("type").ToString))?.Count > 0 Then
+                categoryHTML.Append("<option value=''>-none-</option>")
+                For Each item As DataItem In SessionBasket.QBcategories(Val(R("type").ToString))
+                    categoryHTML.Append("<option value='" & item.ID & "' " & If(R("accountingCategory").ToString = item.ID, " selected ", "") & ">" & item.Value & "</option>")
+                Next
+                categoryHTML.Append("<option value='-1'>-- new record --</option>")
+            End If
+        Catch ex As Exception
+            categoryHTML.Append("<option value='" & R("accountingCategory").ToString & "'>ERROR RETRIEVING</option>")
+        End Try
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' onChange='getQBLookup(this)' name='cboType' class='form-control'><option value='1' " & If(R("type").ToString = "1", " selected ", "") & ">Private</option><option value='2' " & If(R("type").ToString = "2", " selected ", "") & ">Public</option><option value='3' " & If(R("type").ToString = "3", " selected ", "") & ">Internal</option></select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")

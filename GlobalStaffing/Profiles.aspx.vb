@@ -25,7 +25,7 @@ Public Class Profiles
 
                     SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
                                 , Request.Params("cboPublicAddress"), Request.Params("cboType"), Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank") _
-                                , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"))
+                                , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("txtSalesQB"))
 
                     Response.End()
                 Case "remove"
@@ -33,7 +33,7 @@ Public Class Profiles
 
                     SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
                                 , Request.Params("cboPublicAddress"), -1, Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank") _
-                                , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"))
+                                , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("txtSalesQB"))
 
                     Response.End()
                 Case "bankAccount"
@@ -176,8 +176,12 @@ Public Class Profiles
         html.Append("</select></div></div>")
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'><input type='text' id='txtWallet' name='txtWallet' class='form-control' value='" & R("destinationWallet").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Intermediate Use:</label><div class='col-sm-9'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' class='form-control' value='1' " & If(Common.ConvertBoolean(R("useIntermediate")), " checked='checked' ", "") & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>7-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit7' name='txtLimit7' class='form-control' value='" & Math.Floor(Val(R("fiatLimit7day").ToString) * 100) / 100 & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>30-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit30' name='txtLimit30' class='form-control' value='" & Math.Floor(Val(R("fiatLimit30day").ToString) * 100) / 100 & "'/></div></div>")
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales QB Company:</label><div class='col-sm-9'><input type='text' id='txtSalesQB' name='txtSalesQB' class='form-control' value='" & R("accountingCompanySale").ToString & "' " & If(R("accountingCompanySale").ToString <> "", " readonly='readonly' ", "") & "/></div></div>")
+        html.Append("<button id='butPrivateToken' type='button' onclick='getQBURL(2)' class='btn btn-primary btn-sm' style='margin-top:10px;'>" & If(R("accountingCompanySale").ToString <> "", "Refresh", "Get") & " Token</button>")
 
         html.Append("<div class='form-group row'><hr style='width:100%'/><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawalExchange' name='cboWithdrawalExchange' onChange='profilesEditXtra()' class='form-control'><option value=''>None</option>")
         html.Append("<option value='1' " & If(R("withdrawExchangeID").ToString = "1", " selected='selected' ", "") & ">Coinbase</Option>")
@@ -193,7 +197,7 @@ Public Class Profiles
     End Function
 
 
-    Private Function SaveProfile(Id As Integer, Name As String, Description As String, AddressID As String, PublicAddressID As String, TypeID As String, ExchangeID As String, APIKey As String, SecretKey As String, withdrawBankID As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String) As Boolean
+    Private Function SaveProfile(Id As Integer, Name As String, Description As String, AddressID As String, PublicAddressID As String, TypeID As String, ExchangeID As String, APIKey As String, SecretKey As String, withdrawBankID As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String, useIntermediate As String, accountingCompanySale As String) As Boolean
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1
 
@@ -262,6 +266,9 @@ Public Class Profiles
             params.Add(New SqlParameter("@toCoinCode", CoinCode))
             params.Add(New SqlParameter("@fiatLimit7day", Limit7))
             params.Add(New SqlParameter("@fiatLimit30day", Limit30))
+            If useIntermediate = "1" Then params.Add(New SqlParameter("@useIntermediate", 1))
+            params.Add(New SqlParameter("@accountingCompanySale", accountingCompanySale))
+
 
             Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
             Id = DT.Rows(0).Item("id") 'refresh if new record
@@ -278,7 +285,6 @@ Public Class Profiles
 
             Return True
         Else
-
             Dim js As New JavaScriptSerializer()
             js.RecursionLimit = 500
             Response.Write(js.Serialize(errors))

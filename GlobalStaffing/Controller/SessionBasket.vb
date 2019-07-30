@@ -552,6 +552,10 @@ Public Class SessionBasket
         cache.Remove("QBcategories-2-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic)
     End Sub
 
+    Public Shared Sub ResetQbClientCache(company As String)
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        cache.Remove("token-" & company)
+    End Sub
     Public Shared Function GetQBclient(company As String, token As String) As QbOnline.Client.Impl.QBOnlineClient
         Dim key As String = "token-" & company
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)

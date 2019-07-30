@@ -66,6 +66,7 @@
                 <%If txtCompanyPublic.Text = "" Then  %>
                 <button id="butPublicToken" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
                 <%else %>
+                <button id="butPublicToken2" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">Refresh Token</button>
                 <button id="butPublicIncome" type="button" onclick="newIncomeCategory(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">New Income Category</button>
                 <%End if %>
             </div>
@@ -76,6 +77,7 @@
                 <%If txtCompanyPrivate.Text = "" Then  %>
                 <button id="butPrivateToken" type="button" onclick="getQBURL(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
                 <%else %>
+                <button id="butPrivateToken2" type="button" onclick="getQBURL(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">Refresh Token</button>
                 <button id="butPrivateIncome" type="button" onclick="newIncomeCategory(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">New Income Category</button>
                 <%End if %>
             </div>
