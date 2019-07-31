@@ -5,7 +5,7 @@
     <div class="jumbotron homeBnr">
         <h1>Global Staffing</h1>
         <p class="lead">Management made easy.</p>
-        <p><a href="/Login" class="btn btn-primary btn-lg">Login &raquo;</a></p>
+        <p id="hpLogin" runat="server"><a href="/Login" class="btn btn-primary btn-lg">Login &raquo;</a></p>
     </div>
 
     <div class="row homeInfoBoxes">
