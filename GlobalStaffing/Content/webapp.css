@@ -123,7 +123,8 @@ span.muted {color:#767c8c;}
 
 .gridRow.flash {animation: flash 2s ease; animation-iteration-count: 1;}
 
-.OverlayBoxWrapper.gridEdit .col-form-label {white-space:nowrap}
+.OverlayBoxWrapper.gridEdit .col-form-label {white-space:nowrap;}
+ .OverlayBoxWrapper.gridEdit .form-group.row .btn {white-space:nowrap;}
 
 .gridErrorSymb {margin-left:5px; display:inline-block; cursor:not-allowed;}
 .gridErrorSymb svg {fill:#e64343; width:18px; height:18px;}
@@ -610,7 +611,10 @@ footer {margin-top:40px; padding-top:20px; border-top:1px solid #ccc; display:ta
     /* EDIT MODULE GENERAL OVERLAYBOX POPUP - REUSING */
     .editModule .overlayBoxTitle {padding:40px !important;}
     .editModuleBody {display:table; width:100%; padding:0 40px 20px 40px; margin-bottom:20px;}
-    .editModuleBody .form-control {height:40px;}
+    .OverlayBoxWrapper.gridEdit .col-form-label {white-space:nowrap; font-size:13px; line-height:22px; letter-spacing: -0.2px;}
+    .OverlayBoxWrapper.gridEdit .form-check {padding:9px 0 0 2px;}
+    .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-primary {white-space:nowrap; font-size:13px; height:36px;}
+    .editModuleBody .form-control {height:36px; font-size:13px; width:99%; position:relative; left:1%;}
     .editModuleFooter {background:#f3f3f3; padding:20px 40px; display:block; float:left; clear:both; width:100%;}
 
 }

@@ -6,7 +6,7 @@
 
         <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
 
-        <a href="javascript:void(0)" onclick="gridEditRow(this, -1, 0);" data-title="Add Profile" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Profile</a>
+        <a href="javascript:void(0)" onclick="gridEditRow(this, -1, 0, 980);" data-title="Add Profile" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Profile</a>
     </div>
 
     <script>

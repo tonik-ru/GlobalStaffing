@@ -132,7 +132,7 @@ Public Class Profiles
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
             "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
             "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ", 0)"" data-load=""profilesEditXtra()"">Edit</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ", 0, 980)"" data-load=""profilesEditXtra()"">Edit</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
             "                        </div>" &
             "                    </div>" &
@@ -151,6 +151,8 @@ Public Class Profiles
         End If
         Dim html As New StringBuilder
 
+        html.Append("<div class='row gEditPopMainRow'>")
+        html.Append("<div class='col-lg-6 col-sm-12'>")
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>")
         For Each rowA As DataRow In dtAddresses.Select("type=1")
@@ -176,14 +178,17 @@ Public Class Profiles
         html.Append("</select></div></div>")
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'><input type='text' id='txtWallet' name='txtWallet' class='form-control' value='" & R("destinationWallet").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Intermediate Use:</label><div class='col-sm-9'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' class='form-control' value='1' " & If(Common.ConvertBoolean(R("useIntermediate")), " checked='checked' ", "") & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Intermediate Use:</label><div class='col-sm-9'> <div class='form-check'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1' " & If(Common.ConvertBoolean(R("useIntermediate")), " checked='checked' ", "") & "'/></div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>7-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit7' name='txtLimit7' class='form-control' value='" & Math.Floor(Val(R("fiatLimit7day").ToString) * 100) / 100 & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>30-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit30' name='txtLimit30' class='form-control' value='" & Math.Floor(Val(R("fiatLimit30day").ToString) * 100) / 100 & "'/></div></div>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales QB Company:</label><div class='col-sm-9'><input type='text' id='txtSalesQB' name='txtSalesQB' class='form-control' value='" & R("accountingCompanySale").ToString & "' " & If(R("accountingCompanySale").ToString <> "", " readonly='readonly' ", "") & "/></div></div>")
-        html.Append("<button id='butPrivateToken' type='button' onclick='getQBURL(2)' class='btn btn-primary btn-sm' style='margin-top:10px;'>" & If(R("accountingCompanySale").ToString <> "", "Refresh", "Get") & " Token</button>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales QB Company:</label><div class='col-sm-9'>   <div class='d-flex'><input type='text' id='txtSalesQB' name='txtSalesQB' class='form-control mr-1' value='" & R("accountingCompanySale").ToString & "' " & If(R("accountingCompanySale").ToString <> "", " readonly='readonly' ", "") & "/><button id='butPrivateToken' type='button' onclick='getQBURL(2)' class='btn btn-primary'>" & If(R("accountingCompanySale").ToString <> "", "Refresh", "Get") & " Token</button></div>     </div></div>")
 
-        html.Append("<div class='form-group row'><hr style='width:100%'/><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawalExchange' name='cboWithdrawalExchange' onChange='profilesEditXtra()' class='form-control'><option value=''>None</option>")
+
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("<div class='col-lg-6 col-sm-12'>")
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawalExchange' name='cboWithdrawalExchange' onChange='profilesEditXtra()' class='form-control'><option value=''>None</option>")
         html.Append("<option value='1' " & If(R("withdrawExchangeID").ToString = "1", " selected='selected' ", "") & ">Coinbase</Option>")
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("withdrawapiKey").ToString & "' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
@@ -191,6 +196,13 @@ Public Class Profiles
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'><select id='cboBank' name='cboBank' class='form-control'>")
         html.Append(GetBankAccountsString(R("withdrawapiKey").ToString, R("withdrawsecretKeyID").ToString, R("id").ToString, R("withdrawBankID").ToString))
         html.Append("</select></div></div>")
+
+
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("</div>") 'end gEditPopMainRow
+
+
+
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>" & "<script>profilesEditXtra();</script>"
 

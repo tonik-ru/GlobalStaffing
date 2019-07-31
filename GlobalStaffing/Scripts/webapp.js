@@ -86,14 +86,23 @@ function postAjax(url, data, success, error) {
 
 
 var loading = document.querySelector(".loadingAnimation");
-function gridEditRow(element, id, cloneFromId) {
+function gridEditRow(element, id, cloneFromId, size) {
     loading ? loading.classList.add("visible") : void 0;
     var el = element;
     var title = "";
     var content = "";
 
+    var popSize = 600;
+    if (size != undefined && size != null) {
+        popSize = size;
+    }
+
     if (id != null && id != -1) {
-        el.closest(".gridRow").classList.add("editing");
+        if (el.closest(".gridRow")) {
+            el.closest(".gridRow").classList.add("editing");
+        } else if (el.closest(".tempTR")) {
+            el.closest(".tempTR").previousSibling.classList.add("editing");
+        }
     } else {
         el.parentElement.querySelector("table").classList.add("editing");
     }
@@ -104,10 +113,9 @@ function gridEditRow(element, id, cloneFromId) {
     postAjax(window.location.pathname, { action: 'edit', id: id, cloneFromId: cloneFromId }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
         content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this," + id + ")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
-        //console.log(data);
         overlayBox.setup({
             content: content,
-            width: 600,
+            width: popSize,
             customclass: "editModule gridEdit",
             title: title,
             onOpen: function () {
@@ -304,31 +312,28 @@ function gridToggleRow(x) {
     if (isMobile || isTablet) {
         head.ready(["jquery"], function () {
             var row = $(x);
-            if (row.hasClass("gridRowToggled")) {
-                row.removeClass("gridRowToggled");
-                $("tr.tempTR").remove();
-            } else {
-                row.addClass("gridRowToggled");
-                let con = "<div class='grid_extraFieldsWrap'>";
-                let hid = row.parents("table").find("th");
-                let act = row.parents("table").find("td.action");
-                hid.each(function (index) {
-                    let a = $(this);
-                    if (a.is(":hidden")) {
-                        con += "<div class='grid_extra_line fl cb'>";
-                        con += "<b>" + a.html() +": </b>";
-                        con += "<span>" + row.find("td").eq(index).html() + "</span>";
-                        con += "</div>";
-                    }
-                });
-                if (act.length > 0) {
-                    con += "<div class='grid_extra_actions'>" + act.find(".tbl_actMega").html() + "</div>";
+            var mTable = row.closest("table");
+            mTable.find("tr").removeClass("gridRowToggled");
+            $("tr.tempTR").remove();
+            row.addClass("gridRowToggled");
+            let con = "<div class='grid_extraFieldsWrap'>";
+            let hid = row.parents("table").find("th");
+            let act = row.find("td.action");
+            hid.each(function (index) {
+                let a = $(this);
+                if (a.is(":hidden")) {
+                    con += "<div class='grid_extra_line fl cb'>";
+                    con += "<b>" + a.html() +": </b>";
+                    con += "<span>" + row.find("td").eq(index).html() + "</span>";
+                    con += "</div>";
                 }
-                con += "</div>";
-
-                row.after("<tr class='tempTR'> <td colspan='99'>" + con +"</td> </tr>");
+            });
+            if (act.length > 0) {
+                con += "<div class='grid_extra_actions'>" + act.find(".tbl_actMega").html() + "</div>";
             }
+            con += "</div>";
 
+            row.after("<tr class='tempTR'> <td colspan='99'>" + con +"</td> </tr>");
         });
     }
 }
