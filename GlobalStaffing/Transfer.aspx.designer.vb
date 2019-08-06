@@ -131,6 +131,24 @@ Partial Public Class Transfer
     Protected WithEvents cboFrequency As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
+    '''cboPayDate control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboPayDate As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''cboPayTime control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboPayTime As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
     '''txtInvoice control.
     '''</summary>
     '''<remarks>

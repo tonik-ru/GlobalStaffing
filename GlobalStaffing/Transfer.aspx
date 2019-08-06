@@ -82,6 +82,65 @@
                 </div>
 
                 <div class="form-group row">
+	                <label for="colFormLabel" class="col-sm-5 col-form-label">Payment date:</label>
+	                <div class="col-sm-7 tra_payDateWrp">
+                        <asp:TextBox ID="cboPayDate" CssClass="tinydatepicker-init form-control" runat="server" placeholder="Now" ></asp:TextBox>
+                        <asp:DropDownList ID="cboPayTime" CssClass="form-control" runat="server" placeholder="Time" >
+                            <asp:ListItem Value="0" class="d-none">(optional)</asp:ListItem>
+                            <asp:ListItem Value="1">12:00am</asp:ListItem>
+                            <asp:ListItem Value="2">12:30am</asp:ListItem>
+                            <asp:ListItem Value="3">1:00am</asp:ListItem>
+                            <asp:ListItem Value="4">1:30am</asp:ListItem>
+                            <asp:ListItem Value="5">2:00am</asp:ListItem>
+                            <asp:ListItem Value="6">2:30am</asp:ListItem>
+                            <asp:ListItem Value="7">3:00am</asp:ListItem>
+                            <asp:ListItem Value="8">3:30am</asp:ListItem>
+                            <asp:ListItem Value="9">4:00am</asp:ListItem>
+                            <asp:ListItem Value="10">4:30am</asp:ListItem>
+                            <asp:ListItem Value="11">5:00am</asp:ListItem>
+                            <asp:ListItem Value="12">5:30am</asp:ListItem>
+                            <asp:ListItem Value="13">6:00am</asp:ListItem>
+                            <asp:ListItem Value="14">6:30am</asp:ListItem>
+                            <asp:ListItem Value="15">7:00am</asp:ListItem>
+                            <asp:ListItem Value="16">7:30am</asp:ListItem>
+                            <asp:ListItem Value="17">8:00am</asp:ListItem>
+                            <asp:ListItem Value="18">8:30am</asp:ListItem>
+                            <asp:ListItem Value="19">9:00am</asp:ListItem>
+                            <asp:ListItem Value="20">9:30am</asp:ListItem>
+                            <asp:ListItem Value="21">10:00am</asp:ListItem>
+                            <asp:ListItem Value="22">10:30am</asp:ListItem>
+                            <asp:ListItem Value="23">11:00am</asp:ListItem>
+                            <asp:ListItem Value="24">11:30am</asp:ListItem>
+                            <asp:ListItem Value="25">12:00pm</asp:ListItem>
+                            <asp:ListItem Value="26">12:30pm</asp:ListItem>
+                            <asp:ListItem Value="27">1:00pm</asp:ListItem>
+                            <asp:ListItem Value="28">1:30pm</asp:ListItem>
+                            <asp:ListItem Value="29">2:00pm</asp:ListItem>
+                            <asp:ListItem Value="30">2:30pm</asp:ListItem>
+                            <asp:ListItem Value="31">3:00pm</asp:ListItem>
+                            <asp:ListItem Value="32">3:30pm</asp:ListItem>
+                            <asp:ListItem Value="33">4:00pm</asp:ListItem>
+                            <asp:ListItem Value="34">4:30pm</asp:ListItem>
+                            <asp:ListItem Value="35">5:00pm</asp:ListItem>
+                            <asp:ListItem Value="36">5:30pm</asp:ListItem>
+                            <asp:ListItem Value="37">6:00pm</asp:ListItem>
+                            <asp:ListItem Value="38">6:30pm</asp:ListItem>
+                            <asp:ListItem Value="39">7:00pm</asp:ListItem>
+                            <asp:ListItem Value="40">7:30pm</asp:ListItem>
+                            <asp:ListItem Value="41">8:00pm</asp:ListItem>
+                            <asp:ListItem Value="42">8:30pm</asp:ListItem>
+                            <asp:ListItem Value="43">9:00pm</asp:ListItem>
+                            <asp:ListItem Value="44">9:30pm</asp:ListItem>
+                            <asp:ListItem Value="45">10:00pm</asp:ListItem>
+                            <asp:ListItem Value="46">10:30pm</asp:ListItem>
+                            <asp:ListItem Value="47">11:00pm</asp:ListItem>
+                            <asp:ListItem Value="48">11:30pm</asp:ListItem>
+                            <asp:ListItem Value="0">Anytime</asp:ListItem>
+                        </asp:DropDownList>
+	                </div>
+                </div>
+
+                <div class="form-group row">
 	                <label for="colFormLabel" class="col-sm-5 col-form-label">Invoice Number:</label>
 	                <div class="col-sm-7">
                         <asp:TextBox ID="txtInvoice" CssClass="form-control" runat="server" placeholder="(optional)" ></asp:TextBox>
@@ -321,10 +380,14 @@
         function freqFields() {
             var freq = document.getElementById("MainContent_cboFrequency").value;
             if (freq != 0) {
+                document.getElementById("MainContent_cboPayDate").setAttribute("disabled", "disabled");
+                document.getElementById("MainContent_cboPayTime").setAttribute("disabled", "disabled");
                 document.getElementById("MainContent_txtInvoice").setAttribute("disabled", "disabled");
                 document.getElementById("MainContent_txtDate").setAttribute("disabled", "disabled");
                 document.getElementById("MainContent_txtReference").setAttribute("disabled", "disabled");
             } else {
+                document.getElementById("MainContent_cboPayDate").removeAttribute("disabled");
+                document.getElementById("MainContent_cboPayTime").removeAttribute("disabled");
                 document.getElementById("MainContent_txtInvoice").removeAttribute("disabled");
                 document.getElementById("MainContent_txtDate").removeAttribute("disabled");
                 document.getElementById("MainContent_txtReference").removeAttribute("disabled");
