@@ -113,10 +113,10 @@ namespace QbOnline
 
         #region Help Methods
 
-        public string GetLoginLinkUri(string companyId)
+        public string GetLoginLinkUri(string companyId, string redirectUrlSuffix)
         {
             QBOnlineClient client = new QBOnlineClient(new RequestFactory(), QbHelper.GetClientConfig(companyId));
-            return client.GetLoginLinkUri();
+            return client.GetLoginLinkUri(null, redirectUrlSuffix);
         }
 
         public List<SyncOrder> ConvertDsToSyncOrders(System.Data.DataSet ds)

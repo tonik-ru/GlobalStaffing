@@ -52,9 +52,9 @@ namespace QbOnline.Client.Impl
             }
         }
 
-        public override string GetLoginLinkUri(string state = null)
+        public override string GetLoginLinkUri(string state = null, string redirectUrlSuffix = "")
         {
-            return base.GetLoginLinkUri(state ?? Guid.NewGuid().ToString("N"));
+            return base.GetLoginLinkUri(state ?? Guid.NewGuid().ToString("N"), redirectUrlSuffix);
         }
 
         protected override void BeforeGetUserInfo(BeforeAfterRequestArgs args)

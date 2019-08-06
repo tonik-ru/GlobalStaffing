@@ -15,5 +15,28 @@
                 document.getElementById("txtName").value = cbo.options[cbo.selectedIndex].innerHTML;
         }
 
+        function getQBURL(profileID) {
+            var frm = document.forms['frmEdit'];
+            if (frm) {
+                var box = document.getElementById("txtSalesQB");
+                box.removeAttribute("disabled");
+                head.ready(["jquery"], function () {
+                    $.ajax({
+                        type: "POST",
+                        url: window.location.pathname + "?action=qbURL&id=" + profileID,
+                        data: $(document.forms['frmEdit']).serialize(),
+                        success: function (data) {
+                            debugger;
+                            box.setAttribute("disabled", "disabled");
+                            window.open(data);
+                        },
+                        error: function (data) {
+                            let error = JSON.parse(data.responseText);
+                            alert(error);
+                        }
+                    });
+                });
+            }
+        }
     </script>
 </asp:Content>

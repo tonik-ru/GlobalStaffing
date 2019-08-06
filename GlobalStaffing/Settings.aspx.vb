@@ -24,12 +24,12 @@ Public Class Settings
                     Case "qbURL"
                         If hActionValue.Value = 1 AndAlso txtCompanyPublic.Text.Replace(" ", "") <> "" Then
                             Dim X As New QbOnline.QbMain
-                            Dim URL As String = X.GetLoginLinkUri(txtCompanyPublic.Text.Replace(" ", "")) & "&flag=1"
+                            Dim URL As String = X.GetLoginLinkUri(txtCompanyPublic.Text.Replace(" ", ""), "?flag=1")
                             hRedirect.Value = URL
                             SaveCustomer()
                         ElseIf hActionValue.Value = 2 AndAlso txtCompanyPrivate.Text.Replace(" ", "") <> "" Then
                             Dim X As New QbOnline.QbMain
-                            Dim URL As String = X.GetLoginLinkUri(txtCompanyPrivate.Text.Replace(" ", "")) & "&flag=2"
+                            Dim URL As String = X.GetLoginLinkUri(txtCompanyPrivate.Text.Replace(" ", ""), "?flag=2")
                             hRedirect.Value = URL
                             SaveCustomer()
                         Else

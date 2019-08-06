@@ -74,7 +74,7 @@ namespace QbOnline.Client
         /// <param name="state">
         /// Any additional information that will be posted back by service.
         /// </param>
-        public virtual string GetLoginLinkUri(string state = null)
+        public virtual string GetLoginLinkUri(string state = null, string redirectUrlSuffix = "")
         {
             var client = _factory.CreateClient(AccessCodeServiceEndpoint);
             var request = _factory.CreateRequest(AccessCodeServiceEndpoint);
@@ -94,7 +94,7 @@ namespace QbOnline.Client
                 {
                     response_type = "code",
                     client_id = Configuration.ClientId,
-                    redirect_uri = Configuration.RedirectUri,
+                    redirect_uri = Configuration.RedirectUri + redirectUrlSuffix,
                     scope = Configuration.Scope,
                     state
                 });

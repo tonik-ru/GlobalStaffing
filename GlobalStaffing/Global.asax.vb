@@ -1,4 +1,5 @@
-﻿Imports System.Web.Optimization
+﻿Imports System.Net.Security
+Imports System.Web.Optimization
 
 Public Class Global_asax
     Inherits HttpApplication
@@ -7,6 +8,12 @@ Public Class Global_asax
         ' Fires when the application is started
         RouteConfig.RegisterRoutes(RouteTable.Routes)
         BundleConfig.RegisterBundles(BundleTable.Bundles)
+
+        Dim f = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors) As Boolean
+                    Return True
+                End Function
+
+        Net.ServicePointManager.ServerCertificateValidationCallback = f
     End Sub
 
     Private Sub Global_asax_BeginRequest(sender As Object, e As EventArgs) Handles Me.BeginRequest

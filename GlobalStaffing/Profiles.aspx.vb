@@ -40,6 +40,16 @@ Public Class Profiles
                     Response.Clear()
                     Response.Write(GetBankAccountsString(Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("id"), ""))
                     Response.End()
+                Case "qbURL"
+                    Response.Clear()
+                    If SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
+                                                    , Request.Params("cboPublicAddress"), Request.Params("cboType"), Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank") _
+                                                    , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("txtSalesQB")) Then
+
+                        Response.Clear()
+                        GetQBToken()
+                    End If
+                    Response.End()
             End Select
 
 
@@ -182,7 +192,7 @@ Public Class Profiles
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>7-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit7' name='txtLimit7' class='form-control' value='" & Math.Floor(Val(R("fiatLimit7day").ToString) * 100) / 100 & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>30-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit30' name='txtLimit30' class='form-control' value='" & Math.Floor(Val(R("fiatLimit30day").ToString) * 100) / 100 & "'/></div></div>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales QB Company:</label><div class='col-sm-9'>   <div class='d-flex'><input type='text' id='txtSalesQB' name='txtSalesQB' class='form-control mr-1' value='" & R("accountingCompanySale").ToString & "' " & If(R("accountingCompanySale").ToString <> "", " readonly='readonly' ", "") & "/><button id='butPrivateToken' type='button' onclick='getQBURL(2)' class='btn btn-primary'>" & If(R("accountingCompanySale").ToString <> "", "Refresh", "Get") & " Token</button></div>     </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales QB Company:</label><div class='col-sm-9'>   <div class='d-flex'><input type='text' id='txtSalesQB' name='txtSalesQB' class='form-control mr-1' value='" & R("accountingCompanySale").ToString & "' " & If(R("accountingCompanySale").ToString <> "", " readonly='readonly' ", "") & "/><button id='butPrivateToken' type='button' onclick='getQBURL(" & Request.Params("id") & ")' class='btn btn-primary'>" & If(R("accountingCompanySale").ToString <> "", "Refresh", "Get") & " Token</button></div>     </div></div>")
 
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -307,5 +317,21 @@ Public Class Profiles
 
     End Function
 
+    Function GetQBToken() As Boolean
+        Dim errors As New List(Of DataItem)
 
+        If Request.Params("txtSalesQB").Replace(" ", "") <> "" Then
+            Dim X As New QbOnline.QbMain
+            Dim URL As String = X.GetLoginLinkUri(Request.Params("txtSalesQB").Replace(" ", ""), "?flag=3")
+            Response.Write(URL)
+            Return True
+        Else
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Company is required"})
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(errors))
+            Response.StatusCode = 300
+            Return False
+        End If
+    End Function
 End Class
