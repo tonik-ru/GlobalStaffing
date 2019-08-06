@@ -238,7 +238,7 @@ table.cell-valignMiddle tr td {vertical-align:middle;}
 .tra_b1 .col-form-label {text-align:right;}
 .tra_top .form-group {margin-bottom:5px;}
 .tra_top .form-control {font-size:14px;}
-.tra_mid {margin:20px 0; display:table; width:100%; min-height:400px;}
+.tra_mid {margin:20px 0; display:table; width:100%; min-height:50px;}
 .tra_invoice {background:white; margin:20px 0; padding:0;}
 .tra_invoice span.h4 {padding:20px; margin:0; display:block; cursor:pointer; font-size:22px; line-height:22px; position:relative;}
 .tra_invoice span.h4:hover {background:#f9f9f9;}

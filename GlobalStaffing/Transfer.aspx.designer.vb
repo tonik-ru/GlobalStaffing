@@ -185,6 +185,15 @@ Partial Public Class Transfer
     Protected WithEvents txtAmount As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''maxTotalAmountLbl control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents maxTotalAmountLbl As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''lblTransferComplete control.
     '''</summary>
     '''<remarks>

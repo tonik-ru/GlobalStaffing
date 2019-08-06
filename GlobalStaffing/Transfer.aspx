@@ -20,7 +20,7 @@
                     <div class="form-group row">
 	                    <label for="colFormLabel" class="col-sm-2 col-form-label">Profile:</label>
 	                    <div class="col-sm-10">
-                            <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control cboProfile" AutoPostBack="True"></asp:DropDownList>
+                            <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control cboProfile" onchange="profileChange(this)" AutoPostBack="false"></asp:DropDownList>
 	                    </div>
                     </div>
                     <div class="form-group row">
@@ -176,6 +176,7 @@
                     </div>
                     <asp:TextBox ID="txtAmount" type="number" runat="server" CssClass="form-control txtAmount" onkeyup="enterTotalAmount(this)" onchange="enterTotalAmount(this)" Enabled="False" placeholder="Amount"></asp:TextBox> 
                 </div>
+                <span id="maxTotalAmountLbl" runat="server" class="d-block text-center" style="position: relative; top: -11px; font-size: 12px; font-style: italic;">Maximum allowed total amount = <strong>2BTC</strong></span>
                 <button type="button" Class="btn AlignCenter btn-primary btn-glow" onclick="saveTransfer()">Initiate Transfer</button>
                 <span class="tra_btm_estTransComp">Estimated Transfer Completion: <asp:Label ID="lblTransferComplete" runat="server" Text="n/a" CssClass="lblTransferComplete badge badge-secondary"></asp:Label></span>
             </div>
@@ -194,11 +195,12 @@
             });
         }
 
-        function renderInvoices() {
+        function renderInvoices(id) {
+            var profileID = id;
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "GET",
-                    url: window.location.pathname + "?action=renderInvoice",
+                    url: window.location.pathname + "?action=renderInvoice&id=" + profileID + "",
                     data: '',
                     success: function (data) {
                         document.querySelector(".tra_mid").innerHTML = data; 
@@ -207,6 +209,8 @@
                             privateInvoice.classList.add("active");
                             privateInvoice.querySelector(".copyLastPaid").classList.remove("d-none");
                         }
+                        getFees();
+                        profileSet();
                     },
                     error: function (data) {
                         var errorBox = document.querySelector(".divError");
@@ -221,14 +225,18 @@
         
         head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
             assignDateFields();
-            renderInvoices();
         });
-        
+
+        function profileChange(x) {
+            __doPostBack('<%= cboProfile.ClientID  %>', '');
+        }
         
         var prm = Sys.WebForms.PageRequestManager.getInstance();
-        prm.add_endRequest(function (s, e) {
-            getFees();
-            profileSet();
+        prm.add_endRequest(function (s, e) {          
+            if (s && s._activeElement && s._activeElement != undefined && s._activeElement.classList.contains("cboProfile")) {
+                var proFileID = s._activeElement.value;
+                renderInvoices(proFileID);
+            }
         });
 
         function profileSet() {
