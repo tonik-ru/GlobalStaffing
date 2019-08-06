@@ -249,8 +249,8 @@ table.cell-valignMiddle tr td {vertical-align:middle;}
 .invoiceToolbar a {color:black; text-decoration:none; font-size:12px; background:#e8e8e8; padding:3px 7px; margin:0 3px; border-radius:5px;}
 .invoiceToolbar a:hover {background:#ccc;}
 
-.tra_payDateWrp input {width:46%; float:left; clear:left; font-size:12px;}
-.tra_payDateWrp select {width:53%; float:right; clear:right; font-size:12px; padding-left:5px; padding-right:5px; color:#6c7b92;}
+.tra_payDateWrp input {width:49%; float:left; clear:left; font-size:12px;padding-left:10px; padding-right:5px;}
+.tra_payDateWrp select {width:50%; float:right; clear:right; font-size:12px; padding-left:5px; padding-right:5px; color:#6c7b92;}
 
 .OverlayBox .tra_invoice {box-shadow:none !important; margin-top:0px;}
 .OverlayBox .tra_invoice span.h4 {padding:0; background:none !important; cursor:default !important; border-bottom:none !important;}
