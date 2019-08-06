@@ -14,13 +14,15 @@ Public Class TransferEvent
 
     Public Sub New(coin As CryptoCoin, receipt As Nethereum.RPC.Eth.DTOs.TransactionReceipt)
         Me.Coin = coin
-        Dim list = receipt.DecodeAllEvents(Of TransferEventDTO)()
-        Dim ev = list(0)
-        Me.From = ev.Event.From
-        Me.To = ev.Event.To
-        Me.Amount = CDec(ev.Event.Value)
         Me.BlockNumber = receipt.BlockNumber.Value
         Me.TxID = receipt.TransactionHash
+        Dim list = receipt.DecodeAllEvents(Of TransferEventDTO)()
+        If list.Count > 0 Then
+            Dim ev = list(0)
+            Me.From = ev.Event.From
+            Me.To = ev.Event.To
+            Me.Amount = CDec(ev.Event.Value)
+        End If
     End Sub
 
     Public Property Coin As CryptoCoin

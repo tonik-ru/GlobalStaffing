@@ -86,6 +86,8 @@
     <Compile Include="DestinationProfile.vb" />
     <Compile Include="HandlerBase.vb" />
     <Compile Include="IncomingTransactionHandler.vb" />
+    <Compile Include="IntermediateProfile.vb" />
+    <Compile Include="IntermediateTransaction.vb" />
     <Compile Include="Logger.vb" />
     <Compile Include="My Project\Application.Designer.vb">
       <AutoGen>True</AutoGen>

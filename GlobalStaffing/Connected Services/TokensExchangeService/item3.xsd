@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" xmlns:xs="http://www.w3.org/2001/XMLSchema">
-  <xs:import schemaLocation="http://144.168.49.225:23505/TokensExchangeService/?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+  <xs:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
   <xs:complexType name="CreateExchangeTaskRequest">
     <xs:sequence>
       <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
@@ -11,8 +11,10 @@
       <xs:element minOccurs="0" name="ExchangeApiKey" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ExchangeApiSecret" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="FromAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="InputCoin" type="tns:Asset" />
       <xs:element minOccurs="0" name="InputContractAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="OutputAmount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="OutputCoin" type="tns:Asset" />
       <xs:element minOccurs="0" name="OutputContractAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ToAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Urgency" type="tns:ExchangeUrgency" />
@@ -47,6 +49,17 @@
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="Exchange" nillable="true" type="tns:Exchange" />
+  <xs:simpleType name="Asset">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="None" />
+      <xs:enumeration value="ERC20Token" />
+      <xs:enumeration value="USDT" />
+      <xs:enumeration value="USD" />
+      <xs:enumeration value="BTC" />
+      <xs:enumeration value="USDC" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="Asset" nillable="true" type="tns:Asset" />
   <xs:simpleType name="ExchangeUrgency">
     <xs:restriction base="xs:string">
       <xs:enumeration value="Level1">

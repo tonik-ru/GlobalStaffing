@@ -1,0 +1,52 @@
+﻿Public Class IntermediateProfile
+    Public Sub New(R As DataRow)
+        ID = GlobalStaffing.Common.ConvertInteger(R("id"))
+        name = GlobalStaffing.Common.ConvertString(R("name"))
+        company = GlobalStaffing.Common.ConvertString(R("company"))
+        address1 = GlobalStaffing.Common.ConvertString(R("address1"))
+        address2 = GlobalStaffing.Common.ConvertString(R("address2"))
+        city = GlobalStaffing.Common.ConvertString(R("city"))
+        state = GlobalStaffing.Common.ConvertString(R("state"))
+        zip = GlobalStaffing.Common.ConvertString(R("zip"))
+        country = GlobalStaffing.Common.ConvertString(R("country"))
+        phone = GlobalStaffing.Common.ConvertString(R("phone"))
+        gender = GlobalStaffing.Common.ConvertString(R("gender"))
+        emailAddress = GlobalStaffing.Common.ConvertString(R("emailAddress"))
+        entryWallet = GlobalStaffing.Common.ConvertString(R("entryWallet"))
+        privateKeyID = GlobalStaffing.Common.ConvertString(R("privateKeyID"))
+        Try
+            privateKey = Service1.GetVaultString(privateKeyID)
+        Catch ex As Security.Cryptography.CryptographicException
+            If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                Throw New Exception("Wrong data in withdrawSecretKeyID column of destinationProfile table for record with id=" & ID.ToString())
+            End If
+            Throw New Exception("Unexpected error.", ex)
+        End Try
+    End Sub
+
+    Public Sub CreateWallet()
+        If String.IsNullOrEmpty(entryWallet) Then
+            Dim wallet = GlobalStaffingCrypto.Crypto.CreateWallet()
+            Dim key = GlobalStaffingService.Service1.SaveVaultString(wallet.privateKey)
+            privateKeyID = key.EncodedKey
+            entryWallet = wallet.address
+        End If
+    End Sub
+
+    Public Property ID As Integer
+    Public Property name As String
+    Public Property company As String
+    Public Property address1 As String
+    Public Property address2 As String
+    Public Property city As String
+    Public Property state As String
+    Public Property zip As String
+    Public Property country As String
+    Public Property phone As String
+    Public Property gender As String
+    Public Property emailAddress As String
+    Public Property entryWallet As String
+    Public Property privateKeyID As String
+    Public Property privateKey As String
+
+End Class

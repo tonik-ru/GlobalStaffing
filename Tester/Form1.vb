@@ -11,14 +11,20 @@ Public Class Form1
     End Sub
 
     Private Sub btnTest2_Click(sender As Object, e As EventArgs) Handles btnTest2.Click
-        Dim c As New Specialized.NameValueCollection
-        c.Add("test1", "test")
-        Dim v1 = c("test1")
-        Dim v2 = c("test2")
+        System.Net.ServicePointManager.ServerCertificateValidationCallback = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors)
+                                                                                 If certificate.Issuer = "CN=TokensExchange.Service" Then Return True
+                                                                                 If sslPolicyErrors = Net.Security.SslPolicyErrors.None Then Return True
+                                                                                 Return False
+                                                                             End Function
+
+        'Dim wallet = GlobalStaffingCrypto.Crypto.CreateWallet()
+        'Dim key = GlobalStaffingService.Service1.SaveVaultString(wallet.privateKey)
+
+        'Dim key = GlobalStaffingService.Service1.GetVaultString("ChEkZitwSDunbvveIDWrANUa6yDA6LK3D4UvsfAlG3EL63Kpa+Ep1jd4vt0auinoPlwTu19VWDR6+N7ZPo/oIi/dwCb6/fLOWCpm7StxW01/MVKQShHRx6ML047TKeGdJupHD53ocDu4uJeyqsZK2pwtM5k1xtgiWan8MTsbTZ1IAphaq4uXH8sZuwkkOYyfFYdn0IMv2rY0Fo8tFz9P7g==")
         If service Is Nothing Then service = New GlobalStaffingService.Service1
         service.ExitRequested = False
         service.RunPendingHandler()
-        service.RunTempWalletHandler()
+        'service.RunTempWalletHandler()
     End Sub
 
     Private Sub btnRun_Click(sender As Object, e As EventArgs) Handles btnRun.Click

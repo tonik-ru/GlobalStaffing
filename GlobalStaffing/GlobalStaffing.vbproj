@@ -182,13 +182,22 @@
     <Content Include="Connected Services\TokensExchangeService\GlobalStaffing.TokensExchangeService.GetBalancesResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Content>
-    <None Include="Connected Services\TokensExchangeService\item.disco" />
     <None Include="Connected Services\TokensExchangeService\configuration91.svcinfo" />
     <None Include="Connected Services\TokensExchangeService\configuration.svcinfo" />
+    <None Include="Connected Services\TokensExchangeService\item3.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\TokensExchangeService\item31.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\TokensExchangeService\item32.xsd">
+      <SubType>Designer</SubType>
+    </None>
     <None Include="Connected Services\TokensExchangeService\Reference.svcmap">
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.vb</LastGenOutput>
     </None>
+    <None Include="Connected Services\TokensExchangeService\item1.disco" />
     <Content Include="Contact.aspx" />
     <Content Include="Content\images\home-bannerbg.png" />
     <Content Include="Deposits.aspx" />
@@ -235,19 +244,10 @@
     <Content Include="Login.aspx" />
     <Content Include="Scripts\head.min.js.map" />
     <Content Include="qbToken.aspx" />
-    <None Include="Connected Services\TokensExchangeService\item.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Connected Services\TokensExchangeService\item1.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Connected Services\TokensExchangeService\item2.xsd">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Connected Services\TokensExchangeService\TokensExchangeService.wsdl" />
     <Content Include="My Project\DataSources\GlobalStaffingCrypto.ExchangeService.CreateExchangeTaskResult.datasource" />
     <Content Include="My Project\DataSources\GlobalStaffingCrypto.ExchangeService.ExchangeTaskStatus.datasource" />
     <Content Include="My Project\DataSources\GlobalStaffingCrypto.ExchangeService.ListBankAccountsResult.datasource" />
+    <None Include="Connected Services\TokensExchangeService\TokensExchangeService1.wsdl" />
     <None Include="My Project\PublishProfiles\FolderProfile.pubxml" />
     <None Include="Scripts\jquery-3.3.1.intellisense.js" />
     <Content Include="Scripts\bootstrap.js" />

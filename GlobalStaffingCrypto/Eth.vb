@@ -88,7 +88,11 @@ Public Class Eth
             result = Await service.TransferRequestAndWaitForReceiptAsync(toAddress, New BigInteger(amount)).ConfigureAwait(False)
         End If
         If result IsNot Nothing Then
-            Return New TransferEvent(coin, result)
+            Dim T = New TransferEvent(coin, result)
+            If String.IsNullOrEmpty(T.From) Then T.From = fromAddress
+            If String.IsNullOrEmpty(T.To) Then T.To = toAddress
+            If T.Amount = 0 Then T.Amount = amount
+            Return T
         End If
         Return Nothing
     End Function

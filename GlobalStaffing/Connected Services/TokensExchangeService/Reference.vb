@@ -52,10 +52,16 @@ Namespace TokensExchangeService
         Private FromAddressField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private InputCoinField As TokensExchangeService.Asset
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private InputContractAddressField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private OutputAmountField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private OutputCoinField As TokensExchangeService.Asset
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private OutputContractAddressField As String
@@ -187,6 +193,19 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property InputCoin() As TokensExchangeService.Asset
+            Get
+                Return Me.InputCoinField
+            End Get
+            Set
+                If (Me.InputCoinField.Equals(value) <> true) Then
+                    Me.InputCoinField = value
+                    Me.RaisePropertyChanged("InputCoin")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property InputContractAddress() As String
             Get
                 Return Me.InputContractAddressField
@@ -208,6 +227,19 @@ Namespace TokensExchangeService
                 If (Me.OutputAmountField.Equals(value) <> true) Then
                     Me.OutputAmountField = value
                     Me.RaisePropertyChanged("OutputAmount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property OutputCoin() As TokensExchangeService.Asset
+            Get
+                Return Me.OutputCoinField
+            End Get
+            Set
+                If (Me.OutputCoinField.Equals(value) <> true) Then
+                    Me.OutputCoinField = value
+                    Me.RaisePropertyChanged("OutputCoin")
                 End If
             End Set
         End Property
@@ -359,6 +391,29 @@ Namespace TokensExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         Coinbase = 2
+    End Enum
+    
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="Asset", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
+    Public Enum Asset As Integer
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        None = 0
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ERC20Token = 1
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        USDT = 2
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        USD = 3
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        BTC = 4
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        USDC = 5
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _

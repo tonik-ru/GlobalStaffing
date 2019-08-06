@@ -9,7 +9,7 @@ Public Class DestinationProfile
         Type = GlobalStaffing.Common.ConvertInteger(R("type"))
         withdrawApiKey = GlobalStaffing.Common.ConvertString(R("withdrawApiKey"))
         Try
-            withdrawSecretKeyID = GetSecretKey(GlobalStaffing.Common.ConvertString(R("withdrawSecretKeyID")))
+            withdrawSecretKeyID = Service1.GetVaultString(GlobalStaffing.Common.ConvertString(R("withdrawSecretKeyID")))
         Catch ex As Security.Cryptography.CryptographicException
             If ex.Message.IndexOf("Key does not exist") >= 0 Then
                 Throw New Exception("Wrong data in withdrawSecretKeyID column of destinationProfile table for record with id=" & ID.ToString())
@@ -23,6 +23,7 @@ Public Class DestinationProfile
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
         fiatLimit7Day = GlobalStaffing.Common.ConvertDecimal(R("fiatLimit7day"))
         fiatLimit30Day = GlobalStaffing.Common.ConvertDecimal(R("fiatLimit30day"))
+        useIntermediate = GlobalStaffing.Common.ConvertBoolean(R("useIntermediate"))
         Locked = GlobalStaffing.Common.ConvertBoolean(R("locked"))
     End Sub
     Public Property ID As Integer
@@ -38,20 +39,7 @@ Public Class DestinationProfile
     Public Property createDate As Date
     Public Property fiatLimit7Day As Decimal
     Public Property fiatLimit30Day As Decimal
+    Public Property useIntermediate As Boolean
     Public Property Locked As Boolean
 
-    Private Function GetSecretKey(keyID As String) As String
-        'Return privateKeyID
-        If String.IsNullOrEmpty(keyID) = False Then
-            Dim vault As New DataManager(Nothing) With {
-                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
-
-            Return vault.GetString(0, New StorageKey(keyID))
-        Else
-            Return ""
-        End If
-    End Function
 End Class

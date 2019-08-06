@@ -78,7 +78,8 @@ Public Class Crypto
             .ExchangeApiSecret = apiSecretKey,
             .OutputContractAddress = tocoin.ContractAddress,
             .ToAddress = toAddress,
-            .Urgency = urgency
+            .Urgency = urgency,
+            .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified
             }
         Dim res = Await ec.CreateExchangeTaskAsync(req).ConfigureAwait(False)
         Dim ret As New ExchangeTaskResult
@@ -87,7 +88,7 @@ Public Class Crypto
         Return ret
     End Function
 
-    Public Shared Async Function Exchange(fromAddress As String, privateKey As String, toAddress As String, fromCoin As CryptoCoin, toCoin As CryptoCoin, deadline As Date, urgency As Integer, amount As Decimal, outputAmount As Decimal, Optional coinBaseApi As String = Nothing, Optional coinBaseSecret As String = Nothing, Optional withdrawToBank As Boolean = False, Optional coinBaseAccountID As String = Nothing) As Task(Of ExchangeTaskResult)
+    Public Shared Async Function Exchange(fromAddress As String, privateKey As String, toAddress As String, fromCoin As CryptoCoin, toCoin As CryptoCoin, deadline As Date, urgency As Integer, amount As Decimal, outputAmount As Decimal, Optional coinBaseApi As String = Nothing, Optional coinBaseSecret As String = Nothing, Optional withdrawToBank As Boolean = False, Optional coinBaseAccountID As String = Nothing, Optional useIntermediate As Boolean = False) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim bankInfo As ExchangeService.ExchangeApi = Nothing
         If withdrawToBank AndAlso Not String.IsNullOrEmpty(coinBaseApi) Then
@@ -96,13 +97,22 @@ Public Class Crypto
                 .ApiSecret = coinBaseSecret
             }
         End If
+        Dim accountToUse As ExchangeService.ExchangeAccountUseType = If(useIntermediate, ExchangeService.ExchangeAccountUseType.UseCarousel, ExchangeService.ExchangeAccountUseType.UseSpecified)
+        Dim outputCoin As ExchangeService.Asset
+        Select Case (toCoin.CoinCode.ToLower)
+            Case "btc"
+                outputCoin = ExchangeService.Asset.BTC
+            Case Else
+                outputCoin = ExchangeService.Asset.ERC20Token
+        End Select
+
         Dim req As New ExchangeService.CreateExchangeTaskRequest With {
             .Amount = amount,
             .OutputAmount = outputAmount,
             .Deadline = deadline,
             .Exchange = ExchangeService.Exchange.Binance,
-            .ExchangeApiKey = BinanceApiKey,
-            .ExchangeApiSecret = BinanceApiSecret,
+            .ExchangeApiKey = If(useIntermediate, Nothing, BinanceApiKey),
+            .ExchangeApiSecret = If(useIntermediate, Nothing, BinanceApiSecret),
             .ExtensionData = Nothing,
             .FromAddress = fromAddress,
             .InputContractAddress = fromCoin.ContractAddress,
@@ -112,7 +122,10 @@ Public Class Crypto
             .WalletPrivateKey = privateKey,
             .BankExchangeInfo = bankInfo,
             .WithdrawToBank = bankInfo IsNot Nothing AndAlso withdrawToBank,
-            .BankAccountId = coinBaseAccountID
+            .BankAccountId = coinBaseAccountID,
+            .ExchangeAccountToUse = accountToUse,
+            .InputCoin = ExchangeService.Asset.ERC20Token,
+            .OutputCoin = outputCoin
             }
 
         Dim res = Await ec.CreateExchangeTaskAsync(req).ConfigureAwait(False)
@@ -129,16 +142,31 @@ Public Class Crypto
         ret.TaskID = status.ExchangeTaskId
         ret.EstimatedFinishDate = status.EstimatedFinishDate
         ret.PercentDone = status.DonePercent
-        ret.txID = status.Withdrawal.TxId
         ret.Amount = status.Amount
         ret.SentAmount = status.SentAmount
-        ret.ExchangeAmount = status.Withdrawal.Amount
         ret.LeftAmount = status.LeftAmount
         ret.LockedAmount = status.LockedAmount
         ret.ProcessedAmount = status.ProcessedAmount
-        ret.WithdrawDate = status.Withdrawal.Date
+        If status.Withdrawal IsNot Nothing Then
+            ret.txID = status.Withdrawal.TxId
+            ret.ExchangeAmount = status.Withdrawal.Amount
+            ret.WithdrawDate = status.Withdrawal.Date
+        End If
         If status.State = ExchangeService.ExchangeTaskState.New Then ret.Status = ExchangeTaskStatus.StatusNew
         If status.State = ExchangeService.ExchangeTaskState.Cancelled Then ret.Status = ExchangeTaskStatus.StatusCancelled
         Return ret
     End Function
+
+    Public Shared Function CreateWallet() As NewWallet
+        Dim key = Nethereum.Signer.EthECKey.GenerateKey()
+        Dim wallet As New NewWallet
+        wallet.privateKey = key.GetPrivateKey()
+        wallet.address = key.GetPublicAddress()
+        Return wallet
+    End Function
+End Class
+
+Public Class NewWallet
+    Public Property address As String
+    Public Property privateKey As String
 End Class

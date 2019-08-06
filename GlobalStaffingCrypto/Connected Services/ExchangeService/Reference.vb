@@ -43,6 +43,9 @@ Namespace ExchangeService
         Private ExchangeField As ExchangeService.Exchange
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExchangeAccountToUseField As ExchangeService.ExchangeAccountUseType
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ExchangeApiKeyField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -52,10 +55,16 @@ Namespace ExchangeService
         Private FromAddressField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private InputCoinField As ExchangeService.Asset
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private InputContractAddressField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private OutputAmountField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private OutputCoinField As ExchangeService.Asset
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private OutputContractAddressField As String
@@ -148,6 +157,19 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExchangeAccountToUse() As ExchangeService.ExchangeAccountUseType
+            Get
+                Return Me.ExchangeAccountToUseField
+            End Get
+            Set
+                If (Me.ExchangeAccountToUseField.Equals(value) <> true) Then
+                    Me.ExchangeAccountToUseField = value
+                    Me.RaisePropertyChanged("ExchangeAccountToUse")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property ExchangeApiKey() As String
             Get
                 Return Me.ExchangeApiKeyField
@@ -187,6 +209,19 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property InputCoin() As ExchangeService.Asset
+            Get
+                Return Me.InputCoinField
+            End Get
+            Set
+                If (Me.InputCoinField.Equals(value) <> true) Then
+                    Me.InputCoinField = value
+                    Me.RaisePropertyChanged("InputCoin")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property InputContractAddress() As String
             Get
                 Return Me.InputContractAddressField
@@ -208,6 +243,19 @@ Namespace ExchangeService
                 If (Me.OutputAmountField.Equals(value) <> true) Then
                     Me.OutputAmountField = value
                     Me.RaisePropertyChanged("OutputAmount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property OutputCoin() As ExchangeService.Asset
+            Get
+                Return Me.OutputCoinField
+            End Get
+            Set
+                If (Me.OutputCoinField.Equals(value) <> true) Then
+                    Me.OutputCoinField = value
+                    Me.RaisePropertyChanged("OutputCoin")
                 End If
             End Set
         End Property
@@ -359,6 +407,40 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         Coinbase = 2
+    End Enum
+    
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="ExchangeAccountUseType", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
+    Public Enum ExchangeAccountUseType As Integer
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        UseSpecified = 0
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        UseCarousel = 1
+    End Enum
+    
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="Asset", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
+    Public Enum Asset As Integer
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        None = 0
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ERC20Token = 1
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        USDT = 2
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        USD = 3
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        BTC = 4
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        USDC = 5
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _

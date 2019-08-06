@@ -54,7 +54,7 @@ Public MustInherit Class HandlerBase
         IncomingAddress = GlobalStaffing.Common.ConvertString(R("entryWallet"))
         PrivateKeyID = GlobalStaffing.Common.ConvertString(R("privateKeyID"))
         Try
-            PrivateKey = GetPrivateKey(PrivateKeyID)
+            PrivateKey = Service1.GetVaultString(PrivateKeyID)
         Catch ex As Security.Cryptography.CryptographicException
             If ex.Message.IndexOf("Key does not exist") >= 0 Then
                 Throw New Exception("Wrong data in privateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
@@ -69,7 +69,7 @@ Public MustInherit Class HandlerBase
         LastBlock = GlobalStaffing.Common.ConvertLong(R("lastBlock"))
         apiKey = GlobalStaffing.Common.ConvertString(R("apiKey"))
         Try
-            apiSecretKey = GetPrivateKey(GlobalStaffing.Common.ConvertString(R("secretKeyID")))
+            apiSecretKey = Service1.GetVaultString(GlobalStaffing.Common.ConvertString(R("secretKeyID")))
         Catch ex As Security.Cryptography.CryptographicException
             If ex.Message.IndexOf("Key does not exist") >= 0 Then
                 Throw New Exception("Wrong data in secretKeyID column of customer table for record with customerID=" & CustomerID.ToString())
@@ -78,7 +78,7 @@ Public MustInherit Class HandlerBase
         End Try
         TempWallet = GlobalStaffing.Common.ConvertString(R("tempWallet"))
         Try
-            TempWalletPrivateKey = GetPrivateKey(GlobalStaffing.Common.ConvertString(R("tempWalletPrivateKeyID")))
+            TempWalletPrivateKey = Service1.GetVaultString(GlobalStaffing.Common.ConvertString(R("tempWalletPrivateKeyID")))
         Catch ex As Security.Cryptography.CryptographicException
             If ex.Message.IndexOf("Key does not exist") >= 0 Then
                 Throw New Exception("Wrong data in tempWalletPrivateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
@@ -115,20 +115,5 @@ Public MustInherit Class HandlerBase
     Property SignerEmail As String
     Property Coins As List(Of CryptoCoin)
     Property CN As SqlConnection
-
-    Private Function GetPrivateKey(privateKeyID As String) As String
-        'Return privateKeyID
-        If String.IsNullOrEmpty(privateKeyID) = False Then
-            Dim vault As New DataManager(Nothing) With {
-                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
-
-            Return vault.GetString(0, New StorageKey(privateKeyID))
-        Else
-            Return ""
-        End If
-    End Function
 
 End Class

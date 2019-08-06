@@ -1,4 +1,6 @@
-﻿Imports System.Threading
+﻿Imports System.Configuration
+Imports System.Threading
+Imports VaultClient
 
 Public Class Service1
 
@@ -140,9 +142,32 @@ Public Class Service1
     Private Sub RunQbTransactionHandler()
         If QbTransactionTask Is Nothing OrElse QbTransactionTask.IsCompleted OrElse QbTransactionTask.IsFaulted OrElse QbTransactionTask.IsCanceled Then
             QbTransactionTask = Task.Run(Async Function() As Task
-                Await HandlerBase.RunAsync(Of QbTransactionHandler)().ConfigureAwait(False)
-            End Function)
+                                             Await HandlerBase.RunAsync(Of QbTransactionHandler)().ConfigureAwait(False)
+                                         End Function)
         End If
     End Sub
+
+    Public Shared Function GetVaultString(keyID As String) As String
+        If String.IsNullOrEmpty(keyID) = False Then
+            Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+
+            Return vault.GetString(0, New StorageKey(keyID))
+        Else
+            Return ""
+        End If
+    End Function
+
+    Public Shared Function SaveVaultString(data As String) As IStorageKey
+        If String.IsNullOrEmpty(data) Then Return ""
+        Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+        Return vault.AddString(data)
+    End Function
 
 End Class
