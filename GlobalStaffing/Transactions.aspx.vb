@@ -310,7 +310,8 @@ Public Class Transactions
                     "                            <a href = ""javascript:void(0)"" onclick='editNote(""" & R("notes").ToString.Replace("'", "\'").Replace("""", "\""") & """, " & R("ID") & ", this)'>Edit Note</a>" &
                     If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(1," & Val(R("externalPrivateInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Private Invoice</a>", "") &
                     If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(2," & Val(R("externalPublicInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Public Invoice</a>", "") &
-                    If(U.AllowInternalInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(3," & Val(R("internalInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Internal Invoice</a>", "") &
+                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(3," & Val(R("externalSalesInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Sales Invoice</a>", "") &
+                    If(U.AllowInternalInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(4," & Val(R("internalInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Internal Invoice</a>", "") &
                     If(R("txID").ToString <> "", "<a href = ""https://etherscan.io/tx/" & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
                     "                        </div>" &
                     "                    </div>" &

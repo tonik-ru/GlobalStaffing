@@ -12,17 +12,18 @@ Public Class NewTransfer
 
     Public Property PrivateInvoice As Invoice
     Public Property PublicInvoice As Invoice
-    Public Property InternalInvoice As Invoice
+    Public Property SaleInvoice As Invoice
+    Public Property InternalInvoice As Invoice  'not used yet
 
     Public Sub New()
     End Sub
     Public Sub New(SetDefaults As Boolean)
         If SetDefaults Then
-            InternalInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+            SaleInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
             PublicInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
             PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
 
-            InternalInvoice.Items.Add(New InvoiceItem)
+            SaleInvoice.Items.Add(New InvoiceItem)
             PublicInvoice.Items.Add(New InvoiceItem)
             PrivateInvoice.Items.Add(New InvoiceItem)
         End If

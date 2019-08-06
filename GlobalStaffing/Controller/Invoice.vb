@@ -157,7 +157,8 @@ Public Class Invoice
             Case 1
                 invName = "Private Invoice"
             Case 2 : invName = "Public Invoice"
-            Case 3 : invName = "Internal Invoice"
+            Case 3 : invName = "Sales Invoice"
+            Case 4 : invName = "Internal Invoice"
                 If SessionBasket.CurrentVisitor.Customer.User.AllowInternalInvoices = False Then
                     Return ""
                 End If
@@ -202,6 +203,7 @@ Public Class Invoice
         None = 0
         [Private] = 1
         [Public] = 2
-        [Internal] = 3
+        [Sale] = 3
+        [Internal] = 4
     End Enum
 End Class

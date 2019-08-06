@@ -123,6 +123,9 @@ Public Class Transfer
                 Case Invoice.eInvoiceType.Public
                     invName = "Public Invoice"
                     invoice = T.PublicInvoice
+                Case Invoice.eInvoiceType.Sale
+                    invName = "Sale Invoice"
+                    invoice = T.SaleInvoice
                 Case Invoice.eInvoiceType.Internal
                     invName = "Internal Invoice"
                     invoice = T.InternalInvoice
@@ -177,7 +180,7 @@ Public Class Transfer
         End If
         If errors.Count = 0 Then
             If T.PublicInvoice.Items.Count > 0 AndAlso T.PublicInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice2.1"), .Value = "Public Invoice total must equal Private Invoice total"})
-            If T.InternalInvoice.Items.Count > 0 AndAlso T.InternalInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Internal Invoice total must equal Private Invoice total"})
+            If T.SaleInvoice.Items.Count > 0 AndAlso T.SaleInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Sale Invoice total must equal Private Invoice total"})
         End If
         If errors.Count = 0 Then
             Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
@@ -190,7 +193,20 @@ Public Class Transfer
                     errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit for 30 days"})
                 End If
             End If
+
+            If errors.Count = 0 Then
+                If Common.ConvertBoolean(Profile("useIntermediate")) = True AndAlso T.Amount > 11000 Then
+                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds $11,000 for transfers with Intermidiate option activated"})
+                End If
+            End If
+            If errors.Count = 0 Then
+                If Profile("accountingCompanySale").ToString = "" AndAlso T.SaleInvoice.Items.Count > 0 Then
+                    errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Profile is not linked to Quickbooks. Sales Receipt cannot be synced"})
+                End If
+            End If
         End If
+
+
 
 
         If errors.Count = 0 Then
@@ -217,7 +233,7 @@ Public Class Transfer
                 Invoice = T.PublicInvoice
                 Invoice.AddressID = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0).Item("publicAddressID")
             Case 3
-                Invoice = T.InternalInvoice
+                Invoice = T.SaleInvoice
             Case Else
                 Exit Sub
         End Select
@@ -379,7 +395,7 @@ Public Class Transfer
 
             T.PrivateInvoice.Save(CN, 1, transactionID)
             If T.PublicInvoice.Items.Count > 0 Then T.PublicInvoice.Save(CN, 2, transactionID)
-            If T.InternalInvoice.Items.Count > 0 Then T.InternalInvoice.Save(CN, 3, transactionID)
+            If T.SaleInvoice.Items.Count > 0 Then T.SaleInvoice.Save(CN, 3, transactionID)
         End If
 
         If errors.Count = 0 Then
