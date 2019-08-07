@@ -237,9 +237,14 @@
         }
         
         var prm = Sys.WebForms.PageRequestManager.getInstance();
-        prm.add_endRequest(function (s, e) {          
-            if (s && s._activeElement && s._activeElement != undefined && s._activeElement.classList.contains("cboProfile")) {
-                var proFileID = s._activeElement.value;
+        prm.add_endRequest(function (s, e) {      
+            if (s && s._activeElement && s._activeElement != undefined && (s._activeElement.classList.contains("cboProfile") || s._activeElement.closest(".cboProfile"))) {
+                var proFileID = 0;
+                if (s._activeElement.classList.contains("cboProfile")) {
+                    proFileID = s._activeElement.value;
+                } else {
+                    proFileID = s._activeElement.closest(".cboProfile").value;
+                }
                 renderInvoices(proFileID);
             }
         });
