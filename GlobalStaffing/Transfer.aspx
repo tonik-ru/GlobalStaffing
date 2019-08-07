@@ -86,56 +86,56 @@
 	                <div class="col-sm-7 tra_payDateWrp">
                         <asp:TextBox ID="cboPayDate" CssClass="tinydatepicker-init form-control" runat="server" placeholder="Now" ></asp:TextBox>
                         <asp:DropDownList ID="cboPayTime" CssClass="form-control" runat="server" placeholder="Time" >
-                            <asp:ListItem Value="0" class="d-none">(optional)</asp:ListItem>
-                            <asp:ListItem Value="1">12:00am</asp:ListItem>
-                            <asp:ListItem Value="2">12:30am</asp:ListItem>
-                            <asp:ListItem Value="3">1:00am</asp:ListItem>
-                            <asp:ListItem Value="4">1:30am</asp:ListItem>
-                            <asp:ListItem Value="5">2:00am</asp:ListItem>
-                            <asp:ListItem Value="6">2:30am</asp:ListItem>
-                            <asp:ListItem Value="7">3:00am</asp:ListItem>
-                            <asp:ListItem Value="8">3:30am</asp:ListItem>
-                            <asp:ListItem Value="9">4:00am</asp:ListItem>
-                            <asp:ListItem Value="10">4:30am</asp:ListItem>
-                            <asp:ListItem Value="11">5:00am</asp:ListItem>
-                            <asp:ListItem Value="12">5:30am</asp:ListItem>
-                            <asp:ListItem Value="13">6:00am</asp:ListItem>
-                            <asp:ListItem Value="14">6:30am</asp:ListItem>
-                            <asp:ListItem Value="15">7:00am</asp:ListItem>
-                            <asp:ListItem Value="16">7:30am</asp:ListItem>
-                            <asp:ListItem Value="17">8:00am</asp:ListItem>
-                            <asp:ListItem Value="18">8:30am</asp:ListItem>
-                            <asp:ListItem Value="19">9:00am</asp:ListItem>
-                            <asp:ListItem Value="20">9:30am</asp:ListItem>
-                            <asp:ListItem Value="21">10:00am</asp:ListItem>
-                            <asp:ListItem Value="22">10:30am</asp:ListItem>
-                            <asp:ListItem Value="23">11:00am</asp:ListItem>
-                            <asp:ListItem Value="24">11:30am</asp:ListItem>
-                            <asp:ListItem Value="25">12:00pm</asp:ListItem>
-                            <asp:ListItem Value="26">12:30pm</asp:ListItem>
-                            <asp:ListItem Value="27">1:00pm</asp:ListItem>
-                            <asp:ListItem Value="28">1:30pm</asp:ListItem>
-                            <asp:ListItem Value="29">2:00pm</asp:ListItem>
-                            <asp:ListItem Value="30">2:30pm</asp:ListItem>
-                            <asp:ListItem Value="31">3:00pm</asp:ListItem>
-                            <asp:ListItem Value="32">3:30pm</asp:ListItem>
-                            <asp:ListItem Value="33">4:00pm</asp:ListItem>
-                            <asp:ListItem Value="34">4:30pm</asp:ListItem>
-                            <asp:ListItem Value="35">5:00pm</asp:ListItem>
-                            <asp:ListItem Value="36">5:30pm</asp:ListItem>
-                            <asp:ListItem Value="37">6:00pm</asp:ListItem>
-                            <asp:ListItem Value="38">6:30pm</asp:ListItem>
-                            <asp:ListItem Value="39">7:00pm</asp:ListItem>
-                            <asp:ListItem Value="40">7:30pm</asp:ListItem>
-                            <asp:ListItem Value="41">8:00pm</asp:ListItem>
-                            <asp:ListItem Value="42">8:30pm</asp:ListItem>
-                            <asp:ListItem Value="43">9:00pm</asp:ListItem>
-                            <asp:ListItem Value="44">9:30pm</asp:ListItem>
-                            <asp:ListItem Value="45">10:00pm</asp:ListItem>
-                            <asp:ListItem Value="46">10:30pm</asp:ListItem>
-                            <asp:ListItem Value="47">11:00pm</asp:ListItem>
-                            <asp:ListItem Value="48">11:30pm</asp:ListItem>
-                            <asp:ListItem Value="0">Anytime</asp:ListItem>
+                            <asp:ListItem Value="" class="d-none">Anytime</asp:ListItem>
+                            <asp:ListItem Value="">Anytime</asp:ListItem>
+                            <asp:ListItem Value="12:00 am">12:00 am</asp:ListItem>
+                            <asp:ListItem Value="12:30 am">12:30 am</asp:ListItem>
+                            <asp:ListItem Value="1:00 am">1:00 am</asp:ListItem>
+                            <asp:ListItem Value="1:30 am">1:30 am</asp:ListItem>
+                            <asp:ListItem Value="2:00 am">2:00 am</asp:ListItem>
+                            <asp:ListItem Value="2:30 am">2:30 am</asp:ListItem>
+                            <asp:ListItem Value="3:00 am">3:00 am</asp:ListItem>
+                            <asp:ListItem Value="3:30 am">3:30 am</asp:ListItem>
+                            <asp:ListItem Value="4:00 am">4:00 am</asp:ListItem>
+                            <asp:ListItem Value="4:30 am">4:30 am</asp:ListItem>
+                            <asp:ListItem Value="5:00 am">5:00 am</asp:ListItem>
+                            <asp:ListItem Value="5:30 am">5:30 am</asp:ListItem>
+                            <asp:ListItem Value="6:00 am">6:00 am</asp:ListItem>
+                            <asp:ListItem Value="6:30 am">6:30 am</asp:ListItem>
+                            <asp:ListItem Value="7:00 am">7:00 am</asp:ListItem>
+                            <asp:ListItem Value="7:30 am">7:30 am</asp:ListItem>
+                            <asp:ListItem Value="8:00 am">8:00 am</asp:ListItem>
+                            <asp:ListItem Value="8:30 am">8:30 am</asp:ListItem>
+                            <asp:ListItem Value="9:00 am">9:00 am</asp:ListItem>
+                            <asp:ListItem Value="9:30 am">9:30 am</asp:ListItem>
+                            <asp:ListItem Value="10:00 am">10:00 am</asp:ListItem>
+                            <asp:ListItem Value="10:30 am">10:30 am</asp:ListItem>
+                            <asp:ListItem Value="11:00 am">11:00 am</asp:ListItem>
+                            <asp:ListItem Value="11:30 am">11:30 am</asp:ListItem>
+                            <asp:ListItem Value="12:00 pm">12:00 pm</asp:ListItem>
+                            <asp:ListItem Value="12:30 pm">12:30 pm</asp:ListItem>
+                            <asp:ListItem Value="1:00 pm">1:00 pm</asp:ListItem>
+                            <asp:ListItem Value="1:30 pm">1:30 pm</asp:ListItem>
+                            <asp:ListItem Value="2:00 pm">2:00 pm</asp:ListItem>
+                            <asp:ListItem Value="2:30 pm">2:30 pm</asp:ListItem>
+                            <asp:ListItem Value="3:00 pm">3:00 pm</asp:ListItem>
+                            <asp:ListItem Value="3:30 pm">3:30 pm</asp:ListItem>
+                            <asp:ListItem Value="4:00 pm">4:00 pm</asp:ListItem>
+                            <asp:ListItem Value="4:30 pm">4:30 pm</asp:ListItem>
+                            <asp:ListItem Value="5:00 pm">5:00 pm</asp:ListItem>
+                            <asp:ListItem Value="5:30 pm">5:30 pm</asp:ListItem>
+                            <asp:ListItem Value="6:00 pm">6:00 pm</asp:ListItem>
+                            <asp:ListItem Value="6:30 pm">6:30 pm</asp:ListItem>
+                            <asp:ListItem Value="7:00 pm">7:00 pm</asp:ListItem>
+                            <asp:ListItem Value="7:30 pm">7:30 pm</asp:ListItem>
+                            <asp:ListItem Value="8:00 pm">8:00 pm</asp:ListItem>
+                            <asp:ListItem Value="8:30 pm">8:30 pm</asp:ListItem>
+                            <asp:ListItem Value="9:00 pm">9:00 pm</asp:ListItem>
+                            <asp:ListItem Value="9:30 pm">9:30 pm</asp:ListItem>
+                            <asp:ListItem Value="10:00 pm">10:00 pm</asp:ListItem>
+                            <asp:ListItem Value="10:30 pm">10:30 pm</asp:ListItem>
+                            <asp:ListItem Value="11:00 pm">11:00 pm</asp:ListItem>
+                            <asp:ListItem Value="11:30 pm">11:30 pm</asp:ListItem>
                         </asp:DropDownList>
 	                </div>
                 </div>
@@ -169,14 +169,19 @@
 
         <div class="tra_bottom">
             <div class="tra_bottom_action">
-                <span class="tra_btm_totalLbl">Total Amount:</span>
-                <div class="input-group">
-                    <div class="input-group-prepend">
-                        <div class="input-group-text">$</div>
+                <asp:UpdatePanel runat="server">
+                <ContentTemplate >
+                    <span class="tra_btm_totalLbl">Total Amount:</span>
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <div class="input-group-text">$</div>
+                        </div>
+                        <asp:TextBox ID="txtAmount" type="number" runat="server" CssClass="form-control txtAmount" onkeyup="enterTotalAmount(this)" onchange="enterTotalAmount(this)" Enabled="False" placeholder="Amount"></asp:TextBox> 
                     </div>
-                    <asp:TextBox ID="txtAmount" type="number" runat="server" CssClass="form-control txtAmount" onkeyup="enterTotalAmount(this)" onchange="enterTotalAmount(this)" Enabled="False" placeholder="Amount"></asp:TextBox> 
-                </div>
-                <span id="maxTotalAmountLbl" runat="server" class="d-block text-center" style="position: relative; top: -11px; font-size: 12px; font-style: italic;">Maximum allowed total amount = <strong style="font-weight:600;">2BTC</strong></span>
+                    <span id="maxTotalAmountLbl" runat="server" class="d-block text-center" style="position: relative; top: -11px; font-size: 12px; font-style: italic;">Maximum allowed total amount = <strong>2BTC</strong></span>
+                </ContentTemplate>
+                </asp:UpdatePanel>
+
                 <button type="button" Class="btn AlignCenter btn-primary btn-glow" onclick="saveTransfer()">Initiate Transfer</button>
                 <span class="tra_btm_estTransComp">Estimated Transfer Completion: <asp:Label ID="lblTransferComplete" runat="server" Text="n/a" CssClass="lblTransferComplete badge badge-secondary"></asp:Label></span>
             </div>

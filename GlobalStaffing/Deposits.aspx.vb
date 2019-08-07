@@ -38,7 +38,11 @@ Public Class Deposits
                     Master.ShowError("Could not connect to Coinbase")
                 End If
 
-                tempWallet = SessionBasket.CurrentVisitor?.Customer?.TempWallet
+                If SessionBasket.CurrentVisitor?.Customer?.IsAgreementNeeded Then
+                    tempWallet = SessionBasket.CurrentVisitor?.Customer?.TempWallet
+                Else
+                    tempWallet = SessionBasket.CurrentVisitor?.Customer?.EntryWallet
+                End If
                 If String.IsNullOrEmpty(tempWallet) Then
                     tempWallet = "< not available >"
                 End If

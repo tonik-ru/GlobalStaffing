@@ -20,10 +20,12 @@ Public Class TempWalletHandler
 
                 Dim pList As New List(Of SqlParameter)
                 For Each T In trans
+                    pList.Clear()
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
                     Dim usd As Decimal = CoinAmount * 0.01
                     pList.Add(New SqlParameter("@amount", CoinAmount))
                     pList.Add(New SqlParameter("@source", 3))
+                    pList.Add(New SqlParameter("@type", 1))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     pList.Add(New SqlParameter("@tempWalletTxID", T.TxID))
                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spCreateAgreement", pList.ToArray())

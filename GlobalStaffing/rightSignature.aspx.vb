@@ -10,8 +10,9 @@ Public Class rightSignature
             Dim guid = Request.QueryString("guid")
             Dim filename = Request.QueryString("signedpdf")
             If Not String.IsNullOrEmpty(status) AndAlso status.ToLower = "signed" AndAlso Not String.IsNullOrEmpty(guid) AndAlso Not String.IsNullOrEmpty(filename) Then
-                SessionBasket.AgreementSigned(status, guid, filename)
-                SessionBasket.ResetExchangeBalances()
+                If SessionBasket.AgreementSigned(status, guid, filename) Then
+                    SessionBasket.ResetExchangeBalances()
+                End If
             ElseIf String.IsNullOrEmpty(sendLog) = False Then
                 Dim ser As Web.Script.Serialization.JavaScriptSerializer = New Web.Script.Serialization.JavaScriptSerializer()
                 Dim o As Object = ser.DeserializeObject(sendLog)

@@ -23,4 +23,10 @@ Public Class Customer
 
     Public Property User As User
     Public Property Coins As List(Of KeyValuePair(Of String, String))
+
+    Public ReadOnly Property IsAgreementNeeded As Boolean
+        Get
+            Return (SignerName <> "" OrElse SignerEmail <> "")
+        End Get
+    End Property
 End Class

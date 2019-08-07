@@ -1,5 +1,13 @@
 alter table transactions add externalSalesInvoiceID int null
 go
+alter table customeraddress add emailAddress nvarchar(100) null
+go
+alter table agreement add agreementType tinyint null
+go
+ALTER TABLE dbo.transactions ADD agreementID int NULL
+GO
+ALTER TABLE dbo.transactions ADD CONSTRAINT FK_transactions_agreement FOREIGN KEY (agreementID) REFERENCES dbo.agreement (id) ON UPDATE  NO ACTION  ON DELETE  NO ACTION 
+GO
 
 ALTER proc [dbo].[spSaveTransaction]
 @id int,
@@ -19,6 +27,7 @@ ALTER proc [dbo].[spSaveTransaction]
 @confirmStatus tinyint = null,
 @confirmDate datetime = null,
 @type int = null,
+@createDate datetime = null, -- can be in the future
 @createBy int,
 @notes nvarchar(max) = null,
 @externalPrivateInvoiceID int = null,
@@ -30,7 +39,8 @@ ALTER proc [dbo].[spSaveTransaction]
 @invoiceDate datetime = null,
 @transactionSpeeed tinyint = null,
 @exchangeTicketID int = null,
-@lastError nvarchar(max) = null
+@lastError nvarchar(max) = null,
+@agreementID int = null
 as
 
 if @id <= 0
@@ -75,7 +85,8 @@ begin
 			,exchangeTicketID
 			,updateBy
 			,updateDate
-			,lastError)
+			,lastError
+			,agreementID)
 	select	@customerID,
 			@scheduleID,
 			@parentTransactionID,
@@ -92,7 +103,7 @@ begin
 			@confirmStatus,
 			@confirmDate,
 			@type,
-			getdate(),
+			isnull(@createDate,getdate()),
 			@createBy,
 			@notes,
 			@externalPrivateInvoiceID,
@@ -106,7 +117,8 @@ begin
 			@exchangeTicketID,
 			@createBy,
 			getdate(), 
-			@lastError 
+			@lastError,
+			@agreementID 
 	select @id = SCOPE_IDENTITY()
 end
 else
@@ -130,6 +142,7 @@ else
 	  ,invoiceDate = isnull(@invoiceDate,invoiceDate)
 	  ,transactionSpeeed = isnull(@transactionSpeeed,transactionSpeeed)
 	  ,exchangeTicketID = isnull(@exchangeTicketID,exchangeTicketID)
+	  ,agreementID = isnull(@agreementID,agreementID)
 	  ,updateBy = @createBy
 	  ,updateDate = getdate() 
 	  ,lastError = @lastError 
@@ -452,4 +465,282 @@ select invoiceID,
 	'amount' = item.qty * item.amountFiat
 from payoutInvoiceItem item inner join @ids as ids on item.invoiceID = ids.id 
 GO
+ALTER proc [dbo].[spGetAddresses]
+@customerID int
+as
+	SELECT a.[id]
+		  ,[company]
+		  ,[address1]
+		  ,[address2]
+		  ,[city]
+		  ,[state]
+		  ,[zip]
+		  ,[country]
+		  ,a.[name]
+		  ,[phone]
+		  ,a.[createDate]
+		  ,[type]
+		  ,[accountingVendor]
+		  ,[accountingCategory]
+		  ,[emailAddress]
+		  ,'locked' = p.locked
+	  FROM [dbo].[customerAddress] a left join destinationProfile p on p.locked = 1 and ( a.id = p.addressID or a.id = p.publicAddressID )
+	where a.deleteDate is null and a.customerID = @customerID 
+	order by a.name
+GO
+ALTER proc [dbo].[spSaveAddress]
+	@id int = null,
+	@customerID int = null,
+    @company nvarchar(50) = null,
+	@address1 nvarchar(50) = null,
+	@address2 nvarchar(50) = null,
+	@city nvarchar(50) = null,
+	@state nvarchar(50) = null,
+	@zip nvarchar(50) = null,
+	@country nvarchar(50) = null,
+	@name nvarchar(50) = null,
+    @phone nvarchar(50) = null,
+	@type int,
+	@accountingVendor nvarchar(50) = null,
+	@accountingCategory nvarchar(50) = null,
+	@emailAddress nvarchar(100) = null,
+	@createBy int = null
+as
+	if @type <= 0
+	begin
+		if exists(select 1 from destinationProfile where locked = 1 and deleteDate is null and (addressID = @id or publicAddressID = @id))
+			RAISERROR (N'Recipient mapped to locked profile', 16, 1)
 
+		update [customerAddress] set deleteDate = getdate(), updateby = @createBy, updateDate=getdate()  where id = @id
+	end
+	else if @id <= 0
+	begin
+		INSERT INTO [dbo].[customerAddress]
+           ([customerID]
+           ,[company]
+           ,[address1]
+           ,[address2]
+           ,[city]
+           ,[state]
+           ,[zip]
+           ,[country]
+           ,[name]
+           ,[phone]
+           ,[createDate]
+           ,[createBy]
+           ,[type]
+           ,[accountingVendor]
+           ,[accountingCategory]
+		   ,emailAddress 
+		   ,updateBy
+		   ,updateDate )
+		select
+			@customerID,
+			@company, 
+			@address1,
+			@address2,
+			@city,
+			@state,
+			@zip,
+			@country,
+			@name,
+			@phone,
+			getdate(),
+			@createBy,
+			@type,
+			@accountingVendor,
+			@accountingCategory,
+			@emailAddress,
+			@createBy,
+			getdate()    
+
+		select @id = SCOPE_IDENTITY()
+	end
+	else
+		UPDATE [dbo].[customerAddress]
+		   SET [company] = @company 
+			  ,[address1] = @address1 
+			  ,[address2] = @address2 
+			  ,[city] = @city 
+			  ,[state] = @state 
+			  ,[zip] = @zip 
+			  ,[country] = @country 
+			  ,[name] = @name 
+			  ,[phone] = @phone 
+			  ,[updateDate] = GETDATE() 
+			  ,[updateBy] = @createBy 
+			  ,[type] = @type 
+			  ,[accountingVendor] = @accountingVendor 
+			  ,[accountingCategory] = @accountingCategory
+			  ,[emailAddress] = @emailAddress
+		WHERE id = @id 
+
+	select 'id' = @id
+GO
+ALTER proc [dbo].[spCreateAgreement]
+@customerID int,
+@amount money,
+@source tinyint,
+@type tinyint,
+@tempWalletTxID nvarchar(300) = null
+as
+
+begin transaction
+	if @tempWalletTxID is null or not exists(select 1 from agreement where tempWalletTxID = @tempWalletTxID)
+	begin
+		insert into agreement (customerID, createDate, counterID, amount, source, agreementType, tempWalletTxID)
+		select @customerID,
+			GETDATE(),
+			isnull((select max(counterID) from agreement where customerID = @customerID),0) + 1 ,
+			@amount,
+			@source,
+			@type,
+			@tempWalletTxID
+ 
+		select top 1 id, counterID from agreement where @customerID = @customerID order by id desc
+	end
+	else
+	begin
+		select top 1 id, counterID from agreement where tempWalletTxID = @tempWalletTxID
+	end
+	
+commit transaction
+GO
+
+
+
+if exists(select top 1 1 from sys.procedures where name='spGetRandomIntermediateProfile')
+	drop proc spGetRandomIntermediateProfile
+GO
+create proc spGetRandomIntermediateProfile
+	@customerID int
+as
+	select top 1 * from intermediateProfile
+	where id not in(
+		select intermediateProfileID
+		from intermediateTransaction
+		where customerID = @customerID and dt>DATEADD(m,-1,getdate()))
+	order by newid()
+GO
+if exists(select top 1 1 from sys.procedures where name='spUpdateIntermediateProfile')
+	drop proc spUpdateIntermediateProfile
+go
+create proc spUpdateIntermediateProfile
+	@id int,
+	@entryWallet nvarchar(50),
+	@privateKeyID nvarchar(500)
+as
+	select id from intermediateProfile where id = @id and privateKeyID is null
+	update intermediateProfile set entryWallet = @entryWallet, privateKeyID= @privateKeyID
+	where id = @id and privateKeyID is null
+GO
+if exists(select top 1 1 from sys.procedures where name='spSaveIntermediateTransaction')
+	drop proc spSaveIntermediateTransaction
+go
+create proc spSaveIntermediateTransaction
+	@id int,
+	@customerID int = NULL,
+	@destinationProfileID int = NULL,
+	@intermediateProfileID int = NULL,
+	@parentTransactionID int = NULL,
+	@dt datetime = NULL,
+	@amount decimal(38, 18) = NULL,
+	@txID nvarchar(300) = NULL,
+	@confirmStatus tinyint = NULL,
+	@accountingSyncDate datetime = NULL,
+	@accountingError nvarchar(max) = NULL,
+	@accountingID int = NULL
+as
+	if @id<=0
+	begin
+		insert intermediateTransaction(customerID,destinationProfileID,intermediateProfileID,parentTransactionID,dt,amount,txID,confirmStatus,accountingSyncDate,accountingError,accountingID)
+		select @customerID,@destinationProfileID,@intermediateProfileID,@parentTransactionID,@dt,@amount,@txID,@confirmStatus,@accountingSyncDate,@accountingError,@accountingID 
+		select SCOPE_IDENTITY() id
+	end
+	else
+		if @customerID is null
+		begin
+			delete from intermediateTransaction  where id=@id
+			select @id id
+		end
+		else
+		begin
+			update intermediateTransaction
+			set customerID = @customerID,
+				destinationProfileID  = ISNULL(@destinationProfileID,destinationProfileID),
+				intermediateProfileID  = ISNULL(@intermediateProfileID,intermediateProfileID),
+				parentTransactionID  = ISNULL(@parentTransactionID,parentTransactionID),
+				dt  = ISNULL(@dt,dt),
+				amount  = ISNULL(@amount,amount),
+				txID  = ISNULL(@txID,txID),
+				confirmStatus  = ISNULL(@confirmStatus,confirmStatus),
+				accountingSyncDate  = ISNULL(@accountingSyncDate,accountingSyncDate),
+				accountingError  = @accountingError,
+				accountingID  = ISNULL(@accountingID,accountingID)
+			where id=@id
+			select id from intermediateTransaction where id=@id
+		end
+GO
+if exists(select top 1 1 from sys.procedures where name='spGetIntermediateProfile')
+	drop proc spGetIntermediateProfile
+go
+create proc spGetIntermediateProfile
+	@id int
+as
+	select * from intermediateProfile where id=@id
+GO
+if exists(select top 1 1 from sys.procedures where name='spGetIntermediateTransaction')
+	drop proc spGetIntermediateTransaction
+GO
+create proc spGetIntermediateTransaction
+	@customerID int,
+	@parentTransactionID int
+as
+	select * from intermediateTransaction
+	where customerID = @customerID and parentTransactionID = @parentTransactionID 
+GO
+if exists(select top 1 1 from sys.tables where name='intermediateTransaction')
+	drop table [dbo].[intermediateTransaction]
+go
+CREATE TABLE [dbo].[intermediateTransaction](
+	[id] [int] IDENTITY(1,1) NOT NULL PRIMARY KEY,
+	[customerID] [int] NULL,
+	[destinationProfileID] [int] NULL,
+	[intermediateProfileID] [int] NULL,
+	[parentTransactionID] [int] NULL,
+	[dt] [datetime] NULL,
+	[amount] [decimal](38, 18) NULL,
+	[txID] [nvarchar](300) NULL,
+	[confirmStatus] [tinyint] NULL,
+	[accountingSyncDate] [datetime] NULL,
+	[accountingError] [nvarchar](max) NULL,
+	[accountingID] [int] NULL
+)
+GO
+ALTER TABLE [dbo].[intermediateTransaction]  WITH CHECK ADD  CONSTRAINT [FK_intermediateTransaction_customer] FOREIGN KEY([customerID])
+REFERENCES [dbo].[customer] ([id])
+GO
+
+ALTER TABLE [dbo].[intermediateTransaction] CHECK CONSTRAINT [FK_intermediateTransaction_customer]
+GO
+
+ALTER TABLE [dbo].[intermediateTransaction]  WITH CHECK ADD  CONSTRAINT [FK_intermediateTransaction_destinationProfile] FOREIGN KEY([destinationProfileID])
+REFERENCES [dbo].[destinationProfile] ([id])
+GO
+
+ALTER TABLE [dbo].[intermediateTransaction] CHECK CONSTRAINT [FK_intermediateTransaction_destinationProfile]
+GO
+
+ALTER TABLE [dbo].[intermediateTransaction]  WITH CHECK ADD  CONSTRAINT [FK_intermediateTransaction_intermediateProfile] FOREIGN KEY([intermediateProfileID])
+REFERENCES [dbo].[intermediateProfile] ([id])
+GO
+
+ALTER TABLE [dbo].[intermediateTransaction] CHECK CONSTRAINT [FK_intermediateTransaction_intermediateProfile]
+GO
+
+ALTER TABLE [dbo].[intermediateTransaction]  WITH CHECK ADD  CONSTRAINT [FK_intermediateTransaction_transactions] FOREIGN KEY([parentTransactionID])
+REFERENCES [dbo].[transactions] ([id])
+GO
+
+ALTER TABLE [dbo].[intermediateTransaction] CHECK CONSTRAINT [FK_intermediateTransaction_transactions]
+GO

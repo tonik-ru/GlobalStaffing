@@ -16,14 +16,14 @@ Public Class Recipient
                 Case "save"
                     Response.Clear()
 
-                    SaveAddress(Request.Params("id"), Request.Params("cboType"), Request.Params("txtName"), Request.Params("txtCompany"), Request.Params("txtCountry"), Request.Params("txtAddress1"), Request.Params("txtAddress2") _
+                    SaveAddress(Request.Params("id"), Request.Params("cboType"), Request.Params("txtName"), Request.Params("txtEmail"), Request.Params("txtCompany"), Request.Params("txtCountry"), Request.Params("txtAddress1"), Request.Params("txtAddress2") _
                                     , Request.Params("txtCity"), Request.Params("txtState"), Request.Params("txtZip"), Request.Params("txtPhone"), Request.Params("cboVendor"), Request.Params("cboCategory"))
 
                     Response.End()
                 Case "remove"
                     Response.Clear()
 
-                    SaveAddress(Request.Params("id"), -1, Request.Params("txtName"), Request.Params("txtCompany"), Request.Params("txtCountry"), Request.Params("txtAddress1"), Request.Params("txtAddress2") _
+                    SaveAddress(Request.Params("id"), -1, Request.Params("txtName"), Request.Params("txtEmail"), Request.Params("txtCompany"), Request.Params("txtCountry"), Request.Params("txtAddress1"), Request.Params("txtAddress2") _
                                     , Request.Params("txtCity"), Request.Params("txtState"), Request.Params("txtZip"), Request.Params("txtPhone"), Request.Params("cboVendor"), Request.Params("cboCategory"))
 
                     Response.End()
@@ -78,7 +78,7 @@ Public Class Recipient
         Response.Write(js.Serialize(output))
     End Sub
 
-    Private Function SaveAddress(Id As Integer, TypeID As Integer, Name As String, Company As String, Country As String, Address1 As String, Address2 As String, City As String, State As String, Zip As String, Phone As String, AccountingVendor As String, AccountingCategory As String) As Boolean
+    Private Function SaveAddress(Id As Integer, TypeID As Integer, Name As String, Email As String, Company As String, Country As String, Address1 As String, Address2 As String, City As String, State As String, Zip As String, Phone As String, AccountingVendor As String, AccountingCategory As String) As Boolean
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1
         Dim resetQB As Boolean = False
@@ -88,9 +88,10 @@ Public Class Recipient
             If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Name is required"})
             If String.IsNullOrEmpty(Company) Then errors.Add(New DataItem With {.ID = "txtCompany", .Value = "Company is required"})
             If String.IsNullOrEmpty(Country) Then errors.Add(New DataItem With {.ID = "txtCountry", .Value = "Country is required"})
+            If TypeID = "1" AndAlso SessionBasket.CurrentVisitor.Customer.IsAgreementNeeded AndAlso String.IsNullOrEmpty(Email) Then errors.Add(New DataItem With {.ID = "txtEmail", .Value = "Email is required"})
         End If
 
-        If errors.Count = 0 Then
+            If errors.Count = 0 Then
             If AccountingVendor = "-1" Then
                 Dim comp As String = ""
                 Dim token As String = ""
@@ -156,6 +157,7 @@ Public Class Recipient
             params.Add(New SqlParameter("@zip", Zip))
             params.Add(New SqlParameter("@country", Country))
             params.Add(New SqlParameter("@name", Name))
+            params.Add(New SqlParameter("@emailAddress", Email))
             params.Add(New SqlParameter("@phone", Phone))
             params.Add(New SqlParameter("@type", TypeID))
             params.Add(New SqlParameter("@accountingVendor", AccountingVendor))
@@ -293,6 +295,7 @@ Public Class Recipient
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' onChange='getQBLookup(this)' name='cboType' class='form-control'><option value='1' " & If(R("type").ToString = "1", " selected ", "") & ">Private</option><option value='2' " & If(R("type").ToString = "2", " selected ", "") & ">Public</option><option value='3' " & If(R("type").ToString = "3", " selected ", "") & ">Internal</option></select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Email:</label><div class='col-sm-9'><input type='text' id='txtEmail' name='txtEmail' class='form-control' value='" & R("emailAddress").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company / Full Name:</label><div class='col-sm-9'><input type='text' id='txtCompany' name='txtCompany' class='form-control' value='" & R("company").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Country:</label><div class='col-sm-9'><input type='text' id='txtCountry' name='txtCountry' class='form-control' value='" & R("country").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Address 1:</label><div class='col-sm-9'><input type='text' id='txtAddress1' name='txtAddress1' class='form-control' value='" & R("address1").ToString & "'/></div></div>")

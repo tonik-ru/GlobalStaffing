@@ -73,6 +73,8 @@ Public Class Transfer
                 Next
                 cboFromCoin.SelectedIndex = 0
 
+                maxTotalAmountLbl.Visible = False
+
                 ScreenControl()
 
                 SessionBasket.PendingTransfer = Nothing
@@ -111,7 +113,15 @@ Public Class Transfer
         Dim ItemRaw As String = SessionBasket.InvoiceHTML(1)
 
         Dim output As String = ""
-        For invCount As Integer = 1 To 3
+
+        Dim pRow As DataRow = Nothing
+        If Request.Params("id") <> "" Then
+            Dim rows As DataRow() = Nothing
+            rows = SessionBasket.Profiles.Select("id = " & Request.Params("id"))
+            pRow = rows(0)
+        End If
+
+        For invCount As Integer = 1 To If(pRow IsNot Nothing AndAlso Common.ConvertBoolean(pRow.Item("useIntermediate")), 3, 2)
             Dim invoice As Invoice = Nothing
             Dim html As String = ""
             Dim invName As String = ""
@@ -155,7 +165,9 @@ Public Class Transfer
         T.FrequencyID = Request.Params(FindKey("cboFrequency"))
         T.InvoiceNumber = Request.Params(FindKey("txtInvoce"))
         DateTime.TryParse(Request.Params(FindKey("txtDate")), T.InvoceDate)
+        DateTime.TryParse(Request.Params(FindKey("cboPayDate")) & " " & Request.Params(FindKey("cboPayTime")), T.ExecuteDate)
         T.PO = Request.Params(FindKey("txtReference"))
+
 
         PopulateInvoice(1, T)
         PopulateInvoice(2, T)
@@ -250,7 +262,7 @@ Public Class Transfer
             Dim newItem As New InvoiceItem
             newItem.Item = Request.Params(FindKey("txtItemName" & ID & "." & i))
 
-            If newItem.Item = "" Then
+            If newItem.Item = "" OrElse Request.Params(FindKey("txtItemPrice" & ID & "." & i)) = "" Then
                 Continue For
             End If
 
@@ -307,6 +319,14 @@ Public Class Transfer
                     hProfilePrivate.Value = rows(0).Item("name")
                 Else
                     hProfilePrivate.Value = ""
+                End If
+
+                If Common.ConvertBoolean(pRow("useIntermediate")) Then
+                    txtAmount.Attributes.Add("max", "11000")
+                    maxTotalAmountLbl.InnerHtml = "Maximum allowed total amount = <strong>$11,000</strong>"
+                    maxTotalAmountLbl.Visible = True
+                Else
+                    maxTotalAmountLbl.Visible = False
                 End If
 
             Else
@@ -373,29 +393,82 @@ Public Class Transfer
 
             Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
 
-            params = New List(Of SqlParameter)
-            params.Add(New SqlParameter("@id", 0))
-            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
-            params.Add(New SqlParameter("@type", T.TypeID))
-            If scheduleID > 0 Then params.Add(New SqlParameter("@scheduleID", scheduleID))
-            params.Add(New SqlParameter("@destinationProfileID", T.ProfileID))
-            params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.Customer.EntryWallet))
-            params.Add(New SqlParameter("@toWallet", Profile("destinationWallet").ToString))
-            params.Add(New SqlParameter("@fromCoinCode", T.FromCoinCode))
-            params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))
-            params.Add(New SqlParameter("@fromAmountFiat", T.Amount))
-            params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
-            params.Add(New SqlParameter("@confirmStatus", 1))
-            params.Add(New SqlParameter("@confirmDate", Now))
-            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
-            params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
+            Dim agreementID As Integer
+            Dim counterID As Integer
 
-            DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
-            Dim transactionID As Integer = DT.Rows(0).Item("id")
+            If SessionBasket.CurrentVisitor.Customer.IsAgreementNeeded Then
+                Dim dtUS As String = Today.ToString("MM.dd.yyyy")
+                Dim dtUA As String = Today.ToString("dd.MM.yyyy")
+                Dim rows As DataRow() = SessionBasket.Addresses.Select("id=" & Val(Profile("addressID").ToString))
+                Dim SignerName As String = rows(0).Item("company")
+                Dim SignerEmail As String = rows(0).Item("emailAddress")
 
-            T.PrivateInvoice.Save(CN, 1, transactionID)
-            If T.PublicInvoice.Items.Count > 0 Then T.PublicInvoice.Save(CN, 2, transactionID)
-            If T.SaleInvoice.Items.Count > 0 Then T.SaleInvoice.Save(CN, 3, transactionID)
+                If SignerName = "" OrElse SignerEmail = "" Then
+                    errors.Add(New DataItem With {.ID = "", .Value = "Email Address missing from Private REceipient"})
+                Else
+                    Dim pList As New List(Of SqlParameter)
+                    Dim ethcoin As New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .ContractAddress = ""}
+                    Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, ethcoin.Decimals))
+                    Dim usd As Decimal = CoinAmount * 0.01
+                    pList.Add(New SqlParameter("@amount", CoinAmount))
+                    pList.Add(New SqlParameter("@source", 1))
+                    pList.Add(New SqlParameter("@type", 2))
+                    pList.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+                    DT = DB.ExecuteDT(CN, "spCreateAgreement", pList.ToArray())
+
+                    agreementID = DT.Rows(0).Item("id")
+                    counterID = DT.Rows(0).Item("counterID")
+
+
+                    Dim url As String = "https://hooks.zapier.com/hooks/catch/12661/obu4qck/?name=" & SignerName & "&email=" & SignerEmail & "&number=" & counterID & "&usd=" & usd & "&usdc=" & CoinAmount & "&dt1=" & dtUA & "&dt2=" & dtUS
+                    Dim wc As New Net.WebClient
+                    Dim resp = wc.DownloadString(url)
+                    Dim ser As New JavaScriptSerializer()
+                    Dim o As Object = ser.DeserializeObject(resp)
+                    If TypeOf o Is Generic.Dictionary(Of String, Object) Then
+                        Dim d = CType(o, Generic.Dictionary(Of String, Object))
+                        If d("status") = "success" Then
+                            Dim id As String = d("id")
+
+                            DB.ExecuteDT(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)})
+                        Else
+                            errors.Add(New DataItem With {.ID = "", .Value = "Agreement was not saved successfully"})
+                        End If
+                    Else
+                        errors.Add(New DataItem With {.ID = "", .Value = "Agreement was not saved. webhook interrupted"})
+                    End If
+                End If
+            End If
+
+            If errors.Count = 0 Then
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", 0))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+                params.Add(New SqlParameter("@type", T.TypeID))
+                If scheduleID > 0 Then params.Add(New SqlParameter("@scheduleID", scheduleID))
+                params.Add(New SqlParameter("@destinationProfileID", T.ProfileID))
+                params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.Customer.EntryWallet))
+                params.Add(New SqlParameter("@toWallet", Profile("destinationWallet").ToString))
+                params.Add(New SqlParameter("@fromCoinCode", T.FromCoinCode))
+                params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))
+                params.Add(New SqlParameter("@fromAmountFiat", T.Amount))
+                params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
+                params.Add(New SqlParameter("@confirmStatus", 1))
+                params.Add(New SqlParameter("@confirmDate", Now))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
+                params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
+                If agreementID > 0 Then params.Add(New SqlParameter("@agreementID", agreementID))
+                If T.ExecuteDate > Now Then params.Add(New SqlParameter("@createDate", T.ExecuteDate))
+
+
+                DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+                Dim transactionID As Integer = DT.Rows(0).Item("id")
+
+
+                T.PrivateInvoice.Save(CN, 1, transactionID)
+                If T.PublicInvoice.Items.Count > 0 Then T.PublicInvoice.Save(CN, 2, transactionID)
+                If T.SaleInvoice.Items.Count > 0 Then T.SaleInvoice.Save(CN, 3, transactionID)
+            End If
         End If
 
         If errors.Count = 0 Then

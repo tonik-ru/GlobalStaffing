@@ -9,6 +9,7 @@ Public Class NewTransfer
     Public Property InvoceDate As DateTime
     Public Property PO As String
     Public Property Speed As eTransferSpeed
+    Public Property ExecuteDate As DateTime
 
     Public Property PrivateInvoice As Invoice
     Public Property PublicInvoice As Invoice
