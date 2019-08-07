@@ -178,11 +178,11 @@ Public Class PendingTransactionHandler
                     pLst.Clear()
                     pLst.Add(New SqlParameter("@id", -1))
                     pLst.Add(New SqlParameter("@customerID", CustomerID))
-                    pLst.Add(New SqlParameter("@destinationProfileID",P.ID))
+                    pLst.Add(New SqlParameter("@destinationProfileID", P.ID))
                     pLst.Add(New SqlParameter("@intermediateProfileID", ip.ID))
-                    pLst.Add(New SqlParameter("@parentTransactionID",id))
+                    pLst.Add(New SqlParameter("@parentTransactionID", id))
                     pLst.Add(New SqlParameter("@dt", Now))
-                    pLst.Add(New SqlParameter("@amount",outputAmount ))
+                    pLst.Add(New SqlParameter("@amount", outputAmount))
                     pLst.Add(New SqlParameter("@confirmStatus", 1)) 'pending transaction status
                     Dim dtIT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pLst.ToArray)
                     If dtIT.Rows.Count = 0 Then
@@ -243,6 +243,8 @@ Public Class PendingTransactionHandler
         Dim transactionSpeed As Integer = GlobalStaffing.Common.ConvertInteger(R("transactionSpeeed"))
         Dim ProfileType As Integer = GlobalStaffing.Common.ConvertInteger(R("profileType"))
         Dim exchangeTicketID As Integer = GlobalStaffing.Common.ConvertInteger(R("exchangeTicketID"))
+        Dim agreementID As Integer = GlobalStaffing.Common.ConvertInteger(R("agreementID"))
+
 
         If Not String.IsNullOrEmpty(txID) Then
             Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = fromCoinCode)
@@ -258,28 +260,38 @@ Public Class PendingTransactionHandler
                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                     Dim transactionID As Integer = DT.Rows(0)("id")
                     Dim P = Profiles.FirstOrDefault(Function(x) x.ID = profileID)
-                    If newConfirmStatus = 2 AndAlso (type = 2 OrElse type = 3) Then
-                        Dim newInvoice As New GlobalStaffing.Invoice() With {
-                            .ID = -1,
-                            .Items = New List(Of GlobalStaffing.InvoiceItem),
-                            .Discount = 0,
-                            .ExchangeFee = 0,
-                            .NetworkFee = 0,
-                            .Tax = 0,
-                            .Shipping = 0,
-                            .Memo = ""}
-                        newInvoice.Items.Add(New GlobalStaffing.InvoiceItem() With {
-                            .ID = -1,
-                            .Item = If(type = 2, "Transfer fee", "Service fee"),
-                            .Description = "",
-                            .Price = fromAmountFiat,
-                            .Qty = 1})
-                        Await newInvoice.SaveAsync(CN, CustomerID, 1, transactionID).ConfigureAwait(False)
-                        If P IsNot Nothing AndAlso P.publicAddressID <> 0 Then
-                            newInvoice.ID = -1
-                            newInvoice.Items(0).ID = -1
-                            newInvoice.AddressID = P.publicAddressID
-                            Await newInvoice.SaveAsync(CN, CustomerID, 2, transactionID).ConfigureAwait(False)
+                    If newConfirmStatus = 2 Then
+                        If type = 2 OrElse type = 3 Then
+
+                            Dim newInvoice As New GlobalStaffing.Invoice() With {
+                                .ID = -1,
+                                .Items = New List(Of GlobalStaffing.InvoiceItem),
+                                .Discount = 0,
+                                .ExchangeFee = 0,
+                                .NetworkFee = 0,
+                                .Tax = 0,
+                                .Shipping = 0,
+                                .Memo = ""}
+                            newInvoice.Items.Add(New GlobalStaffing.InvoiceItem() With {
+                                .ID = -1,
+                                .Item = If(type = 2, "Transfer fee", "Service fee"),
+                                .Description = "",
+                                .Price = fromAmountFiat,
+                                .Qty = 1})
+                            Await newInvoice.SaveAsync(CN, CustomerID, 1, transactionID).ConfigureAwait(False)
+                            If P IsNot Nothing AndAlso P.publicAddressID <> 0 Then
+                                newInvoice.ID = -1
+                                newInvoice.Items(0).ID = -1
+                                newInvoice.AddressID = P.publicAddressID
+                                Await newInvoice.SaveAsync(CN, CustomerID, 2, transactionID).ConfigureAwait(False)
+                            End If
+                        End If
+                        If agreementID <> 0 Then
+                            pList.Clear()
+                            pList.Add(New SqlParameter("@id", agreementID))
+                            pList.Add(New SqlParameter("@entryWalletTxID", txID))
+                            pList.Add(New SqlParameter("@status", 4))
+                            Dim DTa = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray).ConfigureAwait(False)
                         End If
                     End If
                 End If
