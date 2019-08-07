@@ -84,7 +84,7 @@
                 <div class="form-group row">
 	                <label for="colFormLabel" class="col-sm-5 col-form-label">Payment date:</label>
 	                <div class="col-sm-7 tra_payDateWrp">
-                        <asp:TextBox ID="cboPayDate" CssClass="tinydatepicker-init form-control" runat="server" placeholder="Now" ></asp:TextBox>
+                        <asp:TextBox ID="cboPayDate" CssClass="tinydatepicker-init form-control" runat="server" placeholder="Today" ></asp:TextBox>
                         <asp:DropDownList ID="cboPayTime" CssClass="form-control" runat="server" placeholder="Time" >
                             <asp:ListItem Value="" class="d-none">Anytime</asp:ListItem>
                             <asp:ListItem Value="">Anytime</asp:ListItem>

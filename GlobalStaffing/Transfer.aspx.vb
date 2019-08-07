@@ -168,55 +168,60 @@ Public Class Transfer
         DateTime.TryParse(Request.Params(FindKey("cboPayDate")) & " " & Request.Params(FindKey("cboPayTime")), T.ExecuteDate)
         T.PO = Request.Params(FindKey("txtReference"))
 
+        If T.ProfileID <= 0 Then
+            errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Profile is required is required"})
+        Else
 
-        PopulateInvoice(1, T)
-        PopulateInvoice(2, T)
-        PopulateInvoice(3, T)
+            PopulateInvoice(1, T)
+            PopulateInvoice(2, T)
+            PopulateInvoice(3, T)
 
-        SessionBasket.PendingTransfer = T
+            SessionBasket.PendingTransfer = T
 
-        If T.TypeID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboType"), .Value = "Transfer Type is required"})
-        If T.ProfileID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Profile Type is required"})
-        If T.PrivateInvoice.TotalNoFees = 0 Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = "Private Invoice is required"})
-
-        If errors.Count = 0 Then
-            If T.Amount = 0 Then
-                errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount is required"})
-            ElseIf T.Amount < 10 Then
-                errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal or greater than 10"})
-            End If
-        End If
-        If errors.Count = 0 Then
-            If T.PrivateInvoice.Total >= SessionBasket.AvailableFunds Then errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds"})
-            If T.Amount <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = "Private Invoice Amount should equal Transfer Amount"})
-        End If
-        If errors.Count = 0 Then
-            If T.PublicInvoice.Items.Count > 0 AndAlso T.PublicInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice2.1"), .Value = "Public Invoice total must equal Private Invoice total"})
-            If T.SaleInvoice.Items.Count > 0 AndAlso T.SaleInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Sale Invoice total must equal Private Invoice total"})
-        End If
-        If errors.Count = 0 Then
-            Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
-            If Profile("fiatLimit7day").ToString <> "" OrElse Profile("fiatLimit30day").ToString <> "" Then
-
-                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetProfileSpent", New SqlParameter() {New SqlParameter("@profileID", T.ProfileID)})
-                If Profile("fiatLimit7day").ToString <> "" AndAlso Val(Profile("fiatLimit7day").ToString) >= DT.Rows(0).Item("7day") + T.Amount Then
-                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit for 7 days"})
-                ElseIf Profile("fiatLimit30day").ToString <> "" AndAlso Val(Profile("fiatLimit30day").ToString) >= DT.Rows(0).Item("30day") + T.Amount Then
-                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit for 30 days"})
-                End If
-            End If
+            If T.TypeID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboType"), .Value = "Transfer Type is required"})
+            If T.ProfileID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Profile Type is required"})
+            If T.PrivateInvoice.TotalNoFees = 0 Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = "Private Invoice is required"})
 
             If errors.Count = 0 Then
-                If Common.ConvertBoolean(Profile("useIntermediate")) = True AndAlso T.Amount > 11000 Then
-                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds $11,000 for transfers with Intermidiate option activated"})
+                If T.Amount = 0 Then
+                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount is required"})
+                ElseIf T.Amount < 10 Then
+                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal or greater than 10"})
                 End If
             End If
             If errors.Count = 0 Then
-                If Profile("accountingCompanySale").ToString = "" AndAlso T.SaleInvoice.Items.Count > 0 Then
-                    errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Profile is not linked to Quickbooks. Sales Receipt cannot be synced"})
+                If T.PrivateInvoice.Total >= SessionBasket.AvailableFunds Then errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds"})
+                If T.Amount <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = "Private Invoice Amount should equal Transfer Amount"})
+            End If
+            If errors.Count = 0 Then
+                If T.PublicInvoice.Items.Count > 0 AndAlso T.PublicInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice2.1"), .Value = "Public Invoice total must equal Private Invoice total"})
+                If T.SaleInvoice.Items.Count > 0 AndAlso T.SaleInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Sale Invoice total must equal Private Invoice total"})
+            End If
+            If errors.Count = 0 Then
+                Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
+                If Profile("fiatLimit7day").ToString <> "" OrElse Profile("fiatLimit30day").ToString <> "" Then
+
+                    Dim DT As DataTable = DB.ExecuteDT(CN, "spGetProfileSpent", New SqlParameter() {New SqlParameter("@profileID", T.ProfileID)})
+                    If Profile("fiatLimit7day").ToString <> "" AndAlso Val(Profile("fiatLimit7day").ToString) >= DT.Rows(0).Item("7day") + T.Amount Then
+                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit for 7 days"})
+                    ElseIf Profile("fiatLimit30day").ToString <> "" AndAlso Val(Profile("fiatLimit30day").ToString) >= DT.Rows(0).Item("30day") + T.Amount Then
+                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit for 30 days"})
+                    End If
+                End If
+
+                If errors.Count = 0 Then
+                    If Common.ConvertBoolean(Profile("useIntermediate")) = True AndAlso T.Amount > 11000 Then
+                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds $11,000 for transfers with Intermidiate option activated"})
+                    End If
+                End If
+                If errors.Count = 0 Then
+                    If Profile("accountingCompanySale").ToString = "" AndAlso T.SaleInvoice.Items.Count > 0 Then
+                        errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Profile is not linked to Quickbooks. Sales Receipt cannot be synced"})
+                    End If
                 End If
             End If
         End If
+
 
 
 
@@ -239,11 +244,19 @@ Public Class Transfer
         Dim Invoice As Invoice
         Select Case ID
             Case 1
-                Invoice = T.PrivateInvoice
-                Invoice.AddressID = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0).Item("addressID")
+                Try
+                    Invoice = T.PrivateInvoice
+                    Invoice.AddressID = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0).Item("addressID")
+                Catch ex As Exception
+                    Throw New Exception("Private Receipient Address couldn't be retrieved", ex)
+                End Try
             Case 2
-                Invoice = T.PublicInvoice
-                Invoice.AddressID = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0).Item("publicAddressID")
+                Try
+                    Invoice = T.PublicInvoice
+                    Invoice.AddressID = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0).Item("publicAddressID")
+                Catch ex As Exception
+                    Throw New Exception("Public Receipient Address couldn't be retrieved", ex)
+                End Try
             Case 3
                 Invoice = T.SaleInvoice
             Case Else

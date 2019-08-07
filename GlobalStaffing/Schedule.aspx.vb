@@ -106,12 +106,19 @@ Public Class Schedule
             profile = rows(0)("name")
         End If
 
+        Dim interval As String
+        If R("interval") = 0 Then
+            interval = "one-time"
+        Else
+            interval = SessionBasket.Intervals.FirstOrDefault(Function(x) x.Key = R("interval")).Value
+        End If
+
         Return _
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td>" & SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value & "</td>" &
             "                <td>" & profile & "</td>" &
             "                <td>" & CDate(R("startDate")).ToShortDateString & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & SessionBasket.Intervals.FirstOrDefault(Function(x) x.Key = R("interval")).Value & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & interval & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("amount").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("coinCode").ToString & "</td>" &
             If(R("type") >= SessionBasket.publicTransactionTypeID,
