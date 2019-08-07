@@ -11,6 +11,10 @@ Public Class PendingTransactionHandler
         EthReplenishment.LowLimit = reader.GetValue("EthReplenishmentLowLimit", GetType(Decimal))
         EthReplenishment.FromAddress = reader.GetValue("EthReplenishmentFromAddress", GetType(String))
         EthReplenishment.PrivateKey = reader.GetValue("EthReplenishmentPrivateKey", GetType(String))
+        IntermediateReplenishment.AmountFiat = reader.GetValue("IntermediateReplenishmentAmount", GetType(Decimal))
+        IntermediateReplenishment.LowLimit = reader.GetValue("IntermediateReplenishmentLowLimit", GetType(Decimal))
+        IntermediateReplenishment.FromAddress = reader.GetValue("IntermediateReplenishmentFromAddress", GetType(String))
+        IntermediateReplenishment.PrivateKey = reader.GetValue("IntermediateReplenishmentPrivateKey", GetType(String))
         Rnd = New Random
         Rnd.Next()
         Rnd.Next()
@@ -20,7 +24,8 @@ Public Class PendingTransactionHandler
 
     Shared Property ethcoin As New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .ContractAddress = ""}
 
-    Shared Property EthReplenishment As New EthReplenishment
+    Friend Shared Property EthReplenishment As New EthReplenishment
+    Friend Shared Property IntermediateReplenishment As New EthReplenishment
 
     Private Property Profiles As List(Of DestinationProfile)
 
@@ -43,7 +48,7 @@ Public Class PendingTransactionHandler
             DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", 1)}).ConfigureAwait(False)
             If DT.Rows.Count > 0 Then
                 If EthReplenishment.AmountFiat > 0 AndAlso EthReplenishment.LowLimit > 0 AndAlso Not String.IsNullOrEmpty(EthReplenishment.FromAddress) AndAlso Not String.IsNullOrEmpty(EthReplenishment.PrivateKey) Then
-                    Await ReplenishGasIfNeeded(EthReplenishment.FromAddress, EthReplenishment.PrivateKey, IncomingAddress, EthReplenishment.LowLimit, EthReplenishment.AmountFiat)
+                    Await ReplenishGasIfNeeded(EthReplenishment, IncomingAddress, FiatCode)
                 End If
                 For Each R As DataRow In DT.Rows
                     currentTransaction = R
@@ -69,12 +74,12 @@ Public Class PendingTransactionHandler
         End If
     End Function
 
-    Private Async Function ReplenishGasIfNeeded(fromAddress As String, fromAddressPrivateKey As String, toAddress As String, LowLimit As Decimal, amountFiat As Decimal) As Task
+    Friend Shared Async Function ReplenishGasIfNeeded(replenishment As EthReplenishment, toAddress As String, FiatCode As String) As Task
         Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(toAddress, ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, ethcoin.Decimals))
         Dim fiatAmount = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, ethBalance).ConfigureAwait(False)
-        If fiatAmount < LowLimit Then
-            Dim amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, amountFiat).ConfigureAwait(False)
-            Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(fromAddress, fromAddressPrivateKey, toAddress, ethcoin, amount).ConfigureAwait(False)
+        If fiatAmount < replenishment.LowLimit Then
+            Dim amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, replenishment.AmountFiat).ConfigureAwait(False)
+            Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(replenishment.FromAddress, replenishment.PrivateKey, toAddress, ethcoin, amount).ConfigureAwait(False)
             If result Is Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
                 Throw New Exception("Got error on gas replenishment attempt")
             End If
@@ -173,7 +178,7 @@ Public Class PendingTransactionHandler
                             Throw New Exception("Cannot update intermediate profile")
                         End If
                     End If
-                    Await ReplenishGasIfNeeded(EthReplenishment.FromAddress, EthReplenishment.PrivateKey, ip.entryWallet, EthReplenishment.LowLimit, EthReplenishment.AmountFiat)
+                    Await ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode)
                     destAddress = ip.entryWallet
                     pLst.Clear()
                     pLst.Add(New SqlParameter("@id", -1))
