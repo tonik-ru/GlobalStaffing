@@ -157,7 +157,7 @@ span.muted {color:#767c8c;}
 .hdr_logo span {display:inline-block; color:white; position:absolute;bottom:-2px;right:1px;font-size:12px;color:#9dadc1;}
 .main_nav {display:table; text-align:center; margin:0 auto;}
 .nav_item {display:inline-block; height:65px; position:relative;}
-.nav_item > a {display:block; font-size:17px; color:white; padding:20px; text-decoration:none !important;}
+.nav_item > a {display:block; font-size:17px; line-height:25px; color:white; padding:20px; text-decoration:none !important;}
 .nav_item:hover > a {background:#016EF1;}
 .nav_itemMega {display:none; position:absolute; background:white; box-shadow:0 3px 40px rgba(0,0,0,0.2); z-index:100;}
 .nav_item:hover .nav_itemMega {display:block; width:200px; top:65px; left:-50%;}
