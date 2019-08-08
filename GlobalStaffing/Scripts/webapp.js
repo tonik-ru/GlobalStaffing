@@ -125,6 +125,7 @@ function gridEditRow(element, id, cloneFromId, size) {
                         eval(load);
                     }
                 }
+                qTipLoad();
             },
             onClose: function () {
                 if (document.querySelector(".gridRow.editing")) {
