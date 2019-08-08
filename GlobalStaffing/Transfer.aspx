@@ -221,7 +221,9 @@
                         var errorBox = document.querySelector(".divError");
                         var errorData = JSON.parse(data.responseText);
                         errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "</div>";
-                        errorBox.scrollIntoView({ behavior: 'smooth' });
+                        setTimeout(function () {
+                            errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }, 100);
                     }
                 });
             });
@@ -295,7 +297,9 @@
                                 }
                             }
                             errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
-                            errorBox.scrollIntoView({ behavior: 'smooth' });
+                            setTimeout(function () {
+                                errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }, 100);
                         }
                     }
                 });
@@ -376,7 +380,9 @@
                                 }
                             }
                             errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
-                            errorBox.scrollIntoView({ behavior: 'smooth' });
+                            setTimeout(function () {
+                                errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }, 100);
                         }
                     }
                 });
