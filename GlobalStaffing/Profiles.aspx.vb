@@ -214,7 +214,7 @@ Public Class Profiles
 
 
 
-        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>" & "<script>profilesEditXtra();</script>"
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='editModuleBody'></div></form>" & "<script>profilesEditXtra();</script>"
 
     End Function
 
