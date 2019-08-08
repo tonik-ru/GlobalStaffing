@@ -322,7 +322,7 @@ Public Class Profiles
 
         If Request.Params("txtSalesQB").Replace(" ", "") <> "" Then
             Dim X As New QbOnline.QbMain
-            Dim URL As String = X.GetLoginLinkUri(Request.Params("txtSalesQB").Replace(" ", ""), "?flag=3")
+            Dim URL As String = X.GetLoginLinkUri(Request.Params("txtSalesQB").Replace(" ", ""), "")
             Response.Write(URL)
             Return True
         Else

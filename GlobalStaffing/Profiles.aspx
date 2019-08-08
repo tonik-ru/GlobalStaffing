@@ -18,8 +18,11 @@
         function getQBURL(profileID) {
             var frm = document.forms['frmEdit'];
             if (frm) {
+                var btn = document.getElementById("butPrivateToken");
                 var box = document.getElementById("txtSalesQB");
                 box.removeAttribute("disabled");
+                btn.setAttribute("disabled", "disabled");
+                btn.innerHTML = 'refreshing...';
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",
@@ -28,31 +31,36 @@
                         success: function (data) {
                             box.setAttribute("disabled", "disabled");
                             window.open(data);
+                            btn.removeAttribute("disabled");
+                            btn.innerHTML = "Refresh Token";
                         },
                         error: function (data) {
-                                                            debugger;
-
                             var errorBox = document.querySelector(".editModuleBody");
                             var errorData = JSON.parse(data.responseText);
                             if (errorBox) {
-                            var text = "";
-                            for (let i = 0; i < errorData.length; i++) {
-                                text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
-                                var eID = errorData[i].ID;
-                                if (eID != null && eID != "critical") {
-                                    console.log(eID)
-                                    if (document.getElementsByName(eID)[0]) {
-                                        document.getElementsByName(eID)[0].classList.add("error");
+                                var text = "";
+                                for (let i = 0; i < errorData.length; i++) {
+                                    text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+                                    var eID = errorData[i].ID;
+                                    if (eID != null && eID != "critical") {
+                                        console.log(eID)
+                                        if (document.getElementsByName(eID)[0]) {
+                                            document.getElementsByName(eID)[0].classList.add("error");
+                                        }
                                     }
                                 }
-                            }
 
-                            var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
-                            $(errorBox).prepend(contentEr)
-                    }
-                    }
+                                if (errorBox.querySelector(".alert")) {
+                                errorBox.querySelector(".alert").remove();
+                                }       
+                                var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
+                                $(errorBox).prepend(contentEr)
+                            }
+                            btn.removeAttribute("disabled");
+                            btn.innerHTML = "Refresh Token";
+                        }
+                    });
                 });
-            });
             }
         }
     </script>
