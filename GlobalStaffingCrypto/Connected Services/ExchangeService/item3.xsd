@@ -17,6 +17,7 @@
       <xs:element minOccurs="0" name="OutputAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="OutputCoin" type="tns:Asset" />
       <xs:element minOccurs="0" name="OutputContractAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ReplenishmentWallet" nillable="true" type="tns:WalletAccount" />
       <xs:element minOccurs="0" name="ToAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Urgency" type="tns:ExchangeUrgency" />
       <xs:element minOccurs="0" name="WalletPrivateKey" nillable="true" type="xs:string" />
@@ -68,6 +69,13 @@
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="Asset" nillable="true" type="tns:Asset" />
+  <xs:complexType name="WalletAccount">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Address" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="PrivateKey" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="WalletAccount" nillable="true" type="tns:WalletAccount" />
   <xs:simpleType name="ExchangeUrgency">
     <xs:restriction base="xs:string">
       <xs:enumeration value="Level1">
@@ -201,7 +209,6 @@
   <xs:complexType name="GetBalancesResult">
     <xs:sequence>
       <xs:element minOccurs="0" name="Balances" nillable="true" type="tns:ArrayOfBalanceInfo" />
-      <xs:element minOccurs="0" name="Deposits" nillable="true" type="tns:ArrayOfDepositInfo" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="GetBalancesResult" nillable="true" type="tns:GetBalancesResult" />
@@ -215,21 +222,29 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="Asset" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Balance" type="xs:decimal" />
+      <xs:element minOccurs="0" name="BalanceUSD" type="xs:decimal" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="BalanceInfo" nillable="true" type="tns:BalanceInfo" />
-  <xs:complexType name="ArrayOfDepositInfo">
+  <xs:complexType name="ListBalancesResult">
     <xs:sequence>
-      <xs:element minOccurs="0" maxOccurs="unbounded" name="DepositInfo" nillable="true" type="tns:DepositInfo" />
+      <xs:element minOccurs="0" name="Accounts" nillable="true" type="tns:ArrayOfBalanceAccountInfo" />
     </xs:sequence>
   </xs:complexType>
-  <xs:element name="ArrayOfDepositInfo" nillable="true" type="tns:ArrayOfDepositInfo" />
-  <xs:complexType name="DepositInfo">
+  <xs:element name="ListBalancesResult" nillable="true" type="tns:ListBalancesResult" />
+  <xs:complexType name="ArrayOfBalanceAccountInfo">
     <xs:sequence>
-      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
-      <xs:element minOccurs="0" name="Asset" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="Date" type="xs:dateTime" />
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="BalanceAccountInfo" nillable="true" type="tns:BalanceAccountInfo" />
     </xs:sequence>
   </xs:complexType>
-  <xs:element name="DepositInfo" nillable="true" type="tns:DepositInfo" />
+  <xs:element name="ArrayOfBalanceAccountInfo" nillable="true" type="tns:ArrayOfBalanceAccountInfo" />
+  <xs:complexType name="BalanceAccountInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ApiKey" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Balances" nillable="true" type="tns:ArrayOfBalanceInfo" />
+      <xs:element minOccurs="0" name="Email" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Error" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="BalanceAccountInfo" nillable="true" type="tns:BalanceAccountInfo" />
 </xs:schema>
