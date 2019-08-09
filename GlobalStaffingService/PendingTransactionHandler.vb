@@ -161,7 +161,7 @@ Public Class PendingTransactionHandler
                     fromAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromCoinCode, FiatCode, fromAmount).ConfigureAwait(False)
                 End If
                 Dim outputAmount As Decimal = inv.TotalNoFees
-                If P.useIntermediate Then
+                If P.useIntermediate AndAlso toCoin.CoinCode.ToLower <> "btc" Then
                     Dim ip = Await SelectIntermediate()
                     Dim pLst As New List(Of SqlParameter)
                     If String.IsNullOrEmpty(ip.entryWallet) Then
