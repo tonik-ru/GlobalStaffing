@@ -18,7 +18,7 @@ Public Class QbTransactionHandler
             Dim qbOnline As Global.QbOnline.QbMain = New Global.QbOnline.QbMain()
             Dim orders = qbOnline.ConvertDsToSyncOrders(ds)
 
-            Dim expenseOrders = orders.Where(Function(order) order.TransactionType <> 1 _
+            Dim expenseOrders = orders.Where(Function(order) order.TransactionType <> 1 AndAlso order.TransactionType <> 100 _
                                          AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingCategory) _
                                          AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingVendor)).ToList()
             If expenseOrders.Any() Then
@@ -30,6 +30,11 @@ Public Class QbTransactionHandler
                                          AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingVendor)).ToList()
             If depositOrders.Any() Then
                 Await ProcessDepositOrders(depositOrders).ConfigureAwait(False)
+            End If
+
+            Dim destinationOrders = orders.Where(Function(order) order.TransactionType = 100).ToList()
+            If depositOrders.Any() Then
+                Await ProcessDestinationOrders(destinationOrders).ConfigureAwait(False)
             End If
 
         Catch ex As Exception
@@ -91,6 +96,49 @@ Public Class QbTransactionHandler
                     updateParams.Add(New SqlParameter("@accountingError", errorMsg))
                 End If
             End Try
+
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvoice", updateParams.ToArray()).ConfigureAwait(False)
+        Next
+
+    End Function
+
+    Private Async Function ProcessDestinationOrders(intermediateTransactions As List(Of Global.QbOnline.DataItems.SyncOrder)) As Task
+
+        Dim qbOnline As Global.QbOnline.QbMain = New Global.QbOnline.QbMain()
+
+        For Each syncOrder As Global.QbOnline.DataItems.SyncOrder In intermediateTransactions
+            Dim errorMsg As String = String.Empty
+            Dim accountingId As String = String.Empty
+            Dim updateParams As New List(Of SqlParameter)
+            updateParams.Add(New SqlParameter("@id", syncOrder.OrderId))
+            updateParams.Add(New SqlParameter("@customerID", syncOrder.Customer.CustomerId))
+            updateParams.Add(New SqlParameter("@accountingSyncDate", DateTime.Now))
+
+            Try
+                Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token)
+                Dim saleId = qbOnline.InsertSalesReceiptDestinationProfile(qbClient, syncOrder)
+                accountingId += saleId   
+                Try
+                    qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token)
+                    Dim expenceId = qbOnline.InsertPurchaseOrderDestinationProfile(qbClient, syncOrder)
+                    accountingId += $"000{expenceId}"   
+                Catch ex As Exception
+                    errorMsg = ex.Message
+                    If Not Unauthorized(ex.Message) Then
+                        updateParams.Add(New SqlParameter("@accountingError", errorMsg))
+                    End If
+                End Try
+
+            Catch ex As Exception
+                errorMsg = ex.Message
+                If Not Unauthorized(ex.Message) Then
+                    updateParams.Add(New SqlParameter("@accountingError", errorMsg))
+                End If
+            End Try
+
+            If Not String.IsNullOrEmpty(accountingId)
+                updateParams.Add(New SqlParameter("@accountingID ", accountingId)) ' $"Sale:{saleId},Expence:{expenceId}"))
+            End If
 
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvoice", updateParams.ToArray()).ConfigureAwait(False)
         Next

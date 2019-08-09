@@ -16,5 +16,14 @@
             }
             return null;
         }
+
+        public static string Truncate(this string str, int maxLength)
+        {
+            if (!string.IsNullOrEmpty(str) && str.Length > maxLength)
+            {
+                str = str.Substring(0, maxLength).Trim();
+            }
+            return str;
+        }
     }
 }

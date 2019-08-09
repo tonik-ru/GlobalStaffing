@@ -27,7 +27,7 @@ namespace QbOnline.DataItems
         public int? AccountingId { get; set; }
         public List<SyncOrderItem> OrderItems { get; set; }
         public SyncCustomer Customer { get; set; }
-        public DateTime OrderDate { get; set; }
+        public DateTime? OrderDate { get; set; }
         public int coinId { get; set; }
 
         #endregion
@@ -42,7 +42,7 @@ namespace QbOnline.DataItems
                 var syncOrder = new SyncOrder
                 {
                     OrderId = dataRow.Field<int>("id"),
-                    OrderDate = dataRow.Field<DateTime>("invoiceDate"),
+                    OrderDate = dataRow.Field<DateTime?>("invoiceDate"),
                     Discount = dataRow.Field<decimal>("discount"),
                     Shipping = dataRow.Field<decimal>("shipping"),
                     Tax = dataRow.Field<decimal>("tax"),
@@ -57,7 +57,7 @@ namespace QbOnline.DataItems
                     {
                         CompanyId = dataRow.Field<string>("accountingCompany"),
                         Token = dataRow.Field<string>("accountingToken"),
-                        TokenExpireDate = dataRow.Field<DateTime>("accountingTokenExpireDate"),
+                        TokenExpireDate = dataRow.Field<DateTime?>("accountingTokenExpireDate"),
                         CustomerId = dataRow.Field<int>("customerID"),
                         AccountingVendor = dataRow.Field<string>("accountingVendor"),
                         AccountingCategory = dataRow.Field<string>("accountingCategory"),
@@ -71,6 +71,22 @@ namespace QbOnline.DataItems
                                                     Description = i.Field<string>("description")
                                                 })).ToList()
                 };
+
+                if (syncOrder.TransactionType == 100 && !string.IsNullOrEmpty(syncOrder.Customer.AccountingCustomer))
+                {
+                    string[] customerInfo = syncOrder.Customer.AccountingCustomer.Split('|');
+
+                    syncOrder.Customer.Name =  customerInfo[0];
+                    syncOrder.Customer.Company = customerInfo[1];
+                    syncOrder.Customer.Address1 = customerInfo[2];
+                    syncOrder.Customer.Address2 = customerInfo[3];
+                    syncOrder.Customer.City = customerInfo[4];
+                    syncOrder.Customer.State = customerInfo[5];
+                    syncOrder.Customer.Zip = customerInfo[6];
+                    syncOrder.Customer.Country = customerInfo[7];
+                    syncOrder.Customer.Phone = customerInfo[8];
+                    syncOrder.Customer.Email = customerInfo[9];
+                }
 
                 syncOrders.Add(syncOrder);
             }

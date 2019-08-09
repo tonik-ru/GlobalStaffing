@@ -8,6 +8,7 @@ namespace QbOnline.Extensions
     {
         public static IRestResponse ExecuteAndVerify(this IRestClient client, IRestRequest request)
         {
+            client.Proxy = QbMain.InitializeProxy();
             var response = client.Execute(request);
             if (response.Content.IsEmpty() ||
                 (response.StatusCode != HttpStatusCode.OK && response.StatusCode != HttpStatusCode.Created))
@@ -17,5 +18,7 @@ namespace QbOnline.Extensions
             }
             return response;
         }
+
+
     }
 }

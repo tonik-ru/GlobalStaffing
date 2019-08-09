@@ -2,8 +2,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using Intuit.Ipp.Data;
@@ -25,10 +27,30 @@ namespace QbOnline
         public QBOnlineClient InitilizeQbClient(string token, string companyId)
         {
             ClientConfiguration сlientConfiguration = QbHelper.GetClientConfig(companyId);
-
             var qbOnlineClient = new QBOnlineClient(new RequestFactory(), сlientConfiguration);
             qbOnlineClient.GetCurrentToken(token);
+
             return qbOnlineClient;
+        }
+
+        public static IWebProxy InitializeProxy()
+        {
+            var host = ConfigurationManager.AppSettings["ProxyHost"];
+            var port = ConfigurationManager.AppSettings["ProxyPort"];
+            var login = ConfigurationManager.AppSettings["ProxyLogin"];
+            var password = ConfigurationManager.AppSettings["ProxyPassword"];
+
+            IWebProxy proxy;
+
+            if (string.IsNullOrEmpty(host) || string.IsNullOrEmpty(port))
+                return null;
+            else
+                proxy = new WebProxy("zproxy.luminati.io:22225");
+
+            if (!string.IsNullOrEmpty(login) && !string.IsNullOrEmpty(password))
+                proxy.Credentials = new NetworkCredential(login, password);
+
+            return proxy;
         }
 
         public List<QbVendor> GetVendors(QBOnlineClient qbOnlineClient)
@@ -59,11 +81,25 @@ namespace QbOnline
             return provider.InsertPurchaseOrder(context, syncOrder);
         }
 
+        public string InsertPurchaseOrderDestinationProfile(QBOnlineClient qbOnlineClient, DataItems.SyncOrder syncOrder)
+        {
+            var provider = new QbHelper();
+            var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
+            return provider.InsertPurchaseOrderDestinationProfile(context, syncOrder);
+        }
+
         public string InsertSalesReceipt(QBOnlineClient qbOnlineClient, DataItems.SyncOrder syncOrder)
         {
             var provider = new QbHelper();
             var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
             return provider.InsertSalesReceipt(context, syncOrder);
+        }
+
+        public string InsertSalesReceiptDestinationProfile(QBOnlineClient qbOnlineClient, DataItems.SyncOrder syncOrder)
+        {
+            var provider = new QbHelper();
+            var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
+            return provider.InsertSalesReceiptDestinationProfile(context, syncOrder);
         }
 
         public string InsertPayment(QBOnlineClient qbOnlineClient, DataItems.SyncOrder syncOrder)
@@ -86,7 +122,7 @@ namespace QbOnline
         {
 
             AccountTypeEnum t = (AccountTypeEnum)accountType;
-            AccountClassificationEnum c = (AccountClassificationEnum) classification;
+            AccountClassificationEnum c = (AccountClassificationEnum)classification;
 
             var provider = new QbHelper();
             var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);

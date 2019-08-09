@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Specialized;
+using System.Net;
 using System.Web;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -84,7 +85,7 @@ namespace QbOnline.Client
                 {
                     response_type = "code",
                     client_id = Configuration.ClientId,
-                    redirect_uri = Configuration.RedirectUri,
+                    redirect_uri = Configuration.RedirectUri + redirectUrlSuffix,
                     state
                 });
             }
