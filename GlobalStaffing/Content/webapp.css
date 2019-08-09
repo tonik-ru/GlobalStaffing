@@ -378,6 +378,16 @@ td.txID input {padding:4px; width:80px; max-width:100px; text-align:center; font
 .homeInfoBoxBtns {display:table; width:auto; margin:0 auto;}
 .homeInfoBoxBtns a.btn {margin:5px; border-radius:30px; padding-left:30px; padding-right:20px; text-align:center; min-width:120px;}
 
+/* exchange */
+.row.scheduleBoxWrp.exchange {margin-bottom:40px;}
+.row.srchBtnInline > .col > input.btn {margin-top:28px; padding:6px 40px; height:38px;}
+.form_regular.exchange {width:100%; max-width:900px; padding:0; background:#f7f7f7;}
+.form_regular.exchange span {font-size:14px;}
+.form_regular.exchange .exchangeBoxTitleBar {display:table; width:100%; padding:20px 20px 15px 20px; background:white;}
+.form_regular.exchange .exchangeBoxTitleBar span {display:block; padding:3px 0; margin-bottom:0; font-size:13px;}
+.exchangeBoxContent {padding:15px 20px 20px 20px; display:table; width:100%;}
+table.exchTbl tr > td:first-child {font-weight:600; padding-right:10px;}
+
 /* SCE OVERLAYBOX - LIGHTBOX - SHADOWBOX - CUSTOM */
 html.oBoxMobile, html.oBoxMobile > body {overflow:hidden; position:fixed;
 /* Disables pull-to-refresh but allows overscroll glow effects. */

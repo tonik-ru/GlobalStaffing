@@ -35,18 +35,22 @@
     Private Function BuildBox(A As TokensExchangeService.BalanceAccountInfo) As String
         Dim html As New StringBuilder
 
-        html.Append("<div class='form_regular deposit fl cb borderRadius shadow-normal'>" &
-                   "    <h3>Exchange: " & A.ApiKey & "</h3>" &
-                   "    <p>Email: " & A.Email & "</p>" &
-                   "    <div class='dep_widget_funds'")
+        html.Append("<div class='form_regular exchange fl cb borderRadius shadow-normal'>" &
+                    "<div class='exchangeBoxTitleBar'>" &
+                   "    <span class='h5'><strong>Exchange:</strong> " & A.ApiKey & "</span>" &
+                   "    <span><strong>Email:</strong> " & A.Email & "</span>" &
+                   "</div>" &
+                   "<div class='exchangeBoxContent'>" &
+                   "<table class='exchTbl'")
         For Each B As TokensExchangeService.BalanceInfo In A.Balances.Where(Function(x) x.BalanceUSD > 0)
-            html.Append("   <div class='dep_widget_fundsline d'>" &
-                   "            <span>" & B.Asset & "</span>" &
-                   "            <div><span>" & B.Balance & "<span> (" & FormatCurrency(b.BalanceUSD) & ")</span></span></div>" &
-                   "        </div>")
+            html.Append("   <tr>" &
+                   "            <td>" & B.Asset & "</td>" &
+                   "            <td><span>" & B.Balance & "<span> (" & FormatCurrency(B.BalanceUSD) & ")</span></span></td>" &
+                   "        </tr>")
         Next
-        html.Append("    </div>" &
-                   "</div>")
+        html.Append("</table>")
+        html.Append("</div>")
+        html.Append("</div>")
 
         Return html.ToString
     End Function
