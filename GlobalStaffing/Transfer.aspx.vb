@@ -51,7 +51,9 @@ Public Class Transfer
                     End If
                     Response.End()
             End Select
-
+            If String.IsNullOrEmpty(Request.Params("action")) = False Then
+                Exit Sub
+            End If
 
             If Page.IsPostBack = False Then
                 cboProfile.Items.Add(New ListItem("< choose one >", ""))

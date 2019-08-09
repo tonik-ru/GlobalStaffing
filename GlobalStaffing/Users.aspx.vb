@@ -41,7 +41,9 @@ Public Class Users
                     Response.End()
 
             End Select
-
+            If String.IsNullOrEmpty(Request.Params("action")) = False Then
+                Exit Sub
+            End If
 
             If Page.IsPostBack = False Then
                 html.Append(

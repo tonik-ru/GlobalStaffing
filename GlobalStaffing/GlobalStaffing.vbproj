@@ -201,6 +201,7 @@
     <Content Include="Contact.aspx" />
     <Content Include="Content\images\home-bannerbg.png" />
     <Content Include="Deposits.aspx" />
+    <Content Include="Exchanges.aspx" />
     <Content Include="invoiceitemtemplate.html" />
     <Content Include="invoicetemplate.html" />
     <Content Include="logo.png" />
@@ -308,6 +309,13 @@
     </Compile>
     <Compile Include="Deposits.aspx.vb">
       <DependentUpon>Deposits.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="Exchanges.aspx.designer.vb">
+      <DependentUpon>Exchanges.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Exchanges.aspx.vb">
+      <DependentUpon>Exchanges.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="Privacy.aspx.designer.vb">

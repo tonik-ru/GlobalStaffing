@@ -43,6 +43,9 @@ Namespace TokensExchangeService
         Private ExchangeField As TokensExchangeService.Exchange
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExchangeAccountToUseField As TokensExchangeService.ExchangeAccountUseType
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ExchangeApiKeyField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -149,6 +152,19 @@ Namespace TokensExchangeService
                 If (Me.ExchangeField.Equals(value) <> true) Then
                     Me.ExchangeField = value
                     Me.RaisePropertyChanged("Exchange")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExchangeAccountToUse() As TokensExchangeService.ExchangeAccountUseType
+            Get
+                Return Me.ExchangeAccountToUseField
+            End Get
+            Set
+                If (Me.ExchangeAccountToUseField.Equals(value) <> true) Then
+                    Me.ExchangeAccountToUseField = value
+                    Me.RaisePropertyChanged("ExchangeAccountToUse")
                 End If
             End Set
         End Property
@@ -391,6 +407,17 @@ Namespace TokensExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         Coinbase = 2
+    End Enum
+    
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="ExchangeAccountUseType", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
+    Public Enum ExchangeAccountUseType As Integer
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        UseSpecified = 0
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        UseCarousel = 1
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -1088,9 +1115,6 @@ Namespace TokensExchangeService
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private BalancesField() As TokensExchangeService.BalanceInfo
         
-        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private DepositsField() As TokensExchangeService.DepositInfo
-        
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
             Get
@@ -1110,19 +1134,6 @@ Namespace TokensExchangeService
                 If (Object.ReferenceEquals(Me.BalancesField, value) <> true) Then
                     Me.BalancesField = value
                     Me.RaisePropertyChanged("Balances")
-                End If
-            End Set
-        End Property
-        
-        <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Deposits() As TokensExchangeService.DepositInfo()
-            Get
-                Return Me.DepositsField
-            End Get
-            Set
-                If (Object.ReferenceEquals(Me.DepositsField, value) <> true) Then
-                    Me.DepositsField = value
-                    Me.RaisePropertyChanged("Deposits")
                 End If
             End Set
         End Property
@@ -1153,6 +1164,9 @@ Namespace TokensExchangeService
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private BalanceField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private BalanceUSDField As Decimal
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -1190,6 +1204,19 @@ Namespace TokensExchangeService
             End Set
         End Property
         
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property BalanceUSD() As Decimal
+            Get
+                Return Me.BalanceUSDField
+            End Get
+            Set
+                If (Me.BalanceUSDField.Equals(value) <> true) Then
+                    Me.BalanceUSDField = value
+                    Me.RaisePropertyChanged("BalanceUSD")
+                End If
+            End Set
+        End Property
+        
         Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
         
         Protected Sub RaisePropertyChanged(ByVal propertyName As String)
@@ -1202,9 +1229,9 @@ Namespace TokensExchangeService
     
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
-     System.Runtime.Serialization.DataContractAttribute(Name:="DepositInfo", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="ListBalancesResult", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
      System.SerializableAttribute()>  _
-    Partial Public Class DepositInfo
+    Partial Public Class ListBalancesResult
         Inherits Object
         Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
         
@@ -1212,13 +1239,7 @@ Namespace TokensExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private AmountField As Decimal
-        
-        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private AssetField As String
-        
-        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private DateField As Date
+        Private AccountsField() As TokensExchangeService.BalanceAccountInfo
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -1231,40 +1252,109 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Amount() As Decimal
+        Public Property Accounts() As TokensExchangeService.BalanceAccountInfo()
             Get
-                Return Me.AmountField
+                Return Me.AccountsField
             End Get
             Set
-                If (Me.AmountField.Equals(value) <> true) Then
-                    Me.AmountField = value
-                    Me.RaisePropertyChanged("Amount")
+                If (Object.ReferenceEquals(Me.AccountsField, value) <> true) Then
+                    Me.AccountsField = value
+                    Me.RaisePropertyChanged("Accounts")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="BalanceAccountInfo", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class BalanceAccountInfo
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ApiKeyField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private BalancesField() As TokensExchangeService.BalanceInfo
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private EmailField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ErrorField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ApiKey() As String
+            Get
+                Return Me.ApiKeyField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ApiKeyField, value) <> true) Then
+                    Me.ApiKeyField = value
+                    Me.RaisePropertyChanged("ApiKey")
                 End If
             End Set
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Asset() As String
+        Public Property Balances() As TokensExchangeService.BalanceInfo()
             Get
-                Return Me.AssetField
+                Return Me.BalancesField
             End Get
             Set
-                If (Object.ReferenceEquals(Me.AssetField, value) <> true) Then
-                    Me.AssetField = value
-                    Me.RaisePropertyChanged("Asset")
+                If (Object.ReferenceEquals(Me.BalancesField, value) <> true) Then
+                    Me.BalancesField = value
+                    Me.RaisePropertyChanged("Balances")
                 End If
             End Set
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property [Date]() As Date
+        Public Property Email() As String
             Get
-                Return Me.DateField
+                Return Me.EmailField
             End Get
             Set
-                If (Me.DateField.Equals(value) <> true) Then
-                    Me.DateField = value
-                    Me.RaisePropertyChanged("Date")
+                If (Object.ReferenceEquals(Me.EmailField, value) <> true) Then
+                    Me.EmailField = value
+                    Me.RaisePropertyChanged("Email")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property [Error]() As String
+            Get
+                Return Me.ErrorField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ErrorField, value) <> true) Then
+                    Me.ErrorField = value
+                    Me.RaisePropertyChanged("Error")
                 End If
             End Set
         End Property
@@ -1312,6 +1402,12 @@ Namespace TokensExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetBalances", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetBalancesResponse")>  _
         Function GetBalancesAsync(ByVal req As TokensExchangeService.GetBalancesRequest) As System.Threading.Tasks.Task(Of TokensExchangeService.GetBalancesResult)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ListBinanceBalances", ReplyAction:="http://tempuri.org/ITokensExchangeService/ListBinanceBalancesResponse")>  _
+        Function ListBinanceBalances() As TokensExchangeService.ListBalancesResult
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ListBinanceBalances", ReplyAction:="http://tempuri.org/ITokensExchangeService/ListBinanceBalancesResponse")>  _
+        Function ListBinanceBalancesAsync() As System.Threading.Tasks.Task(Of TokensExchangeService.ListBalancesResult)
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -1383,6 +1479,14 @@ Namespace TokensExchangeService
         
         Public Function GetBalancesAsync(ByVal req As TokensExchangeService.GetBalancesRequest) As System.Threading.Tasks.Task(Of TokensExchangeService.GetBalancesResult) Implements TokensExchangeService.ITokensExchangeService.GetBalancesAsync
             Return MyBase.Channel.GetBalancesAsync(req)
+        End Function
+        
+        Public Function ListBinanceBalances() As TokensExchangeService.ListBalancesResult Implements TokensExchangeService.ITokensExchangeService.ListBinanceBalances
+            Return MyBase.Channel.ListBinanceBalances
+        End Function
+        
+        Public Function ListBinanceBalancesAsync() As System.Threading.Tasks.Task(Of TokensExchangeService.ListBalancesResult) Implements TokensExchangeService.ITokensExchangeService.ListBinanceBalancesAsync
+            Return MyBase.Channel.ListBinanceBalancesAsync
         End Function
     End Class
 End Namespace

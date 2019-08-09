@@ -64,6 +64,7 @@ Public Class SiteMaster
             Dim userPopup As String = "<div class='userSettingsPopup'>" &
                 If(SessionBasket.CurrentVisitor?.Customer?.User?.AllowUsers OrElse SessionBasket.CurrentVisitor?.Customer?.User?.SuperUser, "<a href='/Users'>Edit Users</a>", "") &
                 "<a href='/settings'>Settings</a>" &
+                If(SessionBasket.CurrentVisitor?.Customer?.User?.SuperUser, "<a href='/Exchanges'>Exchanges</a>", "") &
                 "<a href='/?logoff=1' class='logoff'>Logoff</a></div>"
             WelcomeText = "<div id='WelcomeName'><span class='wnusersspn'>Welcome <a href='/Users' class='wnuserslnk'>" & WelcomeText & "</a>" & userPopup & "</span></div>" '<a href='/?logoff=1' class='badge badge-primary' data-tooltip='Logoff' ><svg class='icon-power-off'><use xlink:href='/Content/icons/icons.svg#icon-power-off'></use></svg></a>
             phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.Customer.Name & "</span>"))

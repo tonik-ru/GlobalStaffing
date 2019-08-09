@@ -1,0 +1,54 @@
+﻿Public Class Exchanges
+    Inherits PageBase
+
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+        Try
+            Dim html As New StringBuilder
+
+            Select Case Request.Params("action")
+                Case "edit"
+                    Response.Clear()
+            End Select
+            If String.IsNullOrEmpty(Request.Params("action")) = False Then
+                Exit Sub
+            End If
+
+
+            Dim client As New TokensExchangeService.TokensExchangeServiceClient
+            Dim accounts As TokensExchangeService.BalanceAccountInfo() = client.ListBinanceBalances.Accounts
+
+            For Each A As TokensExchangeService.BalanceAccountInfo In accounts
+                If A.Balances.FirstOrDefault(Function(x) x.BalanceUSD > 0) IsNot Nothing _
+                    AndAlso (cboAsset.SelectedValue = "" OrElse A.Balances.FirstOrDefault(Function(x) x.Asset = cboAsset.SelectedValue AndAlso x.BalanceUSD > 0) IsNot Nothing) _
+                    AndAlso (Val(txtBalance.Text) = 0 OrElse A.Balances.FirstOrDefault(Function(x) x.BalanceUSD >= Val(txtBalance.Text)) IsNot Nothing) Then
+                    html.Append(BuildBox(A))
+                End If
+            Next
+
+            phList.Controls.Add(New LiteralControl(html.ToString))
+
+        Catch ex As Exception
+            Master.ShowSystemError(ex.ToString)
+        End Try
+    End Sub
+
+    Private Function BuildBox(A As TokensExchangeService.BalanceAccountInfo) As String
+        Dim html As New StringBuilder
+
+        html.Append("<div class='form_regular deposit fl cb borderRadius shadow-normal'>" &
+                   "    <h3>Exchange: " & A.ApiKey & "</h3>" &
+                   "    <p>Email: " & A.Email & "</p>" &
+                   "    <div class='dep_widget_funds'")
+        For Each B As TokensExchangeService.BalanceInfo In A.Balances.Where(Function(x) x.BalanceUSD > 0)
+            html.Append("   <div class='dep_widget_fundsline d'>" &
+                   "            <span>" & B.Asset & "</span>" &
+                   "            <div><span>" & B.Balance & "<span> (" & FormatCurrency(b.BalanceUSD) & ")</span></span></div>" &
+                   "        </div>")
+        Next
+        html.Append("    </div>" &
+                   "</div>")
+
+        Return html.ToString
+    End Function
+
+End Class

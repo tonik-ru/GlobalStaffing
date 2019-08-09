@@ -62,6 +62,12 @@
   <wsdl:message name="ITokensExchangeService_GetBalances_OutputMessage">
     <wsdl:part name="parameters" element="tns:GetBalancesResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_ListBinanceBalances_InputMessage">
+    <wsdl:part name="parameters" element="tns:ListBinanceBalances" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_ListBinanceBalances_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ListBinanceBalancesResponse" />
+  </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
@@ -82,6 +88,10 @@
     <wsdl:operation name="GetBalances">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetBalances" message="tns:ITokensExchangeService_GetBalances_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetBalancesResponse" message="tns:ITokensExchangeService_GetBalances_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ListBinanceBalances">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/ListBinanceBalances" message="tns:ITokensExchangeService_ListBinanceBalances_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/ListBinanceBalancesResponse" message="tns:ITokensExchangeService_ListBinanceBalances_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpsBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -125,6 +135,15 @@
     </wsdl:operation>
     <wsdl:operation name="GetBalances">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetBalances" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListBinanceBalances">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/ListBinanceBalances" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

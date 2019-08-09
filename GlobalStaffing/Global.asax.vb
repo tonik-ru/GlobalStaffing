@@ -29,7 +29,7 @@ Public Class Global_asax
             Context.Session.Item("hit") = Now
 
             Select Case Request.Url.AbsolutePath
-                Case "/Transfer", "/Profiles", "/Recipient", "/Schedule", "/Transactions", "/Users", "/Deposits", "/Settings"
+                Case "/Transfer", "/Profiles", "/Recipient", "/Schedule", "/Transactions", "/Users", "/Deposits", "/Settings", "/Exchanges"
 
                     If SessionBasket.CurrentVisitor.IsLoggedIn = False Then
                         SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
@@ -77,6 +77,15 @@ Public Class Global_asax
                     If U.SuperUser = False AndAlso U.AllowInvoices = False AndAlso U.AllowInternalInvoices = False Then
                         Select Case Request.Url.AbsolutePath
                             Case "/Transactions"
+                                SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
+                                Response.Redirect("~/Login?permission=0", True)
+                                Exit Sub
+                        End Select
+                    End If
+
+                    If U.SuperUser = False Then
+                        Select Case Request.Url.AbsolutePath
+                            Case "/Exchanges"
                                 SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
                                 Response.Redirect("~/Login?permission=0", True)
                                 Exit Sub

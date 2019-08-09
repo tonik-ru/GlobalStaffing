@@ -11,6 +11,7 @@ Public Class WebForm1
         code = Request.QueryString("code")
 
         If company <> "" AndAlso code <> "" Then
+            Response.Clear()
             Try
                 Dim token As String = (New QbOnline.QbMain).GetTokenWithCode(company, code)
 
@@ -25,13 +26,12 @@ Public Class WebForm1
                             SessionBasket.ResetQbClientCache(DT.Rows(0).Item("accountingCompanyPublic"))
                             SessionBasket.ResetQbClientCache(DT.Rows(0).Item("accountingCompanyPrivate"))
                         Case 3 'sale
-                            Response.Write("<p>Tokent saved successfully </p>" & company)
                     End Select
+                    Response.Write("<p>Tokent saved successfully. Company:</p>" & company)
                 Else
-                    Response.Write("<p>Tokent couldn't be updated for </p>" & company)
+                    Response.Write("<p>Tokent couldn't be updated: for </p>" & company)
                 End If
 
-                Response.Clear()
             Catch ex As Exception
                 Response.Write("<p>ERROR</p>" & ex.ToString)
             End Try
