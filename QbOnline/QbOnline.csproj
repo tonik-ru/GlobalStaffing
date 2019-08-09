@@ -41,63 +41,63 @@
   <ItemGroup>
     <Reference Include="Intuit.Ipp.Core, Version=8.0.0.1, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\IppDotNetSdkForQuickBooksApiV3.7.5.3-stable\lib\net461\Intuit.Ipp.Core.dll</HintPath>
+      <HintPath>Resources\Intuit.Ipp.Core.dll</HintPath>
     </Reference>
     <Reference Include="Intuit.Ipp.Data, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\IppDotNetSdkForQuickBooksApiV3.7.5.3-stable\lib\net461\Intuit.Ipp.Data.dll</HintPath>
+      <HintPath>Resources\Intuit.Ipp.Data.dll</HintPath>
     </Reference>
-    <Reference Include="Intuit.Ipp.DataService, Version=7.5.3.0, Culture=neutral, processorArchitecture=MSIL">
+    <Reference Include="Intuit.Ipp.DataService, Version=8.0.0.1, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\IppDotNetSdkForQuickBooksApiV3.7.5.3-stable\lib\net461\Intuit.Ipp.DataService.dll</HintPath>
+      <HintPath>Resources\Intuit.Ipp.DataService.dll</HintPath>
     </Reference>
     <Reference Include="Intuit.Ipp.Diagnostics, Version=8.0.0.1, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\IppDotNetSdkForQuickBooksApiV3.7.5.3-stable\lib\net461\Intuit.Ipp.Diagnostics.dll</HintPath>
+      <HintPath>Resources\Intuit.Ipp.Diagnostics.dll</HintPath>
     </Reference>
-    <Reference Include="Intuit.Ipp.EntitlementService, Version=7.5.3.0, Culture=neutral, processorArchitecture=MSIL">
+    <Reference Include="Intuit.Ipp.EntitlementService, Version=8.0.0.1, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\IppDotNetSdkForQuickBooksApiV3.7.5.3-stable\lib\net461\Intuit.Ipp.EntitlementService.dll</HintPath>
+      <HintPath>Resources\Intuit.Ipp.EntitlementService.dll</HintPath>
     </Reference>
     <Reference Include="Intuit.Ipp.Exception, Version=8.0.0.1, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\IppDotNetSdkForQuickBooksApiV3.7.5.3-stable\lib\net461\Intuit.Ipp.Exception.dll</HintPath>
+      <HintPath>Resources\Intuit.Ipp.Exception.dll</HintPath>
     </Reference>
-    <Reference Include="Intuit.Ipp.GlobalTaxService, Version=7.5.3.0, Culture=neutral, processorArchitecture=MSIL">
+    <Reference Include="Intuit.Ipp.GlobalTaxService, Version=8.0.0.1, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\IppDotNetSdkForQuickBooksApiV3.7.5.3-stable\lib\net461\Intuit.Ipp.GlobalTaxService.dll</HintPath>
+      <HintPath>Resources\Intuit.Ipp.GlobalTaxService.dll</HintPath>
     </Reference>
-    <Reference Include="Intuit.Ipp.OAuth2PlatformClient, Version=7.5.3.0, Culture=neutral, processorArchitecture=MSIL">
+    <Reference Include="Intuit.Ipp.OAuth2PlatformClient, Version=8.0.0.1, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\IppDotNetSdkForQuickBooksApiV3.7.5.3-stable\lib\net461\Intuit.Ipp.OAuth2PlatformClient.dll</HintPath>
+      <HintPath>Resources\Intuit.Ipp.OAuth2PlatformClient.dll</HintPath>
     </Reference>
-    <Reference Include="Intuit.Ipp.QueryFilter, Version=7.5.3.0, Culture=neutral, processorArchitecture=MSIL">
+    <Reference Include="Intuit.Ipp.QueryFilter, Version=8.0.0.1, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\IppDotNetSdkForQuickBooksApiV3.7.5.3-stable\lib\net461\Intuit.Ipp.QueryFilter.dll</HintPath>
+      <HintPath>Resources\Intuit.Ipp.QueryFilter.dll</HintPath>
     </Reference>
-    <Reference Include="Intuit.Ipp.ReportService, Version=7.5.3.0, Culture=neutral, processorArchitecture=MSIL">
+    <Reference Include="Intuit.Ipp.ReportService, Version=8.0.0.1, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\IppDotNetSdkForQuickBooksApiV3.7.5.3-stable\lib\net461\Intuit.Ipp.ReportService.dll</HintPath>
+      <HintPath>Resources\Intuit.Ipp.ReportService.dll</HintPath>
     </Reference>
     <Reference Include="Intuit.Ipp.Retry, Version=8.0.0.1, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\IppDotNetSdkForQuickBooksApiV3.7.5.3-stable\lib\net461\Intuit.Ipp.Retry.dll</HintPath>
+      <HintPath>Resources\Intuit.Ipp.Retry.dll</HintPath>
     </Reference>
     <Reference Include="Intuit.Ipp.Security, Version=8.0.0.1, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\IppDotNetSdkForQuickBooksApiV3.7.5.3-stable\lib\net461\Intuit.Ipp.Security.dll</HintPath>
+      <HintPath>Resources\Intuit.Ipp.Security.dll</HintPath>
     </Reference>
     <Reference Include="Intuit.Ipp.Utility, Version=8.0.0.1, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\IppDotNetSdkForQuickBooksApiV3.7.5.3-stable\lib\net461\Intuit.Ipp.Utility.dll</HintPath>
+      <HintPath>Resources\Intuit.Ipp.Utility.dll</HintPath>
     </Reference>
-    <Reference Include="Intuit.Ipp.WebHooksService, Version=7.5.3.0, Culture=neutral, processorArchitecture=MSIL">
+    <Reference Include="Intuit.Ipp.WebHooksService, Version=8.0.0.1, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\IppDotNetSdkForQuickBooksApiV3.7.5.3-stable\lib\net461\Intuit.Ipp.WebHooksService.dll</HintPath>
+      <HintPath>Resources\Intuit.Ipp.WebHooksService.dll</HintPath>
     </Reference>
-    <Reference Include="IppDotNetSdkForQuickBooksApiV3, Version=7.5.3.0, Culture=neutral, processorArchitecture=MSIL">
+    <Reference Include="IppDotNetSdkForQuickBooksApiV3, Version=8.0.0.1, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\packages\IppDotNetSdkForQuickBooksApiV3.7.5.3-stable\lib\net461\IppDotNetSdkForQuickBooksApiV3.dll</HintPath>
+      <HintPath>Resources\IppDotNetSdkForQuickBooksApiV3.dll</HintPath>
     </Reference>
     <Reference Include="Newtonsoft.Json, Version=6.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
@@ -147,7 +147,23 @@
     <None Include="App.config" />
     <None Include="packages.config" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <Content Include="Resources\Intuit.Ipp.Core.dll" />
+    <Content Include="Resources\Intuit.Ipp.Data.dll" />
+    <Content Include="Resources\Intuit.Ipp.DataService.dll" />
+    <Content Include="Resources\Intuit.Ipp.Diagnostics.dll" />
+    <Content Include="Resources\Intuit.Ipp.EntitlementService.dll" />
+    <Content Include="Resources\Intuit.Ipp.Exception.dll" />
+    <Content Include="Resources\Intuit.Ipp.GlobalTaxService.dll" />
+    <Content Include="Resources\Intuit.Ipp.OAuth2PlatformClient.dll" />
+    <Content Include="Resources\Intuit.Ipp.QueryFilter.dll" />
+    <Content Include="Resources\Intuit.Ipp.ReportService.dll" />
+    <Content Include="Resources\Intuit.Ipp.Retry.dll" />
+    <Content Include="Resources\Intuit.Ipp.Security.dll" />
+    <Content Include="Resources\Intuit.Ipp.Utility.dll" />
+    <Content Include="Resources\Intuit.Ipp.WebHooksService.dll" />
+    <Content Include="Resources\IppDotNetSdkForQuickBooksApiV3.dll" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
