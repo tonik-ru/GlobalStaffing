@@ -44,6 +44,7 @@ Public Class Eth
     End Sub
 
     Friend Shared Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin) As Task(Of BigInteger)
+        If coin.CoinCode.ToLower = "btc" Then Return 0
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         Dim result As BigInteger
         If coin.CoinCode.ToLower = "eth" Then
@@ -56,6 +57,7 @@ Public Class Eth
     End Function
 
     Friend Shared Async Function GetTransactionStatusAsync(txID As String, coin As CryptoCoin) As Task(Of Integer)
+        If coin.CoinCode.ToLower = "btc" Then Return 0
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         Dim T = Await web3.Eth.Transactions.GetTransactionByHash.SendRequestAsync(txID)
         If T Is Nothing Then Return 3 ' Cancelled
@@ -66,6 +68,7 @@ Public Class Eth
     End Function
 
     Friend Shared Async Function GetEstimateTransactionFeeAsync(toAddress As String, coin As CryptoCoin, amount As Decimal) As Task(Of BigInteger)
+        If coin.CoinCode.ToLower = "btc" Then Return 0
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         Dim gasPrice = (Await web3.Eth.GasPrice.SendRequestAsync().ConfigureAwait(False)).Value
         Dim estimate As BigInteger
@@ -78,6 +81,7 @@ Public Class Eth
     End Function
 
     Friend Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal) As Task(Of TransferEvent)
+        If coin.CoinCode.ToLower = "btc" Then Return Nothing
         Dim account As New Account(privateKey)
         Dim web3 As New Web3(account, Url, Nothing, AuthenticationHeader)
         Dim result As TransactionReceipt = Nothing
@@ -151,6 +155,7 @@ Public Class Eth
     Private Shared DecimalsLock As New SemaphoreSlim(1, 1)
 
     Public Shared Async Function GetDecimalsAsync(coin As CryptoCoin) As Task
+        If coin.CoinCode.ToLower = "btc" Then Return
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
 
         Await DecimalsLock.WaitAsync().ConfigureAwait(False)
@@ -167,6 +172,8 @@ Public Class Eth
     End Function
 
     Public Shared Async Function GetNewTransactionsForCoinAsync(incomingAddress As String, coin As CryptoCoin, startDate As Date, startBlock As BigInteger) As Task(Of IEnumerable(Of TransferEvent))
+        If coin.CoinCode.ToLower = "btc" Then Return New List(Of TransferEvent)
+
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
 
         If coin.Decimals < 0 Then
@@ -231,6 +238,7 @@ Public Class Eth
     End Function
 
     Private Shared Async Function GetIncomingTransactionsAsync(incomingAddress As String, startblock As BigInteger, coin As CryptoCoin, web3 As Web3, blockCount As BigInteger) As Task(Of List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO)))
+        If coin.CoinCode.ToLower = "btc" Then Return New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
         Dim events = web3.Eth.GetEvent(Of TransferEventDTO)(coin.ContractAddress)
         Dim fromBlock As New Nethereum.RPC.Eth.DTOs.BlockParameter(startblock)
         Dim toBlock As Nethereum.RPC.Eth.DTOs.BlockParameter = Nothing
