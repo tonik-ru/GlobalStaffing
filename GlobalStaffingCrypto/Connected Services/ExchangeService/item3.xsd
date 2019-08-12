@@ -22,6 +22,7 @@
       <xs:element minOccurs="0" name="Urgency" type="tns:ExchangeUrgency" />
       <xs:element minOccurs="0" name="WalletPrivateKey" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="WithdrawToBank" type="xs:boolean" />
+      <xs:element minOccurs="0" name="WithdrawToBankProxy" nillable="true" type="tns:ProxyAccount" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="CreateExchangeTaskRequest" nillable="true" type="tns:CreateExchangeTaskRequest" />
@@ -109,6 +110,15 @@
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="ExchangeUrgency" nillable="true" type="tns:ExchangeUrgency" />
+  <xs:complexType name="ProxyAccount">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Address" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Password" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="RawData" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="UserName" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ProxyAccount" nillable="true" type="tns:ProxyAccount" />
   <xs:complexType name="CreateExchangeTaskResult">
     <xs:sequence>
       <xs:element minOccurs="0" name="EstimatedFinishDate" type="xs:dateTime" />
@@ -177,6 +187,7 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="Exchange" type="tns:Exchange" />
       <xs:element minOccurs="0" name="ExchangeApi" nillable="true" type="tns:ExchangeApi" />
+      <xs:element minOccurs="0" name="Proxy" nillable="true" type="tns:ProxyAccount" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="ListBankAccountsRequest" nillable="true" type="tns:ListBankAccountsRequest" />
@@ -203,6 +214,7 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="Exchange" type="tns:Exchange" />
       <xs:element minOccurs="0" name="ExchangeApi" nillable="true" type="tns:ExchangeApi" />
+      <xs:element minOccurs="0" name="Proxy" nillable="true" type="tns:ProxyAccount" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="GetBalancesRequest" nillable="true" type="tns:GetBalancesRequest" />

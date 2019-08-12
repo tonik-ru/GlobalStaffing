@@ -206,7 +206,7 @@ Public Class PendingTransactionHandler
                     rPrivateKey = EthReplenishment.PrivateKey
                 End If
 
-                Dim result = Await Crypto.Exchange(fromAddress, PrivateKey, destAddress, fromCoin, toCoin, Now.AddDays(7), transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKeyID, True, P.withdrawBankID, P.useIntermediate, rAddress, rPrivateKey).ConfigureAwait(False)
+                Dim result = Await Crypto.Exchange(fromAddress, PrivateKey, destAddress, fromCoin, toCoin, Now.AddDays(7), transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKeyID, True, P.withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy).ConfigureAwait(False)
                 Dim pList As New List(Of SqlParameter)
                 pList.Add(New SqlParameter("@id", id))
                 pList.Add(New SqlParameter("@customerID", CustomerID))

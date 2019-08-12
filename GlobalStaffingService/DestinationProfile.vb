@@ -18,6 +18,7 @@ Public Class DestinationProfile
         End Try
         withdrawExchangeID = GlobalStaffing.Common.ConvertInteger(R("withdrawExchangeID"))
         withdrawBankID = GlobalStaffing.Common.ConvertInteger(R("withdrawBankID"))
+        withdrawProxy = GlobalStaffing.Common.ConvertString(R("withdrawProxy"))
         toAddress = GlobalStaffing.Common.ConvertString(R("destinationWallet"))
         toCoinCode = GlobalStaffing.Common.ConvertString(R("toCoinCode"))
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
@@ -34,6 +35,7 @@ Public Class DestinationProfile
     Public Property withdrawSecretKeyID As String
     Public Property withdrawExchangeID As Integer
     Public Property withdrawBankID As String
+    Public Property withdrawProxy As String
     Public Property toAddress As String
     Public Property toCoinCode As String
     Public Property createDate As Date
