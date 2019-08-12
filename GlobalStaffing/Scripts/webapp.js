@@ -157,6 +157,7 @@ function profilesEditXtra() {
     var txtAPIkey = document.getElementById("txtAPIkey");
     var txtSecretKey = document.getElementById("txtSecretKey");
     var cboBank = document.getElementById("cboBank");
+    var txtProxy = document.getElementById("txtProxy");
     if (cboType) {
         var selType = cboType.options[cboType.selectedIndex].value;
         if (selType == "1") {
@@ -168,11 +169,14 @@ function profilesEditXtra() {
             txtSecretKey.value = "";
             cboBank.setAttribute("disabled", "disabled");
             cboBank.value = "";
+            txtProxy.setAttribute("disabled", "disabled");
+            txtProxy.value = "";
         } else {
             cboWdrExchange.removeAttribute("disabled");
             txtAPIkey.removeAttribute("disabled");
             txtSecretKey.removeAttribute("disabled");
             cboBank.removeAttribute("disabled");
+            txtProxy.removeAttribute("disabled");
         }
         if (cboWdrExchange) {
             var selWdrl = cboWdrExchange.options[cboWdrExchange.selectedIndex].value;
@@ -183,10 +187,13 @@ function profilesEditXtra() {
                 txtSecretKey.value = "";
                 cboBank.setAttribute("disabled", "disabled");
                 cboBank.value = "";
+                txtProxy.setAttribute("disabled", "disabled");
+                txtProxy.value = "";
             } else {
                 txtAPIkey.removeAttribute("disabled");
                 txtSecretKey.removeAttribute("disabled");
                 cboBank.removeAttribute("disabled");
+                txtProxy.removeAttribute("disabled");
             }
         }
     }
@@ -254,10 +261,16 @@ function gridEditSave(x, id, formID, action) {
                     let errorBox = document.querySelector(".OverlayBoxWrapper").querySelector("#errorMessage");
                     if (errorBox) { errorBox.innerHTML = ""; }
                     error.forEach(function (el) {
-                        document.getElementById(el.ID).classList.add("error");
-                        if (errorBox) {
-                            errorBox.innerHTML += "<span>" + el.Value + "</span>";
+                        if (el != null && el.ID != "critical") {
+                            document.getElementById(el.ID).classList.add("error");
+                            if (errorBox) {
+                                errorBox.innerHTML += "<span>" + el.Value + "</span>";
+                            }
                         }
+                        else if (el != null && el.ID == "critical") {
+                            alert(el.Value);
+                        }
+
                     });
                 }
             });

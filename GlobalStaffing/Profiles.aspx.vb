@@ -24,7 +24,7 @@ Public Class Profiles
                     Response.Clear()
 
                     SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
-                                , Request.Params("cboPublicAddress"), Request.Params("cboType"), Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank") _
+                                , Request.Params("cboPublicAddress"), Request.Params("cboType"), Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank"), Request.Params("txtProxy") _
                                 , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("txtSalesQB"))
 
                     Response.End()
@@ -32,18 +32,18 @@ Public Class Profiles
                     Response.Clear()
 
                     SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
-                                , Request.Params("cboPublicAddress"), -1, Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank") _
+                                , Request.Params("cboPublicAddress"), -1, Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank"), Request.Params("txtProxy") _
                                 , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("txtSalesQB"))
 
                     Response.End()
                 Case "bankAccount"
                     Response.Clear()
-                    Response.Write(GetBankAccountsString(Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("id"), ""))
+                    Response.Write(GetBankAccountsString(Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("txtProxy"), Request.Params("id"), ""))
                     Response.End()
                 Case "qbURL"
                     Response.Clear()
                     If SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
-                                                    , Request.Params("cboPublicAddress"), Request.Params("cboType"), Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank") _
+                                                    , Request.Params("cboPublicAddress"), Request.Params("cboType"), Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank"), Request.Params("txtProxy") _
                                                     , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("txtSalesQB")) Then
 
                         Response.Clear()
@@ -87,7 +87,7 @@ Public Class Profiles
 
     End Sub
 
-    Private Function GetBankAccountsString(apiK As String, secretK As String, ID As String, SelectedValue As String) As String
+    Private Function GetBankAccountsString(apiK As String, secretK As String, Proxy As String, ID As String, SelectedValue As String) As String
         Dim output As String = ""
         Dim secretKey As String = ""
         Dim list As List(Of DataItem) = Nothing
@@ -99,7 +99,7 @@ Public Class Profiles
                 secretKey = rows(0)("withdrawsecretKeyID").ToString
             End If
         End If
-        If secretKey <> "" Then
+        If secretKey <> "" AndAlso apiK <> "" Then
             Try
                 list = SessionBasket.ExchangeBankAccounts(apiK, secretKey)
             Catch ex As Exception
@@ -204,10 +204,11 @@ Public Class Profiles
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawalExchange' name='cboWithdrawalExchange' onChange='profilesEditXtra()' class='form-control'><option value=''>None</option>")
         html.Append("<option value='1' " & If(R("withdrawExchangeID").ToString = "1", " selected='selected' ", "") & ">Coinbase</Option>")
         html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Proxy:</label><div class='col-sm-9'><input type='text' id='txtProxy' name='txtProxy' class='form-control' value='" & R("withdrawProxy").ToString & "' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("withdrawapiKey").ToString & "' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secrect Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'><select id='cboBank' name='cboBank' class='form-control'>")
-        html.Append(GetBankAccountsString(R("withdrawapiKey").ToString, R("withdrawsecretKeyID").ToString, R("id").ToString, R("withdrawBankID").ToString))
+        html.Append(GetBankAccountsString(R("withdrawapiKey").ToString, R("withdrawsecretKeyID").ToString, R("withdrawProxy").ToString, R("id").ToString, R("withdrawBankID").ToString))
         html.Append("</select></div></div>")
 
 
@@ -222,7 +223,7 @@ Public Class Profiles
     End Function
 
 
-    Private Function SaveProfile(Id As Integer, Name As String, Description As String, AddressID As String, PublicAddressID As String, TypeID As String, ExchangeID As String, APIKey As String, SecretKey As String, withdrawBankID As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String, useIntermediate As String, accountingCompanySale As String) As Boolean
+    Private Function SaveProfile(Id As Integer, Name As String, Description As String, AddressID As String, PublicAddressID As String, TypeID As String, ExchangeID As String, APIKey As String, SecretKey As String, withdrawBankID As String, withdrawProxy As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String, useIntermediate As String, accountingCompanySale As String) As Boolean
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1
 
@@ -287,6 +288,7 @@ Public Class Profiles
             params.Add(New SqlParameter("@withdrawAPIKey", APIKey))
             If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@withdrawSecretKeyID", SecretKey))
             params.Add(New SqlParameter("@withdrawBankID", withdrawBankID))
+            params.Add(New SqlParameter("@withdrawProxy", withdrawProxy))
             params.Add(New SqlParameter("@destinationWallet", Wallet))
             params.Add(New SqlParameter("@toCoinCode", CoinCode))
             params.Add(New SqlParameter("@fiatLimit7day", Limit7))
