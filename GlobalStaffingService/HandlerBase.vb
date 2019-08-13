@@ -88,6 +88,7 @@ Public MustInherit Class HandlerBase
         TempWalletLastBlock = GlobalStaffing.Common.ConvertLong(R("tempWalletLastBlock"))
         SignerName = GlobalStaffing.Common.ConvertString(R("SignerName"))
         SignerEmail = GlobalStaffing.Common.ConvertString(R("SignerEmail"))
+        Proxy = GlobalStaffing.Common.ConvertString(R("proxy"))
         Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -115,5 +116,6 @@ Public MustInherit Class HandlerBase
     Property SignerEmail As String
     Property Coins As List(Of CryptoCoin)
     Property CN As SqlConnection
+    Property Proxy As String
 
 End Class
