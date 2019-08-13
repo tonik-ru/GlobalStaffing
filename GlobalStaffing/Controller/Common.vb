@@ -127,6 +127,55 @@ Public Class Common
         Return regEx.IsMatch(Email)
     End Function
 
+    Public Shared Function isValidCoinAddress(CoinCode As String, address As String) As Boolean
+        If CoinCode.ToLower = "btc" Then
+            Return isValidBtcAddress(address)
+        Else
+            Return isValidEthAddress(address)
+        End If
+    End Function
+
+    Public Shared Function isValidBtcAddress(address As String) As Boolean
+        Try
+            If address.Length < 26 OrElse address.Length > 35 Then Throw New Exception("wrong length")
+            Dim decoded = DecodeBase58(address)
+            Dim d1 = Hash(SubArray(decoded, 0, 21))
+            Dim d2 = Hash(d1)
+            If (Not SubArray(decoded, 21, 4).SequenceEqual(SubArray(d2, 0, 4))) Then Throw New Exception("bad digest")
+            Return True
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+        Return False
+    End Function
+    Const Alphabet As String = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+    Const Size As Integer = 25
+
+    Private Shared Function DecodeBase58(input As String) As Byte()
+        Dim output = New Byte(Size) {}
+        For Each t In input
+            Dim p = Alphabet.IndexOf(t)
+            If p = -1 Then Throw New Exception("invalid character found")
+            Dim j = Size
+            While --j > 0
+                p += 58 * output(j)
+                output(j) = CByte(p Mod 256)
+                p /= 256
+            End While
+            If p <> 0 Then Throw New Exception("address too long")
+        Next
+        Return output
+    End Function
+    Private Shared Function Hash(bytes As Byte()) As Byte()
+        Dim hasher As New System.Security.Cryptography.SHA256Managed()
+        Return hasher.ComputeHash(bytes)
+    End Function
+
+    Public Shared Function SubArray(Data As Byte(), index As Integer, length As Integer) As Byte()
+        Dim result = New Byte(length) {}
+        Array.Copy(Data, index, result, 0, length)
+        Return result
+    End Function
 
     Public Shared Function isValidEthAddress(address As String) As Boolean
         If Regex.IsMatch(address, "^(0x)?[0-9a-f]{40}$", RegexOptions.IgnoreCase) Then
