@@ -576,7 +576,7 @@ Public Class SessionBasket
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         cache.Remove("token-" & company)
     End Sub
-    Public Shared Function GetQBclient(company As String, token As String) As QbOnline.Client.Impl.QBOnlineClient
+    Public Shared Function GetQBclient(company As String, token As String, companyType As QbOnline.QbMain.eCompanyType, Optional proxyString As String = "") As QbOnline.Client.Impl.QBOnlineClient
         Dim key As String = "token-" & company
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         Dim QbOnlineClient As QbOnline.Client.Impl.QBOnlineClient
@@ -589,7 +589,7 @@ Public Class SessionBasket
 
                 Try
                     Dim client As New QbOnline.QbMain
-                    QbOnlineClient = client.InitilizeQbClient(token, company)
+                    QbOnlineClient = client.InitilizeQbClient(token, company, companyType, proxyString)
 
                     If QbOnlineClient.RefreshToken <> token Then
                         Dim tokenParams As New List(Of SqlParameter)

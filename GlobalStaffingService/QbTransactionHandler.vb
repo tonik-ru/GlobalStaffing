@@ -54,7 +54,8 @@ Public Class QbTransactionHandler
             updateParams.Add(New SqlParameter("@accountingSyncDate", DateTime.Now))
 
             Try
-                Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token)
+                Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token _
+                                                                               , GetCompanyType(syncOrder.Customer.Type), syncOrder.Customer.AccountingProxy)
                 Dim id = qbOnline.InsertSalesReceipt(qbClient, syncOrder)
 
                 If syncOrder.Customer.AccountingCustomerUpdated Then
@@ -86,7 +87,8 @@ Public Class QbTransactionHandler
             updateParams.Add(New SqlParameter("@accountingSyncDate", DateTime.Now))
 
             Try
-                Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token)
+                Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token _
+                                                                               , GetCompanyType(syncOrder.Customer.Type), syncOrder.Customer.AccountingProxy)
                 Dim id = qbOnline.InsertPurchaseOrder(qbClient, syncOrder)
 
                 updateParams.Add(New SqlParameter("@accountingID ", id))
@@ -115,13 +117,15 @@ Public Class QbTransactionHandler
             updateParams.Add(New SqlParameter("@accountingSyncDate", DateTime.Now))
 
             Try
-                Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token)
+                Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token _
+                                                                                , GetCompanyType(syncOrder.TransactionType), syncOrder.Customer.AccountingProxy)
                 Dim saleId = qbOnline.InsertSalesReceiptDestinationProfile(qbClient, syncOrder)
-                accountingId += saleId   
+                accountingId += saleId
                 Try
-                    qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token)
+                    qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token _
+                                                                                , GetCompanyType(syncOrder.TransactionType), syncOrder.Customer.AccountingProxy)
                     Dim expenceId = qbOnline.InsertPurchaseOrderDestinationProfile(qbClient, syncOrder)
-                    accountingId += $"000{expenceId}"   
+                    accountingId += $"000{expenceId}"
                 Catch ex As Exception
                     errorMsg = ex.Message
                     If Not Unauthorized(ex.Message) Then
@@ -136,7 +140,7 @@ Public Class QbTransactionHandler
                 End If
             End Try
 
-            If Not String.IsNullOrEmpty(accountingId)
+            If Not String.IsNullOrEmpty(accountingId) Then
                 updateParams.Add(New SqlParameter("@accountingID ", accountingId)) ' $"Sale:{saleId},Expence:{expenceId}"))
             End If
 
@@ -165,6 +169,20 @@ Public Class QbTransactionHandler
         End If
 
         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCoinCode", updateParams.ToArray()).ConfigureAwait(False)
+    End Function
+
+    Public Shared Function GetCompanyType(type As Integer) As Global.QbOnline.QbMain.eCompanyType
+
+        Select Case type
+            Case 1
+                Return Global.QbOnline.QbMain.eCompanyType.Private
+            Case 2
+                Return Global.QbOnline.QbMain.eCompanyType.Public
+            Case 100
+                Return Global.QbOnline.QbMain.eCompanyType.Destination
+            Case Else
+                Return Global.QbOnline.QbMain.eCompanyType.Unknown
+        End Select
     End Function
 
 End Class

@@ -12,6 +12,7 @@ namespace QbOnline.DataItems
         public string AccountingVendor { get; set; }
         public string AccountingCategory { get; set; }
         public string AccountingCustomer { get; set; }
+        public string AccountingProxy { get; set; }
         public bool AccountingCustomerUpdated { get; set; }
 
         public string Name { get; set; }

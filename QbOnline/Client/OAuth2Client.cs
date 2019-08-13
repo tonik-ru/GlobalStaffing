@@ -57,15 +57,20 @@ namespace QbOnline.Client
 
         private string GrantType { get; set; }
 
+        public QbMain.eCompanyType CompanyType { get; set; }
+        public string ProxyString { get; set; }
+
         /// <summary>
         /// Initializes a new instance of the <see cref="OAuth2Client"/> class.
         /// </summary>
         /// <param name="factory">The factory.</param>
         /// <param name="configuration">The configuration.</param>
-        protected OAuth2Client(IRequestFactory factory, IClientConfiguration configuration)
+        protected OAuth2Client(IRequestFactory factory, IClientConfiguration configuration, QbMain.eCompanyType companyType, string proxyString = "")
         {
             _factory = factory;
             Configuration = configuration;
+            CompanyType = companyType;
+            ProxyString = proxyString;
         }
 
         /// <summary>
@@ -186,8 +191,9 @@ namespace QbOnline.Client
                 Parameters = parameters,
                 Configuration = Configuration
             });
-            request.AddHeader($"Authorization",$"Basic {Base64Encode($"{Configuration.ClientId}:{Configuration.ClientSecret}")}");
+            request.AddHeader($"Authorization", $"Basic {Base64Encode($"{Configuration.ClientId}:{Configuration.ClientSecret}")}");
 
+            client.Proxy = QbMain.InitializeProxy(CompanyType, ProxyString);
             var response = client.ExecuteAndVerify(request);
 
             AfterGetAccessToken(new BeforeAfterRequestArgs
@@ -201,7 +207,7 @@ namespace QbOnline.Client
                 throw new UnexpectedResponseException(AccessTokenKey);
 
             //if (GrantType != "refresh_token")
-                RefreshToken = ParseTokenResponse(response.Content, RefreshTokenKey);
+            RefreshToken = ParseTokenResponse(response.Content, RefreshTokenKey);
 
             TokenType = ParseTokenResponse(response.Content, TokenTypeKey);
 

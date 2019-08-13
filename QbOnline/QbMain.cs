@@ -24,33 +24,53 @@ namespace QbOnline
 
         #region Sync Methods
 
-        public QBOnlineClient InitilizeQbClient(string token, string companyId)
+        public QBOnlineClient InitilizeQbClient(string token, string companyId, eCompanyType companyType, string proxyString = "")
         {
             ClientConfiguration сlientConfiguration = QbHelper.GetClientConfig(companyId);
-            var qbOnlineClient = new QBOnlineClient(new RequestFactory(), сlientConfiguration);
+            var qbOnlineClient = new QBOnlineClient(new RequestFactory(), сlientConfiguration, companyType, proxyString);
             qbOnlineClient.GetCurrentToken(token);
 
             return qbOnlineClient;
         }
 
-        public static IWebProxy InitializeProxy()
+        public static IWebProxy InitializeProxy(eCompanyType companyType, string proxy)
         {
-            var host = ConfigurationManager.AppSettings["ProxyHost"];
-            var port = ConfigurationManager.AppSettings["ProxyPort"];
-            var login = ConfigurationManager.AppSettings["ProxyLogin"];
-            var password = ConfigurationManager.AppSettings["ProxyPassword"];
+            string host = string.Empty, port = string.Empty, password = string.Empty, login = string.Empty, proxyString = string.Empty;
 
-            IWebProxy proxy;
+            switch (companyType)
+            {
+                case eCompanyType.Private:
+                    proxyString = ConfigurationManager.AppSettings["ProxyPrivate"];
+                    break;
+                case eCompanyType.Public:
+                    proxyString = ConfigurationManager.AppSettings["ProxyPublic"];
+                    break;
+                case eCompanyType.Destination:
+                    proxyString = proxy;
+                    break;
+            }
+
+            if (!string.IsNullOrEmpty(proxyString))
+            {
+                var proxySplittedStr = proxyString.Split(':');
+
+                host = proxySplittedStr.Length > 1 ? proxySplittedStr[0] : string.Empty;
+                port = proxySplittedStr.Length > 1 ? proxySplittedStr[1] : string.Empty;
+                login = proxySplittedStr.Length > 3 ? proxySplittedStr[2] : string.Empty;
+                password = proxySplittedStr.Length > 3 ? proxySplittedStr[3] : string.Empty;
+
+            }
+            IWebProxy iProxy;
 
             if (string.IsNullOrEmpty(host) || string.IsNullOrEmpty(port))
                 return null;
             else
-                proxy = new WebProxy("zproxy.luminati.io:22225");
+                iProxy = new WebProxy($"{host}:{port}");
 
             if (!string.IsNullOrEmpty(login) && !string.IsNullOrEmpty(password))
-                proxy.Credentials = new NetworkCredential(login, password);
+                iProxy.Credentials = new NetworkCredential(login, password);
 
-            return proxy;
+            return iProxy;
         }
 
         public List<QbVendor> GetVendors(QBOnlineClient qbOnlineClient)
@@ -133,16 +153,10 @@ namespace QbOnline
 
         #region Auth Methods
 
-        public string GetTokenWithCode(string companyId, string code)
+        public string GetTokenWithCode(string companyId, string code, eCompanyType companyType, string proxySting = "")
         {
             var provider = new QbHelper();
-            return provider.GetTokenWithCode(companyId, code);
-        }
-
-        public string GetCurrentToken(string token, string companyId)
-        {
-            var provider = new QbHelper();
-            return provider.GetCurrentToken(token, companyId);
+            return provider.GetTokenWithCode(companyId, code, companyType, proxySting);
         }
 
         #endregion
@@ -163,6 +177,14 @@ namespace QbOnline
         #endregion
 
         #region enums 
+
+        public enum eCompanyType
+        {
+            Private,
+            Public,
+            Destination,
+            Unknown
+        }
 
         public enum eAccountType
         {

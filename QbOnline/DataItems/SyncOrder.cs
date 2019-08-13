@@ -62,7 +62,8 @@ namespace QbOnline.DataItems
                         AccountingVendor = dataRow.Field<string>("accountingVendor"),
                         AccountingCategory = dataRow.Field<string>("accountingCategory"),
                         Type = dataRow.Field<Byte>("type"),
-                        AccountingCustomer = dataRow.Field<string>("accountingCustomer")
+                        AccountingCustomer = dataRow.Field<string>("accountingCustomer"),
+                        AccountingProxy = dataRow.Field<string>("accountingProxy")
                     },
 
                     OrderItems = (dataRow.GetChildRows("Items").Select(i => new SyncOrderItem
