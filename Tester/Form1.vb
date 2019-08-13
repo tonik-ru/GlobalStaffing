@@ -11,6 +11,7 @@ Public Class Form1
     End Sub
 
     Private Sub btnTest2_Click(sender As Object, e As EventArgs) Handles btnTest2.Click
+        GlobalStaffing.Common.isValidBtcAddress("1AGNa15ZQXAZUgFiqJ2i7Z2DPU2J6hW62i")
         System.Net.ServicePointManager.ServerCertificateValidationCallback = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors)
                                                                                  If certificate.Issuer = "CN=TokensExchange.Service" Then Return True
                                                                                  If sslPolicyErrors = Net.Security.SslPolicyErrors.None Then Return True

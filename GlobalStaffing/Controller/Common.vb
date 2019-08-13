@@ -152,16 +152,15 @@ Public Class Common
     Const Size As Integer = 25
 
     Private Shared Function DecodeBase58(input As String) As Byte()
-        Dim output = New Byte(Size) {}
+        Dim output = New Byte(Size - 1) {}
         For Each t In input
             Dim p = Alphabet.IndexOf(t)
             If p = -1 Then Throw New Exception("invalid character found")
-            Dim j = Size
-            While --j > 0
+            For j As Integer = Size - 1 To 1 Step -1
                 p += 58 * output(j)
                 output(j) = CByte(p Mod 256)
-                p /= 256
-            End While
+                p \= 256
+            Next
             If p <> 0 Then Throw New Exception("address too long")
         Next
         Return output
@@ -172,7 +171,7 @@ Public Class Common
     End Function
 
     Public Shared Function SubArray(Data As Byte(), index As Integer, length As Integer) As Byte()
-        Dim result = New Byte(length) {}
+        Dim result = New Byte(length - 1) {}
         Array.Copy(Data, index, result, 0, length)
         Return result
     End Function
