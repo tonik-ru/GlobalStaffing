@@ -92,6 +92,11 @@ Public Class Settings
         txtCompanyPrivate.Text = C.AccountingCompanyPrivate
         txtSignerEmail.Text = C.SignerEmail
         txtSignerName.Text = C.SignerName
+        txtAPIkey.Text = C.APIKey
+        If C.SecretKeyID <> "" Then
+            txtSecret.Attributes("placeholder") = "<hidden>"
+        End If
+        txtProxy.Text = C.Proxy
 
         If C.AccountingTokenPublic <> "" Then
             txtCompanyPublic.ReadOnly = True
@@ -137,6 +142,19 @@ Public Class Settings
             tempKeyID = temp.EncodedKey
         End If
 
+        Dim apiSecretKeyID As String = ""
+        If txtSecret.Text <> "" Then
+            Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+            If String.IsNullOrEmpty(C.SecretKeyID) = False Then
+                vault.RemoveData(New StorageKey(C.SecretKeyID))
+            End If
+            Dim temp As IStorageKey = vault.AddString(txtSecret.Text)
+            apiSecretKeyID = temp.EncodedKey
+        End If
 
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", C.ID))
@@ -158,6 +176,12 @@ Public Class Settings
         params.Add(New SqlParameter("@signerEmail", txtSignerEmail.Text))
         params.Add(New SqlParameter("@accountingCompanyPublic", txtCompanyPublic.Text.Replace(" ", "")))
         params.Add(New SqlParameter("@accountingCompanyPrivate", txtCompanyPrivate.Text.Replace(" ", "")))
+        params.Add(New SqlParameter("@apiKey", txtAPIkey.Text))
+        params.Add(New SqlParameter("@proxy", txtProxy.Text))
+        If apiSecretKeyID <> "" Then
+            params.Add(New SqlParameter("@secretKeyID", apiSecretKeyID))
+            C.SecretKeyID = apiSecretKeyID
+        End If
 
         C.EntryWallet = txtWallet.Text
         C.TempWallet = txtTempWallet.Text

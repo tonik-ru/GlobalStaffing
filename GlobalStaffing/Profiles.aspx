@@ -63,5 +63,22 @@
                 });
             }
         }
+
+        function changeActive(o, id, flag) {
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=activeFlag&id=" + id + '&flag=' + flag,
+                    data: null,
+                    success: function (data) {
+                    },
+                    error: function (data) {
+                        alert(data)
+                    }
+                });
+            });
+
+        }
+
     </script>
 </asp:Content>

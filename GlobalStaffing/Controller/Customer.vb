@@ -16,6 +16,7 @@ Public Class Customer
     Public Property AccountingTokenPrivate As String
     Public Property APIKey As String
     Public Property SecretKeyID As String
+    Public Property Proxy As String
     Public Property SignerName As String
     Public Property SignerEmail As String
     Public Property TempWallet As String

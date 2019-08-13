@@ -174,4 +174,31 @@ Partial Public Class Settings
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtSignerEmail As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtAPIkey control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtAPIkey As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtSecret control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtSecret As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtProxy control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtProxy As Global.System.Web.UI.WebControls.TextBox
 End Class

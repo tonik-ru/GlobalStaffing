@@ -391,7 +391,7 @@ Public Class SessionBasket
 
     End Function
 
-    Public Shared Function ExchangeBankAccounts(APIKey As String, SecretID As String) As List(Of DataItem)
+    Public Shared Function ExchangeBankAccounts(APIKey As String, SecretID As String, Proxy As String) As List(Of DataItem)
         Dim id As Integer = CurrentVisitor()?.Customer?.ID
 
         If id <= 0 Then
@@ -426,9 +426,24 @@ Public Class SessionBasket
                     .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
                     .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
-                    Dim secretKey As String = vault.GetString(0, New VaultClient.StorageKey(SecretID))
+                    Dim secretKey As String
+                    Try
+                        secretKey = vault.GetString(0, New VaultClient.StorageKey(SecretID))
+                    Catch ex As Exception
+                        If ex.ToString.Contains("Length of the data to decrypt is invalid") Then ' might be brand new yet unencrypted key
+                            secretKey = SecretID
+                        Else
+                            Throw New Exception("Error connecting vault", ex)
+                        End If
+                    End Try
+
                     Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
-                    Dim res As TokensExchangeService.ListBankAccountsResult = ec.ListBankAccounts(New TokensExchangeService.ListBankAccountsRequest With {.Exchange = TokensExchangeService.Exchange.Coinbase, .ExchangeApi = New TokensExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey}})
+                    Dim res As TokensExchangeService.ListBankAccountsResult = ec.ListBankAccounts(New TokensExchangeService.ListBankAccountsRequest _
+                                                                                                With {.Exchange = TokensExchangeService.Exchange.Coinbase,
+                                                                                                      .ExchangeApi = New TokensExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey},
+                                                                                                      .Proxy = New TokensExchangeService.ProxyAccount With {.RawData = Proxy}
+                                                                                                })
+
 
                     accounts = New List(Of DataItem)
 
@@ -468,6 +483,7 @@ Public Class SessionBasket
         Dim id As Integer = CurrentVisitor()?.Customer?.ID
         Dim APIKey As String = CurrentVisitor()?.Customer?.APIKey
         Dim SecretID As String = CurrentVisitor()?.Customer?.SecretKeyID
+        Dim Proxy As String = CurrentVisitor()?.Customer?.Proxy
 
         If id <= 0 Then
             Return Nothing
@@ -513,7 +529,11 @@ Public Class SessionBasket
 
                     Dim secretKey As String = vault.GetString(0, New VaultClient.StorageKey(SecretID))
                     Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
-                    Dim res As TokensExchangeService.GetBalancesResult = ec.GetBalances(New TokensExchangeService.GetBalancesRequest With {.Exchange = TokensExchangeService.Exchange.Coinbase, .ExchangeApi = New TokensExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey}})
+                    Dim res As TokensExchangeService.GetBalancesResult = ec.GetBalances(New TokensExchangeService.GetBalancesRequest _
+                                                                                                With {.Exchange = TokensExchangeService.Exchange.Coinbase,
+                                                                                                      .ExchangeApi = New TokensExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey},
+                                                                                                      .Proxy = New TokensExchangeService.ProxyAccount With {.RawData = Proxy}
+                                                                                                })
 
                     For Each a As TokensExchangeService.BalanceInfo In res.Balances
                         rows = DT.Select("source=" & If(a.Asset = "USD", "1", "2"))
