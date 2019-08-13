@@ -49,10 +49,10 @@ namespace QbOnline
                     proxyString = proxy;
                     break;
                 case eCompanyType.Unknown:
-                    proxyString = string.Empty;
+                    proxyString = proxy;
                     break;
                 default:
-                    proxyString = string.Empty;
+                    proxyString = proxy;
                     break;
             }
 
