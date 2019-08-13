@@ -48,6 +48,12 @@ namespace QbOnline
                 case eCompanyType.Destination:
                     proxyString = proxy;
                     break;
+                case eCompanyType.Unknown:
+                    proxyString = string.Empty;
+                    break;
+                default:
+                    proxyString = string.Empty;
+                    break;
             }
 
             if (!string.IsNullOrEmpty(proxyString))
