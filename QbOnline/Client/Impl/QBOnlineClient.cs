@@ -17,8 +17,8 @@ namespace QbOnline.Client.Impl
         /// </summary>
         /// <param name="factory">The factory.</param>
         /// <param name="configuration">The configuration.</param>
-        public QBOnlineClient(IRequestFactory factory, IClientConfiguration configuration, QbMain.eCompanyType companyType = QbMain.eCompanyType.Unknown, string proxyString = "")
-            : base(factory, configuration, companyType, proxyString)
+        public QBOnlineClient(IRequestFactory factory, IClientConfiguration configuration, string proxyString = "")
+            : base(factory, configuration, proxyString)
         {
         }
 

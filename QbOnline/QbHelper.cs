@@ -84,7 +84,7 @@ namespace QbOnline
             {
                 OAuth2RequestValidator reqValidator = new OAuth2RequestValidator(qbOnlineClient?.AccessToken);
                 ServiceContext context = new ServiceContext(qbOnlineClient?.AccessToken,
-                    ((ClientConfiguration)qbOnlineClient.Configuration).RealmId, IntuitServicesType.QBO, reqValidator, QbMain.InitializeProxy(qbOnlineClient.CompanyType, qbOnlineClient.ProxyString));
+                    ((ClientConfiguration)qbOnlineClient.Configuration).RealmId, IntuitServicesType.QBO, reqValidator, QbMain.InitializeProxy(qbOnlineClient.ProxyString));
                 //context.IppConfiguration.MinorVersion = new MinorVersion(){Qbo = "21"};
                 //var ip = context.CheckProxyIp();
                 context.IppConfiguration.MinorVersion.Qbo = "8";
@@ -128,12 +128,12 @@ namespace QbOnline
             }
         }
 
-        public string GetTokenWithCode(string companyId, string code, QbMain.eCompanyType companyType, string proxySting = "")
+        public string GetTokenWithCode(string companyId, string code, string proxySting = "")
         {
             try
             {
                 ClientConfiguration сlientConfiguration = GetClientConfig(companyId);
-                var client = new QBOnlineClient(new RequestFactory(), сlientConfiguration, companyType, proxySting);
+                var client = new QBOnlineClient(new RequestFactory(), сlientConfiguration, proxySting);
 
                 client?.GetToken(new NameValueCollection
                 {

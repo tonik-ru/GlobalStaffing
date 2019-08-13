@@ -24,37 +24,18 @@ namespace QbOnline
 
         #region Sync Methods
 
-        public QBOnlineClient InitilizeQbClient(string token, string companyId, eCompanyType companyType, string proxyString = "")
+        public QBOnlineClient InitilizeQbClient(string token, string companyId, string proxyString = "")
         {
             ClientConfiguration сlientConfiguration = QbHelper.GetClientConfig(companyId);
-            var qbOnlineClient = new QBOnlineClient(new RequestFactory(), сlientConfiguration, companyType, proxyString);
+            var qbOnlineClient = new QBOnlineClient(new RequestFactory(), сlientConfiguration , proxyString);
             qbOnlineClient.GetCurrentToken(token);
 
             return qbOnlineClient;
         }
 
-        public static IWebProxy InitializeProxy(eCompanyType companyType, string proxy)
+        public static IWebProxy InitializeProxy(string proxyString)
         {
-            string host = string.Empty, port = string.Empty, password = string.Empty, login = string.Empty, proxyString = string.Empty;
-
-            switch (companyType)
-            {
-                case eCompanyType.Private:
-                    proxyString = ConfigurationManager.AppSettings["ProxyPrivate"];
-                    break;
-                case eCompanyType.Public:
-                    proxyString = ConfigurationManager.AppSettings["ProxyPublic"];
-                    break;
-                case eCompanyType.Destination:
-                    proxyString = proxy;
-                    break;
-                case eCompanyType.Unknown:
-                    proxyString = proxy;
-                    break;
-                default:
-                    proxyString = proxy;
-                    break;
-            }
+            string host = string.Empty, port = string.Empty, password = string.Empty, login = string.Empty;
 
             if (!string.IsNullOrEmpty(proxyString))
             {
@@ -159,10 +140,10 @@ namespace QbOnline
 
         #region Auth Methods
 
-        public string GetTokenWithCode(string companyId, string code, eCompanyType companyType, string proxySting = "")
+        public string GetTokenWithCode(string companyId, string code, string proxySting = "")
         {
             var provider = new QbHelper();
-            return provider.GetTokenWithCode(companyId, code, companyType, proxySting);
+            return provider.GetTokenWithCode(companyId, code, proxySting);
         }
 
         #endregion
@@ -183,14 +164,6 @@ namespace QbOnline
         #endregion
 
         #region enums 
-
-        public enum eCompanyType
-        {
-            Private,
-            Public,
-            Destination,
-            Unknown
-        }
 
         public enum eAccountType
         {

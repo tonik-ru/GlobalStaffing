@@ -55,7 +55,7 @@ Public Class QbTransactionHandler
 
             Try
                 Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token _
-                                                                               , GetCompanyType(syncOrder.Customer.Type), syncOrder.Customer.AccountingProxy)
+                                                                               , GetProxyString(syncOrder.Customer.Type))
                 Dim id = qbOnline.InsertSalesReceipt(qbClient, syncOrder)
 
                 If syncOrder.Customer.AccountingCustomerUpdated Then
@@ -88,7 +88,7 @@ Public Class QbTransactionHandler
 
             Try
                 Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token _
-                                                                               , GetCompanyType(syncOrder.Customer.Type), syncOrder.Customer.AccountingProxy)
+                                                                               , GetProxyString(syncOrder.Customer.Type))
                 Dim id = qbOnline.InsertPurchaseOrder(qbClient, syncOrder)
 
                 updateParams.Add(New SqlParameter("@accountingID ", id))
@@ -118,12 +118,12 @@ Public Class QbTransactionHandler
 
             Try
                 Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token _
-                                                                                , GetCompanyType(syncOrder.TransactionType), syncOrder.Customer.AccountingProxy)
+                                                                                , syncOrder.Customer.AccountingProxy)
                 Dim saleId = qbOnline.InsertSalesReceiptDestinationProfile(qbClient, syncOrder)
                 accountingId += saleId
                 Try
                     qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token _
-                                                                                , GetCompanyType(syncOrder.TransactionType), syncOrder.Customer.AccountingProxy)
+                                                                                , syncOrder.Customer.AccountingProxy)
                     Dim expenceId = qbOnline.InsertPurchaseOrderDestinationProfile(qbClient, syncOrder)
                     accountingId += $"000{expenceId}"
                 Catch ex As Exception
@@ -171,18 +171,21 @@ Public Class QbTransactionHandler
         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCoinCode", updateParams.ToArray()).ConfigureAwait(False)
     End Function
 
-    Public Shared Function GetCompanyType(type As Integer) As Global.QbOnline.QbMain.eCompanyType
+    Public Function GetProxyString(type As Integer) As String
+
+        Dim reader = New System.Configuration.AppSettingsReader()
+        Dim proxyString = String.Empty
 
         Select Case type
             Case 1
-                Return Global.QbOnline.QbMain.eCompanyType.Private
+                proxyString = reader.GetValue("ProxyPrivate", GetType(String))
             Case 2
-                Return Global.QbOnline.QbMain.eCompanyType.Public
-            Case 100
-                Return Global.QbOnline.QbMain.eCompanyType.Destination
+                proxyString = reader.GetValue("ProxyPublic", GetType(String))
             Case Else
-                Return Global.QbOnline.QbMain.eCompanyType.Unknown
+                Return String.Empty
         End Select
+
+        Return proxyString
     End Function
 
 End Class

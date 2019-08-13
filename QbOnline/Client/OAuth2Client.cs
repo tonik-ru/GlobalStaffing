@@ -57,7 +57,6 @@ namespace QbOnline.Client
 
         private string GrantType { get; set; }
 
-        public QbMain.eCompanyType CompanyType { get; set; }
         public string ProxyString { get; set; }
 
         /// <summary>
@@ -65,11 +64,10 @@ namespace QbOnline.Client
         /// </summary>
         /// <param name="factory">The factory.</param>
         /// <param name="configuration">The configuration.</param>
-        protected OAuth2Client(IRequestFactory factory, IClientConfiguration configuration, QbMain.eCompanyType companyType, string proxyString = "")
+        protected OAuth2Client(IRequestFactory factory, IClientConfiguration configuration, string proxyString = "")
         {
             _factory = factory;
             Configuration = configuration;
-            CompanyType = companyType;
             ProxyString = proxyString;
         }
 
@@ -193,7 +191,7 @@ namespace QbOnline.Client
             });
             request.AddHeader($"Authorization", $"Basic {Base64Encode($"{Configuration.ClientId}:{Configuration.ClientSecret}")}");
 
-            client.Proxy = QbMain.InitializeProxy(CompanyType, ProxyString);
+            client.Proxy = QbMain.InitializeProxy(ProxyString);
             var response = client.ExecuteAndVerify(request);
 
             AfterGetAccessToken(new BeforeAfterRequestArgs
