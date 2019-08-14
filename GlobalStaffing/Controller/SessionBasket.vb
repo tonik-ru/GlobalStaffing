@@ -576,7 +576,7 @@ Public Class SessionBasket
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         cache.Remove("token-" & company)
     End Sub
-    Public Shared Function GetQBclient(company As String, token As String, Optional proxyString As String = "") As QbOnline.Client.Impl.QBOnlineClient
+    Public Shared Function GetQBclient(company As String, token As String, proxyString As String) As QbOnline.Client.Impl.QBOnlineClient
         Dim key As String = "token-" & company
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         Dim QbOnlineClient As QbOnline.Client.Impl.QBOnlineClient
@@ -626,13 +626,16 @@ Public Class SessionBasket
 
         Dim token As String = ""
         Dim company As String = ""
+        Dim proxyKey As String = ""
         Select Case Type
             Case "1"
                 token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
                 company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
+                proxyKey = ConfigurationManager.AppSettings.Item("ProxyPrivate")
             Case "2"
                 token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
                 company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
+                proxyKey = ConfigurationManager.AppSettings.Item("ProxyPublic")
         End Select
         If String.IsNullOrEmpty(token) Then
             Return Nothing
@@ -656,7 +659,7 @@ Public Class SessionBasket
 
                 Try
                     Dim client As New QbOnline.QbMain
-                    Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = GetQBclient(company, token)
+                    Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = GetQBclient(company, token, proxyKey)
                     If qbClient.RefreshToken <> token Then
                         Select Case Type
                             Case "1"
@@ -702,13 +705,16 @@ Public Class SessionBasket
 
         Dim token As String = ""
         Dim company As String = ""
+        Dim proxyKey As String = ""
         Select Case Type
             Case "1"
                 token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
                 company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
+                proxyKey = "ProxyPrivate"
             Case "2"
                 token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
                 company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
+                proxyKey = "ProxyPublic"
         End Select
         If String.IsNullOrEmpty(token) Then
             Return Nothing
@@ -731,7 +737,7 @@ Public Class SessionBasket
 
                 Try
                     Dim client As New QbOnline.QbMain
-                    Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = GetQBclient(company, token)
+                    Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = GetQBclient(company, token, ConfigurationManager.AppSettings.Item(proxyKey))
                     If qbClient.RefreshToken <> token Then
                         Select Case Type
                             Case "1"
@@ -1060,6 +1066,43 @@ Public Class SessionBasket
             'skip exception. do not send it back to Zapier
         End Try
         Return False
+    End Function
+
+    Public Shared Function AgreementTriggers() As DataTable
+        Dim key As String = "AgreementTriggers"
+
+        Dim DT As DataTable = CType(Web.HttpContext.Current.Items(key), DataTable)
+        If DT IsNot Nothing Then
+            Return DT
+        End If
+
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+
+        DT = CType(cache.Retrieve(key, False), DataTable)
+
+        If DT Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    DT = DB.ExecuteDT(CN, "spGetAgreementTrigger", Nothing)
+
+                    cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                DT = CType(PollForCachedObj(key), DataTable)
+            Catch ex As Exception
+                Throw New Exception("Error getting AgreementTriggers", ex)
+            End Try
+        End If
+
+        Web.HttpContext.Current.Items(key) = DT
+        Return DT
     End Function
 
 End Class

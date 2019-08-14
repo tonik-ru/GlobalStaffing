@@ -239,7 +239,7 @@ Public Class Profiles
             If String.IsNullOrEmpty(AddressID) Then errors.Add(New DataItem With {.ID = "cboAddress", .Value = "Recipient is required"})
             If String.IsNullOrEmpty(PublicAddressID) Then errors.Add(New DataItem With {.ID = "cboPublicAddress", .Value = "Public Recipient is required"})
             If String.IsNullOrEmpty(CoinCode) Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "To Coin is required"})
-            If TypeID <> 1 Then
+            If Val(TypeID) <> 1 Then
                 If ExchangeID <> "" Then
                     If String.IsNullOrEmpty(APIKey) Then errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Withdrawal API Key is required"})
                     If String.IsNullOrEmpty(SecretKey) AndAlso Id <= 0 Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Withdrawal Secret Key is required"})

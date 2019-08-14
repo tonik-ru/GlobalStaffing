@@ -221,10 +221,14 @@ Public Class Transfer
                         errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Profile is not linked to Quickbooks. Sales Receipt cannot be synced"})
                     End If
                 End If
+                If errors.Count = 0 Then
+                    Dim rows As DataRow() = SessionBasket.Addresses.Select("id=" & Val(Profile("addressID").ToString))
+                    If rows(0)("triggerID").ToString = "" Then
+                        errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Agreement URL is missing"})
+                    End If
+                End If
             End If
         End If
-
-
 
 
 
@@ -427,15 +431,15 @@ Public Class Transfer
                     Dim usd As Decimal = CoinAmount * 0.01
                     pList.Add(New SqlParameter("@amount", CoinAmount))
                     pList.Add(New SqlParameter("@source", 1))
-                    pList.Add(New SqlParameter("@type", 2))
+                    pList.Add(New SqlParameter("@type", 3))
                     pList.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
                     DT = DB.ExecuteDT(CN, "spCreateAgreement", pList.ToArray())
 
                     agreementID = DT.Rows(0).Item("id")
                     counterID = DT.Rows(0).Item("counterID")
 
-
-                    Dim url As String = "https://hooks.zapier.com/hooks/catch/12661/obu4qck/?name=" & SignerName & "&email=" & SignerEmail & "&number=" & counterID & "&usd=" & usd & "&usdc=" & CoinAmount & "&dt1=" & dtUA & "&dt2=" & dtUS
+                    Dim triggerURL As String = SessionBasket.AgreementTriggers.Select("id=" & rows(0).Item("triggerID"))(0).Item("url") 'https://hooks.zapier.com/hooks/catch/12661/obu4qck/
+                    Dim url As String = triggerURL & "?name=" & SignerName & "&email=" & SignerEmail & "&number=" & counterID & "&usd=" & usd & "&usdc=" & CoinAmount & "&dt1=" & dtUA & "&dt2=" & dtUS
                     Dim wc As New Net.WebClient
                     Dim resp = wc.DownloadString(url)
                     Dim ser As New JavaScriptSerializer()

@@ -66,7 +66,7 @@ Public Class Deposits
 
 
 
-                    Dim DT As DataTable = DB.ExecuteDT(CN, "spCreateAgreement", New SqlParameter() {New SqlParameter("@customerID", C.ID), New SqlParameter("@amount", usdc), New SqlParameter("@source", source)})
+                    Dim DT As DataTable = DB.ExecuteDT(CN, "spCreateAgreement", New SqlParameter() {New SqlParameter("@customerID", C.ID), New SqlParameter("@amount", usdc), New SqlParameter("@source", source), New SqlParameter("@type", 1)})
                     Dim counter As Integer = DT.Rows(0).Item("counterID")
                     Dim agreementID As Integer = DT.Rows(0).Item("id")
 

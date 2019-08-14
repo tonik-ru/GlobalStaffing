@@ -17,14 +17,14 @@ Public Class Recipient
                     Response.Clear()
 
                     SaveAddress(Request.Params("id"), Request.Params("cboType"), Request.Params("txtName"), Request.Params("txtEmail"), Request.Params("txtCompany"), Request.Params("txtCountry"), Request.Params("txtAddress1"), Request.Params("txtAddress2") _
-                                    , Request.Params("txtCity"), Request.Params("txtState"), Request.Params("txtZip"), Request.Params("txtPhone"), Request.Params("cboVendor"), Request.Params("cboCategory"))
+                                    , Request.Params("txtCity"), Request.Params("txtState"), Request.Params("txtZip"), Request.Params("txtPhone"), Request.Params("cboVendor"), Request.Params("cboCategory"), Request.Params("cboTrigger"))
 
                     Response.End()
                 Case "remove"
                     Response.Clear()
 
                     SaveAddress(Request.Params("id"), -1, Request.Params("txtName"), Request.Params("txtEmail"), Request.Params("txtCompany"), Request.Params("txtCountry"), Request.Params("txtAddress1"), Request.Params("txtAddress2") _
-                                    , Request.Params("txtCity"), Request.Params("txtState"), Request.Params("txtZip"), Request.Params("txtPhone"), Request.Params("cboVendor"), Request.Params("cboCategory"))
+                                    , Request.Params("txtCity"), Request.Params("txtState"), Request.Params("txtZip"), Request.Params("txtPhone"), Request.Params("cboVendor"), Request.Params("cboCategory"), Request.Params("cboTrigger"))
 
                     Response.End()
                 Case "getQBlookup"
@@ -82,7 +82,7 @@ Public Class Recipient
         Response.Write(js.Serialize(output))
     End Sub
 
-    Private Function SaveAddress(Id As Integer, TypeID As Integer, Name As String, Email As String, Company As String, Country As String, Address1 As String, Address2 As String, City As String, State As String, Zip As String, Phone As String, AccountingVendor As String, AccountingCategory As String) As Boolean
+    Private Function SaveAddress(Id As Integer, TypeID As Integer, Name As String, Email As String, Company As String, Country As String, Address1 As String, Address2 As String, City As String, State As String, Zip As String, Phone As String, AccountingVendor As String, AccountingCategory As String, TriggerID As String) As Boolean
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1
         Dim resetQB As Boolean = False
@@ -95,21 +95,25 @@ Public Class Recipient
             If TypeID = "1" AndAlso SessionBasket.CurrentVisitor.Customer.IsAgreementNeeded AndAlso String.IsNullOrEmpty(Email) Then errors.Add(New DataItem With {.ID = "txtEmail", .Value = "Email is required"})
         End If
 
-            If errors.Count = 0 Then
+        If errors.Count = 0 Then
             If AccountingVendor = "-1" Then
                 Dim comp As String = ""
                 Dim token As String = ""
+                Dim proxyKey As String = ""
                 Select Case TypeID
                     Case "1"
                         token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
-                        comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
+                        Company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
+                        proxyKey = ConfigurationManager.AppSettings.Item("ProxyPrivate")
                     Case "2"
                         token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
-                        comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
+                        Company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
+                        proxyKey = ConfigurationManager.AppSettings.Item("ProxyPublic")
                 End Select
 
+
                 Dim client As New QbOnline.QbMain
-                Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = SessionBasket.GetQBclient(comp, token)
+                Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = SessionBasket.GetQBclient(comp, token, proxyKey)
 
                 Try
                     AccountingVendor = client.CreateVendor(qbClient, Left(Name, 16), Company, Phone, Country, City, State, Zip, Address1, Address2)
@@ -124,17 +128,20 @@ Public Class Recipient
             If AccountingCategory = "-1" Then
                 Dim comp As String = ""
                 Dim token As String = ""
+                Dim proxyKey As String = ""
                 Select Case TypeID
                     Case "1"
                         token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
-                        comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
+                        Company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
+                        proxyKey = ConfigurationManager.AppSettings.Item("ProxyPrivate")
                     Case "2"
                         token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
-                        comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
+                        Company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
+                        proxyKey = ConfigurationManager.AppSettings.Item("ProxyPublic")
                 End Select
 
                 Dim client As New QbOnline.QbMain
-                Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = SessionBasket.GetQBclient(comp, token)
+                Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = SessionBasket.GetQBclient(comp, token, proxyKey)
 
                 Try
                     AccountingCategory = client.CreateCategory(qbClient, QbOnline.QbMain.eAccountType.Expense, Request.Params("hCategory"), QbOnline.QbMain.eAccountClassification.Expense, "OfficeGeneralAdministrativeExpenses")
@@ -162,6 +169,7 @@ Public Class Recipient
             params.Add(New SqlParameter("@country", Country))
             params.Add(New SqlParameter("@name", Name))
             params.Add(New SqlParameter("@emailAddress", Email))
+            params.Add(New SqlParameter("@triggerID", TriggerID))
             params.Add(New SqlParameter("@phone", Phone))
             params.Add(New SqlParameter("@type", TypeID))
             params.Add(New SqlParameter("@accountingVendor", AccountingVendor))
@@ -274,6 +282,8 @@ Public Class Recipient
 
         Dim venderHTML As New StringBuilder
         Dim categoryHTML As New StringBuilder
+        Dim triggerHTML As New StringBuilder
+
         Try
             If SessionBasket.QBvendors(Val(R("type").ToString))?.Count > 0 Then
                 venderHTML.Append("<option value=''>-none-</option>")
@@ -297,6 +307,14 @@ Public Class Recipient
             categoryHTML.Append("<option value='" & R("accountingCategory").ToString & "'>ERROR RETRIEVING</option>")
         End Try
 
+        triggerHTML.Append("<option value=''>-none-</option>")
+        For Each row In SessionBasket.AgreementTriggers.Rows
+            triggerHTML.Append("<option value='" & row("id") & "'>" & row("name") & "</option>")
+        Next
+
+        html.Append("<div class='row gEditPopMainRow'>")
+        html.Append("<div class='col-lg-6 col-sm-12'>")
+
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' onChange='getQBLookup(this)' name='cboType' class='form-control'><option value='1' " & If(R("type").ToString = "1", " selected ", "") & ">Private</option><option value='2' " & If(R("type").ToString = "2", " selected ", "") & ">Public</option><option value='3' " & If(R("type").ToString = "3", " selected ", "") & ">Internal</option></select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Email:</label><div class='col-sm-9'><input type='text' id='txtEmail' name='txtEmail' class='form-control' value='" & R("emailAddress").ToString & "'/></div></div>")
@@ -308,8 +326,17 @@ Public Class Recipient
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>State:</label><div class='col-sm-9'><input type='text' id='txtState' name='txtState' class='form-control' value='" & R("state").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Zip:</label><div class='col-sm-9'><input type='text' id='txtZip' name='txtZip' class='form-control' value='" & R("zip").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Phone:</label><div class='col-sm-9'><input type='text' id='txtPhone' name='txtPhone' class='form-control' value='" & R("phone").ToString & "'/></div></div>")
+
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("<div class='col-lg-6 col-sm-12'>")
+
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Vendor:</label><div class='col-sm-9'><select id='cboVendor' name='cboVendor' class='form-control'>" & venderHTML.ToString & "</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Category:</label><div class='col-sm-9'><select id='cboCategory' name='cboCategory' class='form-control' onChange='checkNewCat(this)'>" & categoryHTML.ToString & "</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Agreement:</label><div class='col-sm-9'><select id='cboTrigger' name='cboTrigger' class='form-control' >" & triggerHTML.ToString & "</select></div></div>")
+
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("</div>") 'end gEditPopMainRow
+
         html.Append("<input type='hidden' id='hCategory' name='hCategory' value=''/>")
         html.Append("<span id='errorMessage'></span>")
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
