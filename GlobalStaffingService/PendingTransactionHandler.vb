@@ -353,8 +353,8 @@ Public Class PendingTransactionHandler
                                 newConfirmStatus = 3
                             ElseIf it.confirmStatus = 2 Then
                                 newConfirmStatus = 2
-                                pList.Add(New SqlParameter("@toAmount", result.Amount))
-                                toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(toCoinCode, FiatCode, result.Amount).ConfigureAwait(False)
+                                pList.Add(New SqlParameter("@toAmount", result.SentAmount))
+                                toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(toCoinCode, FiatCode, result.SentAmount).ConfigureAwait(False)
                                 pList.Add(New SqlParameter("@toAmountFiat", toAmountFiat))
                                 pList.Add(New SqlParameter("@txID", result.txID))
                             End If
@@ -374,8 +374,8 @@ Public Class PendingTransactionHandler
                     newConfirmStatus = 3
                 ElseIf Not String.IsNullOrEmpty(result.txID) Then
                     newConfirmStatus = 2
-                    pList.Add(New SqlParameter("@toAmount", result.Amount))
-                    toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(toCoinCode, FiatCode, result.Amount).ConfigureAwait(False)
+                    pList.Add(New SqlParameter("@toAmount", result.SentAmount))
+                    toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(toCoinCode, FiatCode, result.SentAmount).ConfigureAwait(False)
                     pList.Add(New SqlParameter("@toAmountFiat", toAmountFiat))
                     pList.Add(New SqlParameter("@txID", result.txID))
                 End If
