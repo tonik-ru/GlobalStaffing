@@ -10,14 +10,20 @@ Public Class Form1
         txtRate.Text = Await Global.GlobalStaffing.CoinRates.GetRateCoinMarketCapAsync(txtFrom.Text, txtTo.Text)
     End Sub
 
-    Private Sub btnTest2_Click(sender As Object, e As EventArgs) Handles btnTest2.Click
-        GlobalStaffing.Common.isValidBtcAddress("1AGNa15ZQXAZUgFiqJ2i7Z2DPU2J6hW62i")
+    Private Async Sub btnTest2_Click(sender As Object, e As EventArgs) Handles btnTest2.Click
+        'GlobalStaffing.Common.isValidBtcAddress("1AGNa15ZQXAZUgFiqJ2i7Z2DPU2J6hW62i")
         System.Net.ServicePointManager.ServerCertificateValidationCallback = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors)
                                                                                  If certificate.Issuer = "CN=TokensExchange.Service" Then Return True
                                                                                  If sslPolicyErrors = Net.Security.SslPolicyErrors.None Then Return True
                                                                                  Return False
                                                                              End Function
-
+        Dim result As ExchangeTaskResult
+        Try
+            result = Await Crypto.GetExchangeStatusAsync(13)
+        Catch ex As Exception
+            ex.ToString()
+        End Try
+        result.ToString()
         'Dim wallet = GlobalStaffingCrypto.Crypto.CreateWallet()
         'Dim key = GlobalStaffingService.Service1.SaveVaultString(wallet.privateKey)
 

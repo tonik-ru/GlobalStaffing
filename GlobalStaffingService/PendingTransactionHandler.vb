@@ -318,7 +318,7 @@ Public Class PendingTransactionHandler
             Dim newConfirmStatus As Integer = 4
             Dim pList As New List(Of SqlParameter)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = profileID)
-            If P.useIntermediate AndAlso result.Status <> ExchangeTaskStatus.StatusCancelled AndAlso Not String.IsNullOrEmpty(result.txID) Then
+            If P.useIntermediate AndAlso toCoinCode.ToLower <> "btc" AndAlso result.Status <> ExchangeTaskStatus.StatusCancelled AndAlso Not String.IsNullOrEmpty(result.txID) Then
                 Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", id)})
                 If dtit.Rows.Count = 0 Then
                     newConfirmStatus = 3
