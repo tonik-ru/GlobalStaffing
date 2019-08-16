@@ -138,7 +138,8 @@ Public Class Crypto
             .InputCoin = ExchangeService.Asset.ERC20Token,
             .OutputCoin = outputCoin,
             .ReplenishmentWallet = ReplenishmentWallet,
-            .WithdrawToBankProxy = proxyAccount
+            .WithdrawToBankProxy = proxyAccount,
+            .BankExchange = ExchangeService.Exchange.Coinbase
             }
 
         Dim res = Await ec.CreateExchangeTaskAsync(req).ConfigureAwait(False)
