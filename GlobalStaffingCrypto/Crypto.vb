@@ -89,7 +89,7 @@ Public Class Crypto
         Return ret
     End Function
 
-    Public Shared Async Function Exchange(fromAddress As String, privateKey As String, toAddress As String, fromCoin As CryptoCoin, toCoin As CryptoCoin, deadline As Date, urgency As Integer, amount As Decimal, outputAmount As Decimal, Optional coinBaseApi As String = Nothing, Optional coinBaseSecret As String = Nothing, Optional withdrawToBank As Boolean = False, Optional coinBaseAccountID As String = Nothing, Optional useIntermediate As Boolean = False, Optional replenishmentAddress As String = Nothing, Optional replenishmentPrivateKey As String = Nothing, Optional withdrawProxy As String = Nothing) As Task(Of ExchangeTaskResult)
+    Public Shared Async Function Exchange(fromAddress As String, privateKey As String, toAddress As String, fromCoin As CryptoCoin, toCoin As CryptoCoin, deadline As Date, urgency As Integer, amount As Decimal, outputAmount As Decimal, Optional coinBaseApi As String = Nothing, Optional coinBaseSecret As String = Nothing, Optional withdrawToBank As Boolean = False, Optional coinBaseAccountID As String = Nothing, Optional useIntermediate As Boolean = False, Optional replenishmentAddress As String = Nothing, Optional replenishmentPrivateKey As String = Nothing, Optional withdrawProxy As String = Nothing, Optional bankExchange As Integer = 2) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim bankInfo As ExchangeService.ExchangeApi = Nothing
         If withdrawToBank AndAlso Not String.IsNullOrEmpty(coinBaseApi) Then
@@ -139,7 +139,7 @@ Public Class Crypto
             .OutputCoin = outputCoin,
             .ReplenishmentWallet = ReplenishmentWallet,
             .WithdrawToBankProxy = proxyAccount,
-            .BankExchange = ExchangeService.Exchange.Coinbase
+            .BankExchange = bankExchange
             }
 
         Dim res = Await ec.CreateExchangeTaskAsync(req).ConfigureAwait(False)

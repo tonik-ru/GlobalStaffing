@@ -25,6 +25,7 @@ Public Class DestinationProfile
         fiatLimit7Day = GlobalStaffing.Common.ConvertDecimal(R("fiatLimit7day"))
         fiatLimit30Day = GlobalStaffing.Common.ConvertDecimal(R("fiatLimit30day"))
         useIntermediate = GlobalStaffing.Common.ConvertBoolean(R("useIntermediate"))
+        bankExchange = 2
         Locked = GlobalStaffing.Common.ConvertBoolean(R("locked"))
     End Sub
     Public Property ID As Integer
@@ -43,5 +44,6 @@ Public Class DestinationProfile
     Public Property fiatLimit30Day As Decimal
     Public Property useIntermediate As Boolean
     Public Property Locked As Boolean
+    Public Property bankExchange As Integer
 
 End Class
