@@ -128,7 +128,7 @@ Public Class Crypto
             .FromAddress = fromAddress,
             .InputContractAddress = fromCoin.ContractAddress,
             .OutputContractAddress = toCoin.ContractAddress,
-            .ToAddress = toAddress,
+            .ToAddress = If(bankInfo IsNot Nothing AndAlso withdrawToBank, Nothing, toAddress),
             .Urgency = urgency + 1,
             .WalletPrivateKey = privateKey,
             .BankExchangeInfo = bankInfo,
