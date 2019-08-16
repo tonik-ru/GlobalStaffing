@@ -22,16 +22,25 @@ Public Class Settings
                         SaveCustomer()
                         Master.ShowInfo("Information Saved")
                     Case "qbURL"
+                        Dim C As Customer = SessionBasket.CurrentVisitor.Customer
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@id", C.ID))
+
                         If hActionValue.Value = 1 AndAlso txtCompanyPublic.Text.Replace(" ", "") <> "" Then
                             Dim X As New QbOnline.QbMain
                             Dim URL As String = X.GetLoginLinkUri(txtCompanyPublic.Text.Replace(" ", ""), "")
                             hRedirect.Value = URL
-                            SaveCustomer()
+
+                            params.Add(New SqlParameter("@accountingCompanyPublic", txtCompanyPublic.Text.Replace(" ", "")))
+                            DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+
                         ElseIf hActionValue.Value = 2 AndAlso txtCompanyPrivate.Text.Replace(" ", "") <> "" Then
                             Dim X As New QbOnline.QbMain
                             Dim URL As String = X.GetLoginLinkUri(txtCompanyPrivate.Text.Replace(" ", ""), "")
                             hRedirect.Value = URL
-                            SaveCustomer()
+
+                            params.Add(New SqlParameter("@accountingCompanyPrivate", txtCompanyPrivate.Text.Replace(" ", "")))
+                            DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
                         Else
                             Master.ShowError("Company is required")
                         End If
@@ -172,9 +181,9 @@ Public Class Settings
             C.TempWalletPrivateKeyID = tempKeyID
         End If
         params.Add(New SqlParameter("@serviceWallet", txtServiceWallet.Text))  'TODO: validate wallet type
-        params.Add(New SqlParameter("@serviceFee", txtServiceFee.Text))
-        params.Add(New SqlParameter("@taxFee", txtTaxFee.Text))
-        params.Add(New SqlParameter("@exchangeFee", txtExchangeFee.Text))
+        params.Add(New SqlParameter("@serviceFee", Val(txtServiceFee.Text)))
+        params.Add(New SqlParameter("@taxFee", Val(txtTaxFee.Text)))
+        params.Add(New SqlParameter("@exchangeFee", Val(txtExchangeFee.Text)))
         params.Add(New SqlParameter("@signerName", txtSignerName.Text))
         params.Add(New SqlParameter("@signerEmail", txtSignerEmail.Text))
         params.Add(New SqlParameter("@accountingCompanyPublic", txtCompanyPublic.Text.Replace(" ", "")))
@@ -189,9 +198,9 @@ Public Class Settings
         C.EntryWallet = txtWallet.Text
         C.TempWallet = txtTempWallet.Text
         C.ServiceWallet = txtServiceWallet.Text
-        C.ServiceFee = txtServiceFee.Text
-        C.TaxFee = txtTaxFee.Text
-        C.ExchangeFee = txtExchangeFee.Text
+        C.ServiceFee = Val(txtServiceFee.Text)
+        C.TaxFee = Val(txtTaxFee.Text)
+        C.ExchangeFee = Val(txtExchangeFee.Text)
         C.SignerName = txtSignerName.Text
         C.SignerEmail = txtSignerEmail.Text
 

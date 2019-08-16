@@ -66,6 +66,8 @@ Public Class PendingTransactionHandler
             Try
                 Dim pList As New List(Of SqlParameter)
                 pList.Add(New SqlParameter("@id", currentTransaction("id")))
+                pList.Add(New SqlParameter("@customerID", CustomerID))
+                pList.Add(New SqlParameter("@createBy", DBNull.Value))
                 pList.Add(New SqlParameter("@lastError", "Unexpected error: " & lastException.Message))
                 Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray())
             Catch ex As Exception

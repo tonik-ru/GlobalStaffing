@@ -567,9 +567,13 @@ Public Class SessionBasket
 
         cache.Remove("QBvendors-1-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate)
         cache.Remove("QBvendors-2-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic)
+        cache.Remove("lock-QBvendors-1-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate)
+        cache.Remove("lock-QBvendors-2-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic)
 
         cache.Remove("QBcategories-1-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate)
         cache.Remove("QBcategories-2-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic)
+        cache.Remove("lock-QBcategories-1-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate)
+        cache.Remove("lock-QBcategories-2-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic)
     End Sub
 
     Public Shared Sub ResetQbClientCache(company As String)

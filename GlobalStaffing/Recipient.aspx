@@ -28,5 +28,17 @@
 
         }
 
+        function checkNewVendor(box,text) {
+            if (box.value == '-1') {
+                var res = prompt('Enter new Vendor name', text);
+                if (res != '' && res != null && res != undefined) {
+                    box.options[box.selectedIndex].text = 'new: ' + res;
+                    hVendor.value = res;
+                }
+                else
+                    box.selectedIndex = 0;
+            }
+
+        }
     </script>
 </asp:Content>

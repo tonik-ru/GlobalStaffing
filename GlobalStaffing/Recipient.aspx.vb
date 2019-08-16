@@ -103,11 +103,11 @@ Public Class Recipient
                 Select Case TypeID
                     Case "1"
                         token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
-                        Company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
+                        comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
                         proxyKey = ConfigurationManager.AppSettings.Item("ProxyPrivate")
                     Case "2"
                         token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
-                        Company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
+                        comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
                         proxyKey = ConfigurationManager.AppSettings.Item("ProxyPublic")
                 End Select
 
@@ -116,7 +116,7 @@ Public Class Recipient
                 Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = SessionBasket.GetQBclient(comp, token, proxyKey)
 
                 Try
-                    AccountingVendor = client.CreateVendor(qbClient, Left(Name, 16), Company, Phone, Country, City, State, Zip, Address1, Address2)
+                    AccountingVendor = client.CreateVendor(qbClient, Left(Request.Params("hVendor"), 16), Company, Phone, Country, City, State, Zip, Address1, Address2)
                 Catch ex As Exception
                     errors.Add(New DataItem With {.ID = "cboVendor", .Value = "Vendor could not be saved - " & ex.ToString})
                 End Try
@@ -132,11 +132,11 @@ Public Class Recipient
                 Select Case TypeID
                     Case "1"
                         token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
-                        Company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
+                        comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
                         proxyKey = ConfigurationManager.AppSettings.Item("ProxyPrivate")
                     Case "2"
                         token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
-                        Company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
+                        comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
                         proxyKey = ConfigurationManager.AppSettings.Item("ProxyPublic")
                 End Select
 
@@ -169,8 +169,9 @@ Public Class Recipient
             params.Add(New SqlParameter("@country", Country))
             params.Add(New SqlParameter("@name", Name))
             params.Add(New SqlParameter("@emailAddress", Email))
-            params.Add(New SqlParameter("@triggerID", TriggerID))
+            If Val(TriggerID) > 0 Then params.Add(New SqlParameter("@triggerID", TriggerID))
             params.Add(New SqlParameter("@phone", Phone))
+
             params.Add(New SqlParameter("@type", TypeID))
             params.Add(New SqlParameter("@accountingVendor", AccountingVendor))
             params.Add(New SqlParameter("@accountingCategory", AccountingCategory))
@@ -309,7 +310,7 @@ Public Class Recipient
 
         triggerHTML.Append("<option value=''>-none-</option>")
         For Each row In SessionBasket.AgreementTriggers.Rows
-            triggerHTML.Append("<option value='" & row("id") & "'>" & row("name") & "</option>")
+            triggerHTML.Append("<option value='" & row("id") & "' " & If(R("triggerID").ToString = row("id").ToString, " selected ", "") & ">" & row("name") & "</option>")
         Next
 
         html.Append("<div class='row gEditPopMainRow'>")
@@ -330,7 +331,7 @@ Public Class Recipient
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("<div class='col-lg-6 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Vendor:</label><div class='col-sm-9'><select id='cboVendor' name='cboVendor' class='form-control'>" & venderHTML.ToString & "</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Vendor:</label><div class='col-sm-9'><select id='cboVendor' name='cboVendor' class='form-control' onChange='checkNewVendor(this,""" & Left(R("name").ToString, 16) & """)'>" & venderHTML.ToString & "</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Category:</label><div class='col-sm-9'><select id='cboCategory' name='cboCategory' class='form-control' onChange='checkNewCat(this)'>" & categoryHTML.ToString & "</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Agreement:</label><div class='col-sm-9'><select id='cboTrigger' name='cboTrigger' class='form-control' >" & triggerHTML.ToString & "</select></div></div>")
 
@@ -338,6 +339,7 @@ Public Class Recipient
         html.Append("</div>") 'end gEditPopMainRow
 
         html.Append("<input type='hidden' id='hCategory' name='hCategory' value=''/>")
+        html.Append("<input type='hidden' id='hVendor' name='hVendor' value=''/>")
         html.Append("<span id='errorMessage'></span>")
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
 
