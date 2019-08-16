@@ -46,6 +46,13 @@ Public Class Service1
 
     Protected Overrides Sub OnStart(ByVal args() As String)
         ExitRequested = False
+
+        Dim f = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors) As Boolean
+                    Return True
+                End Function
+
+        Net.ServicePointManager.ServerCertificateValidationCallback = f
+
         mainTimer.Start()
     End Sub
 
