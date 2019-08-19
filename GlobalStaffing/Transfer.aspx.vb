@@ -314,7 +314,7 @@ Public Class Transfer
                     End If
                 Next
 
-                txtAmount.Text = 0
+                'txtAmount.Text = 0
 
                 Dim Invoice As Invoice = SessionBasket.LastInvoice(cboProfile.SelectedValue)
                 If Invoice?.Items?.Count > 0 Then
@@ -349,7 +349,7 @@ Public Class Transfer
                 End If
 
             Else
-                txtAmount.Text = 0
+                'txtAmount.Text = 0
             End If
 
             ScreenControl()
