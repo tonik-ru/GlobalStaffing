@@ -283,6 +283,8 @@ a.tra_invoice_fields_add svg {width:20px; height:20px; position:absolute; top:ca
 .tra_invoiceSummary {float:right; width:250px; clear:none; margin-top:30px;}
 .tra_invoiceSummary .tra_invSum_line {position:relative; float:left; clear:both; width:100%; margin-bottom:4px;}
 .tra_invoiceSummary .tra_invSum_line label {font-size:14px; position:relative; top:2px;}
+.tra_invoiceSummary .tra_invSum_line.exFee label {top:-2px;}
+.tra_invoiceSummary .tra_invSum_line.exFee label small{top:4px; font-size:11px; display:block; position:relative; line-height:0px; color:#929292;}
 .tra_invoiceSummary .tra_invSum_line input {padding:5px; height:30px; font-size:14px; line-height:20px;}
 .tra_invoiceSummary .tra_invSum_line input.form-control {width:60%; max-width:120px; float:right; clear:none; text-align:left;}
 .tra_invoiceSummary .tra_invSum_line span.tra_invoice_total {float:right; clear:none; text-align:right;}
