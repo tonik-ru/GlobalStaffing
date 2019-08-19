@@ -131,6 +131,7 @@ span.muted {color:#767c8c;}
 .gridRow.flash {animation: flash 2s ease; animation-iteration-count: 1;}
 
 .OverlayBoxWrapper.gridEdit .col-form-label {white-space:nowrap;}
+.OverlayBoxWrapper.gridEdit .col-form-label.twoline {padding-top: 3px;padding-bottom: 0px;line-height: 15px;}
  .OverlayBoxWrapper.gridEdit .form-group.row .btn {white-space:nowrap;}
 
 .gridErrorSymb {margin-left:5px; display:inline-block; cursor:not-allowed;}
