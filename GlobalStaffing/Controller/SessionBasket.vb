@@ -489,10 +489,6 @@ Public Class SessionBasket
             Return Nothing
         End If
 
-        If APIKey = "" Then
-            Return Nothing
-        End If
-
         Dim balance As List(Of DataItem) = CType(Web.HttpContext.Current.Items("ExchangeBalances"), List(Of DataItem))
 
         If balance IsNot Nothing Then
@@ -504,10 +500,7 @@ Public Class SessionBasket
         balance = CType(cache.Retrieve(key, False), List(Of DataItem))
 
         If balance Is Nothing Then
-            If SecretID = "" Then
-                Return Nothing
-            End If
-
+   
             Try
                 cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
@@ -521,28 +514,30 @@ Public Class SessionBasket
                     If rows.Count > 0 Then pending = rows(0)("amount")
                     balance.Add(New DataItem With {.ID = "wallet", .Value = 0, .Value2 = pending})
 
+                    If APIKey <> "" Then
 
-                    Dim vault As New VaultClient.DataManager(Nothing) With {
-                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+                        Dim vault As New VaultClient.DataManager(Nothing) With {
+                            .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                            .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                            .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
-                    Dim secretKey As String = vault.GetString(0, New VaultClient.StorageKey(SecretID))
-                    Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
-                    Dim res As TokensExchangeService.GetBalancesResult = ec.GetBalances(New TokensExchangeService.GetBalancesRequest _
+                        Dim secretKey As String = vault.GetString(0, New VaultClient.StorageKey(SecretID))
+                        Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
+                        Dim res As TokensExchangeService.GetBalancesResult = ec.GetBalances(New TokensExchangeService.GetBalancesRequest _
                                                                                                 With {.Exchange = TokensExchangeService.Exchange.Coinbase,
                                                                                                       .ExchangeApi = New TokensExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey},
                                                                                                       .Proxy = New TokensExchangeService.ProxyAccount With {.RawData = Proxy}
                                                                                                 })
 
-                    For Each a As TokensExchangeService.BalanceInfo In res.Balances
-                        rows = DT.Select("source=" & If(a.Asset = "USD", "1", "2"))
-                        pending = 0
-                        If rows.Count > 0 Then pending = rows(0)("amount")
+                        For Each a As TokensExchangeService.BalanceInfo In res.Balances
+                            rows = DT.Select("source=" & If(a.Asset = "USD", "1", "2"))
+                            pending = 0
+                            If rows.Count > 0 Then pending = rows(0)("amount")
 
-                        balance.Add(New DataItem With {.ID = a.Asset, .Value = Math.Max(0, a.Balance - 1), .Value2 = pending})
-                    Next
+                            balance.Add(New DataItem With {.ID = a.Asset, .Value = Math.Max(0, a.Balance - 1), .Value2 = pending})
+                        Next
 
+                    End If
                     cache.Insert(key, balance, New CreatePolicy(5, True), True, False)
 
                 Catch ex As Exception

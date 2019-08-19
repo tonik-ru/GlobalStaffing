@@ -40,5 +40,9 @@
             }
 
         }
+
+        function sort(column, direction) {
+            window.location.href = '\Recipient?sortcol=' + column + '&sortdir=' + direction; 
+        }
     </script>
 </asp:Content>

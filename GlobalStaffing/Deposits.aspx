@@ -16,7 +16,7 @@
         
         <div class="switch_tabs_component">
             <div class="switch_tabs">
-                <a class="switch_tab <%=If(hTabActive.Value = "DepositC", "active", "")%>" data-id="sw_depositc">Coinbase Deposit</a>
+                <a class="switch_tab <%=If(hTabActive.Value = "DepositC", "active", "")%>" <%=If(coinbaseAPI = "", "disabled='disabled'", "") %> data-id="sw_depositc">Coinbase Deposit</a>
                 <a class="switch_tab <%=If(hTabActive.Value = "DepositW", "active", "")%>" data-id="sw_depositw">Wallet Deposit</a>
                 <a class="switch_tab <%=If(hTabActive.Value = "History", "active", "")%>" data-id="sw_history">History</a>
             </div>

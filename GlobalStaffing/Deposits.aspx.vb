@@ -14,6 +14,7 @@ Public Class Deposits
     Public maxCoin As Decimal
     Public walletPendingCoin As String
     Public tempWallet As String
+    Public coinbaseAPI As String = ""
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
@@ -26,17 +27,24 @@ Public Class Deposits
             PopulateVariables()
 
             If Page.IsPostBack = False Then
-                hTabActive.Value = "DepositC"
-
                 cboHistoryStatus.Items.Add(New ListItem("<any>", ""))
                 cboHistoryStatus.Items.Add(New ListItem("Waiting Signature", "1"))
                 cboHistoryStatus.Items.Add(New ListItem("Signed", "2"))
                 cboHistoryStatus.Items.Add(New ListItem("In-Progress", "3"))
                 cboHistoryStatus.Items.Add(New ListItem("Completed", "4"))
 
-                If Not SessionBasket.ExchangeBalances()?.FirstOrDefault(Function(x) x.ID = "USD")?.Value <> "" Then
-                    Master.ShowError("Could not connect to Coinbase")
+                If SessionBasket.CurrentVisitor()?.Customer?.APIKey <> "" Then
+                    hTabActive.Value = "DepositC"
+                    coinbaseAPI = SessionBasket.CurrentVisitor()?.Customer?.APIKey
+
+                    If Not SessionBasket.ExchangeBalances()?.FirstOrDefault(Function(x) x.ID = "USD")?.Value <> "" Then
+                        Master.ShowError("Could not connect to Coinbase")
+                    End If
+                Else
+                    hTabActive.Value = "DepositW"
+                    coinbaseAPI = ""
                 End If
+
 
                 If SessionBasket.CurrentVisitor?.Customer?.IsAgreementNeeded Then
                     tempWallet = SessionBasket.CurrentVisitor?.Customer?.TempWallet

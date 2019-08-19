@@ -4,6 +4,10 @@ Imports System.Web.Script.Serialization
 Public Class Recipient
     Inherits PageBase
 
+    Dim sortColumn As String
+    Dim sortDirection As String
+
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
             Dim html As New StringBuilder
@@ -37,12 +41,15 @@ Public Class Recipient
 
 
             If Page.IsPostBack = False Then
+                sortColumn = Request.QueryString("sortCol")
+                sortDirection = Request.QueryString("sortDir")
+
                 html.Append(
                     "    <Table Class=""cell-valignMiddle"">" &
                     "        <thead>" &
-                    "            <th>Type</th>" &
-                    "            <th>Name</th>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Company</th>" &
+                    "            <th><a href=""javascript:void(sort('type','" & If(sortColumn <> "type", "asc", If(sortDirection = "asc", "desc", "asc")) & "'))"">Type</a></th>" &
+                    "            <th><a href=""javascript:void(sort('name','" & If(sortColumn <> "name", "asc", If(sortDirection = "asc", "desc", "asc")) & "'))"">Name</a></th>" &
+                    "            <th Class=""d-none d-sm-table-cell""><a href=""javascript:void(sort('company','" & If(sortColumn <> "company", "asc", If(sortDirection = "asc", "desc", "asc")) & "'))"">Company</a></th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Country</th>" &
                     "            <th Class=""d-none d-lg-table-cell"">Address</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Vendor</th>" &
@@ -50,8 +57,15 @@ Public Class Recipient
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")
+
                 Dim DT As DataTable = SessionBasket.Addresses
-                For Each R As DataRow In DT.Rows
+                Dim rows As DataRow()
+                If sortColumn <> "" AndAlso sortDirection <> "" Then
+                    rows = DT.Select("", sortColumn & " " & sortDirection)
+                Else
+                    rows = DT.Select
+                End If
+                For Each R As DataRow In rows
                     If R("type") = 3 AndAlso SessionBasket.CurrentVisitor.Customer.User.SuperUser = False Then
                         Continue For
                     End If
