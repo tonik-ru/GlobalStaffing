@@ -221,6 +221,8 @@ function getProfileBankAccounts(profileID) {
 }
 
 function gridEditSave(x, id, formID, action) {
+    x.setAttribute('disabled', 'disabled');
+
     var isGrid = true;
     if ((formID != undefined && formID != "" && formID != null) || (action != undefined && action != "" && action != null)) {
         isGrid = false;

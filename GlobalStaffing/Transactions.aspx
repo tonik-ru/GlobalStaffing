@@ -299,6 +299,7 @@
 
         head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
             assignDateFields();
+
         });
 
         var prm = Sys.WebForms.PageRequestManager.getInstance();
@@ -352,6 +353,9 @@
         }
 
 
+     document.addEventListener("DOMContentLoaded", function(event) {
+        search(2);
+     });
 
     </script>
 </asp:Content>
