@@ -47,7 +47,7 @@
                             <label for='<%= optCoinbaseC.ClientID %>'>Coin - (<%=availCoin %>)</label>
                         </div>
 
-                        <hr style="margin-left:-30px; margin-right:-30px;">
+                        <%--<hr style="margin-left:-30px; margin-right:-30px;">--%>
 
                         <div class="input-group">
                             <div class="input-group-prepend">

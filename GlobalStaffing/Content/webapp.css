@@ -338,6 +338,7 @@ td.txID input {padding:4px; width:80px; max-width:100px; text-align:center; font
 .switch_tab_box.active {display:block;}
 .switch_tabs {display:block; margin-bottom:30px;}
 .switch_tabs > a {display:inline-block; padding:20px 30px; background:white; cursor:pointer; font-size:16px; line-height:16px; border-radius:5px; color:#13171E; text-decoration:none !important;}
+.switch_tabs > a[disabled] {opacity:0.5; pointer-events:none;}
 .switch_tabs > a:hover, .switch_tabs > a.active {color:white !important; background:#016EF1;}
 .switch_tabs_content {margin:20px 0;}
 
@@ -448,8 +449,8 @@ body.overlayBoxBlurBG form#Form {filter: blur(5px);}
 .editModuleFooter a.btn-danger:hover, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled):active, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled).active {color:white; background:black;}
 
 /* depo */
-.form_regular.deposit {max-width:320px;}
-.dep_widget_funds {display:table; width:100%; margin:20px 0;}
+.form_regular.deposit {max-width:480px; text-align:center;}
+.dep_widget_funds { display: table; width: 100%; max-width: 250px; margin: 40px auto; border: 1px solid #ccc; padding: 5px 10px; border-radius: 5px; }
 .dep_widget_fundsline {display:table;padding:3px 0; width:100%;}
 .dep_widget_fundsline.active {background:#eef3f7;}
 .dep_widget_fundsline > span {float:left; clear:left; font-size:14px;}
@@ -462,6 +463,9 @@ body.overlayBoxBlurBG form#Form {filter: blur(5px);}
 .dep_widget_curdd > div > a span {margin:0; padding:0; font-size:12px; line-height:14px; font-style:italic;}
 input.depositAmount {border-radius:0px 45px 45px 0; text-align:center; font-weight:600; font-size:18px; line-height:20px; height:45px;border-color:#ccc;}
 .depositSubmit {border-radius:45px; margin-top:10px; display:block; text-align:center; height:45px;}
+
+.form_regular.deposit p {max-width:300px; margin:0 auto;}
+.form_regular.deposit .input-group, .form_regular.deposit button {max-width:250px; margin-left:auto; margin-right:auto;}
 
 .depoQRPopup {text-align:center; padding:20px 0;}
 .divQRCode {display:block; margin:20px 0;}

@@ -772,6 +772,9 @@ document.addEventListener('click', function (e) {
 
 function switchTabsClick(a) {
     var tab = a;
+    if (tab.getAttribute("disabled")) {
+        return false;
+    }
     var tabBox = a.getAttribute("data-id");
     var tabs = a.closest(".switch_tabs");
     var component = a.closest(".switch_tabs_component");
