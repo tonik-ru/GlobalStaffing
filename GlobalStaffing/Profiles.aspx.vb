@@ -38,7 +38,7 @@ Public Class Profiles
                     Response.End()
                 Case "bankAccount"
                     Response.Clear()
-                    Response.Write(GetBankAccountsString(Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("txtProxy"), Request.Params("id"), ""))
+                    Response.Write(GetBankAccountsString(Val(Request.Params("cboWithdrawalExchange")), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("txtProxy"), Request.Params("id"), ""))
                     Response.End()
                 Case "qbURL"
                     Response.Clear()
@@ -91,7 +91,7 @@ Public Class Profiles
 
     End Sub
 
-    Private Function GetBankAccountsString(apiK As String, secretK As String, Proxy As String, ID As String, SelectedValue As String) As String
+    Private Function GetBankAccountsString(ExchangeID As TokensExchangeService.Exchange, apiK As String, secretK As String, Proxy As String, ID As String, SelectedValue As String) As String
         Dim output As String = ""
         Dim secretKey As String = ""
         Dim list As List(Of DataItem) = Nothing
@@ -105,7 +105,7 @@ Public Class Profiles
         End If
         If secretKey <> "" AndAlso apiK <> "" Then
             Try
-                list = SessionBasket.ExchangeBankAccounts(apiK, secretKey, Proxy)
+                list = SessionBasket.ExchangeBankAccounts(ExchangeID, apiK, secretKey, Proxy)
             Catch ex As Exception
             End Try
         End If
@@ -208,13 +208,14 @@ Public Class Profiles
         html.Append("<div class='col-lg-6 col-sm-12'>")
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawalExchange' name='cboWithdrawalExchange' onChange='profilesEditXtra()' class='form-control'><option value=''>None</option>")
-        html.Append("<option value='1' " & If(R("withdrawExchangeID").ToString = "1", " selected='selected' ", "") & ">Coinbase</Option>")
+        html.Append("<option value='2' " & If(R("withdrawExchangeID").ToString = "2", " selected='selected' ", "") & ">Coinbase</Option>")
+        html.Append("<option value='3' " & If(R("withdrawExchangeID").ToString = "3", " selected='selected' ", "") & ">SendWyre</Option>")
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Proxy:</label><div class='col-sm-9'><input type='text' id='txtProxy' name='txtProxy' class='form-control' value='" & R("withdrawProxy").ToString & "' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("withdrawapiKey").ToString & "' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secrect Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'><select id='cboBank' name='cboBank' class='form-control'>")
-        html.Append(GetBankAccountsString(R("withdrawapiKey").ToString, R("withdrawsecretKeyID").ToString, R("withdrawProxy").ToString, R("id").ToString, R("withdrawBankID").ToString))
+        html.Append(GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, R("withdrawsecretKeyID").ToString, R("withdrawProxy").ToString, R("id").ToString, R("withdrawBankID").ToString))
         html.Append("</select></div></div>")
 
 

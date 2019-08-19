@@ -17,7 +17,7 @@ Public Class DestinationProfile
             Throw New Exception("Unexpected error.", ex)
         End Try
         withdrawExchangeID = GlobalStaffing.Common.ConvertInteger(R("withdrawExchangeID"))
-        withdrawBankID = GlobalStaffing.Common.ConvertInteger(R("withdrawBankID"))
+        withdrawBankID = GlobalStaffing.Common.ConvertString(R("withdrawBankID"))
         withdrawProxy = GlobalStaffing.Common.ConvertString(R("withdrawProxy"))
         toAddress = GlobalStaffing.Common.ConvertString(R("destinationWallet"))
         toCoinCode = GlobalStaffing.Common.ConvertString(R("toCoinCode"))
@@ -25,7 +25,6 @@ Public Class DestinationProfile
         fiatLimit7Day = GlobalStaffing.Common.ConvertDecimal(R("fiatLimit7day"))
         fiatLimit30Day = GlobalStaffing.Common.ConvertDecimal(R("fiatLimit30day"))
         useIntermediate = GlobalStaffing.Common.ConvertBoolean(R("useIntermediate"))
-        bankExchange = 2
         Locked = GlobalStaffing.Common.ConvertBoolean(R("locked"))
     End Sub
     Public Property ID As Integer
@@ -44,6 +43,5 @@ Public Class DestinationProfile
     Public Property fiatLimit30Day As Decimal
     Public Property useIntermediate As Boolean
     Public Property Locked As Boolean
-    Public Property bankExchange As Integer
 
 End Class

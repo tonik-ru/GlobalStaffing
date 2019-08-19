@@ -391,7 +391,7 @@ Public Class SessionBasket
 
     End Function
 
-    Public Shared Function ExchangeBankAccounts(APIKey As String, SecretID As String, Proxy As String) As List(Of DataItem)
+    Public Shared Function ExchangeBankAccounts(ExchangeID As TokensExchangeService.Exchange, APIKey As String, SecretID As String, Proxy As String) As List(Of DataItem)
         Dim id As Integer = CurrentVisitor()?.Customer?.ID
 
         If id <= 0 Then
@@ -439,7 +439,7 @@ Public Class SessionBasket
 
                     Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
                     Dim res As TokensExchangeService.ListBankAccountsResult = ec.ListBankAccounts(New TokensExchangeService.ListBankAccountsRequest _
-                                                                                                With {.Exchange = TokensExchangeService.Exchange.Coinbase,
+                                                                                                With {.Exchange = ExchangeID,
                                                                                                       .ExchangeApi = New TokensExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey},
                                                                                                       .Proxy = New TokensExchangeService.ProxyAccount With {.RawData = Proxy}
                                                                                                 })
