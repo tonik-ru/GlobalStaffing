@@ -65,7 +65,12 @@
         }
 
         function changeActive(o, id, flag) {
-            //o.closest(".action").querySelector(".grid_tbl_actions").classList.remove("active");
+            setTimeout(function () {
+                if (document.querySelector(".grid_tbl_actions.active")) {
+                    document.querySelector(".grid_tbl_actions.active").classList.remove("active")
+                }
+            }, 200);
+            
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",

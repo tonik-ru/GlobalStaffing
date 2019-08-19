@@ -110,6 +110,9 @@ span.muted {color:#767c8c;}
 .grid_regular > table th a:hover:after {opacity:1;}
 .grid_regular > table tr td {padding:10px 20px; vertical-align:top; border-bottom:1px solid #E5E5E5; font-size:13px; line-height:15px;}
 .grid_regular > table tr td.action {text-align:right; padding:0 5px;}
+.grid_regular > table tr td.action svg {fill:black;}
+
+.grid_regular > table tr.deactive {color:#ababab;}
 
 .grid_regular td.multiline > span {display:block;}
 .grid_regular td.multiline > span.svgIcon-small {position:relative; padding-left:22px;}
@@ -119,7 +122,7 @@ span.muted {color:#767c8c;}
 .grid_tbl_actions > svg {width:18px; height:18px; margin:0 auto; text-align:center; display:table; transition:all 0.3s ease;}
 .grid_tbl_actions:hover svg, .grid_tbl_actions.active svg {position:relative; z-index:11;}
 .grid_tbl_actions:hover, .grid_tbl_actions.active {background:#e8e8e8;}
-.grid_tbl_actions .tbl_actMega {display:none; position:absolute; top:-10px; right:-5px; background:white; padding:40px 15px 15px 15px; text-align:left; min-width:100px; z-index:10; box-shadow:0 23px 30px -4px rgba(0,0,0,0.1);}
+.grid_tbl_actions .tbl_actMega {display:none; position:absolute; top:-3px; right:-5px; background:white; padding:40px 15px 15px 15px; text-align:left; min-width:100px; z-index:10; box-shadow:0 23px 30px -4px rgba(0,0,0,0.1);}
 .grid_tbl_actions:hover .tbl_actMega {display:block;}
 .grid_tbl_actions .tbl_actMega a {color:black; font-size:14px; line-height:14px; display:block; padding:5px 0; white-space:nowrap;}
 .grid_tbl_actions .tbl_actMega a.remove {color:#e23131;}
