@@ -104,7 +104,10 @@ span.muted {color:#767c8c;}
 .grid_regular {background:white; margin-bottom:40px; display:table; width:100%;}
 .grid_regular h2 {padding:20px;}
 .grid_regular > table {width:100%; font-size:14px; margin-bottom:40px;}
-.grid_regular > table th {padding:15px 20px; background:#F5F5F5;}
+.grid_regular > table th {padding:15px 20px; background:#F5F5F5; color:#13171E;}
+.grid_regular > table th a { color:#13171E; display:block; position:relative; text-decoration:none !important;}
+.grid_regular > table th a:after {width:16px; height:16px; background:url(/content/icons/sort-down.svg) center center no-repeat; background-size:16px; display:block; content:""; position:absolute; top:4px; right:0; opacity:0.4;}
+.grid_regular > table th a:hover:after {opacity:1;}
 .grid_regular > table tr td {padding:10px 20px; vertical-align:top; border-bottom:1px solid #E5E5E5; font-size:13px; line-height:15px;}
 .grid_regular > table tr td.action {text-align:right; padding:0 5px;}
 
@@ -114,8 +117,9 @@ span.muted {color:#767c8c;}
 
 .grid_tbl_actions {padding:5px; background:white; cursor:pointer; position:relative; border-radius:5px; width:30px; height:28px; float:right;}
 .grid_tbl_actions > svg {width:18px; height:18px; margin:0 auto; text-align:center; display:table; transition:all 0.3s ease;}
+.grid_tbl_actions:hover svg, .grid_tbl_actions.active svg {position:relative; z-index:11;}
 .grid_tbl_actions:hover, .grid_tbl_actions.active {background:#e8e8e8;}
-.grid_tbl_actions .tbl_actMega {display:none; position:absolute; top:100%; right:0; background:white; padding:15px; text-align:left; min-width:100px; z-index:10;}
+.grid_tbl_actions .tbl_actMega {display:none; position:absolute; top:-10px; right:-5px; background:white; padding:40px 15px 15px 15px; text-align:left; min-width:100px; z-index:10; box-shadow:0 23px 30px -4px rgba(0,0,0,0.1);}
 .grid_tbl_actions:hover .tbl_actMega {display:block;}
 .grid_tbl_actions .tbl_actMega a {color:black; font-size:14px; line-height:14px; display:block; padding:5px 0; white-space:nowrap;}
 .grid_tbl_actions .tbl_actMega a.remove {color:#e23131;}

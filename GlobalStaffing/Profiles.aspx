@@ -65,12 +65,22 @@
         }
 
         function changeActive(o, id, flag) {
+            //o.closest(".action").querySelector(".grid_tbl_actions").classList.remove("active");
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
                     url: window.location.pathname + "?action=activeFlag&id=" + id + '&flag=' + flag,
                     data: null,
                     success: function (data) {
+                        if (flag == 0) {
+                            o.closest(".gridRow").classList.add("deactive");
+                            o.innerHTML = "Activate";
+                            o.setAttribute("onclick", "changeActive(this, " + id + ",1)");
+                        } else {
+                            o.closest(".gridRow").classList.remove("deactive");
+                            o.innerHTML = "Deactivate";
+                            o.setAttribute("onclick", "changeActive(this, " + id + ",0)");
+                        }
                     },
                     error: function (data) {
                         alert(data)

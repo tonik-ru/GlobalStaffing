@@ -420,7 +420,8 @@ function traInvoiceAmountCalc(x) {
             parent.forEach((el) => {
                 var invoiceItems = el.querySelectorAll(".tra_invoice_fields");
                 var subTotal = 0;
-                var exFeeInputBox = el.querySelector(".tra_invoice_exfee");
+                var exFeeInUSD = el.querySelector(".exFeeInUSD");
+                var netFeeInputBox = el.querySelector(".tra_invoice_netfee");
                 invoiceItems.forEach(inner => {
                     var amount = parseFloat(inner.querySelector(".tra_invoice_price input").value).toFixed(2);
                     var qty = parseFloat(inner.querySelector(".tra_invoice_qty input").value).toFixed(2) || 1;
@@ -439,11 +440,10 @@ function traInvoiceAmountCalc(x) {
                 var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
                 var exFeeValue = (parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee / 100;
                 if (exFeeValue < 6) {
-                    exFeeValue = 6;
-                    exFeeInputBox.value = 6;
-                } else {
-                    exFeeInputBox.value = exFeeValue;
+                    netFee = netFee + 6;
                 }
+                netFeeInputBox.value = netFee;
+                exFeeInUSD.innerHTML = formatter.format(exFeeValue);
                 var fees = exFeeValue + parseFloat(netFee);
 
                 //var subWFee = subTotal + fees;
@@ -457,7 +457,8 @@ function traInvoiceAmountCalc(x) {
         } else {
             var parent = x.closest(".tra_invoice_body");
             var invoiceItems = parent.querySelectorAll(".tra_invoice_fields");
-            var exFeeInputBox = parent.querySelector(".tra_invoice_exfee");
+            var exFeeInUSD = parent.querySelector(".exFeeInUSD");
+            var netFeeInputBox = parent.querySelector(".tra_invoice_netfee");
             var subTotal = 0;
             invoiceItems.forEach(el => {
                 var amount = parseFloat(el.querySelector(".tra_invoice_price input").value).toFixed(2);
@@ -477,11 +478,10 @@ function traInvoiceAmountCalc(x) {
             var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
             var exFeeValue = (parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee / 100;
             if (exFeeValue < 6) {
-                exFeeValue = 6;
-                exFeeInputBox.value = 6;
-            } else {
-                exFeeInputBox.value = exFeeValue;
+                netFee = netFee + 6;
             }
+            netFeeInputBox.value = netFee;
+            exFeeInUSD.innerHTML = formatter.format(exFeeValue);
             var fees = exFeeValue + parseFloat(netFee);
 
             //var subWFee = subTotal + fees;

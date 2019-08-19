@@ -390,20 +390,14 @@
         }
 
         function getFees() {
-            //var exFee = document.getElementById("hExchangeFee").value;
+            var exFee = document.getElementById("hExchangeFee").value;
             var netFee = document.getElementById("hNetworkFee").value;
-            //document.querySelectorAll(".tra_invoice_exfee").forEach((el) => {
-            //    var subTotal = el.closest(".tra_invoiceSummary").querySelector(".tra_invoice_subtotal").value;
-            //    console.log(subTotal)
-            //    if ((subTotal * exFee / 100) > 6) {
-            //        el.value = subTotal * exFee / 100;
-            //    } else {
-            //        el.value = 6;
-            //    }
-            //});
-            document.querySelectorAll(".tra_invoice_netfee").forEach((el) => {
-                el.value = netFee;
+            document.querySelectorAll(".tra_invoice_exfee").forEach((el) => {
+                el.value = exFee;
             });
+            //document.querySelectorAll(".tra_invoice_netfee").forEach((el) => {
+            //    el.value = netFee;
+            //});
             traInvoiceAmountCalc("all");
         }
 
