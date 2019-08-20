@@ -169,6 +169,12 @@
 
         function search(type) {
             head.ready(["jquery"], function () {
+                if (type == 1) {
+                    document.getElementById("divResultScheduled").innerHTML = '<div class="loadingAnimation" style="display:block"></div>';
+                } else if (type == 2) {
+                    document.getElementById("divResultDebit").innerHTML = '<div class="loadingAnimation" style="display:block"></div>';
+                }
+
                 $.ajax({
                     type: "POST",
                     url: window.location.pathname + "?action=search&type=" + type,
