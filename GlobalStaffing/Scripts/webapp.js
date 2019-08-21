@@ -210,6 +210,7 @@ function profilesEditXtra(x) {
 
 function getProfileBankAccounts(profileID) {
     var frm = document.forms['frmEdit'];
+    document.getElementById("btnAddBank").innerHTML = "Checking...";
     if (frm) {
         head.ready(["jquery"], function () {
             $.ajax({
@@ -217,14 +218,15 @@ function getProfileBankAccounts(profileID) {
                 url: window.location.pathname + "?action=bankAccount&id=" + profileID,
                 data: $(document.forms['frmEdit']).serialize(),
                 success: function (data) {
+                    document.getElementById("btnAddBank").innerHTML = "Add New";
                     document.getElementById("cboBank").innerHTML = data;
 
                     var txtAPIkey = document.getElementById("txtAPIkey");
                     var txtSecretKey = document.getElementById("txtSecretKey");
-                    if (txtAPIkey.value == '' && txtSecretKey.value == '')
-                        document.getElementById("btnAddBank").setAttribute("disabled", "disabled");
-                    else
+                    if (txtAPIkey.value != '' && txtSecretKey.value != '')
                         document.getElementById("btnAddBank").removeAttribute("disabled");
+                    else
+                        document.getElementById("btnAddBank").setAttribute("disabled", "disabled");
                 },
                 error: function (data) {
                     let error = JSON.parse(data.responseText);
