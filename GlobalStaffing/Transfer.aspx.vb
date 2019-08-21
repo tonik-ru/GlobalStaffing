@@ -62,6 +62,14 @@ Public Class Transfer
                     If desc = "" Then
                         desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value
                     End If
+
+                    If R("withdrawExchangeID").ToString <> "" Then
+                        Dim bank As DataItem = SessionBasket.ExchangeBankAccounts(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, R("withdrawsecretKeyID").ToString, R("withdrawProxy").ToString)?.FirstOrDefault(Function(x) x.ID = R("withdrawBankID").ToString)
+                        If bank IsNot Nothing Then
+                            desc &= " (Bank: & " & bank.Value & ")"
+                        End If
+                    End If
+
                     cboProfile.Items.Add(New ListItem(R("name") & " (" & desc & ")", R("id")))
                 Next
 
@@ -421,18 +429,20 @@ Public Class Transfer
                 Dim rows As DataRow() = SessionBasket.Addresses.Select("id=" & Val(Profile("addressID").ToString))
                 Dim SignerName As String = rows(0).Item("company")
                 Dim SignerEmail As String = rows(0).Item("emailAddress")
+                Dim agreementTriggerID As Integer = rows(0).Item("triggerID")
 
                 If SignerName = "" OrElse SignerEmail = "" Then
                     errors.Add(New DataItem With {.ID = "", .Value = "Email Address missing from Private REceipient"})
                 Else
                     Dim pList As New List(Of SqlParameter)
-                    Dim ethcoin As New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .ContractAddress = ""}
-                    Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, ethcoin.Decimals))
-                    Dim usd As Decimal = CoinAmount * 0.01
+                    Dim CoinAmount As Decimal = T.Amount
+                    Dim usd As Decimal = CoinAmount * 0.011
                     pList.Add(New SqlParameter("@amount", CoinAmount))
                     pList.Add(New SqlParameter("@source", 1))
                     pList.Add(New SqlParameter("@type", 3))
                     pList.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+                    pList.Add(New SqlParameter("@profileID", T.ProfileID))
+                    If agreementTriggerID > 0 Then pList.Add(New SqlParameter("@agreementTriggerID", agreementTriggerID))
                     DT = DB.ExecuteDT(CN, "spCreateAgreement", pList.ToArray())
 
                     agreementID = DT.Rows(0).Item("id")
@@ -476,11 +486,21 @@ Public Class Transfer
                 params.Add(New SqlParameter("@confirmDate", Now))
                 params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
                 params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
+
                 If agreementID > 0 Then params.Add(New SqlParameter("@agreementID", agreementID))
                 If T.ExecuteDate > Now Then params.Add(New SqlParameter("@createDate", T.ExecuteDate))
 
+                Dim client As New TokensExchangeService.TokensExchangeServiceClient
+                Dim res As String = client.GetEstimatedFinishDate(Request.Params("amount"), Val(Request.Params("urgency") + 1))
+                Dim x As DateTime
+                If DateTime.TryParse(res, x) Then
+                    Dim span As New TimeSpan(x.Ticks)
+                    span = span.Subtract(New TimeSpan(Now.Ticks))
+                    params.Add(New SqlParameter("@timeToComplete", span.Ticks))
+                End If
 
-                DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+
+                dt = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
                 Dim transactionID As Integer = DT.Rows(0).Item("id")
 
 

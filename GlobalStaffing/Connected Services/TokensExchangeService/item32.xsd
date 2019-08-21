@@ -84,4 +84,18 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+  <xs:element name="CreateSendWyrePaymentMethod">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q10="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q10:CreatePaymentMethodRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CreateSendWyrePaymentMethodResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q11="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="CreateSendWyrePaymentMethodResult" nillable="true" type="q11:BankAccount" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

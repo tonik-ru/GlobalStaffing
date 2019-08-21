@@ -54,6 +54,10 @@ Public Class Profiles
                     Response.Clear()
                     SaveActiveFlag(Request.Params("id"), Request.Params("flag"))
                     Response.End()
+                Case "wyreBank"
+                    Response.Clear()
+                    CreateNewWireBank
+                    Response.End()
             End Select
             If String.IsNullOrEmpty(Request.Params("action")) = False Then
                 Exit Sub
@@ -218,13 +222,14 @@ Public Class Profiles
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secrect Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'><select id='cboBank' name='cboBank' class='form-control mr-1'>")
         html.Append(GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, R("withdrawsecretKeyID").ToString, R("withdrawProxy").ToString, R("id").ToString, R("withdrawBankID").ToString))
-        html.Append("</select><button id='btnAddBank' type='button' onclick='profileAddBank(this)' class='btn btn-primary d-none'>Add New</button></div> </div></div>")
+        html.Append("</select><button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-primary d-none'>Add New</button></div> </div></div>")
 
         html.Append("<div class='d-none profileAddBankForm'>")
         html.Append("<div class='profileAddBankFormInr'>")
+        html.Append("<div id='popupError' class='popupError' style='display:none'></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboWireType' name='cboWireType' class='form-control'>")
-        html.Append("<option value='INDIVIDUAL'>Individual</Option>")
-        html.Append("<option value='CORPORATE'>Corporate</Option>")
+        html.Append("<option value='0'>Individual</Option>")
+        html.Append("<option value='1'>Corporate</Option>")
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>First Name:</label><div class='col-sm-9'><input type='text' id='txtWireFirst' name='txtWireFirst' class='form-control' value=''/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Last Name:</label><div class='col-sm-9'><input type='text' id='txtWireLast' name='txtWireLast' class='form-control' value=''/></div></div>")
@@ -236,8 +241,8 @@ Public Class Profiles
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Account #:</label><div class='col-sm-9'><input type='text' id='txtWireAccount' name='txtWireAccount' class='form-control' value=''/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Routing #:</label><div class='col-sm-9'><input type='text' id='txtWireRouting' name='txtWireRouting' class='form-control' value=''/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Account Type:</label><div class='col-sm-9'><select id='cboWireAccount' name='cboWireAccount' class='form-control'>")
-        html.Append("<option value='CHECKING'>Checking</Option>")
-        html.Append("<option value='SAVING'>Saving</Option>")
+        html.Append("<option value='0'>Checking</Option>")
+        html.Append("<option value='1'>Saving</Option>")
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Chargable PM:</label><div class='col-sm-9'> <div class='form-check'><input type='checkbox' id='chkWireChargable' name='chkWireChargable' value='1'/></div> </div></div>")
         html.Append("</div>") 'end profileAddBankFormInr
@@ -253,7 +258,25 @@ Public Class Profiles
 
     End Function
 
+    Private Sub CreateNewWireBank()
+        Dim client As New TokensExchangeService.TokensExchangeServiceClient
+        Dim req As New TokensExchangeService.CreatePaymentMethodRequest
+        req.BeneficiaryType = Request.Params("cboWireType")
+        req.FirstNameOnAccount = Request.Params("txtWireFirst")
+        req.LastNameOnAccount = Request.Params("txtWireLast")
+        req.BeneficiaryCompanyName = Request.Params("txtWireCompany")
+        req.BeneficiaryEinTin = Request.Params("txtWireEIN")
+        req.BeneficiaryPhoneNumber = Request.Params("txtWirePhone")
+        req.BeneficiaryLandlineNumber = Request.Params("txtWireLandPhone")
+        req.BeneficiaryEmailAddress = Request.Params("txtWireEmail")
+        req.AccountNumber = Request.Params("txtWireAccount")
+        req.RoutingNumber = Request.Params("txtWireRouting")
+        req.AccountType = Request.Params("cboWireAccount")
+        req.Proxy = New TokensExchangeService.ProxyAccount With {.RawData = Request.Params("txtProxy")}
 
+        client.CreateSendWyrePaymentMethod(req)
+        SessionBasket.ResetExchangeBankAccounts(Request.Params("txtAPIkey"))
+    End Sub
     Private Function SaveProfile(Id As Integer, Name As String, Description As String, AddressID As String, PublicAddressID As String, TypeID As String, ExchangeID As String, APIKey As String, SecretKey As String, withdrawBankID As String, withdrawProxy As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String, useIntermediate As String, accountingCompanySale As String, accountingCompanySaleProxy As String) As Boolean
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1

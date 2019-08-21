@@ -197,6 +197,10 @@ function profilesEditXtra(x) {
             }
             if (selWdrl == "3") {
                 document.getElementById("btnAddBank").classList.remove("d-none");
+                if (txtAPIkey.value == '' && txtSecretKey.value == '')
+                    document.getElementById("btnAddBank").setAttribute("disabled", "disabled");
+                else
+                    document.getElementById("btnAddBank").removeAttribute("disabled");
             } else {
                 document.getElementById("btnAddBank").classList.add("d-none");
             }
@@ -214,6 +218,13 @@ function getProfileBankAccounts(profileID) {
                 data: $(document.forms['frmEdit']).serialize(),
                 success: function (data) {
                     document.getElementById("cboBank").innerHTML = data;
+
+                    var txtAPIkey = document.getElementById("txtAPIkey");
+                    var txtSecretKey = document.getElementById("txtSecretKey");
+                    if (txtAPIkey.value == '' && txtSecretKey.value == '')
+                        document.getElementById("btnAddBank").setAttribute("disabled", "disabled");
+                    else
+                        document.getElementById("btnAddBank").removeAttribute("disabled");
                 },
                 error: function (data) {
                     let error = JSON.parse(data.responseText);

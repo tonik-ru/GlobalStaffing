@@ -5,12 +5,14 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
       <xs:element minOccurs="0" name="BankAccountId" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BankExchange" type="tns:Exchange" />
       <xs:element minOccurs="0" name="BankExchangeInfo" nillable="true" type="tns:ExchangeApi" />
       <xs:element minOccurs="0" name="Deadline" type="xs:dateTime" />
       <xs:element minOccurs="0" name="Exchange" type="tns:Exchange" />
       <xs:element minOccurs="0" name="ExchangeAccountToUse" type="tns:ExchangeAccountUseType" />
       <xs:element minOccurs="0" name="ExchangeApiKey" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ExchangeApiSecret" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ExchangeProxy" nillable="true" type="tns:ProxyAccount" />
       <xs:element minOccurs="0" name="FromAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="InputCoin" type="tns:Asset" />
       <xs:element minOccurs="0" name="InputContractAddress" nillable="true" type="xs:string" />
@@ -26,6 +28,15 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="CreateExchangeTaskRequest" nillable="true" type="tns:CreateExchangeTaskRequest" />
+  <xs:simpleType name="Exchange">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="None" />
+      <xs:enumeration value="Binance" />
+      <xs:enumeration value="Coinbase" />
+      <xs:enumeration value="SendWyre" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="Exchange" nillable="true" type="tns:Exchange" />
   <xs:complexType name="ExchangeApi">
     <xs:sequence>
       <xs:element minOccurs="0" name="ApiKey" nillable="true" type="xs:string" />
@@ -33,25 +44,6 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="ExchangeApi" nillable="true" type="tns:ExchangeApi" />
-  <xs:simpleType name="Exchange">
-    <xs:restriction base="xs:string">
-      <xs:enumeration value="Binance">
-        <xs:annotation>
-          <xs:appinfo>
-            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">1</EnumerationValue>
-          </xs:appinfo>
-        </xs:annotation>
-      </xs:enumeration>
-      <xs:enumeration value="Coinbase">
-        <xs:annotation>
-          <xs:appinfo>
-            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">2</EnumerationValue>
-          </xs:appinfo>
-        </xs:annotation>
-      </xs:enumeration>
-    </xs:restriction>
-  </xs:simpleType>
-  <xs:element name="Exchange" nillable="true" type="tns:Exchange" />
   <xs:simpleType name="ExchangeAccountUseType">
     <xs:restriction base="xs:string">
       <xs:enumeration value="UseSpecified" />
@@ -59,6 +51,15 @@
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="ExchangeAccountUseType" nillable="true" type="tns:ExchangeAccountUseType" />
+  <xs:complexType name="ProxyAccount">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Address" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Password" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="RawData" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="UserName" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ProxyAccount" nillable="true" type="tns:ProxyAccount" />
   <xs:simpleType name="Asset">
     <xs:restriction base="xs:string">
       <xs:enumeration value="None" />
@@ -110,15 +111,6 @@
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="ExchangeUrgency" nillable="true" type="tns:ExchangeUrgency" />
-  <xs:complexType name="ProxyAccount">
-    <xs:sequence>
-      <xs:element minOccurs="0" name="Address" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="Password" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="RawData" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="UserName" nillable="true" type="xs:string" />
-    </xs:sequence>
-  </xs:complexType>
-  <xs:element name="ProxyAccount" nillable="true" type="tns:ProxyAccount" />
   <xs:complexType name="CreateExchangeTaskResult">
     <xs:sequence>
       <xs:element minOccurs="0" name="EstimatedFinishDate" type="xs:dateTime" />
@@ -145,10 +137,59 @@
   <xs:simpleType name="ExchangeTaskState">
     <xs:restriction base="xs:string">
       <xs:enumeration value="New" />
-      <xs:enumeration value="Done">
+      <xs:enumeration value="ReadyForWalletTransfer">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">10</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="MoneySentFromWallet">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">20</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="MoneySentFromWalletNetConfirmed">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">25</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="MoneyArrivedToExchange">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">30</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="ExchangeDone">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">40</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="WitdrawnFromExchange">
         <xs:annotation>
           <xs:appinfo>
             <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">50</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="MoneyArrivedToBankWithdrawalExchange">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">60</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="Complete">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">90</EnumerationValue>
           </xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
@@ -185,6 +226,7 @@
   <xs:element name="WithdrawStatus" nillable="true" type="tns:WithdrawStatus" />
   <xs:complexType name="ListBankAccountsRequest">
     <xs:sequence>
+      <xs:element minOccurs="0" name="AccountId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Exchange" type="tns:Exchange" />
       <xs:element minOccurs="0" name="ExchangeApi" nillable="true" type="tns:ExchangeApi" />
       <xs:element minOccurs="0" name="Proxy" nillable="true" type="tns:ProxyAccount" />
@@ -259,4 +301,37 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="BalanceAccountInfo" nillable="true" type="tns:BalanceAccountInfo" />
+  <xs:complexType name="CreatePaymentMethodRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="AccountNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="AccountType" type="tns:BankAccountType" />
+      <xs:element minOccurs="0" name="BeneficiaryCompanyName" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryEinTin" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryEmailAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryLandlineNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryPhoneNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryType" type="tns:BeneficiaryType" />
+      <xs:element minOccurs="0" name="ExchangeAccount" nillable="true" type="tns:ExchangeApi" />
+      <xs:element minOccurs="0" name="FirstNameOnAccount" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="LastNameOnAccount" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="NameOnAccount" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Proxy" nillable="true" type="tns:ProxyAccount" />
+      <xs:element minOccurs="0" name="RoutingNumber" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="CreatePaymentMethodRequest" nillable="true" type="tns:CreatePaymentMethodRequest" />
+  <xs:simpleType name="BankAccountType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="CHECKING" />
+      <xs:enumeration value="SAVINGS" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="BankAccountType" nillable="true" type="tns:BankAccountType" />
+  <xs:simpleType name="BeneficiaryType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="INDIVIDUAL" />
+      <xs:enumeration value="CORPORATE" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="BeneficiaryType" nillable="true" type="tns:BeneficiaryType" />
 </xs:schema>

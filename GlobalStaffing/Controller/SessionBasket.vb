@@ -391,6 +391,11 @@ Public Class SessionBasket
 
     End Function
 
+    Public Shared Sub ResetExchangeBankAccounts(APIKey As String)
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        cache.Remove("ExchangeBankAccounts" & APIKey)
+    End Sub
+
     Public Shared Function ExchangeBankAccounts(ExchangeID As TokensExchangeService.Exchange, APIKey As String, SecretID As String, Proxy As String) As List(Of DataItem)
         Dim id As Integer = CurrentVisitor()?.Customer?.ID
 
