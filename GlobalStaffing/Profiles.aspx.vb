@@ -186,7 +186,7 @@ Public Class Profiles
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' maxlength='255' class='form-control' value='" & R("description").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control' onchange='profilesEditXtra()'><option value=''>Select One</option>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control' onchange='profilesEditXtra(this)'><option value=''>Select One</option>")
         For Each type As KeyValuePair(Of Integer, String) In types
             html.Append("<option value='" & type.Key & "' " & If(R("type").ToString = type.Key.ToString, " selected='selected' ", "") & ">" & type.Value & "</Option>")
         Next
@@ -216,10 +216,12 @@ Public Class Profiles
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Proxy:</label><div class='col-sm-9'><input type='text' id='txtProxy' name='txtProxy' class='form-control' value='" & R("withdrawProxy").ToString & "' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("withdrawapiKey").ToString & "' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secrect Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'><select id='cboBank' name='cboBank' class='form-control'>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'><select id='cboBank' name='cboBank' class='form-control mr-1'>")
         html.Append(GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, R("withdrawsecretKeyID").ToString, R("withdrawProxy").ToString, R("id").ToString, R("withdrawBankID").ToString))
-        html.Append("</select></div></div>")
+        html.Append("</select><button id='btnAddBank' type='button' onclick='profileAddBank(this)' class='btn btn-primary d-none'>Add New</button></div> </div></div>")
 
+        html.Append("<div class='d-none profileAddBankForm'>")
+        html.Append("<div class='profileAddBankFormInr'>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboWireType' name='cboWireType' class='form-control'>")
         html.Append("<option value='INDIVIDUAL'>Individual</Option>")
         html.Append("<option value='CORPORATE'>Corporate</Option>")
@@ -238,7 +240,8 @@ Public Class Profiles
         html.Append("<option value='SAVING'>Saving</Option>")
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Chargable PM:</label><div class='col-sm-9'> <div class='form-check'><input type='checkbox' id='chkWireChargable' name='chkWireChargable' value='1'/></div> </div></div>")
-
+        html.Append("</div>") 'end profileAddBankFormInr
+        html.Append("</div>") 'end profileAddBankForm
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow

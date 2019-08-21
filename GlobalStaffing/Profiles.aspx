@@ -64,6 +64,30 @@
             }
         }
 
+        function profileAddBank(x) {
+            var OverlayBox = $(".OverlayBox");
+            $(".OverlayBoxWrapper").addClass("addingBank");
+            $(".overlayBoxTitle").addClass("d-none");
+            OverlayBox.prepend("<div class='profileBankAccWrp'></div>");
+            OverlayBox.find(".profileAddBankForm").contents().detach().appendTo(".profileBankAccWrp");
+            $(".profileAddBankFormInr").prepend("<h2>New Bank Account</h2>");
+            $(".profileAddBankFormInr").append("<div class='profileNewBankAction'><a href='javascript:void(0)' onclick='profileNewBankSave()' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' class='btn btn-danger' onclick='profileNewBankClose()'>Cancel</a></div>");
+        }
+
+        function profileNewBankSave() {
+            alert("save ajax");
+            profileNewBankClose();
+        }
+
+        function profileNewBankClose() {
+            $(".OverlayBoxWrapper").removeClass("addingBank");
+            $(".overlayBoxTitle").removeClass("d-none");
+            $(".profileAddBankFormInr").detach().appendTo(".profileAddBankForm");
+            $(".profileAddBankFormInr").find("h2").remove();
+            $(".profileAddBankFormInr").find(".profileNewBankAction").remove();
+            $(".profileBankAccWrp").remove();
+        }
+
         function changeActive(o, id, flag) {
             setTimeout(function () {
                 if (document.querySelector(".grid_tbl_actions.active")) {

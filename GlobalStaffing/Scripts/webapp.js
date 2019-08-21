@@ -151,7 +151,7 @@ function gridEditRow(element, id, cloneFromId, size) {
     );
 }
 
-function profilesEditXtra() {
+function profilesEditXtra(x) {
     var cboType = document.getElementById("cboType");
     var cboWdrExchange = document.getElementById("cboWithdrawalExchange");
     var txtAPIkey = document.getElementById("txtAPIkey");
@@ -194,6 +194,11 @@ function profilesEditXtra() {
                 txtSecretKey.removeAttribute("disabled");
                 cboBank.removeAttribute("disabled");
                 txtProxy.removeAttribute("disabled");
+            }
+            if (selWdrl == "3") {
+                document.getElementById("btnAddBank").classList.remove("d-none");
+            } else {
+                document.getElementById("btnAddBank").classList.add("d-none");
             }
         }
     }

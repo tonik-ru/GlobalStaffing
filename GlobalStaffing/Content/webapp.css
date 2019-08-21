@@ -138,15 +138,9 @@ span.muted {color:#767c8c;}
 .gridErrorSymb svg {fill:#e64343; width:18px; height:18px;}
 
 @keyframes flash {
-    0% {
-        opacity: 0;
-        background:#79d679;
-    }
+    0% { opacity: 0; background: #79d679; }
 
-    100% {
-        opacity: 1;
-        background:transparent;
-    }
+    100% { opacity: 1; background: transparent; }
 }
 
 /* text container content body */
@@ -154,6 +148,18 @@ span.muted {color:#767c8c;}
 
 /* form regular extra*/
 .form_regular {background:white; padding:30px; display:table; margin:0 auto 40px auto; max-width:600px; width:100%;}
+
+/* PROFILE EDIT PAGE/POPUP */
+.OverlayBoxWrapper.addingBank {background:none; box-shadow:none;}
+body.tablet .OverlayBoxWrapper.addingBank, body.mobile .OverlayBoxWrapper.addingBank {background:white;}
+.OverlayBoxWrapper.addingBank .profileBankAccWrp {position:relative;background:none; z-index:10; padding:20px 40px;}
+.OverlayBoxWrapper.addingBank .OverlayBox {background:none;}
+.OverlayBoxWrapper.addingBank .editModuleBody, .OverlayBoxWrapper.addingBank .editModuleFooter {display:none;}
+.profileAddBankFormInr {background:white; max-width:500px; margin:0 auto; padding:30px; border-radius:5px; box-shadow:0 2px 40px rgba(9, 28, 56, 0.08);}
+.profileBankAccWrp .form-group { margin-bottom:7px;}
+.profileBankAccWrp .form-control {height:36px; font-size:13px; width:99%; position:relative; left:1%;}
+.profileAddBankFormInr h2 {font-size:24px; line-height:24px; margin-bottom:30px;}
+.profileNewBankAction {text-align:center; margin-top:10px;}
 
 /* HEADER*/
 .main_hdr {background:#00365a; display:table; width:100%; box-shadow:0 3px 30px rgba(4,38,83,0.2); margin-bottom:40px; height:65px;}
