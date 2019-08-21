@@ -220,6 +220,25 @@ Public Class Profiles
         html.Append(GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, R("withdrawsecretKeyID").ToString, R("withdrawProxy").ToString, R("id").ToString, R("withdrawBankID").ToString))
         html.Append("</select></div></div>")
 
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboWireType' name='cboWireType' class='form-control'>")
+        html.Append("<option value='INDIVIDUAL'>Individual</Option>")
+        html.Append("<option value='CORPORATE'>Corporate</Option>")
+        html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>First Name:</label><div class='col-sm-9'><input type='text' id='txtWireFirst' name='txtWireFirst' class='form-control' value=''/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Last Name:</label><div class='col-sm-9'><input type='text' id='txtWireLast' name='txtWireLast' class='form-control' value=''/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtWireCompany' name='txtWireCompany' class='form-control' value=''/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>EIN / TIN:</label><div class='col-sm-9'><input type='text' id='txtWireEIN' name='txtWireEIN' class='form-control' value=''/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Phone:</label><div class='col-sm-9'><input type='text' id='txtWirePhone' name='txtWirePhone' class='form-control' value=''/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Landline Phone:</label><div class='col-sm-9'><input type='text' id='txtWireLandPhone' name='txtWireLandPhone' class='form-control' value=''/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Email:</label><div class='col-sm-9'><input type='text' id='txtWireEmail' name='txtWireEmail' class='form-control' value=''/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Account #:</label><div class='col-sm-9'><input type='text' id='txtWireAccount' name='txtWireAccount' class='form-control' value=''/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Routing #:</label><div class='col-sm-9'><input type='text' id='txtWireRouting' name='txtWireRouting' class='form-control' value=''/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Account Type:</label><div class='col-sm-9'><select id='cboWireAccount' name='cboWireAccount' class='form-control'>")
+        html.Append("<option value='CHECKING'>Checking</Option>")
+        html.Append("<option value='SAVING'>Saving</Option>")
+        html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Chargable PM:</label><div class='col-sm-9'> <div class='form-check'><input type='checkbox' id='chkWireChargable' name='chkWireChargable' value='1'/></div> </div></div>")
+
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow
