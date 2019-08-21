@@ -123,7 +123,7 @@ Public Class Transfer
             pRow = rows(0)
         End If
 
-        For invCount As Integer = 1 To If(pRow IsNot Nothing AndAlso Common.ConvertBoolean(pRow.Item("useIntermediate")), 3, 2)
+        For invCount As Integer = 1 To If(pRow IsNot Nothing AndAlso Common.ConvertBoolean(pRow.Item("useIntermediate")) AndAlso pRow("toCoinCode").ToString <> "BTC", 3, 2)
             Dim invoice As Invoice = Nothing
             Dim html As String = ""
             Dim invName As String = ""

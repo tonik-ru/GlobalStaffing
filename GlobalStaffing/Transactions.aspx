@@ -190,10 +190,28 @@
                         qTipLoad();
                     },
                     error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
                         var errorBox = document.querySelector(".divError");
                         var errorData = JSON.parse(data.responseText);
-                        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "</div>";
-                        errorBox.scrollIntoView({ behavior: 'smooth' });
+                        if (errorBox) {
+                        var text = "";
+                        for (let i = 0; i < errorData.length; i++) {
+                            text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+                            var eID = errorData[i].ID;
+                            if (eID != null && eID != "critical") {
+                                console.log(eID)
+                                if (document.getElementsByName(eID)[0]) {
+                                    document.getElementsByName(eID)[0].classList.add("error");
+                                }
+                            }
+                        }
+                        if (errorBox.querySelector(".alert")) {
+                            errorBox.querySelector(".alert").remove();
+                        }
+                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
+                        $(errorBox).prepend(contentEr)
+                        overlayBox.setsize();
+                    }
                     }
                 });
             });

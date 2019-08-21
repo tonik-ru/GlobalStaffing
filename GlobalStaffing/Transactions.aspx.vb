@@ -284,6 +284,7 @@ Public Class Transactions
                     "            <th Class=""text-center d-none d-lg-table-cell"">To</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Fees</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Coin</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Balance</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Note</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
@@ -308,6 +309,7 @@ Public Class Transactions
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("subTotal").ToString)) & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString) - Val(R("subTotal").ToString)) & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & Math.Floor(Val(R("toAmount").ToString) * 10000) / 10000 & " " & R("toCoinCode").ToString & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell tdTransNote"">" & FormatCurrency(Val(R("runningBalance").ToString)) & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell tdTransNote"">" & R("notes").ToString & "</td>" &
                     "                <td Class=""action"">" &
                     "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
