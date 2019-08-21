@@ -224,58 +224,83 @@ Public Class Profiles
         html.Append(GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, R("withdrawsecretKeyID").ToString, R("withdrawProxy").ToString, R("id").ToString, R("withdrawBankID").ToString))
         html.Append("</select><button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-primary d-none'>Add New</button></div> </div></div>")
 
-        html.Append("<div class='d-none profileAddBankForm'>")
-        html.Append("<div class='profileAddBankFormInr'>")
-        html.Append("<div id='popupError' class='popupError' style='display:none'></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboWireType' name='cboWireType' class='form-control'>")
-        html.Append("<option value='0'>Individual</Option>")
-        html.Append("<option value='1'>Corporate</Option>")
-        html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>First Name:</label><div class='col-sm-9'><input type='text' id='txtWireFirst' name='txtWireFirst' class='form-control' value=''/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Last Name:</label><div class='col-sm-9'><input type='text' id='txtWireLast' name='txtWireLast' class='form-control' value=''/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtWireCompany' name='txtWireCompany' class='form-control' value=''/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>EIN / TIN:</label><div class='col-sm-9'><input type='text' id='txtWireEIN' name='txtWireEIN' class='form-control' value=''/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Phone:</label><div class='col-sm-9'><input type='text' id='txtWirePhone' name='txtWirePhone' class='form-control' value=''/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Landline Phone:</label><div class='col-sm-9'><input type='text' id='txtWireLandPhone' name='txtWireLandPhone' class='form-control' value=''/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Email:</label><div class='col-sm-9'><input type='text' id='txtWireEmail' name='txtWireEmail' class='form-control' value=''/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Account #:</label><div class='col-sm-9'><input type='text' id='txtWireAccount' name='txtWireAccount' class='form-control' value=''/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Routing #:</label><div class='col-sm-9'><input type='text' id='txtWireRouting' name='txtWireRouting' class='form-control' value=''/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Account Type:</label><div class='col-sm-9'><select id='cboWireAccount' name='cboWireAccount' class='form-control'>")
-        html.Append("<option value='0'>Checking</Option>")
-        html.Append("<option value='1'>Saving</Option>")
-        html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Chargable PM:</label><div class='col-sm-9'> <div class='form-check'><input type='checkbox' id='chkWireChargable' name='chkWireChargable' value='1'/></div> </div></div>")
-        html.Append("</div>") 'end profileAddBankFormInr
-        html.Append("</div>") 'end profileAddBankForm
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow
 
 
 
+        Dim html2 As New StringBuilder
+        html2.Append("<div class='d-none profileAddBankForm'>")
+        html2.Append("<div class='profileAddBankFormInr'>")
+        html2.Append("<div id='popupError' class='popupError' style='display:none'></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboWireType' name='cboWireType' class='form-control'>")
+        html2.Append("<option value='0'>Individual</Option>")
+        html2.Append("<option value='1'>Corporate</Option>")
+        html2.Append("</select></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>First Name:</label><div class='col-sm-9'><input type='text' id='txtWireFirst' name='txtWireFirst' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Last Name:</label><div class='col-sm-9'><input type='text' id='txtWireLast' name='txtWireLast' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtWireCompany' name='txtWireCompany' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>EIN / TIN:</label><div class='col-sm-9'><input type='text' id='txtWireEIN' name='txtWireEIN' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Phone:</label><div class='col-sm-9'><input type='text' id='txtWirePhone' name='txtWirePhone' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Landline Phone:</label><div class='col-sm-9'><input type='text' id='txtWireLandPhone' name='txtWireLandPhone' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Email:</label><div class='col-sm-9'><input type='text' id='txtWireEmail' name='txtWireEmail' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Account #:</label><div class='col-sm-9'><input type='text' id='txtWireAccount' name='txtWireAccount' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Routing #:</label><div class='col-sm-9'><input type='text' id='txtWireRouting' name='txtWireRouting' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Account Type:</label><div class='col-sm-9'><select id='cboWireAccount' name='cboWireAccount' class='form-control'>")
+        html2.Append("<option value='0'>Checking</Option>")
+        html2.Append("<option value='1'>Saving</Option>")
+        html2.Append("</select></div></div>")
+        html2.Append("</div>") 'end profileAddBankFormInr
+        html2.Append("</div>") 'end profileAddBankForm
 
-        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='editModuleBody'></div></form>" & "<script>profilesEditXtra();</script>"
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & html2.ToString & "<div class='profileBankAccWrp'></div></form><script>profilesEditXtra();</script>"
 
     End Function
 
     Private Sub CreateNewWireBank()
-        Dim client As New TokensExchangeService.TokensExchangeServiceClient
-        Dim req As New TokensExchangeService.CreatePaymentMethodRequest
-        req.BeneficiaryType = Request.Params("cboWireType")
-        req.FirstNameOnAccount = Request.Params("txtWireFirst")
-        req.LastNameOnAccount = Request.Params("txtWireLast")
-        req.BeneficiaryCompanyName = Request.Params("txtWireCompany")
-        req.BeneficiaryEinTin = Request.Params("txtWireEIN")
-        req.BeneficiaryPhoneNumber = Request.Params("txtWirePhone")
-        req.BeneficiaryLandlineNumber = Request.Params("txtWireLandPhone")
-        req.BeneficiaryEmailAddress = Request.Params("txtWireEmail")
-        req.AccountNumber = Request.Params("txtWireAccount")
-        req.RoutingNumber = Request.Params("txtWireRouting")
-        req.AccountType = Request.Params("cboWireAccount")
-        req.Proxy = New TokensExchangeService.ProxyAccount With {.RawData = Request.Params("txtProxy")}
+        Dim errors As New List(Of DataItem)
 
-        client.CreateSendWyrePaymentMethod(req)
-        SessionBasket.ResetExchangeBankAccounts(Request.Params("txtAPIkey"))
+        If Request.Params("cboWireType") = "0" Then 'individual
+            If String.IsNullOrEmpty(Request.Params("txtWireFirst")) Then errors.Add(New DataItem With {.ID = "txtWireFirst", .Value = "First Name is required"})
+            If String.IsNullOrEmpty(Request.Params("txtWireLast")) Then errors.Add(New DataItem With {.ID = "txtWireLast", .Value = "Last Name is required"})
+            If String.IsNullOrEmpty(Request.Params("txtWirePhone")) Then errors.Add(New DataItem With {.ID = "txtWirePhone", .Value = "Phone is required"})
+        Else ' corporate
+            If String.IsNullOrEmpty(Request.Params("txtWireCompany")) Then errors.Add(New DataItem With {.ID = "txtWireCompany", .Value = "Company is required"})
+            If String.IsNullOrEmpty(Request.Params("txtWireEIN")) Then errors.Add(New DataItem With {.ID = "txtWireEIN", .Value = "EIN is required"})
+            If String.IsNullOrEmpty(Request.Params("txtWireLandPhone")) Then errors.Add(New DataItem With {.ID = "txtWireLandPhone", .Value = "Landline is required"})
+            If String.IsNullOrEmpty(Request.Params("txtWireEmail")) Then errors.Add(New DataItem With {.ID = "txtWireEmail", .Value = "Email is required"})
+        End If
+
+        If String.IsNullOrEmpty(Request.Params("txtWireAccount")) Then errors.Add(New DataItem With {.ID = "txtWireAccount", .Value = "Account # is required"})
+        If String.IsNullOrEmpty(Request.Params("txtWireRouting")) Then errors.Add(New DataItem With {.ID = "txtWireRouting", .Value = "Routing # is required"})
+
+        If errors.Count = 0 Then
+            Dim client As New TokensExchangeService.TokensExchangeServiceClient
+            Dim req As New TokensExchangeService.CreatePaymentMethodRequest
+            req.BeneficiaryType = Request.Params("cboWireType")
+            req.FirstNameOnAccount = Request.Params("txtWireFirst")
+            req.LastNameOnAccount = Request.Params("txtWireLast")
+            req.BeneficiaryCompanyName = Request.Params("txtWireCompany")
+            req.BeneficiaryEinTin = Request.Params("txtWireEIN")
+            req.BeneficiaryPhoneNumber = Request.Params("txtWirePhone")
+            req.BeneficiaryLandlineNumber = Request.Params("txtWireLandPhone")
+            req.BeneficiaryEmailAddress = Request.Params("txtWireEmail")
+            req.AccountNumber = Request.Params("txtWireAccount")
+            req.RoutingNumber = Request.Params("txtWireRouting")
+            req.AccountType = Request.Params("cboWireAccount")
+            req.Proxy = New TokensExchangeService.ProxyAccount With {.RawData = Request.Params("txtProxy")}
+            req.ExchangeAccount = New TokensExchangeService.ExchangeApi With {.ApiKey = Request.Params("txtAPIkey"), .ApiSecret = Request.Params("txtSecretKey")}
+
+            client.CreateSendWyrePaymentMethod(req)
+            SessionBasket.ResetExchangeBankAccounts(Request.Params("txtAPIkey"))
+        Else
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(errors))
+            Response.StatusCode = 300
+        End If
+
     End Sub
     Private Function SaveProfile(Id As Integer, Name As String, Description As String, AddressID As String, PublicAddressID As String, TypeID As String, ExchangeID As String, APIKey As String, SecretKey As String, withdrawBankID As String, withdrawProxy As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String, useIntermediate As String, accountingCompanySale As String, accountingCompanySaleProxy As String) As Boolean
         Dim errors As New List(Of DataItem)

@@ -63,13 +63,6 @@ Public Class Transfer
                         desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value
                     End If
 
-                    If R("withdrawExchangeID").ToString <> "" Then
-                        Dim bank As DataItem = SessionBasket.ExchangeBankAccounts(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, R("withdrawsecretKeyID").ToString, R("withdrawProxy").ToString)?.FirstOrDefault(Function(x) x.ID = R("withdrawBankID").ToString)
-                        If bank IsNot Nothing Then
-                            desc &= " (Bank: & " & bank.Value & ")"
-                        End If
-                    End If
-
                     cboProfile.Items.Add(New ListItem(R("name") & " (" & desc & ")", R("id")))
                 Next
 
@@ -314,6 +307,14 @@ Public Class Transfer
                 Dim pRow As DataRow = rows(0)
 
                 txtCoin.Text = pRow("toCoinCode") & " - " & Microsoft.VisualBasic.Right(pRow("destinationWallet").ToString, 4)
+
+
+                If pRow("withdrawExchangeID").ToString <> "" Then
+                    Dim bank As DataItem = SessionBasket.ExchangeBankAccounts(Common.ConvertInteger(pRow("withdrawExchangeID")), pRow("withdrawapiKey").ToString, pRow("withdrawsecretKeyID").ToString, pRow("withdrawProxy").ToString)?.FirstOrDefault(Function(x) x.ID = pRow("withdrawBankID").ToString)
+                    If bank IsNot Nothing Then
+                        txtCoin.Text &= " (Bank: " & bank.Value & ")"
+                    End If
+                End If
 
                 For i As Integer = 0 To cboType.Items.Count - 1
                     If cboType.Items(i).Value = pRow("type").ToString Then
