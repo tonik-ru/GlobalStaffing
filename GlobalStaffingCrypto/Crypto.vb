@@ -86,6 +86,7 @@ Public Class Crypto
         Dim ret As New ExchangeTaskResult
         ret.TaskID = res.ExchangeTaskId
         ret.EstimatedFinishDate = res.EstimatedFinishDate
+        ret.State = ExchangeTaskState.New
         Return ret
     End Function
 
@@ -146,6 +147,7 @@ Public Class Crypto
         Dim ret As New ExchangeTaskResult
         ret.TaskID = res.ExchangeTaskId
         ret.EstimatedFinishDate = res.EstimatedFinishDate
+        ret.State = ExchangeTaskState.New
         Return ret
     End Function
 
@@ -166,8 +168,38 @@ Public Class Crypto
             ret.ExchangeAmount = status.Withdrawal.Amount
             ret.WithdrawDate = status.Withdrawal.Date
         End If
-        If status.State = ExchangeService.ExchangeTaskState.New Then ret.Status = ExchangeTaskStatus.StatusNew
-        If status.State = ExchangeService.ExchangeTaskState.Cancelled Then ret.Status = ExchangeTaskStatus.StatusCancelled
+        Select Case status.State
+            Case ExchangeService.ExchangeTaskState.New
+                ret.Status = ExchangeTaskStatus.StatusNew
+                ret.State = ExchangeTaskState.New
+            Case ExchangeService.ExchangeTaskState.ReadyForWalletTransfer
+                ret.Status = ExchangeTaskStatus.StatusInProgress
+                ret.State = ExchangeTaskState.ReadyForWalletTransfer
+            Case ExchangeService.ExchangeTaskState.MoneySentFromWallet
+                ret.State = ExchangeTaskState.MoneySentFromWallet
+                ret.Status = ExchangeTaskStatus.StatusInProgress
+            Case ExchangeService.ExchangeTaskState.MoneySentFromWalletNetConfirmed
+                ret.State = ExchangeTaskState.MoneySentFromWalletNetConfirmed
+                ret.Status = ExchangeTaskStatus.StatusInProgress
+            Case ExchangeService.ExchangeTaskState.MoneyArrivedToExchange
+                ret.State = ExchangeTaskState.MoneyArrivedToExchange
+                ret.Status = ExchangeTaskStatus.StatusInProgress
+            Case ExchangeService.ExchangeTaskState.ExchangeDone
+                ret.State = ExchangeTaskState.ExchangeDone
+                ret.Status = ExchangeTaskStatus.StatusInProgress
+            Case ExchangeService.ExchangeTaskState.WitdrawnFromExchange
+                ret.State = ExchangeTaskState.WitdrawnFromExchange
+                ret.Status = ExchangeTaskStatus.StatusInProgress
+            Case ExchangeService.ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
+                ret.State = ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
+                ret.Status = ExchangeTaskStatus.StatusInProgress
+            Case ExchangeService.ExchangeTaskState.Complete
+                ret.State = ExchangeTaskState.Complete
+                ret.Status = ExchangeTaskStatus.StatusCompleted
+            Case ExchangeService.ExchangeTaskState.Cancelled
+                ret.State = ExchangeTaskState.Cancelled
+                ret.Status = ExchangeTaskStatus.StatusCancelled
+        End Select
         Return ret
     End Function
 

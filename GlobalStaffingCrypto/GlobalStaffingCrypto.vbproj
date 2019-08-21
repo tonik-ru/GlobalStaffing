@@ -129,6 +129,7 @@
     <Compile Include="CryptoCoin.vb" />
     <Compile Include="Eth.vb" />
     <Compile Include="ExchangeTaskResult.vb" />
+    <Compile Include="ExchangeTaskState.vb" />
     <Compile Include="ExchangeTaskStatus.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
     <Compile Include="My Project\Application.Designer.vb">
@@ -157,6 +158,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
+    <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.BankAccount.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.CreateExchangeTaskResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>

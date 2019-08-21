@@ -137,10 +137,59 @@
   <xs:simpleType name="ExchangeTaskState">
     <xs:restriction base="xs:string">
       <xs:enumeration value="New" />
-      <xs:enumeration value="Done">
+      <xs:enumeration value="ReadyForWalletTransfer">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">10</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="MoneySentFromWallet">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">20</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="MoneySentFromWalletNetConfirmed">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">25</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="MoneyArrivedToExchange">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">30</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="ExchangeDone">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">40</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="WitdrawnFromExchange">
         <xs:annotation>
           <xs:appinfo>
             <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">50</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="MoneyArrivedToBankWithdrawalExchange">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">60</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="Complete">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">90</EnumerationValue>
           </xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
@@ -252,4 +301,37 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="BalanceAccountInfo" nillable="true" type="tns:BalanceAccountInfo" />
+  <xs:complexType name="CreatePaymentMethodRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="AccountNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="AccountType" type="tns:BankAccountType" />
+      <xs:element minOccurs="0" name="BeneficiaryCompanyName" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryEinTin" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryEmailAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryLandlineNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryPhoneNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryType" type="tns:BeneficiaryType" />
+      <xs:element minOccurs="0" name="ExchangeAccount" nillable="true" type="tns:ExchangeApi" />
+      <xs:element minOccurs="0" name="FirstNameOnAccount" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="LastNameOnAccount" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="NameOnAccount" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Proxy" nillable="true" type="tns:ProxyAccount" />
+      <xs:element minOccurs="0" name="RoutingNumber" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="CreatePaymentMethodRequest" nillable="true" type="tns:CreatePaymentMethodRequest" />
+  <xs:simpleType name="BankAccountType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="CHECKING" />
+      <xs:enumeration value="SAVINGS" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="BankAccountType" nillable="true" type="tns:BankAccountType" />
+  <xs:simpleType name="BeneficiaryType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="INDIVIDUAL" />
+      <xs:enumeration value="CORPORATE" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="BeneficiaryType" nillable="true" type="tns:BeneficiaryType" />
 </xs:schema>

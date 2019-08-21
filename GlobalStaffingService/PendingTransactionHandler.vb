@@ -374,7 +374,7 @@ Public Class PendingTransactionHandler
             Else
                 If result.Status = ExchangeTaskStatus.StatusCancelled Then
                     newConfirmStatus = 3
-                ElseIf Not String.IsNullOrEmpty(result.txID) Then
+                ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
                     newConfirmStatus = 2
                     pList.Add(New SqlParameter("@toAmount", result.SentAmount))
                     toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(toCoinCode, FiatCode, result.SentAmount).ConfigureAwait(False)
@@ -388,6 +388,7 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
             pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
             pList.Add(New SqlParameter("@confirmDate", Now))
+            pList.Add(New SqlParameter("@exchangeState", result.State))
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
         End If
     End Function

@@ -1061,7 +1061,28 @@ Namespace ExchangeService
         [New] = 0
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        Done = 50
+        ReadyForWalletTransfer = 10
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        MoneySentFromWallet = 20
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        MoneySentFromWalletNetConfirmed = 25
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        MoneyArrivedToExchange = 30
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ExchangeDone = 40
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        WitdrawnFromExchange = 50
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        MoneyArrivedToBankWithdrawalExchange = 60
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Complete = 90
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         Cancelled = 100
@@ -1645,6 +1666,283 @@ Namespace ExchangeService
         End Sub
     End Class
     
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="CreatePaymentMethodRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class CreatePaymentMethodRequest
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AccountNumberField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AccountTypeField As ExchangeService.BankAccountType
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private BeneficiaryCompanyNameField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private BeneficiaryEinTinField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private BeneficiaryEmailAddressField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private BeneficiaryLandlineNumberField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private BeneficiaryPhoneNumberField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private BeneficiaryTypeField As ExchangeService.BeneficiaryType
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExchangeAccountField As ExchangeService.ExchangeApi
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private FirstNameOnAccountField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private LastNameOnAccountField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private NameOnAccountField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ProxyField As ExchangeService.ProxyAccount
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private RoutingNumberField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property AccountNumber() As String
+            Get
+                Return Me.AccountNumberField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.AccountNumberField, value) <> true) Then
+                    Me.AccountNumberField = value
+                    Me.RaisePropertyChanged("AccountNumber")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property AccountType() As ExchangeService.BankAccountType
+            Get
+                Return Me.AccountTypeField
+            End Get
+            Set
+                If (Me.AccountTypeField.Equals(value) <> true) Then
+                    Me.AccountTypeField = value
+                    Me.RaisePropertyChanged("AccountType")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property BeneficiaryCompanyName() As String
+            Get
+                Return Me.BeneficiaryCompanyNameField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.BeneficiaryCompanyNameField, value) <> true) Then
+                    Me.BeneficiaryCompanyNameField = value
+                    Me.RaisePropertyChanged("BeneficiaryCompanyName")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property BeneficiaryEinTin() As String
+            Get
+                Return Me.BeneficiaryEinTinField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.BeneficiaryEinTinField, value) <> true) Then
+                    Me.BeneficiaryEinTinField = value
+                    Me.RaisePropertyChanged("BeneficiaryEinTin")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property BeneficiaryEmailAddress() As String
+            Get
+                Return Me.BeneficiaryEmailAddressField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.BeneficiaryEmailAddressField, value) <> true) Then
+                    Me.BeneficiaryEmailAddressField = value
+                    Me.RaisePropertyChanged("BeneficiaryEmailAddress")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property BeneficiaryLandlineNumber() As String
+            Get
+                Return Me.BeneficiaryLandlineNumberField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.BeneficiaryLandlineNumberField, value) <> true) Then
+                    Me.BeneficiaryLandlineNumberField = value
+                    Me.RaisePropertyChanged("BeneficiaryLandlineNumber")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property BeneficiaryPhoneNumber() As String
+            Get
+                Return Me.BeneficiaryPhoneNumberField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.BeneficiaryPhoneNumberField, value) <> true) Then
+                    Me.BeneficiaryPhoneNumberField = value
+                    Me.RaisePropertyChanged("BeneficiaryPhoneNumber")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property BeneficiaryType() As ExchangeService.BeneficiaryType
+            Get
+                Return Me.BeneficiaryTypeField
+            End Get
+            Set
+                If (Me.BeneficiaryTypeField.Equals(value) <> true) Then
+                    Me.BeneficiaryTypeField = value
+                    Me.RaisePropertyChanged("BeneficiaryType")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExchangeAccount() As ExchangeService.ExchangeApi
+            Get
+                Return Me.ExchangeAccountField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ExchangeAccountField, value) <> true) Then
+                    Me.ExchangeAccountField = value
+                    Me.RaisePropertyChanged("ExchangeAccount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property FirstNameOnAccount() As String
+            Get
+                Return Me.FirstNameOnAccountField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.FirstNameOnAccountField, value) <> true) Then
+                    Me.FirstNameOnAccountField = value
+                    Me.RaisePropertyChanged("FirstNameOnAccount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property LastNameOnAccount() As String
+            Get
+                Return Me.LastNameOnAccountField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.LastNameOnAccountField, value) <> true) Then
+                    Me.LastNameOnAccountField = value
+                    Me.RaisePropertyChanged("LastNameOnAccount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property NameOnAccount() As String
+            Get
+                Return Me.NameOnAccountField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.NameOnAccountField, value) <> true) Then
+                    Me.NameOnAccountField = value
+                    Me.RaisePropertyChanged("NameOnAccount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Proxy() As ExchangeService.ProxyAccount
+            Get
+                Return Me.ProxyField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ProxyField, value) <> true) Then
+                    Me.ProxyField = value
+                    Me.RaisePropertyChanged("Proxy")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property RoutingNumber() As String
+            Get
+                Return Me.RoutingNumberField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.RoutingNumberField, value) <> true) Then
+                    Me.RoutingNumberField = value
+                    Me.RaisePropertyChanged("RoutingNumber")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="BankAccountType", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
+    Public Enum BankAccountType As Integer
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        CHECKING = 0
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        SAVINGS = 1
+    End Enum
+    
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="BeneficiaryType", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
+    Public Enum BeneficiaryType As Integer
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        INDIVIDUAL = 0
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        CORPORATE = 1
+    End Enum
+    
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0"),  _
      System.ServiceModel.ServiceContractAttribute(ConfigurationName:="ExchangeService.ITokensExchangeService")>  _
     Public Interface ITokensExchangeService
@@ -1684,6 +1982,12 @@ Namespace ExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ListBinanceBalances", ReplyAction:="http://tempuri.org/ITokensExchangeService/ListBinanceBalancesResponse")>  _
         Function ListBinanceBalancesAsync() As System.Threading.Tasks.Task(Of ExchangeService.ListBalancesResult)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/CreateSendWyrePaymentMethod", ReplyAction:="http://tempuri.org/ITokensExchangeService/CreateSendWyrePaymentMethodResponse")>  _
+        Function CreateSendWyrePaymentMethod(ByVal req As ExchangeService.CreatePaymentMethodRequest) As ExchangeService.BankAccount
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/CreateSendWyrePaymentMethod", ReplyAction:="http://tempuri.org/ITokensExchangeService/CreateSendWyrePaymentMethodResponse")>  _
+        Function CreateSendWyrePaymentMethodAsync(ByVal req As ExchangeService.CreatePaymentMethodRequest) As System.Threading.Tasks.Task(Of ExchangeService.BankAccount)
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -1763,6 +2067,14 @@ Namespace ExchangeService
         
         Public Function ListBinanceBalancesAsync() As System.Threading.Tasks.Task(Of ExchangeService.ListBalancesResult) Implements ExchangeService.ITokensExchangeService.ListBinanceBalancesAsync
             Return MyBase.Channel.ListBinanceBalancesAsync
+        End Function
+        
+        Public Function CreateSendWyrePaymentMethod(ByVal req As ExchangeService.CreatePaymentMethodRequest) As ExchangeService.BankAccount Implements ExchangeService.ITokensExchangeService.CreateSendWyrePaymentMethod
+            Return MyBase.Channel.CreateSendWyrePaymentMethod(req)
+        End Function
+        
+        Public Function CreateSendWyrePaymentMethodAsync(ByVal req As ExchangeService.CreatePaymentMethodRequest) As System.Threading.Tasks.Task(Of ExchangeService.BankAccount) Implements ExchangeService.ITokensExchangeService.CreateSendWyrePaymentMethodAsync
+            Return MyBase.Channel.CreateSendWyrePaymentMethodAsync(req)
         End Function
     End Class
 End Namespace

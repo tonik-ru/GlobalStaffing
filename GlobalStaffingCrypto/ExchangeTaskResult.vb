@@ -11,4 +11,5 @@
     Public Property ProcessedAmount As Decimal
     Public Property WithdrawDate As Date?
     Public Property Status As ExchangeTaskStatus
+    Public Property State As ExchangeTaskState
 End Class
