@@ -69,8 +69,9 @@ Public Class Profiles
                     "            <th Class=""d-none d-sm-table-cell"">Description</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">Type</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">To Coin</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">7day Limit</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">30day Limit</th>" &
+                    "            <th>Limit</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Bank</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Inter.</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")
@@ -140,10 +141,11 @@ Public Class Profiles
             "                <td>" & R("name").ToString & "</td>" &
             "                <td>" & address & "</td>" &
             "                <td>" & Left(R("description").ToString, 20) & If(Len(R("description").ToString) > 20, "...", "") & "</td>" &
-            "                <td>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value & "</td>" &
+            "                <td>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value.Replace("/", "<br/>") & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Val(R("fiatLimit7day").ToString)) & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Val(R("fiatLimit30day").ToString)) & "</td>" &
+            "                <td class='nowrap'>7day: " & FormatCurrency(Val(R("fiatLimit7day").ToString)) & "<br/>30day: " & FormatCurrency(Val(R("fiatLimit30day").ToString)) & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & If(Common.ConvertInteger(R("withdrawExchangeID")) = 2, "Coinbase", If(Common.ConvertInteger(R("withdrawExchangeID")) = 3, "SendWyre", "--")) & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & If(Common.ConvertBoolean(R("useIntermediate")), "yes", "--") & "</td>" &
             If(Common.ConvertBoolean(R("locked")) = False,
             "                <td Class=""action"">" &
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
@@ -300,7 +302,11 @@ Public Class Profiles
             params.Add(New SqlParameter("@toCoinCode", CoinCode))
             params.Add(New SqlParameter("@fiatLimit7day", Limit7))
             params.Add(New SqlParameter("@fiatLimit30day", Limit30))
-            If useIntermediate = "1" Then params.Add(New SqlParameter("@useIntermediate", 1))
+            If useIntermediate = "1" Then
+                params.Add(New SqlParameter("@useIntermediate", 1))
+            Else
+                params.Add(New SqlParameter("@useIntermediate", 0))
+            End If
             params.Add(New SqlParameter("@accountingCompanySale", accountingCompanySale))
             params.Add(New SqlParameter("@accountingCompanySaleProxy", accountingCompanySaleProxy))
 

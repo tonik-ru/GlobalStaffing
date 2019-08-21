@@ -18,7 +18,7 @@
             Dim accounts As TokensExchangeService.BalanceAccountInfo() = client.ListBinanceBalances.Accounts
 
             For Each A As TokensExchangeService.BalanceAccountInfo In accounts
-                If A.Balances.FirstOrDefault(Function(x) x.BalanceUSD > 0) IsNot Nothing _
+                If A.Balances IsNot Nothing AndAlso A.Balances.FirstOrDefault(Function(x) x.BalanceUSD > 0) IsNot Nothing _
                     AndAlso (cboAsset.SelectedValue = "" OrElse A.Balances.FirstOrDefault(Function(x) x.Asset = cboAsset.SelectedValue AndAlso x.BalanceUSD > 0) IsNot Nothing) _
                     AndAlso (Val(txtBalance.Text) = 0 OrElse A.Balances.FirstOrDefault(Function(x) x.BalanceUSD >= Val(txtBalance.Text)) IsNot Nothing) Then
                     html.Append(BuildBox(A))
