@@ -310,6 +310,7 @@ Public Class PendingTransactionHandler
                             pList.Add(New SqlParameter("@status", 4))
                             Dim DTa = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray).ConfigureAwait(False)
                         End If
+                        GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID)
                     End If
                 End If
             End If
@@ -357,6 +358,7 @@ Public Class PendingTransactionHandler
                                 toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(toCoinCode, FiatCode, result.SentAmount).ConfigureAwait(False)
                                 pList.Add(New SqlParameter("@toAmountFiat", toAmountFiat))
                                 pList.Add(New SqlParameter("@txID", result.txID))
+                                GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID)
                             End If
                         End If
                     End If
@@ -378,6 +380,7 @@ Public Class PendingTransactionHandler
                     toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(toCoinCode, FiatCode, result.SentAmount).ConfigureAwait(False)
                     pList.Add(New SqlParameter("@toAmountFiat", toAmountFiat))
                     pList.Add(New SqlParameter("@txID", result.txID))
+                    GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID)
                 End If
             End If
             pList.Add(New SqlParameter("@id", id))

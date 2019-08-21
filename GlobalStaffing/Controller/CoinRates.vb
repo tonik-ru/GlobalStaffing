@@ -60,11 +60,13 @@ Public Class CoinRates
     End Function
 
     Public Shared Async Function GetAmountFromFiatAsync(coinCode As String, fiatCode As String, fiatAmount As Decimal) As Task(Of Decimal)
+        If coinCode.ToLower = "usdc" AndAlso fiatCode.ToLower = "usd" Then Return fiatAmount
         Dim rate As Decimal = Await GetRateCoinMarketCapAsync(coinCode, fiatCode).ConfigureAwait(False)
         Return fiatAmount / rate
     End Function
 
     Public Shared Async Function GetAmountFromCoinAsync(coinCode As String, fiatCode As String, Amount As Decimal) As Task(Of Decimal)
+        If coinCode.ToLower = "usdc" AndAlso fiatCode.ToLower = "usd" Then Return Amount
         Dim rate As Decimal = Await GetRateCoinMarketCapAsync(coinCode, fiatCode).ConfigureAwait(False)
         Return Math.Floor(Amount * rate * 100) / 100
     End Function
