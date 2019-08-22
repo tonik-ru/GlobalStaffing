@@ -19,12 +19,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -206,10 +203,12 @@
     <Content Include="Content\images\home-bannerbg.png" />
     <Content Include="Deposits.aspx" />
     <Content Include="Exchanges.aspx" />
+    <Content Include="heartBeat.aspx" />
     <Content Include="invoiceitemtemplate.html" />
     <Content Include="invoicetemplate.html" />
     <Content Include="logo.png" />
     <Content Include="Privacy.aspx" />
+    <Content Include="Proxies.aspx" />
     <Content Include="rightSignature.aspx" />
     <Content Include="Scripts\overlaybox.js" />
     <Content Include="Settings.aspx" />
@@ -322,11 +321,25 @@
       <DependentUpon>Exchanges.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
+    <Compile Include="heartBeat.aspx.designer.vb">
+      <DependentUpon>heartBeat.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="heartBeat.aspx.vb">
+      <DependentUpon>heartBeat.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
     <Compile Include="Privacy.aspx.designer.vb">
       <DependentUpon>Privacy.aspx</DependentUpon>
     </Compile>
     <Compile Include="Privacy.aspx.vb">
       <DependentUpon>Privacy.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="Proxies.aspx.designer.vb">
+      <DependentUpon>Proxies.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Proxies.aspx.vb">
+      <DependentUpon>Proxies.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="rightSignature.aspx.designer.vb">

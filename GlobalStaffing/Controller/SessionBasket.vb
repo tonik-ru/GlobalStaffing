@@ -1109,4 +1109,19 @@ Public Class SessionBasket
         Return DT
     End Function
 
+    Public Shared Function RefreshProxyList() As Boolean
+        Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
+        Dim res As TokensExchangeService.ListCarouselAccountsResult = ec.ListCarouselAccounts
+
+        Dim list As String = Join(res.Accounts.Select(Function(x) x.Proxy.RawData & "!" & x.Id).ToArray, ",")
+
+        DB.ExecuteDT(CN, "spRefreshProxyList", New SqlParameter() {New SqlParameter("@externalList", list)})
+
+        Return True
+    End Function
+
+    Public Shared Function ProxyCheck(ProxyRawText As String) As Boolean
+        Dim url As String = "https://portal.globalstaffing.io/heartBeat.aspx"
+
+    End Function
 End Class
