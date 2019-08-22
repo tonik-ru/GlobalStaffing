@@ -297,6 +297,23 @@ Public Class Transactions
                     If R("lastError").ToString <> "" Then
                         status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
                     End If
+                    If Common.ConvertInteger(R("confirmStatus")) = 4 AndAlso R("exchangeState").ToString <> "" Then 'processing
+                        status &= "<br/>" & ProcessingState(Val(R("exchangeState").ToString))
+                    End If
+                    If Val(R("timeToComplete").ToString) > 0 Then
+                        Dim span As New TimeSpan(CLng(R("timeToComplete").ToString))
+                        Dim d As DateTime = CDate(R("createDate")).Add(span)
+                        span = d.Subtract(Now)
+                        If span.TotalDays >= 1 Then
+                            status &= "<br/>ETA:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hours"
+                        ElseIf span.TotalHours >= 1 Then
+                            status &= "<br/>ETA:" & Math.Floor(span.TotalHours) & " hours " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " minutes"
+                        ElseIf span.TotalMinutes >= 0 Then
+                            status &= "<br/>ETA:" & Math.Floor(span.TotalMinutes) & " minutes"
+                        Else
+                            status &= "<br/>ETA: EXPIRED"
+                        End If
+                    End If
 
                     html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
                     "                <td>" & R("createDate") & "</td>" &
@@ -344,6 +361,34 @@ Public Class Transactions
                 "</div>"
             Case Else
                 Return ""
+        End Select
+    End Function
+
+
+    Private Function ProcessingState(State As GlobalStaffingCrypto.ExchangeTaskState) As String
+        Select Case State
+            Case GlobalStaffingCrypto.ExchangeTaskState.New
+                Return "Staring"
+            Case GlobalStaffingCrypto.ExchangeTaskState.ReadyForWalletTransfer
+                Return "Wallet Transfer"
+            Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWallet
+                Return "Confirming Wallet Transfer"
+            Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWalletNetConfirmed
+                Return "Moving to Exchange"
+            Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToExchange
+                Return "Exchanging"
+            Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDone
+                Return "Withdrawing"
+            Case GlobalStaffingCrypto.ExchangeTaskState.WitdrawnFromExchange
+                Return "Wallet To Bank"
+            Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
+                Return "Finished"
+            Case GlobalStaffingCrypto.ExchangeTaskState.Complete
+                Return "Complete"
+            Case GlobalStaffingCrypto.ExchangeTaskState.Cancelled
+                Return "Cancelled"
+            Case Else
+                Return "unknown"
         End Select
     End Function
 

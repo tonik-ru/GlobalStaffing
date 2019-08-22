@@ -62,7 +62,7 @@
         <div class="form_regular fl cb borderRadius shadow-normal">        
             <div class="form-group">
                 <label for="txtCompanyPublic">Accounting Company Public ID:</label>
-                <asp:TextBox ID="txtCompanyPublic" runat="server" CssClass="form-control"></asp:TextBox> 
+                <asp:TextBox ID="txtCompanyPublic" runat="server" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
                 <%If txtCompanyPublic.Text = "" Then  %>
                 <button id="butPublicToken" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
                 <%else %>
@@ -73,7 +73,7 @@
             <hr>
             <div class="form-group">
                 <label for="txtCompanyPrivate">Accounting Company Private ID:</label>
-                <asp:TextBox ID="txtCompanyPrivate" runat="server" CssClass="form-control"></asp:TextBox> 
+                <asp:TextBox ID="txtCompanyPrivate" runat="server" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
                 <%If txtCompanyPrivate.Text = "" Then  %>
                 <button id="butPrivateToken" type="button" onclick="getQBURL(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
                 <%else %>

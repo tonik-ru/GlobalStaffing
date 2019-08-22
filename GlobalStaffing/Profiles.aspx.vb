@@ -241,7 +241,7 @@ Public Class Profiles
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>First Name:</label><div class='col-sm-9'><input type='text' id='txtWireFirst' name='txtWireFirst' class='form-control' value=''/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Last Name:</label><div class='col-sm-9'><input type='text' id='txtWireLast' name='txtWireLast' class='form-control' value=''/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtWireCompany' name='txtWireCompany' class='form-control' value=''/></div></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>EIN / TIN:</label><div class='col-sm-9'><input type='text' id='txtWireEIN' name='txtWireEIN' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>EIN / TIN:</label><div class='col-sm-9'><input type='text' id='txtWireEIN' name='txtWireEIN' class='form-control' value='' data-tooltip='Look it up at eintaxid.com'/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Phone:</label><div class='col-sm-9'><input type='text' id='txtWirePhone' name='txtWirePhone' class='form-control' value=''/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Landline Phone:</label><div class='col-sm-9'><input type='text' id='txtWireLandPhone' name='txtWireLandPhone' class='form-control' value=''/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Email:</label><div class='col-sm-9'><input type='text' id='txtWireEmail' name='txtWireEmail' class='form-control' value=''/></div></div>")
@@ -276,6 +276,19 @@ Public Class Profiles
         If String.IsNullOrEmpty(Request.Params("txtWireRouting")) Then errors.Add(New DataItem With {.ID = "txtWireRouting", .Value = "Routing # is required"})
 
         If errors.Count = 0 Then
+            Dim secretKey As String
+            If Request.Params("txtSecretKey") <> "" Then
+                secretKey = Request.Params("txtSecretKey")
+            Else
+                Dim vault As New VaultClient.DataManager(Nothing) With {
+                            .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                            .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                            .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                Dim rows As DataRow() = SessionBasket.Profiles.Select("id = " & Request.Params("id"))
+                secretKey = vault.GetString(0, New VaultClient.StorageKey(rows(0)("withdrawSecretKeyID")))
+            End If
+
             Dim client As New TokensExchangeService.TokensExchangeServiceClient
             Dim req As New TokensExchangeService.CreatePaymentMethodRequest
             req.BeneficiaryType = Request.Params("cboWireType")
@@ -290,7 +303,7 @@ Public Class Profiles
             req.RoutingNumber = Request.Params("txtWireRouting")
             req.AccountType = Request.Params("cboWireAccount")
             req.Proxy = New TokensExchangeService.ProxyAccount With {.RawData = Request.Params("txtProxy")}
-            req.ExchangeAccount = New TokensExchangeService.ExchangeApi With {.ApiKey = Request.Params("txtAPIkey"), .ApiSecret = Request.Params("txtSecretKey")}
+            req.ExchangeAccount = New TokensExchangeService.ExchangeApi With {.ApiKey = Request.Params("txtAPIkey"), .ApiSecret = secretKey}
 
             client.CreateSendWyrePaymentMethod(req)
             SessionBasket.ResetExchangeBankAccounts(Request.Params("txtAPIkey"))

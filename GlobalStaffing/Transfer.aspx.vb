@@ -422,53 +422,52 @@ Public Class Transfer
             Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
 
             Dim agreementID As Integer
-            Dim counterID As Integer
+            'Dim counterID As Integer
+            'If SessionBasket.CurrentVisitor.Customer.IsAgreementNeeded Then
+            '    Dim dtUS As String = Today.ToString("MM.dd.yyyy")
+            '    Dim dtUA As String = Today.ToString("dd.MM.yyyy")
+            '    Dim rows As DataRow() = SessionBasket.Addresses.Select("id=" & Val(Profile("addressID").ToString))
+            '    Dim SignerName As String = rows(0).Item("company")
+            '    Dim SignerEmail As String = rows(0).Item("emailAddress")
+            '    Dim agreementTriggerID As Integer = rows(0).Item("triggerID")
 
-            If SessionBasket.CurrentVisitor.Customer.IsAgreementNeeded Then
-                Dim dtUS As String = Today.ToString("MM.dd.yyyy")
-                Dim dtUA As String = Today.ToString("dd.MM.yyyy")
-                Dim rows As DataRow() = SessionBasket.Addresses.Select("id=" & Val(Profile("addressID").ToString))
-                Dim SignerName As String = rows(0).Item("company")
-                Dim SignerEmail As String = rows(0).Item("emailAddress")
-                Dim agreementTriggerID As Integer = rows(0).Item("triggerID")
+            '    If SignerName = "" OrElse SignerEmail = "" Then
+            '        errors.Add(New DataItem With {.ID = "", .Value = "Email Address missing from Private REceipient"})
+            '    Else
+            '        Dim pList As New List(Of SqlParameter)
+            '        Dim CoinAmount As Decimal = T.Amount
+            '        Dim usd As Decimal = CoinAmount * 0.011
+            '        pList.Add(New SqlParameter("@amount", CoinAmount))
+            '        pList.Add(New SqlParameter("@source", 1))
+            '        pList.Add(New SqlParameter("@type", 3))
+            '        pList.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+            '        pList.Add(New SqlParameter("@profileID", T.ProfileID))
+            '        If agreementTriggerID > 0 Then pList.Add(New SqlParameter("@agreementTriggerID", agreementTriggerID))
+            '        DT = DB.ExecuteDT(CN, "spCreateAgreement", pList.ToArray())
 
-                If SignerName = "" OrElse SignerEmail = "" Then
-                    errors.Add(New DataItem With {.ID = "", .Value = "Email Address missing from Private REceipient"})
-                Else
-                    Dim pList As New List(Of SqlParameter)
-                    Dim CoinAmount As Decimal = T.Amount
-                    Dim usd As Decimal = CoinAmount * 0.011
-                    pList.Add(New SqlParameter("@amount", CoinAmount))
-                    pList.Add(New SqlParameter("@source", 1))
-                    pList.Add(New SqlParameter("@type", 3))
-                    pList.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
-                    pList.Add(New SqlParameter("@profileID", T.ProfileID))
-                    If agreementTriggerID > 0 Then pList.Add(New SqlParameter("@agreementTriggerID", agreementTriggerID))
-                    DT = DB.ExecuteDT(CN, "spCreateAgreement", pList.ToArray())
+            '        agreementID = DT.Rows(0).Item("id")
+            '        counterID = DT.Rows(0).Item("counterID")
 
-                    agreementID = DT.Rows(0).Item("id")
-                    counterID = DT.Rows(0).Item("counterID")
+            '        Dim triggerURL As String = SessionBasket.AgreementTriggers.Select("id=" & rows(0).Item("triggerID"))(0).Item("url") 'https://hooks.zapier.com/hooks/catch/12661/obu4qck/
+            '        Dim url As String = triggerURL & "?name=" & SignerName & "&email=" & SignerEmail & "&number=" & counterID & "&usd=" & usd & "&usdc=" & CoinAmount & "&dt1=" & dtUA & "&dt2=" & dtUS
+            '        Dim wc As New Net.WebClient
+            '        Dim resp = wc.DownloadString(url)
+            '        Dim ser As New JavaScriptSerializer()
+            '        Dim o As Object = ser.DeserializeObject(resp)
+            '        If TypeOf o Is Generic.Dictionary(Of String, Object) Then
+            '            Dim d = CType(o, Generic.Dictionary(Of String, Object))
+            '            If d("status") = "success" Then
+            '                Dim id As String = d("id")
 
-                    Dim triggerURL As String = SessionBasket.AgreementTriggers.Select("id=" & rows(0).Item("triggerID"))(0).Item("url") 'https://hooks.zapier.com/hooks/catch/12661/obu4qck/
-                    Dim url As String = triggerURL & "?name=" & SignerName & "&email=" & SignerEmail & "&number=" & counterID & "&usd=" & usd & "&usdc=" & CoinAmount & "&dt1=" & dtUA & "&dt2=" & dtUS
-                    Dim wc As New Net.WebClient
-                    Dim resp = wc.DownloadString(url)
-                    Dim ser As New JavaScriptSerializer()
-                    Dim o As Object = ser.DeserializeObject(resp)
-                    If TypeOf o Is Generic.Dictionary(Of String, Object) Then
-                        Dim d = CType(o, Generic.Dictionary(Of String, Object))
-                        If d("status") = "success" Then
-                            Dim id As String = d("id")
-
-                            DB.ExecuteDT(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)})
-                        Else
-                            errors.Add(New DataItem With {.ID = "", .Value = "Agreement was not saved successfully"})
-                        End If
-                    Else
-                        errors.Add(New DataItem With {.ID = "", .Value = "Agreement was not saved. webhook interrupted"})
-                    End If
-                End If
-            End If
+            '                DB.ExecuteDT(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)})
+            '            Else
+            '                errors.Add(New DataItem With {.ID = "", .Value = "Agreement was not saved successfully"})
+            '            End If
+            '        Else
+            '            errors.Add(New DataItem With {.ID = "", .Value = "Agreement was not saved. webhook interrupted"})
+            '        End If
+            '    End If
+            'End If
 
             If errors.Count = 0 Then
                 params = New List(Of SqlParameter)

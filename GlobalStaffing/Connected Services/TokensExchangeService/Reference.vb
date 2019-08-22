@@ -1943,6 +1943,211 @@ Namespace TokensExchangeService
         CORPORATE = 1
     End Enum
     
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="ListCarouselAccountsResult", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class ListCarouselAccountsResult
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AccountsField() As TokensExchangeService.ExchangeAccountInfo
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Accounts() As TokensExchangeService.ExchangeAccountInfo()
+            Get
+                Return Me.AccountsField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.AccountsField, value) <> true) Then
+                    Me.AccountsField = value
+                    Me.RaisePropertyChanged("Accounts")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="ExchangeAccountInfo", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class ExchangeAccountInfo
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ApiKeyField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private EmailField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private IdField As Integer
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private IsActiveField As Boolean
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ProxyField As TokensExchangeService.ProxyAccount
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ApiKey() As String
+            Get
+                Return Me.ApiKeyField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ApiKeyField, value) <> true) Then
+                    Me.ApiKeyField = value
+                    Me.RaisePropertyChanged("ApiKey")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Email() As String
+            Get
+                Return Me.EmailField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.EmailField, value) <> true) Then
+                    Me.EmailField = value
+                    Me.RaisePropertyChanged("Email")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Id() As Integer
+            Get
+                Return Me.IdField
+            End Get
+            Set
+                If (Me.IdField.Equals(value) <> true) Then
+                    Me.IdField = value
+                    Me.RaisePropertyChanged("Id")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property IsActive() As Boolean
+            Get
+                Return Me.IsActiveField
+            End Get
+            Set
+                If (Me.IsActiveField.Equals(value) <> true) Then
+                    Me.IsActiveField = value
+                    Me.RaisePropertyChanged("IsActive")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Proxy() As TokensExchangeService.ProxyAccount
+            Get
+                Return Me.ProxyField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ProxyField, value) <> true) Then
+                    Me.ProxyField = value
+                    Me.RaisePropertyChanged("Proxy")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="UpdateCarouselAccountsRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class UpdateCarouselAccountsRequest
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AccountsField() As TokensExchangeService.ExchangeAccountInfo
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Accounts() As TokensExchangeService.ExchangeAccountInfo()
+            Get
+                Return Me.AccountsField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.AccountsField, value) <> true) Then
+                    Me.AccountsField = value
+                    Me.RaisePropertyChanged("Accounts")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0"),  _
      System.ServiceModel.ServiceContractAttribute(ConfigurationName:="TokensExchangeService.ITokensExchangeService")>  _
     Public Interface ITokensExchangeService
@@ -1988,6 +2193,18 @@ Namespace TokensExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/CreateSendWyrePaymentMethod", ReplyAction:="http://tempuri.org/ITokensExchangeService/CreateSendWyrePaymentMethodResponse")>  _
         Function CreateSendWyrePaymentMethodAsync(ByVal req As TokensExchangeService.CreatePaymentMethodRequest) As System.Threading.Tasks.Task(Of TokensExchangeService.BankAccount)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ListCarouselAccounts", ReplyAction:="http://tempuri.org/ITokensExchangeService/ListCarouselAccountsResponse")>  _
+        Function ListCarouselAccounts() As TokensExchangeService.ListCarouselAccountsResult
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ListCarouselAccounts", ReplyAction:="http://tempuri.org/ITokensExchangeService/ListCarouselAccountsResponse")>  _
+        Function ListCarouselAccountsAsync() As System.Threading.Tasks.Task(Of TokensExchangeService.ListCarouselAccountsResult)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/UpdateCarouselAccounts", ReplyAction:="http://tempuri.org/ITokensExchangeService/UpdateCarouselAccountsResponse")>  _
+        Sub UpdateCarouselAccounts(ByVal req As TokensExchangeService.UpdateCarouselAccountsRequest)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/UpdateCarouselAccounts", ReplyAction:="http://tempuri.org/ITokensExchangeService/UpdateCarouselAccountsResponse")>  _
+        Function UpdateCarouselAccountsAsync(ByVal req As TokensExchangeService.UpdateCarouselAccountsRequest) As System.Threading.Tasks.Task
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -2075,6 +2292,22 @@ Namespace TokensExchangeService
         
         Public Function CreateSendWyrePaymentMethodAsync(ByVal req As TokensExchangeService.CreatePaymentMethodRequest) As System.Threading.Tasks.Task(Of TokensExchangeService.BankAccount) Implements TokensExchangeService.ITokensExchangeService.CreateSendWyrePaymentMethodAsync
             Return MyBase.Channel.CreateSendWyrePaymentMethodAsync(req)
+        End Function
+        
+        Public Function ListCarouselAccounts() As TokensExchangeService.ListCarouselAccountsResult Implements TokensExchangeService.ITokensExchangeService.ListCarouselAccounts
+            Return MyBase.Channel.ListCarouselAccounts
+        End Function
+        
+        Public Function ListCarouselAccountsAsync() As System.Threading.Tasks.Task(Of TokensExchangeService.ListCarouselAccountsResult) Implements TokensExchangeService.ITokensExchangeService.ListCarouselAccountsAsync
+            Return MyBase.Channel.ListCarouselAccountsAsync
+        End Function
+        
+        Public Sub UpdateCarouselAccounts(ByVal req As TokensExchangeService.UpdateCarouselAccountsRequest) Implements TokensExchangeService.ITokensExchangeService.UpdateCarouselAccounts
+            MyBase.Channel.UpdateCarouselAccounts(req)
+        End Sub
+        
+        Public Function UpdateCarouselAccountsAsync(ByVal req As TokensExchangeService.UpdateCarouselAccountsRequest) As System.Threading.Tasks.Task Implements TokensExchangeService.ITokensExchangeService.UpdateCarouselAccountsAsync
+            Return MyBase.Channel.UpdateCarouselAccountsAsync(req)
         End Function
     End Class
 End Namespace
