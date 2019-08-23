@@ -50,20 +50,20 @@ Public Class Settings
                     Case "newIncomeCategory"
                         Dim comp As String = ""
                         Dim token As String = ""
-                        Dim proxyKey As String = ""
+                        Dim proxy As String = ""
                         Select Case hActionValue.Value
                             Case "1"
                                 token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
                                 comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
-                                proxyKey = ConfigurationManager.AppSettings.Item("ProxyPrivate")
+                                proxy = SessionBasket.CurrentVisitor.Customer.AccountingProxyPrivate
                             Case "2"
                                 token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
                                 comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
-                                proxyKey = ConfigurationManager.AppSettings.Item("ProxyPublic")
+                                proxy = SessionBasket.CurrentVisitor.Customer.AccountingProxyPublic
                         End Select
 
                         Dim client As New QbOnline.QbMain
-                        Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = SessionBasket.GetQBclient(comp, token, proxyKey)
+                        Dim qbClient As QbOnline.Client.Impl.QBOnlineClient = SessionBasket.GetQBclient(comp, token, proxy)
 
                         Try
                             client.CreateCategory(qbClient, QbOnline.QbMain.eAccountType.Income, hActionValue2.Value, QbOnline.QbMain.eAccountClassification.Revenue)

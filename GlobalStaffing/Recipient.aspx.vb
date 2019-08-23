@@ -118,11 +118,11 @@ Public Class Recipient
                     Case "1"
                         token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
                         comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
-                        proxyKey = ConfigurationManager.AppSettings.Item("ProxyPrivate")
+                        proxyKey = SessionBasket.CurrentVisitor.Customer.AccountingProxyPrivate
                     Case "2"
                         token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
                         comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
-                        proxyKey = ConfigurationManager.AppSettings.Item("ProxyPublic")
+                        proxyKey = SessionBasket.CurrentVisitor.Customer.AccountingProxyPublic
                 End Select
 
 
@@ -147,11 +147,11 @@ Public Class Recipient
                     Case "1"
                         token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
                         comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
-                        proxyKey = ConfigurationManager.AppSettings.Item("ProxyPrivate")
+                        proxyKey = SessionBasket.CurrentVisitor.Customer.AccountingProxyPrivate
                     Case "2"
                         token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
                         comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
-                        proxyKey = ConfigurationManager.AppSettings.Item("ProxyPublic")
+                        proxyKey = SessionBasket.CurrentVisitor.Customer.AccountingProxyPublic
                 End Select
 
                 Dim client As New QbOnline.QbMain

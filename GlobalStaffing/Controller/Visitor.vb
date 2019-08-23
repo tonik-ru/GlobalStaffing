@@ -69,6 +69,8 @@ Public Class Visitor
                         .AccountingTokenPrivate = DS.Tables(1).Rows(0).Item("accountingTokenPrivate").ToString,
                         .AccountingCompanyPublic = DS.Tables(1).Rows(0).Item("accountingCompanyPublic").ToString,
                         .AccountingCompanyPrivate = DS.Tables(1).Rows(0).Item("accountingCompanyPrivate").ToString,
+                        .AccountingProxyPublic = DS.Tables(1).Rows(0).Item("accountingProxyPublic").ToString,
+                        .AccountingProxyPrivate = DS.Tables(1).Rows(0).Item("accountingProxyPrivate").ToString,
                         .APIKey = DS.Tables(1).Rows(0).Item("apiKey").ToString,
                         .SecretKeyID = DS.Tables(1).Rows(0).Item("secretKeyID").ToString,
                         .Proxy = DS.Tables(1).Rows(0).Item("proxy").ToString,

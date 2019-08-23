@@ -636,11 +636,11 @@ Public Class SessionBasket
             Case "1"
                 token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
                 company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
-                proxyKey = ConfigurationManager.AppSettings.Item("ProxyPrivate")
+                proxyKey = SessionBasket.CurrentVisitor.Customer.AccountingProxyPrivate
             Case "2"
                 token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
                 company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
-                proxyKey = ConfigurationManager.AppSettings.Item("ProxyPublic")
+                proxyKey = SessionBasket.CurrentVisitor.Customer.AccountingProxyPublic
         End Select
         If String.IsNullOrEmpty(token) Then
             Return Nothing
@@ -715,11 +715,11 @@ Public Class SessionBasket
             Case "1"
                 token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
                 company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
-                proxyKey = "ProxyPrivate"
+                proxyKey = SessionBasket.CurrentVisitor.Customer.AccountingProxyPrivate
             Case "2"
                 token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
                 company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
-                proxyKey = "ProxyPublic"
+                proxyKey = SessionBasket.CurrentVisitor.Customer.AccountingProxyPublic
         End Select
         If String.IsNullOrEmpty(token) Then
             Return Nothing
