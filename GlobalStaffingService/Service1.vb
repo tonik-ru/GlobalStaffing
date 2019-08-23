@@ -14,6 +14,8 @@ Public Class Service1
     Public Property MaintenaceTask As Task
     Public Property AgreementHandlerTask As Task
     Public Property TempWalletHandlerTask As Task
+    Public Property DailyProxyHandlerTask As Task
+    Public Property DailyAgreementHandlerTask As Task
 
     Shared Sub New()
 
@@ -32,6 +34,8 @@ Public Class Service1
         MaintenaceTask = Nothing
         AgreementHandlerTask = Nothing
         TempWalletHandlerTask = Nothing
+        DailyProxyHandlerTask = Nothing
+        DailyAgreementHandlerTask = Nothing
         ExitRequested = True
 
     End Sub
@@ -87,6 +91,8 @@ Public Class Service1
                 RunQbTransactionHandler()
                 RunAgreementHandler()
                 RunTempWalletHandler()
+                RunDailyAgreementHandler()
+                RunDailyProxyHandler()
                 If nextMaintenance < Now Then
                     RunMaintenance()
                     nextMaintenance = Now.AddHours(1)
@@ -95,6 +101,22 @@ Public Class Service1
             End While
         Catch ex As Exception
         End Try
+    End Sub
+
+    Public Sub RunDailyAgreementHandler()
+        If DailyAgreementHandlerTask Is Nothing OrElse DailyAgreementHandlerTask.IsCompleted OrElse DailyAgreementHandlerTask.IsFaulted OrElse DailyAgreementHandlerTask.IsCanceled Then
+            DailyAgreementHandlerTask = Task.Run(Async Function() As Task
+                                                     Await CommonHandlerBase.RunAsync(Of DailyAgreementHandler)().ConfigureAwait(False)
+                                                 End Function)
+        End If
+    End Sub
+
+    Public Sub RunDailyProxyHandler()
+        If DailyProxyHandlerTask Is Nothing OrElse DailyProxyHandlerTask.IsCompleted OrElse DailyProxyHandlerTask.IsFaulted OrElse DailyProxyHandlerTask.IsCanceled Then
+            DailyProxyHandlerTask = Task.Run(Async Function() As Task
+                                                 Await CommonHandlerBase.RunAsync(Of DailyProxyHandler)().ConfigureAwait(False)
+                                             End Function)
+        End If
     End Sub
 
     Public Sub RunTempWalletHandler()
