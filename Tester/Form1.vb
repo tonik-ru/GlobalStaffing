@@ -17,20 +17,22 @@ Public Class Form1
                                                                                  If sslPolicyErrors = Net.Security.SslPolicyErrors.None Then Return True
                                                                                  Return False
                                                                              End Function
-        Dim result As ExchangeTaskResult
-        Try
-            result = Await Crypto.GetExchangeStatusAsync(19)
-        Catch ex As Exception
-            ex.ToString()
-        End Try
-        result.ToString()
+
+        Dim res = GlobalStaffing.SessionBasket.ProxyCheck("zproxy.lum-superproxy.io:22225:lum-customer-shoppincartsd-zone-zone1-ip-45.41.177.228:sqheqm1yb5pg")
+        'Dim result As ExchangeTaskResult
+        'Try
+        '    result = Await Crypto.GetExchangeStatusAsync(19)
+        'Catch ex As Exception
+        '    ex.ToString()
+        'End Try
+        'result.ToString()
         'Dim wallet = GlobalStaffingCrypto.Crypto.CreateWallet()
         'Dim key = GlobalStaffingService.Service1.SaveVaultString(wallet.privateKey)
 
         'Dim key = GlobalStaffingService.Service1.GetVaultString("ChEkZitwSDunbvveIDWrANUa6yDA6LK3D4UvsfAlG3EL63Kpa+Ep1jd4vt0auinoPlwTu19VWDR6+N7ZPo/oIi/dwCb6/fLOWCpm7StxW01/MVKQShHRx6ML047TKeGdJupHD53ocDu4uJeyqsZK2pwtM5k1xtgiWan8MTsbTZ1IAphaq4uXH8sZuwkkOYyfFYdn0IMv2rY0Fo8tFz9P7g==")
-        If service Is Nothing Then service = New GlobalStaffingService.Service1
-        service.ExitRequested = False
-        service.RunPendingHandler()
+        'If service Is Nothing Then service = New GlobalStaffingService.Service1
+        'service.ExitRequested = False
+        'service.RunPendingHandler()
         'service.RunTempWalletHandler()
     End Sub
 

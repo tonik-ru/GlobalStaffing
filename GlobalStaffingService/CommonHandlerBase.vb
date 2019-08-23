@@ -1,0 +1,49 @@
+﻿Imports System.Configuration
+Imports System.Data.SqlClient
+
+Public MustInherit Class CommonHandlerBase
+    Public Shared Async Function RunAsync(Of T As {CommonHandlerBase, New})() As Task
+        Dim period As Long = (Stopwatch.Frequency * 15L)
+        Dim startTime As TimeSpan? = Nothing
+        Dim type As String = GetType(T).FullName
+        Try
+            Dim strtTimeArray As DailyStartTimeAttribute() = GetType(T).GetCustomAttributes(GetType(DailyStartTimeAttribute), True)
+            If strtTimeArray?.Length > 0 Then
+                startTime = strtTimeArray(0).startTime
+            Else
+                Dim attrArray As WorkingPeriodAttribute() = GetType(T).GetCustomAttributes(GetType(WorkingPeriodAttribute), True)
+                If attrArray IsNot Nothing AndAlso attrArray.Length > 0 Then
+                    period = attrArray(0).Period
+                End If
+            End If
+            Dim timestamp = Stopwatch.GetTimestamp()
+            Dim last As Long = 0
+            Dim lastDate As Date
+            If (startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
+                OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0))) Then
+
+                Dim instance As New T()
+
+                Await instance.RunAsync().ConfigureAwait(False)
+
+                LastRun(type) = Stopwatch.GetTimestamp()
+                If startTime.HasValue Then LastDateRun(type) = Now
+            End If
+        Catch ex As Exception
+            Logger.Log(GetType(T).Name, ex)
+            LastRun(type) = Stopwatch.GetTimestamp() - period / 2
+        End Try
+    End Function
+
+    Protected Shared ReadOnly Property LastRun As New Dictionary(Of String, Long)
+    Protected Shared ReadOnly Property LastDateRun As New Dictionary(Of String, Date)
+
+    Protected Sub New()
+        CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+    End Sub
+
+    Protected MustOverride Async Function RunAsync() As Task
+
+    Property CN As SqlConnection
+
+End Class

@@ -11,7 +11,7 @@ Public Class TempWalletHandler
     Protected Overrides Async Function RunAsync() As Task
         Try
             If StartDate > Now Then Return
-            Dim trans = Await Crypto.GetNewTransactionsAsync(TempWallet, Coins, StartDate.ToUniversalTime, TempWalletLastBlock + 1)
+            Dim trans = Await Crypto.GetNewTransactionsAsync(TempWallet, Coins, StartDate.ToUniversalTime, TempWalletLastBlock + 1).ConfigureAwait(False)
             If trans IsNot Nothing AndAlso trans.Count > 0 Then
                 Dim dtUS As String = Today.ToString("MM.dd.yyyy")
                 Dim dtUA As String = Today.ToString("dd.MM.yyyy")
@@ -28,13 +28,13 @@ Public Class TempWalletHandler
                     pList.Add(New SqlParameter("@type", 2))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     pList.Add(New SqlParameter("@tempWalletTxID", T.TxID))
-                    Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spCreateAgreement", pList.ToArray())
+                    Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spCreateAgreement", pList.ToArray()).ConfigureAwait(False)
 
                     Dim counter As Integer = DT.Rows(0).Item("counterID")
                     Dim agreementID As Integer = DT.Rows(0).Item("id")
 
                     Dim url As String = "https://hooks.zapier.com/hooks/catch/12661/ood2vws/?name=" & SignerName & "&email=" & SignerEmail & "&number=" & counter & "&usd=" & usd & "&usdc=" & CoinAmount & "&dt1=" & dtUA & "&dt2=" & dtUS
-                    Dim resp = Await wc.DownloadStringTaskAsync(url)
+                    Dim resp = Await wc.DownloadStringTaskAsync(url).ConfigureAwait(False)
                     Dim ser As New JavaScriptSerializer()
                     Dim o As Object = ser.DeserializeObject(resp)
                     If TypeOf o Is Generic.Dictionary(Of String, Object) Then
@@ -42,7 +42,7 @@ Public Class TempWalletHandler
                         If d("status") = "success" Then
                             Dim id As String = d("id")
 
-                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)})
+                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)}).ConfigureAwait(False)
 
                             GlobalStaffing.SessionBasket.ResetExchangeBalances(apiKey)
                         Else

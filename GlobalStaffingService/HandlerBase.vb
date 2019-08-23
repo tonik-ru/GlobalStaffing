@@ -1,29 +1,36 @@
 ﻿Imports System.Configuration
 Imports System.Data.SqlClient
 Imports GlobalStaffingCrypto
-Imports VaultClient
 
 Public MustInherit Class HandlerBase
     Public Shared Async Function RunAsync(Of T As {HandlerBase, New})() As Task
         Dim period As Long = (Stopwatch.Frequency * 15L)
+        Dim startTime As TimeSpan? = Nothing
         Dim type As String = GetType(T).FullName
         Try
-            Dim attrArray As WorkingPeriodAttribute() = GetType(T).GetCustomAttributes(GetType(WorkingPeriodAttribute), True)
-            If attrArray IsNot Nothing AndAlso attrArray.Length > 0 Then
-                period = attrArray(0).Period
+            Dim strtTimeArray As DailyStartTimeAttribute() = GetType(T).GetCustomAttributes(GetType(DailyStartTimeAttribute), True)
+            If strtTimeArray?.Length > 0 Then
+                startTime = strtTimeArray(0).startTime
+            Else
+                Dim attrArray As WorkingPeriodAttribute() = GetType(T).GetCustomAttributes(GetType(WorkingPeriodAttribute), True)
+                If attrArray IsNot Nothing AndAlso attrArray.Length > 0 Then
+                    period = attrArray(0).Period
+                End If
             End If
             Dim timestamp = Stopwatch.GetTimestamp()
             Dim last As Long = 0
-            If Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0) Then
-                'conditions: first run will not find the record, next run with set period or if timestamp jumped over positive/negative barrier of long value
+            Dim lastDate As Date
+            If (startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
+                OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0))) Then
 
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-                Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0)})
+                Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0)}).ConfigureAwait(False)
                 ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
 
                 Dim tasks = ds.Tables(0).Select.Select(Function(x) RunAsync(Of T)(x))
-                Await Task.WhenAll(tasks)
+                Await Task.WhenAll(tasks).ConfigureAwait(False)
                 LastRun(type) = Stopwatch.GetTimestamp()
+                If startTime.HasValue Then LastDateRun(type) = Now
             End If
         Catch ex As Exception
             Logger.Log(GetType(T).Name, ex)
@@ -32,13 +39,14 @@ Public MustInherit Class HandlerBase
     End Function
 
     Protected Shared ReadOnly Property LastRun As New Dictionary(Of String, Long)
+    Protected Shared ReadOnly Property LastDateRun As New Dictionary(Of String, Date)
 
     Private Shared Async Function RunAsync(Of T As {HandlerBase, New})(R As DataRow) As Task
         Try
             Dim instance As New T()
             instance.Init(R)
 
-            Await instance.RunAsync()
+            Await instance.RunAsync().ConfigureAwait(False)
         Catch ex As Exception
             Logger.Log(GetType(T).Name, ex)
         End Try

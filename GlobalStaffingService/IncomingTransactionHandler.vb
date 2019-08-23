@@ -9,7 +9,7 @@ Public Class IncomingTransactionHandler
     Protected Overrides Async Function RunAsync() As Task
         Try
             If StartDate > Now Then Return
-            Dim trans = Await Crypto.GetNewTransactionsAsync(IncomingAddress, Coins, StartDate.ToUniversalTime, LastBlock + 1)
+            Dim trans = Await Crypto.GetNewTransactionsAsync(IncomingAddress, Coins, StartDate.ToUniversalTime, LastBlock + 1).ConfigureAwait(False)
             If trans IsNot Nothing AndAlso trans.Count > 0 Then
                 Dim pList As New List(Of SqlParameter)
 
@@ -30,7 +30,7 @@ Public Class IncomingTransactionHandler
                     pList.Add(New SqlParameter("@confirmDate", Now)) 'TODO get latest block date (ask Nick)
                     'pList.Add(New SqlParameter("@createBy", 0))
                     'pList.Add(New SqlParameter("@notes", -1))
-                    Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spInsertIncomingTransaction", pList.ToArray())
+                    Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spInsertIncomingTransaction", pList.ToArray()).ConfigureAwait(False)
                     Dim newID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("id"))
                     Dim oldID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("oldID"))
 
@@ -60,12 +60,12 @@ Public Class IncomingTransactionHandler
                         pList.Add(New SqlParameter("@customerID", CustomerID))
                         pList.Add(New SqlParameter("@type", -1))
                         pList.Add(New SqlParameter("@parentTransactionID", newID))
-                        dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", pList.ToArray())
+                        dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", pList.ToArray()).ConfigureAwait(False)
                         If ServiceFee > 0 AndAlso dt.Select("type=2").Length = 0 Then
-                            Await CreateServiceFeeTransactionAsync(T, newID)
+                            Await CreateServiceFeeTransactionAsync(T, newID).ConfigureAwait(False)
                         End If
                         If TaxFee > 0 AndAlso dt.Select("type=3").Length = 0 Then
-                            Await CreateTaxFeeTransactionAsync(T, newID)
+                            Await CreateTaxFeeTransactionAsync(T, newID).ConfigureAwait(False)
                         End If
                     End If
                 Next
@@ -107,7 +107,7 @@ Public Class IncomingTransactionHandler
             pList.Add(New SqlParameter("@confirmDate", Now))
             pList.Add(New SqlParameter("@parentTransactionID", parentTx))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
-            Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray())
+            Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
             Dim txID As Integer = dt.Rows(0)("id")
 
             'Dim invoice As New GlobalStaffing.Invoice() With {
@@ -158,7 +158,7 @@ Public Class IncomingTransactionHandler
             pList.Add(New SqlParameter("@parentTransactionID", parentTx))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
 
-            Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray())
+            Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
             Dim txID As Integer = dt.Rows(0)("id")
 
             'Dim invoice As New GlobalStaffing.Invoice() With {

@@ -1,4 +1,5 @@
 ﻿Imports System.Data.SqlClient
+Imports System.Net
 Imports System.Threading.Tasks
 Imports Soss.Client
 
@@ -505,7 +506,7 @@ Public Class SessionBasket
         balance = CType(cache.Retrieve(key, False), List(Of DataItem))
 
         If balance Is Nothing Then
-   
+
             Try
                 cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
@@ -1121,7 +1122,23 @@ Public Class SessionBasket
     End Function
 
     Public Shared Function ProxyCheck(ProxyRawText As String) As Boolean
-        Dim url As String = "https://portal.globalstaffing.io/heartBeat.aspx"
+        Return ProxyCheckAsync(ProxyRawText).GetAwaiter.GetResult
+    End Function
 
+    Public Shared Async Function ProxyCheckAsync(ProxyRawText As String) As Task(Of Boolean)
+        Dim url As String = "https://portal.globalstaffing.io/heartBeat.aspx"
+        Dim parts As String() = Split(ProxyRawText, ":")
+        Dim uri As New Uri(parts(0) + ":" + parts(1))
+        Dim Creds As New NetworkCredential(parts(2), parts(3))
+        Dim wc As New WebClient
+        wc.CachePolicy = New Cache.RequestCachePolicy(Cache.RequestCacheLevel.BypassCache)
+        wc.Proxy = New WebProxy(uri)
+        wc.Proxy.Credentials = Creds
+        Try
+            Await wc.DownloadStringTaskAsync(url)
+            Return True
+        Catch ex As Exception
+            Return False
+        End Try
     End Function
 End Class

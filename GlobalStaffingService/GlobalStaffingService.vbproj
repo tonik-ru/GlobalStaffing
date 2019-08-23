@@ -83,6 +83,10 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AgreementHandler.vb" />
+    <Compile Include="DailyAgreementHandler.vb" />
+    <Compile Include="CommonHandlerBase.vb" />
+    <Compile Include="DailyProxyHandler.vb" />
+    <Compile Include="DailyStartTimeAttribute.vb" />
     <Compile Include="DestinationProfile.vb" />
     <Compile Include="HandlerBase.vb" />
     <Compile Include="IncomingTransactionHandler.vb" />

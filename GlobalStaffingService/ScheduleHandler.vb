@@ -17,7 +17,7 @@ Public Class ScheduleHandler
                 Dim dtProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
                 Profiles = dtProfiles.Select.Select(Function(x) New DestinationProfile(x)).ToList
                 For Each R As DataRow In DT.Rows ' execute one by one, not simultaneously
-                    Await ProcessScheduleAsync(New Schedule(R))
+                    Await ProcessScheduleAsync(New Schedule(R)).ConfigureAwait(False)
                 Next
             End If
         Catch ex As Exception
@@ -48,7 +48,7 @@ Public Class ScheduleHandler
                     pList.Add(New SqlParameter("@confirmStatus", 1))
                     pList.Add(New SqlParameter("@confirmDate", Now))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                    Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray())
+                    Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                     Dim txID As Integer = dt.Rows(0)("id")
 
 
