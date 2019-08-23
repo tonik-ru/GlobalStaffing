@@ -1122,17 +1122,17 @@ Public Class SessionBasket
     End Function
 
     Public Shared Function ProxyCheck(ProxyRawText As String) As Boolean
-        Return ProxyCheckAsync(ProxyRawText).GetAwaiter.GetResult
+        Return ProxyCheckAsync(ProxyRawText).GetAwaiter().GetResult()
     End Function
 
     Public Shared Async Function ProxyCheckAsync(ProxyRawText As String) As Task(Of Boolean)
         Dim url As String = "https://portal.globalstaffing.io/heartBeat.aspx"
+        'Dim url As String = "http://gmail.com"
         Dim parts As String() = Split(ProxyRawText, ":")
-        Dim uri As New Uri(parts(0) + ":" + parts(1))
         Dim Creds As New NetworkCredential(parts(2), parts(3))
         Dim wc As New WebClient
         wc.CachePolicy = New Cache.RequestCachePolicy(Cache.RequestCacheLevel.BypassCache)
-        wc.Proxy = New WebProxy(uri)
+        wc.Proxy = New WebProxy(parts(0) + ":" + parts(1))
         wc.Proxy.Credentials = Creds
         Try
             Await wc.DownloadStringTaskAsync(url)

@@ -18,7 +18,8 @@ Public Class Form1
                                                                                  Return False
                                                                              End Function
 
-        Dim res = GlobalStaffing.SessionBasket.ProxyCheck("zproxy.lum-superproxy.io:22225:lum-customer-shoppincartsd-zone-zone1-ip-45.41.177.228:sqheqm1yb5pg")
+        Dim res = Await GlobalStaffing.SessionBasket.ProxyCheckAsync("zproxy.lum-superproxy.io:22225:lum-customer-shoppincartsd-zone-zone2-ip-216.109.167.72:qhg3njehakyz")
+
         'Dim result As ExchangeTaskResult
         'Try
         '    result = Await Crypto.GetExchangeStatusAsync(19)
