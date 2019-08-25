@@ -233,24 +233,51 @@ Public Class Profiles
         Dim html2 As New StringBuilder
         html2.Append("<div class='d-none profileAddBankForm'>")
         html2.Append("<div class='profileAddBankFormInr'>")
+
+        'html2.Append("<div class='row gEditPopMainRow'>")
+        'html2.Append("<div class='col-lg-6 col-sm-12'>")
+
         html2.Append("<div id='popupError' class='popupError' style='display:none'></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboWireType' name='cboWireType' class='form-control'>")
-        html2.Append("<option value='0'>Individual</Option>")
-        html2.Append("<option value='1'>Corporate</Option>")
-        html2.Append("</select></div></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>First Name:</label><div class='col-sm-9'><input type='text' id='txtWireFirst' name='txtWireFirst' class='form-control' value=''/></div></div>")
-        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Last Name:</label><div class='col-sm-9'><input type='text' id='txtWireLast' name='txtWireLast' class='form-control' value=''/></div></div>")
+        'html2.Append("<h4>Beneficiary</h4>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtWireName' name='txtWireName' class='form-control' value=''/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtWireCompany' name='txtWireCompany' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Country:</label><div class='col-sm-9'><select id='cboWireCountry' name='cboWireCountry' class='form-control'>")
+        html2.Append("<option value='US'>US</Option>")
+        html2.Append("<option value='UA'>UA</Option>")
+        html2.Append("</select></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Address:</label><div class='col-sm-9'><input type='text' id='txtWireAddress' name='txtWireAddress' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Address 2:</label><div class='col-sm-9'><input type='text' id='txtWireAddress2' name='txtWireAddress2' class='form-control' value='' /></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>City:</label><div class='col-sm-9'><input type='text' id='txtWireCity' name='txtWireCity' class='form-control' value=''/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>EIN / TIN:</label><div class='col-sm-9'><input type='text' id='txtWireEIN' name='txtWireEIN' class='form-control' value='' data-tooltip='Look it up at eintaxid.com'/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Phone:</label><div class='col-sm-9'><input type='text' id='txtWirePhone' name='txtWirePhone' class='form-control' value=''/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Landline Phone:</label><div class='col-sm-9'><input type='text' id='txtWireLandPhone' name='txtWireLandPhone' class='form-control' value=''/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Email:</label><div class='col-sm-9'><input type='text' id='txtWireEmail' name='txtWireEmail' class='form-control' value=''/></div></div>")
+
+        'html.Append("</div>") 'end col-lg-6 col-sm-12
+        'html.Append("<div class='col-lg-6 col-sm-12'>")
+
+        'html2.Append("<h4>Account</h4>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboWireType' name='cboWireType' class='form-control'>")
+        html2.Append("<option value='0'>Individual</Option>")
+        html2.Append("<option value='1'>Corporate</Option>")
+        html2.Append("</select></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Currency:</label><div class='col-sm-9'><select id='cboWireCurrency' name='cboWireCurrency' class='form-control'>")
+        html2.Append("<option value='EUR'>EUR</Option>")
+        html2.Append("<option value='USD'>USD</Option>")
+        html2.Append("</select></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>First Name:</label><div class='col-sm-9'><input type='text' id='txtWireFirst' name='txtWireFirst' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Last Name:</label><div class='col-sm-9'><input type='text' id='txtWireLast' name='txtWireLast' class='form-control' value=''/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Account #:</label><div class='col-sm-9'><input type='text' id='txtWireAccount' name='txtWireAccount' class='form-control' value=''/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Routing #:</label><div class='col-sm-9'><input type='text' id='txtWireRouting' name='txtWireRouting' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Swift #:</label><div class='col-sm-9'><input type='text' id='txtWireSwift' name='txtWireSwift' class='form-control' value=''/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Account Type:</label><div class='col-sm-9'><select id='cboWireAccount' name='cboWireAccount' class='form-control'>")
         html2.Append("<option value='0'>Checking</Option>")
         html2.Append("<option value='1'>Saving</Option>")
         html2.Append("</select></div></div>")
+
+        'html2.Append("</div>") 'end col-lg-6 col-sm-12
+        'html2.Append("</div>") 'end gEditPopMainRow
+
         html2.Append("</div>") 'end profileAddBankFormInr
         html2.Append("</div>") 'end profileAddBankForm
 
@@ -295,13 +322,22 @@ Public Class Profiles
             req.FirstNameOnAccount = Request.Params("txtWireFirst")
             req.LastNameOnAccount = Request.Params("txtWireLast")
             req.BeneficiaryCompanyName = Request.Params("txtWireCompany")
+            req.Country = Request.Params("cboWireCountry")
+            req.BeneficiaryName = Request.Params("txtWireName")
+            req.BeneficiaryAddress = Request.Params("txtWireAddress")
+            req.BeneficiaryAddress2 = Request.Params("txtWireAddress2")
+            req.BeneficiaryCity = Request.Params("txtWireCity")
+
             req.BeneficiaryEinTin = Request.Params("txtWireEIN")
             req.BeneficiaryPhoneNumber = Request.Params("txtWirePhone")
             req.BeneficiaryLandlineNumber = Request.Params("txtWireLandPhone")
             req.BeneficiaryEmailAddress = Request.Params("txtWireEmail")
+            req.Currency = Request.Params("cboWireCurrency")
             req.AccountNumber = Request.Params("txtWireAccount")
             req.RoutingNumber = Request.Params("txtWireRouting")
             req.AccountType = Request.Params("cboWireAccount")
+            req.SwiftBic = Request.Params("txtWireSwift")
+
             req.Proxy = New TokensExchangeService.ProxyAccount With {.RawData = Request.Params("txtProxy")}
             req.ExchangeAccount = New TokensExchangeService.ExchangeApi With {.ApiKey = Request.Params("txtAPIkey"), .ApiSecret = secretKey}
 
