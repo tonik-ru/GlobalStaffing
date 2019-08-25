@@ -157,7 +157,7 @@ body.tablet .OverlayBoxWrapper.addingBank, body.mobile .OverlayBoxWrapper.adding
 /*.OverlayBoxWrapper.addingBank .editModuleBody, .OverlayBoxWrapper.addingBank .editModuleFooter {display:none;}*/
 .OverlayBoxWrapper.addingBank .editModuleFooter {display:none;}
 .OverlayBoxWrapper.addingBank .gEditPopMainRow {display:none;}
-.profileAddBankFormInr {background:white; max-width:500px; margin:0 auto; padding:30px; border-radius:5px; box-shadow:0 2px 40px rgba(9, 28, 56, 0.08);}
+.profileAddBankFormInr {background:white; max-width:800px; margin:0 auto; padding:30px; border-radius:5px; box-shadow:0 2px 40px rgba(9, 28, 56, 0.08);}
 .profileBankAccWrp .form-group { margin-bottom:7px;}
 .profileBankAccWrp .form-control {height:36px; font-size:13px; width:99%; position:relative; left:1%;}
 .profileAddBankFormInr h2 {font-size:24px; line-height:24px; margin-bottom:30px;}

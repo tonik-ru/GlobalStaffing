@@ -239,6 +239,10 @@ Public Class Profiles
 
         html2.Append("<div id='popupError' class='popupError' style='display:none'></div>")
         'html2.Append("<h4>Beneficiary</h4>")
+
+        html2.Append("<div class='row'>")
+
+        html2.Append("<div class='col col-lg-6'>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtWireName' name='txtWireName' class='form-control' value=''/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtWireCompany' name='txtWireCompany' class='form-control' value=''/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Country:</label><div class='col-sm-9'><select id='cboWireCountry' name='cboWireCountry' class='form-control'>")
@@ -252,11 +256,13 @@ Public Class Profiles
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Phone:</label><div class='col-sm-9'><input type='text' id='txtWirePhone' name='txtWirePhone' class='form-control' value=''/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Landline Phone:</label><div class='col-sm-9'><input type='text' id='txtWireLandPhone' name='txtWireLandPhone' class='form-control' value=''/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Email:</label><div class='col-sm-9'><input type='text' id='txtWireEmail' name='txtWireEmail' class='form-control' value=''/></div></div>")
+        html2.Append("</div>") 'end lg-6
 
         'html.Append("</div>") 'end col-lg-6 col-sm-12
         'html.Append("<div class='col-lg-6 col-sm-12'>")
 
         'html2.Append("<h4>Account</h4>")
+        html2.Append("<div class='col col-lg-6'>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboWireType' name='cboWireType' class='form-control'>")
         html2.Append("<option value='0'>Individual</Option>")
         html2.Append("<option value='1'>Corporate</Option>")
@@ -274,6 +280,9 @@ Public Class Profiles
         html2.Append("<option value='0'>Checking</Option>")
         html2.Append("<option value='1'>Saving</Option>")
         html2.Append("</select></div></div>")
+        html2.Append("</div>") 'end lg-6
+
+        html2.Append("</div>") 'end row
 
         'html2.Append("</div>") 'end col-lg-6 col-sm-12
         'html2.Append("</div>") 'end gEditPopMainRow
