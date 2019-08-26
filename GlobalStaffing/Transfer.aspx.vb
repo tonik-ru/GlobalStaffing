@@ -381,6 +381,11 @@ Public Class Transfer
                     hExchangeFee.Value = SessionBasket.CurrentVisitor.Customer.ExchangeFee + (speed * 0.5)
                     hNetworkFee.Value = 2
             End Select
+
+            'If Common.ConvertInteger(Profile("withdrawExchangeID")) = 3 Then 'sendWyre withdrawal
+            '    hExchangeFee.Value = Val(hExchangeFee.Value) + 1.25
+            'End If
+
         Catch ex As Exception
             Master.ShowSystemError(ex.ToString)
         End Try

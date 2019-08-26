@@ -106,6 +106,15 @@ Public Class Profiles
             Dim rows As DataRow() = SessionBasket.Profiles.Select("id = " & ID)
             If rows.Count > 0 Then
                 secretKey = rows(0)("withdrawsecretKeyID").ToString
+
+                If secretKey <> "" Then
+                    Dim vault As New VaultClient.DataManager(Nothing) With {
+                                .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                                .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                                .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                    secretKey = vault.GetString(0, New VaultClient.StorageKey(secretKey))
+                End If
             End If
         End If
         If secretKey <> "" AndAlso apiK <> "" Then
@@ -219,7 +228,7 @@ Public Class Profiles
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Proxy:</label><div class='col-sm-9'><input type='text' id='txtProxy' name='txtProxy' class='form-control' value='" & R("withdrawProxy").ToString & "' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("withdrawapiKey").ToString & "' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secrect Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secrect Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' " & If(R("withdrawsecretKeyID").ToString <> "", "placehonder='<hidden>'", "") & " /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'><select id='cboBank' name='cboBank' class='form-control mr-1'>")
         html.Append(GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, R("withdrawsecretKeyID").ToString, R("withdrawProxy").ToString, R("id").ToString, R("withdrawBankID").ToString))
         html.Append("</select><button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-primary d-none'>Add New</button></div> </div></div>")
@@ -238,11 +247,11 @@ Public Class Profiles
         'html2.Append("<div class='col-lg-6 col-sm-12'>")
 
         html2.Append("<div id='popupError' class='popupError' style='display:none'></div>")
-        'html2.Append("<h4>Beneficiary</h4>")
 
         html2.Append("<div class='row'>")
 
         html2.Append("<div class='col col-lg-6'>")
+        html2.Append("<h4>Beneficiary</h4>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtWireName' name='txtWireName' class='form-control' value=''/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtWireCompany' name='txtWireCompany' class='form-control' value=''/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Country:</label><div class='col-sm-9'><select id='cboWireCountry' name='cboWireCountry' class='form-control'>")
@@ -261,8 +270,8 @@ Public Class Profiles
         'html.Append("</div>") 'end col-lg-6 col-sm-12
         'html.Append("<div class='col-lg-6 col-sm-12'>")
 
-        'html2.Append("<h4>Account</h4>")
         html2.Append("<div class='col col-lg-6'>")
+        html2.Append("<h4>Account</h4>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboWireType' name='cboWireType' class='form-control'>")
         html2.Append("<option value='0'>Individual</Option>")
         html2.Append("<option value='1'>Corporate</Option>")

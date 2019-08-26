@@ -382,7 +382,9 @@ Public Class Transactions
             Case GlobalStaffingCrypto.ExchangeTaskState.WitdrawnFromExchange
                 Return "Wallet To Bank"
             Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
-                Return "Finished"
+                Return "Waiting Withdrawal"
+            Case GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated
+                Return "Withdrawing"
             Case GlobalStaffingCrypto.ExchangeTaskState.Complete
                 Return "Complete"
             Case GlobalStaffingCrypto.ExchangeTaskState.Cancelled

@@ -23,7 +23,12 @@ Public Class SiteMaster
             Response.Clear()
             Response.BufferOutput = True
 
-            Dim wallet As String = SessionBasket.CurrentVisitor?.Customer?.TempWallet
+            Dim wallet As String
+            If SessionBasket.CurrentVisitor?.Customer?.IsAgreementNeeded Then
+                wallet = SessionBasket.CurrentVisitor?.Customer?.TempWallet
+            Else
+                wallet = SessionBasket.CurrentVisitor?.Customer?.EntryWallet
+            End If
 
             If String.IsNullOrEmpty(wallet) Then
                 Dim Img As New Bitmap(205, 120, Imaging.PixelFormat.Format24bppRgb)

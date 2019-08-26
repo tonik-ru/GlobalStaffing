@@ -3,6 +3,20 @@
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
+            'ajax logic
+            Select Case Request.Params("action")
+                Case "saveProxy"
+                    Response.Clear()
+
+                    DB.ExecuteDT(CN, "spSaveProxy", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", Request.Params("id")), New SqlClient.SqlParameter("@proxy", Request.Params("value"))})
+
+                    Response.End()
+            End Select
+            If String.IsNullOrEmpty(Request.Params("action")) = False Then
+                Exit Sub
+            End If
+
+
             If Not Page.IsPostBack Then
                 PopulateList()
             End If
@@ -64,7 +78,7 @@
     "                <td Class=""action"">" &
     "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
     "                        <svg class=""icon-checkmark-round""><use xlink:href=""#icon-checkmark-round""></use></svg>" &
-    "                        <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ", 0, 980)"" data-load=""profilesEditXtra()"">Edit</a>" &
+    "                        <a href = ""javascript:void(0)"" onclick=""saveProxy(this, " & R("id") & ")"" data-load=""profilesEditXtra()"">Save</a>" &
     "                    </div>" &
     "                </td>" &
     "           </tr>")
