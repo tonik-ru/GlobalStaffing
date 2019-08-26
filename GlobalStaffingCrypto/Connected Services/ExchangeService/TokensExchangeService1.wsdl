@@ -74,6 +74,18 @@
   <wsdl:message name="ITokensExchangeService_CreateSendWyrePaymentMethod_OutputMessage">
     <wsdl:part name="parameters" element="tns:CreateSendWyrePaymentMethodResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_ListCarouselAccounts_InputMessage">
+    <wsdl:part name="parameters" element="tns:ListCarouselAccounts" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_ListCarouselAccounts_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ListCarouselAccountsResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_UpdateCarouselAccounts_InputMessage">
+    <wsdl:part name="parameters" element="tns:UpdateCarouselAccounts" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_UpdateCarouselAccounts_OutputMessage">
+    <wsdl:part name="parameters" element="tns:UpdateCarouselAccountsResponse" />
+  </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
@@ -102,6 +114,14 @@
     <wsdl:operation name="CreateSendWyrePaymentMethod">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateSendWyrePaymentMethod" message="tns:ITokensExchangeService_CreateSendWyrePaymentMethod_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateSendWyrePaymentMethodResponse" message="tns:ITokensExchangeService_CreateSendWyrePaymentMethod_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ListCarouselAccounts">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/ListCarouselAccounts" message="tns:ITokensExchangeService_ListCarouselAccounts_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/ListCarouselAccountsResponse" message="tns:ITokensExchangeService_ListCarouselAccounts_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="UpdateCarouselAccounts">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/UpdateCarouselAccounts" message="tns:ITokensExchangeService_UpdateCarouselAccounts_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/UpdateCarouselAccountsResponse" message="tns:ITokensExchangeService_UpdateCarouselAccounts_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpsBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -163,6 +183,24 @@
     </wsdl:operation>
     <wsdl:operation name="CreateSendWyrePaymentMethod">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/CreateSendWyrePaymentMethod" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListCarouselAccounts">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/ListCarouselAccounts" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="UpdateCarouselAccounts">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/UpdateCarouselAccounts" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

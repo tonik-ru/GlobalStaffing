@@ -186,6 +186,13 @@
           </xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="WithdrawalToBankCreated">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">70</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="Complete">
         <xs:annotation>
           <xs:appinfo>
@@ -305,18 +312,25 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="AccountNumber" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="AccountType" type="tns:BankAccountType" />
+      <xs:element minOccurs="0" name="BeneficiaryAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryAddress2" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryCity" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="BeneficiaryCompanyName" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="BeneficiaryEinTin" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="BeneficiaryEmailAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="BeneficiaryLandlineNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryName" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="BeneficiaryPhoneNumber" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="BeneficiaryType" type="tns:BeneficiaryType" />
+      <xs:element minOccurs="0" name="Country" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Currency" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ExchangeAccount" nillable="true" type="tns:ExchangeApi" />
       <xs:element minOccurs="0" name="FirstNameOnAccount" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="LastNameOnAccount" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="NameOnAccount" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Proxy" nillable="true" type="tns:ProxyAccount" />
       <xs:element minOccurs="0" name="RoutingNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SwiftBic" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="CreatePaymentMethodRequest" nillable="true" type="tns:CreatePaymentMethodRequest" />
@@ -334,4 +348,32 @@
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="BeneficiaryType" nillable="true" type="tns:BeneficiaryType" />
+  <xs:complexType name="ListCarouselAccountsResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Accounts" nillable="true" type="tns:ArrayOfExchangeAccountInfo" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ListCarouselAccountsResult" nillable="true" type="tns:ListCarouselAccountsResult" />
+  <xs:complexType name="ArrayOfExchangeAccountInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="ExchangeAccountInfo" nillable="true" type="tns:ExchangeAccountInfo" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfExchangeAccountInfo" nillable="true" type="tns:ArrayOfExchangeAccountInfo" />
+  <xs:complexType name="ExchangeAccountInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ApiKey" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Email" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Id" type="xs:int" />
+      <xs:element minOccurs="0" name="IsActive" type="xs:boolean" />
+      <xs:element minOccurs="0" name="Proxy" nillable="true" type="tns:ProxyAccount" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ExchangeAccountInfo" nillable="true" type="tns:ExchangeAccountInfo" />
+  <xs:complexType name="UpdateCarouselAccountsRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Accounts" nillable="true" type="tns:ArrayOfExchangeAccountInfo" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="UpdateCarouselAccountsRequest" nillable="true" type="tns:UpdateCarouselAccountsRequest" />
 </xs:schema>

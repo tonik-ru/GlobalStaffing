@@ -193,6 +193,9 @@ Public Class Crypto
             Case ExchangeService.ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
                 ret.State = ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
                 ret.Status = ExchangeTaskStatus.StatusInProgress
+            Case ExchangeService.ExchangeTaskState.WithdrawalToBankCreated
+                ret.State = ExchangeTaskState.WithdrawalToBankCreated
+                ret.Status = ExchangeTaskStatus.StatusInProgress
             Case ExchangeService.ExchangeTaskState.Complete
                 ret.State = ExchangeTaskState.Complete
                 ret.Status = ExchangeTaskStatus.StatusCompleted

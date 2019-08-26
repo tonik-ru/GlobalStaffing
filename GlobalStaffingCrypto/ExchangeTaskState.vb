@@ -7,6 +7,7 @@
     ExchangeDone = 40
     WitdrawnFromExchange = 50
     MoneyArrivedToBankWithdrawalExchange = 60
+    WithdrawalToBankCreated = 70
     Complete = 90
     Cancelled = 100
 End Enum

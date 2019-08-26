@@ -191,7 +191,7 @@ Public Class Service1
     End Function
 
     Public Shared Function SaveVaultString(data As String) As IStorageKey
-        If String.IsNullOrEmpty(data) Then Return ""
+        If String.IsNullOrEmpty(data) Then Return Nothing
         Dim vault As New DataManager(Nothing) With {
                     .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                     .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
