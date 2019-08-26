@@ -1,27 +1,23 @@
 ﻿<%@ Page Title="Proxies" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Proxies.aspx.vb" Inherits="GlobalStaffing.Proxies" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="content_title wMod">
-        <h2><%: Title %></h2>
-    </div>
+    <div Class="grid_regular borderRadius shadow-normal">
+        <div class="title-withbtn">
+                <h2><%: Title %></h2>
+                <asp:Button ID="butRefreshList" runat="server" CssClass="btn btn-primary" Text="Refresh List" />
+            </div>
 
-    <div class="row tight scheduleBoxWrp exchange srchBtnInline">
-        <div class="col col-sm-4">
-            <asp:Button ID="butRefreshList" runat="server" Text="Refresh List" />
-        </div>
-    </div>
-
-    <div Class="d-table exchangeResults">
         <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
-    </div>
 
+    </div>
     <script>
         function saveProxy(obj, id) {
-            var btn = document.getElementById("obj");
             var box = document.getElementById("txtProxy" + id);
+            var parentBox = box.closest(".proxies_actions");
             box.removeAttribute("disabled");
-            btn.setAttribute("disabled", "disabled");
-            btn.innerHTML = 'saving...';
+            parentBox.classList.remove("disabled");
+            obj.setAttribute("disabled", "disabled");
+            obj.innerHTML = 'saving...';
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
@@ -29,8 +25,9 @@
                     data: null,
                     success: function (data) {
                         box.setAttribute("disabled", "disabled");
-                        btn.removeAttribute("disabled");
-                        btn.innerHTML = "Save";
+                        parentBox.classList.add("disabled");
+                        obj.removeAttribute("disabled");
+                        obj.innerHTML = "<svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>Save</span>";
                     },
                     error: function (data) {
                         var errorBox = document.querySelector(".editModuleBody");
@@ -54,8 +51,10 @@
                             var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
                             $(errorBox).prepend(contentEr)
                         }
-                        btn.removeAttribute("disabled");
-                        btn.innerHTML = "Save";
+                        parentBox.classList.remove("disabled");
+                        box.removeAttribute("disabled");
+                        obj.removeAttribute("disabled");
+                        obj.innerHTML = "<svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>Save</span>";
                     }
                 });
             });

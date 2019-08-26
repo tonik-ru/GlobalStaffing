@@ -44,10 +44,10 @@
     "            <th>Type</th>" &
     "            <th>Status</th>" &
     "            <th Class=""d-none d-sm-table-cell"">Checked</th>" &
-    "            <th Class=""text-center d-none d-lg-table-cell"">Proxy</th>" &
-    "            <th Class=""action""></th>" &
+    "            <th Class=""d-none d-lg-table-cell"">Proxy</th>" &
     "        </thead>" &
     "        <tbody>")
+        '"            <th Class=""action""></th>" &
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetProxyList", Nothing)
         For Each R As DataRow In DT.Rows
@@ -71,17 +71,24 @@
 
             html.Append(
                 "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
-    "                <td>" & type & "</td>" &
-    "                <td>" & status & "</td>" &
-    "                <td>" & Common.ConvertDate(R("lastCheckDate")).ToShortDateString & "</td>" &
-    "                <td><input type='text' value='" & R("proxy").ToString & "' id='txtProxy" & R("id") & "/></td>" &
-    "                <td Class=""action"">" &
-    "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
-    "                        <svg class=""icon-checkmark-round""><use xlink:href=""#icon-checkmark-round""></use></svg>" &
-    "                        <a href = ""javascript:void(0)"" onclick=""saveProxy(this, " & R("id") & ")"" data-load=""profilesEditXtra()"">Save</a>" &
-    "                    </div>" &
-    "                </td>" &
+    "               <td>" & type & "</td>" &
+    "               <td>" & status & "</td>" &
+    "               <td>" & Common.ConvertDate(R("lastCheckDate")).ToShortDateString & "</td>" &
+    "               <td>" &
+    "                   <div class='input-group mb-3 proxies_actions'>" &
+    "                       <input type='text' class='form-control'  value='" & R("proxy").ToString & "' id='txtProxy" & R("id") & "'/>" &
+    "                       <div class='input-group-append'>" &
+    "                           <a class='btn btn-default btn-icon' href=""javascript:void(0)"" onclick=""saveProxy(this, " & R("id") & ")"" data-load=""profilesEditXtra()""><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>Save</span></a>" &
+    "                       </div>" &
+    "                   </div>" &
+    "               </td>" &
     "           </tr>")
+            '"                <td Class=""action"">" &
+            '"                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
+            '"                        <svg class=""icon-checkmark-round""><use xlink:href=""#icon-checkmark-round""></use></svg>" &
+            '"                        <a href = ""javascript:void(0)"" onclick=""saveProxy(this, " & R("id") & ")"" data-load=""profilesEditXtra()"">Save</a>" &
+            '"                    </div>" &
+            '"                </td>" &
         Next
 
         html.Append(

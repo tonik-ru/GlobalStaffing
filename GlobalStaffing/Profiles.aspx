@@ -2,11 +2,14 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <div Class="grid_regular borderRadius shadow-normal">
-        <h2><%: Title %></h2>
+
+        <div class="title-withbtn">
+            <h2><%: Title %></h2>
+            <a href="javascript:void(0)" onclick="gridEditRow(this, -1, 0, 980);" data-title="Add Profile" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Profile</a>
+        </div>
 
         <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
 
-        <a href="javascript:void(0)" onclick="gridEditRow(this, -1, 0, 980);" data-title="Add Profile" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Profile</a>
     </div>
 
     <script>
