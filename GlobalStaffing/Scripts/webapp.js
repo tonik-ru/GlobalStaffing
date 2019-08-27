@@ -92,7 +92,7 @@ function gridEditRow(element, id, cloneFromId, size) {
     var title = "";
     var content = "";
 
-    var popSize = 800;
+    var popSize = 600;
     if (size != undefined && size != null) {
         popSize = size;
     }
