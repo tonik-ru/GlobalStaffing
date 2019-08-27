@@ -75,7 +75,7 @@ Public Class Profiles
                     "            <th Class=""text-center d-none d-lg-table-cell"">To Coin</th>" &
                     "            <th>Limit</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Bank</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Inter.</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Special</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")
@@ -148,6 +148,12 @@ Public Class Profiles
             End If
         End If
 
+        Dim limit As String
+        If Val(R("fiatLimit7day").ToString) > 0 OrElse Val(R("fiatLimit30day").ToString) > 0 Then
+            limit = "7day: " & FormatCurrency(Val(R("fiatLimit7day").ToString)) & "<br/>30day: " & FormatCurrency(Val(R("fiatLimit30day").ToString))
+        Else
+            limit = "no limit"
+        End If
 
         Return _
             If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
@@ -156,7 +162,7 @@ Public Class Profiles
             "                <td>" & Left(R("description").ToString, 20) & If(Len(R("description").ToString) > 20, "...", "") & "</td>" &
             "                <td>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value.Replace("/", "<br/>") & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>" &
-            "                <td class='nowrap'>7day: " & FormatCurrency(Val(R("fiatLimit7day").ToString)) & "<br/>30day: " & FormatCurrency(Val(R("fiatLimit30day").ToString)) & "</td>" &
+            "                <td class='nowrap'>" & limit & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & If(Common.ConvertInteger(R("withdrawExchangeID")) = 2, "Coinbase", If(Common.ConvertInteger(R("withdrawExchangeID")) = 3, "SendWyre", "--")) & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & If(Common.ConvertBoolean(R("useIntermediate")), "yes", "--") & "</td>" &
             If(Common.ConvertBoolean(R("locked")) = False,
@@ -211,7 +217,7 @@ Public Class Profiles
         html.Append("</select></div></div>")
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'><input type='text' id='txtWallet' name='txtWallet' class='form-control' value='" & R("destinationWallet").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Intermediate Use:</label><div class='col-sm-9'> <div class='form-check'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1' " & If(Common.ConvertBoolean(R("useIntermediate")), " checked='checked' ", "") & "'/></div> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Special Transfer:</label><div class='col-sm-9'> <div class='form-check'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1' " & If(Common.ConvertBoolean(R("useIntermediate")), " checked='checked' ", "") & "'/></div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>7-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit7' name='txtLimit7' class='form-control' value='" & Math.Floor(Val(R("fiatLimit7day").ToString) * 100) / 100 & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>30-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit30' name='txtLimit30' class='form-control' value='" & Math.Floor(Val(R("fiatLimit30day").ToString) * 100) / 100 & "'/></div></div>")
 

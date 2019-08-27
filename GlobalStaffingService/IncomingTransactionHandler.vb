@@ -14,6 +14,10 @@ Public Class IncomingTransactionHandler
                 Dim pList As New List(Of SqlParameter)
 
                 For Each T In trans
+                    If T.Amount = 0 Then
+                        Continue For
+                    End If
+
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
                     Dim fromAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.Coin.CoinCode, FiatCode, CoinAmount).ConfigureAwait(False)
                     pList.Clear()

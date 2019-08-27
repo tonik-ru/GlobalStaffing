@@ -169,17 +169,14 @@
 
         function search(type) {
             head.ready(["jquery"], function () {
-                if (type == 1) {
-                    document.getElementById("divResultScheduled").innerHTML = '<div class="loadingAnimation" style="display:block"></div>';
-                } else if (type == 2) {
-                    document.getElementById("divResultDebit").innerHTML = '<div class="loadingAnimation" style="display:block"></div>';
-                }
+                loading ? loading.classList.add("visible") : void 0;
 
                 $.ajax({
                     type: "POST",
                     url: window.location.pathname + "?action=search&type=" + type,
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
                         if (type == 1) {
                             document.getElementById("divResultScheduled").innerHTML = data;
                             document.getElementById("divResultScheduled").scrollIntoView({ behavior: 'smooth' });
@@ -210,7 +207,7 @@
                         }
                         var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
                         $(errorBox).prepend(contentEr)
-                        overlayBox.setsize();
+                        //overlayBox.setsize();
                     }
                     }
                 });

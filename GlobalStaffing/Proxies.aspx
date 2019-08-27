@@ -11,7 +11,7 @@
 
     </div>
     <script>
-        function saveProxy(obj, id) {
+        function saveProxy(obj, id, exid, type) {
             var box = document.getElementById("txtProxy" + id);
             var parentBox = box.closest(".proxies_actions");
             box.removeAttribute("disabled");
@@ -21,11 +21,11 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=saveProxy&id=" + id + '&value=' + box.value,
+                    url: window.location.pathname + "?action=saveProxy&id=" + id + '&exid=' + exid + '&type=' + type + '&value=' + box.value,
                     data: null,
                     success: function (data) {
-                        box.setAttribute("disabled", "disabled");
-                        parentBox.classList.add("disabled");
+                        //box.setAttribute("disabled", "disabled");
+                        //parentBox.classList.add("disabled");
                         obj.removeAttribute("disabled");
                         obj.innerHTML = "<svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>Save</span>";
                     },
@@ -61,5 +61,59 @@
 
         }
 
+        function testProxy(obj, id) {
+            var box = document.getElementById("txtProxy" + id);
+            var parentBox = box.closest(".proxies_actions");
+            box.removeAttribute("disabled");
+            parentBox.classList.remove("disabled");
+            obj.setAttribute("disabled", "disabled");
+            obj.innerHTML = 'checking...';
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=checkProxy&id=" + id + '&value=' + box.value,
+                    data: null,
+                    success: function (data) {
+                        if (data == 'True')
+                            alert('Success');
+                        else
+                            alert('Check Failed');
+
+                        //box.setAttribute("disabled", "disabled");
+                        //parentBox.classList.add("disabled");
+                        obj.removeAttribute("disabled");
+                        obj.innerHTML = "<span>Check</span>";
+                    },
+                    error: function (data) {
+                        var errorBox = document.querySelector(".editModuleBody");
+                        var errorData = JSON.parse(data.responseText);
+                        if (errorBox) {
+                            var text = "";
+                            for (let i = 0; i < errorData.length; i++) {
+                                text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+                                var eID = errorData[i].ID;
+                                if (eID != null && eID != "critical") {
+                                    console.log(eID)
+                                    if (document.getElementsByName(eID)[0]) {
+                                        document.getElementsByName(eID)[0].classList.add("error");
+                                    }
+                                }
+                            }
+
+                            if (errorBox.querySelector(".alert")) {
+                            errorBox.querySelector(".alert").remove();
+                            }       
+                            var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
+                            $(errorBox).prepend(contentEr)
+                        }
+                        parentBox.classList.remove("disabled");
+                        box.removeAttribute("disabled");
+                        obj.removeAttribute("disabled");
+                        obj.innerHTML = "<svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>Save</span>";
+                    }
+                });
+            });
+
+        }
     </script>
 </asp:Content>

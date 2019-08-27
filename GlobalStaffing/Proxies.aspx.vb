@@ -8,8 +8,21 @@
                 Case "saveProxy"
                     Response.Clear()
 
-                    DB.ExecuteDT(CN, "spSaveProxy", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", Request.Params("id")), New SqlClient.SqlParameter("@proxy", Request.Params("value"))})
+                    If Request.Params("type") = 6 Then 'external
+                        Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
 
+
+                        Dim req As New TokensExchangeService.UpdateCarouselAccountsRequest
+                        req.Accounts = New TokensExchangeService.ExchangeAccountInfo() {New TokensExchangeService.ExchangeAccountInfo}
+                        req.Accounts(0).Id = Request.Params("id")
+                        req.Accounts(0).Proxy = New TokensExchangeService.ProxyAccount With {.RawData = Request.Params("value")}
+                    End If
+
+                    DB.ExecuteDT(CN, "spSaveProxy", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", Request.Params("id")), New SqlClient.SqlParameter("@proxy", Request.Params("value")), New SqlClient.SqlParameter("@type", Request.Params("type"))})
+                    Response.End()
+                Case "checkProxy"
+                    Response.Clear()
+                    Response.Write(SessionBasket.ProxyCheck(Request.Params("value")).ToString)
                     Response.End()
             End Select
             If String.IsNullOrEmpty(Request.Params("action")) = False Then
@@ -78,7 +91,8 @@
     "                   <div class='input-group mb-3 proxies_actions'>" &
     "                       <input type='text' class='form-control'  value='" & R("proxy").ToString & "' id='txtProxy" & R("id") & "'/>" &
     "                       <div class='input-group-append'>" &
-    "                           <a class='btn btn-default btn-icon' href=""javascript:void(0)"" onclick=""saveProxy(this, " & R("id") & ")"" data-load=""profilesEditXtra()""><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>Save</span></a>" &
+    "                           <a class='btn btn-default btn-icon' href=""javascript:void(0)"" onclick=""saveProxy(this, " & R("id") & ", '" & R("externalID").ToString & "', " & R("type").ToString & ")"" data-load=""profilesEditXtra()""><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>Save</span></a>" &
+    "                           <a href=""javascript:void(0)"" onclick=""testProxy(this, " & R("id") & ")""><span>Check</span></a>" &
     "                       </div>" &
     "                   </div>" &
     "               </td>" &

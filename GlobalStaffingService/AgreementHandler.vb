@@ -13,7 +13,7 @@ Public Class AgreementHandler
             Dim toCoin = Coins.FirstOrDefault()
 
             pList.Add(New SqlParameter("@customerID", CustomerID))
-            pList.Add(New SqlParameter("@status", 3))
+            pList.Add(New SqlParameter("@status", 3))   'waiting to transfer to entry wallet
             Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetAgreements", pList.ToArray()).ConfigureAwait(False)
             If dt.Rows.Count > 0 Then
                 For Each R As DataRow In dt.Rows
@@ -54,7 +54,7 @@ Public Class AgreementHandler
             pList.Clear()
 
             pList.Add(New SqlParameter("@customerID", CustomerID))
-            pList.Add(New SqlParameter("@status", 2))
+            pList.Add(New SqlParameter("@status", 2))  'agreemennt signed
             dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetAgreements", pList.ToArray()).ConfigureAwait(False)
             If dt.Rows.Count > 0 Then
                 For Each R As DataRow In dt.Rows

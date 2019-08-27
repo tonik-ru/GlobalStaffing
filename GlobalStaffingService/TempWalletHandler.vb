@@ -20,6 +20,10 @@ Public Class TempWalletHandler
 
                 Dim pList As New List(Of SqlParameter)
                 For Each T In trans
+                    If T.Amount = 0 Then
+                        Continue For
+                    End If
+
                     pList.Clear()
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
                     Dim usd As Decimal = CoinAmount * 0.01
