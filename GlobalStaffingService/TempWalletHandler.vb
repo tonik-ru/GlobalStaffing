@@ -8,6 +8,8 @@ Imports GlobalStaffingCrypto
 Public Class TempWalletHandler
     Inherits HandlerBase
 
+    Const waitForSignAgrrement As Boolean = False
+
     Protected Overrides Async Function RunAsync() As Task
         Try
             If StartDate > Now Then Return
@@ -44,9 +46,30 @@ Public Class TempWalletHandler
                     If TypeOf o Is Generic.Dictionary(Of String, Object) Then
                         Dim d = CType(o, Generic.Dictionary(Of String, Object))
                         If d("status") = "success" Then
-                            Dim id As String = d("id")
+                            Dim newStatus As Integer = 1
+                            Dim lastError As String = Nothing
+                            Dim txID As String = Nothing
+                            If Not waitForSignAgrrement Then
+                                Await Logger.SendEmailNotificationAsync("agreement", $"{CoinAmount.ToString()} arriving. customer email: {SignerEmail}")
+                                newStatus = 3
+                                Await PendingTransactionHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode).ConfigureAwait(False)
+                                Dim tr = Await GlobalStaffingCrypto.Crypto.SendAsync(TempWallet, TempWalletPrivateKey, IncomingAddress, T.Coin, T.Amount).ConfigureAwait(False)
+                                If String.IsNullOrEmpty(tr.TxID) Then
+                                    Logger.Log("AgreementHandler.RunAsync", "Failed to transfer from TempWallet: " & CoinAmount & " - " & TempWallet)
+                                    lastError = "Failed to transfer from entry wallet"
+                                Else
+                                    txID = tr.TxID
+                                End If
+                            End If
 
-                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)}).ConfigureAwait(False)
+                            Dim id As String = d("id")
+                            pList.Clear()
+                            pList.Add(New SqlParameter("@id", agreementID))
+                            pList.Add(New SqlParameter("@documentID", id))
+                            pList.Add(New SqlParameter("@status", newStatus))
+                            If Not String.IsNullOrEmpty(txID) Then pList.Add(New SqlParameter("@entryWalletTxID", txID))
+                            If Not String.IsNullOrEmpty(lastError) Then pList.Add(New SqlParameter("@lastError", lastError))
+                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray()).ConfigureAwait(False)
 
                             GlobalStaffing.SessionBasket.ResetExchangeBalances(apiKey)
                         Else

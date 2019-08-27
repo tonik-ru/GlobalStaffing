@@ -18,7 +18,10 @@ Public Class Form1
                                                                                  Return False
                                                                              End Function
 
-        Dim res = Await GlobalStaffing.SessionBasket.ProxyCheckAsync("zproxy.lum-superproxy.io:22225:lum-customer-shoppincartsd-zone-zone2-ip-216.109.167.72:qhg3njehakyz")
+        Await GlobalStaffingService.Logger.SendEmailNotificationAsync("1234", "test message")
+        Await GlobalStaffingService.Logger.SendEmailNotificationAsync("5678", "test message 2")
+        Await GlobalStaffingService.Logger.SendEmailNotificationAsync("4321", "test message 3")
+        'Dim res = Await GlobalStaffing.SessionBasket.ProxyCheckAsync("zproxy.lum-superproxy.io:22225:lum-customer-shoppincartsd-zone-zone2-ip-216.109.167.72:qhg3njehakyz")
 
         'Dim result As ExchangeTaskResult
         'Try
@@ -30,7 +33,7 @@ Public Class Form1
         'Dim wallet = GlobalStaffingCrypto.Crypto.CreateWallet()
         'Dim key = GlobalStaffingService.Service1.SaveVaultString(wallet.privateKey)
 
-        'Dim key = GlobalStaffingService.Service1.GetVaultString("ChEkZitwSDunbvveIDWrANUa6yDA6LK3D4UvsfAlG3EL63Kpa+Ep1jd4vt0auinoPlwTu19VWDR6+N7ZPo/oIi/dwCb6/fLOWCpm7StxW01/MVKQShHRx6ML047TKeGdJupHD53ocDu4uJeyqsZK2pwtM5k1xtgiWan8MTsbTZ1IAphaq4uXH8sZuwkkOYyfFYdn0IMv2rY0Fo8tFz9P7g==")
+        'Dim key = GlobalStaffingService.Service1.GetVaultString("QMqRCfR8bE2X9xxX9fJ4H4SvUE6gOWuw50DXnBWnzRSyNWKBKMG7rGyOgafIL4m/3helXo/EO93mySwnUqX0PXhmFmpQpFK/IDip1NYywgGC1m/MoAPJfR6tnukgNE3vLXD+6CkM//kVItfQbwjN6kiZaNuLwGeB0FHTlK9KOmZgrildxL+rnGsxBpKklDl9nlcBrLXGL787JkfLOAlrhA==")
         'If service Is Nothing Then service = New GlobalStaffingService.Service1
         'service.ExitRequested = False
         'service.RunPendingHandler()

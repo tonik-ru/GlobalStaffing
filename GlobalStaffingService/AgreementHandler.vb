@@ -64,7 +64,7 @@ Public Class AgreementHandler
 
                     pList.Clear()
                     pList.Add(New SqlParameter("@id", R("id")))
-                    Dim lastError = Nothing
+                    Dim lastError As String = Nothing
                     If source = 3 Then
                         Await PendingTransactionHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode).ConfigureAwait(False)
                         Dim T = Await GlobalStaffingCrypto.Crypto.SendAsync(TempWallet, TempWalletPrivateKey, IncomingAddress, toCoin, amount * Math.Pow(10, toCoin.Decimals)).ConfigureAwait(False)

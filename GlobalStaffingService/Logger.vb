@@ -15,10 +15,14 @@
         End If
     End Sub
 
-    Private Shared Sub SendEmailNotification(id As String, message As String)
+    Public Shared Sub SendEmailNotification(id As String, message As String)
+        Task.Run(Async Sub() Await SendEmailNotificationAsync(id, message).ConfigureAwait(False))
+    End Sub
+
+    Public Shared Async Function SendEmailNotificationAsync(id As String, message As String) As Task
+        Dim smtp As New System.Net.Mail.SmtpClient()
+        Dim msg As New System.Net.Mail.MailMessage()
         Try
-            Dim smtp As New System.Net.Mail.SmtpClient()
-            Dim msg As New System.Net.Mail.MailMessage()
             Dim sendTo As String = System.Configuration.ConfigurationManager.AppSettings("notificationEmail")
             If String.IsNullOrEmpty(sendTo) Then
                 sendTo = "nick@shoppingcartelite.com"
@@ -28,10 +32,43 @@
             msg.SubjectEncoding = System.Text.Encoding.UTF8
             msg.Body = id + " " + message
             'msg.BodyEncoding = System.Text.Encoding.UTF8
-            smtp.Send(msg)
+            Await syncQueue.WaitAsync().ConfigureAwait(False)
+            Try
+                msgQueue.Enqueue(msg)
+            Finally
+                syncQueue.Release()
+            End Try
+            Task.Run(Async Sub() Await Sender().ConfigureAwait(False))
         Catch ex As Exception
+            ex.ToString()
         End Try
-    End Sub
+    End Function
+
+    Private Shared syncQueue As New Threading.SemaphoreSlim(1, 1)
+    Private Shared syncSender As New Threading.SemaphoreSlim(1, 1)
+
+    Public Shared Async Function Sender() As Task
+        Await syncSender.WaitAsync().ConfigureAwait(False)
+        Try
+            Dim smtp As New System.Net.Mail.SmtpClient()
+            While msgQueue.Count > 0
+                Dim msg As System.Net.Mail.MailMessage
+                Await syncQueue.WaitAsync().ConfigureAwait(False)
+                Try
+                    msg = msgQueue.Dequeue()
+                Finally
+                    syncQueue.Release()
+                End Try
+                Await smtp.SendMailAsync(msg).ConfigureAwait(False)
+            End While
+
+        Catch ex As Exception
+        Finally
+            syncSender.Release()
+        End Try
+    End Function
+
+    Private Shared msgQueue As New Queue(Of System.Net.Mail.MailMessage)
 
     Public Shared Sub Log(where As String, err As String, Optional id As String = Nothing)
         Try
