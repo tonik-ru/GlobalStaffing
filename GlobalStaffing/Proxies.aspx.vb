@@ -54,10 +54,10 @@
         html.Append(
     "    <Table Class=""cell-valignMiddle"">" &
     "        <thead>" &
-    "            <th>Type</th>" &
-    "            <th>Status</th>" &
-    "            <th Class=""d-none d-sm-table-cell"">Checked</th>" &
-    "            <th Class=""d-none d-lg-table-cell"">Proxy</th>" &
+    "            <th style='width:150px;'>Type</th>" &
+    "            <th style='width:120px;'>Status</th>" &
+    "            <th style='width:120px;'>Checked</th>" &
+    "            <th class=""d-none d-lg-table-cell"">Proxy</th>" &
     "        </thead>" &
     "        <tbody>")
         '"            <th Class=""action""></th>" &
@@ -76,10 +76,10 @@
             End Select
 
             Select Case Val(R("status").ToString)
-                Case 0 : status = "None"
-                Case 1 : status = "Good"
-                Case 2 : status = "Warning"
-                Case 3 : status = "Bad"
+                Case 0 : status = "<span class='statusBadge'>None</span>"
+                Case 1 : status = "<span class='statusBadge'><svg class='icon-circle text-success'><use xlink:href='/content/icons/icons.svg#icon-circle'></use></svg>Good</span>"
+                Case 2 : status = "<span class='statusBadge'><svg class='icon-circle text-warning'><use xlink:href='/content/icons/icons.svg#icon-circle'></use></svg>Warning</span>"
+                Case 3 : status = "<span class='statusBadge'><svg class='icon-circle text-danger'><use xlink:href='/content/icons/icons.svg#icon-circle'></use></svg>Bad</span>"
             End Select
 
             html.Append(
@@ -87,7 +87,7 @@
     "               <td>" & type & "</td>" &
     "               <td>" & status & "</td>" &
     "               <td>" & Common.ConvertDate(R("lastCheckDate")).ToShortDateString & "</td>" &
-    "               <td>" &
+    "               <td class='d-none d-lg-table-cell'>" &
     "                   <div class='input-group mb-3 proxies_actions'>" &
     "                       <a href=""javascript:void(0)"" onclick=""testProxy(this, " & R("id") & ")"" class='proxies_check' data-tooltip='Test check proxy' data-icon=""<svg class='icon-exchange'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><svg class='icon-exchange'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg></a>" &
     "                       <input type='text' class='form-control'  value='" & R("proxy").ToString & "' id='txtProxy" & R("id") & "' oninput='resetProxyTest(this)'/>" &
