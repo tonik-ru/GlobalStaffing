@@ -92,7 +92,7 @@ function gridEditRow(element, id, cloneFromId, size) {
     var title = "";
     var content = "";
 
-    var popSize = 600;
+    var popSize = 800;
     if (size != undefined && size != null) {
         popSize = size;
     }
@@ -104,7 +104,7 @@ function gridEditRow(element, id, cloneFromId, size) {
             el.closest(".tempTR").previousSibling.classList.add("editing");
         }
     } else {
-        el.parentElement.querySelector("table").classList.add("editing");
+        el.closest(".grid_regular").querySelector("table").classList.add("editing");
     }
     title = "Edit";
     if (id == -1) {
