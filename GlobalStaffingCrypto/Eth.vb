@@ -29,6 +29,21 @@ Public Class Eth
     Private Shared Url As String
     Private Shared AuthenticationHeader As Net.Http.Headers.AuthenticationHeaderValue
 
+    Private Shared syncRecommendedGasPrice As New Object
+    Private Shared _RecommendedGasPrice As BigInteger = 15000000000
+    Public Shared Property RecommendedGasPrice As BigInteger
+        Get
+            SyncLock syncRecommendedGasPrice
+                Return _RecommendedGasPrice
+            End SyncLock
+        End Get
+        Set(value As BigInteger)
+            SyncLock syncRecommendedGasPrice
+                _RecommendedGasPrice = value
+            End SyncLock
+        End Set
+    End Property
+
     Shared Sub New()
         Dim reader = New System.Configuration.AppSettingsReader
         Username = reader.GetValue("EthUsername", GetType(String)) ' ""
@@ -86,19 +101,15 @@ Public Class Eth
         Dim web3 As New Web3(account, Url, Nothing, AuthenticationHeader)
         Dim result As TransactionReceipt = Nothing
         If coin.CoinCode.ToLower = "eth" Then
-            result = Await web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, amount, 15000000000).ConfigureAwait(False) '15 gwei
+            result = Await web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, amount, RecommendedGasPrice).ConfigureAwait(False) '15 gwei
             'result = Await web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, amount).ConfigureAwait(False)
         Else
             Dim service As New StandardTokenService(web3, coin.ContractAddress)
             Dim func As New TransferFunction With {
                 .[To] = toAddress,
                 .Value = New BigInteger(amount),
-                .GasPrice = New BigInteger(15000000000) '15 gwei
+                .GasPrice = RecommendedGasPrice
                 }
-            'Dim func As New TransferFunction With {
-            '    .[To] = toAddress,
-            '    .Value = New BigInteger(amount)
-            '    }
 
             result = Await service.TransferRequestAndWaitForReceiptAsync(func).ConfigureAwait(False)
         End If

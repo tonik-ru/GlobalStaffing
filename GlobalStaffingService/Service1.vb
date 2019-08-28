@@ -7,15 +7,7 @@ Public Class Service1
     Public ExitRequested As Boolean
     Protected mainThread As Thread
 
-    Public Property IncomingTransactionTask As Task
-    Public Property ScheduleHandlerTask As Task
-    Public Property PendingHandlerTask As Task
-    Public Property QbTransactionTask As Task
     Public Property MaintenaceTask As Task
-    Public Property AgreementHandlerTask As Task
-    Public Property TempWalletHandlerTask As Task
-    Public Property DailyProxyHandlerTask As Task
-    Public Property DailyAgreementHandlerTask As Task
 
     Shared Sub New()
 
@@ -27,15 +19,7 @@ Public Class Service1
         ' This call is required by the designer.
         InitializeComponent()
 
-        IncomingTransactionTask = Nothing
-        PendingHandlerTask = Nothing
-        ScheduleHandlerTask = Nothing
-        QbTransactionTask = Nothing
         MaintenaceTask = Nothing
-        AgreementHandlerTask = Nothing
-        TempWalletHandlerTask = Nothing
-        DailyProxyHandlerTask = Nothing
-        DailyAgreementHandlerTask = Nothing
         ExitRequested = True
 
     End Sub
@@ -83,96 +67,61 @@ Public Class Service1
     Public Sub mainLoop()
         Try
             Thread.CurrentThread.Name = "MainLoop"
+            Dim Handlers As New List(Of Type)
+            Dim CommonHandlers As New List(Of Type)
+
+            Dim HandlerTasks As New Dictionary(Of String, Task)
+
+            Dim hb = GetType(HandlerBase)
+            Dim chb = GetType(CommonHandlerBase)
+            Dim types = System.Reflection.Assembly.GetExecutingAssembly().GetTypes()
+            For Each T In types
+                If T.IsSubclassOf(hb) Then
+                    Handlers.Add(T)
+                ElseIf T.IsSubclassOf(chb) Then
+                    CommonHandlers.Add(T)
+                End If
+            Next
+
             Dim nextMaintenance As Date = Now.AddHours(1)
             While Not ExitRequested
-                RunIncomingTransactionHandler()
-                RunScheduleHandler()
-                RunPendingHandler()
-                RunQbTransactionHandler()
-                RunAgreementHandler()
-                RunTempWalletHandler()
-                RunDailyAgreementHandler()
-                RunDailyProxyHandler()
+                For Each T In Handlers
+                    Dim typename = T.FullName
+                    Dim task As Task = Nothing
+                    HandlerTasks.TryGetValue(typename, task)
+                    If task Is Nothing OrElse task.IsCompleted OrElse task.IsFaulted OrElse task.IsCanceled Then
+                        HandlerTasks(typename) = Task.Run(Async Function() As Task
+                                                              Await HandlerBase.RunAsync(T).ConfigureAwait(False)
+                                                          End Function)
+                    End If
+                Next
+                For Each T In CommonHandlers
+                    Dim typename = T.FullName
+                    Dim task As Task = Nothing
+                    HandlerTasks.TryGetValue(typename, task)
+                    If task Is Nothing OrElse task.IsCompleted OrElse task.IsFaulted OrElse task.IsCanceled Then
+                        HandlerTasks(typename) = task.Run(Async Function() As Task
+                                                              Await CommonHandlerBase.RunAsync(T).ConfigureAwait(False)
+                                                          End Function)
+                    End If
+                Next
                 If nextMaintenance < Now Then
                     RunMaintenance()
                     nextMaintenance = Now.AddHours(1)
                 End If
                 Thread.Sleep(100)
             End While
+
         Catch ex As Exception
         End Try
     End Sub
 
-    Public Sub RunDailyAgreementHandler()
-        If DailyAgreementHandlerTask Is Nothing OrElse DailyAgreementHandlerTask.IsCompleted OrElse DailyAgreementHandlerTask.IsFaulted OrElse DailyAgreementHandlerTask.IsCanceled Then
-            DailyAgreementHandlerTask = Task.Run(Async Function() As Task
-                                                     Await CommonHandlerBase.RunAsync(Of DailyAgreementHandler)().ConfigureAwait(False)
-                                                 End Function)
-        End If
-    End Sub
-
-    Public Sub RunDailyProxyHandler()
-        If DailyProxyHandlerTask Is Nothing OrElse DailyProxyHandlerTask.IsCompleted OrElse DailyProxyHandlerTask.IsFaulted OrElse DailyProxyHandlerTask.IsCanceled Then
-            DailyProxyHandlerTask = Task.Run(Async Function() As Task
-                                                 Await CommonHandlerBase.RunAsync(Of DailyProxyHandler)().ConfigureAwait(False)
-                                             End Function)
-        End If
-    End Sub
-
-    Public Sub RunTempWalletHandler()
-        If TempWalletHandlerTask Is Nothing OrElse TempWalletHandlerTask.IsCompleted OrElse TempWalletHandlerTask.IsFaulted OrElse TempWalletHandlerTask.IsCanceled Then
-            TempWalletHandlerTask = Task.Run(Async Function() As Task
-                                                 Await HandlerBase.RunAsync(Of TempWalletHandler)().ConfigureAwait(False)
-                                             End Function)
-        End If
-    End Sub
-
-    Public Sub RunAgreementHandler()
-        If AgreementHandlerTask Is Nothing OrElse AgreementHandlerTask.IsCompleted OrElse AgreementHandlerTask.IsFaulted OrElse AgreementHandlerTask.IsCanceled Then
-            AgreementHandlerTask = Task.Run(Async Function() As Task
-                                                Await HandlerBase.RunAsync(Of AgreementHandler)().ConfigureAwait(False)
-                                            End Function)
-        End If
-    End Sub
-
-    Public Sub RunPendingHandler()
-        If PendingHandlerTask Is Nothing OrElse PendingHandlerTask.IsCompleted OrElse PendingHandlerTask.IsFaulted OrElse PendingHandlerTask.IsCanceled Then
-            PendingHandlerTask = Task.Run(Async Function() As Task
-                                              Await HandlerBase.RunAsync(Of PendingTransactionHandler)().ConfigureAwait(False)
-                                          End Function)
-        End If
-    End Sub
 
     Public Sub RunMaintenance()
         If MaintenaceTask Is Nothing OrElse MaintenaceTask.IsCompleted OrElse MaintenaceTask.IsFaulted OrElse MaintenaceTask.IsCanceled Then
             MaintenaceTask = Task.Run(Async Function() As Task
                                           Await GlobalStaffingCrypto.Crypto.PeriodicMaintenance()
                                       End Function)
-        End If
-    End Sub
-
-    Public Sub RunScheduleHandler()
-        Return
-        If ScheduleHandlerTask Is Nothing OrElse ScheduleHandlerTask.IsCompleted OrElse ScheduleHandlerTask.IsFaulted OrElse ScheduleHandlerTask.IsCanceled Then
-            ScheduleHandlerTask = Task.Run(Async Function() As Task
-                                               Await HandlerBase.RunAsync(Of ScheduleHandler)().ConfigureAwait(False)
-                                           End Function)
-        End If
-    End Sub
-
-    Public Sub RunIncomingTransactionHandler()
-        If IncomingTransactionTask Is Nothing OrElse IncomingTransactionTask.IsCompleted OrElse IncomingTransactionTask.IsFaulted OrElse IncomingTransactionTask.IsCanceled Then
-            IncomingTransactionTask = Task.Run(Async Function() As Task
-                                                   Await HandlerBase.RunAsync(Of IncomingTransactionHandler)().ConfigureAwait(False)
-                                               End Function)
-        End If
-    End Sub
-
-    Private Sub RunQbTransactionHandler()
-        If QbTransactionTask Is Nothing OrElse QbTransactionTask.IsCompleted OrElse QbTransactionTask.IsFaulted OrElse QbTransactionTask.IsCanceled Then
-            QbTransactionTask = Task.Run(Async Function() As Task
-                                             Await HandlerBase.RunAsync(Of QbTransactionHandler)().ConfigureAwait(False)
-                                         End Function)
         End If
     End Sub
 

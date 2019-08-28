@@ -3,16 +3,21 @@ Imports System.Data.SqlClient
 Imports GlobalStaffingCrypto
 
 Public MustInherit Class HandlerBase
+
     Public Shared Async Function RunAsync(Of T As {HandlerBase, New})() As Task
+        Await RunAsync(GetType(T)).ConfigureAwait(False)
+    End Function
+
+    Public Shared Async Function RunAsync(T As Type) As Task
         Dim period As Long = (Stopwatch.Frequency * 15L)
         Dim startTime As TimeSpan? = Nothing
-        Dim type As String = GetType(T).FullName
+        Dim type As String = T.FullName
         Try
-            Dim strtTimeArray As DailyStartTimeAttribute() = GetType(T).GetCustomAttributes(GetType(DailyStartTimeAttribute), True)
+            Dim strtTimeArray As DailyStartTimeAttribute() = T.GetCustomAttributes(GetType(DailyStartTimeAttribute), True)
             If strtTimeArray?.Length > 0 Then
                 startTime = strtTimeArray(0).startTime
             Else
-                Dim attrArray As WorkingPeriodAttribute() = GetType(T).GetCustomAttributes(GetType(WorkingPeriodAttribute), True)
+                Dim attrArray As WorkingPeriodAttribute() = T.GetCustomAttributes(GetType(WorkingPeriodAttribute), True)
                 If attrArray IsNot Nothing AndAlso attrArray.Length > 0 Then
                     period = attrArray(0).Period
                 End If
@@ -27,13 +32,13 @@ Public MustInherit Class HandlerBase
                 Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0)}).ConfigureAwait(False)
                 ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
 
-                Dim tasks = ds.Tables(0).Select.Select(Function(x) RunAsync(Of T)(x))
+                Dim tasks = ds.Tables(0).Select.Select(Function(x) RunAsync(T, x))
                 Await Task.WhenAll(tasks).ConfigureAwait(False)
                 LastRun(type) = Stopwatch.GetTimestamp()
                 If startTime.HasValue Then LastDateRun(type) = Now
             End If
         Catch ex As Exception
-            Logger.Log(GetType(T).Name, ex)
+            Logger.Log(T.Name, ex)
             LastRun(type) = Stopwatch.GetTimestamp() - period / 2
         End Try
     End Function
@@ -42,13 +47,16 @@ Public MustInherit Class HandlerBase
     Protected Shared ReadOnly Property LastDateRun As New Dictionary(Of String, Date)
 
     Private Shared Async Function RunAsync(Of T As {HandlerBase, New})(R As DataRow) As Task
+        Await RunAsync(GetType(T), R).ConfigureAwait(False)
+    End Function
+    Private Shared Async Function RunAsync(T As Type, R As DataRow) As Task
         Try
-            Dim instance As New T()
+            Dim instance = Activator.CreateInstance(T)
             instance.Init(R)
 
             Await instance.RunAsync().ConfigureAwait(False)
         Catch ex As Exception
-            Logger.Log(GetType(T).Name, ex)
+            Logger.Log(T.Name, ex)
         End Try
     End Function
     Protected Sub New()

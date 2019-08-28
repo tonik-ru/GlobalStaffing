@@ -3,15 +3,19 @@ Imports System.Data.SqlClient
 
 Public MustInherit Class CommonHandlerBase
     Public Shared Async Function RunAsync(Of T As {CommonHandlerBase, New})() As Task
+        Await RunAsync(GetType(T)).ConfigureAwait(False)
+    End Function
+
+    Public Shared Async Function RunAsync(T As Type) As Task
         Dim period As Long = (Stopwatch.Frequency * 15L)
         Dim startTime As TimeSpan? = Nothing
-        Dim type As String = GetType(T).FullName
+        Dim type As String = T.FullName
         Try
-            Dim strtTimeArray As DailyStartTimeAttribute() = GetType(T).GetCustomAttributes(GetType(DailyStartTimeAttribute), True)
+            Dim strtTimeArray As DailyStartTimeAttribute() = T.GetCustomAttributes(GetType(DailyStartTimeAttribute), True)
             If strtTimeArray?.Length > 0 Then
                 startTime = strtTimeArray(0).startTime
             Else
-                Dim attrArray As WorkingPeriodAttribute() = GetType(T).GetCustomAttributes(GetType(WorkingPeriodAttribute), True)
+                Dim attrArray As WorkingPeriodAttribute() = T.GetCustomAttributes(GetType(WorkingPeriodAttribute), True)
                 If attrArray IsNot Nothing AndAlso attrArray.Length > 0 Then
                     period = attrArray(0).Period
                 End If
@@ -22,7 +26,7 @@ Public MustInherit Class CommonHandlerBase
             If (startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
                 OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0))) Then
 
-                Dim instance As New T()
+                Dim instance = Activator.CreateInstance(T)
 
                 Await instance.RunAsync().ConfigureAwait(False)
 
@@ -30,7 +34,7 @@ Public MustInherit Class CommonHandlerBase
                 If startTime.HasValue Then LastDateRun(type) = Now
             End If
         Catch ex As Exception
-            Logger.Log(GetType(T).Name, ex)
+            Logger.Log(T.Name, ex)
             LastRun(type) = Stopwatch.GetTimestamp() - period / 2
         End Try
     End Function

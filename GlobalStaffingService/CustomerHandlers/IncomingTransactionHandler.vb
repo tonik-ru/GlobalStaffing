@@ -88,7 +88,7 @@ Public Class IncomingTransactionHandler
 
     Private Async Function CreateServiceFeeTransactionAsync(ev As TransferEvent, parentTx As Integer) As Task
         Try
-            Dim amount As Decimal = CDec(ev.Amount * ServiceFee / 100D) / CDec(Math.Pow(10, ev.Coin.Decimals))
+            Dim amount As Decimal = Math.Ceiling(CDec(ev.Amount * ServiceFee) / CDec(Math.Pow(10, ev.Coin.Decimals))) / 100D
             Dim fromFiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ev.Coin.CoinCode, FiatCode, amount).ConfigureAwait(False)
             'Dim t = Await Crypto.SendAsync(IncomingAddress, PrivateKey, ServiceAddress, ev.Coin, amount)
             'Dim CoinAmount As Decimal = CDec(t.Amount) / CDec(Math.Pow(10, t.Coin.Decimals))
@@ -137,7 +137,7 @@ Public Class IncomingTransactionHandler
 
     Private Async Function CreateTaxFeeTransactionAsync(ev As TransferEvent, parentTx As Integer) As Task
         Try
-            Dim amount As Decimal = CDec(ev.Amount * TaxFee / 100D) / CDec(Math.Pow(10, ev.Coin.Decimals))
+            Dim amount As Decimal = Math.Ceiling(CDec(ev.Amount * TaxFee) / CDec(Math.Pow(10, ev.Coin.Decimals))) / 100D
             Dim fromFiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ev.Coin.CoinCode, FiatCode, amount).ConfigureAwait(False)
             'Dim t = Await Crypto.SendAsync(IncomingAddress, PrivateKey, ServiceAddress, ev.Coin, amount)
 

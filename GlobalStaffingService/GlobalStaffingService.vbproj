@@ -82,14 +82,15 @@
     <Import Include="System.Threading.Tasks" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="AgreementHandler.vb" />
-    <Compile Include="DailyAgreementHandler.vb" />
-    <Compile Include="CommonHandlerBase.vb" />
-    <Compile Include="DailyProxyHandler.vb" />
-    <Compile Include="DailyStartTimeAttribute.vb" />
+    <Compile Include="CustomerHandlers\AgreementHandler.vb" />
+    <Compile Include="CommonHandlers\DailyAgreementHandler.vb" />
+    <Compile Include="CommonHandlers\CommonHandlerBase.vb" />
+    <Compile Include="CommonHandlers\DailyProxyHandler.vb" />
+    <Compile Include="Attributes\DailyStartTimeAttribute.vb" />
     <Compile Include="DestinationProfile.vb" />
-    <Compile Include="HandlerBase.vb" />
-    <Compile Include="IncomingTransactionHandler.vb" />
+    <Compile Include="CommonHandlers\GasPriceHandler.vb" />
+    <Compile Include="CustomerHandlers\HandlerBase.vb" />
+    <Compile Include="CustomerHandlers\IncomingTransactionHandler.vb" />
     <Compile Include="IntermediateProfile.vb" />
     <Compile Include="IntermediateTransaction.vb" />
     <Compile Include="Logger.vb" />
@@ -97,15 +98,15 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Application.myapp</DependentUpon>
     </Compile>
-    <Compile Include="PendingTransactionHandler.vb" />
+    <Compile Include="CustomerHandlers\PendingTransactionHandler.vb" />
     <Compile Include="ProjectInstaller.Designer.vb">
       <DependentUpon>ProjectInstaller.vb</DependentUpon>
     </Compile>
     <Compile Include="ProjectInstaller.vb">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="QbTransactionHandler.vb" />
-    <Compile Include="ScheduleHandler.vb" />
+    <Compile Include="CustomerHandlers\QbTransactionHandler.vb" />
+    <Compile Include="CustomerHandlers\ScheduleHandler.vb" />
     <Compile Include="Service1.vb">
       <SubType>Component</SubType>
     </Compile>
@@ -123,8 +124,8 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
-    <Compile Include="TempWalletHandler.vb" />
-    <Compile Include="WorkingPeriodAttribute.vb" />
+    <Compile Include="CustomerHandlers\TempWalletHandler.vb" />
+    <Compile Include="Attributes\WorkingPeriodAttribute.vb" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="My Project\Resources.resx">
