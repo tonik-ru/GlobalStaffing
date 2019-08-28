@@ -1122,7 +1122,9 @@ Public Class SessionBasket
     End Function
 
     Public Shared Function ProxyCheck(ProxyRawText As String) As Boolean
-        Return ProxyCheckAsync(ProxyRawText).GetAwaiter().GetResult()
+        'Return ProxyCheckAsync(ProxyRawText).GetAwaiter().GetResult()
+
+        Return Task.Run(Async Function() Await ProxyCheckAsync(ProxyRawText).ConfigureAwait(False)).GetAwaiter().GetResult()
     End Function
 
     Public Shared Async Function ProxyCheckAsync(ProxyRawText As String) As Task(Of Boolean)

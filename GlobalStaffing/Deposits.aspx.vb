@@ -54,6 +54,8 @@ Public Class Deposits
                 If String.IsNullOrEmpty(tempWallet) Then
                     tempWallet = "< not available >"
                 End If
+
+                txtHistoryFromDate.Text = Now.AddMonths(-1).ToShortDateString
             Else
                 If Request("__EVENTTARGET") = "saveDeposit" Then
                     Dim usdc As Integer = Request("__EVENTARGUMENT")
@@ -202,11 +204,11 @@ Public Class Deposits
                     "        </thead>" &
                     "        <tbody>")
 
-        For Each R As DataRow In DT.Rows
+        For Each R As DataRow In DT.Select("agreementType in (1,2)", "createDate desc")
             Dim status As String
             Select Case R("status").ToString
                 Case 1 : status = "Waiting Signature"
-                Case 2 : status = "Signed"
+                Case 2 : status = "Waiting Transfer"
                 Case 3 : status = "In-Progress"
                 Case 4 : status = "Completed"
                 Case Else : status = "Pending"

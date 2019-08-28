@@ -301,7 +301,6 @@ Public Class Transactions
                         status &= "<br/>" & ProcessingState(Val(R("exchangeState").ToString))
                     End If
                     If Val(R("timeToComplete").ToString) > 0 Then
-                        Dim State As GlobalStaffingCrypto.ExchangeTaskState = Val(R("timeToComplete").ToString)
                         Select Case Common.ConvertInteger(R("confirmStatus"))
                             Case 2, 3  'cancelled complete
                             Case Else

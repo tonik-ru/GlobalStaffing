@@ -128,21 +128,40 @@
         }
 
         function search() {
+            loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
                     url: window.location.pathname + "?action=search",
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
                         document.getElementById("divHistory").innerHTML = data;
                         document.getElementById("divHistory").scrollIntoView({ behavior: 'smooth' });
                         qTipLoad();
                     },
                     error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
                         var errorBox = document.querySelector(".divError");
                         var errorData = JSON.parse(data.responseText);
-                        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "</div>";
-                        errorBox.scrollIntoView({ behavior: 'smooth' });
+                        var prevErFields = document.querySelectorAll(".error");
+                        prevErFields.forEach((el) => {
+                            el.classList.remove("error");
+                        });
+                        if (errorBox) {
+                            var text = "";
+                            for (let i = 0; i < errorData.length; i++) {
+                                text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+                                var eID = errorData[i].ID;
+                                if (eID != null && eID != "critical") {
+                                    document.getElementsByName(eID)[0].classList.add("error");
+                                }
+                            }
+                            errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
+                            setTimeout(function () {
+                                errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }, 100);
+                        }
                     }
                 });
             });
