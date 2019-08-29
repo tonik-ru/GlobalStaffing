@@ -87,12 +87,12 @@
 
 <script>
     var companySelect = document.querySelector(".loginCompanyList");
-    var btn = "<%=lnkCompany.ClientID %>";
     if (companySelect) {
         companySelect.addEventListener("click",function(e) {
             if (e.target && e.target.matches("label")) {
                 setTimeout(function () {
-                    __doPostBack(btn, '');
+                    var clickButton = document.getElementById("<%= lnkCompany.ClientID %>");
+                    clickButton.click();
 			}, 250);
         }
     });

@@ -97,8 +97,8 @@ Public Class Crypto
             .Address = replenishmentAddress
             }
 
-        Dim proxyAccount = If(withdrawProxy Is Nothing, Nothing, New ExchangeService.ProxyAccount With {.RawData = withdrawProxy})
-        Dim exchangeProxyAccount = If(exchangeProxy Is Nothing, Nothing, New ExchangeService.ProxyAccount With {.RawData = exchangeProxy})
+        Dim proxyAccount = If(String.IsNullOrEmpty(withdrawProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = withdrawProxy})
+        Dim exchangeProxyAccount = If(String.IsNullOrEmpty(exchangeProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = exchangeProxy})
 
 
         Dim req As New ExchangeService.CreateExchangeTaskRequest With {
