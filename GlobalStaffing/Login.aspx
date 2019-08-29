@@ -80,11 +80,24 @@
                     </asp:RadioButtonList> 
                 </div>
                 <asp:Button ID="lnkCompany" runat="server" Text="Proceed" CssClass="btn btn-primary" />
-                <a href='/?logoff=1' class='logoff btn btn-default fr'>Logoff</a>
+                <a href='/?logoff=1' class='logoff btn btn-default fr' style='font-size:12px; line-height:24px;'>Logoff</a>
             </div>
         </asp:View>
     </asp:MultiView>
 
+<script>
+    var companySelect = document.querySelector(".loginCompanyList");
+    var btn = "<%=lnkCompany.ClientID %>";
+    if (companySelect) {
+        companySelect.addEventListener("click",function(e) {
+            if (e.target && e.target.matches("label")) {
+                setTimeout(function () {
+                    __doPostBack(btn, '');
+			}, 250);
+        }
+    });
+    }
+</script>
 
 </asp:Content>
 
