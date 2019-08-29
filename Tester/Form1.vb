@@ -16,9 +16,9 @@ Public Class Form1
                                                                                  If sslPolicyErrors = Net.Security.SslPolicyErrors.None Then Return True
                                                                                  Return False
                                                                              End Function
-
-        Dim svc = New GlobalStaffingService.Service1
-        svc.mainLoop()
+        Dim balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync("0x8844b65E2045d799B82116cd642038aDE76acE48", GlobalStaffingService.PendingTransactionHandler.ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, GlobalStaffingService.PendingTransactionHandler.ethcoin.Decimals))
+        Dim C As New GlobalStaffingCrypto.CryptoCoin() With {.CoinCode = "USDC", .ContractAddress = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", .Decimals = 6}
+        balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync("0x8844b65E2045d799B82116cd642038aDE76acE48", C).ConfigureAwait(False)) / CDec(Math.Pow(10, C.Decimals))
     End Sub
 
     Private Sub btnRun_Click(sender As Object, e As EventArgs) Handles btnRun.Click

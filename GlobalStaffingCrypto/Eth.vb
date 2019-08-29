@@ -66,7 +66,7 @@ Public Class Eth
             result = (Await web3.Eth.GetBalance.SendRequestAsync(incomingAddress).ConfigureAwait(False)).Value
         Else
             Dim service As New StandardTokenService(web3, coin.ContractAddress)
-            result = Await service.BalancesQueryAsync(incomingAddress).ConfigureAwait(False)
+            result = Await service.BalanceOfQueryAsync(incomingAddress).ConfigureAwait(False)
         End If
         Return result
     End Function
