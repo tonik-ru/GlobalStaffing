@@ -33,9 +33,9 @@ Public Class Deposits
                 cboHistoryStatus.Items.Add(New ListItem("In-Progress", "3"))
                 cboHistoryStatus.Items.Add(New ListItem("Completed", "4"))
 
-                If SessionBasket.CurrentVisitor()?.Customer?.APIKey <> "" Then
+                If SessionBasket.CurrentVisitor()?.ActiveCustomer?.APIKey <> "" Then
                     hTabActive.Value = "DepositC"
-                    coinbaseAPI = SessionBasket.CurrentVisitor()?.Customer?.APIKey
+                    coinbaseAPI = SessionBasket.CurrentVisitor()?.ActiveCustomer?.APIKey
 
                     If Not SessionBasket.ExchangeBalances()?.FirstOrDefault(Function(x) x.ID = "USD")?.Value <> "" Then
                         Master.ShowError("Could not connect to Coinbase")
@@ -46,10 +46,10 @@ Public Class Deposits
                 End If
 
 
-                If SessionBasket.CurrentVisitor?.Customer?.IsAgreementNeeded Then
-                    tempWallet = SessionBasket.CurrentVisitor?.Customer?.TempWallet
+                If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
+                    tempWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet
                 Else
-                    tempWallet = SessionBasket.CurrentVisitor?.Customer?.EntryWallet
+                    tempWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet
                 End If
                 If String.IsNullOrEmpty(tempWallet) Then
                     tempWallet = "< not available >"
@@ -64,7 +64,7 @@ Public Class Deposits
                     Dim dtUS As String = Today.ToString("MM.dd.yyyy")
                     Dim dtUA As String = Today.ToString("dd.MM.yyyy")
                     Dim source As Integer = If(type = "usdc", 1, 2)
-                    Dim C As Customer = SessionBasket.CurrentVisitor.Customer
+                    Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
 
                     If type = "usd" AndAlso (usdc = 0 OrElse usdc > maxDollar) Then
                         Master.ShowError("Insufficient funds")
@@ -98,6 +98,7 @@ Public Class Deposits
                                 DB.ExecuteDT(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)})
 
                                 SessionBasket.ResetExchangeBalances()
+                                SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor?.ActiveCustomer?.ID)
                                 PopulateVariables()
 
                                 Master.ShowInfo("Deposit was initiated successfully")
@@ -187,7 +188,7 @@ Public Class Deposits
         html.AppendLine("</div>")
 
         Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         If Request.Params(FindKey("txtHistoryFromDate")) <> "" Then params.Add(New SqlParameter("@fromDt", Request.Params(FindKey("txtHistoryFromDate"))))
         If Request.Params(FindKey("txtHistoryToDate")) <> "" Then params.Add(New SqlParameter("@toDt", Request.Params(FindKey("txtHistoryToDate"))))
         If Request.Params(FindKey("cboHistoryStatus")) <> "" Then params.Add(New SqlParameter("@status", Request.Params(FindKey("cboHistoryStatus"))))

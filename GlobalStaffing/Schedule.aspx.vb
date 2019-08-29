@@ -77,8 +77,8 @@ Public Class Schedule
         If errors.Count = 0 Then
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", id))
-            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
-            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@destinationProfileID", Profile))
             params.Add(New SqlParameter("@startDate", StartDate))
             params.Add(New SqlParameter("@interval", Interval))
@@ -166,7 +166,7 @@ Public Class Schedule
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Amount:</label><div class='col-sm-9'><input type='text' id='txtAmount' name='txtAmount' class='form-control' value='" & R("amount").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>From Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' class='form-control'><option value=''>Select One</option>")
-        For Each type As KeyValuePair(Of String, String) In SessionBasket.CurrentVisitor.Customer.Coins
+        For Each type As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
             html.Append("<option value='" & type.Key & "' " & If(R("coinCode").ToString = type.Key.ToString, " selected='selected' ", "") & ">" & type.Key & "</Option>")
         Next
         html.Append("</select></div></div>")

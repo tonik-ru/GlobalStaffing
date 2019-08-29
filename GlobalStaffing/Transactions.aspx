@@ -4,7 +4,7 @@
 
     <div class="content_title wMod">
         <h2><%: Title %></h2>
-        <span class="wModWrp">Available: <b><%=availableFunds %></b></span>
+        <span class="wModWrp">Available: <b><%=availableFunds %></b> (<%=walletFunds %>)</span>
     </div>
 
     <asp:UpdatePanel ID="updTransaction" runat="server">

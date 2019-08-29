@@ -66,7 +66,7 @@ Public Class Recipient
                     rows = DT.Select
                 End If
                 For Each R As DataRow In rows
-                    If R("type") = 3 AndAlso SessionBasket.CurrentVisitor.Customer.User.SuperUser = False Then
+                    If R("type") = 3 AndAlso SessionBasket.CurrentVisitor.User.SuperUser = False Then
                         Continue For
                     End If
                     html.Append(BuildGridRow(R, True))
@@ -106,7 +106,7 @@ Public Class Recipient
             If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Name is required"})
             If String.IsNullOrEmpty(Company) Then errors.Add(New DataItem With {.ID = "txtCompany", .Value = "Company is required"})
             If String.IsNullOrEmpty(Country) Then errors.Add(New DataItem With {.ID = "txtCountry", .Value = "Country is required"})
-            If TypeID = "1" AndAlso SessionBasket.CurrentVisitor.Customer.IsAgreementNeeded AndAlso String.IsNullOrEmpty(Email) Then errors.Add(New DataItem With {.ID = "txtEmail", .Value = "Email is required"})
+            If TypeID = "1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.IsAgreementNeeded AndAlso String.IsNullOrEmpty(Email) Then errors.Add(New DataItem With {.ID = "txtEmail", .Value = "Email is required"})
         End If
 
         If errors.Count = 0 Then
@@ -116,13 +116,13 @@ Public Class Recipient
                 Dim proxyKey As String = ""
                 Select Case TypeID
                     Case "1"
-                        token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
-                        comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
-                        proxyKey = SessionBasket.CurrentVisitor.Customer.AccountingProxyPrivate
+                        token = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingTokenPrivate
+                        comp = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPrivate
+                        proxyKey = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingProxyPrivate
                     Case "2"
-                        token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
-                        comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
-                        proxyKey = SessionBasket.CurrentVisitor.Customer.AccountingProxyPublic
+                        token = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingTokenPublic
+                        comp = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPublic
+                        proxyKey = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingProxyPublic
                 End Select
 
 
@@ -145,13 +145,13 @@ Public Class Recipient
                 Dim proxyKey As String = ""
                 Select Case TypeID
                     Case "1"
-                        token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
-                        comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
-                        proxyKey = SessionBasket.CurrentVisitor.Customer.AccountingProxyPrivate
+                        token = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingTokenPrivate
+                        comp = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPrivate
+                        proxyKey = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingProxyPrivate
                     Case "2"
-                        token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
-                        comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
-                        proxyKey = SessionBasket.CurrentVisitor.Customer.AccountingProxyPublic
+                        token = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingTokenPublic
+                        comp = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPublic
+                        proxyKey = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingProxyPublic
                 End Select
 
                 Dim client As New QbOnline.QbMain
@@ -173,7 +173,7 @@ Public Class Recipient
         If errors.Count = 0 Then
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", Id))
-            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
             params.Add(New SqlParameter("@company", Company))
             params.Add(New SqlParameter("@address1", Address1))
             params.Add(New SqlParameter("@address2", Address2))
@@ -189,7 +189,7 @@ Public Class Recipient
             params.Add(New SqlParameter("@type", TypeID))
             params.Add(New SqlParameter("@accountingVendor", AccountingVendor))
             params.Add(New SqlParameter("@accountingCategory", AccountingCategory))
-            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
 
 
 
@@ -347,7 +347,7 @@ Public Class Recipient
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Vendor:</label><div class='col-sm-9'><select id='cboVendor' name='cboVendor' class='form-control' onChange='checkNewVendor(this,""" & Left(R("name").ToString, 16) & """)'>" & venderHTML.ToString & "</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Category:</label><div class='col-sm-9'><select id='cboCategory' name='cboCategory' class='form-control' onChange='checkNewCat(this)'>" & categoryHTML.ToString & "</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Agreement:</label><div class='col-sm-9'><select id='cboTrigger' name='cboTrigger' class='form-control' >" & triggerHTML.ToString & "</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Agreement:</label><div class='col-sm-9'><select id='cboTrigger' name='cboTrigger' class='form-control'" & If(SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded = False, "disabled='disabled'", "") & " >" & triggerHTML.ToString & "</select></div></div>")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow

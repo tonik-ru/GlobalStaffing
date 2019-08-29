@@ -19,10 +19,17 @@
                     End If
 
                     DB.ExecuteDT(CN, "spSaveProxy", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", Request.Params("id")), New SqlClient.SqlParameter("@proxy", Request.Params("value")), New SqlClient.SqlParameter("@type", Request.Params("type"))})
+                    If Request.Params("type") = 4 Or Request.Params("type") = 5 Then
+                        SessionBasket.Profiles = Nothing
+                    End If
                     Response.End()
                 Case "checkProxy"
+                    Dim ret As Boolean = SessionBasket.ProxyCheck(Request.Params("value"))
+                    If ret Then
+                        DB.ExecuteDT(CN, "spSaveProxy", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", Request.Params("id")), New SqlClient.SqlParameter("@status", 1), New SqlClient.SqlParameter("@lastCheckDate", Now)})
+                    End If
                     Response.Clear()
-                    Response.Write(SessionBasket.ProxyCheck(Request.Params("value")).ToString)
+                    Response.Write(ret.ToString)
                     Response.End()
             End Select
             If String.IsNullOrEmpty(Request.Params("action")) = False Then
@@ -74,6 +81,11 @@
                 Case 5 : type = "Profile Withdraw"
                 Case 6 : type = "External List"
             End Select
+
+            If R("info").ToString <> "" Then
+                type &= "<br/><ul><li style='margin-left: -26px'>" & R("info").ToString.Replace(",", "<li style='margin-left: -26px'>") & "</ul>"
+            End If
+
 
             Select Case Val(R("status").ToString)
                 Case 0 : status = "<span class='statusBadge'>None</span>"

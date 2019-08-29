@@ -137,16 +137,29 @@
                 </div>
                 <hr /><br />
                 <div class="form-group">
-                    <label for="txtSignerName">Coinbase API key:</label>
+                    <label for="txtAPIkey">Coinbase API key:</label>
                     <asp:TextBox ID="txtAPIkey" runat="server" CssClass="form-control"></asp:TextBox>
                 </div>
                 <div class="form-group">
-                    <label for="txtSignerEmail">Coinbase Secret key:</label>
+                    <label for="txtSecret">Coinbase Secret key:</label>
                     <asp:TextBox ID="txtSecret" runat="server" CssClass="form-control"></asp:TextBox>
                 </div>
                 <div class="form-group">
-                    <label for="txtSignerEmail">Coinbase Proxy:</label>
+                    <label for="txtProxy">Coinbase Proxy:</label>
                     <asp:TextBox ID="txtProxy" runat="server" CssClass="form-control"></asp:TextBox>
+                </div>
+                <hr /><br />
+                <div class="form-group">
+                    <label for="txtExhangeAPIKey">Binance API key:</label>
+                    <asp:TextBox ID="txtExchangeAPIKey" runat="server" CssClass="form-control"></asp:TextBox>
+                </div>
+                <div class="form-group">
+                    <label for="txtExchangeSecret">Binance Secret key:</label>
+                    <asp:TextBox ID="txtExchangeSecret" runat="server" CssClass="form-control"></asp:TextBox>
+                </div>
+                <div class="form-group">
+                    <label for="txtExchangeProxy">Binance Proxy:</label>
+                    <asp:TextBox ID="txtExchangeProxy" runat="server" CssClass="form-control"></asp:TextBox>
                 </div>
                 <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary" />
             </div>

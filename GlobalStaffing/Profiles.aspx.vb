@@ -25,7 +25,7 @@ Public Class Profiles
 
                     SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
                                 , Request.Params("cboPublicAddress"), Request.Params("cboType"), Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank"), Request.Params("txtProxy") _
-                                , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy"))
+                                , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("chkReplenish"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy"))
 
                     Response.End()
                 Case "remove"
@@ -33,7 +33,7 @@ Public Class Profiles
 
                     SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
                                 , Request.Params("cboPublicAddress"), -1, Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank"), Request.Params("txtProxy") _
-                                , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy"))
+                                , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("chkReplenish"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy"))
 
                     Response.End()
                 Case "bankAccount"
@@ -44,7 +44,7 @@ Public Class Profiles
                     Response.Clear()
                     If SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
                                                     , Request.Params("cboPublicAddress"), Request.Params("cboType"), Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank"), Request.Params("txtProxy") _
-                                                    , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy")) Then
+                                                    , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("chkReplenish"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy")) Then
 
                         Response.Clear()
                         GetQBToken()
@@ -190,6 +190,13 @@ Public Class Profiles
         End If
         Dim html As New StringBuilder
 
+        Dim wallet As String = ""
+        Dim walletButton As String = ""
+        If Len(R("destinationWallet").ToString) > 10 Then
+            wallet = Left(R("destinationWallet").ToString, 5) & " ... " & Right(R("destinationWallet").ToString, 5)
+            walletButton = "<button id='butPrivateToken' type='button' onclick='copyTextToClipboard(this,""" & R("destinationWallet").ToString & """)' class='btn btn-primary'>Copy</button>"
+        End If
+
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-6 col-sm-12'>")
 
@@ -211,18 +218,17 @@ Public Class Profiles
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' class='form-control'><option value=''>Select One</option>")
-        For Each coin As KeyValuePair(Of String, String) In SessionBasket.CurrentVisitor.Customer.Coins
+        For Each coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
             html.Append("<option value='" & coin.Key & "' " & If(R("toCoinCode").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
         Next
         html.Append("</select></div></div>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'><input type='text' id='txtWallet' name='txtWallet' class='form-control' value='" & R("destinationWallet").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'><div class='d-flex'><input type='text' id='txtWallet' name='txtWallet' class='form-control" & If(walletButton <> "", " mr-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & "/>" & walletButton & "</div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Special Transfer:</label><div class='col-sm-9'> <div class='form-check'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1' " & If(Common.ConvertBoolean(R("useIntermediate")), " checked='checked' ", "") & "'/></div> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Auto Replenish:</label><div class='col-sm-9'> <div class='form-check'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "'/></div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>7-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit7' name='txtLimit7' class='form-control' value='" & Math.Floor(Val(R("fiatLimit7day").ToString) * 100) / 100 & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>30-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit30' name='txtLimit30' class='form-control' value='" & Math.Floor(Val(R("fiatLimit30day").ToString) * 100) / 100 & "'/></div></div>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales QB Company:</label><div class='col-sm-9'>   <div class='d-flex'><input type='text' id='txtSalesQB' name='txtSalesQB' class='form-control mr-1' value='" & R("accountingCompanySale").ToString & "' " & If(R("accountingCompanySale").ToString <> "", " readonly='readonly' ", "") & " data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'/><button id='butPrivateToken' type='button' onclick='getQBURL(" & Request.Params("id") & ")' class='btn btn-primary'>" & If(R("accountingCompanySale").ToString <> "", "Refresh", "Get") & " Token</button></div>     </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales QB Proxy:</label><div class='col-sm-9'><input type='text' id='txtSalesQBproxy' name='txtSalesQBproxy' class='form-control' value='" & R("accountingCompanySaleProxy").ToString & "'/></div></div>")
 
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -239,6 +245,9 @@ Public Class Profiles
         html.Append(GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, R("withdrawsecretKeyID").ToString, R("withdrawProxy").ToString, R("id").ToString, R("withdrawBankID").ToString))
         html.Append("</select><button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-primary d-none'>Add New</button></div> </div></div>")
 
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>QuickBooks</label><div class='col-sm-9'><br/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Company:</label><div class='col-sm-9'>   <div class='d-flex'><input type='text' id='txtSalesQB' name='txtSalesQB' class='form-control mr-1' value='" & R("accountingCompanySale").ToString & "' " & If(R("accountingCompanySale").ToString <> "", " readonly='readonly' ", "") & " data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'/><button id='butPrivateToken' type='button' onclick='getQBURL(" & Request.Params("id") & ")' class='btn btn-primary'>" & If(R("accountingCompanySale").ToString <> "", "Refresh", "Get") & " Token</button></div>     </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Proxy:</label><div class='col-sm-9'><input type='text' id='txtSalesQBproxy' name='txtSalesQBproxy' class='form-control' value='" & R("accountingCompanySaleProxy").ToString & "'/></div></div>")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow
@@ -263,6 +272,7 @@ Public Class Profiles
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Country:</label><div class='col-sm-9'><select id='cboWireCountry' name='cboWireCountry' class='form-control'>")
         html2.Append("<option value='US'>US</Option>")
         html2.Append("<option value='UA'>UA</Option>")
+        html2.Append("<option value='EE'>EE</Option>")
         html2.Append("</select></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Address:</label><div class='col-sm-9'><input type='text' id='txtWireAddress' name='txtWireAddress' class='form-control' value=''/></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Address 2:</label><div class='col-sm-9'><input type='text' id='txtWireAddress2' name='txtWireAddress2' class='form-control' value='' /></div></div>")
@@ -375,7 +385,7 @@ Public Class Profiles
         End If
 
     End Sub
-    Private Function SaveProfile(Id As Integer, Name As String, Description As String, AddressID As String, PublicAddressID As String, TypeID As String, ExchangeID As String, APIKey As String, SecretKey As String, withdrawBankID As String, withdrawProxy As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String, useIntermediate As String, accountingCompanySale As String, accountingCompanySaleProxy As String) As Boolean
+    Private Function SaveProfile(Id As Integer, Name As String, Description As String, AddressID As String, PublicAddressID As String, TypeID As String, ExchangeID As String, APIKey As String, SecretKey As String, withdrawBankID As String, withdrawProxy As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String, useIntermediate As String, autoReplinish As String, accountingCompanySale As String, accountingCompanySaleProxy As String) As Boolean
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1
 
@@ -429,8 +439,8 @@ Public Class Profiles
 
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", Id))
-            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
-            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@name", Name))
             params.Add(New SqlParameter("@description", Description))
             params.Add(New SqlParameter("@AddressID", Val(AddressID)))
@@ -449,6 +459,11 @@ Public Class Profiles
                 params.Add(New SqlParameter("@useIntermediate", 1))
             Else
                 params.Add(New SqlParameter("@useIntermediate", 0))
+            End If
+            If autoReplinish = "1" Then
+                params.Add(New SqlParameter("@autoReplinish", 1))
+            Else
+                params.Add(New SqlParameter("@autoReplinish", 0))
             End If
             params.Add(New SqlParameter("@accountingCompanySale", accountingCompanySale))
             params.Add(New SqlParameter("@accountingCompanySaleProxy", accountingCompanySaleProxy))
@@ -482,8 +497,8 @@ Public Class Profiles
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", ID))
         params.Add(New SqlParameter("@active", Flag))
-        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
-        params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
 
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)

@@ -35,7 +35,7 @@ Public Class Global_asax
                         SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
                         Response.Redirect("~/Login", True)
                         Exit Sub
-                    ElseIf SessionBasket.CurrentVisitor.Customer.User.ResetPassRequired Then
+                    ElseIf SessionBasket.CurrentVisitor.User.ResetPassRequired Then
                         SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
                         Response.Redirect("~/Login?passreset=1", True)
                         Exit Sub
@@ -45,18 +45,27 @@ Public Class Global_asax
                         Exit Sub
                     End If
 
-                    Dim U As User = SessionBasket.CurrentVisitor.Customer.User
+                    Dim U As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
 
-                    If U.SuperUser = False AndAlso U.AllowProfiles = False Then
+                    If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso U.AllowProfiles = False Then
                         Select Case Request.Url.AbsolutePath
-                            Case "/Recipient", "/Profiles"
+                            Case "/Profiles"
                                 SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
                                 Response.Redirect("~/Login?permission=0", True)
                                 Exit Sub
                         End Select
                     End If
 
-                    If U.SuperUser = False AndAlso U.AllowTransfer = False Then
+                    If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso U.AllowRecipient = False Then
+                        Select Case Request.Url.AbsolutePath
+                            Case "/Recipient"
+                                SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
+                                Response.Redirect("~/Login?permission=0", True)
+                                Exit Sub
+                        End Select
+                    End If
+
+                    If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso U.AllowTransfer = False Then
                         Select Case Request.Url.AbsolutePath
                             Case "/Transfer", "/Schedule", "/Deposits"
                                 SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
@@ -65,7 +74,7 @@ Public Class Global_asax
                         End Select
                     End If
 
-                    If U.SuperUser = False AndAlso U.AllowUsers = False Then
+                    If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso U.AllowUsers = False Then
                         Select Case Request.Url.AbsolutePath
                             Case "/Users"
                                 SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
@@ -74,7 +83,7 @@ Public Class Global_asax
                         End Select
                     End If
 
-                    If U.SuperUser = False AndAlso U.AllowInvoices = False AndAlso U.AllowInternalInvoices = False Then
+                    If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso U.AllowInvoices = False AndAlso U.AllowInternalInvoices = False Then
                         Select Case Request.Url.AbsolutePath
                             Case "/Transactions"
                                 SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
@@ -83,7 +92,7 @@ Public Class Global_asax
                         End Select
                     End If
 
-                    If U.SuperUser = False Then
+                    If SessionBasket.CurrentVisitor.User.SuperUser = False Then
                         Select Case Request.Url.AbsolutePath
                             Case "/Exchanges", "/Proxies"
                                 SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath

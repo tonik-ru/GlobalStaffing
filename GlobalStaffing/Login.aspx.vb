@@ -18,6 +18,8 @@ Public Class Login
                 ElseIf Request.QueryString("passreset") = "1" Then
                     mvLogin.ActiveViewIndex = 1
                     Master.ShowError("Password Reset Required")
+                ElseIf SessionBasket.CurrentVisitor?.User IsNot Nothing AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer Is Nothing Then
+                    CheckCompany()
                 Else
                     If Request.QueryString("permission") = "0" Then
                         Master.ShowError("You don't have required permission.")
@@ -38,17 +40,13 @@ Public Class Login
             Dim errors As String = V.Login(CN, txtUsername.Text, txtPassword.Text)
 
             If errors = "" Then
-                If V.Customer.User.ResetPassRequired Then
+                If V.User.ResetPassRequired Then
                     mvLogin.ActiveViewIndex = 1
                 ElseIf V.DeviceAuthorized = False Then
                     RenderCode(V)
                     mvLogin.ActiveViewIndex = 2
                 Else
-                    If SessionBasket.WaitingURL = "" Then
-                        Response.Redirect("/", True)
-                    Else
-                        Response.Redirect(SessionBasket.WaitingURL, True)
-                    End If
+                    CheckCompany()
                 End If
             Else
                 divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & errors & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
@@ -73,15 +71,15 @@ Public Class Login
 
             If errors = "" Then
                 Dim params As New List(Of SqlParameter)
-                params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.Customer.User.ID))
-                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
-                params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.Customer.User.ID))
+                params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
                 params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(txtPasswordN.Text, Common.Key)))
                 params.Add(New SqlParameter("@passResetRequired", 0))
 
                 DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
-                SessionBasket.CurrentVisitor.Customer.User.ResetPassRequired = False
+                SessionBasket.CurrentVisitor.User.ResetPassRequired = False
                 SessionBasket.CurrentVisitor.IsDirty = True
                 SessionBasket.Visitor = SessionBasket.CurrentVisitor
 
@@ -89,11 +87,7 @@ Public Class Login
                     RenderCode(V)
                     mvLogin.ActiveViewIndex = 2
                 Else
-                    If SessionBasket.WaitingURL = "" Then
-                        Response.Redirect("/", True)
-                    Else
-                        Response.Redirect(SessionBasket.WaitingURL, True)
-                    End If
+                    CheckCompany()
                 End If
             Else
                 divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & errors & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
@@ -104,7 +98,7 @@ Public Class Login
     End Sub
 
     Private Sub RenderCode(V As Visitor)
-        If V.Customer.User.TwoFactorKeyID = "" Then
+        If V.User.TwoFactorKeyID = "" Then
             qrNeeded = True
 
             Dim R As Random = New Random(Now.Millisecond)
@@ -141,20 +135,20 @@ Public Class Login
 
 
             Dim params As New List(Of SqlParameter)
-            params.Add(New SqlParameter("@operatorUserID", V.Customer.User.ID))
-            params.Add(New SqlParameter("@customerID", V.Customer.ID))
-            params.Add(New SqlParameter("@id", V.Customer.User.ID))
+            params.Add(New SqlParameter("@operatorUserID", V.User.ID))
+            params.Add(New SqlParameter("@customerID", V.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@id", V.User.ID))
             params.Add(New SqlParameter("@twoFactorKeyID", pharse))
 
             DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
-            V.Customer.User.TwoFactorKeyID = pharse
+            V.User.TwoFactorKeyID = pharse
             V.IsDirty = True
             SessionBasket.Visitor = V
         End If
 
         Dim authenticator As New TwoFactorAuthenticator
-        Dim result As SetupCode = authenticator.GenerateSetupCode("GlobalStaffing", "Login", V.Customer.User.TwoFactorKeyID, 300, 300)
+        Dim result As SetupCode = authenticator.GenerateSetupCode("GlobalStaffing", "Login", V.User.TwoFactorKeyID, 300, 300)
 
         If qrNeeded Then
             imgQR.ImageUrl = result.QrCodeSetupImageUrl
@@ -169,7 +163,7 @@ Public Class Login
     Private Sub butAuthonticate_Click(sender As Object, e As EventArgs) Handles butAuthonticate.Click
         Try
             Dim authenticator As New TwoFactorAuthenticator
-            Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.Customer.User.TwoFactorKeyID, txtToken.Text)
+            Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.User.TwoFactorKeyID, txtToken.Text)
             If IsValid = False Then
                 Master.ShowError("Invalid Code")
             Else
@@ -178,15 +172,47 @@ Public Class Login
                 C.Expires = Now.AddMonths(1)
                 Context.Response.Cookies.Add(C)
 
-                If SessionBasket.WaitingURL = "" Then
-                    Response.Redirect("/", True)
-                Else
-                    Response.Redirect(SessionBasket.WaitingURL, True)
-                End If
+                CheckCompany()
+
             End If
         Catch ex As Exception
             Master.ShowSystemError(ex.ToString)
         End Try
     End Sub
 
+    Private Sub CheckCompany()
+        Dim V As Visitor = SessionBasket.CurrentVisitor
+        If V.User IsNot Nothing AndAlso V.ActiveCustomer Is Nothing Then
+            If V.Customers.Count = 1 Then
+                V.ActiveCustomer = V.Customers(0)
+
+                If SessionBasket.WaitingURL = "" Then
+                    Response.Redirect("/", True)
+                Else
+                    Response.Redirect(SessionBasket.WaitingURL, True)
+                End If
+            Else
+                For Each C As Customer In V.Customers
+                    optCompnay.Items.Add(New ListItem With {.Text = C.Name, .Value = C.ID, .Selected = C.PreferedCustomer})
+                Next
+                mvLogin.ActiveViewIndex = 3
+            End If
+        ElseIf V.ActiveCustomer IsNot Nothing Then
+            If SessionBasket.WaitingURL = "" Then
+                Response.Redirect("/", True)
+            Else
+                Response.Redirect(SessionBasket.WaitingURL, True)
+            End If
+        End If
+    End Sub
+    Private Sub lnkCompany_Click(sender As Object, e As EventArgs) Handles lnkCompany.Click
+        Try
+            If optCompnay.SelectedValue <> "" Then
+                SessionBasket.CurrentVisitor.ActiveCustomer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = optCompnay.SelectedValue)
+                CheckCompany()
+            End If
+        Catch ex As Exception
+            Master.ShowSystemError(ex.ToString)
+        End Try
+    End Sub
 End Class

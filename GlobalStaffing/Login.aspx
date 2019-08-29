@@ -69,6 +69,18 @@
             </div>
         </asp:View>
 
+        <asp:View ID="viewCompany" runat="server">
+            <div class="content_title">
+                <h2>Choose Company</h2>
+            </div>
+
+            <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
+                <asp:RadioButtonList runat="server" ID="optCompnay">
+                </asp:RadioButtonList> 
+                <asp:Button ID="lnkCompany" runat="server" Text="Proceed" CssClass="btn btn-primary" />
+                <a href='/?logoff=1' class='logoff'>Logoff</a>
+            </div>
+        </asp:View>
     </asp:MultiView>
 
 

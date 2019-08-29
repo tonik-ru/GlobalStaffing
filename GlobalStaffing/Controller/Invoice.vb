@@ -29,7 +29,7 @@ Public Class Invoice
     End Function
     Public Function TotalFees() As Decimal
         Dim x As Decimal = SubTotal() + Tax + Shipping - Discount
-        Return (ExchangeFee / 100 * x) + NetworkFee
+        Return Math.Floor((ExchangeFee / 100 * x) * 100) / 100 + NetworkFee
     End Function
 
     Public Function Load(CN As SqlConnection, ID As Integer, ProfileID As Integer) As Boolean
@@ -78,7 +78,7 @@ Public Class Invoice
 
         params = New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", Me.ID))
-        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         params.Add(New SqlParameter("@transactionID", TransactionID))
         params.Add(New SqlParameter("@exchangeFee", Me.ExchangeFee))
         params.Add(New SqlParameter("@networkFee", Me.NetworkFee))
@@ -159,7 +159,7 @@ Public Class Invoice
             Case 2 : invName = "Public Invoice"
             Case 3 : invName = "Sales Invoice"
             Case 4 : invName = "Internal Invoice"
-                If SessionBasket.CurrentVisitor.Customer.User.AllowInternalInvoices = False Then
+                If SessionBasket.CurrentVisitor.ActiveCustomer.Permission.AllowInternalInvoices = False Then
                     Return ""
                 End If
         End Select

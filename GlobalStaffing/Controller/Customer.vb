@@ -23,9 +23,13 @@ Public Class Customer
     Public Property SignerEmail As String
     Public Property TempWallet As String
     Public Property TempWalletPrivateKeyID As String
+    Public Property ExchangeApiKey As String
+    Public Property ExchangeSecretKeyID As String
+    Public Property ExchangeProxy As String
 
-    Public Property User As User
-    Public Property Coins As List(Of KeyValuePair(Of String, String))
+    Public Property Permission As UserPermission
+    Public Property PreferedCustomer As Boolean
+    Public Property Coins As List(Of KeyValuePair(Of String, DataItem))
 
     Public ReadOnly Property IsAgreementNeeded As Boolean
         Get

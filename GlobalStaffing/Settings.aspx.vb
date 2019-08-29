@@ -9,7 +9,7 @@ Public Class Settings
 
             If Page.IsPostBack = False Then
 
-                If SessionBasket.CurrentVisitor.Customer.User.SuperUser Then
+                If SessionBasket.CurrentVisitor.User.SuperUser Then
                     divCustomer.Visible = True
                     BuildCustomer()
                 Else
@@ -20,9 +20,8 @@ Public Class Settings
                 Select Case hAction.Value
                     Case "customer"
                         SaveCustomer()
-                        Master.ShowInfo("Information Saved")
                     Case "qbURL"
-                        Dim C As Customer = SessionBasket.CurrentVisitor.Customer
+                        Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
                         Dim params As New List(Of SqlParameter)
                         params.Add(New SqlParameter("@id", C.ID))
 
@@ -53,13 +52,13 @@ Public Class Settings
                         Dim proxy As String = ""
                         Select Case hActionValue.Value
                             Case "1"
-                                token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
-                                comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
-                                proxy = SessionBasket.CurrentVisitor.Customer.AccountingProxyPrivate
+                                token = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingTokenPrivate
+                                comp = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPrivate
+                                proxy = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingProxyPrivate
                             Case "2"
-                                token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
-                                comp = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
-                                proxy = SessionBasket.CurrentVisitor.Customer.AccountingProxyPublic
+                                token = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingTokenPublic
+                                comp = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPublic
+                                proxy = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingProxyPublic
                         End Select
 
                         Dim client As New QbOnline.QbMain
@@ -85,7 +84,7 @@ Public Class Settings
 
 
     Private Sub BuildCustomer()
-        Dim C As Customer = SessionBasket.CurrentVisitor.Customer
+        Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         txtWallet.Text = C.EntryWallet
         txtPrivateKey.Text = ""
         If C.WalletKeyID <> "" Then
@@ -110,6 +109,13 @@ Public Class Settings
         End If
         txtProxy.Text = C.Proxy
 
+        txtExchangeAPIKey.Text = C.exchangeApiKey
+        If C.exchangeSecretKeyID <> "" Then
+            txtExchangeSecret.Attributes("placeholder") = "<hidden>"
+        End If
+        txtExchangeProxy.Text = C.ExchangeProxy
+
+
         If C.AccountingTokenPublic <> "" Then
             txtCompanyPublic.ReadOnly = True
         End If
@@ -119,7 +125,7 @@ Public Class Settings
     End Sub
 
     Private Sub SaveCustomer()
-        Dim C As Customer = SessionBasket.CurrentVisitor.Customer
+        Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
 
 
         Dim keyID As String = ""
@@ -168,6 +174,20 @@ Public Class Settings
             apiSecretKeyID = temp.EncodedKey
         End If
 
+        Dim exchangeSecretKeyID As String = ""
+        If txtExchangeSecret.Text <> "" Then
+            Dim vault As New DataManager(Nothing) With {
+                .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+            If String.IsNullOrEmpty(C.ExchangeSecretKeyID) = False Then
+                vault.RemoveData(New StorageKey(C.ExchangeSecretKeyID))
+            End If
+            Dim temp As IStorageKey = vault.AddString(txtExchangeSecret.Text)
+            exchangeSecretKeyID = temp.EncodedKey
+        End If
+
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", C.ID))
         params.Add(New SqlParameter("@entryWallet", txtWallet.Text))  'TODO: validate wallet type
@@ -194,6 +214,12 @@ Public Class Settings
             params.Add(New SqlParameter("@secretKeyID", apiSecretKeyID))
             C.SecretKeyID = apiSecretKeyID
         End If
+        params.Add(New SqlParameter("@exchangeApiKey", txtExchangeAPIKey.Text))
+        params.Add(New SqlParameter("@exchangeProxy", txtExchangeProxy.Text))
+        If exchangeSecretKeyID <> "" Then
+            params.Add(New SqlParameter("@exchangeSecretKeyID", exchangeSecretKeyID))
+            C.ExchangeSecretKeyID = exchangeSecretKeyID
+        End If
 
         C.EntryWallet = txtWallet.Text
         C.TempWallet = txtTempWallet.Text
@@ -203,6 +229,9 @@ Public Class Settings
         C.ExchangeFee = Val(txtExchangeFee.Text)
         C.SignerName = txtSignerName.Text
         C.SignerEmail = txtSignerEmail.Text
+        C.Proxy = txtProxy.Text
+        C.ExchangeApiKey = txtExchangeAPIKey.Text
+        C.ExchangeProxy = txtExchangeProxy.Text
 
         SessionBasket.Visitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor

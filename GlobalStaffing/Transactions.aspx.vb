@@ -6,6 +6,7 @@ Public Class Transactions
 
     Public entryWallet As String
     Public availableFunds As String
+    Public walletFunds As String
 
     Private Sub Transactions_Load(sender As Object, e As EventArgs) Handles Me.Load
         Try
@@ -13,8 +14,9 @@ Public Class Transactions
                 Exit Sub
             End If
 
-            entryWallet = SessionBasket.CurrentVisitor?.Customer?.EntryWallet
+            entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet
             availableFunds = FormatCurrency(SessionBasket.AvailableFunds)
+            walletFunds = FormatCurrency(SessionBasket.ExchangeBalances().FirstOrDefault(Function(x) x.ID = "usdcWallet")?.Value)
             Master.ClearErrors()
 
             Dim DT As DataTable = Nothing
@@ -120,7 +122,7 @@ Public Class Transactions
                 filename = "schedule.csv"
 
                 Dim params As New List(Of SqlParameter)
-                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 If Request.Params(FindKey("txtScheduleFromDate")) <> "" Then params.Add(New SqlParameter("@fromDt", Request.Params(FindKey("txtScheduleFromDate"))))
                 If Request.Params(FindKey("txtScheduleToDate")) <> "" Then params.Add(New SqlParameter("@toDt", Request.Params(FindKey("txtScheduleToDate"))))
                 If Request.Params(FindKey("choScheduleProfile")) <> "" Then params.Add(New SqlParameter("@profileID", Request.Params(FindKey("choScheduleProfile"))))
@@ -142,7 +144,7 @@ Public Class Transactions
                 filename = "transactions.csv"
 
                 Dim params As New List(Of SqlParameter)
-                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 params.Add(New SqlParameter("@type", If(cboType.SelectedValue <> "", cboType.SelectedValue, -1)))
                 If txtFromDate.Text <> "" Then params.Add(New SqlParameter("@fromDt", txtFromDate.Text))
                 If txtToDate.Text <> "" Then params.Add(New SqlParameter("@toDt", txtToDate.Text))
@@ -205,7 +207,7 @@ Public Class Transactions
         Select Case Request.Params("type")
             Case 1 'schedule
                 Dim params As New List(Of SqlParameter)
-                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 If Request.Params(FindKey("txtScheduleFromDate")) <> "" Then params.Add(New SqlParameter("@fromDt", Request.Params(FindKey("txtScheduleFromDate"))))
                 If Request.Params(FindKey("txtScheduleToDate")) <> "" Then params.Add(New SqlParameter("@toDt", Request.Params(FindKey("txtScheduleToDate"))))
                 If Request.Params(FindKey("choScheduleProfile")) <> "" Then params.Add(New SqlParameter("@profileID", Request.Params(FindKey("choScheduleProfile"))))
@@ -257,10 +259,10 @@ Public Class Transactions
                 "</div>"
 
             Case 2 'transactions
-                Dim U As User = SessionBasket.CurrentVisitor.Customer.User
+                Dim U As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
 
                 Dim params As New List(Of SqlParameter)
-                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 params.Add(New SqlParameter("@type", If(Request.Params(FindKey("cboType")) <> "", Request.Params(FindKey("cboType")), -1)))
                 If Request.Params(FindKey("txtFromDate")) <> "" Then params.Add(New SqlParameter("@fromDt", Request.Params(FindKey("txtFromDate"))))
                 If Request.Params(FindKey("txtToDate")) <> "" Then params.Add(New SqlParameter("@toDt", Request.Params(FindKey("txtToDate"))))
@@ -294,12 +296,15 @@ Public Class Transactions
                 For Each R As DataRow In DT.Rows
                     Dim status As String = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value
 
+                    If Common.ConvertInteger(R("confirmStatus")) = 4 AndAlso R("exchangeState").ToString <> "" Then 'processing
+                        status = "<br/>" & ProcessingState(Val(R("exchangeState").ToString))
+                    Else
+                        status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value
+                    End If
                     If R("lastError").ToString <> "" Then
                         status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
                     End If
-                    If Common.ConvertInteger(R("confirmStatus")) = 4 AndAlso R("exchangeState").ToString <> "" Then 'processing
-                        status &= "<br/>" & ProcessingState(Val(R("exchangeState").ToString))
-                    End If
+
                     If Val(R("timeToComplete").ToString) > 0 Then
                         Select Case Common.ConvertInteger(R("confirmStatus"))
                             Case 2, 3  'cancelled complete
@@ -328,7 +333,7 @@ Public Class Transactions
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & status & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("subTotal").ToString)) & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString) - Val(R("subTotal").ToString)) & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">T: " & FormatCurrency(Val(R("networkFee").ToString)) & "<br/>E: " & FormatCurrency(Val(R("exchangeFee").ToString)) & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & Math.Floor(Val(R("toAmount").ToString) * 10000) / 10000 & " " & R("toCoinCode").ToString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell tdTransNote"">" & FormatCurrency(Val(R("runningBalance").ToString)) & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell tdTransNote"">" & R("notes").ToString & "</td>" &
@@ -372,23 +377,23 @@ Public Class Transactions
     Private Function ProcessingState(State As GlobalStaffingCrypto.ExchangeTaskState) As String
         Select Case State
             Case GlobalStaffingCrypto.ExchangeTaskState.New
-                Return "Transfer Started"
+                Return "<div class='progress'><div Class='progress-bar' style='width:10%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Transfer Started</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.ReadyForWalletTransfer
-                Return "Transferring to Wallet"
+                Return "<div class='progress'><div Class='progress-bar' style='width:20%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Transferring to Wallet</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWallet
-                Return "Confirming Transfer"
+                Return "<div class='progress'><div Class='progress-bar' style='width:30%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Confirming Transfer</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWalletNetConfirmed
-                Return "Transferring to Exchange"
+                Return "<div class='progress'><div Class='progress-bar' style='width:40%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Transferring to Exchange</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToExchange
-                Return "Exchanging"
+                Return "<div class='progress'><div Class='progress-bar' style='width:50%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Exchanging</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDone
-                Return "Withdrawing from Exchange"
+                Return "<div class='progress'><div Class='progress-bar' style='width:60%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Withdrawing from Exchange</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.WitdrawnFromExchange
-                Return "Withdrawing from Exchange"
+                Return "<div class='progress'><div Class='progress-bar' style='width:70%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Withdrawing from Exchange</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
-                Return "Waiting to Withdraw to Bank"
+                Return "<div class='progress'><div Class='progress-bar' style='width:80%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Waiting to Withdraw to Bank</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated
-                Return "Withdrawing to Bank"
+                Return "<div class='progress'><div Class='progress-bar' style='width:95%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Withdrawing to Bank</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.Complete
                 Return "Complete"
             Case GlobalStaffingCrypto.ExchangeTaskState.Cancelled
@@ -426,9 +431,9 @@ Public Class Transactions
                     Case "savenote"
                         Dim params As New List(Of SqlParameter)
                         params.Add(New SqlParameter("@id", Request.Params(FindKey("hTransactionID"))))
-                        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+                        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                         params.Add(New SqlParameter("@notes", Request.Params(FindKey("hActionValue"))))
-                        params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
+                        params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
 
 
                         DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)

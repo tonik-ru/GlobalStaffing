@@ -71,7 +71,7 @@ Public Class Transfer
                 Next
                 cboType.SelectedIndex = 0
 
-                For Each Coin As KeyValuePair(Of String, String) In SessionBasket.CurrentVisitor.Customer.Coins
+                For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
                     cboFromCoin.Items.Add(New ListItem(Coin.Key, Coin.Key))
                 Next
                 cboFromCoin.SelectedIndex = 0
@@ -90,7 +90,7 @@ Public Class Transfer
 
     Private Sub Authonticate()
         Dim authenticator As New Google.Authenticator.TwoFactorAuthenticator
-        Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.Customer.User.TwoFactorKeyID, Request.Params("txtCode"))
+        Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.User.TwoFactorKeyID, Request.Params("txtCode"))
         Response.Clear()
         If Not IsValid Then
             Response.StatusCode = 300
@@ -142,7 +142,7 @@ Public Class Transfer
                 Case Invoice.eInvoiceType.Internal
                     invName = "Internal Invoice"
                     invoice = T.InternalInvoice
-                    If SessionBasket.CurrentVisitor.Customer.User.AllowInternalInvoices = False Then
+                    If SessionBasket.CurrentVisitor.ActiveCustomer.Permission.AllowInternalInvoices = False Then
                         Continue For
                     End If
             End Select
@@ -170,6 +170,8 @@ Public Class Transfer
         DateTime.TryParse(Request.Params(FindKey("txtDate")), T.InvoceDate)
         DateTime.TryParse(Request.Params(FindKey("cboPayDate")) & " " & Request.Params(FindKey("cboPayTime")), T.ExecuteDate)
         T.PO = Request.Params(FindKey("txtReference"))
+        T.ReplenishAmount = Request.Params("hReplenishAmount")
+
 
         If T.ProfileID <= 0 Then
             errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Profile is required is required"})
@@ -194,7 +196,7 @@ Public Class Transfer
             End If
             If errors.Count = 0 Then
                 If T.PrivateInvoice.Total >= SessionBasket.AvailableFunds Then errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds"})
-                If T.Amount <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = "Private Invoice Amount should equal Transfer Amount"})
+                If T.Amount <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = $"Private Invoice Amount ({T.PrivateInvoice.Total}) should equal Transfer Amount ({T.Amount})"})
             End If
             If errors.Count = 0 Then
                 If T.PublicInvoice.Items.Count > 0 AndAlso T.PublicInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice2.1"), .Value = "Public Invoice total must equal Private Invoice total"})
@@ -222,7 +224,7 @@ Public Class Transfer
                         errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Profile is not linked to Quickbooks. Sales Receipt cannot be synced"})
                     End If
                 End If
-                If errors.Count = 0 Then
+                If errors.Count = 0 AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.IsAgreementNeeded Then
                     Dim rows As DataRow() = SessionBasket.Addresses.Select("id=" & Val(Profile("addressID").ToString))
                     If rows(0)("triggerID").ToString = "" Then
                         errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Agreement URL is missing"})
@@ -378,9 +380,18 @@ Public Class Transfer
                     hExchangeFee.Value = 0 + (speed * 0.5) 'SessionBasket.CurrentVisitor.Customer.ExchangeFee
                     hNetworkFee.Value = 0.25
                 Case Else
-                    hExchangeFee.Value = SessionBasket.CurrentVisitor.Customer.ExchangeFee + (speed * 0.5)
+                    hExchangeFee.Value = SessionBasket.CurrentVisitor.ActiveCustomer.ExchangeFee + (speed * 0.5)
                     hNetworkFee.Value = 2
             End Select
+
+            If Common.ConvertBoolean(Profile("autoReplinish")) Then
+                Dim usdAmount As Decimal = SessionBasket.ReplenishmentNeeded(Profile("destinationWallet"))
+
+                If usdAmount > 0 Then
+                    hReplenishAmount.Value = usdAmount
+                    hNetworkFee.Value = Val(hNetworkFee.Value) + Val(hReplenishAmount.Value)
+                End If
+            End If
 
             'If Common.ConvertInteger(Profile("withdrawExchangeID")) = 3 Then 'sendWyre withdrawal
             '    hExchangeFee.Value = Val(hExchangeFee.Value) + 1.25
@@ -409,8 +420,8 @@ Public Class Transfer
 
                 params = New List(Of SqlParameter)
                 params.Add(New SqlParameter("@id", 0))
-                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
-                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
                 params.Add(New SqlParameter("@destinationProfileID", T.ProfileID))
                 params.Add(New SqlParameter("@startDate", Today))
                 params.Add(New SqlParameter("@interval", T.FrequencyID))
@@ -477,11 +488,11 @@ Public Class Transfer
             If errors.Count = 0 Then
                 params = New List(Of SqlParameter)
                 params.Add(New SqlParameter("@id", 0))
-                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 params.Add(New SqlParameter("@type", T.TypeID))
                 If scheduleID > 0 Then params.Add(New SqlParameter("@scheduleID", scheduleID))
                 params.Add(New SqlParameter("@destinationProfileID", T.ProfileID))
-                params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.Customer.EntryWallet))
+                params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet))
                 params.Add(New SqlParameter("@toWallet", Profile("destinationWallet").ToString))
                 params.Add(New SqlParameter("@fromCoinCode", T.FromCoinCode))
                 params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))
@@ -489,14 +500,16 @@ Public Class Transfer
                 params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
                 params.Add(New SqlParameter("@confirmStatus", 1))
                 params.Add(New SqlParameter("@confirmDate", Now))
-                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.Customer.User.ID))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
                 params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
 
                 If agreementID > 0 Then params.Add(New SqlParameter("@agreementID", agreementID))
                 If T.ExecuteDate > Now Then params.Add(New SqlParameter("@createDate", T.ExecuteDate))
+                If T.ReplenishAmount > 0 Then params.Add(New SqlParameter("@replenishAmountFiat", T.ReplenishAmount))
+
 
                 Dim client As New TokensExchangeService.TokensExchangeServiceClient
-                Dim res As String = client.GetEstimatedFinishDate(Request.Params("amount"), Val(Request.Params("urgency") + 1))
+                Dim res As String = client.GetEstimatedFinishDate(T.Amount, Val(Request.Params("urgency") + 1))
                 Dim x As DateTime
                 If DateTime.TryParse(res, x) Then
                     Dim span As New TimeSpan(x.Ticks)
@@ -505,7 +518,7 @@ Public Class Transfer
                 End If
 
 
-                dt = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+                DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
                 Dim transactionID As Integer = DT.Rows(0).Item("id")
 
 

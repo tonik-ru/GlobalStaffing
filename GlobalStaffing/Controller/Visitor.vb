@@ -9,15 +9,18 @@ Public Class Visitor
     Public Property SessionID As String
     Public Property IsDirty As Boolean
 
-    Public Property Customer As Customer
+    Public Property Customers As List(Of Customer)
     Public Property CameFrom As String
     Public Property CameTo As String
     Public Property IPAddress As String
     Public Property DeviceAuthorized As Boolean
 
+    Public Property User As User
+    Public Property ActiveCustomer As Customer
+
     Public ReadOnly Property IsLoggedIn As Boolean
         Get
-            Return (Customer IsNot Nothing)
+            Return (ActiveCustomer IsNot Nothing)
         End Get
     End Property
     Public Function Login(Cn As SqlConnection, UserID As Integer)
@@ -52,49 +55,62 @@ Public Class Visitor
             Case 3
                 errorOut = "Restricted IP Address"
             Case Else
-                Customer = New Customer() With {
-                        .ID = DS.Tables(1).Rows(0).Item("id"),
-                        .Name = DS.Tables(1).Rows(0).Item("name").ToString,
-                        .EntryWallet = DS.Tables(1).Rows(0).Item("entryWallet").ToString,
-                        .WalletKeyID = DS.Tables(1).Rows(0).Item("privateKeyID").ToString,
-                        .TempWallet = DS.Tables(1).Rows(0).Item("tempWallet").ToString,
-                        .TempWalletPrivateKeyID = DS.Tables(1).Rows(0).Item("tempWalletPrivateKeyID").ToString,
-                        .ServiceWallet = DS.Tables(1).Rows(0).Item("serviceWallet").ToString,
-                        .ServiceFee = Val(DS.Tables(1).Rows(0).Item("serviceFee").ToString),
-                        .TaxFee = Val(DS.Tables(1).Rows(0).Item("taxFee").ToString),
-                        .ExchangeFee = Val(DS.Tables(1).Rows(0).Item("exchangeFee").ToString),
-                        .fiatCode = DS.Tables(1).Rows(0).Item("fiatCode").ToString,
-                        .StartDate = Common.ConvertDate(DS.Tables(1).Rows(0).Item("startDate").ToString),
-                        .AccountingTokenPublic = DS.Tables(1).Rows(0).Item("accountingTokenPublic").ToString,
-                        .AccountingTokenPrivate = DS.Tables(1).Rows(0).Item("accountingTokenPrivate").ToString,
-                        .AccountingCompanyPublic = DS.Tables(1).Rows(0).Item("accountingCompanyPublic").ToString,
-                        .AccountingCompanyPrivate = DS.Tables(1).Rows(0).Item("accountingCompanyPrivate").ToString,
-                        .AccountingProxyPublic = DS.Tables(1).Rows(0).Item("accountingProxyPublic").ToString,
-                        .AccountingProxyPrivate = DS.Tables(1).Rows(0).Item("accountingProxyPrivate").ToString,
-                        .APIKey = DS.Tables(1).Rows(0).Item("apiKey").ToString,
-                        .SecretKeyID = DS.Tables(1).Rows(0).Item("secretKeyID").ToString,
-                        .Proxy = DS.Tables(1).Rows(0).Item("proxy").ToString,
-                        .SignerEmail = DS.Tables(1).Rows(0).Item("SignerEmail").ToString,
-                        .SignerName = DS.Tables(1).Rows(0).Item("SignerName").ToString,
-                .Coins = New List(Of KeyValuePair(Of String, String))
-                }
+                Customers = New List(Of Customer)
+                For Each R As DataRow In DS.Tables(1).Rows
+                    Dim C = New Customer() With {
+                        .ID = R.Item("id"),
+                        .Name = R.Item("name").ToString,
+                        .EntryWallet = R.Item("entryWallet").ToString,
+                        .WalletKeyID = R.Item("privateKeyID").ToString,
+                        .TempWallet = R.Item("tempWallet").ToString,
+                        .TempWalletPrivateKeyID = R.Item("tempWalletPrivateKeyID").ToString,
+                        .ServiceWallet = R.Item("serviceWallet").ToString,
+                        .ServiceFee = Val(R.Item("serviceFee").ToString),
+                        .TaxFee = Val(R.Item("taxFee").ToString),
+                        .ExchangeFee = Val(R.Item("exchangeFee").ToString),
+                        .fiatCode = R.Item("fiatCode").ToString,
+                        .StartDate = Common.ConvertDate(R.Item("startDate").ToString),
+                        .AccountingTokenPublic = R.Item("accountingTokenPublic").ToString,
+                        .AccountingTokenPrivate = R.Item("accountingTokenPrivate").ToString,
+                        .AccountingCompanyPublic = R.Item("accountingCompanyPublic").ToString,
+                        .AccountingCompanyPrivate = R.Item("accountingCompanyPrivate").ToString,
+                        .AccountingProxyPublic = R.Item("accountingProxyPublic").ToString,
+                        .AccountingProxyPrivate = R.Item("accountingProxyPrivate").ToString,
+                        .APIKey = R.Item("apiKey").ToString,
+                        .SecretKeyID = R.Item("secretKeyID").ToString,
+                        .Proxy = R.Item("proxy").ToString,
+                        .SignerEmail = R.Item("SignerEmail").ToString,
+                        .SignerName = R.Item("SignerName").ToString,
+                        .ExchangeApiKey = R.Item("exchangeApiKey").ToString,
+                        .ExchangeSecretKeyID = R.Item("exchangeSecretKeyID").ToString,
+                        .ExchangeProxy = R.Item("exchangeProxy").ToString,
+                        .PreferedCustomer = Common.ConvertBoolean(R.Item("PreferedCustomer")),
+                        .Coins = New List(Of KeyValuePair(Of String, DataItem)),
+                        .Permission = New UserPermission With {
+                            .AllowInvoices = Common.ConvertBoolean(R.Item("AllowInvoices")),
+                            .AllowProfiles = Common.ConvertBoolean(R.Item("AllowProfiles")),
+                            .AllowRecipient = Common.ConvertBoolean(R.Item("allowRecipient")),
+                            .AllowTransfer = Common.ConvertBoolean(R.Item("AllowTransfer")),
+                            .AllowInternalInvoices = Common.ConvertBoolean(R.Item("allowInternalInvoices")),
+                            .AllowUsers = Common.ConvertBoolean(R.Item("allowUsers"))
+                        }
+                    }
 
-                For Each R As DataRow In DS.Tables(2).Rows
-                    Customer.Coins.Add(New KeyValuePair(Of String, String)(R("coinCode").ToString, R("coinName").ToString))
+                    For Each rr As DataRow In DS.Tables(2).Select("customerID=" & C.ID)
+                        C.Coins.Add(New KeyValuePair(Of String, DataItem)(rr("coinCode").ToString, New DataItem With {.ID = rr("coinCode").ToString, .Value = rr("coinName").ToString, .Value2 = rr("decimals").ToString}))
+                    Next
+
+                    Customers.Add(C)
                 Next
 
-                Customer.User = New User() With {
+
+                User = New User() With {
                     .ID = DS.Tables(3).Rows(0).Item("id"),
                     .Username = DS.Tables(3).Rows(0).Item("Username").ToString,
                     .TwoFactorKeyID = DS.Tables(3).Rows(0).Item("twoFactorKeyID").ToString,
                     .Fname = DS.Tables(3).Rows(0).Item("fname").ToString,
                     .Lname = DS.Tables(3).Rows(0).Item("lname").ToString,
                     .ResetPassRequired = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("passResetRequired")),
-                    .AllowInvoices = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("AllowInvoices")),
-                    .AllowProfiles = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("AllowProfiles")),
-                    .AllowTransfer = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("AllowTransfer")),
-                    .AllowInternalInvoices = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("allowInternalInvoices")),
-                    .AllowUsers = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("allowUsers")),
                     .SuperUser = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("SuperUser"))
                 }
         End Select

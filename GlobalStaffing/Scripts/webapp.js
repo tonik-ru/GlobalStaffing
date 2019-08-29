@@ -754,7 +754,7 @@ head.ready(["jquery"], function () {
 
     var headAmountTmr = setInterval(function () {
         refreshHeadAmount();
-    }, 60 * 1000); 
+    }, 30 * 1000); 
 
 });
 
@@ -840,5 +840,17 @@ function clipBoard(x) {
         var box = $(x);
         box.select();
         document.execCommand("copy");
+    });
+}
+
+function copyTextToClipboard(obj, text) {
+    if (!navigator.clipboard) {
+        fallbackCopyTextToClipboard(text);
+        return;
+    }
+    navigator.clipboard.writeText(text).then(function () {
+        obj.innerHTML = 'Copied';
+    }, function (err) {
+        alert('Could not copy');
     });
 }

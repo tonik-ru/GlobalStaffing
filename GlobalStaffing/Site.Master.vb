@@ -10,12 +10,19 @@ Public Class SiteMaster
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         If Request.QueryString("logoff") = "1" Then
-            SessionBasket.CurrentVisitor.Customer = Nothing
+            SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
+            SessionBasket.CurrentVisitor.User = Nothing
             SessionBasket.Visitor.IsDirty = True
             SessionBasket.Visitor = SessionBasket.Visitor
 
             Response.Redirect("~/", True)
             Exit Sub
+        ElseIf Request.QueryString("switchcompany") = "1" Then
+            SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
+            SessionBasket.Visitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.Visitor
+
+            Response.Redirect("~/login", True)
         End If
 
         If Request.Params("action") = "qrimg" Then
@@ -24,10 +31,10 @@ Public Class SiteMaster
             Response.BufferOutput = True
 
             Dim wallet As String
-            If SessionBasket.CurrentVisitor?.Customer?.IsAgreementNeeded Then
-                wallet = SessionBasket.CurrentVisitor?.Customer?.TempWallet
+            If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
+                wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet
             Else
-                wallet = SessionBasket.CurrentVisitor?.Customer?.EntryWallet
+                wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet
             End If
 
             If String.IsNullOrEmpty(wallet) Then
@@ -64,16 +71,17 @@ Public Class SiteMaster
 
         isMobile = Microsoft.AspNet.FriendlyUrls.Resolvers.WebFormsFriendlyUrlResolver.IsMobileView(New HttpContextWrapper(Context))
 
-        WelcomeText = SessionBasket.CurrentVisitor?.Customer?.User.Fname
-        If WelcomeText <> "" Then
+        WelcomeText = SessionBasket.CurrentVisitor?.User?.Fname
+        If WelcomeText <> "" AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer IsNot Nothing Then
             Dim userPopup As String = "<div class='userSettingsPopup'>" &
-                If(SessionBasket.CurrentVisitor?.Customer?.User?.AllowUsers OrElse SessionBasket.CurrentVisitor?.Customer?.User?.SuperUser, "<a href='/Users'>Edit Users</a>", "") &
+                If(SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Users'>Edit Users</a>", "") &
                 "<a href='/settings'>Settings</a>" &
-                If(SessionBasket.CurrentVisitor?.Customer?.User?.SuperUser, "<a href='/Exchanges'>Exchanges</a>", "") &
-                If(SessionBasket.CurrentVisitor?.Customer?.User?.SuperUser, "<a href='/Proxies'>Proxies</a>", "") &
+                If(SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Exchanges'>Exchanges</a>", "") &
+                If(SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Proxies'>Proxies</a>", "") &
+                If(SessionBasket.CurrentVisitor?.Customers.Count > 1, "<a href='/?switchcompany=1' class='logoff'>Switch Company</a>", "") &
                 "<a href='/?logoff=1' class='logoff'>Logoff</a></div>"
             WelcomeText = "<div id='WelcomeName'><span class='wnusersspn'>Welcome <a href='/Users' class='wnuserslnk'>" & WelcomeText & "</a>" & userPopup & "</span></div>" '<a href='/?logoff=1' class='badge badge-primary' data-tooltip='Logoff' ><svg class='icon-power-off'><use xlink:href='/Content/icons/icons.svg#icon-power-off'></use></svg></a>
-            phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.Customer.Name & "</span>"))
+            phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>"))
             divAvailableFunds.InnerHtml = "Available: <a class='hdr_funds' href='/Transactions'>" & FormatCurrency(SessionBasket.AvailableFunds) & "</a>" &
                 "<a href='/Deposits' class='badge badge-default'>Deposit</a>"
             divAvailableFunds.Visible = True

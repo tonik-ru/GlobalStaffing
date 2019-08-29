@@ -11,6 +11,7 @@
             <ContentTemplate >
                 <asp:HiddenField ID="hExchangeFee" Value="" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hNetworkFee" Value="" runat="server"  ClientIDMode="Static" />
+                <asp:HiddenField ID="hReplenishAmount" Value="" runat="server" ClientIDMode="Static" />
 
                 <asp:HiddenField ID="hProfilePublic" Value="" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hProfilePrivate" Value="" runat="server"  ClientIDMode="Static" />

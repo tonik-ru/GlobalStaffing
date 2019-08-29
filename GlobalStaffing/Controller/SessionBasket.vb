@@ -144,13 +144,13 @@ Public Class SessionBasket
                             C = New Web.HttpCookie("visitorSession")
                             C.Item("rec") = Now.ToString
                             C.Item("s") = sessionID
-                            C.Item("userID") = Visitor.Customer.User.ID
+                            C.Item("userID") = Visitor.User.ID
                             C.Expires = Now.AddHours(visitorCacheHours)
                             Context.Response.Cookies.Add(C)
                         Else
                             C.Item("rec") = Now.ToString
                             C.Item("s") = sessionID
-                            C.Item("userID") = value.Customer.User.ID
+                            C.Item("userID") = value.User.ID
                             C.Expires = Now.AddHours(visitorCacheHours)
                             Try
                                 Context.Response.Cookies.Remove("visitorSession")
@@ -194,7 +194,7 @@ Public Class SessionBasket
             End If
 
 
-            Dim key As String = "addresses" & CurrentVisitor.Customer.ID
+            Dim key As String = "addresses" & CurrentVisitor.ActiveCustomer.ID
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             DT = CType(cache.Retrieve(key, False), DataTable)
 
@@ -204,7 +204,7 @@ Public Class SessionBasket
 
                     Try
                         Dim params As New List(Of SqlParameter)
-                        params.Add(New SqlParameter("@customerID", CurrentVisitor.Customer.ID))
+                        params.Add(New SqlParameter("@customerID", CurrentVisitor.ActiveCustomer.ID))
                         DT = DB.ExecuteDT(CN, "spGetAddresses", params.ToArray)
 
                         cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
@@ -225,7 +225,7 @@ Public Class SessionBasket
             Return DT
         End Get
         Set(value As DataTable)
-            Dim key As String = "addresses" & CurrentVisitor.Customer.ID
+            Dim key As String = "addresses" & CurrentVisitor.ActiveCustomer.ID
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             If value Is Nothing Then
                 cache.Remove(key)
@@ -277,13 +277,13 @@ Public Class SessionBasket
                 Return DT
             End If
 
-            DT = ProfilesForCustomerAsync(CurrentVisitor.Customer.ID).GetAwaiter().GetResult()
+            DT = ProfilesForCustomerAsync(CurrentVisitor.ActiveCustomer.ID).GetAwaiter().GetResult()
 
             Web.HttpContext.Current.Items("_Profiles") = DT
             Return DT
         End Get
         Set(value As DataTable)
-            Dim key As String = "profiles" & CurrentVisitor.Customer.ID
+            Dim key As String = "profiles" & CurrentVisitor.ActiveCustomer.ID
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             If value Is Nothing Then
                 cache.Remove(key)
@@ -301,7 +301,7 @@ Public Class SessionBasket
             End If
 
 
-            Dim key As String = "schedules" & CurrentVisitor.Customer.ID
+            Dim key As String = "schedules" & CurrentVisitor.ActiveCustomer.ID
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             DT = CType(cache.Retrieve(key, False), DataTable)
 
@@ -311,7 +311,7 @@ Public Class SessionBasket
 
                     Try
                         Dim params As New List(Of SqlParameter)
-                        params.Add(New SqlParameter("@customerID", CurrentVisitor.Customer.ID))
+                        params.Add(New SqlParameter("@customerID", CurrentVisitor.ActiveCustomer.ID))
                         DT = DB.ExecuteDT(CN, "spGetSchedules", params.ToArray)
 
                         cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
@@ -332,7 +332,7 @@ Public Class SessionBasket
             Return DT
         End Get
         Set(value As DataTable)
-            Dim key As String = "schedules" & CurrentVisitor.Customer.ID
+            Dim key As String = "schedules" & CurrentVisitor.ActiveCustomer.ID
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             If value Is Nothing Then
                 cache.Remove(key)
@@ -348,7 +348,7 @@ Public Class SessionBasket
     End Sub
 
     Public Shared Function AvailableFunds() As Decimal
-        Dim id As Integer = CurrentVisitor()?.Customer?.ID
+        Dim id As Integer = CurrentVisitor()?.ActiveCustomer?.ID
 
         If id <= 0 Then
             Return 0
@@ -398,7 +398,7 @@ Public Class SessionBasket
     End Sub
 
     Public Shared Function ExchangeBankAccounts(ExchangeID As TokensExchangeService.Exchange, APIKey As String, SecretID As String, Proxy As String) As List(Of DataItem)
-        Dim id As Integer = CurrentVisitor()?.Customer?.ID
+        Dim id As Integer = CurrentVisitor()?.ActiveCustomer?.ID
 
         If id <= 0 Then
             Return Nothing
@@ -478,7 +478,7 @@ Public Class SessionBasket
     End Function
 
     Public Shared Sub ResetExchangeBalances()
-        ResetExchangeBalances(CurrentVisitor()?.Customer?.APIKey)
+        ResetExchangeBalances(CurrentVisitor()?.ActiveCustomer?.APIKey)
     End Sub
     Public Shared Sub ResetExchangeBalances(APIKey As String)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
@@ -486,10 +486,10 @@ Public Class SessionBasket
     End Sub
 
     Public Shared Function ExchangeBalances() As List(Of DataItem)
-        Dim id As Integer = CurrentVisitor()?.Customer?.ID
-        Dim APIKey As String = CurrentVisitor()?.Customer?.APIKey
-        Dim SecretID As String = CurrentVisitor()?.Customer?.SecretKeyID
-        Dim Proxy As String = CurrentVisitor()?.Customer?.Proxy
+        Dim id As Integer = CurrentVisitor()?.ActiveCustomer?.ID
+        Dim APIKey As String = CurrentVisitor()?.ActiveCustomer?.APIKey
+        Dim SecretID As String = CurrentVisitor()?.ActiveCustomer?.SecretKeyID
+        Dim Proxy As String = CurrentVisitor()?.ActiveCustomer?.Proxy
 
         If id <= 0 Then
             Return Nothing
@@ -519,6 +519,15 @@ Public Class SessionBasket
                     Dim rows As DataRow() = DT.Select("source=3")
                     If rows.Count > 0 Then pending = rows(0)("amount")
                     balance.Add(New DataItem With {.ID = "wallet", .Value = 0, .Value2 = pending})
+
+
+                    Dim coin As DataItem = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "USDC").Value
+                    Dim C As New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = "USDC", .Decimals = Val(coin.Value2), .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"}
+                    Dim EntryWallet As String = CurrentVisitor()?.ActiveCustomer?.EntryWallet
+                    Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(EntryWallet, C)).GetAwaiter.GetResult())
+                    Dim usdcAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
+                    balance.Add(New DataItem With {.ID = "usdcWallet", .Value = usdcAmount, .Value2 = 0})
+
 
                     If APIKey <> "" Then
 
@@ -566,15 +575,15 @@ Public Class SessionBasket
     Public Shared Sub ResetQbCache()
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
 
-        cache.Remove("QBvendors-1-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate)
-        cache.Remove("QBvendors-2-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic)
-        cache.Remove("lock-QBvendors-1-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate)
-        cache.Remove("lock-QBvendors-2-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic)
+        cache.Remove("QBvendors-1-" & SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPrivate)
+        cache.Remove("QBvendors-2-" & SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPublic)
+        cache.Remove("lock-QBvendors-1-" & SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPrivate)
+        cache.Remove("lock-QBvendors-2-" & SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPublic)
 
-        cache.Remove("QBcategories-1-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate)
-        cache.Remove("QBcategories-2-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic)
-        cache.Remove("lock-QBcategories-1-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate)
-        cache.Remove("lock-QBcategories-2-" & SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic)
+        cache.Remove("QBcategories-1-" & SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPrivate)
+        cache.Remove("QBcategories-2-" & SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPublic)
+        cache.Remove("lock-QBcategories-1-" & SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPrivate)
+        cache.Remove("lock-QBcategories-2-" & SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPublic)
     End Sub
 
     Public Shared Sub ResetQbClientCache(company As String)
@@ -623,7 +632,7 @@ Public Class SessionBasket
 
     End Function
     Public Shared Function QBvendors(Type As Integer) As List(Of DataItem)
-        Dim id As Integer = CurrentVisitor()?.Customer?.ID
+        Dim id As Integer = CurrentVisitor()?.ActiveCustomer?.ID
 
         If id <= 0 Then
             Return Nothing
@@ -634,13 +643,13 @@ Public Class SessionBasket
         Dim proxyKey As String = ""
         Select Case Type
             Case "1"
-                token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
-                company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
-                proxyKey = SessionBasket.CurrentVisitor.Customer.AccountingProxyPrivate
+                token = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingTokenPrivate
+                company = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPrivate
+                proxyKey = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingProxyPrivate
             Case "2"
-                token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
-                company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
-                proxyKey = SessionBasket.CurrentVisitor.Customer.AccountingProxyPublic
+                token = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingTokenPublic
+                company = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPublic
+                proxyKey = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingProxyPublic
         End Select
         If String.IsNullOrEmpty(token) Then
             Return Nothing
@@ -668,9 +677,9 @@ Public Class SessionBasket
                     If qbClient.RefreshToken <> token Then
                         Select Case Type
                             Case "1"
-                                SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate = token
+                                SessionBasket.CurrentVisitor.ActiveCustomer.AccountingTokenPrivate = token
                             Case "2"
-                                SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic = token
+                                SessionBasket.CurrentVisitor.ActiveCustomer.AccountingTokenPublic = token
                         End Select
                         CurrentVisitor.IsDirty = True
                         SessionBasket.Visitor = CurrentVisitor()
@@ -702,7 +711,7 @@ Public Class SessionBasket
 
     End Function
     Public Shared Function QBcategories(Type As Integer) As List(Of DataItem)
-        Dim id As Integer = CurrentVisitor()?.Customer?.ID
+        Dim id As Integer = CurrentVisitor()?.ActiveCustomer?.ID
 
         If id <= 0 Then
             Return Nothing
@@ -713,13 +722,13 @@ Public Class SessionBasket
         Dim proxyKey As String = ""
         Select Case Type
             Case "1"
-                token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate
-                company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPrivate
-                proxyKey = SessionBasket.CurrentVisitor.Customer.AccountingProxyPrivate
+                token = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingTokenPrivate
+                company = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPrivate
+                proxyKey = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingProxyPrivate
             Case "2"
-                token = SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic
-                company = SessionBasket.CurrentVisitor.Customer.AccountingCompanyPublic
-                proxyKey = SessionBasket.CurrentVisitor.Customer.AccountingProxyPublic
+                token = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingTokenPublic
+                company = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPublic
+                proxyKey = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingProxyPublic
         End Select
         If String.IsNullOrEmpty(token) Then
             Return Nothing
@@ -746,9 +755,9 @@ Public Class SessionBasket
                     If qbClient.RefreshToken <> token Then
                         Select Case Type
                             Case "1"
-                                SessionBasket.CurrentVisitor.Customer.AccountingTokenPrivate = token
+                                SessionBasket.CurrentVisitor.ActiveCustomer.AccountingTokenPrivate = token
                             Case "2"
-                                SessionBasket.CurrentVisitor.Customer.AccountingTokenPublic = token
+                                SessionBasket.CurrentVisitor.ActiveCustomer.AccountingTokenPublic = token
                         End Select
                         CurrentVisitor.IsDirty = True
                         SessionBasket.Visitor = CurrentVisitor()
@@ -781,7 +790,7 @@ Public Class SessionBasket
     End Function
 
     Public Shared Function LastInvoice(ProfileID As Integer) As Invoice
-        Dim id As Integer = CurrentVisitor()?.Customer?.ID
+        Dim id As Integer = CurrentVisitor()?.ActiveCustomer?.ID
 
         Dim I As Invoice = CType(Web.HttpContext.Current.Items("LastInvoice"), Invoice)
         If I IsNot Nothing Then
@@ -1142,5 +1151,20 @@ Public Class SessionBasket
         Catch ex As Exception
             Return False
         End Try
+    End Function
+
+    Public Shared Function ReplenishmentNeeded(destinationWallet As String) As Decimal
+        Dim coin As DataItem = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "ETH").Value
+        Dim C As New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = "ETH", .Decimals = coin.Value2}
+        Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(destinationWallet, C)).GetAwaiter.GetResult())
+
+        Dim ethAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
+        Dim usdAmount As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USD", ethAmount)).GetAwaiter.GetResult())
+
+        If usdAmount <= 1 Then
+            Return 12
+        Else
+            Return 0
+        End If
     End Function
 End Class

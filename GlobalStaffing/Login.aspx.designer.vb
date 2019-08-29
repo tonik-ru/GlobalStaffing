@@ -156,4 +156,31 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lnkRetry As Global.System.Web.UI.WebControls.HyperLink
+    
+    '''<summary>
+    '''viewCompany control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents viewCompany As Global.System.Web.UI.WebControls.View
+    
+    '''<summary>
+    '''optCompnay control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents optCompnay As Global.System.Web.UI.WebControls.RadioButtonList
+    
+    '''<summary>
+    '''lnkCompany control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents lnkCompany As Global.System.Web.UI.WebControls.Button
 End Class
