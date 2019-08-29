@@ -24,8 +24,8 @@ Public Class PendingTransactionHandler
 
     Shared Property ethcoin As New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .ContractAddress = ""}
 
-    Friend Shared Property EthReplenishment As New EthReplenishment
-    Friend Shared Property IntermediateReplenishment As New EthReplenishment
+    Public Shared Property EthReplenishment As New EthReplenishment
+    Public Shared Property IntermediateReplenishment As New EthReplenishment
 
     Private Property Profiles As List(Of DestinationProfile)
 
@@ -108,19 +108,20 @@ Public Class PendingTransactionHandler
         End If
     End Function
 
-    Friend Shared Async Function ReplenishGasIfNeeded(replenishment As EthReplenishment, toAddress As String, FiatCode As String, reserve As Numerics.BigInteger) As Task
+    Public Shared Async Function ReplenishGasIfNeeded(replenishment As EthReplenishment, toAddress As String, FiatCode As String, reserve As Numerics.BigInteger) As Task(Of String)
         Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(toAddress, ethcoin).ConfigureAwait(False) - reserve) / CDec(Math.Pow(10, ethcoin.Decimals))
         Dim fiatAmount = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, ethBalance).ConfigureAwait(False)
         If fiatAmount < replenishment.LowLimit Then
-            Dim amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, replenishment.AmountFiat).ConfigureAwait(False) * CDec(Math.Pow(10, ethcoin.Decimals))
-            Dim replBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(replenishment.FromAddress, ethcoin).ConfigureAwait(False))
-            If replBalance < (amount * 2 + Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, 1).ConfigureAwait(False) * Math.Pow(10, ethcoin.Decimals)) Then
+            Dim amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, replenishment.AmountFiat).ConfigureAwait(False)
+            Dim replBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(replenishment.FromAddress, ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, ethcoin.Decimals))
+            If replBalance < (amount * 2 + Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, 1).ConfigureAwait(False)) Then
                 Await Logger.SendEmailNotificationAsync("Insufficient Gas", $"Need to replenish eth for replenishment source {replenishment.FromAddress}")
             End If
-            Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(replenishment.FromAddress, replenishment.PrivateKey, toAddress, ethcoin, amount).ConfigureAwait(False)
+            Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(replenishment.FromAddress, replenishment.PrivateKey, toAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals))).ConfigureAwait(False)
             If result Is Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
                 Throw New Exception("Got error on gas replenishment attempt")
             End If
+            Return result.TxID
         End If
     End Function
 
