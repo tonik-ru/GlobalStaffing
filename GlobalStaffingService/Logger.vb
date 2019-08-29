@@ -3,15 +3,29 @@
 
     Private Shared ReadOnly Rdm As Random = New Random()
 
+    Private Shared errorCache As DataTable
+
     Shared Sub New()
         LogPath = "c:\Log\GlobalStaffingService.log"
+        errorCache = New DataTable With {.TableName = "ErrorCache"}
+        errorCache.Columns.AddRange({New DataColumn("loc", GetType(String)), New DataColumn("msg", GetType(String)), New DataColumn("dt", GetType(Date))})
+
     End Sub
 
     Public Shared Sub Log(where As String, e As Exception)
         Dim id As String = newID()
         Log(where, e.ToString(), id)
         If e.Message.IndexOf("timeout", StringComparison.InvariantCultureIgnoreCase) < 0 Then
-            SendEmailNotification(id, e.Message)
+            Dim rows = errorCache.Select($"loc='{where}' and msg={e.ToString()}")
+            If rows.Count = 0 OrElse GlobalStaffing.Common.ConvertDate(rows(0)("dt")).AddHours(12) <= Now Then
+                If rows.Count > 0 Then
+                    For Each R In rows
+                        errorCache.Rows.Remove(R)
+                    Next
+                End If
+                errorCache.Rows.Add(where, e.ToString, Now)
+                SendEmailNotification(id, e.Message)
+            End If
         End If
     End Sub
 

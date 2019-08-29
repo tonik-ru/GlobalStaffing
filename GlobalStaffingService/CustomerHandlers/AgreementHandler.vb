@@ -66,7 +66,9 @@ Public Class AgreementHandler
                     pList.Add(New SqlParameter("@id", R("id")))
                     Dim lastError As String = Nothing
                     If source = 3 Then
-                        Await PendingTransactionHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode).ConfigureAwait(False)
+                        Dim reserve As Numerics.BigInteger = 0
+                        If toCoin.CoinCode.ToLower = "eth" Then reserve = amount * Math.Pow(10, toCoin.Decimals)
+                        Await PendingTransactionHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve).ConfigureAwait(False)
                         Dim T = Await GlobalStaffingCrypto.Crypto.SendAsync(TempWallet, TempWalletPrivateKey, IncomingAddress, toCoin, amount * Math.Pow(10, toCoin.Decimals)).ConfigureAwait(False)
                         If String.IsNullOrEmpty(T.TxID) Then
                             Logger.Log("AgreementHandler.RunAsync", "Failed to transfer from TempWallet: " & amount & " - " & TempWallet)

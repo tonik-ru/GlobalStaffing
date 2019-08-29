@@ -105,6 +105,16 @@ Public MustInherit Class HandlerBase
         SignerName = GlobalStaffing.Common.ConvertString(R("SignerName"))
         SignerEmail = GlobalStaffing.Common.ConvertString(R("SignerEmail"))
         Proxy = GlobalStaffing.Common.ConvertString(R("proxy"))
+        ExchangeApiKey = GlobalStaffing.Common.ConvertString(R("exchangeApiKey"))
+        Try
+            ExchangeSecretKey = Service1.GetVaultString(GlobalStaffing.Common.ConvertString(R("exchangeSecretKeyID")))
+        Catch ex As Security.Cryptography.CryptographicException
+            If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                Throw New Exception("Wrong data in exchangeSecretKeyID column of customer table for record with customerID=" & CustomerID.ToString())
+            End If
+            Throw New Exception("Unexpected error.", ex)
+        End Try
+        ExchangeProxy = GlobalStaffing.Common.ConvertString(R("exchangeProxy"))
         Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -133,5 +143,7 @@ Public MustInherit Class HandlerBase
     Property Coins As List(Of CryptoCoin)
     Property CN As SqlConnection
     Property Proxy As String
-
+    Property ExchangeApiKey As String
+    Property ExchangeSecretKey As String
+    Property ExchangeProxy As String
 End Class

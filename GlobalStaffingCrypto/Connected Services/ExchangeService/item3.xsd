@@ -8,6 +8,7 @@
       <xs:element minOccurs="0" name="BankExchange" type="tns:Exchange" />
       <xs:element minOccurs="0" name="BankExchangeInfo" nillable="true" type="tns:ExchangeApi" />
       <xs:element minOccurs="0" name="Deadline" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="EthReplenishmentVolume" type="xs:decimal" />
       <xs:element minOccurs="0" name="Exchange" type="tns:Exchange" />
       <xs:element minOccurs="0" name="ExchangeAccountToUse" type="tns:ExchangeAccountUseType" />
       <xs:element minOccurs="0" name="ExchangeApiKey" nillable="true" type="xs:string" />
@@ -34,6 +35,7 @@
       <xs:enumeration value="Binance" />
       <xs:enumeration value="Coinbase" />
       <xs:enumeration value="SendWyre" />
+      <xs:enumeration value="Movo" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="Exchange" nillable="true" type="tns:Exchange" />
@@ -68,6 +70,7 @@
       <xs:enumeration value="USD" />
       <xs:enumeration value="BTC" />
       <xs:enumeration value="USDC" />
+      <xs:enumeration value="ETH" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="Asset" nillable="true" type="tns:Asset" />

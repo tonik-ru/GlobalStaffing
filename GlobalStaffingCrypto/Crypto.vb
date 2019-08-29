@@ -47,27 +47,6 @@ Public Class Crypto
         Return Nothing
     End Function
 
-    Private Shared _apiKey As String
-    Private Shared ReadOnly Property BinanceApiKey As String
-        Get
-            If String.IsNullOrEmpty(_apiKey) Then
-                Dim reader = New System.Configuration.AppSettingsReader
-                _apiKey = reader.GetValue("BinanceApiKey", GetType(String))
-            End If
-            Return _apiKey
-        End Get
-    End Property
-    Private Shared _apiSecret As String
-    Private Shared ReadOnly Property BinanceApiSecret As String
-        Get
-            If String.IsNullOrEmpty(_apiSecret) Then
-                Dim reader = New System.Configuration.AppSettingsReader
-                _apiSecret = reader.GetValue("BinanceApiSecret", GetType(String))
-            End If
-            Return _apiSecret
-        End Get
-    End Property
-
     Public Shared Async Function Transfer(toAddress As String, tocoin As CryptoCoin, amountFiat As Decimal, amount As Decimal, exchange As ExchangeService.Exchange, apiKey As String, apiSecretKey As String, urgency As ExchangeService.ExchangeUrgency, proxy As String) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim req As New ExchangeService.CreateExchangeTaskRequest With {
@@ -90,7 +69,12 @@ Public Class Crypto
         Return ret
     End Function
 
-    Public Shared Async Function Exchange(fromAddress As String, privateKey As String, toAddress As String, fromCoin As CryptoCoin, toCoin As CryptoCoin, deadline As Date, urgency As Integer, amount As Decimal, outputAmount As Decimal, Optional coinBaseApi As String = Nothing, Optional coinBaseSecret As String = Nothing, Optional withdrawToBank As Boolean = False, Optional coinBaseAccountID As String = Nothing, Optional useIntermediate As Boolean = False, Optional replenishmentAddress As String = Nothing, Optional replenishmentPrivateKey As String = Nothing, Optional withdrawProxy As String = Nothing, Optional bankExchange As Integer = 2) As Task(Of ExchangeTaskResult)
+    Public Shared Async Function Exchange(fromAddress As String, privateKey As String, toAddress As String, fromCoin As CryptoCoin,
+                                          toCoin As CryptoCoin, deadline As Date, urgency As Integer, amount As Decimal, outputAmount As Decimal,
+                                          coinBaseApi As String, coinBaseSecret As String, withdrawToBank As Boolean, coinBaseAccountID As String,
+                                          useIntermediate As Boolean, replenishmentAddress As String, replenishmentPrivateKey As String,
+                                          withdrawProxy As String, bankExchange As Integer, BinanceApiKey As String, BinanceApiSecret As String,
+                                          exchangeProxy As String) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim bankInfo As ExchangeService.ExchangeApi = Nothing
         If withdrawToBank AndAlso Not String.IsNullOrEmpty(coinBaseApi) Then
@@ -113,9 +97,8 @@ Public Class Crypto
             .Address = replenishmentAddress
             }
 
-        Dim proxyAccount = If(withdrawProxy Is Nothing, Nothing, New ExchangeService.ProxyAccount With {
-            .RawData = withdrawProxy
-            })
+        Dim proxyAccount = If(withdrawProxy Is Nothing, Nothing, New ExchangeService.ProxyAccount With {.RawData = withdrawProxy})
+        Dim exchangeProxyAccount = If(exchangeProxy Is Nothing, Nothing, New ExchangeService.ProxyAccount With {.RawData = exchangeProxy})
 
 
         Dim req As New ExchangeService.CreateExchangeTaskRequest With {
@@ -125,6 +108,7 @@ Public Class Crypto
             .Exchange = ExchangeService.Exchange.Binance,
             .ExchangeApiKey = If(useIntermediate, Nothing, BinanceApiKey),
             .ExchangeApiSecret = If(useIntermediate, Nothing, BinanceApiSecret),
+            .ExchangeProxy = exchangeProxyAccount,
             .ExtensionData = Nothing,
             .FromAddress = fromAddress,
             .InputContractAddress = fromCoin.ContractAddress,

@@ -43,6 +43,9 @@ Namespace ExchangeService
         Private DeadlineField As Date
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private EthReplenishmentVolumeField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ExchangeField As ExchangeService.Exchange
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -164,6 +167,19 @@ Namespace ExchangeService
                 If (Me.DeadlineField.Equals(value) <> true) Then
                     Me.DeadlineField = value
                     Me.RaisePropertyChanged("Deadline")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property EthReplenishmentVolume() As Decimal
+            Get
+                Return Me.EthReplenishmentVolumeField
+            End Get
+            Set
+                If (Me.EthReplenishmentVolumeField.Equals(value) <> true) Then
+                    Me.EthReplenishmentVolumeField = value
+                    Me.RaisePropertyChanged("EthReplenishmentVolume")
                 End If
             End Set
         End Property
@@ -635,6 +651,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         SendWyre = 3
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Movo = 4
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -669,6 +688,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         USDC = 5
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ETH = 6
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _

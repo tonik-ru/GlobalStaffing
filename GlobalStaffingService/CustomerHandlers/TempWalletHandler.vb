@@ -29,7 +29,8 @@ Public Class TempWalletHandler
                     End If
 
                     pList.Clear()
-                    Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
+                    Dim CoinAmount As Decimal = Math.Floor(CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals - 2))) / 100
+                    T.Amount = CoinAmount * Math.Pow(10, T.Coin.Decimals)
                     Dim usd As Decimal = CoinAmount * 0.01
                     pList.Add(New SqlParameter("@amount", CoinAmount))
                     pList.Add(New SqlParameter("@source", 3))
@@ -54,7 +55,11 @@ Public Class TempWalletHandler
                             If Not waitForSignAgrrement Then
                                 Await Logger.SendEmailNotificationAsync("agreement", $"{CoinAmount.ToString()} arriving. customer email: {SignerEmail}")
                                 newStatus = 3
-                                Await PendingTransactionHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode).ConfigureAwait(False)
+                                Dim reserve As Decimal = 0
+                                If T.Coin.CoinCode.ToLower = "eth" Then
+                                    reserve = T.Amount
+                                End If
+                                Await PendingTransactionHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve).ConfigureAwait(False)
                                 Dim tr = Await GlobalStaffingCrypto.Crypto.SendAsync(TempWallet, TempWalletPrivateKey, IncomingAddress, T.Coin, T.Amount).ConfigureAwait(False)
                                 If String.IsNullOrEmpty(tr.TxID) Then
                                     Logger.Log("AgreementHandler.RunAsync", "Failed to transfer from TempWallet: " & CoinAmount & " - " & TempWallet)

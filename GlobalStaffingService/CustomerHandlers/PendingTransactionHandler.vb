@@ -29,6 +29,18 @@ Public Class PendingTransactionHandler
 
     Private Property Profiles As List(Of DestinationProfile)
 
+    Public Shared ReadOnly Property isEthReplenishmentAvailable As Boolean
+        Get
+            Return EthReplenishment.AmountFiat > 0 AndAlso EthReplenishment.LowLimit > 0 AndAlso Not String.IsNullOrEmpty(EthReplenishment.FromAddress) AndAlso Not String.IsNullOrEmpty(EthReplenishment.PrivateKey)
+        End Get
+    End Property
+
+    Public Shared ReadOnly Property isIntermediateReplenishmentAvailable As Boolean
+        Get
+            Return IntermediateReplenishment.AmountFiat > 0 AndAlso IntermediateReplenishment.LowLimit > 0 AndAlso Not String.IsNullOrEmpty(IntermediateReplenishment.FromAddress) AndAlso Not String.IsNullOrEmpty(IntermediateReplenishment.PrivateKey)
+        End Get
+    End Property
+
     Protected Overrides Async Function RunAsync() As Task
         Dim currentTransaction As DataRow = Nothing
         Dim lastException As Exception = Nothing
@@ -47,8 +59,28 @@ Public Class PendingTransactionHandler
             End If
             DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", 1)}).ConfigureAwait(False)
             If DT.Rows.Count > 0 Then
-                If EthReplenishment.AmountFiat > 0 AndAlso EthReplenishment.LowLimit > 0 AndAlso Not String.IsNullOrEmpty(EthReplenishment.FromAddress) AndAlso Not String.IsNullOrEmpty(EthReplenishment.PrivateKey) Then
-                    Await ReplenishGasIfNeeded(EthReplenishment, IncomingAddress, FiatCode).ConfigureAwait(False)
+                Dim reserve As Decimal = 0
+
+                For Each R As DataRow In DT.Rows
+                    Dim fromCoinCode As String = GlobalStaffing.Common.ConvertString(R("fromCoinCode"))
+                    Dim txID As String = GlobalStaffing.Common.ConvertString(R("txID"))
+                    Dim createDate As Date = GlobalStaffing.Common.ConvertDate(R("createDate"))
+                    If fromCoinCode.ToLower = "eth" AndAlso String.IsNullOrEmpty(txID) AndAlso createDate < Now Then
+                        Dim toCoinCode As String = GlobalStaffing.Common.ConvertString(R("toCoinCode"))
+                        Dim type As Integer = GlobalStaffing.Common.ConvertInteger(R("type"))
+                        Dim ProfileType As Integer = GlobalStaffing.Common.ConvertInteger(R("profileType"))
+                        Dim fromAmount As Decimal = GlobalStaffing.Common.ConvertDecimal(R("fromAmount"))
+                        Dim amount As Decimal = fromAmount
+                        If type > 3 Then
+                            Dim fromAmountFiat As Decimal = GlobalStaffing.Common.ConvertDecimal(R("fromAmountFiat"))
+                            amount = (Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoinCode, FiatCode, fromAmountFiat).ConfigureAwait(False))
+                        End If
+                        reserve += amount
+                    End If
+                Next
+
+                If isEthReplenishmentAvailable Then
+                    Await ReplenishGasIfNeeded(EthReplenishment, IncomingAddress, FiatCode, New Numerics.BigInteger(reserve * CDec(Math.Pow(10, ethcoin.Decimals)))).ConfigureAwait(False)
                 End If
                 For Each R As DataRow In DT.Rows
                     currentTransaction = R
@@ -76,11 +108,15 @@ Public Class PendingTransactionHandler
         End If
     End Function
 
-    Friend Shared Async Function ReplenishGasIfNeeded(replenishment As EthReplenishment, toAddress As String, FiatCode As String) As Task
-        Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(toAddress, ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, ethcoin.Decimals))
+    Friend Shared Async Function ReplenishGasIfNeeded(replenishment As EthReplenishment, toAddress As String, FiatCode As String, reserve As Numerics.BigInteger) As Task
+        Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(toAddress, ethcoin).ConfigureAwait(False) - reserve) / CDec(Math.Pow(10, ethcoin.Decimals))
         Dim fiatAmount = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, ethBalance).ConfigureAwait(False)
         If fiatAmount < replenishment.LowLimit Then
-            Dim amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, replenishment.AmountFiat).ConfigureAwait(False)
+            Dim amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, replenishment.AmountFiat).ConfigureAwait(False) * CDec(Math.Pow(10, ethcoin.Decimals))
+            Dim replBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(replenishment.FromAddress, ethcoin).ConfigureAwait(False))
+            If replBalance < (amount * 2 + Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, 1).ConfigureAwait(False) * Math.Pow(10, ethcoin.Decimals)) Then
+                Await Logger.SendEmailNotificationAsync("Insufficient Gas", $"Need to replenish eth for replenishment source {replenishment.FromAddress}")
+            End If
             Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(replenishment.FromAddress, replenishment.PrivateKey, toAddress, ethcoin, amount).ConfigureAwait(False)
             If result Is Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
                 Throw New Exception("Got error on gas replenishment attempt")
@@ -127,8 +163,8 @@ Public Class PendingTransactionHandler
                 If coin IsNot Nothing Then
                     Dim amount As Decimal = fromAmount * CDec(Math.Pow(10, coin.Decimals))
                     If type > 3 Then
-                        amount = (Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoinCode, FiatCode, fromAmountFiat).ConfigureAwait(False)) * CDec(Math.Pow(10, coin.Decimals))
-                    Else
+                        amount = (Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoinCode, FiatCode, fromAmountFiat).ConfigureAwait(False), 2)) * CDec(Math.Pow(10, coin.Decimals))
+                    Else 'Incoming, service fee or tax fee
                         fromAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromCoinCode, FiatCode, fromAmount).ConfigureAwait(False)
                     End If
                     Dim t = Await Crypto.SendAsync(fromAddress, PrivateKey, toAddress, coin, amount).ConfigureAwait(False)
@@ -158,7 +194,7 @@ Public Class PendingTransactionHandler
                 Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = toCoinCode)
                 Dim amount As Decimal = fromAmount
                 If type > 3 Then
-                    amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoinCode, FiatCode, fromAmountFiat).ConfigureAwait(False), fromCoin.Decimals)
+                    amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoinCode, FiatCode, fromAmountFiat).ConfigureAwait(False), 2)
                 Else
                     fromAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(fromCoinCode, FiatCode, fromAmount).ConfigureAwait(False)
                 End If
@@ -180,7 +216,11 @@ Public Class PendingTransactionHandler
                             Throw New Exception("Cannot update intermediate profile")
                         End If
                     End If
-                    Await ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode).ConfigureAwait(False)
+                    Dim reserve As Decimal = 0
+                    If toCoinCode.ToLower = "eth" Then
+                        reserve = outputAmount
+                    End If
+                    Await ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, reserve * Math.Pow(10, ethcoin.Decimals)).ConfigureAwait(False)
                     destAddress = ip.entryWallet
                     pLst.Clear()
                     pLst.Add(New SqlParameter("@id", -1))
@@ -208,7 +248,7 @@ Public Class PendingTransactionHandler
                     rPrivateKey = EthReplenishment.PrivateKey
                 End If
 
-                Dim result = Await Crypto.Exchange(fromAddress, PrivateKey, destAddress, fromCoin, toCoin, Now.AddDays(7), transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKeyID, True, P.withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, P.withdrawExchangeID).ConfigureAwait(False)
+                Dim result = Await Crypto.Exchange(fromAddress, PrivateKey, destAddress, fromCoin, toCoin, Now.AddDays(7), transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKeyID, True, P.withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, P.withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy).ConfigureAwait(False)
                 Dim pList As New List(Of SqlParameter)
                 pList.Add(New SqlParameter("@id", id))
                 pList.Add(New SqlParameter("@customerID", CustomerID))
