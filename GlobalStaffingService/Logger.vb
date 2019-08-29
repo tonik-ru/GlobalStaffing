@@ -16,14 +16,16 @@
         Dim id As String = newID()
         Log(where, e.ToString(), id)
         If e.Message.IndexOf("timeout", StringComparison.InvariantCultureIgnoreCase) < 0 Then
-            Dim rows = errorCache.Select($"loc='{where}' and msg='{e.ToString()}'")
+            Dim msg As String = e.ToString()
+            msg = Text.RegularExpressions.Regex.Replace(msg, "\[[\d\.,\s]+\]", "[***]")
+            Dim rows = errorCache.Select($"loc='{where}' and msg='{msg}'")
             If rows.Count = 0 OrElse GlobalStaffing.Common.ConvertDate(rows(0)("dt")).AddHours(12) <= Now Then
                 If rows.Count > 0 Then
                     For Each R In rows
                         errorCache.Rows.Remove(R)
                     Next
                 End If
-                errorCache.Rows.Add(where, e.ToString, Now)
+                errorCache.Rows.Add(where, msg, Now)
                 SendEmailNotification(id, e.Message)
             End If
         End If

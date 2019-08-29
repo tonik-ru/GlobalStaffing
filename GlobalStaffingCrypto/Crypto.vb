@@ -74,7 +74,7 @@ Public Class Crypto
                                           coinBaseApi As String, coinBaseSecret As String, withdrawToBank As Boolean, coinBaseAccountID As String,
                                           useIntermediate As Boolean, replenishmentAddress As String, replenishmentPrivateKey As String,
                                           withdrawProxy As String, bankExchange As Integer, BinanceApiKey As String, BinanceApiSecret As String,
-                                          exchangeProxy As String) As Task(Of ExchangeTaskResult)
+                                          exchangeProxy As String, replenishAmountFiat As Decimal) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim bankInfo As ExchangeService.ExchangeApi = Nothing
         If withdrawToBank AndAlso Not String.IsNullOrEmpty(coinBaseApi) Then
@@ -124,7 +124,8 @@ Public Class Crypto
             .OutputCoin = outputCoin,
             .ReplenishmentWallet = ReplenishmentWallet,
             .WithdrawToBankProxy = proxyAccount,
-            .BankExchange = bankExchange
+            .BankExchange = bankExchange,
+            .EthReplenishmentVolume = replenishAmountFiat
             }
 
         Dim res = Await ec.CreateExchangeTaskAsync(req).ConfigureAwait(False)

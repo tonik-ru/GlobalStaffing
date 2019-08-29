@@ -1,5 +1,7 @@
 ﻿Public Enum ExchangeTaskState As Byte
     [New] = 0
+    PreparingIntermediate = 5
+    PreparingDone = 7
     ReadyForWalletTransfer = 10
     MoneySentFromWallet = 20
     MoneySentFromWalletNetConfirmed = 25
@@ -9,5 +11,6 @@
     MoneyArrivedToBankWithdrawalExchange = 60
     WithdrawalToBankCreated = 70
     Complete = 90
+    FinalSendingFromImmediate = 95
     Cancelled = 100
 End Enum

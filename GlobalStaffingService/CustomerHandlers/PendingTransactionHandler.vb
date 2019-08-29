@@ -156,6 +156,7 @@ Public Class PendingTransactionHandler
         Dim po As String = GlobalStaffing.Common.ConvertString(R("po"))
         Dim transactionSpeed As Integer = GlobalStaffing.Common.ConvertInteger(R("transactionSpeeed"))
         Dim ProfileType As Integer = GlobalStaffing.Common.ConvertInteger(R("profileType"))
+        Dim replenishAmountFiat As Decimal = GlobalStaffing.Common.ConvertDecimal(R("replenishAmountFiat"))
         Dim inv As GlobalStaffing.Invoice = Nothing
         If externalPrivateInvoiceID > 0 Then
             inv = New GlobalStaffing.Invoice()
@@ -206,6 +207,13 @@ Public Class PendingTransactionHandler
                 If P.useIntermediate AndAlso toCoin.CoinCode.ToLower <> "btc" Then
                     Dim ip = Await SelectIntermediate().ConfigureAwait(False)
                     Dim pLst As New List(Of SqlParameter)
+                    pLst.Add(New SqlParameter("@id", id))
+                    pLst.Add(New SqlParameter("@exchangeState", ExchangeTaskState.PreparingIntermediate))
+                    pLst.Add(New SqlParameter("@customerID", CustomerID))
+                    pLst.Add(New SqlParameter("@createBy", DBNull.Value))
+                    pLst.Add(New SqlParameter("@confirmStatus", 1))
+                    pLst.Add(New SqlParameter("@confirmDate", Now))
+                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pLst.ToArray).ConfigureAwait(False)
                     If String.IsNullOrEmpty(ip.entryWallet) Then
                         ip.CreateWallet()
                         If String.IsNullOrEmpty(ip.entryWallet) Then
@@ -239,6 +247,13 @@ Public Class PendingTransactionHandler
                     If dtIT.Rows.Count = 0 Then
                         Throw New Exception(" Cannot save intermediate transaction")
                     End If
+                    pLst.Clear()
+                    pLst.Add(New SqlParameter("@id", id))
+                    pLst.Add(New SqlParameter("@exchangeState", ExchangeTaskState.PreparingDone))
+                    pLst.Add(New SqlParameter("@customerID", CustomerID))
+                    pLst.Add(New SqlParameter("@createBy", DBNull.Value))
+                    pLst.Add(New SqlParameter("@confirmStatus", 1))
+                    pLst.Add(New SqlParameter("@confirmDate", Now))
                 Else
                     destAddress = toAddress
                 End If
@@ -252,7 +267,7 @@ Public Class PendingTransactionHandler
                     rPrivateKey = EthReplenishment.PrivateKey
                 End If
 
-                Dim result = Await Crypto.Exchange(fromAddress, PrivateKey, destAddress, fromCoin, toCoin, Now.AddDays(7), transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKeyID, True, P.withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, P.withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy).ConfigureAwait(False)
+                Dim result = Await Crypto.Exchange(fromAddress, PrivateKey, destAddress, fromCoin, toCoin, Now.AddDays(7), transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKeyID, True, P.withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, P.withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, replenishAmountFiat).ConfigureAwait(False)
                 Dim pList As New List(Of SqlParameter)
                 pList.Add(New SqlParameter("@id", id))
                 pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -374,6 +389,7 @@ Public Class PendingTransactionHandler
                     If it.confirmStatus = 1 Then
                         it.confirmStatus = 4
                         it.dt = Now.AddSeconds(Rnd.Next(120, 1800))
+                        result.State = ExchangeTaskState.FinalSendingFromImmediate
                         pLst.Add(New SqlParameter("@dt", it.dt))
                     ElseIf it.confirmStatus = 4 Then
                         If String.IsNullOrEmpty(it.txID) Then
