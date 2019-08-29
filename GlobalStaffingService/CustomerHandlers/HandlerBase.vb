@@ -51,7 +51,7 @@ Public MustInherit Class HandlerBase
     End Function
     Private Shared Async Function RunAsync(T As Type, R As DataRow) As Task
         Try
-            Dim instance = Activator.CreateInstance(T)
+            Dim instance As HandlerBase = Activator.CreateInstance(T)
             instance.Init(R)
 
             Await instance.RunAsync().ConfigureAwait(False)

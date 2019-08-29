@@ -26,7 +26,7 @@ Public MustInherit Class CommonHandlerBase
             If (startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
                 OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0))) Then
 
-                Dim instance = Activator.CreateInstance(T)
+                Dim instance As CommonHandlerBase = Activator.CreateInstance(T)
 
                 Await instance.RunAsync().ConfigureAwait(False)
 
