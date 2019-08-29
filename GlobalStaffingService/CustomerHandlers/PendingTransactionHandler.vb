@@ -58,6 +58,7 @@ Public Class PendingTransactionHandler
                 currentTransaction = Nothing
             End If
             DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", 1)}).ConfigureAwait(False)
+
             If DT.Rows.Count > 0 Then
                 Dim reserve As Decimal = 0
 
@@ -122,6 +123,8 @@ Public Class PendingTransactionHandler
                 Throw New Exception("Got error on gas replenishment attempt")
             End If
             Return result.TxID
+        Else
+            Return Nothing
         End If
     End Function
 
