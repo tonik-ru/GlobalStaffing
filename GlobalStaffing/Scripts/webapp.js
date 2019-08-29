@@ -239,7 +239,8 @@ function getProfileBankAccounts(profileID) {
 }
 
 function gridEditSave(x, id, formID, action) {
-    x.setAttribute('disabled', 'disabled');
+    var popupLoading = "<div class='loadingAnimation popup d-block'></div>";
+    var popup = document.querySelector(".OverlayBoxWrapper");
 
     var isGrid = true;
     if ((formID != undefined && formID != "" && formID != null) || (action != undefined && action != "" && action != null)) {
@@ -262,6 +263,9 @@ function gridEditSave(x, id, formID, action) {
                 type: "POST",
                 url: window.location.pathname + "?action=" + action + "&id=" + id,
                 data: $(document.forms[formID]).serialize(),
+                beforeSend: function () {
+                    $(popup).append(popupLoading);
+                },
                 success: function (data) {
                     if (isGrid) {
                         if (id != null && id != -1) {
@@ -274,11 +278,14 @@ function gridEditSave(x, id, formID, action) {
                             }
                         }
                     }
+                    overlayBox.setsize();
+                    popup.querySelector(".loadingAnimation").remove();
                     overlayBoxClose();
                 },
                 error: function (data) {
+                    popup.querySelector(".loadingAnimation").remove();
                     let error = JSON.parse(data.responseText);
-                    let errorBox = document.querySelector(".OverlayBoxWrapper").querySelector("#errorMessage");
+                    let errorBox = popup.querySelector("#errorMessage");
                     if (errorBox) { errorBox.innerHTML = ""; }
                     error.forEach(function (el) {
                         if (el != null && el.ID != "critical") {
@@ -292,6 +299,7 @@ function gridEditSave(x, id, formID, action) {
                         }
 
                     });
+                    overlayBox.setsize();
                 }
             });
         });

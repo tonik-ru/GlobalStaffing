@@ -45,7 +45,7 @@ Public Class Recipient
                 sortDirection = Request.QueryString("sortDir")
 
                 html.Append(
-                    "    <Table Class=""cell-valignMiddle"">" &
+                    "    <Table id='recipientsTable' Class=""cell-valignMiddle"">" &
                     "        <thead>" &
                     "            <th><a href=""javascript:void(sort('type','" & If(sortColumn <> "type", "asc", If(sortDirection = "asc", "desc", "asc")) & "'))"">Type</a></th>" &
                     "            <th><a href=""javascript:void(sort('name','" & If(sortColumn <> "name", "asc", If(sortDirection = "asc", "desc", "asc")) & "'))"">Name</a></th>" &

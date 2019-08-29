@@ -210,9 +210,13 @@
                     success: function (data) {
                         document.querySelector(".tra_mid").innerHTML = data; 
                         var privateInvoice = document.getElementById("traInvoice1");
+                        var publicInvoice = document.getElementById("traInvoice2");
                         if (privateInvoice) {
                             privateInvoice.classList.add("active");
                             privateInvoice.querySelector(".copyLastPaid").classList.remove("d-none");
+                        }
+                        if (publicInvoice) {
+                            publicInvoice.classList.add("active");
                         }
                         getFees();
                         profileSet();
@@ -235,11 +239,13 @@
         });
 
         function profileChange(x) {
+            loading ? loading.classList.add("visible") : void 0;
             __doPostBack('<%= cboProfile.ClientID  %>', '');
         }
         
         var prm = Sys.WebForms.PageRequestManager.getInstance();
-        prm.add_endRequest(function (s, e) {      
+        prm.add_endRequest(function (s, e) {   
+            loading ? loading.classList.remove("visible") : void 0;
             if (s && s._activeElement && s._activeElement != undefined && (s._activeElement.classList.contains("cboProfile") || s._activeElement.closest(".cboProfile"))) {
                 var proFileID = 0;
                 if (s._activeElement.classList.contains("cboProfile")) {

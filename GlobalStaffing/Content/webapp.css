@@ -353,6 +353,12 @@ td.txID input {padding:4px; width:80px; max-width:100px; text-align:center; font
 .OverlayBoxWrapper.invoicePopup .invoiceToolbar a {display:none;}
 .OverlayBoxWrapper.invoicePopup .invoiceToolbar a.reset {display:block;}
 
+/* recipients */
+.recSearchWrp {padding:0 20px 20px 20px; position:relative;}
+.recSearchWrp > span {position:absolute; top:11px; left:32px; width:16px; height:16px; display:block;}
+.recSearchWrp > span svg {width:16px; height:16px; fill:#b9b9b9; position:relative; margin-top:-10px;}
+.recSearchWrp > input {padding-left:35px;}
+
 /* SWITCH TABS */
 .switch_tab_box {display:none;}
 .switch_tab_box.active {display:block;}
@@ -543,6 +549,7 @@ footer {margin-top:40px; padding-top:20px; border-top:1px solid #ccc; display:ta
     -webkit-animation: load8 1.1s infinite linear;
     animation: load8 1.1s infinite linear;
 }
+.loadingAnimation.popup {position:absolute; top:0; left:0; width:100%; height:100%;}
 
 @-webkit-keyframes load8 {
   0% {
