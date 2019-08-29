@@ -394,6 +394,13 @@ td.txID input {padding:4px; width:80px; max-width:100px; text-align:center; font
 .loginBox2FAWrp.qrNotNeeded .login2FAAction p:before {content:""; display:none;}
 .loginBox2FAWrp.qrNotNeeded .lnkRetry {display:none;}
 
+/* company select */
+.loginCompanyList {margin:0; padding:0; list-style:none; margin-bottom:20px;}
+.loginCompanyList li {margin:0; padding:0;}
+.loginCompanyList li label {display:block; text-align:center; padding:8px; background:white; border:1px solid #eaeaea; border-radius:5px; cursor:pointer; margin:0 0 5px 0; box-shadow: 0 2px 6px -3px rgbA(0,0,0,0.15);}
+.loginCompanyList li label:hover {background:#f2f2f2;}
+.loginCompanyList li input {display:none;}
+.loginCompanyList li input[type="radio"]:checked+label{ background:#2d81dc; color:white; } 
 /* proxies */
 .proxies_actions, .proxies_actions.mb-3 {margin-bottom:0px !important;}
 .proxies_actions > input.form-control {padding-right:35px; font-size:13px; line-height:13px; height:38px;}

@@ -75,13 +75,16 @@
             </div>
 
             <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
-                <asp:RadioButtonList runat="server" ID="optCompnay">
-                </asp:RadioButtonList> 
+                <div class="loginCompanySelect">
+                    <asp:RadioButtonList runat="server" ID="optCompnay" RepeatLayout="OrderedList" CssClass="loginCompanyList">
+                    </asp:RadioButtonList> 
+                </div>
                 <asp:Button ID="lnkCompany" runat="server" Text="Proceed" CssClass="btn btn-primary" />
-                <a href='/?logoff=1' class='logoff'>Logoff</a>
+                <a href='/?logoff=1' class='logoff btn btn-default fr'>Logoff</a>
             </div>
         </asp:View>
     </asp:MultiView>
 
 
 </asp:Content>
+

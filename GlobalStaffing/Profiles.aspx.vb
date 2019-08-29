@@ -66,7 +66,7 @@ Public Class Profiles
 
             If Page.IsPostBack = False Then
                 html.Append(
-                    "    <Table Class=""cell-valignMiddle"">" &
+                    "    <Table id='profilesTable' Class=""cell-valignMiddle"">" &
                     "        <thead>" &
                     "            <th>Name</th>" &
                     "            <th>Recipient</th>" &
