@@ -136,7 +136,7 @@ Public Class Login
 
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@operatorUserID", V.User.ID))
-            params.Add(New SqlParameter("@customerID", V.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@customerID", 0))
             params.Add(New SqlParameter("@id", V.User.ID))
             params.Add(New SqlParameter("@twoFactorKeyID", pharse))
 
