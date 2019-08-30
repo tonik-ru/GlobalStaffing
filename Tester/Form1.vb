@@ -16,6 +16,8 @@ Public Class Form1
                                                                                  If sslPolicyErrors = Net.Security.SslPolicyErrors.None Then Return True
                                                                                  Return False
                                                                              End Function
+        'Dim key = GlobalStaffingService.Service1.SaveVaultString("52F5FA0A45A4FDF5AB45D0E26D70E97C517371002B6DDBED16D97A71CDBFC14E")
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler))
     End Sub
 
     Private Sub btnRun_Click(sender As Object, e As EventArgs) Handles btnRun.Click
