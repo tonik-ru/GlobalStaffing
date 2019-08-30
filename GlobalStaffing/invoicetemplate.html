@@ -19,8 +19,8 @@
                 <label>Exchange Fee: %<small>In USD: <span class="exFeeInUSD"></span></small></label>
                 <input id="txtExchange~id~" name="txtExchange~id~" type="number" class="tra_invoice_exfee form-control" step="any" value="~exchange~" ~exchangeControl~ />
             </div>
-            <div class="tra_invSum_line netFee">
-                <label>Transfer Fee: $</label>
+            <div class="tra_invSum_line netFee hasAddFee"> <!-- remove hasAddFee class when text will not be there -->
+                <label>Transfer Fee: $<small id="additionalFee">Includes $12 ETH</label>
                 <input id="txtNetword~id~" name="txtNetword~id~" type="number" class="tra_invoice_netfee form-control" step="any" value="~network~" ~networkControl~ />
             </div>
             <div class="tra_invSum_line">
