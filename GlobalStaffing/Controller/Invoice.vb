@@ -179,13 +179,13 @@ Public Class Invoice
         html = html.Replace("~networkControl~", If(InvoiceType = 1, " readonly ", ""))
         html = html.Replace("~exchangeControl~", If(InvoiceType = 1, " readonly ", ""))
 
-        If ReplenishAmount > 0 Then
-            html = html.Replace("~addFeeClass~", "hasAddFee")
-            html = html.Replace("~addFeeAmount~", "Includes $" & ReplenishAmount & " ETH")
-        Else
-            html = html.Replace("~addFeeClass~", "")
-            html = html.Replace("~addFeeAmount~", "")
-        End If
+        'If ReplenishAmount > 0 Then
+        '    html = html.Replace("~addFeeClass~", "hasAddFee")
+        '    html = html.Replace("~addFeeAmount~", "Includes $" & ReplenishAmount & " ETH")
+        'Else
+        '    html = html.Replace("~addFeeClass~", "")
+        '    html = html.Replace("~addFeeAmount~", "")
+        'End If
 
         Dim fields As String = ""
         For itemCount As Integer = 1 To Me.Items.Count

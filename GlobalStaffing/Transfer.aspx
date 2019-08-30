@@ -44,7 +44,10 @@
                     <div class="form-group row">
 	                    <label for="colFormLabel" class="col-sm-2 col-form-label">To:</label>
 	                    <div class="col-sm-10">
-                            <asp:TextBox ID="txtCoin" runat="server" CssClass="form-control" Enabled="False"></asp:TextBox> 
+                            <div class="input_extrabtn">
+                                <a href="#"><svg class="icon-eye"><use xlink:href="/content/icons/icons.svg#icon-eye"></use></svg>View</a>
+                                <asp:TextBox ID="txtCoin" runat="server" CssClass="form-control" Enabled="False"></asp:TextBox> 
+                            </div>
 	                    </div>
                     </div>
 
@@ -221,6 +224,7 @@
                         }
                         getFees();
                         profileSet();
+                        replenishToggle();
                     },
                     error: function (data) {
                         var errorBox = document.querySelector(".divError");
@@ -426,6 +430,22 @@
         }
 
         freqFields();
+
+        function replenishToggle() {
+            var hReplenishAmount = document.getElementById("hReplenishAmount");
+            var traNetLine = document.querySelector(".tra_invSum_line.netFee");
+            var additionalFee = document.getElementById("additionalFee");
+            if (hReplenishAmount) {
+                if (hReplenishAmount.value != "") {
+                    traNetLine.classList.add("hasAddFee");
+                    additionalFee.classList.remove("d-none");
+                    additionalFee.innerHTML = "Includes $"+ hReplenishAmount.value +" ETH";
+                } else {
+                    traNetLine.classList.remove("hasAddFee");
+                    additionalFee.classList.add("d-none");
+                }
+            }
+        }
 
     </script>
 </asp:Content>
