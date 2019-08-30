@@ -36,6 +36,7 @@ Public Class Users
                 Case "2fa"
                     Response.Clear()
                     Reset2fa(Request.Params("id"))
+                    Master.ShowInfo("Token reset successfully")
                     Response.End()
                 Case "remove"
                     Response.Clear()

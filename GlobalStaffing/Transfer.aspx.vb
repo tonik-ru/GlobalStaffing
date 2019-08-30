@@ -20,7 +20,7 @@ Public Class Transfer
                     Dim invoice As New Invoice
                     invoice.Load(CN, 0, Request.Params("profileID"))
                     Response.Clear()
-                    Response.Write(invoice.RenderHTML(Invoice.eInvoiceType.Private))
+                    Response.Write(invoice.RenderHTML(Nothing, Invoice.eInvoiceType.Private))
 
                     Response.End()
                 Case "save"
@@ -153,7 +153,7 @@ Public Class Transfer
             invoice.ExchangeFee = Val(hExchangeFee.Value)
             invoice.NetworkFee = Val(hNetworkFee.Value)
 
-            output &= invoice.RenderHTML(invCount)
+            output &= invoice.RenderHTML(T, invCount)
         Next
 
         Response.Clear()
