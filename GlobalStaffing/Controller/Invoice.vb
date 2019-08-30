@@ -146,7 +146,7 @@ Public Class Invoice
         Return True
     End Function
 
-    Public Function RenderHTML(Parent As NewTransfer, InvoiceType As eInvoiceType) As String
+    Public Function RenderHTML(InvoiceType As eInvoiceType, ReplenishAmount As Decimal) As String
         Dim InvoiceRaw As String = SessionBasket.InvoiceHTML(0)
         Dim ItemRaw As String = SessionBasket.InvoiceHTML(1)
 
@@ -179,12 +179,12 @@ Public Class Invoice
         html = html.Replace("~networkControl~", If(InvoiceType = 1, " readonly ", ""))
         html = html.Replace("~exchangeControl~", If(InvoiceType = 1, " readonly ", ""))
 
-        If Parent IsNot Nothing AndAlso Parent.ReplenishAmount > 0 Then
+        If ReplenishAmount > 0 Then
             html = html.Replace("~addFeeClass~", "hasAddFee")
-            html = html.Replace("~addFeeAmount~", Parent.ReplenishAmount)
+            html = html.Replace("~addFeeAmount~", "Includes $" & ReplenishAmount & " ETH")
         Else
             html = html.Replace("~addFeeClass~", "")
-            html = html.Replace("~addFeeAmount~", "0")
+            html = html.Replace("~addFeeAmount~", "")
         End If
 
         Dim fields As String = ""

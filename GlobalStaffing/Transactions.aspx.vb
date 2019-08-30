@@ -443,7 +443,7 @@ Public Class Transactions
                         Response.Clear()
                         Response.Write("<input type='hidden' name='hExchangeFee' id='hExchangeFee' value='" & invoice.ExchangeFee & "'>")
                         Response.Write("<input type='hidden' name='hNetworkFee' id='hNetworkFee' value='" & invoice.NetworkFee & "'>")
-                        Response.Write(invoice.RenderHTML(Nothing, Request.Params("type")))
+                        Response.Write(invoice.RenderHTML(Request.Params("type"), 0))
                     Case "savenote"
                         Dim params As New List(Of SqlParameter)
                         params.Add(New SqlParameter("@id", Request.Params(FindKey("hTransactionID"))))

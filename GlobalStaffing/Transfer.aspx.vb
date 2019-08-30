@@ -20,7 +20,7 @@ Public Class Transfer
                     Dim invoice As New Invoice
                     invoice.Load(CN, 0, Request.Params("profileID"))
                     Response.Clear()
-                    Response.Write(invoice.RenderHTML(Nothing, Invoice.eInvoiceType.Private))
+                    Response.Write(invoice.RenderHTML(Invoice.eInvoiceType.Private, Request.Params(FindKey("hReplenishAmount"))))
 
                     Response.End()
                 Case "save"
@@ -153,7 +153,7 @@ Public Class Transfer
             invoice.ExchangeFee = Val(hExchangeFee.Value)
             invoice.NetworkFee = Val(hNetworkFee.Value)
 
-            output &= invoice.RenderHTML(T, invCount)
+            output &= invoice.RenderHTML(invCount, Request.Params(FindKey("hReplenishAmount")))
         Next
 
         Response.Clear()
@@ -174,7 +174,7 @@ Public Class Transfer
         DateTime.TryParse(Request.Params(FindKey("txtDate")), T.InvoceDate)
         DateTime.TryParse(Request.Params(FindKey("cboPayDate")) & " " & Request.Params(FindKey("cboPayTime")), T.ExecuteDate)
         T.PO = Request.Params(FindKey("txtReference"))
-        T.ReplenishAmount = Request.Params("hReplenishAmount")
+        T.ReplenishAmount = Request.Params(FindKey("hReplenishAmount"))
 
 
         If T.ProfileID <= 0 Then
