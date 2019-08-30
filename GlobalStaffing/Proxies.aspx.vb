@@ -3,6 +3,10 @@
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
+            If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
             'ajax logic
             Select Case Request.Params("action")
                 Case "saveProxy"

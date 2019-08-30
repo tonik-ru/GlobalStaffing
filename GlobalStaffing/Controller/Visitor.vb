@@ -113,6 +113,10 @@ Public Class Visitor
                     .ResetPassRequired = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("passResetRequired")),
                     .SuperUser = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("SuperUser"))
                 }
+
+                If User.TwoFactorKeyID = "" Then
+                    DeviceAuthorized = False
+                End If
         End Select
 
         If errorOut = "" Then

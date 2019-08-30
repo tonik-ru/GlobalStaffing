@@ -118,6 +118,7 @@ function gridEditRow(element, id, cloneFromId, size) {
             width: popSize,
             customclass: "editModule gridEdit",
             title: title,
+            modal: true,
             onOpen: function () {
                 var load = el.getAttribute("data-load");
                 if (load != undefined && load != null) {
@@ -229,8 +230,28 @@ function getProfileBankAccounts(profileID) {
                         document.getElementById("btnAddBank").setAttribute("disabled", "disabled");
                 },
                 error: function (data) {
-                    let error = JSON.parse(data.responseText);
-                    alert(error);
+                    var errorBox = document.getElementById("popupProfileEditError");
+                    var errorData = JSON.parse(data.responseText);
+                    if (errorBox) {
+                        var text = "";
+                        for (let i = 0; i < errorData.length; i++) {
+                            text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+                            var eID = errorData[i].ID;
+                            if (eID != null && eID != "critical") {
+                                console.log(eID)
+                                if (document.getElementsByName(eID)[0]) {
+                                    document.getElementsByName(eID)[0].classList.add("error");
+                                }
+                            }
+                        }
+
+                        if (errorBox.querySelector(".alert")) {
+                            errorBox.querySelector(".alert").remove();
+                        }
+                        errorBox.style.display = 'block';
+                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
+                        $(errorBox).prepend(contentEr)
+                    }
                 }
             });
         });

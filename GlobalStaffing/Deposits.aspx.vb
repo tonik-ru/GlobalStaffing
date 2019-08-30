@@ -18,6 +18,10 @@ Public Class Deposits
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
+            If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
             If Context.Items("ajaxProcessed") = 1 Then
                 Exit Sub
             End If
@@ -157,6 +161,10 @@ Public Class Deposits
 
     Private Sub Transactions_Init(sender As Object, e As EventArgs) Handles Me.Init
         Try
+            If Context.Session.Item("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
             If Request.Params("action") <> "" Then
                 'ajax logic
 

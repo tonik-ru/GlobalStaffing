@@ -9,6 +9,10 @@ Public Class Users
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
+            If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
             Dim html As New StringBuilder
 
             Select Case Request.Params("action")

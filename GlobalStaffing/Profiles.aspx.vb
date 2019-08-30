@@ -122,8 +122,10 @@ Public Class Profiles
                 list = SessionBasket.ExchangeBankAccounts(ExchangeID, apiK, secretKey, Proxy)
             Catch ex As Exception
             End Try
+            output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">< couldn't retrieve ></option>"
+        Else
+            output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">none</option>"
         End If
-        output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">none</option>"
         If list IsNot Nothing Then
             For Each a As DataItem In list
                 output &= "<option value='" & a.ID & "' " & If(SelectedValue = a.ID, "selected", "") & ">" & a.Value & "</option>"
@@ -197,6 +199,7 @@ Public Class Profiles
             walletButton = "<button id='butPrivateToken' type='button' onclick='copyTextToClipboard(this,""" & R("destinationWallet").ToString & """)' class='btn btn-primary'>Copy</button>"
         End If
 
+        html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-6 col-sm-12'>")
 
@@ -408,12 +411,16 @@ Public Class Profiles
                 If String.IsNullOrEmpty(APIKey) = False Then errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Withdrawal API Key is not applicable"})
                 If String.IsNullOrEmpty(SecretKey) = False Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Withdrawal Secret Key is not applicable"})
             End If
-            If String.IsNullOrEmpty(Wallet) Then
-                errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is required"})
-            Else
-                If Wallet <> "123" AndAlso Common.isValidCoinAddress(CoinCode, Wallet) = False Then
-                    errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is not valid"})
+            If Wallet.Contains("...") = False Then
+                If String.IsNullOrEmpty(Wallet) Then
+                    errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is required"})
+                Else
+                    If Wallet <> "123" AndAlso Common.isValidCoinAddress(CoinCode, Wallet) = False Then
+                        errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is not valid"})
+                    End If
                 End If
+            Else
+                Wallet = ""
             End If
         End If
 
@@ -451,7 +458,7 @@ Public Class Profiles
             If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@withdrawSecretKeyID", SecretKey))
             params.Add(New SqlParameter("@withdrawBankID", withdrawBankID))
             params.Add(New SqlParameter("@withdrawProxy", withdrawProxy))
-            params.Add(New SqlParameter("@destinationWallet", Wallet))
+            If String.IsNullOrEmpty(Wallet) = False Then params.Add(New SqlParameter("@destinationWallet", Wallet))
             params.Add(New SqlParameter("@toCoinCode", CoinCode))
             params.Add(New SqlParameter("@fiatLimit7day", Limit7))
             params.Add(New SqlParameter("@fiatLimit30day", Limit30))

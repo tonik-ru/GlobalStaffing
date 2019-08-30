@@ -148,7 +148,7 @@ Public Class Login
         End If
 
         Dim authenticator As New TwoFactorAuthenticator
-        Dim result As SetupCode = authenticator.GenerateSetupCode("GlobalStaffing", "Login", V.User.TwoFactorKeyID, 300, 300)
+        Dim result As SetupCode = authenticator.GenerateSetupCode("GlobalStaffing", "GlobalStaffing", V.User.TwoFactorKeyID, 300, 300)
 
         If qrNeeded Then
             imgQR.ImageUrl = result.QrCodeSetupImageUrl

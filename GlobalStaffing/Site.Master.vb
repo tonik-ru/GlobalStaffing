@@ -9,6 +9,10 @@ Public Class SiteMaster
     Public isMobile As Boolean = False 'make it work like on sce
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
+        If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+            Throw New Exception("Session Expired")
+        End If
+
         If Request.QueryString("logoff") = "1" Then
             SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
             SessionBasket.CurrentVisitor.User = Nothing
@@ -104,6 +108,10 @@ Public Class SiteMaster
     Public Sub ShowSystemError(text As String)
         If text.Contains("ThreadAbortException") Then
             Exit Sub
+        End If
+
+        If text.Contains("Session Expired") Then
+            text = "Session Expired"
         End If
 
         If Request.Params("action") <> "" Then

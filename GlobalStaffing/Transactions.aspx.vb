@@ -16,7 +16,7 @@ Public Class Transactions
 
             entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet
             availableFunds = FormatCurrency(SessionBasket.AvailableFunds)
-            walletFunds = FormatCurrency(SessionBasket.ExchangeBalances().FirstOrDefault(Function(x) x.ID = "usdcWallet")?.Value)
+            walletFunds = "<a href='https://etherscan.io/address/" & SessionBasket.CurrentVisitor.ActiveCustomer?.EntryWallet & "' target='_blank'><span style='color:#767c8c' >" & FormatCurrency(SessionBasket.ExchangeBalances().FirstOrDefault(Function(x) x.ID = "usdcWallet")?.Value) & "</span></a>"
             Master.ClearErrors()
 
             Dim DT As DataTable = Nothing
@@ -280,10 +280,10 @@ Public Class Transactions
                     "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Invoice</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">PO</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Receipient</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Recipient</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Status</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">From</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">To</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Sent</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Received</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Fees</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Coin</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Balance</th>" &
@@ -383,7 +383,11 @@ Public Class Transactions
     Private Function ProcessingState(State As GlobalStaffingCrypto.ExchangeTaskState) As String
         Select Case State
             Case GlobalStaffingCrypto.ExchangeTaskState.New
-                Return "<div class='progress'><div Class='progress-bar' style='width:10%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Transfer Started</span>"
+                Return "<div class='progress'><div Class='progress-bar' style='width:5%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Transfer Started</span>"
+            Case GlobalStaffingCrypto.ExchangeTaskState.PreparingIntermediate
+                Return "<div class='progress'><div Class='progress-bar' style='width:10%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Preparing Wallet</span>"
+            Case GlobalStaffingCrypto.ExchangeTaskState.PreparingDone
+                Return "<div class='progress'><div Class='progress-bar' style='width:15%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Preparing Transfer</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.ReadyForWalletTransfer
                 Return "<div class='progress'><div Class='progress-bar' style='width:20%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Transferring to Wallet</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWallet
@@ -399,9 +403,11 @@ Public Class Transactions
             Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
                 Return "<div class='progress'><div Class='progress-bar' style='width:80%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Waiting to Withdraw to Bank</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated
-                Return "<div class='progress'><div Class='progress-bar' style='width:95%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Withdrawing to Bank</span>"
+                Return "<div class='progress'><div Class='progress-bar' style='width:90%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Withdrawing to Bank</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.Complete
-                Return "Complete"
+                Return "<div class='progress'><div Class='progress-bar' style='width:95%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Completing Transfer</span>"
+            Case GlobalStaffingCrypto.ExchangeTaskState.FinalSendingFromImmediate
+                Return "<div class='progress'><div Class='progress-bar' style='width:95%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Completing Transfer</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.Cancelled
                 Return "Cancelled"
             Case Else
@@ -412,6 +418,10 @@ Public Class Transactions
 
     Private Sub Transactions_Init(sender As Object, e As EventArgs) Handles Me.Init
         Try
+            If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
             If Request.Params("action") <> "" Then
                 'ajax logic
 
