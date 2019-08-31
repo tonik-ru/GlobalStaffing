@@ -17,7 +17,9 @@ Public Class Form1
                                                                                  Return False
                                                                              End Function
         'Dim key = GlobalStaffingService.Service1.SaveVaultString("52F5FA0A45A4FDF5AB45D0E26D70E97C517371002B6DDBED16D97A71CDBFC14E")
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler))
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler))
+        Dim result = Await Crypto.GetExchangeStatusAsync(50).ConfigureAwait(False)
+
     End Sub
 
     Private Sub btnRun_Click(sender As Object, e As EventArgs) Handles btnRun.Click

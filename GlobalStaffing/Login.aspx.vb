@@ -29,7 +29,7 @@ Public Class Login
             End If
 
         Catch ex As Exception
-            Master.ShowSystemError(ex.ToString)
+            Master.ShowSystemError(ex)
         End Try
     End Sub
 
@@ -52,7 +52,7 @@ Public Class Login
                 divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & errors & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
             End If
         Catch ex As Exception
-            Master.ShowSystemError(ex.ToString)
+            Master.ShowSystemError(ex)
         End Try
     End Sub
 
@@ -72,7 +72,7 @@ Public Class Login
             If errors = "" Then
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
-                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@customerID", 0))
                 params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
                 params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(txtPasswordN.Text, Common.Key)))
                 params.Add(New SqlParameter("@passResetRequired", 0))
@@ -93,7 +93,7 @@ Public Class Login
                 divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & errors & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
             End If
         Catch ex As Exception
-            Master.ShowSystemError(ex.ToString)
+            Master.ShowSystemError(ex)
         End Try
     End Sub
 
@@ -176,7 +176,7 @@ Public Class Login
 
             End If
         Catch ex As Exception
-            Master.ShowSystemError(ex.ToString)
+            Master.ShowSystemError(ex)
         End Try
     End Sub
 
@@ -212,7 +212,7 @@ Public Class Login
                 CheckCompany()
             End If
         Catch ex As Exception
-            Master.ShowSystemError(ex.ToString)
+            Master.ShowSystemError(ex)
         End Try
     End Sub
 End Class

@@ -4,6 +4,7 @@ Imports System.Web.Script.Serialization
 Public Class Transfer
     Inherits PageBase
 
+    Public walletAddress As String
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
             If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
@@ -87,7 +88,7 @@ Public Class Transfer
                 SessionBasket.PendingTransfer = Nothing
             End If
         Catch ex As Exception
-            Master.ShowSystemError(ex.ToString)
+            Master.ShowSystemError(ex)
         End Try
 
     End Sub
@@ -174,7 +175,7 @@ Public Class Transfer
         DateTime.TryParse(Request.Params(FindKey("txtDate")), T.InvoceDate)
         DateTime.TryParse(Request.Params(FindKey("cboPayDate")) & " " & Request.Params(FindKey("cboPayTime")), T.ExecuteDate)
         T.PO = Request.Params(FindKey("txtReference"))
-        T.ReplenishAmount = Request.Params(FindKey("hReplenishAmount"))
+        T.ReplenishAmount = Val(Request.Params(FindKey("hReplenishAmount")))
 
 
         If T.ProfileID <= 0 Then
@@ -232,6 +233,11 @@ Public Class Transfer
                     Dim rows As DataRow() = SessionBasket.Addresses.Select("id=" & Val(Profile("addressID").ToString))
                     If rows(0)("triggerID").ToString = "" Then
                         errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Agreement URL is missing"})
+                    End If
+                End If
+                If errors.Count = 0 Then
+                    If Common.isValidCoinAddress("USDC", Profile("destinationWallet").ToString) = False Then
+                        errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Wallet Address is invalid"})
                     End If
                 End If
             End If
@@ -313,6 +319,7 @@ Public Class Transfer
                 Dim pRow As DataRow = rows(0)
 
                 txtCoin.Text = pRow("toCoinCode") & " - " & Microsoft.VisualBasic.Right(pRow("destinationWallet").ToString, 4)
+                walletAddress = pRow("destinationWallet").ToString
 
 
                 If pRow("withdrawExchangeID").ToString <> "" Then
@@ -369,7 +376,7 @@ Public Class Transfer
 
             ScreenControl()
         Catch ex As Exception
-            Master.ShowSystemError(ex.ToString)
+            Master.ShowSystemError(ex)
         End Try
     End Sub
 
@@ -402,7 +409,7 @@ Public Class Transfer
             'End If
 
         Catch ex As Exception
-            Master.ShowSystemError(ex.ToString)
+            Master.ShowSystemError(ex)
         End Try
     End Sub
 

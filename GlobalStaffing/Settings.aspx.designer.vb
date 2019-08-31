@@ -176,6 +176,15 @@ Partial Public Class Settings
     Protected WithEvents txtSignerEmail As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''chkOutgoinAgreement control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents chkOutgoinAgreement As Global.System.Web.UI.WebControls.CheckBox
+    
+    '''<summary>
     '''txtAPIkey control.
     '''</summary>
     '''<remarks>

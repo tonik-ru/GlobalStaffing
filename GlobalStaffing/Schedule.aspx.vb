@@ -60,7 +60,7 @@ Public Class Schedule
                 phList.Controls.Add(New LiteralControl(html.ToString))
             End If
         Catch ex As Exception
-            Master.ShowSystemError(ex.ToString)
+            Master.ShowSystemError(ex)
         End Try
 
     End Sub

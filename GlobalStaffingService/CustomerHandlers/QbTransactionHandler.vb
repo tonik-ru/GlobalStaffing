@@ -62,7 +62,8 @@ Public Class QbTransactionHandler
                     Await UpdateAccountingCustomer(syncOrder.Customer.Type, syncOrder.coinId, syncOrder.Customer.AccountingCustomer).ConfigureAwait(False)
                 End If
 
-                updateParams.Add(New SqlParameter("@accountingID ", id))
+                updateParams.Add(New SqlParameter("@accountingID", id))
+                updateParams.Add(New SqlParameter("@accountingError", ""))
             Catch ex As Exception
                 errorMsg = ex.Message
                 If Not Unauthorized(ex.Message) Then
@@ -91,7 +92,8 @@ Public Class QbTransactionHandler
                                                                                , syncOrder.Customer.AccountingProxy)
                 Dim id = qbOnline.InsertPurchaseOrder(qbClient, syncOrder)
 
-                updateParams.Add(New SqlParameter("@accountingID ", id))
+                updateParams.Add(New SqlParameter("@accountingID", id))
+                updateParams.Add(New SqlParameter("@accountingError", ""))
             Catch ex As Exception
                 errorMsg = ex.Message
                 If Not Unauthorized(ex.Message) Then
@@ -141,7 +143,8 @@ Public Class QbTransactionHandler
             End Try
 
             If Not String.IsNullOrEmpty(accountingId) Then
-                updateParams.Add(New SqlParameter("@accountingID ", accountingId)) ' $"Sale:{saleId},Expence:{expenceId}"))
+                updateParams.Add(New SqlParameter("@accountingID", accountingId)) ' $"Sale:{saleId},Expence:{expenceId}"))
+                updateParams.Add(New SqlParameter("@accountingError", ""))
             End If
 
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvoice", updateParams.ToArray()).ConfigureAwait(False)

@@ -26,6 +26,8 @@ Public Class Customer
     Public Property ExchangeApiKey As String
     Public Property ExchangeSecretKeyID As String
     Public Property ExchangeProxy As String
+    Public Property OutgoingAgreements As Boolean
+    Public Property TimeStamp As Int64
 
     Public Property Permission As UserPermission
     Public Property PreferedCustomer As Boolean

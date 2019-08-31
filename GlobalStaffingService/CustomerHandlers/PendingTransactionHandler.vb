@@ -258,6 +258,7 @@ Public Class PendingTransactionHandler
                 Throw New Exception("Cannot to create a wallet on intermediate profile")
             End If
 
+            pLst.Clear()
             pLst.Add(New SqlParameter("@id", ip.ID))
             pLst.Add(New SqlParameter("@entryWallet", ip.entryWallet))
             pLst.Add(New SqlParameter("@privateKeyID", ip.privateKeyID))

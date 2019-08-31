@@ -858,7 +858,7 @@ namespace QbOnline
                     Line line = new Line();
                     line.DetailType = LineDetailTypeEnum.AccountBasedExpenseLineDetail;
                     line.DetailTypeSpecified = true;
-                    line.Amount = (syncOrder.OrderItems.Sum(i => i.Amount) + syncOrder.Tax - syncOrder.Discount) / 100 * syncOrder.ExchangeFee;
+                    line.Amount = Math.Floor((syncOrder.OrderItems.Sum(i => i.Amount) + syncOrder.Tax - syncOrder.Discount) / 100 * syncOrder.ExchangeFee *100)/ 100;
                     line.AmountSpecified = true;
                     line.Description = ExchangeFee;
 

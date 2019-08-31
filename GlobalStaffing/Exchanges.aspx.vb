@@ -32,7 +32,7 @@
             phList.Controls.Add(New LiteralControl(html.ToString))
 
         Catch ex As Exception
-            Master.ShowSystemError(ex.ToString)
+            Master.ShowSystemError(ex)
         End Try
     End Sub
 

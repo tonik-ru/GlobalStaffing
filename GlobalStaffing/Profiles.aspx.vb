@@ -10,6 +10,10 @@ Public Class Profiles
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
+            If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
             Dim html As New StringBuilder
 
             types = SessionBasket.ProfileTypes
@@ -56,7 +60,12 @@ Public Class Profiles
                     Response.End()
                 Case "wyreBank"
                     Response.Clear()
-                    CreateNewWireBank
+                    CreateNewWireBank()
+                    Response.End()
+                Case "checkProxy"
+                    Dim ret As Boolean = SessionBasket.ProxyCheck(Request.Params("value"))
+                    Response.Clear()
+                    Response.Write(ret.ToString)
                     Response.End()
             End Select
             If String.IsNullOrEmpty(Request.Params("action")) = False Then
@@ -91,7 +100,7 @@ Public Class Profiles
                 phList.Controls.Add(New LiteralControl(html.ToString))
             End If
         Catch ex As Exception
-            Master.ShowSystemError(ex.ToString)
+            Master.ShowSystemError(ex)
         End Try
 
     End Sub
@@ -173,6 +182,7 @@ Public Class Profiles
             "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
             "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ", 0, 980)"" data-load=""profilesEditXtra()"">Edit</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), -1," & R("id") & ", 980)"" data-load=""profilesEditXtra()"">Clone</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>" &
             "                        </div>" &
@@ -186,7 +196,11 @@ Public Class Profiles
     Private Function BuildEditPopup() As String
         Dim DT As DataTable = SessionBasket.Profiles
         Dim R As DataRow = Nothing
-        If Request.Params("id") <> "-1" AndAlso Request.Params("id") <> "" Then R = DT.Select("id=" & Request.Params("id"))(0)
+        If Request.Params("id") <> "-1" AndAlso Request.Params("id") <> "" Then
+            R = DT.Select("id=" & Request.Params("id"))(0)
+        ElseIf Val(Request.Params("clonefromid")) > 0 Then
+            R = DT.Select("id=" & Request.Params("clonefromid"))(0)
+        End If
         If R Is Nothing Then
             R = DT.NewRow
         End If
@@ -205,12 +219,12 @@ Public Class Profiles
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>")
         For Each rowA As DataRow In dtAddresses.Select("type=1")
-            html.Append("<option value='" & rowA("id") & "' " & If(R("addressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") '& If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
+            html.Append("<option value='" & rowA("id") & "' " & If(Request.Params("id") <> "-1" AndAlso R("addressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") '& If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Public Recipient:</label><div class='col-sm-9'><select id='cboPublicAddress' name='cboPublicAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>")
         For Each rowA As DataRow In dtAddresses.Select("type=2")
-            html.Append("<option value='" & rowA("id") & "' " & If(R("publicAddressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") ' & If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
+            html.Append("<option value='" & rowA("id") & "' " & If(Request.Params("id") <> "-1" AndAlso R("publicAddressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") ' & If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
@@ -226,7 +240,7 @@ Public Class Profiles
         Next
         html.Append("</select></div></div>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'><div class='d-flex'><div class='input_extrabtn'><a href='#'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a><input type='text' id='txtWallet' name='txtWallet' class='form-control" & If(walletButton <> "", " mr-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'><div class='d-flex'><div class='input_extrabtn'>" & If(walletButton <> "", "<a href='https://etherscan.io/address/" & R("destinationWallet").ToString & "'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' class='form-control" & If(walletButton <> "", " mr-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Special Transfer:</label><div class='col-sm-9'> <div class='form-check'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1' " & If(Common.ConvertBoolean(R("useIntermediate")), " checked='checked' ", "") & "'/></div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Auto Replenish:</label><div class='col-sm-9'> <div class='form-check'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "'/></div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>7-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit7' name='txtLimit7' class='form-control' value='" & Math.Floor(Val(R("fiatLimit7day").ToString) * 100) / 100 & "'/></div></div>")
@@ -475,14 +489,22 @@ Public Class Profiles
             params.Add(New SqlParameter("@accountingCompanySale", accountingCompanySale))
             params.Add(New SqlParameter("@accountingCompanySaleProxy", accountingCompanySaleProxy))
 
-            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
+            Dim DT As DataTable = SessionBasket.Profiles
+            Dim rows As DataRow() = DT.Select("id=" & Id)
+            If rows.Count > 0 Then
+                params.Add(New SqlParameter("@versionStamp", rows(0).Item("timeStamp")))
+            Else
+                params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+            End If
+
+            DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
             Id = DT.Rows(0).Item("id") 'refresh if new record
 
             SessionBasket.Profiles = Nothing
 
             If TypeID > 0 Then 'not delete
                 DT = SessionBasket.Profiles
-                Dim rows As DataRow() = DT.Select("id=" & Id)
+                rows = DT.Select("id=" & Id)
                 If rows.Count > 0 Then
                     Response.Write(BuildGridRow(rows(0), newRow))
                 End If

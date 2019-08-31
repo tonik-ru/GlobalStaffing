@@ -84,6 +84,7 @@ Public Class Visitor
                         .ExchangeApiKey = R.Item("exchangeApiKey").ToString,
                         .ExchangeSecretKeyID = R.Item("exchangeSecretKeyID").ToString,
                         .ExchangeProxy = R.Item("exchangeProxy").ToString,
+                        .OutgoingAgreements = Common.ConvertBoolean(R("outgoingAgreements")),
                         .PreferedCustomer = Common.ConvertBoolean(R.Item("PreferedCustomer")),
                         .Coins = New List(Of KeyValuePair(Of String, DataItem)),
                         .Permission = New UserPermission With {
@@ -93,7 +94,8 @@ Public Class Visitor
                             .AllowTransfer = Common.ConvertBoolean(R.Item("AllowTransfer")),
                             .AllowInternalInvoices = Common.ConvertBoolean(R.Item("allowInternalInvoices")),
                             .AllowUsers = Common.ConvertBoolean(R.Item("allowUsers"))
-                        }
+                        },
+                        .TimeStamp = R.Item("timeStamp").ToString
                     }
 
                     For Each rr As DataRow In DS.Tables(2).Select("customerID=" & C.ID)

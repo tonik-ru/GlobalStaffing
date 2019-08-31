@@ -45,7 +45,7 @@
 	                    <label for="colFormLabel" class="col-sm-2 col-form-label">To:</label>
 	                    <div class="col-sm-10">
                             <div class="input_extrabtn">
-                                <a href="#"><svg class="icon-eye"><use xlink:href="/content/icons/icons.svg#icon-eye"></use></svg>View</a>
+                                <a href="https://etherscan.io/address/<%=walletAddress%>" target="_blank"><svg class="icon-eye"><use xlink:href="/content/icons/icons.svg#icon-eye"></use></svg>View</a>
                                 <asp:TextBox ID="txtCoin" runat="server" CssClass="form-control" Enabled="False"></asp:TextBox> 
                             </div>
 	                    </div>

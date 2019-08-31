@@ -135,6 +135,10 @@
                     <label for="txtSignerEmail">Signer Email:</label>
                     <asp:TextBox ID="txtSignerEmail" runat="server" CssClass="form-control"></asp:TextBox>
                 </div>
+                <div class="form-group">
+                    <asp:CheckBox runat="server" id="chkOutgoinAgreement" Text ="&nbsp;Outgoing Agreements" />
+
+                </div>
                 <hr /><br />
                 <div class="form-group">
                     <label for="txtAPIkey">Coinbase API key:</label>

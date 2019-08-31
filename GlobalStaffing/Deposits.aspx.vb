@@ -123,7 +123,7 @@ Public Class Deposits
 
 
         Catch ex As Exception
-            Master.ShowSystemError(ex.ToString)
+            Master.ShowSystemError(ex)
         End Try
     End Sub
 
@@ -180,7 +180,7 @@ Public Class Deposits
                 Exit Sub
             End If
         Catch ex As Exception
-            Master.ShowSystemError(ex.ToString)
+            Master.ShowSystemError(ex)
         End Try
     End Sub
 

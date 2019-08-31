@@ -81,7 +81,7 @@ Public Class Settings
                 hActionValue2.Value = ""
             End If
         Catch ex As Exception
-            Master.ShowSystemError(ex.ToString)
+            Master.ShowSystemError(ex)
         End Try
     End Sub
 
@@ -117,6 +117,7 @@ Public Class Settings
             txtExchangeSecret.Attributes("placeholder") = "<hidden>"
         End If
         txtExchangeProxy.Text = C.ExchangeProxy
+        chkOutgoinAgreement.Checked = C.OutgoingAgreements
 
 
         If C.AccountingTokenPublic <> "" Then
@@ -193,6 +194,7 @@ Public Class Settings
 
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", C.ID))
+        params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
         params.Add(New SqlParameter("@entryWallet", txtWallet.Text))  'TODO: validate wallet type
         params.Add(New SqlParameter("@tempWallet", txtTempWallet.Text))  'TODO: validate wallet type
         If keyID <> "" Then
@@ -223,6 +225,11 @@ Public Class Settings
             params.Add(New SqlParameter("@exchangeSecretKeyID", exchangeSecretKeyID))
             C.ExchangeSecretKeyID = exchangeSecretKeyID
         End If
+        If chkOutgoinAgreement.Checked Then
+            params.Add(New SqlParameter("@outgoingAgreements", 1))
+        Else
+            params.Add(New SqlParameter("@outgoingAgreements", 0))
+        End If
 
         C.EntryWallet = txtWallet.Text
         C.TempWallet = txtTempWallet.Text
@@ -235,11 +242,13 @@ Public Class Settings
         C.Proxy = txtProxy.Text
         C.ExchangeApiKey = txtExchangeAPIKey.Text
         C.ExchangeProxy = txtExchangeProxy.Text
+        C.OutgoingAgreements = chkOutgoinAgreement.Checked
 
         SessionBasket.Visitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor
 
-        DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+        C.TimeStamp = DT.Rows(0).Item("timeStamp")
 
         CType(Page.Master, SiteMaster).ShowInfo("Save Successful")
     End Sub

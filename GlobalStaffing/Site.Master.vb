@@ -105,13 +105,17 @@ Public Class SiteMaster
     Public Sub ClearErrors()
         divError.Controls.Clear()
     End Sub
-    Public Sub ShowSystemError(text As String)
+    Public Sub ShowSystemError(ex As Exception)
+        Dim text As String = ex.ToString
+
         If text.Contains("ThreadAbortException") Then
             Exit Sub
         End If
 
         If text.Contains("Session Expired") Then
             text = "Session Expired"
+        ElseIf text.Contains("outdated.") Then
+            text = ex.Message
         End If
 
         If Request.Params("action") <> "" Then
