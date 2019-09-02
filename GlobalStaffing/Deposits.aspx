@@ -73,8 +73,11 @@
                         <div class="depoQRPopup">
                             <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="/?action=qrimg" width="205" height="205"/></div>
                             <div class="qrDepoInfo">
-                                <span class="qrDepoInst">Scan the QR-code to deposit the funds or use the address below.</span>
-                                <span class="qrDepoAddressTtl"><b>Payment Address:</b></span>
+                                <span class="qrDepoInst">Scan the QR-code to deposit the funds or<br>use the address below.</span>
+                                <span class="qrDepoAddressTtl">
+                                    <b>Payment Address:</b>
+                                    <a href="#" class="link-icon"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Open Wallet</a>
+                                </span>
                                 <input id="divAddress" class="qrDepoAddress" value="<%=tempWallet %>" readonly onclick="clipBoard(this)" />
                             </div>
                             <div class="dep_wallet_pending d-block w100">
