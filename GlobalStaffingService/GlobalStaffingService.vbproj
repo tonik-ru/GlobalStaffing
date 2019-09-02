@@ -126,6 +126,7 @@
     </Compile>
     <Compile Include="CustomerHandlers\TempWalletHandler.vb" />
     <Compile Include="Attributes\WorkingPeriodAttribute.vb" />
+    <Compile Include="Transaction.vb" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="My Project\Resources.resx">

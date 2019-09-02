@@ -1,0 +1,71 @@
+﻿Public Class Transaction
+    Public Sub New(CN As SqlClient.SqlConnection, R As DataRow)
+        id = GlobalStaffing.Common.ConvertInteger(R("id"))
+        ScheduleID = GlobalStaffing.Common.ConvertInteger(R("scheduleID"))
+        ParentTxID = GlobalStaffing.Common.ConvertInteger(R("parentTransactionID"))
+        profileID = GlobalStaffing.Common.ConvertInteger(R("destinationProfileID"))
+        fromAddress = GlobalStaffing.Common.ConvertString(R("fromWallet"))
+        toAddress = GlobalStaffing.Common.ConvertString(R("toWallet"))
+        fromCoinCode = GlobalStaffing.Common.ConvertString(R("fromCoinCode"))
+        toCoinCode = GlobalStaffing.Common.ConvertString(R("toCoinCode"))
+        fromAmount = GlobalStaffing.Common.ConvertDecimal(R("fromAmount"))
+        fromAmountFiat = GlobalStaffing.Common.ConvertDecimal(R("fromAmountFiat"))
+        toAmount = GlobalStaffing.Common.ConvertDecimal(R("toAmount"))
+        toAmountFiat = GlobalStaffing.Common.ConvertDecimal(R("toAmountFiat"))
+        txID = GlobalStaffing.Common.ConvertString(R("txID"))
+        confirmStatus = GlobalStaffing.Common.ConvertInteger(R("confirmStatus"))
+        confirmDate = GlobalStaffing.Common.ConvertDate(R("confirmDate"))
+        type = GlobalStaffing.Common.ConvertInteger(R("type"))
+        createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
+        notes = GlobalStaffing.Common.ConvertString(R("notes"))
+        externalPrivateInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalPrivateInvoiceID"))
+        externalPublicInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalPublicInvoiceID"))
+        externalSalesInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalSalesInvoiceID"))
+        internalInvoiceID = GlobalStaffing.Common.ConvertInteger(R("internalInvoiceID"))
+        name = GlobalStaffing.Common.ConvertString(R("name"))
+        invoice = GlobalStaffing.Common.ConvertString(R("invoice"))
+        po = GlobalStaffing.Common.ConvertString(R("po"))
+        transactionSpeed = GlobalStaffing.Common.ConvertInteger(R("transactionSpeeed"))
+        ProfileType = GlobalStaffing.Common.ConvertInteger(R("profileType"))
+        replenishAmountFiat = GlobalStaffing.Common.ConvertDecimal(R("replenishAmountFiat"))
+        Dim exchangeTicketID As Integer = GlobalStaffing.Common.ConvertInteger(R("exchangeTicketID"))
+        Dim agreementID As Integer = GlobalStaffing.Common.ConvertInteger(R("agreementID"))
+        inv = Nothing
+        If externalPrivateInvoiceID > 0 Then
+            inv = New GlobalStaffing.Invoice()
+            inv.Load(CN, externalPrivateInvoiceID, 0)
+        End If
+
+    End Sub
+    Public Property id As Integer
+    Public Property ScheduleID As Integer
+    Public Property ParentTxID As Integer
+    Public Property profileID As Integer
+    Public Property fromAddress As String
+    Public Property toAddress As String
+    Public Property fromCoinCode As String
+    Public Property toCoinCode As String
+    Public Property fromAmount As Decimal
+    Public Property fromAmountFiat As Decimal
+    Public Property toAmount As Decimal
+    Public Property toAmountFiat As Decimal
+    Public Property txID As String
+    Public Property confirmStatus As Integer
+    Public Property confirmDate As Date
+    Public Property type As Integer
+    Public Property createDate As Date
+    Public Property notes As String
+    Public Property externalPrivateInvoiceID As Integer
+    Public Property externalPublicInvoiceID As Integer
+    Public Property externalSalesInvoiceID As Integer
+    Public Property internalInvoiceID As Integer
+    Public Property name As String
+    Public Property invoice As String
+    Public Property po As String
+    Public Property transactionSpeed As Integer
+    Public Property ProfileType As Integer
+    Public Property replenishAmountFiat As Decimal
+    Public Property inv As GlobalStaffing.Invoice
+    Public Property exchangeTicketID As Integer
+    Public Property agreementID As Integer
+End Class
