@@ -389,7 +389,8 @@ Public Class Transfer
             Select Case Profile("type")
                 Case 1 'wallet to wallet
                     hExchangeFee.Value = 0 + (speed * 0.5) 'SessionBasket.CurrentVisitor.Customer.ExchangeFee
-                    hNetworkFee.Value = 0.25
+                    Dim gasPrice As Decimal = Math.Floor(SessionBasket.RecommendedGasPrice * 3 * 100) / 100
+                    hNetworkFee.Value = gasPrice * If(Common.ConvertBoolean(Profile("useIntermediate")), 4, 3)
                 Case Else
                     hExchangeFee.Value = SessionBasket.CurrentVisitor.ActiveCustomer.ExchangeFee + (speed * 0.5)
                     hNetworkFee.Value = 2
@@ -520,13 +521,13 @@ Public Class Transfer
 
 
                 Dim client As New TokensExchangeService.TokensExchangeServiceClient
-                Dim res As String = client.GetEstimatedFinishDate(T.Amount, Val(Request.Params("urgency") + 1))
-                Dim x As DateTime
-                If DateTime.TryParse(res, x) Then
-                    Dim span As New TimeSpan(x.Ticks)
-                    span = span.Subtract(New TimeSpan(Now.Ticks))
-                    params.Add(New SqlParameter("@timeToComplete", span.Ticks))
+                Dim res As DateTime = client.GetEstimatedFinishDate(T.Amount, Val(Request.Params("urgency") + 1))
+                Dim span As New TimeSpan(res.Ticks)
+                span = span.Subtract(New TimeSpan(Now.Ticks))
+                If Common.ConvertBoolean(Profile.Item("useIntermediate")) Then
+                    span = span.Add(New TimeSpan(0, 30, 0))
                 End If
+                params.Add(New SqlParameter("@timeToComplete", span.Ticks))
 
 
                 DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)

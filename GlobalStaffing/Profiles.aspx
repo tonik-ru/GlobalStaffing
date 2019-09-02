@@ -165,7 +165,23 @@
                         }
                     },
                     error: function (data) {
-                        alert(data)
+                        popup.querySelector(".loadingAnimation").remove();
+                        let error = JSON.parse(data.responseText);
+                        let errorBox = popup.querySelector("#errorMessage");
+                        if (errorBox) { errorBox.innerHTML = ""; }
+                        error.forEach(function (el) {
+                            if (el != null && el.ID != "critical") {
+                                document.getElementById(el.ID).classList.add("error");
+                                if (errorBox) {
+                                    errorBox.innerHTML += "<span>" + el.Value + "</span>";
+                                }
+                            }
+                            else if (el != null && el.ID == "critical") {
+                                alert(el.Value);
+                            }
+
+                        });
+                        overlayBox.setsize();
                     }
                 });
             });

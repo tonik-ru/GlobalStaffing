@@ -486,9 +486,9 @@ function traInvoiceAmountCalc(x) {
                 var exFee = parseFloat(document.getElementById("hExchangeFee").value) || 0;
                 var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
                 var exFeeValue = (parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee / 100;
-                if (exFeeValue < 6) {
+                /*if (exFeeValue < 6) {
                     netFee = netFee + 6;
-                }
+                }*/
                 netFeeInputBox.value = netFee;
                 exFeeInUSD.innerHTML = formatter.format(exFeeValue);
                 var fees = exFeeValue + parseFloat(netFee);
@@ -524,9 +524,9 @@ function traInvoiceAmountCalc(x) {
             var exFee = parseFloat(document.getElementById("hExchangeFee").value) || 0;
             var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
             var exFeeValue = (parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee / 100;
-            if (exFeeValue < 6) {
+            /*if (exFeeValue < 6) {
                 netFee = netFee + 6;
-            }
+            }*/
             netFeeInputBox.value = netFee;
             exFeeInUSD.innerHTML = formatter.format(exFeeValue);
             var fees = exFeeValue + parseFloat(netFee);
