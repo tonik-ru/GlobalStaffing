@@ -147,7 +147,9 @@
                     document.querySelector(".grid_tbl_actions.active").classList.remove("active")
                 }
             }, 200);
-            
+
+            loading ? loading.classList.add("visible") : void 0;
+
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
@@ -163,25 +165,30 @@
                             o.innerHTML = "Deactivate";
                             o.setAttribute("onclick", "changeActive(this, " + id + ",0)");
                         }
+                        loading ? loading.classList.remove("visible") : void 0;
                     },
                     error: function (data) {
-                        popup.querySelector(".loadingAnimation").remove();
-                        let error = JSON.parse(data.responseText);
-                        let errorBox = popup.querySelector("#errorMessage");
-                        if (errorBox) { errorBox.innerHTML = ""; }
-                        error.forEach(function (el) {
-                            if (el != null && el.ID != "critical") {
-                                document.getElementById(el.ID).classList.add("error");
-                                if (errorBox) {
-                                    errorBox.innerHTML += "<span>" + el.Value + "</span>";
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var errorBox = document.querySelector(".divError");
+                        var errorData = JSON.parse(data.responseText);
+                        var prevErFields = document.querySelectorAll(".error");
+                        prevErFields.forEach((el) => {
+                            el.classList.remove("error");
+                        });
+                        if (errorBox) {
+                            var text = "";
+                            for (let i = 0; i < errorData.length; i++) {
+                                text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+                                var eID = errorData[i].ID;
+                                if (eID != null && eID != "critical") {
+                                    document.getElementsByName(eID)[0].classList.add("error");
                                 }
                             }
-                            else if (el != null && el.ID == "critical") {
-                                alert(el.Value);
-                            }
-
-                        });
-                        overlayBox.setsize();
+                            errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
+                            setTimeout(function () {
+                                errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }, 100);
+                        }
                     }
                 });
             });

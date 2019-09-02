@@ -115,15 +115,6 @@ Public Class Profiles
             Dim rows As DataRow() = SessionBasket.Profiles.Select("id = " & ID)
             If rows.Count > 0 Then
                 secretKey = rows(0)("withdrawsecretKeyID").ToString
-
-                If secretKey <> "" Then
-                    Dim vault As New VaultClient.DataManager(Nothing) With {
-                                .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                                .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                                .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
-                    secretKey = vault.GetString(0, New VaultClient.StorageKey(secretKey))
-                End If
             End If
         End If
         If secretKey <> "" AndAlso apiK <> "" Then
@@ -131,7 +122,9 @@ Public Class Profiles
                 list = SessionBasket.ExchangeBankAccounts(ExchangeID, apiK, secretKey, Proxy)
             Catch ex As Exception
             End Try
-            output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">< couldn't retrieve ></option>"
+            If list Is Nothing Then
+                output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">< couldn't retrieve ></option>"
+            End If
         Else
             output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">none</option>"
         End If
@@ -240,7 +233,7 @@ Public Class Profiles
         Next
         html.Append("</select></div></div>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'><div class='d-flex'><div class='input_extrabtn'>" & If(walletButton <> "", "<a href='https://etherscan.io/address/" & R("destinationWallet").ToString & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' class='form-control" & If(walletButton <> "", " mr-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'><div class='d-flex'><div class='input_extrabtn'>" & If(walletButton <> "", "<a href='" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & "" & R("destinationWallet").ToString & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' class='form-control" & If(walletButton <> "", " mr-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Special Transfer:</label><div class='col-sm-9'> <div class='form-check'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1' " & If(Common.ConvertBoolean(R("useIntermediate")), " checked='checked' ", "") & "'/></div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Auto Replenish:</label><div class='col-sm-9'> <div class='form-check'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "'/></div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>7-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit7' name='txtLimit7' class='form-control' value='" & Math.Floor(Val(R("fiatLimit7day").ToString) * 100) / 100 & "'/></div></div>")
@@ -259,8 +252,9 @@ Public Class Profiles
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("withdrawapiKey").ToString & "' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secrect Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' " & If(R("withdrawsecretKeyID").ToString <> "", "placeholder='< hidden >'", "") & " /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'>")
-        html.Append("<select id='cboBank' name='cboBank' class='form-control mr-1'>")
-        html.Append(GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, R("withdrawsecretKeyID").ToString, R("withdrawProxy").ToString, R("id").ToString, R("withdrawBankID").ToString))
+        Dim banks As String = GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, R("withdrawsecretKeyID").ToString, R("withdrawProxy").ToString, R("id").ToString, R("withdrawBankID").ToString)
+        html.Append("<select id='cboBank'" & IIf(banks.Contains(">none<") OrElse banks.Contains("couldn't"), " disabled='disabled' ", "") & " name='cboBank' class='form-control mr-1'>")
+        html.Append(banks)
         html.Append("</select><button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-primary d-none'>Add New</button></div> </div></div>")
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>QuickBooks</label><div class='col-sm-9'><br/></div></div>")
@@ -530,8 +524,15 @@ Public Class Profiles
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
 
+        Dim DT As DataTable = SessionBasket.Profiles
+        Dim rows As DataRow() = DT.Select("id=" & ID)
+        If rows.Count > 0 Then
+            params.Add(New SqlParameter("@versionStamp", rows(0).Item("timeStamp")))
+        Else
+            params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+        End If
 
-        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
+        DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
         SessionBasket.Profiles = Nothing
 
         Return True

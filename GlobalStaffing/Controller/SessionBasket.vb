@@ -427,21 +427,26 @@ Public Class SessionBasket
                 cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                 Try
-                    Dim vault As New VaultClient.DataManager(Nothing) With {
-                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
                     Dim secretKey As String
-                    Try
-                        secretKey = vault.GetString(0, New VaultClient.StorageKey(SecretID))
-                    Catch ex As Exception
-                        If ex.ToString.Contains("Length of the data to decrypt is invalid") Then ' might be brand new yet unencrypted key
-                            secretKey = SecretID
-                        Else
-                            Throw New Exception("Error connecting vault", ex)
-                        End If
-                    End Try
+
+                    If SecretID.EndsWith("==") Then
+                        Dim vault As New VaultClient.DataManager(Nothing) With {
+                            .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                            .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                            .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                        Try
+                            secretKey = vault.GetString(0, New VaultClient.StorageKey(SecretID))
+                        Catch ex As Exception
+                            If ex.ToString.Contains("Length of the data to decrypt is invalid") Then ' might be brand new yet unencrypted key
+                                secretKey = SecretID
+                            Else
+                                Throw New Exception("Error connecting vault", ex)
+                            End If
+                        End Try
+                    Else
+                        secretKey = SecretID
+                    End If
 
                     Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
                     Dim res As TokensExchangeService.ListBankAccountsResult = ec.ListBankAccounts(New TokensExchangeService.ListBankAccountsRequest _

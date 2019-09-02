@@ -236,7 +236,7 @@ Public Class Transfer
                     End If
                 End If
                 If errors.Count = 0 Then
-                    If Common.isValidCoinAddress("USDC", Profile("destinationWallet").ToString) = False Then
+                    If Common.isValidCoinAddress(Profile("toCoinCode"), Profile("destinationWallet").ToString) = False Then
                         errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Wallet Address is invalid"})
                     End If
                 End If
@@ -319,7 +319,8 @@ Public Class Transfer
                 Dim pRow As DataRow = rows(0)
 
                 txtCoin.Text = pRow("toCoinCode") & " - " & Microsoft.VisualBasic.Right(pRow("destinationWallet").ToString, 4)
-                walletAddress = pRow("destinationWallet").ToString
+
+                walletAddress = If(pRow("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & pRow("destinationWallet").ToString
 
 
                 If pRow("withdrawExchangeID").ToString <> "" Then
@@ -389,8 +390,8 @@ Public Class Transfer
             Select Case Profile("type")
                 Case 1 'wallet to wallet
                     hExchangeFee.Value = 0 + (speed * 0.5) 'SessionBasket.CurrentVisitor.Customer.ExchangeFee
-                    Dim gasPrice As Decimal = Math.Floor(SessionBasket.RecommendedGasPrice * 3 * 100) / 100
-                    hNetworkFee.Value = gasPrice * If(Common.ConvertBoolean(Profile("useIntermediate")), 4, 3)
+                    Dim gasPrice As Decimal = Math.Floor(SessionBasket.RecommendedGasPrice * 2 * 100) / 100
+                    hNetworkFee.Value = gasPrice * If(Common.ConvertBoolean(Profile("useIntermediate")), 3, 2)
                 Case Else
                     hExchangeFee.Value = SessionBasket.CurrentVisitor.ActiveCustomer.ExchangeFee + (speed * 0.5)
                     hNetworkFee.Value = 2
