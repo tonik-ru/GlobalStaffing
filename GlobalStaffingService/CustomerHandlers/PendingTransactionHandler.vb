@@ -186,7 +186,7 @@ Public Class PendingTransactionHandler
                 End If
                 Dim outputAmount As Decimal = T.inv.TotalNoFees
                 Dim pList As New List(Of SqlParameter)
-                If P.useIntermediate AndAlso toCoin.CoinCode.ToLower <> "btc" Then
+                If P.useIntermediate AndAlso fromCoin.CoinCode.ToLower <> "btc" Then
                     Dim ip As IntermediateProfile = Await PrepareIntermediate(T.id, T.toCoinCode, P, amount)
                     newConfirmStatus = 5
                     Dim te = Await Crypto.SendAsync(T.fromAddress, PrivateKey, ip.entryWallet, fromCoin, amount).ConfigureAwait(False)
