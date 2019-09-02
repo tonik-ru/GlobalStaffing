@@ -84,39 +84,8 @@
                             obj.setAttribute("data-tooltip", "There was a problem with your proxy. Check your proxy and try again.");
                             qTipLoad();
                         }
-
-                        //box.setAttribute("disabled", "disabled");
-                        //parentBox.classList.add("disabled");
                         obj.removeAttribute("disabled");
-                        //obj.innerHTML = "<span>Check</span>";
                     }
-                    //error: function (data) {
-                    //    var errorBox = document.querySelector(".editModuleBody");
-                    //    var errorData = JSON.parse(data.responseText);
-                    //    if (errorBox) {
-                    //        var text = "";
-                    //        for (let i = 0; i < errorData.length; i++) {
-                    //            text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
-                    //            var eID = errorData[i].ID;
-                    //            if (eID != null && eID != "critical") {
-                    //                console.log(eID)
-                    //                if (document.getElementsByName(eID)[0]) {
-                    //                    document.getElementsByName(eID)[0].classList.add("error");
-                    //                }
-                    //            }
-                    //        }
-
-                    //        if (errorBox.querySelector(".alert")) {
-                    //        errorBox.querySelector(".alert").remove();
-                    //        }       
-                    //        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
-                    //        $(errorBox).prepend(contentEr)
-                    //    }
-                    //    parentBox.classList.remove("disabled");
-                    //    box.removeAttribute("disabled");
-                    //    obj.removeAttribute("disabled");
-                    //    obj.innerHTML = "<svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg><span>Save</span>";
-                    //}
                 });
             });
 
