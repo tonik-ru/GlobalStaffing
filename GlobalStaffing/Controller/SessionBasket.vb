@@ -419,48 +419,55 @@ Public Class SessionBasket
         accounts = CType(cache.Retrieve(key, False), List(Of DataItem))
 
         If accounts Is Nothing Then
-            If SecretID = "" Then
-                Return Nothing
-            End If
-
             Try
                 cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                 Try
-                    Dim secretKey As String
+                    accounts = New List(Of DataItem)
 
-                    If SecretID.EndsWith("==") Then
-                        Dim vault As New VaultClient.DataManager(Nothing) With {
+                    If ExchangeID = TokensExchangeService.Exchange.SendWyre Then
+                        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetWithdrawBanks", New SqlParameter() {New SqlParameter("@profileID", APIKey)})
+                        For Each R As DataRow In DT.Rows
+                            accounts.Add(New DataItem With {.ID = R("id"), .Value = R("beneficiaryName")})
+                        Next
+                    Else
+                        If SecretID = "" Then
+                            Return Nothing
+                        End If
+
+                        Dim secretKey As String
+
+                        If SecretID.EndsWith("==") Then
+                            Dim vault As New VaultClient.DataManager(Nothing) With {
                             .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                             .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
                             .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
-                        Try
-                            secretKey = vault.GetString(0, New VaultClient.StorageKey(SecretID))
-                        Catch ex As Exception
-                            If ex.ToString.Contains("Length of the data to decrypt is invalid") Then ' might be brand new yet unencrypted key
-                                secretKey = SecretID
-                            Else
-                                Throw New Exception("Error connecting vault", ex)
-                            End If
-                        End Try
-                    Else
-                        secretKey = SecretID
-                    End If
+                            Try
+                                secretKey = vault.GetString(0, New VaultClient.StorageKey(SecretID))
+                            Catch ex As Exception
+                                If ex.ToString.Contains("Length of the data to decrypt Is invalid") Then ' might be brand new yet unencrypted key
+                                    secretKey = SecretID
+                                Else
+                                    Throw New Exception("Error connecting vault", ex)
+                                End If
+                            End Try
+                        Else
+                            secretKey = SecretID
+                        End If
 
-                    Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
-                    Dim res As TokensExchangeService.ListBankAccountsResult = ec.ListBankAccounts(New TokensExchangeService.ListBankAccountsRequest _
+                        Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
+                        Dim res As TokensExchangeService.ListBankAccountsResult = ec.ListBankAccounts(New TokensExchangeService.ListBankAccountsRequest _
                                                                                                 With {.Exchange = ExchangeID,
                                                                                                       .ExchangeApi = New TokensExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey},
                                                                                                       .Proxy = New TokensExchangeService.ProxyAccount With {.RawData = Proxy}
                                                                                                 })
 
 
-                    accounts = New List(Of DataItem)
-
-                    For Each a As TokensExchangeService.BankAccount In res.Accounts
-                        accounts.Add(New DataItem With {.ID = a.Id, .Value = a.Name})
-                    Next
+                        For Each a As TokensExchangeService.BankAccount In res.Accounts
+                            accounts.Add(New DataItem With {.ID = a.Id, .Value = a.Name})
+                        Next
+                    End If
 
                     cache.Insert(key, accounts, New CreatePolicy(120, True), True, False)
 
@@ -978,6 +985,7 @@ Public Class SessionBasket
         list.Add(New KeyValuePair(Of Byte, String)(2, "Complete"))
         list.Add(New KeyValuePair(Of Byte, String)(3, "Cancelled"))
         list.Add(New KeyValuePair(Of Byte, String)(4, "Processing"))
+        list.Add(New KeyValuePair(Of Byte, String)(5, "Processing Int"))
 
         Web.HttpContext.Current.Items("TransactionStatuses") = list
         Return list
@@ -1038,7 +1046,7 @@ Public Class SessionBasket
             End If
         Next
 
-        'Log(Store, "Object Poll Failed. Key:  " & key)
+        'Log(Store, "Object Poll Failed. Key:   " & key)
 
         Return Nothing
     End Function

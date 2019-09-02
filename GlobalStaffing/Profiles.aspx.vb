@@ -117,6 +117,9 @@ Public Class Profiles
                 secretKey = rows(0)("withdrawsecretKeyID").ToString
             End If
         End If
+        If ExchangeID = TokensExchangeService.Exchange.SendWyre Then
+            apiK = ID
+        End If
         If secretKey <> "" AndAlso apiK <> "" Then
             Try
                 list = SessionBasket.ExchangeBankAccounts(ExchangeID, apiK, secretKey, Proxy)
@@ -248,9 +251,9 @@ Public Class Profiles
         html.Append("<option value='2' " & If(R("withdrawExchangeID").ToString = "2", " selected='selected' ", "") & ">Coinbase</Option>")
         html.Append("<option value='3' " & If(R("withdrawExchangeID").ToString = "3", " selected='selected' ", "") & ">SendWyre</Option>")
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Proxy:</label><div class='col-sm-9'><input type='text' id='txtProxy' name='txtProxy' class='form-control' value='" & R("withdrawProxy").ToString & "' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("withdrawapiKey").ToString & "' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secrect Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' " & If(R("withdrawsecretKeyID").ToString <> "", "placeholder='< hidden >'", "") & " /></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' onclick='profTestProxy(this,""txtProxy"")' data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a><input type='text' id='txtProxy' name='txtProxy' class='form-control' value='" & R("withdrawProxy").ToString & "' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("withdrawapiKey").ToString & "' onChange='' /></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secrect Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' onChange='' " & If(R("withdrawsecretKeyID").ToString <> "", "placeholder='< hidden >'", "") & " /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'>")
         Dim banks As String = GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, R("withdrawsecretKeyID").ToString, R("withdrawProxy").ToString, R("id").ToString, R("withdrawBankID").ToString)
         html.Append("<select id='cboBank'" & IIf(banks.Contains(">none<") OrElse banks.Contains("couldn't"), " disabled='disabled' ", "") & " name='cboBank' class='form-control mr-1'>")
@@ -259,7 +262,7 @@ Public Class Profiles
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>QuickBooks</label><div class='col-sm-9'><br/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Company:</label><div class='col-sm-9'>   <div class='d-flex'><input type='text' id='txtSalesQB' name='txtSalesQB' class='form-control mr-1' value='" & R("accountingCompanySale").ToString & "' " & If(R("accountingCompanySale").ToString <> "", " readonly='readonly' ", "") & " data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'/><button id='butPrivateToken' type='button' onclick='getQBURL(" & Request.Params("id") & ")' class='btn btn-primary'>" & If(R("accountingCompanySale").ToString <> "", "Refresh", "Get") & " Token</button></div>     </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' onclick='profTestProxy(this)' data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a> <input type='text' id='txtSalesQBproxy' name='txtSalesQBproxy' class='form-control' value='" & R("accountingCompanySaleProxy").ToString & "'/></div> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' onclick='profTestProxy(this,""txtSalesQBproxy"")' data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a> <input type='text' id='txtSalesQBproxy' name='txtSalesQBproxy' class='form-control' value='" & R("accountingCompanySaleProxy").ToString & "'/></div> </div></div>")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow
@@ -349,46 +352,30 @@ Public Class Profiles
         If String.IsNullOrEmpty(Request.Params("txtWireRouting")) Then errors.Add(New DataItem With {.ID = "txtWireRouting", .Value = "Routing # is required"})
 
         If errors.Count = 0 Then
-            Dim secretKey As String
-            If Request.Params("txtSecretKey") <> "" Then
-                secretKey = Request.Params("txtSecretKey")
-            Else
-                Dim vault As New VaultClient.DataManager(Nothing) With {
-                            .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                            .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                            .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+            Dim list As New List(Of SqlParameter)
 
-                Dim rows As DataRow() = SessionBasket.Profiles.Select("id = " & Request.Params("id"))
-                secretKey = vault.GetString(0, New VaultClient.StorageKey(rows(0)("withdrawSecretKeyID")))
-            End If
+            list.Add(New SqlParameter("@profileID", Request.Params("id")))
+            list.Add(New SqlParameter("@BeneficiaryType", Request.Params("cboWireType")))
+            list.Add(New SqlParameter("@FirstNameOnAccount", Request.Params("txtWireFirst")))
+            list.Add(New SqlParameter("@LastNameOnAccount", Request.Params("txtWireLast")))
+            list.Add(New SqlParameter("@BeneficiaryCompanyName", Request.Params("txtWireCompany")))
+            list.Add(New SqlParameter("@Country", Request.Params("cboWireCountry")))
+            list.Add(New SqlParameter("@BeneficiaryName", Request.Params("txtWireName")))
+            list.Add(New SqlParameter("@BeneficiaryAddress", Request.Params("txtWireAddress")))
+            list.Add(New SqlParameter("@BeneficiaryAddress2", Request.Params("txtWireAddress2")))
+            list.Add(New SqlParameter("@BeneficiaryCity", Request.Params("txtWireCity")))
+            list.Add(New SqlParameter("@BeneficiaryEinTin", Request.Params("txtWireEIN")))
+            list.Add(New SqlParameter("@BeneficiaryPhoneNumber", Request.Params("txtWirePhone")))
+            list.Add(New SqlParameter("@BeneficiaryLandlineNumber", Request.Params("txtWireLandPhone")))
+            list.Add(New SqlParameter("@BeneficiaryEmailAddress", Request.Params("txtWireEmail")))
+            list.Add(New SqlParameter("@Currency", Request.Params("cboWireCurrency")))
+            list.Add(New SqlParameter("@AccountNumber", Request.Params("txtWireAccount")))
+            list.Add(New SqlParameter("@RoutingNumber", Request.Params("txtWireRouting")))
+            list.Add(New SqlParameter("@AccountType", Request.Params("cboWireAccount")))
+            list.Add(New SqlParameter("@SwiftBic", Request.Params("txtWireSwift")))
 
-            Dim client As New TokensExchangeService.TokensExchangeServiceClient
-            Dim req As New TokensExchangeService.CreatePaymentMethodRequest
-            req.BeneficiaryType = Request.Params("cboWireType")
-            req.FirstNameOnAccount = Request.Params("txtWireFirst")
-            req.LastNameOnAccount = Request.Params("txtWireLast")
-            req.BeneficiaryCompanyName = Request.Params("txtWireCompany")
-            req.Country = Request.Params("cboWireCountry")
-            req.BeneficiaryName = Request.Params("txtWireName")
-            req.BeneficiaryAddress = Request.Params("txtWireAddress")
-            req.BeneficiaryAddress2 = Request.Params("txtWireAddress2")
-            req.BeneficiaryCity = Request.Params("txtWireCity")
-
-            req.BeneficiaryEinTin = Request.Params("txtWireEIN")
-            req.BeneficiaryPhoneNumber = Request.Params("txtWirePhone")
-            req.BeneficiaryLandlineNumber = Request.Params("txtWireLandPhone")
-            req.BeneficiaryEmailAddress = Request.Params("txtWireEmail")
-            req.Currency = Request.Params("cboWireCurrency")
-            req.AccountNumber = Request.Params("txtWireAccount")
-            req.RoutingNumber = Request.Params("txtWireRouting")
-            req.AccountType = Request.Params("cboWireAccount")
-            req.SwiftBic = Request.Params("txtWireSwift")
-
-            req.Proxy = New TokensExchangeService.ProxyAccount With {.RawData = Request.Params("txtProxy")}
-            req.ExchangeAccount = New TokensExchangeService.ExchangeApi With {.ApiKey = Request.Params("txtAPIkey"), .ApiSecret = secretKey}
-
-            client.CreateSendWyrePaymentMethod(req)
-            SessionBasket.ResetExchangeBankAccounts(Request.Params("txtAPIkey"))
+            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveWithdrawBank", list.ToArray)
+            SessionBasket.ResetExchangeBankAccounts(Request.Params("id"))
         Else
             Dim js As New JavaScriptSerializer()
             js.RecursionLimit = 500

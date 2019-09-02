@@ -296,7 +296,7 @@ Public Class Transactions
                 For Each R As DataRow In DT.Rows
                     Dim status As String = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value
 
-                    If Common.ConvertInteger(R("confirmStatus")) = 4 AndAlso R("exchangeState").ToString <> "" Then 'processing
+                    If (Common.ConvertInteger(R("confirmStatus")) = 4 OrElse Common.ConvertInteger(R("confirmStatus")) = 5) AndAlso R("exchangeState").ToString <> "" Then 'processing
                         status = "<br/>" & ProcessingState(Val(R("exchangeState").ToString))
                     Else
                         status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value

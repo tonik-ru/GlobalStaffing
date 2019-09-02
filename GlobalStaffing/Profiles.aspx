@@ -236,9 +236,9 @@
             }, 250);
         }
 
-        function profTestProxy(obj) {
+        function profTestProxy(obj,boxID) {
             var obj = obj;
-            var val = document.getElementById("txtSalesQBproxy").value;
+            var val = document.getElementById(boxID).value;
             head.ready(["jquery"], function () {
                 if (val != "") {
                     obj = $(obj);

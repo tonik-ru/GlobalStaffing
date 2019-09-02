@@ -266,7 +266,7 @@ Public Class Recipient
             "                <td>" & R("Company").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("country").ToString & "</td>" &
             "                <td Class=""multiline d-none d-sm-table-cell"">" &
-        R("address1").ToString & " " & R("address2").ToString & "<br/>" & R("city").ToString & ", " & R("state").ToString & " " & R("zip").ToString & "<br/>" & R("phone").ToString &
+        R("address1").ToString & " " & R("address2").ToString & "<br/>" & R("city").ToString & If(R("address1").ToString <> "", ", ", "") & R("state").ToString & " " & R("zip").ToString & "<br/>" & R("phone").ToString &
             "                </td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & vendor & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & category & "</td>" &
