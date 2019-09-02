@@ -258,7 +258,8 @@ Public Class Profiles
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Proxy:</label><div class='col-sm-9'><input type='text' id='txtProxy' name='txtProxy' class='form-control' value='" & R("withdrawProxy").ToString & "' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("withdrawapiKey").ToString & "' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secrect Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' " & If(R("withdrawsecretKeyID").ToString <> "", "placeholder='< hidden >'", "") & " /></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'><select id='cboBank' name='cboBank' class='form-control mr-1'>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'>")
+        html.Append("<select id='cboBank' name='cboBank' class='form-control mr-1'>")
         html.Append(GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, R("withdrawsecretKeyID").ToString, R("withdrawProxy").ToString, R("id").ToString, R("withdrawBankID").ToString))
         html.Append("</select><button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-primary d-none'>Add New</button></div> </div></div>")
 
