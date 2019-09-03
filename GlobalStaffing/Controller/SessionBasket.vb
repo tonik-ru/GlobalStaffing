@@ -1210,7 +1210,7 @@ Public Class SessionBasket
                 cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                 Try
-                    gasPrice = Task.Run(Async Function() Await RecommendedGasPriceAsync(True).ConfigureAwait(False)).GetAwaiter().GetResult()
+                    gasPrice = Task.Run(Async Function() Await RecommendedGasPriceAsync(True).ConfigureAwait(False)).GetAwaiter().GetResult()("recommended")
 
                     cache.Insert(key, gasPrice, New CreatePolicy(3, True), True, False)
 
@@ -1230,7 +1230,7 @@ Public Class SessionBasket
         Return gasPrice
     End Function
 
-    Public Shared Async Function RecommendedGasPriceAsync(ConvertToUSD As Boolean) As Task(Of Decimal)
+    Public Shared Async Function RecommendedGasPriceAsync(ConvertToUSD As Boolean) As Task(Of Dictionary(Of String, Decimal))
         Dim ser = New System.Web.Script.Serialization.JavaScriptSerializer
         Dim json As String
         Using wc As New WebClient
@@ -1241,20 +1241,31 @@ Public Class SessionBasket
             Dim d = CType(obj, Dictionary(Of String, Object))
             Dim fieldName As String = Nothing
             Dim reader = New AppSettingsReader()
-            Try
-                fieldName = reader.GetValue("EthSelectGasPrice", GetType(String))
-            Catch ex As Exception
-
-            End Try
-            If String.IsNullOrEmpty(fieldName) OrElse d.ContainsKey(fieldName) = False Then fieldName = "average"
 
             If ConvertToUSD Then
+                Try
+                    fieldName = reader.GetValue("EthSelectGasPrice", GetType(String))
+                Catch ex As Exception
+
+                End Try
+                If String.IsNullOrEmpty(fieldName) OrElse d.ContainsKey(fieldName) = False Then fieldName = "average"
                 Dim ethAmount As Decimal = Convert.ToDecimal(d(fieldName)) / 1000000000 * 100000
                 Dim usdAmount As Decimal = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USD", ethAmount).ConfigureAwait(False))
-                Return usdAmount
+                Dim dict As New Dictionary(Of String, Decimal)
+                dict("recommended") = usdAmount
+                Return dict
             Else
-                Dim gasPrice As Decimal = Convert.ToDecimal(d(fieldName)) * 100000000 ' price * 1e9(convert to Gwei) / 10(from api rule) => price * 1e8
-                Return gasPrice
+                Dim keys As String() = {"safeLow", "average", "fast", "fastest"}
+                Dim dict As New Dictionary(Of String, Decimal)
+                For Each Key In keys
+                    Dim v As Object = Nothing
+                    If d.TryGetValue(Key, v) Then
+                        dict(Key) = Convert.ToDecimal(v) * 100000000 ' price * 1e9(convert to Gwei) / 10(from api rule) => price * 1e8
+                    End If
+                Next
+                Return dict
+                'Dim gasPrice As Decimal = Convert.ToDecimal(d(fieldName)) * 100000000 ' price * 1e9(convert to Gwei) / 10(from api rule) => price * 1e8
+                'Return gasPrice
             End If
         Else
             Throw New Exception("Couldn't retrieve gas from ethgasstation.info")

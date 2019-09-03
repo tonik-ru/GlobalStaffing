@@ -30,16 +30,18 @@ Public Class Eth
     Private Shared AuthenticationHeader As Net.Http.Headers.AuthenticationHeaderValue
 
     Private Shared syncRecommendedGasPrice As New Object
-    Private Shared _RecommendedGasPrice As BigInteger = 15000000000
-    Public Shared Property RecommendedGasPrice As BigInteger
+
+    Private Shared defaultGasSpeed As String = "average"
+    Private Shared _RecommendedGasPrice As New Dictionary(Of String, BigInteger)
+    Public Shared Property RecommendedGasPrice(gasSpeed As String) As BigInteger
         Get
             SyncLock syncRecommendedGasPrice
-                Return _RecommendedGasPrice
+                Return _RecommendedGasPrice(If(gasSpeed, defaultGasSpeed))
             End SyncLock
         End Get
         Set(value As BigInteger)
             SyncLock syncRecommendedGasPrice
-                _RecommendedGasPrice = value
+                _RecommendedGasPrice(If(gasSpeed, defaultGasSpeed)) = value
             End SyncLock
         End Set
     End Property
@@ -55,6 +57,11 @@ Public Class Eth
         ReferenceDate = New Date(1970, 1, 1)
         blockRemoveDates = New Dictionary(Of BigInteger, Date)
         blockDates = New Dictionary(Of BigInteger, Date)
+        _RecommendedGasPrice("safeLow") = 1000000000
+        _RecommendedGasPrice("average") = 3000000000
+        _RecommendedGasPrice("fast") = 7000000000
+        _RecommendedGasPrice("fastest") = 15000000000
+        defaultGasSpeed = reader.GetValue("EthSelectGasPrice", GetType(String))
         'Load from cache
     End Sub
 
@@ -95,20 +102,20 @@ Public Class Eth
         Return gasPrice * estimate
     End Function
 
-    Friend Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal) As Task(Of TransferEvent)
+    Friend Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String) As Task(Of TransferEvent)
         If coin.CoinCode.ToLower = "btc" Then Return Nothing
         Dim account As New Account(privateKey)
         Dim web3 As New Web3(account, Url, Nothing, AuthenticationHeader)
         Dim result As TransactionReceipt = Nothing
         If coin.CoinCode.ToLower = "eth" Then
-            result = Await web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, amount / CDec(Math.Pow(10, coin.Decimals)), CDec(RecommendedGasPrice) / 1000000000D).ConfigureAwait(False) '15 gwei
+            result = Await web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, amount / CDec(Math.Pow(10, coin.Decimals)), CDec(RecommendedGasPrice(gasSpeed)) / 1000000000D).ConfigureAwait(False) '15 gwei
             'result = Await web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, amount / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
         Else
             Dim service As New StandardTokenService(web3, coin.ContractAddress)
             Dim func As New TransferFunction With {
                 .[To] = toAddress,
                 .Value = New BigInteger(amount),
-                .GasPrice = RecommendedGasPrice
+                .GasPrice = RecommendedGasPrice(gasSpeed)
                 }
 
             result = Await service.TransferRequestAndWaitForReceiptAsync(func).ConfigureAwait(False)

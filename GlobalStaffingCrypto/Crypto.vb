@@ -9,9 +9,9 @@ Public Class Crypto
         Return Nothing
     End Function
 
-    Public Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal) As Task(Of TransferEvent)
+    Public Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String) As Task(Of TransferEvent)
         If True Then 'replace with check for ethereum blockchain
-            Return Await Eth.SendAsync(fromAddress, privateKey, toAddress, coin, amount)
+            Return Await Eth.SendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed)
         End If
         Return Nothing
     End Function

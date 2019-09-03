@@ -9,7 +9,9 @@ Public Class GasPriceHandler
     Protected Overrides Async Function RunAsync() As Task
         Try
             Dim gasPrice = Await GlobalStaffing.SessionBasket.RecommendedGasPriceAsync(False).ConfigureAwait(False)
-            GlobalStaffingCrypto.Eth.RecommendedGasPrice = gasPrice
+            For Each pair In gasPrice
+                GlobalStaffingCrypto.Eth.RecommendedGasPrice(pair.Key) = pair.Value
+            Next
         Catch ex As Exception
             Logger.Log("GasPriceHandler.RunAsync", ex)
         End Try

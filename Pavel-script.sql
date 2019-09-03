@@ -80,3 +80,35 @@ as
 	select distinct w.* from withdrawBank w 
 	inner join @subject s on w.profileID =s.ID 
 GO
+
+if exists(select top 1 1 from sys.procedures where name = 'spSaveNetworkTransaction' )
+	drop proc spSaveNetworkTransaction
+GO
+create proc spSaveNetworkTransaction
+	@id int,
+	@customerID int=null,
+	@transactionID int=null,
+	@interTransactionID int=null,
+	@dt datetime = null,
+	@networkFee decimal(38,18)=null,
+	@amount decimal(38,18)=null,
+	@txID nvarchar(300)=null,
+	@confirmStatus tinyint=null,
+	@type smallint=null,
+	@toWallet nvarchar(50)
+as
+	if @id<=0
+	begin
+		insert networkTransaction([customerID],[transactionID],[interTransactionID],[dt],[networkFee],[amount],[txID],[confirmStatus],[type],[toWallet]) select @customerID,@transactionID,@interTransactionID,@dt,@networkFee,@amount,@txID,@confirmStatus,@type,@toWallet
+		select SCOPE_IDENTITY id
+	end
+	else
+	begin
+		update networkTransaction 
+		set dt=ISNULL (@dt,dt),
+			txID = isnull(@txID,txID),
+			confirmStatus = ISNULL(@confirmStatus,confirmStatus)
+		where id=@id
+		select id from networkTransaction where id=@id
+ 	end
+GO
