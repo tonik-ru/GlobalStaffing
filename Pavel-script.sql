@@ -38,3 +38,45 @@ where id = @id
 
 select id, documentID, source from agreement 
 where id = @id
+GO
+
+ALTER proc [dbo].[spGetProfiles]
+@customerID int
+as
+	declare @subject table(ID int primary key)
+
+	insert @subject select id
+	from destinationProfile 
+	where deleteDate is null and customerID = @customerID 
+
+	SELECT p.id
+      ,[addressID]
+	  ,[publicAddressID]
+      ,profileType 'type'
+      ,[name]
+	  ,[description]
+      ,withdrawExchangeID
+	  ,[withdrawApiKey]
+      ,[withdrawSecretKeyID]
+	  ,[withdrawBankID]
+	  ,[withdrawProxy]
+      ,[destinationWallet]
+      ,[toCoinCode]
+      ,[createDate]
+      ,[createBy]
+      ,[fiatLimit7day]
+      ,[fiatLimit30day]
+      ,[locked]
+	  ,[useIntermediate]
+	  ,[autoReplinish]
+	  ,[accountingCompanySale]
+	  ,[accountingCompanySaleProxy]
+	  ,'active' = isnull([active],1)
+	  ,'timeStamp' = isnull(convert(bigInt,versionStamp),-1)
+	FROM [dbo].[destinationProfile] p
+	inner join @subject s on s.ID=p.id
+	order by  isnull([active],1) desc, profileType, name
+
+	select distinct w.* from withdrawBank w 
+	inner join @subject s on w.profileID =s.ID 
+GO
