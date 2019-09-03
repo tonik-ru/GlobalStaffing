@@ -161,6 +161,7 @@ function profilesEditXtra(x) {
     var txtProxy = document.getElementById("txtProxy");
     if (cboType) {
         var selType = cboType.options[cboType.selectedIndex].value;
+        /*
         if (selType == "1") {
             // 1 = wallet to wallet
             cboWdrExchange.setAttribute("disabled", "disabled");
@@ -179,6 +180,8 @@ function profilesEditXtra(x) {
             cboBank.removeAttribute("disabled");
             txtProxy.removeAttribute("disabled");
         }
+        */
+
         if (cboWdrExchange) {
             var selWdrl = cboWdrExchange.options[cboWdrExchange.selectedIndex].value;
             if (selWdrl == "") {
@@ -485,10 +488,11 @@ function traInvoiceAmountCalc(x) {
 
                 var exFee = parseFloat(document.getElementById("hExchangeFee").value) || 0;
                 var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
+                var minFee = parseFloat(document.getElementById("hMinFee").value) || 0; 
                 var exFeeValue = (parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee / 100;
-                /*if (exFeeValue < 6) {
-                    netFee = netFee + 6;
-                }*/
+                if (exFeeValue + netFee < minFee) {//anton needs for fees
+                    netFee = minFee; //netFee + minFee - exFeeValue;
+                }
                 netFeeInputBox.value = netFee;
                 exFeeInUSD.innerHTML = formatter.format(exFeeValue);
                 var fees = exFeeValue + parseFloat(netFee);
@@ -523,10 +527,11 @@ function traInvoiceAmountCalc(x) {
 
             var exFee = parseFloat(document.getElementById("hExchangeFee").value) || 0;
             var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
+            var minFee = parseFloat(document.getElementById("hMinFee").value) || 0; 
             var exFeeValue = (parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee / 100;
-            /*if (exFeeValue < 6) {
-                netFee = netFee + 6;
-            }*/
+            if (exFeeValue + netFee < minFee) { //anton needs for fees
+                netFee = minFee;//netFee + minFee - exFeeValue;
+            }
             netFeeInputBox.value = netFee;
             exFeeInUSD.innerHTML = formatter.format(exFeeValue);
             var fees = exFeeValue + parseFloat(netFee);

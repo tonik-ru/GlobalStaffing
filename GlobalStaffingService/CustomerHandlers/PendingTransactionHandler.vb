@@ -45,6 +45,7 @@ Public Class PendingTransactionHandler
     Protected Overrides Async Function RunAsync() As Task
         Dim currentTransaction As Transaction = Nothing
         Dim lastException As Exception = Nothing
+        'If CustomerID <> 4 Then Return
         Try
             Dim dtProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
             'Dim dtProfiles = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetProfiles", {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
@@ -189,7 +190,7 @@ Public Class PendingTransactionHandler
                 If P.useIntermediate AndAlso fromCoin.CoinCode.ToLower <> "btc" Then
                     Dim ip As IntermediateProfile = Await PrepareIntermediate(T.id, T.fromCoinCode, P, amount)
                     newConfirmStatus = 5
-                    Dim te = Await Crypto.SendAsync(T.fromAddress, PrivateKey, ip.entryWallet, fromCoin, amount).ConfigureAwait(False)
+                    Dim te = Await Crypto.SendAsync(T.fromAddress, PrivateKey, ip.entryWallet, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals))).ConfigureAwait(False)
                     T.txID = te.TxID
                     pList.Add(New SqlParameter("@txID", T.txID))
                 Else
@@ -509,7 +510,9 @@ Public Class PendingTransactionHandler
         Dim pList As New List(Of SqlParameter)
         Dim newConfirmStatus As Integer = Await Crypto.GetTransactionStatusAsync(T.txID, coin).ConfigureAwait(False)
         Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
-        If newConfirmStatus = 3 Then
+        If newConfirmStatus = 4 Then
+            newConfirmStatus = 5
+        ElseIf newConfirmStatus = 3 Then
 
         ElseIf newConfirmStatus = 2 Then
             Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", T.id)}).ConfigureAwait(False)

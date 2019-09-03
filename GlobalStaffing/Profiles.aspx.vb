@@ -418,6 +418,9 @@ Public Class Profiles
             Else
                 Wallet = ""
             End If
+            If (useIntermediate <> "1" OrElse CoinCode.ToLower = "btc") AndAlso accountingCompanySale <> "" Then
+                errors.Add(New DataItem With {.ID = "txtSalesQB", .Value = "Sales QB is available for Special Transfer with ETH based tokens"})
+            End If
         End If
 
 

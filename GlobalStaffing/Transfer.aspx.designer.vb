@@ -41,6 +41,15 @@ Partial Public Class Transfer
     Protected WithEvents hNetworkFee As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''hMinFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hMinFee As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''hReplenishAmount control.
     '''</summary>
     '''<remarks>

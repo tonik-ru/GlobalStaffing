@@ -324,7 +324,8 @@ Public Class Transfer
 
 
                 If pRow("withdrawExchangeID").ToString <> "" Then
-                    Dim bank As DataItem = SessionBasket.ExchangeBankAccounts(Common.ConvertInteger(pRow("withdrawExchangeID")), pRow("withdrawapiKey").ToString, pRow("withdrawsecretKeyID").ToString, pRow("withdrawProxy").ToString)?.FirstOrDefault(Function(x) x.ID = pRow("withdrawBankID").ToString)
+                    Dim ExchangeID As TokensExchangeService.Exchange = Common.ConvertInteger(pRow("withdrawExchangeID"))
+                    Dim bank As DataItem = SessionBasket.ExchangeBankAccounts(ExchangeID, If(ExchangeID = TokensExchangeService.Exchange.SendWyre, pRow("id"), pRow("withdrawapiKey").ToString), pRow("withdrawsecretKeyID").ToString, pRow("withdrawProxy").ToString)?.FirstOrDefault(Function(x) x.ID = pRow("withdrawBankID").ToString)
                     If bank IsNot Nothing Then
                         txtCoin.Text &= " (Bank: " & bank.Value & ")"
                     End If
@@ -392,9 +393,11 @@ Public Class Transfer
                     hExchangeFee.Value = 0 + (speed * 0.5) 'SessionBasket.CurrentVisitor.Customer.ExchangeFee
                     Dim gasPrice As Decimal = Math.Floor(SessionBasket.RecommendedGasPrice * 2 * 100) / 100
                     hNetworkFee.Value = gasPrice * If(Common.ConvertBoolean(Profile("useIntermediate")), 3, 2)
+                    hMinFee.Value = 2
                 Case Else
                     hExchangeFee.Value = SessionBasket.CurrentVisitor.ActiveCustomer.ExchangeFee + (speed * 0.5)
                     hNetworkFee.Value = 2
+                    hMinFee.Value = If(Common.ConvertBoolean(Profile("useIntermediate")), 7, 6)
             End Select
 
             If Common.ConvertBoolean(Profile("autoReplinish")) Then

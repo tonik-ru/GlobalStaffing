@@ -28,8 +28,8 @@
         transactionSpeed = GlobalStaffing.Common.ConvertInteger(R("transactionSpeeed"))
         ProfileType = GlobalStaffing.Common.ConvertInteger(R("profileType"))
         replenishAmountFiat = GlobalStaffing.Common.ConvertDecimal(R("replenishAmountFiat"))
-        Dim exchangeTicketID As Integer = GlobalStaffing.Common.ConvertInteger(R("exchangeTicketID"))
-        Dim agreementID As Integer = GlobalStaffing.Common.ConvertInteger(R("agreementID"))
+        exchangeTicketID = GlobalStaffing.Common.ConvertInteger(R("exchangeTicketID"))
+        agreementID = GlobalStaffing.Common.ConvertInteger(R("agreementID"))
         inv = Nothing
         If externalPrivateInvoiceID > 0 Then
             inv = New GlobalStaffing.Invoice()

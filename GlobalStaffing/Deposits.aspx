@@ -76,7 +76,7 @@
                                 <span class="qrDepoInst">Scan the QR-code to deposit the funds or<br>use the address below.</span>
                                 <span class="qrDepoAddressTtl">
                                     <b>Payment Address:</b>
-                                    <a href="#" class="link-icon"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Open Wallet</a>
+                                    <a href="https://etherscan.io/address/<%=tempWallet %>" class="link-icon"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Open Wallet</a>
                                 </span>
                                 <input id="divAddress" class="qrDepoAddress" value="<%=tempWallet %>" readonly onclick="clipBoard(this)" />
                             </div>

@@ -28,8 +28,8 @@ Public Class Global_asax
         If Context.Session IsNot Nothing Then
             Context.Session.Item("hit") = Now
 
-            Select Case Request.Url.AbsolutePath
-                Case "/Transfer", "/Profiles", "/Recipient", "/Schedule", "/Transactions", "/Users", "/Deposits", "/Settings", "/Exchanges", "/Proxies"
+            Select Case Request.Url.AbsolutePath.ToLower
+                Case "/transfer", "/profiles", "/recipient", "/schedule", "/transactions", "/users", "/deposits", "/settings", "/exchanges", "/proxies"
 
                     If SessionBasket.CurrentVisitor.IsLoggedIn = False Then
                         If Request.Params("action") <> "" Then
@@ -56,8 +56,8 @@ Public Class Global_asax
                     Dim U As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
 
                     If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso U.AllowProfiles = False Then
-                        Select Case Request.Url.AbsolutePath
-                            Case "/Profiles"
+                        Select Case Request.Url.AbsolutePath.ToLower
+                            Case "/profiles"
                                 If Request.Params("action") <> "" Then
                                     Web.HttpContext.Current.Items("sessionExpire") = 1
                                 Else
@@ -69,8 +69,8 @@ Public Class Global_asax
                     End If
 
                     If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso U.AllowRecipient = False Then
-                        Select Case Request.Url.AbsolutePath
-                            Case "/Recipient"
+                        Select Case Request.Url.AbsolutePath.ToLower
+                            Case "/recipient"
                                 If Request.Params("action") <> "" Then
                                     Web.HttpContext.Current.Items("sessionExpire") = 1
                                 Else
@@ -82,8 +82,8 @@ Public Class Global_asax
                     End If
 
                     If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso U.AllowTransfer = False Then
-                        Select Case Request.Url.AbsolutePath
-                            Case "/Transfer", "/Schedule", "/Deposits"
+                        Select Case Request.Url.AbsolutePath.ToLower
+                            Case "/transfer", "/schedule", "/deposits"
                                 If Request.Params("action") <> "" Then
                                     Web.HttpContext.Current.Items("sessionExpire") = 1
                                 Else
@@ -95,8 +95,8 @@ Public Class Global_asax
                     End If
 
                     If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso U.AllowUsers = False Then
-                        Select Case Request.Url.AbsolutePath
-                            Case "/Users"
+                        Select Case Request.Url.AbsolutePath.ToLower
+                            Case "/users"
                                 If Request.Params("action") <> "" Then
                                     Web.HttpContext.Current.Items("sessionExpire") = 1
                                 Else
@@ -108,8 +108,8 @@ Public Class Global_asax
                     End If
 
                     If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso U.AllowInvoices = False AndAlso U.AllowInternalInvoices = False Then
-                        Select Case Request.Url.AbsolutePath
-                            Case "/Transactions"
+                        Select Case Request.Url.AbsolutePath.ToLower
+                            Case "/transactions"
                                 If Request.Params("action") <> "" Then
                                     Web.HttpContext.Current.Items("sessionExpire") = 1
                                 Else
@@ -121,8 +121,8 @@ Public Class Global_asax
                     End If
 
                     If SessionBasket.CurrentVisitor.User.SuperUser = False Then
-                        Select Case Request.Url.AbsolutePath
-                            Case "/Exchanges", "/Proxies"
+                        Select Case Request.Url.AbsolutePath.ToLower
+                            Case "/exchanges", "/proxies"
                                 If Request.Params("action") <> "" Then
                                     Web.HttpContext.Current.Items("sessionExpire") = 1
                                 Else
@@ -135,7 +135,7 @@ Public Class Global_asax
 
                     SessionBasket.WaitingURL = ""
                 Case Else
-                    If Request.Url.AbsolutePath <> "/Login" Then
+                    If Request.Url.AbsolutePath.ToLower <> "/login" Then
                         SessionBasket.WaitingURL = ""
                     End If
             End Select

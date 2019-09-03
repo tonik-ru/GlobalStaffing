@@ -348,11 +348,14 @@ Public Class Transactions
                     "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
                     "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
                     "                            <a href = ""javascript:void(0)"" onclick='editNote(""" & R("notes").ToString.Replace("'", "\'").Replace("""", "\""") & """, " & R("ID") & ", this)'>Edit Note</a>" &
-                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(1," & Val(R("externalPrivateInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Private Invoice</a>", "") &
+                    If(U.AllowInvoices, "<hr/><a href = ""javascript:void(0)"" onclick=""showInvoice(1," & Val(R("externalPrivateInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Private Invoice</a>", "") &
                     If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(2," & Val(R("externalPublicInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Public Invoice</a>", "") &
                     If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(3," & Val(R("externalSalesInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Sales Invoice</a>", "") &
                     If(U.AllowInternalInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(4," & Val(R("internalInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Internal Invoice</a>", "") &
+                    "                            <hr/>" &
                     If(R("txID").ToString <> "", "<a href = ""https://etherscan.io/tx/" & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
+                    "                            <a href = 'https://etherscan.io/address/" & R("fromWallet") & "' target='_blank'>Source Wallet</a>" &
+                    "                            <a href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>" &
                     "                        </div>" &
                     "                    </div>" &
                     "                </td>" &
