@@ -1,4 +1,5 @@
 ﻿Imports System.Configuration
+Imports GlobalStaffingCrypto
 Imports VaultClient
 
 Public Class DestinationProfile
@@ -26,6 +27,10 @@ Public Class DestinationProfile
         fiatLimit30Day = GlobalStaffing.Common.ConvertDecimal(R("fiatLimit30day"))
         useIntermediate = GlobalStaffing.Common.ConvertBoolean(R("useIntermediate"))
         Locked = GlobalStaffing.Common.ConvertBoolean(R("locked"))
+        Dim rows = R.GetChildRows("bankSettings")
+        If rows IsNot Nothing AndAlso rows.Count > 0 Then
+            BankSettings = New BankSettings(rows(0))
+        End If
     End Sub
     Public Property ID As Integer
     Public Property addressID As Integer
@@ -43,5 +48,5 @@ Public Class DestinationProfile
     Public Property fiatLimit30Day As Decimal
     Public Property useIntermediate As Boolean
     Public Property Locked As Boolean
-
+    Public Property BankSettings As BankSettings
 End Class

@@ -77,11 +77,12 @@ Public Class AgreementHandler
                         pList.Add(New SqlParameter("@entryWalletTxID", T.TxID))
                         pList.Add(New SqlParameter("@status", 3))
                     Else
-                        Dim amountFiat As Decimal = If(source = 2, amount, 0)  'convert USD if needed
-                        Dim result = Await GlobalStaffingCrypto.Crypto.Transfer(IncomingAddress, toCoin, amountFiat, amount, GlobalStaffingCrypto.ExchangeService.Exchange.Coinbase, apiKey, apiSecretKey, GlobalStaffingCrypto.ExchangeService.ExchangeUrgency.Level1, Proxy).ConfigureAwait(False)
+                        'Dim amountFiat As Decimal = If(source = 2, amount, 0)  'convert USD if needed
+                        'Dim result = Await GlobalStaffingCrypto.Crypto.Transfer(IncomingAddress, toCoin, amountFiat, amount, GlobalStaffingCrypto.ExchangeService.Exchange.Coinbase, apiKey, apiSecretKey, GlobalStaffingCrypto.ExchangeService.ExchangeUrgency.Level1, Proxy).ConfigureAwait(False)
 
-                        pList.Add(New SqlParameter("@exchangeTask", result.TaskID))
-                        pList.Add(New SqlParameter("@status", 3))
+                        'pList.Add(New SqlParameter("@exchangeTask", result.TaskID))
+                        'pList.Add(New SqlParameter("@status", 3))
+                        Continue For
                     End If
                     If Not String.IsNullOrEmpty(lastError) Then
                         pList.Add(New SqlParameter("@lastError", lastError))

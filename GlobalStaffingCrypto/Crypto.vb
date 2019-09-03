@@ -74,7 +74,7 @@ Public Class Crypto
                                           coinBaseApi As String, coinBaseSecret As String, withdrawToBank As Boolean, coinBaseAccountID As String,
                                           useIntermediate As Boolean, replenishmentAddress As String, replenishmentPrivateKey As String,
                                           withdrawProxy As String, bankExchange As Integer, BinanceApiKey As String, BinanceApiSecret As String,
-                                          exchangeProxy As String, replenishAmountFiat As Decimal) As Task(Of ExchangeTaskResult)
+                                          exchangeProxy As String, replenishAmountFiat As Decimal, BankSettings As BankSettings) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim bankInfo As ExchangeService.ExchangeApi = Nothing
         If withdrawToBank AndAlso Not String.IsNullOrEmpty(coinBaseApi) Then
@@ -100,7 +100,6 @@ Public Class Crypto
         Dim proxyAccount = If(String.IsNullOrEmpty(withdrawProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = withdrawProxy})
         Dim exchangeProxyAccount = If(String.IsNullOrEmpty(exchangeProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = exchangeProxy})
 
-
         Dim req As New ExchangeService.CreateExchangeTaskRequest With {
             .Amount = amount,
             .OutputAmount = outputAmount,
@@ -118,14 +117,15 @@ Public Class Crypto
             .WalletPrivateKey = privateKey,
             .BankExchangeInfo = bankInfo,
             .WithdrawToBank = bankInfo IsNot Nothing AndAlso withdrawToBank,
-            .BankAccountId = coinBaseAccountID,
+            .BankAccountId = If(bankExchange <> 5, coinBaseAccountID, 0),
             .ExchangeAccountToUse = accountToUse,
             .InputCoin = ExchangeService.Asset.ERC20Token,
             .OutputCoin = outputCoin,
             .ReplenishmentWallet = ReplenishmentWallet,
             .WithdrawToBankProxy = proxyAccount,
-            .BankExchange = bankExchange,
-            .EthReplenishmentVolume = replenishAmountFiat
+            .BankExchange = If(bankExchange = 5, 3, bankExchange),
+            .EthReplenishmentVolume = replenishAmountFiat,
+            .SendWyreBankPaymentMethod = If(bankExchange = 5, BankSettings, Nothing)
             }
 
         Dim res = Await ec.CreateExchangeTaskAsync(req).ConfigureAwait(False)

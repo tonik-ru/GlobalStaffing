@@ -235,14 +235,14 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Async Function ProfilesForCustomerAsync(CustomerID As Integer) As Threading.Tasks.Task(Of DataTable)
-        Dim DT As DataTable
+    Public Shared Async Function ProfilesForCustomerAsync(CustomerID As Integer) As Threading.Tasks.Task(Of DataSet)
+        Dim DS As DataSet
 
         Dim key As String = "profiles" & CustomerID
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        DT = CType(cache.Retrieve(key, False), DataTable)
+        DS = TryCast(cache.Retrieve(key, False), DataSet)
 
-        If DT Is Nothing Then
+        If DS Is Nothing Then
             Dim doPoll As Boolean = False
             Try
                 cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
@@ -250,9 +250,10 @@ Public Class SessionBasket
                 Try
                     Dim params As New List(Of SqlParameter)
                     params.Add(New SqlParameter("@customerID", CustomerID))
-                    DT = Await DB.ExecuteDTAsync(CN, "spGetProfiles", params.ToArray).ConfigureAwait(False)
+                    DS = Await DB.ExecuteDSAsync(CN, "spGetProfiles", params.ToArray).ConfigureAwait(False)
+                    DS.Relations.Add("bankSettings", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("profileID"))
 
-                    cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
+                    cache.Insert(key, DS, New CreatePolicy(1440, True), True, False)
 
                 Catch ex As Exception
                     Throw New Exception("Populate Cache Error", ex)
@@ -264,10 +265,10 @@ Public Class SessionBasket
             Catch ex As Exception
                 Throw New Exception("Error getting Profiles", ex)
             End Try
-            If doPoll Then DT = CType(Await PollForCachedObjAsync(key), DataTable)
+            If doPoll Then DS = TryCast(Await PollForCachedObjAsync(key), DataSet)
         End If
 
-        Return DT
+        Return DS
     End Function
 
     Public Shared Property Profiles() As DataTable
@@ -277,8 +278,8 @@ Public Class SessionBasket
                 Return DT
             End If
 
-            DT = ProfilesForCustomerAsync(CurrentVisitor.ActiveCustomer.ID).GetAwaiter().GetResult()
-
+            Dim ds = ProfilesForCustomerAsync(CurrentVisitor.ActiveCustomer.ID).GetAwaiter().GetResult()
+            DT = ds.Tables(0)
             Web.HttpContext.Current.Items("_Profiles") = DT
             Return DT
         End Get
