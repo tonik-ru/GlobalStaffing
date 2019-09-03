@@ -8,6 +8,7 @@
       <xs:element minOccurs="0" name="BankExchange" type="tns:Exchange" />
       <xs:element minOccurs="0" name="BankExchangeInfo" nillable="true" type="tns:ExchangeApi" />
       <xs:element minOccurs="0" name="Deadline" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="EthReplenishmentVolume" type="xs:decimal" />
       <xs:element minOccurs="0" name="Exchange" type="tns:Exchange" />
       <xs:element minOccurs="0" name="ExchangeAccountToUse" type="tns:ExchangeAccountUseType" />
       <xs:element minOccurs="0" name="ExchangeApiKey" nillable="true" type="xs:string" />
@@ -20,6 +21,7 @@
       <xs:element minOccurs="0" name="OutputCoin" type="tns:Asset" />
       <xs:element minOccurs="0" name="OutputContractAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ReplenishmentWallet" nillable="true" type="tns:WalletAccount" />
+      <xs:element minOccurs="0" name="SendWyreBankPaymentMethod" nillable="true" type="tns:BankPaymentMethodInfo" />
       <xs:element minOccurs="0" name="ToAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Urgency" type="tns:ExchangeUrgency" />
       <xs:element minOccurs="0" name="WalletPrivateKey" nillable="true" type="xs:string" />
@@ -34,6 +36,8 @@
       <xs:enumeration value="Binance" />
       <xs:enumeration value="Coinbase" />
       <xs:enumeration value="SendWyre" />
+      <xs:enumeration value="Movo" />
+      <xs:enumeration value="SendWyreExternal" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="Exchange" nillable="true" type="tns:Exchange" />
@@ -68,6 +72,7 @@
       <xs:enumeration value="USD" />
       <xs:enumeration value="BTC" />
       <xs:enumeration value="USDC" />
+      <xs:enumeration value="ETH" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="Asset" nillable="true" type="tns:Asset" />
@@ -78,6 +83,44 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="WalletAccount" nillable="true" type="tns:WalletAccount" />
+  <xs:complexType name="BankPaymentMethodInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="AccountNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="AccountType" type="tns:BankAccountType" />
+      <xs:element minOccurs="0" name="BeneficiaryAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryAddress2" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryCity" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryCompanyName" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryEinTin" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryEmailAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryLandlineNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryName" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryPhoneNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BeneficiaryType" type="tns:BeneficiaryType" />
+      <xs:element minOccurs="0" name="Country" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Currency" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="FirstNameOnAccount" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="LastNameOnAccount" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="NameOnAccount" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="RoutingNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SwiftBic" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="BankPaymentMethodInfo" nillable="true" type="tns:BankPaymentMethodInfo" />
+  <xs:simpleType name="BankAccountType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="CHECKING" />
+      <xs:enumeration value="SAVINGS" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="BankAccountType" nillable="true" type="tns:BankAccountType" />
+  <xs:simpleType name="BeneficiaryType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="INDIVIDUAL" />
+      <xs:enumeration value="CORPORATE" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="BeneficiaryType" nillable="true" type="tns:BeneficiaryType" />
   <xs:simpleType name="ExchangeUrgency">
     <xs:restriction base="xs:string">
       <xs:enumeration value="Level1">
@@ -310,44 +353,12 @@
   <xs:element name="BalanceAccountInfo" nillable="true" type="tns:BalanceAccountInfo" />
   <xs:complexType name="CreatePaymentMethodRequest">
     <xs:sequence>
-      <xs:element minOccurs="0" name="AccountNumber" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="AccountType" type="tns:BankAccountType" />
-      <xs:element minOccurs="0" name="BeneficiaryAddress" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="BeneficiaryAddress2" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="BeneficiaryCity" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="BeneficiaryCompanyName" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="BeneficiaryEinTin" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="BeneficiaryEmailAddress" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="BeneficiaryLandlineNumber" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="BeneficiaryName" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="BeneficiaryPhoneNumber" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="BeneficiaryType" type="tns:BeneficiaryType" />
-      <xs:element minOccurs="0" name="Country" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="Currency" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ExchangeAccount" nillable="true" type="tns:ExchangeApi" />
-      <xs:element minOccurs="0" name="FirstNameOnAccount" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="LastNameOnAccount" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="NameOnAccount" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="PaymentMethod" nillable="true" type="tns:BankPaymentMethodInfo" />
       <xs:element minOccurs="0" name="Proxy" nillable="true" type="tns:ProxyAccount" />
-      <xs:element minOccurs="0" name="RoutingNumber" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="SwiftBic" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="CreatePaymentMethodRequest" nillable="true" type="tns:CreatePaymentMethodRequest" />
-  <xs:simpleType name="BankAccountType">
-    <xs:restriction base="xs:string">
-      <xs:enumeration value="CHECKING" />
-      <xs:enumeration value="SAVINGS" />
-    </xs:restriction>
-  </xs:simpleType>
-  <xs:element name="BankAccountType" nillable="true" type="tns:BankAccountType" />
-  <xs:simpleType name="BeneficiaryType">
-    <xs:restriction base="xs:string">
-      <xs:enumeration value="INDIVIDUAL" />
-      <xs:enumeration value="CORPORATE" />
-    </xs:restriction>
-  </xs:simpleType>
-  <xs:element name="BeneficiaryType" nillable="true" type="tns:BeneficiaryType" />
   <xs:complexType name="ListCarouselAccountsResult">
     <xs:sequence>
       <xs:element minOccurs="0" name="Accounts" nillable="true" type="tns:ArrayOfExchangeAccountInfo" />

@@ -246,17 +246,16 @@
                     obj.children("span").css({ "opacity": 0 });
                     $.ajax({
                         type: "POST",
-                        url: window.location.pathname + "?action=checkProxy&value='" + val,
+                        url: window.location.pathname + "?action=checkProxy&value=" + val,
                         data: null,
                         success: function (data) {
-                            console.log("succ")
                             obj.find(".inlineLoader-small").remove();
                             obj.children("span").css({ "opacity": 1 });
-                             obj.find("svg").replaceWith('<svg class="icon-checkmark-round text-success"><use xlink:href="/content/icons/icons.svg#icon-checkmark-round"></use></svg>');
-                            //if (data == 'True') {
-                            //} else {
-                            //    obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
-                            //}
+                            if (data == 'True') {
+                                obj.find("svg").replaceWith('<svg class="icon-checkmark-round text-success"><use xlink:href="/content/icons/icons.svg#icon-checkmark-round"></use></svg>');
+                            } else {
+                                obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
+                            }
                         }, error: function (data) {
                             obj.find(".inlineLoader-small").remove();
                             obj.children("span").css({ "opacity": 1 });

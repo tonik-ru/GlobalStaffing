@@ -287,6 +287,7 @@ Public Class SessionBasket
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             If value Is Nothing Then
                 cache.Remove(key)
+                Web.HttpContext.Current.Items("_Profiles") = Nothing
             Else
                 cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
             End If
@@ -428,7 +429,7 @@ Public Class SessionBasket
                     If ExchangeID = TokensExchangeService.Exchange.SendWyre Then
                         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetWithdrawBanks", New SqlParameter() {New SqlParameter("@profileID", APIKey)})
                         For Each R As DataRow In DT.Rows
-                            accounts.Add(New DataItem With {.ID = R("id"), .Value = R("beneficiaryName")})
+                            accounts.Add(New DataItem With {.ID = R("id"), .Value = R("beneficiaryCompanyName") & " " & Right(R("accountNumber").ToString, 4)})
                         Next
                     Else
                         If SecretID = "" Then
@@ -1150,20 +1151,25 @@ Public Class SessionBasket
     End Function
 
     Public Shared Async Function ProxyCheckAsync(ProxyRawText As String) As Task(Of Boolean)
-        Dim url As String = "https://portal.globalstaffing.io/heartBeat.aspx"
-        'Dim url As String = "http://gmail.com"
-        Dim parts As String() = Split(ProxyRawText, ":")
-        Dim Creds As New NetworkCredential(parts(2), parts(3))
-        Dim wc As New WebClient
-        wc.CachePolicy = New Cache.RequestCachePolicy(Cache.RequestCacheLevel.BypassCache)
-        wc.Proxy = New WebProxy(parts(0) + ":" + parts(1))
-        wc.Proxy.Credentials = Creds
         Try
-            Await wc.DownloadStringTaskAsync(url)
-            Return True
-        Catch ex As Exception
+            Dim url As String = "https://portal.globalstaffing.io/heartBeat.aspx"
+            'Dim url As String = "http://gmail.com"
+            Dim parts As String() = Split(ProxyRawText, ":")
+            Dim Creds As New NetworkCredential(parts(2), parts(3))
+            Dim wc As New WebClient
+            wc.CachePolicy = New Cache.RequestCachePolicy(Cache.RequestCacheLevel.BypassCache)
+            wc.Proxy = New WebProxy(parts(0) & ":" & parts(1))
+            wc.Proxy.Credentials = Creds
+            Try
+                Await wc.DownloadStringTaskAsync(url)
+                Return True
+            Catch ex As Exception
+                Return False
+            End Try
+        Catch ex2 As Exception
             Return False
         End Try
+
     End Function
 
     Public Shared Function ReplenishmentNeeded(destinationWallet As String) As Decimal
@@ -1241,7 +1247,7 @@ Public Class SessionBasket
             If String.IsNullOrEmpty(fieldName) OrElse d.ContainsKey(fieldName) = False Then fieldName = "average"
 
             If ConvertToUSD Then
-                Dim ethAmount As Decimal = Convert.ToDecimal(d(fieldName)) / 1000000000 * 50000
+                Dim ethAmount As Decimal = Convert.ToDecimal(d(fieldName)) / 1000000000 * 100000
                 Dim usdAmount As Decimal = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USD", ethAmount).ConfigureAwait(False))
                 Return usdAmount
             Else

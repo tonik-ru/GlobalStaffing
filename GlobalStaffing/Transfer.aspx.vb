@@ -391,7 +391,7 @@ Public Class Transfer
             Select Case Profile("type")
                 Case 1 'wallet to wallet
                     hExchangeFee.Value = 0 + (speed * 0.5) 'SessionBasket.CurrentVisitor.Customer.ExchangeFee
-                    Dim gasPrice As Decimal = Math.Floor(SessionBasket.RecommendedGasPrice * 2 * 100) / 100
+                    Dim gasPrice As Decimal = Math.Floor(SessionBasket.RecommendedGasPrice * 100) / 100
                     hNetworkFee.Value = gasPrice * If(Common.ConvertBoolean(Profile("useIntermediate")), 3, 2)
                     hMinFee.Value = 2
                 Case Else
