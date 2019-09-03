@@ -396,6 +396,7 @@ Public Class SessionBasket
     Public Shared Sub ResetExchangeBankAccounts(APIKey As String)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         cache.Remove("ExchangeBankAccounts" & APIKey)
+        Web.HttpContext.Current.Items("ExchangeBankAccounts") = Nothing
     End Sub
 
     Public Shared Function ExchangeBankAccounts(ExchangeID As TokensExchangeService.Exchange, APIKey As String, SecretID As String, Proxy As String) As List(Of DataItem)
@@ -426,7 +427,7 @@ Public Class SessionBasket
                 Try
                     accounts = New List(Of DataItem)
 
-                    If ExchangeID = TokensExchangeService.Exchange.SendWyre Then
+                    If ExchangeID = TokensExchangeService.Exchange.SendWyreExternal Then
                         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetWithdrawBanks", New SqlParameter() {New SqlParameter("@profileID", APIKey)})
                         For Each R As DataRow In DT.Rows
                             accounts.Add(New DataItem With {.ID = R("id"), .Value = R("beneficiaryCompanyName") & " " & Right(R("accountNumber").ToString, 4)})
@@ -447,7 +448,7 @@ Public Class SessionBasket
                             Try
                                 secretKey = vault.GetString(0, New VaultClient.StorageKey(SecretID))
                             Catch ex As Exception
-                                If ex.ToString.Contains("Length of the data to decrypt Is invalid") Then ' might be brand new yet unencrypted key
+                                If ex.ToString.Contains("Length of the data to decrypt is invalid") Then ' might be brand new yet unencrypted key
                                     secretKey = SecretID
                                 Else
                                     Throw New Exception("Error connecting vault", ex)

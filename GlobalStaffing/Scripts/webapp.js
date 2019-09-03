@@ -199,7 +199,7 @@ function profilesEditXtra(x) {
                 cboBank.removeAttribute("disabled");
                 txtProxy.removeAttribute("disabled");
             }
-            if (selWdrl == "3") {
+            if (selWdrl == "3" || selWdrl == "5") { //sendWyre, sendWyre external
                 document.getElementById("btnAddBank").classList.remove("d-none");
                 if (txtAPIkey.value == '' && txtSecretKey.value == '')
                     document.getElementById("btnAddBank").setAttribute("disabled", "disabled");
