@@ -1174,7 +1174,7 @@ Public Class SessionBasket
 
     End Function
 
-    Public Shared Function ReplenishmentNeeded(destinationWallet As String) As Decimal
+    Public Shared Function ReplenishmentNeeded(transferType As Integer, destinationWallet As String) As Decimal
         If destinationWallet = "123" Then
             Return 0
         End If
@@ -1186,7 +1186,11 @@ Public Class SessionBasket
         Dim usdAmount As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USD", ethAmount)).GetAwaiter.GetResult())
 
         If usdAmount <= 1 Then
-            Return 12
+            If transferType = 1 Then 'wallet/wallet
+                Return 5
+            Else 'exchagne/wallet
+                Return 12
+            End If
         Else
             Return 0
         End If

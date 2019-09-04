@@ -402,7 +402,7 @@ Public Class Transfer
             End Select
 
             If Common.ConvertBoolean(Profile("autoReplinish")) Then
-                Dim usdAmount As Decimal = SessionBasket.ReplenishmentNeeded(Profile("destinationWallet"))
+                Dim usdAmount As Decimal = SessionBasket.ReplenishmentNeeded(Profile("type"), Profile("destinationWallet"))
 
                 If usdAmount > 0 Then
                     hReplenishAmount.Value = usdAmount
