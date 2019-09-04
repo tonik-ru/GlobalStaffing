@@ -440,8 +440,9 @@ Public Class PendingTransactionHandler
                             Throw New Exception(" Cannot save intermediate transaction")
                         End If
                         pList.Add(New SqlParameter("@txID", result.txID))  'exchange txIDs
-                        pList.Add(New SqlParameter("@toAmount", result.SentAmount))
-                        T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, result.SentAmount).ConfigureAwait(False)
+
+                        pList.Add(New SqlParameter("@toAmount", result.ExchangeAmount))
+                        T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, result.ExchangeAmount).ConfigureAwait(False)
                         pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                         GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID)
                     End If
@@ -451,8 +452,8 @@ Public Class PendingTransactionHandler
                     newConfirmStatus = 3
                 ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
                     newConfirmStatus = 2
-                    pList.Add(New SqlParameter("@toAmount", result.SentAmount))
-                    T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, result.SentAmount).ConfigureAwait(False)
+                    pList.Add(New SqlParameter("@toAmount", result.ExchangeAmount))
+                    T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, result.ExchangeAmount).ConfigureAwait(False)
                     pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                     pList.Add(New SqlParameter("@txID", result.txID))
                     GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID)
