@@ -18,7 +18,7 @@
         If e.Message.IndexOf("timeout", StringComparison.InvariantCultureIgnoreCase) < 0 Then
             Dim msg As String = e.ToString()
             msg = Text.RegularExpressions.Regex.Replace(msg, "\[[\d\.,\s]+\]", "[***]")
-            Dim rows = errorCache.Select($"loc='{where}' and msg='{msg}'")
+            Dim rows = errorCache.Select($"loc='{where.Replace("'", "''")}' and msg='{msg.Replace("'", "''")}'")
             If rows.Count = 0 OrElse GlobalStaffing.Common.ConvertDate(rows(0)("dt")).AddHours(12) <= Now Then
                 If rows.Count > 0 Then
                     For Each R In rows

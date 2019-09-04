@@ -304,7 +304,7 @@ Public Class PendingTransactionHandler
                         If it.confirmStatus = 1 Then
                             newConfirmStatus = 4
                             it.confirmStatus = 4
-                            it.dt = Now.AddSeconds(Rnd.Next(120, 1800))
+                            it.dt = Now.AddSeconds(5) 'Rnd.Next(120, 1800))
                             pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.FinalSendingFromImmediate))
                             pLst.Add(New SqlParameter("@dt", it.dt))
                         ElseIf it.confirmStatus = 4 Then
@@ -529,7 +529,7 @@ Public Class PendingTransactionHandler
                 If it.confirmStatus = 1 Then
                     newConfirmStatus = 5
                     it.confirmStatus = 4
-                    it.dt = Now.AddSeconds(Rnd.Next(120, 1800))
+                    it.dt = Now.AddSeconds(5) 'Rnd.Next(120, 1800))
                     pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.PreparingIntermediate))
                     pLst.Add(New SqlParameter("@dt", it.dt))
                 ElseIf it.confirmStatus = 4 Then
@@ -634,7 +634,7 @@ Public Class PendingTransactionHandler
         pList.Add(New SqlParameter("@id", -1))
         pList.Add(New SqlParameter("@customerID", CustomerID))
         pList.Add(New SqlParameter("@transactionID", transactionID))
-        pList.Add(New SqlParameter("@interTransactionID", interTransactionID))
+        If interTransactionID > 0 Then pList.Add(New SqlParameter("@interTransactionID", interTransactionID))
         pList.Add(New SqlParameter("@dt", Now))
         pList.Add(New SqlParameter("@networkFee", networkFee))
         pList.Add(New SqlParameter("@amount", amount))

@@ -177,8 +177,9 @@ Public Class Transfer
         T.PO = Request.Params(FindKey("txtReference"))
         T.ReplenishAmount = Val(Request.Params(FindKey("hReplenishAmount")))
 
-
-        If T.ProfileID <= 0 Then
+        If SessionBasket.Visitor.ActiveCustomer.ExchangeApiKey = "" Then
+            errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Exchange API key is required"})
+        ElseIf T.ProfileID <= 0 Then
             errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Profile is required is required"})
         Else
 
@@ -325,7 +326,7 @@ Public Class Transfer
 
                 If pRow("withdrawExchangeID").ToString <> "" Then
                     Dim ExchangeID As TokensExchangeService.Exchange = Common.ConvertInteger(pRow("withdrawExchangeID"))
-                    Dim bank As DataItem = SessionBasket.ExchangeBankAccounts(ExchangeID, If(ExchangeID = TokensExchangeService.Exchange.SendWyre, pRow("id"), pRow("withdrawapiKey").ToString), pRow("withdrawsecretKeyID").ToString, pRow("withdrawProxy").ToString)?.FirstOrDefault(Function(x) x.ID = pRow("withdrawBankID").ToString)
+                    Dim bank As DataItem = SessionBasket.ExchangeBankAccounts(ExchangeID, If(ExchangeID = TokensExchangeService.Exchange.SendWyreExternal, pRow("id"), pRow("withdrawapiKey").ToString), pRow("withdrawsecretKeyID").ToString, pRow("withdrawProxy").ToString)?.FirstOrDefault(Function(x) x.ID = pRow("withdrawBankID").ToString)
                     If bank IsNot Nothing Then
                         txtCoin.Text &= " (Bank: " & bank.Value & ")"
                     End If

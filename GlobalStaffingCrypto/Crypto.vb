@@ -117,7 +117,7 @@ Public Class Crypto
             .WalletPrivateKey = privateKey,
             .BankExchangeInfo = bankInfo,
             .WithdrawToBank = bankInfo IsNot Nothing AndAlso withdrawToBank,
-            .BankAccountId = If(bankExchange <> 5, coinBaseAccountID, 0),
+            .BankAccountId = If(bankExchange <> 5 AndAlso coinBaseAccountID <> "", coinBaseAccountID, Nothing),
             .ExchangeAccountToUse = accountToUse,
             .InputCoin = ExchangeService.Asset.ERC20Token,
             .OutputCoin = outputCoin,
