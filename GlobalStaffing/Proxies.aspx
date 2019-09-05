@@ -78,10 +78,12 @@
                         if (data == 'True') {
                             obj.innerHTML = '<svg class="icon-checkmark-round text-success"><use xlink:href="/content/icons/icons.svg#icon-checkmark-round"></use></svg>';
                             obj.setAttribute("data-tooltip", "Your proxy is working correctly.");
+                            obj.closest("table").querySelector(".statusTD").innerHTML = "<span class='statusBadge'><svg class='icon-circle text-success'><use xlink:href='/content/icons/icons.svg#icon-circle'></use></svg>Good</span>";
                             qTipLoad();
                         } else {
                             obj.innerHTML = '<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>';
                             obj.setAttribute("data-tooltip", "There was a problem with your proxy. Check your proxy and try again.");
+                            obj.closest("table").querySelector(".statusTD").innerHTML = "<span class='statusBadge'><svg class='icon-circle text-danger'><use xlink:href='/content/icons/icons.svg#icon-circle'></use></svg>Bad</span>";
                             qTipLoad();
                         }
                         obj.removeAttribute("disabled");

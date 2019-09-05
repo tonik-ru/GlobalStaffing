@@ -101,7 +101,7 @@
             html.Append(
                 "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
     "               <td>" & type & "</td>" &
-    "               <td>" & status & "</td>" &
+    "               <td class='statusTD'>" & status & "</td>" &
     "               <td>" & Common.ConvertDate(R("lastCheckDate")).ToShortDateString & "</td>" &
     "               <td class='d-none d-lg-table-cell'>" &
     "                   <div class='input-group mb-3 proxies_actions'>" &

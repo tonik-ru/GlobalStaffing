@@ -189,14 +189,14 @@ function profilesEditXtra(x) {
                 txtAPIkey.value = "";
                 txtSecretKey.setAttribute("disabled", "disabled");
                 txtSecretKey.value = "";
-                cboBank.setAttribute("disabled", "disabled");
+                //cboBank.setAttribute("disabled", "disabled");
                 cboBank.value = "";
                 txtProxy.setAttribute("disabled", "disabled");
                 txtProxy.value = "";
             } else {
                 txtAPIkey.removeAttribute("disabled");
                 txtSecretKey.removeAttribute("disabled");
-                cboBank.removeAttribute("disabled");
+                //cboBank.removeAttribute("disabled");
                 txtProxy.removeAttribute("disabled");
             }
             if (selWdrl == "3" || selWdrl == "5") { //sendWyre, sendWyre external
@@ -212,6 +212,14 @@ function profilesEditXtra(x) {
     }
 }
 
+
+function disableCboBank() {
+var cboBank = document.getElementById("cboBank");
+    if (cboBank) {
+        cboBank.setAttribute("disabled", "disabled");
+    }
+}
+
 function getProfileBankAccounts(profileID) {
     var frm = document.forms['frmEdit'];
     document.getElementById("btnAddBank").innerHTML = "Checking...";
@@ -224,6 +232,7 @@ function getProfileBankAccounts(profileID) {
                 success: function (data) {
                     document.getElementById("btnAddBank").innerHTML = "Add New";
                     document.getElementById("cboBank").innerHTML = data;
+                    var cboBank = document.getElementById("cboBank");
 
                     var txtAPIkey = document.getElementById("txtAPIkey");
                     var txtSecretKey = document.getElementById("txtSecretKey");
@@ -231,10 +240,24 @@ function getProfileBankAccounts(profileID) {
                         document.getElementById("btnAddBank").removeAttribute("disabled");
                     else
                         document.getElementById("btnAddBank").setAttribute("disabled", "disabled");
+
+                    if (cboBank.options.length == 1) {
+                        if (cboBank.options[0].value != "") {
+                            cboBank.removeAttribute("disabled");
+                        } else {
+                            cboBank.setAttribute("disabled", "disabled");
+                        }
+                    } else if (cboBank.options.length > 1) {
+                        cboBank.removeAttribute("disabled");
+                    } else {
+                        cboBank.setAttribute("disabled", "disabled");
+                    }
+
                 },
                 error: function (data) {
                     var errorBox = document.getElementById("popupProfileEditError");
                     var errorData = JSON.parse(data.responseText);
+                    var cboBank = document.getElementById("cboBank");
                     if (errorBox) {
                         var text = "";
                         for (let i = 0; i < errorData.length; i++) {
@@ -253,7 +276,8 @@ function getProfileBankAccounts(profileID) {
                         }
                         errorBox.style.display = 'block';
                         var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
-                        $(errorBox).prepend(contentEr)
+                        $(errorBox).prepend(contentEr);
+                        cboBank.setAttribute("disabled", "disabled");
                     }
                 }
             });
@@ -490,6 +514,8 @@ function traInvoiceAmountCalc(x) {
                 var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
                 var minFee = parseFloat(document.getElementById("hMinFee").value) || 0; 
                 var exFeeValue = (parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee / 100;
+                exFeeValue = Math.floor(exFeeValue * 100) / 100;
+
                 if (exFeeValue + netFee < minFee) {//anton needs for fees
                     netFee = minFee; //netFee + minFee - exFeeValue;
                 }
@@ -529,6 +555,8 @@ function traInvoiceAmountCalc(x) {
             var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
             var minFee = parseFloat(document.getElementById("hMinFee").value) || 0; 
             var exFeeValue = (parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee / 100;
+            exFeeValue = Math.floor(exFeeValue * 100) / 100;
+
             if (exFeeValue + netFee < minFee) { //anton needs for fees
                 netFee = minFee;//netFee + minFee - exFeeValue;
             }
@@ -571,88 +599,88 @@ function invoiceResetItems(x) {
     }
 }
 
-function invoiceClonePrivate(x) {
+//function invoiceClonePrivate(x) {
 
-    event.stopPropagation();
-    var parent = x.closest(".tra_invoice");
-    head.ready(["jquery"], function () {
-        var fBody = $(x.closest(".tra_invoice").querySelector(".tra_invoice_body"));
-        var privateBody = $(document.getElementById("traInvoice1").querySelector(".tra_invoice_body"));
-        fBody.html("");
-        privateBody.clone().appendTo(fBody);
-        var did = parent.getAttribute("data-id");
+//    event.stopPropagation();
+//    var parent = x.closest(".tra_invoice");
+//    head.ready(["jquery"], function () {
+//        var fBody = $(x.closest(".tra_invoice").querySelector(".tra_invoice_body"));
+//        var privateBody = $(document.getElementById("traInvoice1").querySelector(".tra_invoice_body"));
+//        fBody.html("");
+//        privateBody.clone().appendTo(fBody);
+//        var did = parent.getAttribute("data-id");
 
-        fBody.find(".tra_invoice_fields").each(function() {
-            var f = $(this);
-            f.find("input, textarea").each(function () {
-                var fi = $(this);
-                // always cloning 1=private so split("1") can be hardcoded...
-                var fiD = fi.attr("id").split(".")[0].split("1")[0] + did + "." + fi.attr("id").split(".")[1];
-                fi.attr("id", fiD).attr("name", fiD);
-            });
-        });
+//        fBody.find(".tra_invoice_fields").each(function() {
+//            var f = $(this);
+//            f.find("input, textarea").each(function () {
+//                var fi = $(this);
+//                // always cloning 1=private so split("1") can be hardcoded...
+//                var fiD = fi.attr("id").split(".")[0].split("1")[0] + did + "." + fi.attr("id").split(".")[1];
+//                fi.attr("id", fiD).attr("name", fiD);
+//            });
+//        });
 
-        var tMemoID = "txtMemo" + did;
-        fBody.find(".tra_memo textarea").attr("id", tMemoID).attr("name", tMemoID);
+//        var tMemoID = "txtMemo" + did;
+//        fBody.find(".tra_memo textarea").attr("id", tMemoID).attr("name", tMemoID);
 
-        fBody.find(".tra_invoiceSummary input").each(function () {
-            var a = $(this);
-            var id = a.attr("id").split("1")[0] + did;
-            a.attr("id", id).attr("name", id);
-        });
+//        fBody.find(".tra_invoiceSummary input").each(function () {
+//            var a = $(this);
+//            var id = a.attr("id").split("1")[0] + did;
+//            a.attr("id", id).attr("name", id);
+//        });
 
-    });
-    hRowCount(parent);
-    if (x0(".OverlayBoxWrapper")) {
-        overlayBox.setsize();
-    }
-}
+//    });
+//    hRowCount(parent);
+//    if (x0(".OverlayBoxWrapper")) {
+//        overlayBox.setsize();
+//    }
+//}
 
-function invoiceCopyLastPaid(x) {
-    event.stopPropagation();
-    var lblDate = x0(".lblLastPaidDate");
-    if (lblDate && lblDate.innerHTML != "n/a" && lblDate.innerHTML != "") {
-        var id = x0(".cboProfile").value;
-        head.ready(["jquery"], function () {
-            $.ajax({
-                type: "POST",
-                url: window.location.pathname + "?action=renderLastInvoice&profileID=" + id,
-                data: "",
-                success: function (data) {
-                    var privateInvoice = document.getElementById("traInvoice1");
-                    if (privateInvoice) {
-                        $(privateInvoice).replaceWith(data);
-                        var privateInvoice = document.getElementById("traInvoice1");
-                        privateInvoice.classList.add("active");
-                        privateInvoice.querySelector(".copyLastPaid").classList.remove("d-none");
-                    }
-                },
-                error: function (data) {
-                    var errorBox = document.querySelector(".divError");
-                    var errorData = JSON.parse(data.responseText);
-                    if (errorBox) {
-                        var text = "";
-                        for (let i = 0; i < errorData.length; i++) {
-                            text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
-                            var eID = errorData[i].ID;
-                            if (eID != null && eID != "critical") {
-                                document.getElementsByName(eID)[0].classList.add("error");
-                            }
-                        }
-                        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
-                        errorBox.scrollIntoView({ behavior: 'smooth' });
-                    }
-                }
-            });
-        });
-    } else {
-        var errorBox = document.querySelector(".divError");
-        if (errorBox) {
-            errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>Please select a profile with existing previous invoice.</div>";
-            errorBox.scrollIntoView({ behavior: 'smooth' });
-        }
-    }
-}
+//function invoiceCopyLastPaid(x) {
+//    event.stopPropagation();
+//    var lblDate = x0(".lblLastPaidDate");
+//    if (lblDate && lblDate.innerHTML != "n/a" && lblDate.innerHTML != "") {
+//        var id = x0(".cboProfile").value;
+//        head.ready(["jquery"], function () {
+//            $.ajax({
+//                type: "POST",
+//                url: window.location.pathname + "?action=renderLastInvoice&profileID=" + id,
+//                data: "",
+//                success: function (data) {
+//                    var privateInvoice = document.getElementById("traInvoice1");
+//                    if (privateInvoice) {
+//                        $(privateInvoice).replaceWith(data);
+//                        var privateInvoice = document.getElementById("traInvoice1");
+//                        privateInvoice.classList.add("active");
+//                        privateInvoice.querySelector(".copyLastPaid").classList.remove("d-none");
+//                    }
+//                },
+//                error: function (data) {
+//                    var errorBox = document.querySelector(".divError");
+//                    var errorData = JSON.parse(data.responseText);
+//                    if (errorBox) {
+//                        var text = "";
+//                        for (let i = 0; i < errorData.length; i++) {
+//                            text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+//                            var eID = errorData[i].ID;
+//                            if (eID != null && eID != "critical") {
+//                                document.getElementsByName(eID)[0].classList.add("error");
+//                            }
+//                        }
+//                        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
+//                        errorBox.scrollIntoView({ behavior: 'smooth' });
+//                    }
+//                }
+//            });
+//        });
+//    } else {
+//        var errorBox = document.querySelector(".divError");
+//        if (errorBox) {
+//            errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>Please select a profile with existing previous invoice.</div>";
+//            errorBox.scrollIntoView({ behavior: 'smooth' });
+//        }
+//    }
+//}
 
 var enTtl;
 function enterTotalAmount(x) {
@@ -862,10 +890,20 @@ function showDepositQr(address) {
 }
 
 function clipBoard(x) {
-    head.ready(["jquery"], function () {
-        var box = $(x);
-        box.select();
-        document.execCommand("copy");
+    if (!navigator.clipboard) {
+        fallbackCopyTextToClipboard(x.value);
+        return;
+    }
+    navigator.clipboard.writeText(x.value).then(function () {
+        var saveVal = x.value;
+        x.value = "Copied to Clipboard";
+        x.classList.add("copied");
+        setTimeout(function () {
+            x.value = saveVal;
+            x.classList.remove("copied");
+        }, 1500);
+    }, function (err) {
+        x.classList.add("copied error");
     });
 }
 
@@ -879,4 +917,18 @@ function copyTextToClipboard(obj, text) {
     }, function (err) {
         alert('Could not copy');
     });
+}
+
+function isElementInViewport(el) {
+    if (typeof jQuery === "function" && el instanceof jQuery) {
+        el = el[0];
+    }
+
+    var rect = el.getBoundingClientRect();
+    return (
+        rect.top >= 0 &&
+        rect.left >= 0 &&
+        rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) && /*or $(window).height() */
+        rect.right <= (window.innerWidth || document.documentElement.clientWidth) /*or $(window).width() */
+    );
 }

@@ -102,6 +102,9 @@ span.muted {color:#767c8c;}
 
 .userSettingsPopup {display:none;}
 
+input.copied {background:#f5f5f5;}
+input.copied:focus {outline:none !important;}
+
 /* data styles */
 /*grid*/
 .grid_regular {background:white; margin-bottom:40px; display:table; width:100%;}
@@ -234,6 +237,10 @@ table.cell-valignMiddle tr td {vertical-align:middle;}
 
 .gridAddRowBtn {margin-bottom:40px; padding-left:30px; padding-right:30px;}
 
+/* error box */
+.divError {position:relative; display:table; width:100%;}
+.divError.floating > .alert {position:fixed; top:0; left:0; width:100%; z-index:1000; border-radius:0px !important; max-height:350px; overflow-y:auto;}
+
 /* toolbars */
 .customTable .ct_col.action {text-align:right; width:65px;}
 .customTable .ct_col div.ct_tools_a {float:left; clear:none; display:block; margin:0;}
@@ -270,6 +277,8 @@ table.cell-valignMiddle tr td {vertical-align:middle;}
 .tra_invoice span.h4 {padding:20px; margin:0; display:block; cursor:pointer; font-size:22px; line-height:22px; position:relative;}
 .tra_invoice span.h4:hover {background:#f9f9f9;}
 .tra_invoice.active span.h4 {border-bottom:1px solid #ececec;}
+.invoiceToTooltip {font-size:11px; line-height:11px; border:1px solid #8a8a8a;padding:2px 5px; border-radius:5px; position:relative; top:-3px; margin-left:5px;}
+.invoiceToTooltip:hover {background:#ccc; border-color:transparent;}
 .tra_invoice_body {display:none; width:100%; padding:10px 20px 20px 20px;}
 .tra_invoice.active .tra_invoice_body {display:table;}
 .invoiceToolbar {position:absolute; top:50%; right:15px; z-index:10; transform:translate(0,-50%);}
@@ -322,6 +331,7 @@ a.tra_invoice_fields_add svg {width:20px; height:20px; position:absolute; top:ca
 
 #traInvoice1 .invTlbr.clone {display:none !important;}
 .lpiWrp {display:block; margin:1px 0 5px;}
+.lpiWrp.scnd {margin-top:-6px;}
 .lastPaidInfo span {font-size:14px; line-height:14px; margin-left:10px;}
 .lastPaidInfo span:first-of-type {margin-left:0;}
 .lastPaidInfo span span {margin-left:0px;}

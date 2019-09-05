@@ -40,7 +40,7 @@
                     <div class="form-group row">
 	                    <label for="colFormLabel" class="col-sm-2 col-form-label"></label>
 	                    <div class="col-sm-10 lastPaidInfo">
-                            <div class="lpiWrp">
+                            <div class="lpiWrp scnd">
                                 <span><span class="mute">Transfer Type: </span><asp:Label ID="lblProfileType" runat="server" Text="n/a" CssClass="lpiamt"></asp:Label></span>
                                 <span><span class="mute">Special Transfer: </span><asp:Label ID="lblIntermediate" runat="server" CssClass="lpiamt" Text="n/a"></asp:Label></span>
                             </div>
@@ -199,7 +199,7 @@
                 </ContentTemplate>
                 </asp:UpdatePanel>
 
-                <button type="button" Class="btn AlignCenter btn-primary btn-glow" onclick="saveTransfer()">Initiate Transfer</button>
+                <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow" onclick="saveTransfer()">Initiate Transfer</button>
                 <span class="tra_btm_estTransComp">Estimated Transfer Completion: <asp:Label ID="lblTransferComplete" runat="server" Text="n/a" CssClass="lblTransferComplete badge badge-secondary"></asp:Label></span>
             </div>
         </div>
@@ -228,13 +228,31 @@
                         document.querySelector(".tra_mid").innerHTML = data; 
                         var privateInvoice = document.getElementById("traInvoice1");
                         var publicInvoice = document.getElementById("traInvoice2");
+                        var salesInvoice = document.getElementById("traInvoice3");
+
                         if (privateInvoice) {
                             privateInvoice.classList.add("active");
-                            privateInvoice.querySelector(".copyLastPaid").classList.remove("d-none");
+                            var privateRec = document.getElementById("hReceipientPrivate").value;
+                            if (privateRec != "") {
+                                document.querySelector(".invoiceToTooltip.private").setAttribute("data-tooltip", "<span style='font-size:12px;'><strong class='d-block'>Receipient:</strong>" + privateRec + "</span>");
+                            }
+                            //privateInvoice.querySelector(".copyLastPaid").classList.remove("d-none");
                         }
                         if (publicInvoice) {
                             publicInvoice.classList.add("active");
+                            var publicRec = document.getElementById("hReceipientPublic").value;
+                            if (publicRec != "") {
+                                document.querySelector(".invoiceToTooltip.public").setAttribute("data-tooltip", "<span style='font-size:12px;'><strong class='d-block'>Receipient:</strong>" + publicRec + "</span>");
+                            }
                         }
+                        if (salesInvoice) {
+                            var sIname = document.getElementById("txtItemName3.1");
+                            var cboProfile = document.querySelector(".cboProfile");
+                            if (sIname) {
+                                sIname.value = cboProfile.options[cboProfile.selectedIndex].text;
+                            }
+                        }
+                        qTipLoad();
                         getFees();
                         profileSet();
                         replenishToggle();
@@ -322,12 +340,30 @@
                             }
                             errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
                             setTimeout(function () {
-                                errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                var erH = errorBox.clientHeight;
+                                errorBox.style.height = erH +"px";
+                                errorBox.classList.add("floating");
+                                window.addEventListener('scroll', errorBoxScrolling, false);
+                                //errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
                             }, 100);
                         }
                     }
                 });
             });
+        }
+
+        var ebTop = document.querySelector(".divError");
+        var ebTopN = 0;
+        function errorBoxScrolling() {
+            if (ebTop) {
+                ebTopN = ebTop.offsetTop;
+                if (window.pageYOffset <= ebTopN) {
+                    ebTop.classList.remove("floating");
+                    ebTop.style.height = "";
+                    window.removeEventListener('scroll', errorBoxScrolling, false);
+                }
+            }
         }
 
         function show2fa() {

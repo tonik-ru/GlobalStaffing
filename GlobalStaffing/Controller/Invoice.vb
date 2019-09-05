@@ -155,8 +155,8 @@ Public Class Invoice
 
         Select Case InvoiceType
             Case 1
-                invName = "Private Invoice"
-            Case 2 : invName = "Public Invoice"
+                invName = "Private Invoice <span class='invoiceToTooltip private'>See Recipient</span>"
+            Case 2 : invName = "Public Invoice <span class='invoiceToTooltip public private'>See Recipient</span>"
             Case 3 : invName = "Sales Invoice"
             Case 4 : invName = "Internal Invoice"
                 If SessionBasket.CurrentVisitor.ActiveCustomer.Permission.AllowInternalInvoices = False Then
