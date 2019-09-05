@@ -42,7 +42,7 @@
                         </div>
                         <div class="col col-sm-4">
                             <div class="form-group">
-                                <label for="exampleInputEmail1">Receipient:</label>
+                                <label for="exampleInputEmail1">Recipient:</label>
                                 <asp:DropDownList ID="choScheduleProfile" runat="server" class="form-control"></asp:DropDownList>
                             </div>
                         </div>
@@ -76,7 +76,7 @@
                     <div class="row tight scheduleBoxWrp">
                         <div class="col col-sm-4">
                             <div class="form-group">
-                                <label for="exampleInputEmail1">Receipient:</label>
+                                <label for="exampleInputEmail1">Recipient:</label>
                                 <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control" ></asp:DropDownList>
                             </div>
                         </div>

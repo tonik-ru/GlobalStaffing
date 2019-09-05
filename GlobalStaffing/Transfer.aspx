@@ -234,7 +234,7 @@
                             privateInvoice.classList.add("active");
                             var privateRec = document.getElementById("hReceipientPrivate").value;
                             if (privateRec != "") {
-                                document.querySelector(".invoiceToTooltip.private").setAttribute("data-tooltip", "<span style='font-size:12px;'><strong class='d-block'>Receipient:</strong>" + privateRec + "</span>");
+                                document.querySelector(".invoiceToTooltip.private").setAttribute("data-tooltip", "<span style='font-size:12px;'><strong class='d-block'>Recipient:</strong>" + privateRec + "</span>");
                             }
                             //privateInvoice.querySelector(".copyLastPaid").classList.remove("d-none");
                         }
@@ -242,7 +242,7 @@
                             publicInvoice.classList.add("active");
                             var publicRec = document.getElementById("hReceipientPublic").value;
                             if (publicRec != "") {
-                                document.querySelector(".invoiceToTooltip.public").setAttribute("data-tooltip", "<span style='font-size:12px;'><strong class='d-block'>Receipient:</strong>" + publicRec + "</span>");
+                                document.querySelector(".invoiceToTooltip.public").setAttribute("data-tooltip", "<span style='font-size:12px;'><strong class='d-block'>Recipient:</strong>" + publicRec + "</span>");
                             }
                         }
                         if (salesInvoice) {
