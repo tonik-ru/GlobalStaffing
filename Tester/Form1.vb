@@ -18,6 +18,7 @@ Public Class Form1
                                                                              End Function
         'Dim key = GlobalStaffingService.Service1.SaveVaultString("52F5FA0A45A4FDF5AB45D0E26D70E97C517371002B6DDBED16D97A71CDBFC14E")
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler))
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler))
         Dim result = Await Crypto.GetExchangeStatusAsync(50).ConfigureAwait(False)
 
     End Sub

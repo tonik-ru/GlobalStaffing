@@ -129,7 +129,7 @@ Public Class Transfer
             pRow = rows(0)
         End If
 
-        For invCount As Integer = 1 To If(pRow IsNot Nothing AndAlso Common.ConvertBoolean(pRow.Item("useIntermediate")) AndAlso pRow("toCoinCode").ToString <> "BTC", 3, 2)
+        For invCount As Integer = 1 To If(pRow IsNot Nothing AndAlso Common.ConvertBoolean(pRow.Item("useIntermediate")) AndAlso pRow("toCoinCode").ToString <> "BTC" AndAlso pRow("accountingCompanySale").ToString <> "", 3, 2)
             Dim invoice As Invoice = Nothing
             Dim html As String = ""
             Dim invName As String = ""
@@ -357,16 +357,23 @@ Public Class Transfer
 
                 rows = SessionBasket.Addresses.Select("id=" & Val(pRow("publicAddressID").ToString))
                 If rows.Count > 0 Then
-                    hProfilePublic.Value = rows(0).Item("name")
+                    Dim aR As DataRow = rows(0)
+                    hProfilePublic.Value = aR.Item("name")
+                    hReceipientPrivate.Value = aR.Item("company").ToString & "<br/>" & aR.Item("address1").ToString & "<br/>" & aR.Item("city").ToString
                 Else
                     hProfilePublic.Value = ""
+                    hReceipientPrivate.Value = ""
                 End If
                 rows = SessionBasket.Addresses.Select("id=" & Val(pRow("addressID").ToString))
                 If rows.Count > 0 Then
-                    hProfilePrivate.Value = rows(0).Item("name")
+                    Dim aR As DataRow = rows(0)
+                    hProfilePrivate.Value = aR.Item("name")
+                    hReceipientPublic.Value = aR.Item("company").ToString & "<br/>" & aR.Item("address1").ToString & "<br/>" & aR.Item("city").ToString
                 Else
                     hProfilePrivate.Value = ""
+                    hReceipientPublic.Value = ""
                 End If
+
 
                 If Common.ConvertBoolean(pRow("useIntermediate")) Then
                     txtAmount.Attributes.Add("max", "11000")

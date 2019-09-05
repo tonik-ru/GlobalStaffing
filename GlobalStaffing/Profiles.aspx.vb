@@ -191,12 +191,26 @@ Public Class Profiles
 
 
     Private Function BuildEditPopup() As String
+        Dim secretKey As String = ""
         Dim DT As DataTable = SessionBasket.Profiles
         Dim R As DataRow = Nothing
         If Request.Params("id") <> "-1" AndAlso Request.Params("id") <> "" Then
             R = DT.Select("id=" & Request.Params("id"))(0)
+            secretKey = R("withdrawsecretKeyID").ToString
         ElseIf Val(Request.Params("clonefromid")) > 0 Then
             R = DT.Select("id=" & Request.Params("clonefromid"))(0)
+            If R("withdrawsecretKeyID").ToString <> "" Then
+                Dim vault As New VaultClient.DataManager(Nothing) With {
+                .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                Try
+                    secretKey = vault.GetString(0, New VaultClient.StorageKey(R("withdrawsecretKeyID").ToString))
+                Catch ex As Exception
+                    secretKey = ""
+                End Try
+            End If
         End If
         If R Is Nothing Then
             R = DT.NewRow
@@ -258,7 +272,7 @@ Public Class Profiles
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("withdrawapiKey").ToString & "' " & onChange & " /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secrect Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' " & onChange & " " & If(R("withdrawsecretKeyID").ToString <> "", "placeholder='< hidden >'", "") & " /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'>")
-        Dim banks As String = GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, R("withdrawsecretKeyID").ToString, R("withdrawProxy").ToString, R("id").ToString, R("withdrawBankID").ToString)
+        Dim banks As String = GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, secretKey, R("withdrawProxy").ToString, R("id").ToString, R("withdrawBankID").ToString)
         html.Append("<select id='cboBank'" & IIf(banks.Contains(">none<") OrElse banks.Contains("couldn't"), " disabled='disabled' ", "") & " name='cboBank' class='form-control mr-1'>")
         html.Append(banks)
         html.Append("</select><button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-primary d-none'>Add New</button></div> </div></div>")
