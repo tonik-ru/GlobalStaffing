@@ -590,18 +590,20 @@ Public Class PendingTransactionHandler
                 Await ReplenishGasIfNeeded(replenishment, destAddress, FiatCode, 0).ConfigureAwait(False)
             End If
         End If
-        Dim pList As New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@id", -1))
-        pList.Add(New SqlParameter("@customerID", CustomerID))
-        pList.Add(New SqlParameter("@transactionID", transactionID))
-        If interTransactionID > 0 Then pList.Add(New SqlParameter("@interTransactionID", interTransactionID))
-        pList.Add(New SqlParameter("@dt", Now))
-        pList.Add(New SqlParameter("@networkFee", networkFee))
-        pList.Add(New SqlParameter("@amount", amount))
-        pList.Add(New SqlParameter("@confirmStatus", 1))
-        pList.Add(New SqlParameter("@type", type))
-        pList.Add(New SqlParameter("@toWallet", serviceAddress))
-        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNetworkTransaction", pList.ToArray()).ConfigureAwait(False)
+        If networkFee > 0 Then
+            Dim pList As New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@id", -1))
+            pList.Add(New SqlParameter("@customerID", CustomerID))
+            pList.Add(New SqlParameter("@transactionID", transactionID))
+            If interTransactionID > 0 Then pList.Add(New SqlParameter("@interTransactionID", interTransactionID))
+            pList.Add(New SqlParameter("@dt", Now))
+            pList.Add(New SqlParameter("@networkFee", networkFee))
+            pList.Add(New SqlParameter("@amount", amount))
+            pList.Add(New SqlParameter("@confirmStatus", 1))
+            pList.Add(New SqlParameter("@type", type))
+            pList.Add(New SqlParameter("@toWallet", serviceAddress))
+            Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNetworkTransaction", pList.ToArray()).ConfigureAwait(False)
+        End If
     End Function
 
 End Class

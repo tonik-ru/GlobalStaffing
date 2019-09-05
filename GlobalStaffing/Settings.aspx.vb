@@ -34,15 +34,26 @@ Public Class Settings
                             hRedirect.Value = URL
 
                             params.Add(New SqlParameter("@accountingCompanyPublic", txtCompanyPublic.Text.Replace(" ", "")))
-                            DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+                            params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
+                            Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
 
+                            C.TimeStamp = DT.Rows(0).Item("timeStamp")
+
+                            SessionBasket.Visitor.IsDirty = True
+                            SessionBasket.Visitor = SessionBasket.Visitor
                         ElseIf hActionValue.Value = 2 AndAlso txtCompanyPrivate.Text.Replace(" ", "") <> "" Then
                             Dim X As New QbOnline.QbMain
                             Dim URL As String = X.GetLoginLinkUri(txtCompanyPrivate.Text.Replace(" ", ""), "")
                             hRedirect.Value = URL
 
                             params.Add(New SqlParameter("@accountingCompanyPrivate", txtCompanyPrivate.Text.Replace(" ", "")))
-                            DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+                            params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
+                            Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+
+                            C.TimeStamp = DT.Rows(0).Item("timeStamp")
+
+                            SessionBasket.Visitor.IsDirty = True
+                            SessionBasket.Visitor = SessionBasket.Visitor
                         Else
                             Master.ShowError("Company is required")
                         End If
@@ -244,12 +255,12 @@ Public Class Settings
         C.ExchangeProxy = txtExchangeProxy.Text
         C.OutgoingAgreements = chkOutgoinAgreement.Checked
 
-        SessionBasket.Visitor.IsDirty = True
-        SessionBasket.Visitor = SessionBasket.Visitor
-
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
         C.TimeStamp = DT.Rows(0).Item("timeStamp")
 
         CType(Page.Master, SiteMaster).ShowInfo("Save Successful")
+
+        SessionBasket.Visitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
     End Sub
 End Class

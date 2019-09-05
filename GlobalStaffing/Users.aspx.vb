@@ -91,9 +91,10 @@ Public Class Users
 
     Private Function BuildGridRow(R As DataRow, IncludeRow As Boolean) As String
         Dim check As String = "<svg class='icon-checkmark-round' style='width:12px; height:12px;'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg>"
+        '<span style='height: 1rem; font-size: 0.75rem; color:#767c8c;'>(" & R("name") & ")</span>
         Return _
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
-            "                <td>" & R("username").ToString & "<br/><span style='height: 1rem; font-size: 0.75rem; color:#767c8c;'>(" & R("name") & ")</span></td>" &
+            "                <td>" & R("username").ToString & "<br/></td>" &
             "                <td>" & R("fname").ToString & "</td>" &
             "                <td>" & R("lname").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & If(Common.ConvertBoolean(R("allowTransfer")), check, "") & "</td>" &
