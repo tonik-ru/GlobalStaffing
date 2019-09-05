@@ -152,6 +152,7 @@ Public Class Crypto
             ret.txID = status.Withdrawal.TxId
             ret.ExchangeAmount = status.Withdrawal.Amount
             ret.WithdrawDate = status.Withdrawal.Date
+            ret.WithdrawCurrency = status.Withdrawal.CurrencyCode
         End If
         Select Case status.State
             Case ExchangeService.ExchangeTaskState.New

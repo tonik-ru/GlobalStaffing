@@ -444,6 +444,8 @@ Public Class PendingTransactionHandler
                         pList.Add(New SqlParameter("@txID", result.txID))  'exchange txIDs
 
                         pList.Add(New SqlParameter("@toAmount", result.ExchangeAmount))
+                        pList.Add(New SqlParameter("@withdrawAmount", result.SentAmount))
+                        pList.Add(New SqlParameter("@withdrawCurrency", result.WithdrawCurrency))
                         T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, result.ExchangeAmount).ConfigureAwait(False)
                         pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                         GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID)
@@ -456,6 +458,8 @@ Public Class PendingTransactionHandler
                 ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
                     newConfirmStatus = 2
                     pList.Add(New SqlParameter("@toAmount", result.ExchangeAmount))
+                    pList.Add(New SqlParameter("@withdrawAmount", result.SentAmount))
+                    pList.Add(New SqlParameter("@withdrawCurrency", result.WithdrawCurrency))
                     T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, result.ExchangeAmount).ConfigureAwait(False)
                     pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                     pList.Add(New SqlParameter("@txID", result.txID))
