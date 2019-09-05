@@ -348,6 +348,7 @@ Public Class PendingTransactionHandler
                                     End If
 
                                     GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID)
+                                    GlobalStaffing.SessionBasket.ResetExchangeBalances(apiKey)
                                 End If
                             End If
                         End If
@@ -411,6 +412,7 @@ Public Class PendingTransactionHandler
                                 Dim DTa = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray).ConfigureAwait(False)
                             End If
                             GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID)
+                            GlobalStaffing.SessionBasket.ResetExchangeBalances(apiKey)
                         End If
                     End If
                 End If
@@ -445,6 +447,7 @@ Public Class PendingTransactionHandler
                         T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, result.ExchangeAmount).ConfigureAwait(False)
                         pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                         GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID)
+                        GlobalStaffing.SessionBasket.ResetExchangeBalances(apiKey)
                     End If
                 End If
             Else
@@ -457,6 +460,7 @@ Public Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                     pList.Add(New SqlParameter("@txID", result.txID))
                     GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID)
+                    GlobalStaffing.SessionBasket.ResetExchangeBalances(apiKey)
                 End If
             End If
             pList.Add(New SqlParameter("@id", T.id))
@@ -555,6 +559,7 @@ Public Class PendingTransactionHandler
                             End If
 
                             GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID)
+                            GlobalStaffing.SessionBasket.ResetExchangeBalances(apiKey)
                         End If
                     End If
                 End If

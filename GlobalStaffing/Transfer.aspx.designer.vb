@@ -104,6 +104,24 @@ Partial Public Class Transfer
     Protected WithEvents lblLastPaidAmount As Global.System.Web.UI.WebControls.Label
     
     '''<summary>
+    '''lblProfileType control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents lblProfileType As Global.System.Web.UI.WebControls.Label
+    
+    '''<summary>
+    '''lblIntermediate control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents lblIntermediate As Global.System.Web.UI.WebControls.Label
+    
+    '''<summary>
     '''cboFromCoin control.
     '''</summary>
     '''<remarks>

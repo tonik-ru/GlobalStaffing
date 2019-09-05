@@ -39,6 +39,7 @@ Public Class rightSignature
         Catch ex As Exception
             Response.Clear()
             Response.Write(ex.ToString)
+            IO.File.AppendAllText("c:\log\rightSignatureError.txt", Now & vbCrLf & ex.ToString & vbCrLf & vbCrLf)
         End Try
     End Sub
 End Class

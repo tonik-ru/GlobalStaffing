@@ -81,7 +81,7 @@
                                 <input id="divAddress" class="qrDepoAddress" value="<%=tempWallet %>" readonly onclick="clipBoard(this)" />
                             </div>
                             <div class="dep_wallet_pending d-block w100">
-                                <span>Coin Pending: <strong><%=walletPendingCoin %></strong></span>
+                                <span><%=walletPendingCoin %></span>
                             </div>
                         </div>
                     </div>

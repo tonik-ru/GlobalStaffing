@@ -109,7 +109,6 @@ Public Class Recipient
             If TypeID < 1 Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Type is required"})
             If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Name is required"})
             If String.IsNullOrEmpty(Company) Then errors.Add(New DataItem With {.ID = "txtCompany", .Value = "Company is required"})
-            If String.IsNullOrEmpty(Country) Then errors.Add(New DataItem With {.ID = "txtCountry", .Value = "Country is required"})
             If TypeID = "1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements AndAlso String.IsNullOrEmpty(Email) Then errors.Add(New DataItem With {.ID = "txtEmail", .Value = "Email is required"})
         End If
 

@@ -26,6 +26,7 @@ Public Class WebForm1
                             SessionBasket.ResetQbClientCache(DT.Rows(0).Item("accountingCompanyPublic"))
                             SessionBasket.ResetQbClientCache(DT.Rows(0).Item("accountingCompanyPrivate"))
                         Case 3 'sale
+                            SessionBasket.Profiles = Nothing
                     End Select
                     Response.Write("<p>Tokent saved successfully. Company:</p>" & company)
                 Else

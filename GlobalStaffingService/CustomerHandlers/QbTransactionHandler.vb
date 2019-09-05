@@ -33,7 +33,7 @@ Public Class QbTransactionHandler
             End If
 
             Dim destinationOrders = orders.Where(Function(order) order.TransactionType = 100).ToList()
-            If depositOrders.Any() Then
+            If destinationOrders.Any() Then
                 Await ProcessDestinationOrders(destinationOrders).ConfigureAwait(False)
             End If
 

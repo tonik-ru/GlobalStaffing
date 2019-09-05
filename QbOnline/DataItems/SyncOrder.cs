@@ -61,7 +61,7 @@ namespace QbOnline.DataItems
                         CustomerId = dataRow.Field<int>("customerID"),
                         AccountingVendor = dataRow.Field<string>("accountingVendor"),
                         AccountingCategory = dataRow.Field<string>("accountingCategory"),
-                        Type = dataRow.Field<Byte>("type"),
+                        Type = dataRow.Field<int>("type"),
                         AccountingCustomer = dataRow.Field<string>("accountingCustomer"),
                         AccountingProxy = dataRow.Field<string>("accountingProxy")
                     },

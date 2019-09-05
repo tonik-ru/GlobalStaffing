@@ -210,6 +210,7 @@
     <Content Include="logo.png" />
     <Content Include="Privacy.aspx" />
     <Content Include="Proxies.aspx" />
+    <Content Include="reportfile.aspx" />
     <Content Include="rightSignature.aspx" />
     <Content Include="Scripts\overlaybox.js" />
     <Content Include="Settings.aspx" />
@@ -342,6 +343,13 @@
     </Compile>
     <Compile Include="Proxies.aspx.vb">
       <DependentUpon>Proxies.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="reportfile.aspx.designer.vb">
+      <DependentUpon>reportfile.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="reportfile.aspx.vb">
+      <DependentUpon>reportfile.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="rightSignature.aspx.designer.vb">

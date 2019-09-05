@@ -155,8 +155,10 @@ Public Class Deposits
             pendingCoin = 0
         End If
 
-        item = balances?.FirstOrDefault(Function(x) x.ID = "wallet")
-        walletPendingCoin = Math.Floor(Val(item?.Value2))
+        If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
+            item = balances?.FirstOrDefault(Function(x) x.ID = "wallet")
+            walletPendingCoin = "Coin Pending: <strong>" & Math.Floor(Val(item?.Value2)) & "</strong>"
+        End If
     End Sub
 
     Private Sub Transactions_Init(sender As Object, e As EventArgs) Handles Me.Init

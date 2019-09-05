@@ -34,6 +34,15 @@
                             </div>
 	                    </div>
                     </div>
+                    <div class="form-group row">
+	                    <label for="colFormLabel" class="col-sm-2 col-form-label"></label>
+	                    <div class="col-sm-10 lastPaidInfo">
+                            <div class="lpiWrp">
+                                <span><span class="mute">Transfer Type: </span><asp:Label ID="lblProfileType" runat="server" Text="n/a" CssClass="lpiamt"></asp:Label></span>
+                                <span><span class="mute">Special Transfer: </span><asp:Label ID="lblIntermediate" runat="server" CssClass="lpiamt" Text="n/a"></asp:Label></span>
+                            </div>
+	                    </div>
+                    </div>
 
                     <div class="form-group row">
 	                    <label for="colFormLabel" class="col-sm-2 col-form-label">From:</label>
@@ -46,7 +55,7 @@
 	                    <label for="colFormLabel" class="col-sm-2 col-form-label">To:</label>
 	                    <div class="col-sm-10">
                             <div class="input_extrabtn">
-                                <a href="https://etherscan.io/address/<%=walletAddress%>" target="_blank"><svg class="icon-eye"><use xlink:href="/content/icons/icons.svg#icon-eye"></use></svg>View</a>
+                                <a href="<%=walletAddress%>" target="_blank"><svg class="icon-eye"><use xlink:href="/content/icons/icons.svg#icon-eye"></use></svg>View</a>
                                 <asp:TextBox ID="txtCoin" runat="server" CssClass="form-control" Enabled="False"></asp:TextBox> 
                             </div>
 	                    </div>

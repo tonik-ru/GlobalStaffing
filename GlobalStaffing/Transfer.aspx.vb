@@ -350,6 +350,9 @@ Public Class Transfer
                     lblLastPaidDate.Text = "n/a"
                 End If
 
+                lblProfileType.Text = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = pRow("type")).Value
+                lblIntermediate.Text = If(Common.ConvertBoolean(pRow("useIntermediate")), "Y", "--")
+
                 cboSpeed_SelectedIndexChanged(sender, e)
 
                 rows = SessionBasket.Addresses.Select("id=" & Val(pRow("publicAddressID").ToString))
@@ -374,6 +377,10 @@ Public Class Transfer
                 End If
 
             Else
+                lblLastPaidAmount.Text = "n/a"
+                lblLastPaidDate.Text = "n/a"
+                lblProfileType.Text = "n/a"
+                lblIntermediate.Text = "n/a"
                 'txtAmount.Text = 0
             End If
 
