@@ -85,6 +85,7 @@ Public Class Profiles
                     "            <th>Limit</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Bank</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Special</th>" &
+                    "            <th style='display:none'>Wallet</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")
@@ -133,7 +134,7 @@ Public Class Profiles
         End If
         If list IsNot Nothing Then
             For Each a As DataItem In list
-                output &= "<option value='" & a.ID & "' " & If(SelectedValue = a.ID, "selected", "") & ">" & a.Value & "</option>"
+                output &= "<option value='" & a.ID & "~" & a.Value & "' " & If(SelectedValue = a.ID, "selected", "") & ">" & a.Value & "</option>"
             Next
         End If
         Return output
@@ -162,7 +163,10 @@ Public Class Profiles
             limit = "no limit"
         End If
 
-        Dim bank As TokensExchangeService.Exchange = Val(R("withdrawExchangeID").ToString)
+        Dim bank As String = CType(Val(R("withdrawExchangeID").ToString), TokensExchangeService.Exchange).ToString
+        If bank <> "" Then
+            bank &= "<br/>" & R("withdrawBankName").ToString
+        End If
         Return _
             If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
             "                <td>" & R("name").ToString & "</td>" &
@@ -173,6 +177,7 @@ Public Class Profiles
             "                <td class='nowrap'>" & limit & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & bank.ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & If(Common.ConvertBoolean(R("useIntermediate")), "yes", "--") & "</td>" &
+            "                <td style='display:none'>" & R("destinationWallet").ToString & "</td>" &
             If(Common.ConvertBoolean(R("locked")) = False,
             "                <td Class=""action"">" &
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
@@ -489,9 +494,9 @@ Public Class Profiles
         If errors.Count = 0 Then
             If String.IsNullOrEmpty(SecretKey) = False Then
                 Dim vault As New DataManager(Nothing) With {
-                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+                        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
                 If Id > 0 Then
                     Dim R As DataRow = SessionBasket.Profiles.Select("id = " & Id)(0)
@@ -503,6 +508,13 @@ Public Class Profiles
 
                 Dim temp As IStorageKey = vault.AddString(SecretKey)
                 SecretKey = temp.EncodedKey
+            End If
+
+            Dim withdrawBankName As String = ""
+            If withdrawBankID.Contains("~") Then
+                Dim parts As String() = Split(withdrawBankID, "~")
+                withdrawBankID = parts(0)
+                withdrawBankName = parts(1)
             End If
 
             Dim params As New List(Of SqlParameter)
@@ -518,6 +530,7 @@ Public Class Profiles
             params.Add(New SqlParameter("@withdrawAPIKey", APIKey))
             If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@withdrawSecretKeyID", SecretKey))
             params.Add(New SqlParameter("@withdrawBankID", withdrawBankID))
+            params.Add(New SqlParameter("@withdrawBankName", withdrawBankName))
             params.Add(New SqlParameter("@withdrawProxy", withdrawProxy))
             If String.IsNullOrEmpty(Wallet) = False Then params.Add(New SqlParameter("@destinationWallet", Wallet))
             params.Add(New SqlParameter("@toCoinCode", CoinCode))

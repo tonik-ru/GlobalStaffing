@@ -35,7 +35,7 @@ Public Class reportfile
         params.Add(New SqlParameter("@toDt", toDt))
         Dim DT As DataTable = DB.ExecuteDT(CN, "spAccountingReport", params.ToArray)
 
-        output.AppendLine("Date,Type,Invoice,Sender,Sender Wallet,Profile,Receipient,Recipient Wallet,From,To,Fees,Note,TxID")
+        output.AppendLine("Date,Type,Invoice,Sender,Sender Wallet,Profile,Receipient,Receipient Wallet,From,To,Fees,Note,TxID")
 
         For Each R As DataRow In DT.Rows
             output.AppendLine(
@@ -46,6 +46,7 @@ Public Class reportfile
                 CSVReady(R("fromWallet").ToString) & "," &
                 CSVReady(R("profile").ToString) & "," &
                 CSVReady(R("receipient").ToString) & "," &
+                CSVReady(R("toWallet").ToString) & "," &
                 CSVReady(R("fromAmount").ToString) & "," &
                 CSVReady(R("toAmount").ToString) & "," &
                 CSVReady(R("fees").ToString) & "," &

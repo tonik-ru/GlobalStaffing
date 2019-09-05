@@ -315,17 +315,31 @@ Public Class Transactions
                         Select Case Common.ConvertInteger(R("confirmStatus"))
                             Case 2, 3  'cancelled complete
                             Case Else
-                                Dim span As New TimeSpan(CLng(R("timeToComplete").ToString))
-                                Dim d As DateTime = CDate(R("createDate")).Add(span)
-                                span = d.Subtract(Now)
-                                If span.TotalDays >= 1 Then
-                                    status &= "<br/>ETA:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hours"
-                                ElseIf span.TotalHours >= 1 Then
-                                    status &= "<br/>ETA:" & Math.Floor(span.TotalHours) & " hours " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " minutes"
-                                ElseIf span.TotalMinutes >= 0 Then
-                                    status &= "<br/>ETA:" & Math.Floor(span.TotalMinutes) & " minutes"
+                                If Val(R("exchangeState").ToString) = GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated Then
+                                    Dim span As New TimeSpan(Now.Ticks)
+                                    span = span.Subtract(New TimeSpan(CDate(R("createDate")).Ticks))
+                                    If span.TotalDays >= 1 Then
+                                        status &= "<br/>Started:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hr ago"
+                                    ElseIf span.TotalHours >= 1 Then
+                                        status &= "<br/>Started:" & Math.Floor(span.TotalHours) & " hr " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " min ago"
+                                    ElseIf span.TotalMinutes >= 0 Then
+                                        status &= "<br/>Started:" & Math.Floor(span.TotalMinutes) & " min"
+                                    Else
+                                        status &= "<br/>Just started"
+                                    End If
                                 Else
-                                    status &= "<br/>ETA: EXPIRED"
+                                    Dim span As New TimeSpan(CLng(R("timeToComplete").ToString))
+                                    Dim d As DateTime = CDate(R("createDate")).Add(span)
+                                    span = d.Subtract(Now)
+                                    If span.TotalDays >= 1 Then
+                                        status &= "<br/>ETA:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hours"
+                                    ElseIf span.TotalHours >= 1 Then
+                                        status &= "<br/>ETA:" & Math.Floor(span.TotalHours) & " hours " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " minutes"
+                                    ElseIf span.TotalMinutes >= 0 Then
+                                        status &= "<br/>ETA:" & Math.Floor(span.TotalMinutes) & " minutes"
+                                    Else
+                                        status &= "<br/>ETA: EXPIRED"
+                                    End If
                                 End If
                         End Select
                     End If

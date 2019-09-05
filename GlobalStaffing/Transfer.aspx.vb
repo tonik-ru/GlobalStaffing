@@ -222,7 +222,7 @@ Public Class Transfer
 
                 If errors.Count = 0 Then
                     If Common.ConvertBoolean(Profile("useIntermediate")) = True AndAlso T.Amount > 11000 Then
-                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds $11,000 for transfers with Intermidiate option activated"})
+                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds $11,000 for selected Profile"})
                     End If
                 End If
                 If errors.Count = 0 Then
@@ -359,7 +359,7 @@ Public Class Transfer
                 If rows.Count > 0 Then
                     Dim aR As DataRow = rows(0)
                     hProfilePublic.Value = aR.Item("name")
-                    hReceipientPrivate.Value = aR.Item("company").ToString & "<br/>" & aR.Item("address1").ToString & "<br/>" & aR.Item("city").ToString
+                    hReceipientPrivate.Value = Server.HtmlEncode(aR.Item("company").ToString & "<br/>" & aR.Item("address1").ToString & "<br/>" & aR.Item("city").ToString)
                 Else
                     hProfilePublic.Value = ""
                     hReceipientPrivate.Value = ""
@@ -368,7 +368,7 @@ Public Class Transfer
                 If rows.Count > 0 Then
                     Dim aR As DataRow = rows(0)
                     hProfilePrivate.Value = aR.Item("name")
-                    hReceipientPublic.Value = aR.Item("company").ToString & "<br/>" & aR.Item("address1").ToString & "<br/>" & aR.Item("city").ToString
+                    hReceipientPublic.Value = Server.HtmlEncode(aR.Item("company").ToString & "<br/>" & aR.Item("address1").ToString & "<br/>" & aR.Item("city").ToString)
                 Else
                     hProfilePrivate.Value = ""
                     hReceipientPublic.Value = ""

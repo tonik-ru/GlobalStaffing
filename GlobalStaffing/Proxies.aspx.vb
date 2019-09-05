@@ -84,6 +84,7 @@
                 Case 4 : type = "Sales QBO"
                 Case 5 : type = "Profile Withdraw"
                 Case 6 : type = "External List"
+                Case 7 : type = "Customer Binance"
             End Select
 
             If R("info").ToString <> "" Then
