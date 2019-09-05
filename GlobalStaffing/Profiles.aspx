@@ -61,7 +61,7 @@
                                 if (errorBox.querySelector(".alert")) {
                                 errorBox.querySelector(".alert").remove();
                                 }       
-                                var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
+                                var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
                                 $(errorBox).prepend(contentEr)
                             }
                             btn.removeAttribute("disabled");
@@ -119,7 +119,7 @@
                                 errorBox.querySelector(".alert").remove();
                                 }       
                                 errorBox.style.display = 'block';
-                                var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
+                                var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
                                 $(errorBox).prepend(contentEr)
                             }
                             btn.removeAttribute("disabled");
@@ -184,7 +184,7 @@
                                     document.getElementsByName(eID)[0].classList.add("error");
                                 }
                             }
-                            errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
+                            errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
                             setTimeout(function () {
                                 errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
                             }, 100);

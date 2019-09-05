@@ -146,7 +146,7 @@ function gridEditRow(element, id, cloneFromId, size) {
         else
             errorData = JSON.parse(data.responseText)[0].Value;
 
-        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "</div>";
+            errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
         errorBox.scrollIntoView({ behavior: 'smooth' });
     }
     );
@@ -275,7 +275,7 @@ function getProfileBankAccounts(profileID) {
                             errorBox.querySelector(".alert").remove();
                         }
                         errorBox.style.display = 'block';
-                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "</div>";
+                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
                         $(errorBox).prepend(contentEr);
                         cboBank.setAttribute("disabled", "disabled");
                     }
