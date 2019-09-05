@@ -353,9 +353,9 @@
             });
         }
 
-        var ebTop = document.querySelector(".divError");
-        var ebTopN = 0;
         function errorBoxScrolling() {
+            var ebTop = document.querySelector(".divError");
+            var ebTopN = 0;
             if (ebTop) {
                 ebTopN = ebTop.offsetTop;
                 if (window.pageYOffset <= ebTopN) {
