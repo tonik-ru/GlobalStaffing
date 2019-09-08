@@ -180,7 +180,6 @@ Public Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                     pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-                    Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, amount - outputAmount, T.id, Nothing, amount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
                 End If
             ElseIf T.inv IsNot Nothing Then ' Wallet to binance
                 Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
@@ -295,6 +294,13 @@ Public Class PendingTransactionHandler
                 Dim pList As New List(Of SqlParameter)
                 Dim newConfirmStatus As Integer = Await Crypto.GetTransactionStatusAsync(T.txID, coin).ConfigureAwait(False)
                 Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
+                If newConfirmStatus = 2 AndAlso T.confirmStatus <> 2 AndAlso T.type > 3 Then
+                    Dim outputAmount As Decimal = T.toAmount
+                    If T.inv IsNot Nothing Then outputAmount = T.inv.TotalNoFees()
+                    If T.fromAmount > outputAmount Then
+                        Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.fromAmount - outputAmount, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
+                    End If
+                End If
                 If P.useIntermediate AndAlso coin.CoinCode.ToLower <> "btc" AndAlso newConfirmStatus <> 3 Then
                     Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", T.id)}).ConfigureAwait(False)
                     If dtit.Rows.Count = 0 Then
@@ -487,6 +493,13 @@ Public Class PendingTransactionHandler
         ElseIf newConfirmStatus = 3 Then
 
         ElseIf newConfirmStatus = 2 Then
+            If T.confirmStatus <> 2 AndAlso T.type > 3 Then
+                Dim outputAmount As Decimal = T.toAmount
+                If T.inv IsNot Nothing Then outputAmount = T.inv.TotalNoFees()
+                If T.fromAmount > outputAmount Then
+                    Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.fromAmount - outputAmount, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
+                End If
+            End If
             Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", T.id)}).ConfigureAwait(False)
             If dtit.Rows.Count = 0 Then
                 newConfirmStatus = 3

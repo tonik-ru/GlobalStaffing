@@ -511,7 +511,7 @@ Public Class Profiles
             End If
 
             Dim withdrawBankName As String = ""
-            If withdrawBankID.Contains("~") Then
+            If withdrawBankID <> "" AndAlso withdrawBankID.Contains("~") Then
                 Dim parts As String() = Split(withdrawBankID, "~")
                 withdrawBankID = parts(0)
                 withdrawBankName = parts(1)
