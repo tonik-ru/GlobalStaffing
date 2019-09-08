@@ -187,7 +187,17 @@
         <div class="tra_bottom">
             <div class="tra_bottom_action">
                 <asp:UpdatePanel runat="server">
-                <ContentTemplate >
+                <ContentTemplate>
+                    <div id="divInvoiceID" runat="server">
+                        <span class="tra_btm_totalLbl">Bank Invoice ID:</span>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <div class="input-group-text">#</div>
+                            </div>
+                            <asp:TextBox ID="txtBankInvoiceID" type="number" runat="server" CssClass="form-control txtBankInvoiceID" Enabled="False" placeholder="Invoice ID"></asp:TextBox> 
+                        </div>
+                    </div>
+
                     <span class="tra_btm_totalLbl">Total Amount:</span>
                     <div class="input-group">
                         <div class="input-group-prepend">

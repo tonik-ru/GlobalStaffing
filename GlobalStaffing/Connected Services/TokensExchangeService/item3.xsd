@@ -167,6 +167,7 @@
       <xs:element minOccurs="0" name="DonePercent" type="xs:double" />
       <xs:element minOccurs="0" name="EstimatedFinishDate" type="xs:dateTime" />
       <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
+      <xs:element minOccurs="0" name="LastError" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="LeftAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="LockedAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="ProcessedAmount" type="xs:decimal" />
@@ -256,6 +257,7 @@
   <xs:complexType name="WithdrawInfo">
     <xs:sequence>
       <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="CurrencyCode" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Date" type="xs:dateTime" />
       <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="WithdrawStatus" type="tns:WithdrawStatus" />
@@ -299,6 +301,7 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="Id" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Name" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Status" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="BankAccount" nillable="true" type="tns:BankAccount" />

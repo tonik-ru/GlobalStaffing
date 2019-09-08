@@ -82,6 +82,7 @@ Public Class Transfer
                 cboFromCoin.SelectedIndex = 0
 
                 maxTotalAmountLbl.Visible = False
+                divInvoiceID.Visible = False
 
                 ScreenControl()
 
@@ -176,11 +177,12 @@ Public Class Transfer
         DateTime.TryParse(Request.Params(FindKey("cboPayDate")) & " " & Request.Params(FindKey("cboPayTime")), T.ExecuteDate)
         T.PO = Request.Params(FindKey("txtReference"))
         T.ReplenishAmount = Val(Request.Params(FindKey("hReplenishAmount")))
+        T.withdrawInvoiceID = Request.Params(Request.Params(FindKey("txtBankInvoiceID")))
 
         If SessionBasket.Visitor.ActiveCustomer.ExchangeApiKey = "" Then
-            errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Exchange API key is required"})
+            errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Exchange API key Is required"})
         ElseIf T.ProfileID <= 0 Then
-            errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Profile is required is required"})
+            errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Profile Is required Is required"})
         Else
 
             PopulateInvoice(1, T)
@@ -189,15 +191,20 @@ Public Class Transfer
 
             SessionBasket.PendingTransfer = T
 
-            If T.TypeID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboType"), .Value = "Transfer Type is required"})
-            If T.ProfileID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Profile Type is required"})
-            If T.PrivateInvoice.TotalNoFees = 0 Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = "Private Invoice is required"})
+            If T.TypeID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboType"), .Value = "Transfer Type Is required"})
+            If T.ProfileID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Profile Type Is required"})
+            If T.PrivateInvoice.TotalNoFees = 0 Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = "Private Invoice Is required"})
 
             If errors.Count = 0 Then
                 If T.Amount = 0 Then
-                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount is required"})
+                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount Is required"})
                 ElseIf T.Amount < 10 Then
-                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal or greater than 10"})
+                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal Or greater than 10"})
+                End If
+            End If
+            If errors.Count = 0 Then
+                If divInvoiceID.Visible AndAlso txtBankInvoiceID.Text = "" Then
+                    errors.Add(New DataItem With {.ID = FindKey("txtBankInvoiceID"), .Value = "Bank Invoice ID is required"})
                 End If
             End If
             If errors.Count = 0 Then
@@ -213,32 +220,32 @@ Public Class Transfer
                 If Profile("fiatLimit7day").ToString <> "" OrElse Profile("fiatLimit30day").ToString <> "" Then
 
                     Dim DT As DataTable = DB.ExecuteDT(CN, "spGetProfileSpent", New SqlParameter() {New SqlParameter("@profileID", T.ProfileID)})
-                    If Profile("fiatLimit7day").ToString <> "" AndAlso Val(Profile("fiatLimit7day").ToString) >= DT.Rows(0).Item("7day") + T.Amount Then
-                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit for 7 days"})
-                    ElseIf Profile("fiatLimit30day").ToString <> "" AndAlso Val(Profile("fiatLimit30day").ToString) >= DT.Rows(0).Item("30day") + T.Amount Then
-                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit for 30 days"})
+                    If Profile("fiatLimit7day").ToString <> "" AndAlso Val(Profile("fiatLimit7day").ToString) >= DT.Rows(0).Item("7Day") + T.Amount Then
+                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit For 7 days"})
+                    ElseIf Profile("fiatLimit30day").ToString <> "" AndAlso Val(Profile("fiatLimit30day").ToString) >= DT.Rows(0).Item("30Day") + T.Amount Then
+                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit For 30 days"})
                     End If
                 End If
 
                 If errors.Count = 0 Then
                     If Common.ConvertBoolean(Profile("useIntermediate")) = True AndAlso T.Amount > 11000 Then
-                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds $11,000 for selected Profile"})
+                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds $11, 0 for selected Profile"})
                     End If
                 End If
                 If errors.Count = 0 Then
                     If Profile("accountingCompanySale").ToString = "" AndAlso T.SaleInvoice.Items.Count > 0 Then
-                        errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Profile is not linked to Quickbooks. Sales Receipt cannot be synced"})
+                        errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Profile Is Not linked to Quickbooks. Sales Receipt cannot be synced"})
                     End If
                 End If
                 If errors.Count = 0 AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.IsAgreementNeeded Then
                     Dim rows As DataRow() = SessionBasket.Addresses.Select("id=" & Val(Profile("addressID").ToString))
                     If rows(0)("triggerID").ToString = "" Then
-                        errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Agreement URL is missing"})
+                        errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Agreement URL Is missing"})
                     End If
                 End If
                 If errors.Count = 0 Then
                     If Common.isValidCoinAddress(Profile("toCoinCode"), Profile("destinationWallet").ToString) = False Then
-                        errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Wallet Address is invalid"})
+                        errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Wallet Address Is invalid"})
                     End If
                 End If
             End If
@@ -269,7 +276,7 @@ Public Class Transfer
                     Invoice.AddressID = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0).Item("addressID")
                 Catch ex As Exception
                     Throw New Exception("Private Receipient Address couldn't be retrieved", ex)
-                End Try
+        End Try
             Case 2
                 Try
                     Invoice = T.PublicInvoice
@@ -359,7 +366,7 @@ Public Class Transfer
                 If rows.Count > 0 Then
                     Dim aR As DataRow = rows(0)
                     hProfilePublic.Value = aR.Item("name")
-                    hReceipientPrivate.Value = Server.HtmlEncode(aR.Item("company").ToString & "<br/>" & aR.Item("address1").ToString & "<br/>" & aR.Item("city").ToString)
+                    hReceipientPrivate.Value = aR.Item("company").ToString & "<br/>" & aR.Item("address1").ToString & "<br/>" & aR.Item("city").ToString
                 Else
                     hProfilePublic.Value = ""
                     hReceipientPrivate.Value = ""
@@ -368,7 +375,7 @@ Public Class Transfer
                 If rows.Count > 0 Then
                     Dim aR As DataRow = rows(0)
                     hProfilePrivate.Value = aR.Item("name")
-                    hReceipientPublic.Value = Server.HtmlEncode(aR.Item("company").ToString & "<br/>" & aR.Item("address1").ToString & "<br/>" & aR.Item("city").ToString)
+                    hReceipientPublic.Value = aR.Item("company").ToString & "<br/>" & aR.Item("address1").ToString & "<br/>" & aR.Item("city").ToString
                 Else
                     hProfilePrivate.Value = ""
                     hReceipientPublic.Value = ""
@@ -383,6 +390,11 @@ Public Class Transfer
                     maxTotalAmountLbl.Visible = False
                 End If
 
+                If Common.ConvertInteger(pRow("withdrawExchangeID")) = 4 Then 'movo
+                    divInvoiceID.Visible = True
+                Else
+                    divInvoiceID.Visible = False
+                End If
             Else
                 lblLastPaidAmount.Text = "n/a"
                 lblLastPaidDate.Text = "n/a"
@@ -537,6 +549,7 @@ Public Class Transfer
                 If agreementID > 0 Then params.Add(New SqlParameter("@agreementID", agreementID))
                 If T.ExecuteDate > Now Then params.Add(New SqlParameter("@createDate", T.ExecuteDate))
                 If T.ReplenishAmount > 0 Then params.Add(New SqlParameter("@replenishAmountFiat", T.ReplenishAmount))
+                If T.WithdrawInvoiceID <> "" Then params.Add(New SqlParameter("@withdrawInvoiceID", T.WithdrawInvoiceID))
 
 
                 Dim client As New TokensExchangeService.TokensExchangeServiceClient

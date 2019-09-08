@@ -230,6 +230,24 @@ Partial Public Class Transfer
     Protected WithEvents txtReference As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''divInvoiceID control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divInvoiceID As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
+    '''txtBankInvoiceID control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtBankInvoiceID As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''txtAmount control.
     '''</summary>
     '''<remarks>

@@ -468,7 +468,7 @@ Public Class SessionBasket
 
 
                         For Each a As TokensExchangeService.BankAccount In res.Accounts
-                            accounts.Add(New DataItem With {.ID = a.Id, .Value = a.Name})
+                            accounts.Add(New DataItem With {.ID = a.Id, .Value = If(a.Status.ToString <> "active", "( " & a.Status & ") ", "") & a.Name})
                         Next
                     End If
 

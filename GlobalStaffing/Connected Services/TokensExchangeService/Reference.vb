@@ -1173,6 +1173,9 @@ Namespace TokensExchangeService
         Private ExchangeTaskIdField As Integer
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private LastErrorField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private LeftAmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -1251,6 +1254,19 @@ Namespace TokensExchangeService
                 If (Me.ExchangeTaskIdField.Equals(value) <> true) Then
                     Me.ExchangeTaskIdField = value
                     Me.RaisePropertyChanged("ExchangeTaskId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property LastError() As String
+            Get
+                Return Me.LastErrorField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.LastErrorField, value) <> true) Then
+                    Me.LastErrorField = value
+                    Me.RaisePropertyChanged("LastError")
                 End If
             End Set
         End Property
@@ -1371,6 +1387,9 @@ Namespace TokensExchangeService
         Private AmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private CurrencyCodeField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private DateField As Date
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -1398,6 +1417,19 @@ Namespace TokensExchangeService
                 If (Me.AmountField.Equals(value) <> true) Then
                     Me.AmountField = value
                     Me.RaisePropertyChanged("Amount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property CurrencyCode() As String
+            Get
+                Return Me.CurrencyCodeField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.CurrencyCodeField, value) <> true) Then
+                    Me.CurrencyCodeField = value
+                    Me.RaisePropertyChanged("CurrencyCode")
                 End If
             End Set
         End Property
@@ -1674,6 +1706,9 @@ Namespace TokensExchangeService
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private NameField As String
         
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private StatusField As String
+        
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
             Get
@@ -1706,6 +1741,19 @@ Namespace TokensExchangeService
                 If (Object.ReferenceEquals(Me.NameField, value) <> true) Then
                     Me.NameField = value
                     Me.RaisePropertyChanged("Name")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Status() As String
+            Get
+                Return Me.StatusField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.StatusField, value) <> true) Then
+                    Me.StatusField = value
+                    Me.RaisePropertyChanged("Status")
                 End If
             End Set
         End Property
