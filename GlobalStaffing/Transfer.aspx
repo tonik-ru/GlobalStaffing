@@ -194,7 +194,7 @@
                             <div class="input-group-prepend">
                                 <div class="input-group-text">#</div>
                             </div>
-                            <asp:TextBox ID="txtBankInvoiceID" type="number" runat="server" CssClass="form-control txtBankInvoiceID" Enabled="False" placeholder="Invoice ID"></asp:TextBox> 
+                            <asp:TextBox ID="txtBankInvoiceID" runat="server" CssClass="form-control txtBankInvoiceID" placeholder="Invoice ID"></asp:TextBox> 
                         </div>
                     </div>
 

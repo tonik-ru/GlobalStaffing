@@ -1,4 +1,8 @@
-﻿Public Class BankSettings
+﻿<System.Diagnostics.DebuggerStepThroughAttribute(),
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),
+     System.Runtime.Serialization.DataContractAttribute(Name:="BankPaymentMethodInfo", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),
+     System.SerializableAttribute()>
+Public Class BankSettings
     Inherits ExchangeService.BankPaymentMethodInfo
 
     Public Sub New(R As DataRow)
