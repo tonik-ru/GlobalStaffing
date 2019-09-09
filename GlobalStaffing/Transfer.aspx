@@ -268,12 +268,8 @@
                         replenishToggle();
                     },
                     error: function (data) {
-                        var errorBox = document.querySelector(".divError");
                         var errorData = JSON.parse(data.responseText);
-                        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
-                        setTimeout(function () {
-                            errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }, 100);
+                        ajaxErrorSingle(errorData, true);
                     }
                 });
             });
@@ -335,29 +331,13 @@
                         loading ? loading.classList.remove("visible") : void 0;
                         var errorBox = document.querySelector(".divError");
                         var errorData = JSON.parse(data.responseText);
-                        var prevErFields = document.querySelectorAll(".error");
-                        prevErFields.forEach((el) => {
-                            el.classList.remove("error");
-                        });
-                        if (errorBox) {
-                            var text = "";
-                            for (let i = 0; i < errorData.length; i++) {
-                                text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
-                                var eID = errorData[i].ID;
-                                if (eID != null && eID != "critical") {
-                                    document.getElementsByName(eID)[0].classList.add("error");
-                                }
-                            }
-                            errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
-                            setTimeout(function () {
-                                var erH = errorBox.clientHeight;
-                                errorBox.style.height = erH +"px";
-                                errorBox.classList.add("floating");
-                                window.addEventListener('scroll', errorBoxScrolling, false);
-                                //errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-                            }, 100);
-                        }
+                        ajaxErrorMulti(errorData, false);
+                        setTimeout(function () {
+                            var erH = errorBox.clientHeight;
+                            errorBox.style.height = erH +"px";
+                            errorBox.classList.add("floating");
+                            window.addEventListener('scroll', errorBoxScrolling, false);
+                        }, 100);
                     }
                 });
             });
@@ -434,26 +414,8 @@
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        var errorBox = document.querySelector(".divError");
                         var errorData = JSON.parse(data.responseText);
-                        var prevErFields = document.querySelectorAll(".error");
-                        prevErFields.forEach((el) => {
-                            el.classList.remove("error");
-                        });
-                        if (errorBox) {
-                            var text = "";
-                            for (let i = 0; i < errorData.length; i++) {
-                                text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
-                                var eID = errorData[i].ID;
-                                if (eID != null && eID != "critical") {
-                                    document.getElementsByName(eID)[0].classList.add("error");
-                                }
-                            }
-                            errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
-                            setTimeout(function () {
-                                errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                            }, 100);
-                        }
+                        ajaxErrorMulti(errorData, true);
                     }
                 });
             });

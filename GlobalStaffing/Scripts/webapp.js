@@ -139,17 +139,14 @@ function gridEditRow(element, id, cloneFromId, size) {
         });
     }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
-        var errorBox = document.querySelector(".divError");
-        var errorData
-        if (data.responseText == undefined)
+        var errorData = "";
+        if (data.responseText == undefined) {
             errorData = JSON.parse(data)[0].Value;
-        else
+        } else {
             errorData = JSON.parse(data.responseText)[0].Value;
-
-            errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
-        errorBox.scrollIntoView({ behavior: 'smooth' });
-    }
-    );
+        }
+        ajaxErrorSingle(errorData, true);
+    });
 }
 
 function profilesEditXtra(x) {
@@ -269,7 +266,6 @@ function getProfileBankAccounts(profileID) {
                             text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
                             var eID = errorData[i].ID;
                             if (eID != null && eID != "critical") {
-                                console.log(eID)
                                 if (document.getElementsByName(eID)[0]) {
                                     document.getElementsByName(eID)[0].classList.add("error");
                                 }
@@ -433,6 +429,41 @@ function gridToggleRow(x) {
     }
 }
 
+function ajaxErrorSingle(data, scroll) {
+    var errorBox = document.querySelector(".divError");
+    var errorData = data;
+    errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+    if (scroll) {
+        setTimeout(function () {
+            errorBox.scrollIntoView({ behavior: 'smooth' });
+        }, 100);
+    }
+}
+
+function ajaxErrorMulti(data, scroll) {
+    var errorData = data;
+    var errorBox = document.querySelector(".divError");
+    var prevErFields = document.querySelectorAll(".error");
+    prevErFields.forEach((el) => {
+        el.classList.remove("error");
+    });
+    if (errorBox) {
+        var text = "";
+        for (let i = 0; i < errorData.length; i++) {
+            text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+            var eID = errorData[i].ID;
+            if (eID != null && eID != "critical") {
+                document.getElementsByName(eID)[0].classList.add("error");
+            }
+        }
+        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+        if (scroll) {
+            setTimeout(function () {
+                errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+    }
+}
 
 function transferInvoiceAddLine(x) {
     var parent = x.closest(".tra_invoice");

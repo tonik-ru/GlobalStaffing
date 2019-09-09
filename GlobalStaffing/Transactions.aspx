@@ -157,10 +157,8 @@
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        var errorBox = document.querySelector(".divError");
                         var errorData = JSON.parse(data.responseText);
-                        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
-                        errorBox.scrollIntoView({ behavior: 'smooth' });
+                        ajaxErrorSingle(errorData,true);
                     }
                 });
             });
@@ -302,10 +300,8 @@
                         }
                     },
                     error: function (data) {
-                        var errorBox = document.querySelector(".divError");
                         var errorData = JSON.parse(data.responseText);
-                        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
-                        errorBox.scrollIntoView({ behavior: 'smooth' });
+                        ajaxErrorSingle(errorData, true)
                     }
                 });
             });
