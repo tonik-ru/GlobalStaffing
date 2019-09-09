@@ -193,6 +193,11 @@ function profilesEditXtra(x) {
                 cboBank.value = "";
                 txtProxy.setAttribute("disabled", "disabled");
                 txtProxy.value = "";
+            } else if (selWdrl == "4") { /*movo*/
+                txtAPIkey.setAttribute("disabled", "disabled");
+                txtAPIkey.value = "";
+                txtSecretKey.setAttribute("disabled", "disabled");
+                txtSecretKey.value = "";
             } else {
                 txtAPIkey.removeAttribute("disabled");
                 txtSecretKey.removeAttribute("disabled");
