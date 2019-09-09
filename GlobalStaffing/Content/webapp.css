@@ -345,6 +345,7 @@ a.tra_invoice_fields_add svg {width:20px; height:20px; position:absolute; top:ca
 .tra_bottom_action .input-group input {height:46px; padding:10px 10px 10px 2px; border-top-right-radius:25px; border-bottom-right-radius:25px; text-align:center; font-size:16px; font-weight:600; -webkit-appearance:none; -moz-appearance:none; appearance:none;}
 .tra_bottom_action .input-group input[type=number]::-webkit-inner-spin-button, 
 .tra_bottom_action .input-group input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.tra_bottom_action .txtBankInvoiceBox .input-group {margin-bottom:15px;}
 .tra_bottom_action .input-group input.txtBankInvoiceID {border-radius:25px;}
 .txtBankInvoiceBox {margin-top:10px;}
 .tra_bottom_action button {padding:15px 70px; height:52px; clear:both; margin:0 auto; border-radius:50px; font-size:16px; line-height:16px; margin-bottom:20px;}
