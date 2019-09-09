@@ -338,13 +338,15 @@ a.tra_invoice_fields_add svg {width:20px; height:20px; position:absolute; top:ca
 .lastPaidInfo span.mute {color:#a0a5ab;}
 .lastPaidInfo span.lpiamt {font-weight:600;}
 
-.tra_bottom_action {display:table; width:100%; max-width:400px; margin:0 auto; margin-bottom:50px;}
+.tra_bottom_action {display:table; width:100%; max-width:400px; margin:0 auto; margin-bottom:90px;}
 .tra_btm_totalLbl {display:table; width:auto; clear:both; margin:0 auto 5px auto; font-size:13px; font-weight:600;}
-.tra_bottom_action .input-group {clear:both; margin:0 auto 20px auto; width:150px;}
+.tra_bottom_action .input-group {clear:both; margin:0 auto 20px auto; width:160px;}
 .tra_bottom_action .input-group .input-group-text {border-top-left-radius:25px; border-bottom-left-radius:25px; width:40px; text-align:center; padding:0 18px; font-size:18px; line-height:18px; font-weight:600;}
 .tra_bottom_action .input-group input {height:46px; padding:10px 10px 10px 2px; border-top-right-radius:25px; border-bottom-right-radius:25px; text-align:center; font-size:16px; font-weight:600; -webkit-appearance:none; -moz-appearance:none; appearance:none;}
 .tra_bottom_action .input-group input[type=number]::-webkit-inner-spin-button, 
 .tra_bottom_action .input-group input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.tra_bottom_action .input-group input.txtBankInvoiceID {border-radius:25px;}
+.txtBankInvoiceBox {margin-top:10px;}
 .tra_bottom_action button {padding:15px 70px; height:52px; clear:both; margin:0 auto; border-radius:50px; font-size:16px; line-height:16px; margin-bottom:20px;}
 .tra_btm_estTransComp {display:table; width:auto; margin:10px auto; text-align:center; font-weight:400; font-size:14px; line-height:14px;}
 .tra_btm_estTransComp .badge {position:relative; top:-1px; left:3px; font-size:14px;}

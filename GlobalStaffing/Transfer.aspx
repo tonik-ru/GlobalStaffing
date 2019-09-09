@@ -177,16 +177,6 @@
                         <asp:TextBox ID="txtReference" CssClass="form-control" runat="server" placeholder="(optional)" ></asp:TextBox>
 	                </div>
                 </div>
-                <asp:UpdatePanel runat="server">
-                    <ContentTemplate>
-                        <div class="form-group row" id="divInvoiceID" runat="server">
-                            <label for="colFormLabel" class="col-sm-5 col-form-label">Bank Invoice ID:</label>
-	                        <div class="col-sm-7">
-                                <asp:TextBox ID="txtBankInvoiceID" runat="server" CssClass="form-control txtBankInvoiceID" placeholder="Invoice ID"></asp:TextBox> 
-                            </div>
-                        </div>
-                    </ContentTemplate>
-                </asp:UpdatePanel>
             </div>
         </div>
 
@@ -198,6 +188,13 @@
             <div class="tra_bottom_action">
                 <asp:UpdatePanel runat="server">
                 <ContentTemplate>
+                    <div id="divInvoiceID" runat="server" class="txtBankInvoiceBox">
+                        <span class="tra_btm_totalLbl">Bank Invoice ID:</span>
+                        <div class="input-group">
+                            <asp:TextBox ID="txtBankInvoiceID" runat="server" CssClass="form-control txtBankInvoiceID" placeholder="Invoice ID"></asp:TextBox> 
+                        </div>
+                    </div>
+
                     <span class="tra_btm_totalLbl">Total Amount:</span>
                     <div class="input-group">
                         <div class="input-group-prepend">
