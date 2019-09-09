@@ -308,6 +308,9 @@ Public Class Recipient
                 For Each item As DataItem In SessionBasket.QBvendors(Val(R("type").ToString))
                     venderHTML.Append("<option value='" & item.ID & "' " & If(R("accountingVendor").ToString = item.ID, " selected ", "") & ">" & item.Value & "</option>")
                 Next
+
+            End If
+            If SessionBasket.QBvendors(Val(R("type").ToString)) IsNot Nothing Then
                 venderHTML.Append("<option value='-1'>-- new record --</option>")
             End If
         Catch ex As Exception

@@ -29,7 +29,7 @@ Public Class Profiles
 
                     SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
                                 , Request.Params("cboPublicAddress"), Request.Params("cboType"), Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank"), Request.Params("txtProxy") _
-                                , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("chkReplenish"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy"))
+                                , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("chkReplenish"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy"), Request.Params("txtExchangeDelay"), Request.Params("txtExchangeSplit"))
 
                     Response.End()
                 Case "remove"
@@ -37,7 +37,7 @@ Public Class Profiles
 
                     SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
                                 , Request.Params("cboPublicAddress"), -1, Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank"), Request.Params("txtProxy") _
-                                , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("chkReplenish"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy"))
+                                , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("chkReplenish"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy"), Request.Params("txtExchangeDelay"), Request.Params("txtExchangeSplit"))
 
                     Response.End()
                 Case "bankAccount"
@@ -48,7 +48,7 @@ Public Class Profiles
                     Response.Clear()
                     If SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
                                                     , Request.Params("cboPublicAddress"), Request.Params("cboType"), Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank"), Request.Params("txtProxy") _
-                                                    , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("chkReplenish"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy")) Then
+                                                    , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("chkReplenish"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy"), Request.Params("txtExchangeDelay"), Request.Params("txtExchangeSplit")) Then
 
                         Response.Clear()
                         GetQBToken()
@@ -204,18 +204,18 @@ Public Class Profiles
             secretKey = R("withdrawsecretKeyID").ToString
         ElseIf Val(Request.Params("clonefromid")) > 0 Then
             R = DT.Select("id=" & Request.Params("clonefromid"))(0)
-            If R("withdrawsecretKeyID").ToString <> "" Then
-                Dim vault As New VaultClient.DataManager(Nothing) With {
-                .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+            'If R("withdrawsecretKeyID").ToString <> "" Then
+            '    Dim vault As New VaultClient.DataManager(Nothing) With {
+            '    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+            '    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+            '    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
-                Try
-                    secretKey = vault.GetString(0, New VaultClient.StorageKey(R("withdrawsecretKeyID").ToString))
-                Catch ex As Exception
-                    secretKey = ""
-                End Try
-            End If
+            '    Try
+            '        secretKey = vault.GetString(0, New VaultClient.StorageKey(R("withdrawsecretKeyID").ToString))
+            '    Catch ex As Exception
+            '        secretKey = ""
+            '    End Try
+            'End If
         End If
         If R Is Nothing Then
             R = DT.NewRow
@@ -261,8 +261,8 @@ Public Class Profiles
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Auto Replenish:</label><div class='col-sm-9'> <div class='form-check'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "'/></div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>7-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit7' name='txtLimit7' class='form-control' value='" & Math.Floor(Val(R("fiatLimit7day").ToString) * 100) / 100 & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>30-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit30' name='txtLimit30' class='form-control' value='" & Math.Floor(Val(R("fiatLimit30day").ToString) * 100) / 100 & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Exchange Delay:</label><div class='col-sm-9'><input type='number' id='txtExchangeDelay' name='txtExchangeDelay' class='form-control' value=''/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Exchange Splits:</label><div class='col-sm-9'><input type='number' id='txtExchangeSplit' name='txtExchangeSplit' class='form-control' value=''/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Exchange Delay:</label><div class='col-sm-9'><input type='number' id='txtExchangeDelay' name='txtExchangeDelay' class='form-control' value='" & Val(R("exchangeDelay").ToString) & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Exchange Splits:</label><div class='col-sm-9'><input type='number' id='txtExchangeSplit' name='txtExchangeSplit' class='form-control' value='" & Val(R("exchangeSplit").ToString) & "'/></div></div>")
 
 
 
@@ -278,7 +278,7 @@ Public Class Profiles
         Dim onChange As String = If(R("withdrawExchangeID").ToString = "5", " onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' ", "")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' onclick='profTestProxy(this,""txtProxy"")' " & onChange & " data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a><input type='text' id='txtProxy' name='txtProxy' class='form-control' value='" & R("withdrawProxy").ToString & "' onkeyup='disableCboBank()' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("withdrawapiKey").ToString & "' " & onChange & " onkeyup='disableCboBank()' /></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' onkeyup='disableCboBank()' value='' " & onChange & " " & If(R("withdrawsecretKeyID").ToString <> "", "placeholder='< hidden >'", "") & " /></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' onkeyup='disableCboBank()' value='' " & onChange & " " & If(secretKey <> "", "placeholder='< hidden >'", "") & " /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'>")
         Dim banks As String = GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, secretKey, R("withdrawProxy").ToString, R("id").ToString, R("withdrawBankID").ToString)
         html.Append("<select id='cboBank'" & IIf(banks.Contains(">none<") OrElse banks.Contains("couldn't"), " disabled='disabled' ", "") & " name='cboBank' class='form-control mr-1'>")
@@ -454,7 +454,7 @@ Public Class Profiles
         End If
 
     End Sub
-    Private Function SaveProfile(Id As Integer, Name As String, Description As String, AddressID As String, PublicAddressID As String, TypeID As String, ExchangeID As String, APIKey As String, SecretKey As String, withdrawBankID As String, withdrawProxy As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String, useIntermediate As String, autoReplinish As String, accountingCompanySale As String, accountingCompanySaleProxy As String) As Boolean
+    Private Function SaveProfile(Id As Integer, Name As String, Description As String, AddressID As String, PublicAddressID As String, TypeID As String, ExchangeID As String, APIKey As String, SecretKey As String, withdrawBankID As String, withdrawProxy As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String, useIntermediate As String, autoReplinish As String, accountingCompanySale As String, accountingCompanySaleProxy As String, exchangeDelay As String, exchangeSplit As String) As Boolean
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1
 
@@ -541,6 +541,8 @@ Public Class Profiles
             params.Add(New SqlParameter("@toCoinCode", CoinCode))
             params.Add(New SqlParameter("@fiatLimit7day", Limit7))
             params.Add(New SqlParameter("@fiatLimit30day", Limit30))
+            params.Add(New SqlParameter("@exchangeDelay", exchangeDelay))
+            params.Add(New SqlParameter("@exchangeSplit", exchangeSplit))
             If useIntermediate = "1" Then
                 params.Add(New SqlParameter("@useIntermediate", 1))
             Else
