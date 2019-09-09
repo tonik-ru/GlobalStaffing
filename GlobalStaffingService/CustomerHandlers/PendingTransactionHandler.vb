@@ -209,7 +209,8 @@ Public Class PendingTransactionHandler
                         rPrivateKey = EthReplenishment.PrivateKey
                     End If
 
-                    Dim result = Await Crypto.Exchange(T.fromAddress, PrivateKey, T.toAddress, fromCoin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKeyID, True, P.withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, P.withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, T.replenishAmountFiat, P.BankSettings).ConfigureAwait(False)
+                    Dim withdrawBankID As String = If(CType(P.withdrawExchangeID, GlobalStaffing.TokensExchangeService.Exchange) = GlobalStaffing.TokensExchangeService.Exchange.Movo, T.WithdrawInvoiceID, P.withdrawBankID)
+                    Dim result = Await Crypto.Exchange(T.fromAddress, PrivateKey, T.toAddress, fromCoin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKeyID, True, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, P.withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, T.replenishAmountFiat, P.BankSettings).ConfigureAwait(False)
                     pList.Add(New SqlParameter("@exchangeTicketID", result.TaskID))
                 End If
 
@@ -297,7 +298,7 @@ Public Class PendingTransactionHandler
                 If newConfirmStatus = 2 AndAlso T.confirmStatus <> 2 AndAlso T.type > 3 Then
                     Dim outputAmount As Decimal = T.toAmount
                     If T.inv IsNot Nothing Then outputAmount = T.inv.TotalNoFees()
-                    If T.fromAmount > outputAmount Then
+                    If T.fromAmount > outputAmount AndAlso T.NetworkTransactionID = 0 Then
                         Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.fromAmount - outputAmount, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
                     End If
                 End If
@@ -496,7 +497,7 @@ Public Class PendingTransactionHandler
             If T.confirmStatus <> 2 AndAlso T.type > 3 Then
                 Dim outputAmount As Decimal = T.toAmount
                 If T.inv IsNot Nothing Then outputAmount = T.inv.TotalNoFees()
-                If T.fromAmount > outputAmount Then
+                If T.fromAmount > outputAmount AndAlso T.NetworkTransactionID = 0 Then
                     Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.fromAmount - outputAmount, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
                 End If
             End If
@@ -550,7 +551,8 @@ Public Class PendingTransactionHandler
                                     End If
                                     Dim outputAmount As Decimal = T.inv.TotalNoFees
 
-                                    Dim result = Await Crypto.Exchange(ip.entryWallet, ip.privateKey, destAddress, coin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKeyID, True, P.withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, P.withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, T.replenishAmountFiat, P.BankSettings).ConfigureAwait(False)
+                                    Dim withdrawBankID As String = If(CType(P.withdrawExchangeID, GlobalStaffing.TokensExchangeService.Exchange) = GlobalStaffing.TokensExchangeService.Exchange.Movo, T.WithdrawInvoiceID, P.withdrawBankID)
+                                    Dim result = Await Crypto.Exchange(ip.entryWallet, ip.privateKey, destAddress, coin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKeyID, True, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, P.withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, T.replenishAmountFiat, P.BankSettings).ConfigureAwait(False)
 
                                     pList.Add(New SqlParameter("@fromAmount", amount))
                                     pList.Add(New SqlParameter("@exchangeTicketID", result.TaskID))

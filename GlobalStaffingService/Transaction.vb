@@ -30,6 +30,8 @@
         replenishAmountFiat = GlobalStaffing.Common.ConvertDecimal(R("replenishAmountFiat"))
         exchangeTicketID = GlobalStaffing.Common.ConvertInteger(R("exchangeTicketID"))
         agreementID = GlobalStaffing.Common.ConvertInteger(R("agreementID"))
+        NetworkTransactionID = GlobalStaffing.Common.ConvertInteger(R("networkID"))
+        withdrawInvoiceID = GlobalStaffing.Common.ConvertString(R("withdrawInvoiceID"))
         inv = Nothing
         If externalPrivateInvoiceID > 0 Then
             inv = New GlobalStaffing.Invoice()
@@ -68,4 +70,6 @@
     Public Property inv As GlobalStaffing.Invoice
     Public Property exchangeTicketID As Integer
     Public Property agreementID As Integer
+    Public Property NetworkTransactionID As Integer
+    Public Property WithdrawInvoiceID As String
 End Class
