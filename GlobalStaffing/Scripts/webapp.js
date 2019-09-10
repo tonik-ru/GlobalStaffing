@@ -158,6 +158,15 @@ function profilesEditXtra(x) {
     var txtProxy = document.getElementById("txtProxy");
     if (cboType) {
         var selType = cboType.options[cboType.selectedIndex].value;
+        if (selType == "1") {
+            document.getElementById("txtExchangeDelay").setAttribute("disabled", "disabled");
+            document.getElementById("txtExchangeSplit").setAttribute("disabled", "disabled");
+            document.getElementById("txtExchangeDelay").value = "0";
+            document.getElementById("txtExchangeSplit").value = "0";
+        } else {
+            document.getElementById("txtExchangeDelay").removeAttribute("disabled");
+            document.getElementById("txtExchangeSplit").removeAttribute("disabled");
+        }
         /*
         if (selType == "1") {
             // 1 = wallet to wallet
