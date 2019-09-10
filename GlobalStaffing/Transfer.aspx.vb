@@ -366,7 +366,7 @@ Public Class Transfer
                 If rows.Count > 0 Then
                     Dim aR As DataRow = rows(0)
                     hProfilePublic.Value = aR.Item("name")
-                    hReceipientPrivate.Value = aR.Item("company").ToString & "<br/>" & aR.Item("address1").ToString & "<br/>" & aR.Item("city").ToString
+                    hReceipientPrivate.Value = aR.Item("company").ToString & "~" & aR.Item("address1").ToString & "~" & aR.Item("city").ToString
                 Else
                     hProfilePublic.Value = ""
                     hReceipientPrivate.Value = ""
@@ -375,7 +375,7 @@ Public Class Transfer
                 If rows.Count > 0 Then
                     Dim aR As DataRow = rows(0)
                     hProfilePrivate.Value = aR.Item("name")
-                    hReceipientPublic.Value = aR.Item("company").ToString & "<br/>" & aR.Item("address1").ToString & "<br/>" & aR.Item("city").ToString
+                    hReceipientPublic.Value = aR.Item("company").ToString & "~" & aR.Item("address1").ToString & "~" & aR.Item("city").ToString
                 Else
                     hProfilePrivate.Value = ""
                     hReceipientPublic.Value = ""
@@ -392,9 +392,14 @@ Public Class Transfer
 
                 If Common.ConvertInteger(pRow("withdrawExchangeID")) = 4 Then 'movo
                     divInvoiceID.Visible = True
+                    cboFrequency.SelectedIndex = 0
+                    cboFrequency.Enabled = False
                 Else
+                    cboFrequency.Enabled = Not Common.ConvertBoolean(pRow("autoReplinish"))
                     divInvoiceID.Visible = False
                 End If
+
+
             Else
                 lblLastPaidAmount.Text = "n/a"
                 lblLastPaidDate.Text = "n/a"
@@ -471,7 +476,6 @@ Public Class Transfer
                 params.Add(New SqlParameter("@coinCode", T.FromCoinCode))
                 params.Add(New SqlParameter("@amount", T.Amount))
                 params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
-
 
                 DT = DB.ExecuteDT(CN, "spSaveSchedule", params.ToArray)
                 scheduleID = DT.Rows(0).Item("id")

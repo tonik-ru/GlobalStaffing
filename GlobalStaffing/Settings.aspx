@@ -62,7 +62,9 @@
         <div class="form_regular fl cb borderRadius shadow-normal">        
             <div class="form-group">
                 <label for="txtCompanyPublic">Accounting Company Public ID:</label>
-                <asp:TextBox ID="txtCompanyPublic" runat="server" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
+                <br />
+                <asp:TextBox ID="txtCompanyPublic" runat="server" style="width:33%;display:inline;" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
+                <asp:TextBox ID="txtProxyPublic" runat="server" style="width:66%;display:inline;" CssClass="form-control" placeholder='Proxy'></asp:TextBox> 
                 <%If txtCompanyPublic.Text = "" Then  %>
                 <button id="butPublicToken" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
                 <%else %>
@@ -73,7 +75,9 @@
             <hr>
             <div class="form-group">
                 <label for="txtCompanyPrivate">Accounting Company Private ID:</label>
-                <asp:TextBox ID="txtCompanyPrivate" runat="server" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
+                <br />
+                <asp:TextBox ID="txtCompanyPrivate" runat="server" style="width:33%;display:inline;" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
+                <asp:TextBox ID="txtProxyPrivate" runat="server" style="width:66%;display:inline;" CssClass="form-control" placeholder='Proxy'></asp:TextBox> 
                 <%If txtCompanyPrivate.Text = "" Then  %>
                 <button id="butPrivateToken" type="button" onclick="getQBURL(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
                 <%else %>

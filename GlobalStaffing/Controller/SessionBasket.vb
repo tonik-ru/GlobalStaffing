@@ -543,7 +543,6 @@ Public Class SessionBasket
                     Dim usdcAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
                     balance.Add(New DataItem With {.ID = "usdcWallet", .Value = usdcAmount, .Value2 = 0})
 
-
                     If APIKey <> "" Then
 
                         Dim vault As New VaultClient.DataManager(Nothing) With {

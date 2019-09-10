@@ -9,96 +9,101 @@ Public Class SiteMaster
     Public isMobile As Boolean = False 'make it work like on sce
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
-        If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
-            Throw New Exception("Session Expired")
-        End If
-
-        If Request.QueryString("logoff") = "1" Then
-            SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
-            SessionBasket.CurrentVisitor.User = Nothing
-            SessionBasket.Visitor.IsDirty = True
-            SessionBasket.Visitor = SessionBasket.Visitor
-
-            Response.Redirect("~/", True)
-            Exit Sub
-        ElseIf Request.QueryString("switchcompany") = "1" Then
-            SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
-            SessionBasket.Visitor.IsDirty = True
-            SessionBasket.Visitor = SessionBasket.Visitor
-
-            Response.Redirect("~/login", True)
-        End If
-
-        If Request.Params("action") = "qrimg" Then
-            Response.ContentType = "image/png"
-            Response.Clear()
-            Response.BufferOutput = True
-
-            Dim wallet As String
-            If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
-                wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet
-            Else
-                wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet
+        Try
+            If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
             End If
 
-            If String.IsNullOrEmpty(wallet) Then
-                Dim Img As New Bitmap(205, 120, Imaging.PixelFormat.Format24bppRgb)
-                Dim g As Graphics = Graphics.FromImage(Img)
-                Dim theFont As New Font("Times New Roman", 10, FontStyle.Regular)
-                g.FillRectangle(Brushes.White, New Drawing.RectangleF(0, 0, 205, 205))
-                Img = Common.OverlayTextToImage(Img, "Not Available", theFont, Color.Black, False, False, ContentAlignment.MiddleCenter, 1)
+            If Request.QueryString("logoff") = "1" Then
+                SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
+                SessionBasket.CurrentVisitor.User = Nothing
+                SessionBasket.Visitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.Visitor
 
-                Img.Save(Response.OutputStream, System.Drawing.Imaging.ImageFormat.Png)
-                Response.Flush()
-                Img.Dispose()
+                Response.Redirect("~/", True)
+                Exit Sub
+            ElseIf Request.QueryString("switchcompany") = "1" Then
+                SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
+                SessionBasket.Visitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.Visitor
 
-            Else
-
-                Dim qrGenerator As New QRCoder.QRCodeGenerator()
-                Dim qrCodeData As QRCodeData = qrGenerator.CreateQrCode(wallet, QRCodeGenerator.ECCLevel.Q)
-                Dim QRCode As New QRCode(qrCodeData)
-                Dim qr As System.Drawing.Image = QRCode.GetGraphic(5)
-                qr.Save(Response.OutputStream, System.Drawing.Imaging.ImageFormat.Png)
-                Response.Flush()
-                qr.Dispose()
+                Response.Redirect("~/login", True)
             End If
 
-            Response.End()
-            Exit Sub
+            If Request.Params("action") = "qrimg" Then
+                Response.ContentType = "image/png"
+                Response.Clear()
+                Response.BufferOutput = True
 
-        ElseIf Request.Params("action") = "availbalance" Then
-            Response.Clear()
-            Response.Write(FormatCurrency(SessionBasket.AvailableFunds))
-            Response.End()
-            Exit Sub
-        End If
+                Dim wallet As String
+                If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
+                    wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet
+                Else
+                    wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet
+                End If
 
-        isMobile = Microsoft.AspNet.FriendlyUrls.Resolvers.WebFormsFriendlyUrlResolver.IsMobileView(New HttpContextWrapper(Context))
+                If String.IsNullOrEmpty(wallet) Then
+                    Dim Img As New Bitmap(205, 120, Imaging.PixelFormat.Format24bppRgb)
+                    Dim g As Graphics = Graphics.FromImage(Img)
+                    Dim theFont As New Font("Times New Roman", 10, FontStyle.Regular)
+                    g.FillRectangle(Brushes.White, New Drawing.RectangleF(0, 0, 205, 205))
+                    Img = Common.OverlayTextToImage(Img, "Not Available", theFont, Color.Black, False, False, ContentAlignment.MiddleCenter, 1)
 
-        WelcomeText = SessionBasket.CurrentVisitor?.User?.Fname
-        If WelcomeText <> "" AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer IsNot Nothing Then
-            Dim userPopup As String = "<div class='userSettingsPopup'>" &
+                    Img.Save(Response.OutputStream, System.Drawing.Imaging.ImageFormat.Png)
+                    Response.Flush()
+                    Img.Dispose()
+
+                Else
+
+                    Dim qrGenerator As New QRCoder.QRCodeGenerator()
+                    Dim qrCodeData As QRCodeData = qrGenerator.CreateQrCode(wallet, QRCodeGenerator.ECCLevel.Q)
+                    Dim QRCode As New QRCode(qrCodeData)
+                    Dim qr As System.Drawing.Image = QRCode.GetGraphic(5)
+                    qr.Save(Response.OutputStream, System.Drawing.Imaging.ImageFormat.Png)
+                    Response.Flush()
+                    qr.Dispose()
+                End If
+
+                Response.End()
+                Exit Sub
+
+            ElseIf Request.Params("action") = "availbalance" Then
+                Response.Clear()
+                Response.Write(FormatCurrency(SessionBasket.AvailableFunds))
+                Response.End()
+                Exit Sub
+            End If
+
+            isMobile = Microsoft.AspNet.FriendlyUrls.Resolvers.WebFormsFriendlyUrlResolver.IsMobileView(New HttpContextWrapper(Context))
+
+            WelcomeText = SessionBasket.CurrentVisitor?.User?.Fname
+            If WelcomeText <> "" AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer IsNot Nothing Then
+                Dim userPopup As String = "<div class='userSettingsPopup'>" &
                 If(SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Users'>Edit Users</a>", "") &
                 "<a href='/settings'>Settings</a>" &
                 If(SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Exchanges'>Exchanges</a>", "") &
                 If(SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Proxies'>Proxies</a>", "") &
                 If(SessionBasket.CurrentVisitor?.Customers.Count > 1, "<a href='/?switchcompany=1' class='logoff'>Switch Company</a>", "") &
                 "<a href='/?logoff=1' class='logoff'>Logoff</a></div>"
-            WelcomeText = "<div id='WelcomeName'><span class='wnusersspn'>Welcome <a href='/Users' class='wnuserslnk'>" & WelcomeText & "</a>" & userPopup & "</span></div>" '<a href='/?logoff=1' class='badge badge-primary' data-tooltip='Logoff' ><svg class='icon-power-off'><use xlink:href='/Content/icons/icons.svg#icon-power-off'></use></svg></a>
-            phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>"))
-            divAvailableFunds.InnerHtml = "Available: <a class='hdr_funds' href='/Transactions'>" & FormatCurrency(SessionBasket.AvailableFunds) & "</a>" &
+                WelcomeText = "<div id='WelcomeName'><span class='wnusersspn'>Welcome <a href='/Users' class='wnuserslnk'>" & WelcomeText & "</a>" & userPopup & "</span></div>" '<a href='/?logoff=1' class='badge badge-primary' data-tooltip='Logoff' ><svg class='icon-power-off'><use xlink:href='/Content/icons/icons.svg#icon-power-off'></use></svg></a>
+                phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>"))
+                divAvailableFunds.InnerHtml = "Available: <a class='hdr_funds' href='/Transactions'>" & FormatCurrency(SessionBasket.AvailableFunds) & "</a>" &
                 "<a href='/Deposits' class='badge badge-default'>Deposit</a>"
-            divAvailableFunds.Visible = True
-        Else
-            WelcomeText = "<a class='hdr_userName login' style='padding-top:10px;' href='/Login'>Login</a>"
-            divAvailableFunds.Visible = False
-        End If
+                divAvailableFunds.Visible = True
+            Else
+                WelcomeText = "<a class='hdr_userName login' style='padding-top:10px;' href='/Login'>Login</a>"
+                divAvailableFunds.Visible = False
+            End If
 
-        If isMobile Then
-            Body.Attributes("class") &= " rd-m"
-        Else
-            Body.Attributes("class") &= " rd-d"
-        End If
+            If isMobile Then
+                Body.Attributes("class") &= " rd-m"
+            Else
+                Body.Attributes("class") &= " rd-d"
+            End If
+
+        Catch ex As Exception
+
+        End Try
 
     End Sub
 

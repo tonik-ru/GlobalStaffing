@@ -1,6 +1,9 @@
 ﻿Public Class Exchanges
     Inherits PageBase
 
+    Public replenishMain As String
+    Public replenishInter As String
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
             If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
@@ -30,6 +33,17 @@
             Next
 
             phList.Controls.Add(New LiteralControl(html.ToString))
+
+            Dim reader = New AppSettingsReader()
+            Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "ETH").Value
+            Dim C = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = "ETH", .Decimals = Val(coin.Value2), .ContractAddress = ""}
+            Dim EntryWallet = reader.GetValue("EthReplenishmentFromAddress", GetType(String))
+            Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(EntryWallet, C)).GetAwaiter.GetResult())
+            replenishMain = Math.Round(temp / CDec(Math.Pow(10, C.Decimals)), 4)
+
+            EntryWallet = reader.GetValue("IntermediateReplenishmentFromAddress", GetType(String))
+            temp = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(EntryWallet, C)).GetAwaiter.GetResult())
+            replenishInter = Math.Round(temp / CDec(Math.Pow(10, C.Decimals)), 4)
 
         Catch ex As Exception
             Master.ShowSystemError(ex)

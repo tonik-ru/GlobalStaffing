@@ -89,12 +89,16 @@
                 <div class="form-group row">
 	                <label for="colFormLabel" class="col-sm-5 col-form-label">Frequency:</label>
 	                <div class="col-sm-7">
-                        <asp:DropDownList ID="cboFrequency" cssClass="form-control" runat="server" onchange="freqFields()">
-                            <asp:ListItem Value="0">Single Transfer</asp:ListItem>
-                            <asp:ListItem Value="1">Daily</asp:ListItem>
-                            <asp:ListItem Value="2">Weekly</asp:ListItem>
-                            <asp:ListItem Value="3">Monthly</asp:ListItem>
-                        </asp:DropDownList>
+                        <asp:UpdatePanel runat="server">
+                        <ContentTemplate >
+                            <asp:DropDownList ID="cboFrequency" cssClass="form-control" runat="server" onchange="freqFields()">
+                                <asp:ListItem Value="0">Single Transfer</asp:ListItem>
+                                <asp:ListItem Value="1">Daily</asp:ListItem>
+                                <asp:ListItem Value="2">Weekly</asp:ListItem>
+                                <asp:ListItem Value="3">Monthly</asp:ListItem>
+                            </asp:DropDownList>
+                        </ContentTemplate>
+                        </asp:UpdatePanel>
 	                </div>
                 </div>
 
@@ -239,7 +243,7 @@
 
                         if (privateInvoice) {
                             privateInvoice.classList.add("active");
-                            var privateRec = document.getElementById("hReceipientPrivate").value;
+                            var privateRec = document.getElementById("hReceipientPrivate").value.replace("~","<br/>");
                             if (privateRec != "") {
                                 document.querySelector(".invoiceToTooltip.private").setAttribute("data-tooltip", "<span style='font-size:12px;'><strong class='d-block'>Recipient:</strong>" + privateRec + "</span>");
                             }
@@ -247,7 +251,7 @@
                         }
                         if (publicInvoice) {
                             publicInvoice.classList.add("active");
-                            var publicRec = document.getElementById("hReceipientPublic").value;
+                            var publicRec = document.getElementById("hReceipientPublic").value.replace("~","<br/>");
                             if (publicRec != "") {
                                 document.querySelector(".invoiceToTooltip.public").setAttribute("data-tooltip", "<span style='font-size:12px;'><strong class='d-block'>Recipient:</strong>" + publicRec + "</span>");
                             }
@@ -294,6 +298,8 @@
                 }
                 renderInvoices(proFileID);
             }
+
+           window.setTimeout(freqFields(),300);
         });
 
         function profileSet() {

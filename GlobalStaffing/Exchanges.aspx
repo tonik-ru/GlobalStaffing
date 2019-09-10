@@ -33,6 +33,24 @@
     </div>
 
     <div Class="d-table exchangeResults">
-        <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
+        <table>
+            <tr>
+                <td>
+                    <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
+                </td>
+                <td style="vertical-align:top;text-align:right;padding-left:30px;">
+                    <div class='form_regular exchange fl cb borderRadius shadow-normal'>
+                        <div class='exchangeBoxTitleBar'>
+                            <span class='h5'><strong>Replishment Wallets</strong></span>
+                        </div>
+                        <div class='exchangeBoxContent'>
+                            Main: <%=replenishMain  %>
+                            <br />
+                            Inter: <%=replenishInter  %>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
     </div>
 </asp:Content>

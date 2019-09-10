@@ -68,6 +68,15 @@ Partial Public Class Settings
     Protected WithEvents txtCompanyPublic As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''txtProxyPublic control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtProxyPublic As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''txtCompanyPrivate control.
     '''</summary>
     '''<remarks>
@@ -75,6 +84,15 @@ Partial Public Class Settings
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtCompanyPrivate As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtProxyPrivate control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtProxyPrivate As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
     '''divCustomer control.

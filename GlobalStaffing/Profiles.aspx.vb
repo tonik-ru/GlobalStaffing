@@ -224,7 +224,9 @@ Public Class Profiles
 
         Dim wallet As String = ""
         Dim walletButton As String = ""
-        If Len(R("destinationWallet").ToString) > 10 Then
+        If Val(Request.Params("clonefromid")) > 0 AndAlso Len(R("destinationWallet").ToString) > 10 Then
+            wallet = R("destinationWallet").ToString
+        ElseIf Len(R("destinationWallet").ToString) > 10 Then
             wallet = Left(R("destinationWallet").ToString, 5) & " ... " & Right(R("destinationWallet").ToString, 5)
             walletButton = "<button id='butPrivateToken' type='button' onclick='copyTextToClipboard(this,""" & R("destinationWallet").ToString & """)' class='btn btn-primary'>Copy</button>"
         End If

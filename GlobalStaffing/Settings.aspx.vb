@@ -34,6 +34,9 @@ Public Class Settings
                             hRedirect.Value = URL
 
                             params.Add(New SqlParameter("@accountingCompanyPublic", txtCompanyPublic.Text.Replace(" ", "")))
+                            params.Add(New SqlParameter("@accountingProxyPrivate", txtProxyPrivate.Text.Replace(" ", "")))
+                            params.Add(New SqlParameter("@accountingProxyPublic", txtProxyPublic.Text.Replace(" ", "")))
+
                             params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
                             Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
 
@@ -47,6 +50,9 @@ Public Class Settings
                             hRedirect.Value = URL
 
                             params.Add(New SqlParameter("@accountingCompanyPrivate", txtCompanyPrivate.Text.Replace(" ", "")))
+                            params.Add(New SqlParameter("@accountingProxyPrivate", txtProxyPrivate.Text.Replace(" ", "")))
+                            params.Add(New SqlParameter("@accountingProxyPublic", txtProxyPublic.Text.Replace(" ", "")))
+
                             params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
                             Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
 
@@ -114,7 +120,9 @@ Public Class Settings
         txtTaxFee.Text = C.TaxFee
         txtExchangeFee.Text = C.ExchangeFee
         txtCompanyPublic.Text = C.AccountingCompanyPublic
+        txtProxyPublic.Text = C.AccountingProxyPublic
         txtCompanyPrivate.Text = C.AccountingCompanyPrivate
+        txtProxyPrivate.Text = C.AccountingProxyPrivate
         txtSignerEmail.Text = C.SignerEmail
         txtSignerName.Text = C.SignerName
         txtAPIkey.Text = C.APIKey
@@ -224,6 +232,10 @@ Public Class Settings
         params.Add(New SqlParameter("@signerEmail", txtSignerEmail.Text))
         params.Add(New SqlParameter("@accountingCompanyPublic", txtCompanyPublic.Text.Replace(" ", "")))
         params.Add(New SqlParameter("@accountingCompanyPrivate", txtCompanyPrivate.Text.Replace(" ", "")))
+        params.Add(New SqlParameter("@accountingProxyPrivate", txtProxyPrivate.Text.Replace(" ", "")))
+        params.Add(New SqlParameter("@accountingProxyPublic", txtProxyPublic.Text.Replace(" ", "")))
+
+
         params.Add(New SqlParameter("@apiKey", txtAPIkey.Text))
         params.Add(New SqlParameter("@proxy", txtProxy.Text))
         If apiSecretKeyID <> "" Then
