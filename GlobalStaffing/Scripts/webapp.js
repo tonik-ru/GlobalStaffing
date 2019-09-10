@@ -216,9 +216,14 @@ function profilesEditXtra(x) {
 
 
 function disableCboBank() {
-var cboBank = document.getElementById("cboBank");
+    var cboBank = document.getElementById("cboBank");
+    var btnAddBank = document.getElementById("btnAddBank");
     if (cboBank) {
         cboBank.setAttribute("disabled", "disabled");
+
+    }
+    if (btnAddBank) {
+        btnAddBank.setAttribute("disabled", "disabled");
     }
 }
 
@@ -235,25 +240,33 @@ function getProfileBankAccounts(profileID) {
                     document.getElementById("btnAddBank").innerHTML = "Add New";
                     document.getElementById("cboBank").innerHTML = data;
                     var cboBank = document.getElementById("cboBank");
+                    var btnAddBank = document.getElementById("btnAddBank");
 
                     var txtAPIkey = document.getElementById("txtAPIkey");
                     var txtSecretKey = document.getElementById("txtSecretKey");
-                    if (txtAPIkey.value != '' && txtSecretKey.value != '')
+                    if (txtAPIkey.value != '' && txtSecretKey.value != '') {
                         document.getElementById("btnAddBank").removeAttribute("disabled");
-                    else
-                        document.getElementById("btnAddBank").setAttribute("disabled", "disabled");
-
-                    if (cboBank.options.length == 1) {
-                        if (cboBank.options[0].value != "") {
+                        if (cboBank.options.length == 1) {
+                            if (cboBank.options[0].value != "") {
+                                cboBank.removeAttribute("disabled");
+                            } else {
+                                cboBank.setAttribute("disabled", "disabled");
+                            }
+                        } else if (cboBank.options.length > 1) {
                             cboBank.removeAttribute("disabled");
                         } else {
                             cboBank.setAttribute("disabled", "disabled");
                         }
-                    } else if (cboBank.options.length > 1) {
-                        cboBank.removeAttribute("disabled");
+                        if (btnAddBank) {
+                            btnAddBank.removeAttribute("disabled");
+                        }
                     } else {
-                        cboBank.setAttribute("disabled", "disabled");
+                        document.getElementById("btnAddBank").setAttribute("disabled", "disabled");
+                        if (btnAddBank) {
+                            btnAddBank.setAttribute("disabled", "disabled");
+                        }
                     }
+
 
                 },
                 error: function (data) {

@@ -90,6 +90,17 @@ span.muted {color:#767c8c;}
 .loadingAnimationSmall, .loadingAnimation, .CheckoutMainPanel #loadingOverlay { width: 100%; height: 100%; position: fixed; top: 0; left: 0; z-index: 9999; background-color: rgba(255, 255, 255, 0.7); background-position: center center; }
 .loadingAnimationSmall::before, .loadingAnimation::before, .CheckoutMainPanel #loadingOverlay::before { content: ""; font-size: 10px; position: fixed; top: 50%; left: 50%; margin: -40px 0 0 -40px; text-indent: -9999em; width: 80px; height: 80px; display: block; border-top: 2px solid rgba(0, 0, 0, 0.2); border-right: 2px solid rgba(0, 0, 0, 0.2); border-bottom: 2px solid rgba(0, 0, 0, 0.2); border-left: 2px solid #000; border-radius: 100%; -webkit-transform: translateZ(0); -ms-transform: translateZ(0); transform: translateZ(0); -webkit-animation: load8 1.1s infinite linear; animation: load8 1.1s infinite linear; }
 
+/* mod checkbox */
+.modCheckBoxesWrp {padding-top:5px; padding-bottom:5px;}
+.modCheckBox {display:inline-block;}
+.modCheckBox:not(:first-of-type) {margin-left:12px;}
+.modCheckBox > input {display:none;}
+.modCheckBox > label {display:block; position:relative; cursor:pointer; font-size:13px; line-height:25px; margin-bottom:0;}
+.modCheckBox > label:before {width:42px; height:25px; background:#E1E1E1; border-radius:90px; display:block; content:""; float:right; clear:none; margin:0 0 0 5px;}
+.modCheckBox > label:after {width:21px; height:21px; display:block; content:""; background:white; position:absolute; top:2px; right:19px; transition:all 0.3s ease; border-radius:50%;}
+.modCheckBox > input[type="checkbox"]:checked+label:before{background:#71C462;}
+.modCheckBox > input[type="checkbox"]:checked+label:after{right:2px;}
+
 @-webkit-keyframes load8 {
     0% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
     100% { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
@@ -146,6 +157,10 @@ input.copied:focus {outline:none !important;}
 
 .gridErrorSymb {margin-left:5px; display:inline-block; cursor:not-allowed;}
 .gridErrorSymb svg {fill:#e64343; width:18px; height:18px;}
+
+.rowSeparatorTitle {display:block; font-weight:600; margin:15px auto !important; position:relative; text-align:center;}
+.rowSeparatorTitle:after {width:100%; position:absolute; top:50%; left:0; content:""; height:1px; background:#c1c1c1; z-index:1;}
+.rowSeparatorTitle span {background:white; position:relative; z-index:5; padding:0 8px;}
 
 @keyframes flash {
     0% { opacity: 0; background: #79d679; }
@@ -715,7 +730,7 @@ footer {margin-top:40px; padding-top:20px; border-top:1px solid #ccc; display:ta
    ========================================================================== */
 @media (min-width: 768px) {
     /* EDIT MODULE GENERAL OVERLAYBOX POPUP - REUSING */
-    .editModule .overlayBoxTitle {padding:40px !important;}
+    .editModule .overlayBoxTitle {padding:20px 40px !important;}
     .editModuleBody {display:table; width:100%; padding:0 40px 20px 40px; margin-bottom:20px;}
     .OverlayBoxWrapper.gridEdit .col-form-label {white-space:nowrap; font-size:13px; line-height:22px; letter-spacing: -0.2px;}
     .OverlayBoxWrapper.gridEdit .form-check {padding:9px 0 0 2px;}

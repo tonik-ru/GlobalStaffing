@@ -233,6 +233,7 @@ Public Class Profiles
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-6 col-sm-12'>")
 
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Wallet</span></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>")
         For Each rowA As DataRow In dtAddresses.Select("type=1")
             html.Append("<option value='" & rowA("id") & "' " & If(Request.Params("id") <> "-1" AndAlso R("addressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") '& If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
@@ -257,18 +258,24 @@ Public Class Profiles
         html.Append("</select></div></div>")
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'><div class='d-flex'><div class='input_extrabtn'>" & If(walletButton <> "", "<a href='" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & "" & R("destinationWallet").ToString & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' class='form-control" & If(walletButton <> "", " mr-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Special Transfer:</label><div class='col-sm-9'> <div class='form-check'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1' " & If(Common.ConvertBoolean(R("useIntermediate")), " checked='checked' ", "") & "'/></div> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Auto Replenish:</label><div class='col-sm-9'> <div class='form-check'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "'/></div> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>7-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit7' name='txtLimit7' class='form-control' value='" & Math.Floor(Val(R("fiatLimit7day").ToString) * 100) / 100 & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>30-day Limit:</label><div class='col-sm-9'><input type='text' id='txtLimit30' name='txtLimit30' class='form-control' value='" & Math.Floor(Val(R("fiatLimit30day").ToString) * 100) / 100 & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Exchange Delay:</label><div class='col-sm-9'><input type='number' id='txtExchangeDelay' name='txtExchangeDelay' class='form-control' value='" & Val(R("exchangeDelay").ToString) & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Exchange Splits:</label><div class='col-sm-9'><input type='number' id='txtExchangeSplit' name='txtExchangeSplit' class='form-control' value='" & Val(R("exchangeSplit").ToString) & "'/></div></div>")
-
-
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Settings</span></div>")
+        html.Append("<div class='form-group row'><div class='col-sm-12 modCheckBoxesWrp' style='padding-top:0;'>")
+        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1' " & If(Common.ConvertBoolean(R("useIntermediate")), " checked='checked' ", "") & "'/><label for='chkIntermediate'>Special Transfer:</label></div>")
+        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "'/><label for='chkReplenish'>Auto Replenish:</label></div>")
+        html.Append("</div></div>")
+        html.Append("<div class='form-group row'>")
+        html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>7-day Limit:</label><div class='col-sm-6'><input type='text' id='txtLimit7' name='txtLimit7' class='form-control' value='" & Math.Floor(Val(R("fiatLimit7day").ToString) * 100) / 100 & "'/></div></div></div>")
+        html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>30-day Limit:</label><div class='col-sm-6'><input type='text' id='txtLimit30' name='txtLimit30' class='form-control' value='" & Math.Floor(Val(R("fiatLimit30day").ToString) * 100) / 100 & "'/></div></div></div>")
+        html.Append("</div>")
+        html.Append("<div class='form-group row'>")
+        html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>Exchange Delay:</label><div class='col-sm-6'><input type='number' id='txtExchangeDelay' name='txtExchangeDelay' class='form-control' value='" & Val(R("exchangeDelay").ToString) & "'/></div></div></div>")
+        html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>Exchange Splits:</label><div class='col-sm-6'><input type='number' id='txtExchangeSplit' name='txtExchangeSplit' class='form-control' value='" & Val(R("exchangeSplit").ToString) & "'/></div></div></div>")
+        html.Append("</div>")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("<div class='col-lg-6 col-sm-12'>")
 
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Bank Account</span></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawalExchange' name='cboWithdrawalExchange' onChange='profilesEditXtra();getProfileBankAccounts(""" & Request.Params("id") & """)' class='form-control'><option value=''>None</option>")
         html.Append("<option value='2' " & If(R("withdrawExchangeID").ToString = "2", " selected='selected' ", "") & ">Coinbase</Option>")
         html.Append("<option value='3' " & If(R("withdrawExchangeID").ToString = "3", " selected='selected' ", "") & ">SendWyre</Option>")
@@ -285,7 +292,7 @@ Public Class Profiles
         html.Append(banks)
         html.Append("</select><button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-primary d-none'>Add New</button></div> </div></div>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>QuickBooks</label><div class='col-sm-9'><br/></div></div>")
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>QuickBooks</span></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Company:</label><div class='col-sm-9'>   <div class='d-flex'><input type='text' id='txtSalesQB' name='txtSalesQB' class='form-control mr-1' value='" & R("accountingCompanySale").ToString & "' " & If(R("accountingCompanySale").ToString <> "", " readonly='readonly' ", "") & " data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'/><button id='butPrivateToken' type='button' onclick='getQBURL(" & Request.Params("id") & ")' class='btn btn-primary'>" & If(R("accountingCompanySale").ToString <> "", "Refresh", "Get") & " Token</button></div>     </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' onclick='profTestProxy(this,""txtSalesQBproxy"")' data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a> <input type='text' id='txtSalesQBproxy' name='txtSalesQBproxy' class='form-control' value='" & R("accountingCompanySaleProxy").ToString & "'/></div> </div></div>")
 
