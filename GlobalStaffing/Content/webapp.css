@@ -479,9 +479,9 @@ svg.text-warning {fill:#ffc107;}
 .row.srchBtnInline > .col > input.btn {margin-top:28px; padding:6px 40px; height:38px;}
 .form_regular.exchange {width:100%; max-width:900px; padding:0; background:#f7f7f7;}
 .form_regular.exchange span {font-size:14px;}
-.form_regular.exchange .exchangeBoxTitleBar {display:table; width:100%; padding:20px 20px 15px 20px; background:white;}
+.form_regular.exchange .exchangeBoxTitleBar {display:table; width:100%; padding:20px 20px 15px 20px; background:white; border-collapse:initial;}
 .form_regular.exchange .exchangeBoxTitleBar span {display:block; padding:3px 0; margin-bottom:0; font-size:13px;}
-.exchangeBoxContent {padding:15px 20px 20px 20px; display:table; width:100%;}
+.exchangeBoxContent {padding:15px 20px 20px 20px; display:table; width:100%;border-collapse:initial;}
 table.exchTbl tr > td:first-child {font-weight:600; padding-right:10px;}
 
 /* SCE OVERLAYBOX - LIGHTBOX - SHADOWBOX - CUSTOM */
