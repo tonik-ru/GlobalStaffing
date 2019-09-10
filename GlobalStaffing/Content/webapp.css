@@ -96,7 +96,7 @@ span.muted {color:#767c8c;}
 .modCheckBox:not(:first-of-type) {margin-left:12px;}
 .modCheckBox > input {display:none;}
 .modCheckBox > label {display:block; position:relative; cursor:pointer; font-size:13px; line-height:25px; margin-bottom:0;}
-.modCheckBox > label:before {width:42px; height:25px; background:#E1E1E1; border-radius:90px; display:block; content:""; float:right; clear:none; margin:0 0 0 5px;}
+.modCheckBox > label:before {width:42px; height:25px; background:#E1E1E1; border-radius:90px; display:block; content:""; float:right; clear:none; margin:0 0 0 9px;}
 .modCheckBox > label:after {width:21px; height:21px; display:block; content:""; background:white; position:absolute; top:2px; right:19px; transition:all 0.3s ease; border-radius:50%;}
 .modCheckBox > input[type="checkbox"]:checked+label:before{background:#71C462;}
 .modCheckBox > input[type="checkbox"]:checked+label:after{right:2px;}
@@ -306,7 +306,8 @@ table.cell-valignMiddle tr td {vertical-align:middle;}
 .OverlayBox .tra_invoice {box-shadow:none !important; margin-top:0px;}
 .OverlayBox .tra_invoice span.h4 {padding:0; background:none !important; cursor:default !important; border-bottom:none !important;}
 .OverlayBox .tra_invoice_body {display:block; padding-left:0; padding-right:0;}
-.OverlayBox .invoiceToolbar {right:0;}
+.OverlayBox .invoiceToolbar {display:none;}
+.OverlayBox .invoiceToTooltip  {display:none;}
 .OverlayBox textarea.form-control {max-height:200px; min-height:120px;}
 
 .tra_invoice_fields {display:table; width:100%; border:1px solid #ccc; border-radius:5px; background:#f1f1f1; margin:10px 0; position:relative;}
