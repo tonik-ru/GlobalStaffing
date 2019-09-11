@@ -125,6 +125,7 @@ Public Class Profiles
             Try
                 list = SessionBasket.ExchangeBankAccounts(ExchangeID, apiK, secretKey, Proxy)
             Catch ex As Exception
+                Throw New Exception("Bank can't be retrieved", ex)
             End Try
             If list Is Nothing Then
                 output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">< couldn't retrieve ></option>"

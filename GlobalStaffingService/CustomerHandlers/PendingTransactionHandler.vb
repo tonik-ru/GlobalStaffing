@@ -151,6 +151,7 @@ Public Class PendingTransactionHandler
                     If T.type > 3 Then
                         amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
                     Else 'Incoming, service fee or tax fee
+                        outputAmount = amount
                         T.fromAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
                     End If
                     If P.useIntermediate AndAlso coin.CoinCode.ToLower <> "btc" Then
