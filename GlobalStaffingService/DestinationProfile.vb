@@ -27,6 +27,8 @@ Public Class DestinationProfile
         fiatLimit30Day = GlobalStaffing.Common.ConvertDecimal(R("fiatLimit30day"))
         useIntermediate = GlobalStaffing.Common.ConvertBoolean(R("useIntermediate"))
         Locked = GlobalStaffing.Common.ConvertBoolean(R("locked"))
+        exchangeDelay = TimeSpan.FromMinutes(GlobalStaffing.Common.ConvertInteger(R("exchangeDelay")))
+        exchangeSplit = GlobalStaffing.Common.ConvertInteger(R("exchangeSplit"))
         Dim rows = R.GetChildRows("bankSettings")
         If rows IsNot Nothing AndAlso rows.Count > 0 Then
             BankSettings = New BankSettings(rows(0))
@@ -49,4 +51,6 @@ Public Class DestinationProfile
     Public Property useIntermediate As Boolean
     Public Property Locked As Boolean
     Public Property BankSettings As BankSettings
+    Public Property exchangeDelay As TimeSpan
+    Public Property exchangeSplit As Integer
 End Class

@@ -74,7 +74,9 @@ Public Class Crypto
                                           coinBaseApi As String, coinBaseSecret As String, withdrawToBank As Boolean, coinBaseAccountID As String,
                                           useIntermediate As Boolean, replenishmentAddress As String, replenishmentPrivateKey As String,
                                           withdrawProxy As String, bankExchange As Integer, BinanceApiKey As String, BinanceApiSecret As String,
-                                          exchangeProxy As String, replenishAmountFiat As Decimal, BankSettings As BankSettings) As Task(Of ExchangeTaskResult)
+                                          exchangeProxy As String, replenishAmountFiat As Decimal, BankSettings As BankSettings,
+                                          ClientID As Integer, interWallets As IEnumerable(Of String), withdrawDelay As TimeSpan,
+                                          splitCount As Integer) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim bankInfo As ExchangeService.ExchangeApi = Nothing
         If withdrawToBank AndAlso Not String.IsNullOrEmpty(coinBaseApi) Then
@@ -96,6 +98,17 @@ Public Class Crypto
             .PrivateKey = replenishmentPrivateKey,
             .Address = replenishmentAddress
             }
+        Dim intermediateWallets As List(Of ExchangeService.WalletAccount) = Nothing
+        If interWallets IsNot Nothing Then
+            intermediateWallets = New List(Of ExchangeService.WalletAccount)()
+            For Each W In interWallets
+                Dim acc As New ExchangeService.WalletAccount
+                acc.PrivateKey = W
+                acc.Address = Eth.GetWalletAddress(W)
+                intermediateWallets.Add(acc)
+            Next
+            splitCount = intermediateWallets.Count
+        End If
 
         Dim proxyAccount = If(String.IsNullOrEmpty(withdrawProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = withdrawProxy})
         Dim exchangeProxyAccount = If(String.IsNullOrEmpty(exchangeProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = exchangeProxy})
@@ -125,7 +138,11 @@ Public Class Crypto
             .WithdrawToBankProxy = proxyAccount,
             .BankExchange = If(bankExchange = 5, 3, bankExchange),
             .EthReplenishmentVolume = replenishAmountFiat,
-            .SendWyreBankPaymentMethod = If(bankExchange = 5, BankSettings, Nothing)
+            .SendWyreBankPaymentMethod = If(bankExchange = 5, BankSettings, Nothing),
+            .ClientId = If(ClientID > 0, ClientID, Nothing),
+            .IntermediateWallets = intermediateWallets.ToArray,
+            .WithdrawDelay = withdrawDelay,
+            .WithdrawalsCount = splitCount
             }
 
         Dim res = Await ec.CreateExchangeTaskAsync(req).ConfigureAwait(False)
@@ -173,7 +190,7 @@ Public Class Crypto
             Case ExchangeService.ExchangeTaskState.ExchangeDone
                 ret.State = ExchangeTaskState.ExchangeDone
                 ret.Status = ExchangeTaskStatus.StatusInProgress
-            Case ExchangeService.ExchangeTaskState.WitdrawnFromExchange
+            Case ExchangeService.ExchangeTaskState.WithdrawnFromExchange
                 ret.State = ExchangeTaskState.WitdrawnFromExchange
                 ret.Status = ExchangeTaskStatus.StatusInProgress
             Case ExchangeService.ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange

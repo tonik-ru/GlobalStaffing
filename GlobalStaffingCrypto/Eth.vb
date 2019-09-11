@@ -309,6 +309,11 @@ Public Class Eth
         Return Nothing
     End Function
 
+    Public Shared Function GetWalletAddress(pK As String)
+        Dim acc As New Account(pK)
+        Return acc.Address
+    End Function
+
     Public Shared Async Function PeriodicMaintenance() As Task
         Await blockDatesLock.WaitAsync().ConfigureAwait(False)
         Try

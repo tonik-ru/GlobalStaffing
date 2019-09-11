@@ -209,9 +209,13 @@ Public Class PendingTransactionHandler
                         rAddress = EthReplenishment.FromAddress
                         rPrivateKey = EthReplenishment.PrivateKey
                     End If
-
+                    Dim interWallets As List(Of String) = Nothing
+                    If P.exchangeSplit > 1 Then
+                        interWallets = New List(Of String)
+                        Await PrepareIntermediateForExchangeAsync(interWallets, P.exchangeSplit, T.toCoinCode).ConfigureAwait(False)
+                    End If
                     Dim withdrawBankID As String = If(CType(P.withdrawExchangeID, GlobalStaffing.TokensExchangeService.Exchange) = GlobalStaffing.TokensExchangeService.Exchange.Movo, T.WithdrawInvoiceID, P.withdrawBankID)
-                    Dim result = Await Crypto.Exchange(T.fromAddress, PrivateKey, T.toAddress, fromCoin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKeyID, True, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, P.withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, T.replenishAmountFiat, P.BankSettings).ConfigureAwait(False)
+                    Dim result = Await Crypto.Exchange(T.fromAddress, PrivateKey, T.toAddress, fromCoin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKeyID, True, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, P.withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, CustomerID, interWallets, P.exchangeDelay, P.exchangeSplit).ConfigureAwait(False)
                     pList.Add(New SqlParameter("@exchangeTicketID", result.TaskID))
                 End If
 
@@ -227,6 +231,33 @@ Public Class PendingTransactionHandler
 
     End Function
 
+    Private Async Function PrepareIntermediateForExchangeAsync(interWallets As List(Of String), exchangeSplit As Integer, toCoinCode As String) As Task
+        For i As Integer = 0 To exchangeSplit - 1
+            Dim ip = Await SelectIntermediate().ConfigureAwait(False)
+            If String.IsNullOrEmpty(ip.entryWallet) Then
+                Await CreateWallet(ip).ConfigureAwait(False)
+            End If
+            Await ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, 0).ConfigureAwait(False)
+            interWallets.Add(ip.privateKey)
+        Next
+    End Function
+
+    Private Async Function CreateWallet(ip As IntermediateProfile) As Task
+        ip.CreateWallet()
+        If String.IsNullOrEmpty(ip.entryWallet) Then
+            Throw New Exception("Cannot to create a wallet on intermediate profile")
+        End If
+
+        Dim pLst As New List(Of SqlParameter)
+        pLst.Add(New SqlParameter("@id", ip.ID))
+        pLst.Add(New SqlParameter("@entryWallet", ip.entryWallet))
+        pLst.Add(New SqlParameter("@privateKeyID", ip.privateKeyID))
+        Dim dtIP = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateIntermediateProfile", pLst.ToArray).ConfigureAwait(False)
+        If dtIP.Rows.Count = 0 Then
+            Throw New Exception("Cannot update intermediate profile")
+        End If
+    End Function
+
     Private Async Function PrepareIntermediate(id As Integer, toCoinCode As String, P As DestinationProfile, outputAmount As Decimal) As Task(Of IntermediateProfile)
         Dim ip = Await SelectIntermediate().ConfigureAwait(False)
         Dim pLst As New List(Of SqlParameter)
@@ -238,19 +269,7 @@ Public Class PendingTransactionHandler
         pLst.Add(New SqlParameter("@confirmDate", Now))
         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pLst.ToArray).ConfigureAwait(False)
         If String.IsNullOrEmpty(ip.entryWallet) Then
-            ip.CreateWallet()
-            If String.IsNullOrEmpty(ip.entryWallet) Then
-                Throw New Exception("Cannot to create a wallet on intermediate profile")
-            End If
-
-            pLst.Clear()
-            pLst.Add(New SqlParameter("@id", ip.ID))
-            pLst.Add(New SqlParameter("@entryWallet", ip.entryWallet))
-            pLst.Add(New SqlParameter("@privateKeyID", ip.privateKeyID))
-            Dim dtIP = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateIntermediateProfile", pLst.ToArray).ConfigureAwait(False)
-            If dtIP.Rows.Count = 0 Then
-                Throw New Exception("Cannot update intermediate profile")
-            End If
+            Await CreateWallet(ip)
         End If
         Dim reserve As Decimal = 0
         If toCoinCode.ToLower = "eth" Then
@@ -552,8 +571,14 @@ Public Class PendingTransactionHandler
                                     End If
                                     Dim outputAmount As Decimal = T.inv.TotalNoFees
 
+                                    Dim interWallets As List(Of String) = Nothing
+                                    If P.exchangeSplit > 1 Then
+                                        interWallets = New List(Of String)
+                                        Await PrepareIntermediateForExchangeAsync(interWallets, P.exchangeSplit, T.toCoinCode).ConfigureAwait(False)
+                                    End If
+
                                     Dim withdrawBankID As String = If(CType(P.withdrawExchangeID, GlobalStaffing.TokensExchangeService.Exchange) = GlobalStaffing.TokensExchangeService.Exchange.Movo, T.WithdrawInvoiceID, P.withdrawBankID)
-                                    Dim result = Await Crypto.Exchange(ip.entryWallet, ip.privateKey, destAddress, coin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKeyID, True, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, P.withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, T.replenishAmountFiat, P.BankSettings).ConfigureAwait(False)
+                                    Dim result = Await Crypto.Exchange(ip.entryWallet, ip.privateKey, destAddress, coin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKeyID, True, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, P.withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, CustomerID, interWallets, P.exchangeDelay, P.exchangeSplit).ConfigureAwait(False)
 
                                     pList.Add(New SqlParameter("@fromAmount", amount))
                                     pList.Add(New SqlParameter("@exchangeTicketID", result.TaskID))
