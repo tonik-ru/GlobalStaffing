@@ -33,7 +33,6 @@ namespace QbOnline
 
         //private const string Discount = "Discount";
         //private const string TransferFee = "TransferFee";
-        //private const string UndepositedFunds = "UndepositedFunds";
         //private const string Shipping = "Shipping";
         //private const string NetworkFee = "NetworkFee";
         //private const string Tax = "Tax";
@@ -55,6 +54,7 @@ namespace QbOnline
         private const string SalesOfProductIncomeSubType = "SalesOfProductIncome";
         private const string CashOnHandSubType = "CashOnHand";
         private const string BankChargesSubType = "BankCharges";
+        private const string UndepositedFunds = "UndepositedFunds";
 
         private const string Coins = "Coins";
         private const string DefaultEmail = "alex@globalstaffing.io";
@@ -601,10 +601,13 @@ namespace QbOnline
                 var accounts = GetCategoriesList(context,
                     names: new List<string> { Coins, SaleAccount });
 
-                string accountId = accounts.Find(i => string.Equals(i.Name, Coins))?.Id;
+                var accountsSub = GetCategoriesList(context, accountSubType: UndepositedFunds);
+                string accountId = accountsSub.Find(i => string.Equals(i.AccountSubType, UndepositedFunds))?.Id;
                 if (string.IsNullOrEmpty(accountId))
                 {
-                    accountId = InsertAccount(context, AccountTypeEnum.Bank, Coins, AccountClassificationEnum.Asset, CashOnHandSubType);
+                    // we can't create this account it should be default  - https://quickbooks.intuit.com/community/Reports-and-accounting/How-do-I-create-a-new-Undeposited-Funds-account/td-p/183068
+                    //accountId = InsertAccount(context, "UndepositedFunds");
+                    throw new Exception($"not found [Other Current Assets] account, with Detail Type -[{UndepositedFunds}]");
                 }
 
                 string salesAccountId = accounts.Find(i => string.Equals(i.Name, SaleAccount))?.Id;
