@@ -495,9 +495,9 @@ Public Class SessionBasket
     Public Shared Sub ResetExchangeBalances()
         ResetExchangeBalances(CurrentVisitor()?.ActiveCustomer?.APIKey)
     End Sub
-    Public Shared Sub ResetExchangeBalances(APIKey As String)
+    Public Shared Sub ResetExchangeBalances(CustomerID As String)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        cache.Remove("ExchangeBalances" & APIKey)
+        cache.Remove("ExchangeBalances" & CustomerID)
     End Sub
 
     Public Shared Function ExchangeBalances() As List(Of DataItem)
@@ -516,7 +516,7 @@ Public Class SessionBasket
             Return balance
         End If
 
-        Dim key As String = "ExchangeBalances" & APIKey
+        Dim key As String = "ExchangeBalances" & id
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         balance = CType(cache.Retrieve(key, False), List(Of DataItem))
 

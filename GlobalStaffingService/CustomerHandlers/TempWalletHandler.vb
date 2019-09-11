@@ -78,7 +78,7 @@ Public Class TempWalletHandler
                             If Not String.IsNullOrEmpty(lastError) Then pList.Add(New SqlParameter("@lastError", lastError))
                             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray()).ConfigureAwait(False)
 
-                            GlobalStaffing.SessionBasket.ResetExchangeBalances(apiKey)
+                            GlobalStaffing.SessionBasket.ResetExchangeBalances(CustomerID)
                             GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID)
                         Else
                             Logger.Log("TempWalletHandler.RunAsync", "response status is not succesful. " + resp)
