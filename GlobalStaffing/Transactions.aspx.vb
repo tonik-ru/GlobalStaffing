@@ -344,6 +344,8 @@ Public Class Transactions
                         End Select
                     End If
 
+                    Dim ExchangeID As TokensExchangeService.Exchange = Common.ConvertInteger(R("withdrawExchangeID"))
+
                     html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
                     "                <td>" & R("createDate") & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value & "</td>" &
@@ -369,7 +371,7 @@ Public Class Transactions
                     "                            <hr/>" &
                     If(R("txID").ToString <> "", "<a href = ""https://etherscan.io/tx/" & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
                     "                            <a href = 'https://etherscan.io/address/" & R("fromWallet") & "' target='_blank'>Source Wallet</a>" &
-                    "                            <a href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>" &
+                    If(ExchangeID = TokensExchangeService.Exchange.None AndAlso ExchangeID = TokensExchangeService.Exchange.Movo, " <a href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>", "") &
                     "                        </div>" &
                     "                    </div>" &
                     "                </td>" &

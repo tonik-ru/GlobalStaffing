@@ -39,11 +39,11 @@
             Dim C = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = "ETH", .Decimals = Val(coin.Value2), .ContractAddress = ""}
             Dim EntryWallet = reader.GetValue("EthReplenishmentFromAddress", GetType(String))
             Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(EntryWallet, C)).GetAwaiter.GetResult())
-            replenishMain = Math.Round(temp / CDec(Math.Pow(10, C.Decimals)), 4)
+            replenishMain = "<a href='https://etherscan.io/address/" & EntryWallet & "' target='_blank'>" & Math.Round(temp / CDec(Math.Pow(10, C.Decimals)), 4) & "</a>"
 
             EntryWallet = reader.GetValue("IntermediateReplenishmentFromAddress", GetType(String))
             temp = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(EntryWallet, C)).GetAwaiter.GetResult())
-            replenishInter = Math.Round(temp / CDec(Math.Pow(10, C.Decimals)), 4)
+            replenishInter = "<a href='https://etherscan.io/address/" & EntryWallet & "' target='_blank'>" & Math.Round(temp / CDec(Math.Pow(10, C.Decimals)), 4) & "</a>"
 
         Catch ex As Exception
             Master.ShowSystemError(ex)

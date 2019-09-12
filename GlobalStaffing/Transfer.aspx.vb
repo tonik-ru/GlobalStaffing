@@ -422,13 +422,13 @@ Public Class Transfer
 
             Select Case Profile("type")
                 Case 1 'wallet to wallet
-                    hExchangeFee.Value = 0 + (speed * 0.5) 'SessionBasket.CurrentVisitor.Customer.ExchangeFee
+                    hExchangeFee.Value = 0 + (speed * 0.5)
                     Dim gasPrice As Decimal = Math.Floor(SessionBasket.RecommendedGasPrice * 100) / 100
                     hNetworkFee.Value = gasPrice * If(Common.ConvertBoolean(Profile("useIntermediate")), 3, 2)
                     hMinFee.Value = 2
                 Case Else
                     hExchangeFee.Value = SessionBasket.CurrentVisitor.ActiveCustomer.ExchangeFee + (speed * 0.5)
-                    hNetworkFee.Value = 2
+                    hNetworkFee.Value = If(Val(Profile("exchangeSplit").ToString) = 0, 2, Val(Profile("exchangeSplit").ToString) * 2)
                     hMinFee.Value = If(Common.ConvertBoolean(Profile("useIntermediate")), 7, 6)
             End Select
 

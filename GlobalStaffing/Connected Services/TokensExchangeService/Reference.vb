@@ -40,6 +40,9 @@ Namespace TokensExchangeService
         Private BankExchangeInfoField As TokensExchangeService.ExchangeApi
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ClientIdField As System.Nullable(Of Integer)
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private DeadlineField As Date
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -70,6 +73,9 @@ Namespace TokensExchangeService
         Private InputContractAddressField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private IntermediateWalletsField() As TokensExchangeService.WalletAccount
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private OutputAmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -94,10 +100,16 @@ Namespace TokensExchangeService
         Private WalletPrivateKeyField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private WithdrawDelayField As System.TimeSpan
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private WithdrawToBankField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private WithdrawToBankProxyField As TokensExchangeService.ProxyAccount
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private WithdrawalsCountField As Decimal
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -157,6 +169,19 @@ Namespace TokensExchangeService
                 If (Object.ReferenceEquals(Me.BankExchangeInfoField, value) <> true) Then
                     Me.BankExchangeInfoField = value
                     Me.RaisePropertyChanged("BankExchangeInfo")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ClientId() As System.Nullable(Of Integer)
+            Get
+                Return Me.ClientIdField
+            End Get
+            Set
+                If (Me.ClientIdField.Equals(value) <> true) Then
+                    Me.ClientIdField = value
+                    Me.RaisePropertyChanged("ClientId")
                 End If
             End Set
         End Property
@@ -292,6 +317,19 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property IntermediateWallets() As TokensExchangeService.WalletAccount()
+            Get
+                Return Me.IntermediateWalletsField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.IntermediateWalletsField, value) <> true) Then
+                    Me.IntermediateWalletsField = value
+                    Me.RaisePropertyChanged("IntermediateWallets")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property OutputAmount() As Decimal
             Get
                 Return Me.OutputAmountField
@@ -396,6 +434,19 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property WithdrawDelay() As System.TimeSpan
+            Get
+                Return Me.WithdrawDelayField
+            End Get
+            Set
+                If (Me.WithdrawDelayField.Equals(value) <> true) Then
+                    Me.WithdrawDelayField = value
+                    Me.RaisePropertyChanged("WithdrawDelay")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property WithdrawToBank() As Boolean
             Get
                 Return Me.WithdrawToBankField
@@ -417,6 +468,19 @@ Namespace TokensExchangeService
                 If (Object.ReferenceEquals(Me.WithdrawToBankProxyField, value) <> true) Then
                     Me.WithdrawToBankProxyField = value
                     Me.RaisePropertyChanged("WithdrawToBankProxy")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property WithdrawalsCount() As Decimal
+            Get
+                Return Me.WithdrawalsCountField
+            End Get
+            Set
+                If (Me.WithdrawalsCountField.Equals(value) <> true) Then
+                    Me.WithdrawalsCountField = value
+                    Me.RaisePropertyChanged("WithdrawalsCount")
                 End If
             End Set
         End Property
@@ -1506,7 +1570,7 @@ Namespace TokensExchangeService
         ExchangeDone = 40
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        WitdrawnFromExchange = 50
+        WithdrawnFromExchange = 50
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         MoneyArrivedToBankWithdrawalExchange = 60
