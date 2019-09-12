@@ -28,6 +28,7 @@
         If String.IsNullOrEmpty(entryWallet) Then
             Dim wallet = GlobalStaffingCrypto.Crypto.CreateWallet()
             Dim key = GlobalStaffingService.Service1.SaveVaultString(wallet.privateKey)
+            privateKey = wallet.privateKey
             privateKeyID = key.EncodedKey
             entryWallet = wallet.address
         End If

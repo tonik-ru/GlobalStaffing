@@ -16,10 +16,21 @@ Public Class Form1
                                                                                  If sslPolicyErrors = Net.Security.SslPolicyErrors.None Then Return True
                                                                                  Return False
                                                                              End Function
-        'Dim key = GlobalStaffingService.Service1.SaveVaultString("52F5FA0A45A4FDF5AB45D0E26D70E97C517371002B6DDBED16D97A71CDBFC14E")
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler))
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler))
-        Dim result = Await Crypto.GetExchangeStatusAsync(50).ConfigureAwait(False)
+        'Dim fd As New OpenFileDialog()
+        'If fd.ShowDialog() = DialogResult.OK Then
+        '    Dim data As String() = IO.File.ReadAllLines(fd.FileName)
+        '    For Each row In data
+        '        Dim parts = Split(row, vbTab)
+        '        Dim adr = parts(0)
+        '        Dim keyID = parts(1)
+        '        Dim privateKey = GlobalStaffingService.Service1.GetVaultString(keyID)
+        '        Dim wa = GlobalStaffingCrypto.Eth.GetWalletAddress(privateKey)
+        '        If wa.ToString <> adr Then
+        '            wa.ToString()
+        '        End If
+        '    Next
+
+        'End If
 
     End Sub
 

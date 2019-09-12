@@ -102,30 +102,42 @@ Public Class Eth
         Return gasPrice * estimate
     End Function
 
-    Friend Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String) As Task(Of TransferEvent)
-        If coin.CoinCode.ToLower = "btc" Then Return Nothing
-        Dim account As New Account(privateKey)
-        Dim web3 As New Web3(account, Url, Nothing, AuthenticationHeader)
-        Dim result As TransactionReceipt = Nothing
-        If coin.CoinCode.ToLower = "eth" Then
-            result = Await web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, amount / CDec(Math.Pow(10, coin.Decimals)), CDec(RecommendedGasPrice(gasSpeed)) / 1000000000D).ConfigureAwait(False) '15 gwei
-            'result = Await web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, amount / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
-        Else
-            Dim service As New StandardTokenService(web3, coin.ContractAddress)
-            Dim func As New TransferFunction With {
+    Friend Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3) As Task(Of TransferEvent)
+        Dim needRestart = False
+        Try
+            If coin.CoinCode.ToLower = "btc" Then Return Nothing
+            Dim account As New Account(privateKey)
+            Dim web3 As New Web3(account, Url, Nothing, AuthenticationHeader)
+            Dim result As TransactionReceipt = Nothing
+            If coin.CoinCode.ToLower = "eth" Then
+                result = Await web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, amount / CDec(Math.Pow(10, coin.Decimals)), CDec(RecommendedGasPrice(gasSpeed)) / 1000000000D).ConfigureAwait(False) '15 gwei
+                'result = Await web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, amount / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
+            Else
+                Dim service As New StandardTokenService(web3, coin.ContractAddress)
+                Dim func As New TransferFunction With {
                 .[To] = toAddress,
                 .Value = New BigInteger(amount),
                 .GasPrice = RecommendedGasPrice(gasSpeed)
                 }
 
-            result = Await service.TransferRequestAndWaitForReceiptAsync(func).ConfigureAwait(False)
-        End If
-        If result IsNot Nothing Then
-            Dim T = New TransferEvent(coin, result)
-            If String.IsNullOrEmpty(T.From) Then T.From = fromAddress
-            If String.IsNullOrEmpty(T.To) Then T.To = toAddress
-            If T.Amount = 0 Then T.Amount = amount
-            Return T
+                result = Await service.TransferRequestAndWaitForReceiptAsync(func).ConfigureAwait(False)
+            End If
+            If result IsNot Nothing Then
+                Dim T = New TransferEvent(coin, result)
+                If String.IsNullOrEmpty(T.From) Then T.From = fromAddress
+                If String.IsNullOrEmpty(T.To) Then T.To = toAddress
+                If T.Amount = 0 Then T.Amount = amount
+                Return T
+            End If
+        Catch ex As Exception
+            If ex.Message.IndexOf("nonce too low") >= 0 AndAlso tryCount > 1 Then
+                needRestart = True
+            Else
+                Throw New Exception("Error in SendAsync", ex)
+            End If
+        End Try
+        If needRestart Then
+            Return Await SendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, tryCount - 1)
         End If
         Return Nothing
     End Function
