@@ -243,7 +243,7 @@
 
                         if (privateInvoice) {
                             privateInvoice.classList.add("active");
-                            var privateRec = document.getElementById("hReceipientPrivate").value.replace("~","<br/>");
+                            var privateRec = document.getElementById("hReceipientPrivate").value.replace(/~/g, "<br/>");
                             if (privateRec != "") {
                                 document.querySelector(".invoiceToTooltip.private").setAttribute("data-tooltip", "<span style='font-size:12px;'><strong class='d-block'>Recipient:</strong>" + privateRec + "</span>");
                             }
@@ -251,7 +251,7 @@
                         }
                         if (publicInvoice) {
                             publicInvoice.classList.add("active");
-                            var publicRec = document.getElementById("hReceipientPublic").value.replace("~","<br/>");
+                            var publicRec = document.getElementById("hReceipientPublic").value.replace(/~/g, "<br/>");
                             if (publicRec != "") {
                                 document.querySelector(".invoiceToTooltip.public").setAttribute("data-tooltip", "<span style='font-size:12px;'><strong class='d-block'>Recipient:</strong>" + publicRec + "</span>");
                             }
