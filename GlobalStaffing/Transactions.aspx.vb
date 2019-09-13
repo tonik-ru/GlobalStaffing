@@ -431,6 +431,8 @@ Public Class Transactions
                 Return "Cancelled"
             Case Else
                 Return "unknown"
+                'Return "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop()'>Cancelled</a>"
+
         End Select
     End Function
 

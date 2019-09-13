@@ -130,6 +130,43 @@
             });*/
         }
 
+        function transStatusPop(id) {
+            var content = "<div class='editModuleBody'><input placeholder='Invoice ID' id='transPopInvoiceID' class='form-control transPopInvoiceID' /></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='transPopInvIDSend(\'"+id+"\')' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+            overlayBox.setup({
+                content: content,
+                width: 350,
+                customclass: "editModule text-center",
+                title: "Enter Invoice ID",
+                modal: true,
+                onOpen: function () {
+                },
+                onClose: function () {
+                }
+            });  
+        }
+        function transPopInvIDSend(id) {
+            var invoiceID = 0;
+            var transID = id;
+            var transPopInvoiceID = document.getElementById("transPopInvoiceID");
+            if (transPopInvoiceID) {
+                invoiceID = transPopInvoiceID.value;
+            }
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=invoiceID&invoiceid=" + invoiceID + "&transactionid=" + transID,
+                    success: function (data) {
+
+                    },
+                    error: function (data) {
+                        //loading ? loading.classList.remove("visible") : void 0;
+                        //var errorData = JSON.parse(data.responseText);
+                        //ajaxErrorSingle(errorData,true);
+                    }
+                });
+            });
+        }
+
         function showInvoice(type, id, amount, transactionID, x) {
             loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {
