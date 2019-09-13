@@ -64,6 +64,8 @@ Public Class Visitor
                         .WalletKeyID = R.Item("privateKeyID").ToString,
                         .TempWallet = R.Item("tempWallet").ToString,
                         .TempWalletPrivateKeyID = R.Item("tempWalletPrivateKeyID").ToString,
+                        .RefundWallet = R.Item("refundWallet").ToString,
+                        .RefundWalletPrivateKeyID = R.Item("refundWalletPrivateKeyID").ToString,
                         .ServiceWallet = R.Item("serviceWallet").ToString,
                         .ServiceFee = Val(R.Item("serviceFee").ToString),
                         .TaxFee = Val(R.Item("taxFee").ToString),

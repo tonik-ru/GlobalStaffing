@@ -111,9 +111,19 @@
                     <asp:TextBox ID="txtWallet" runat="server" CssClass="form-control"></asp:TextBox>
                 </div>
                 <div class="form-group">
-                    <label for="txtPrivateKey">Private Key:</label>
+                    <label for="txtPrivateKey">Balance Wallet Private Key:</label>
                     <asp:TextBox ID="txtPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
                 </div>
+                <hr /><br />
+                <div class="form-group">
+                    <label for="txtRefundWallet">Refund Wallet:</label>
+                    <asp:TextBox ID="txtRefundWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                </div>
+                <div class="form-group">
+                    <label for="txtRefundWalletPrivateKey">Refund Wallet Private Key:</label>
+                    <asp:TextBox ID="txtRefundWalletPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
+                </div>
+                <hr /><br />
                 <div class="form-group">
                     <label for="txtServiceWallet">Service Wallet:</label>
                     <asp:TextBox ID="txtServiceWallet" runat="server" CssClass="form-control"></asp:TextBox>

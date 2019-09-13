@@ -23,6 +23,8 @@ Public Class Customer
     Public Property SignerEmail As String
     Public Property TempWallet As String
     Public Property TempWalletPrivateKeyID As String
+    Public Property RefundWallet As String
+    Public Property RefundWalletPrivateKeyID As String
     Public Property ExchangeApiKey As String
     Public Property ExchangeSecretKeyID As String
     Public Property ExchangeProxy As String

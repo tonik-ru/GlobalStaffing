@@ -115,6 +115,11 @@ Public Class Settings
         If C.TempWalletPrivateKeyID <> "" Then
             txtTempWalletPrivateKey.Attributes("placeholder") = "<hidden>"
         End If
+        txtRefundWallet.Text = C.RefundWallet
+        txtRefundWalletPrivateKey.Text = ""
+        If C.RefundWalletPrivateKeyID <> "" Then
+            txtRefundWalletPrivateKey.Attributes("placeholder") = "<hidden>"
+        End If
         txtServiceWallet.Text = C.ServiceWallet
         txtServiceFee.Text = C.ServiceFee
         txtTaxFee.Text = C.TaxFee
@@ -183,6 +188,22 @@ Public Class Settings
             tempKeyID = temp.EncodedKey
         End If
 
+        Dim refundKeyID As String = ""
+        If txtRefundWalletPrivateKey.Text <> "" Then
+            Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+
+            If String.IsNullOrEmpty(C.RefundWalletPrivateKeyID) = False Then
+                vault.RemoveData(New StorageKey(C.RefundWalletPrivateKeyID))
+            End If
+
+            Dim temp As IStorageKey = vault.AddString(txtRefundWalletPrivateKey.Text)
+            refundKeyID = temp.EncodedKey
+        End If
+
         Dim apiSecretKeyID As String = ""
         If txtSecret.Text <> "" Then
             Dim vault As New DataManager(Nothing) With {
@@ -216,6 +237,7 @@ Public Class Settings
         params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
         params.Add(New SqlParameter("@entryWallet", txtWallet.Text))  'TODO: validate wallet type
         params.Add(New SqlParameter("@tempWallet", txtTempWallet.Text))  'TODO: validate wallet type
+        params.Add(New SqlParameter("@refundWallet", txtRefundWallet.Text))  'TODO: validate wallet type
         If keyID <> "" Then
             params.Add(New SqlParameter("@privateKeyID", keyID))
             C.WalletKeyID = keyID
@@ -223,6 +245,10 @@ Public Class Settings
         If tempKeyID <> "" Then
             params.Add(New SqlParameter("@tempWalletPrivateKeyID", tempKeyID))
             C.TempWalletPrivateKeyID = tempKeyID
+        End If
+        If refundKeyID <> "" Then
+            params.Add(New SqlParameter("@refundWalletPrivateKeyID", refundKeyID))
+            C.RefundWalletPrivateKeyID = refundKeyID
         End If
         params.Add(New SqlParameter("@serviceWallet", txtServiceWallet.Text))  'TODO: validate wallet type
         params.Add(New SqlParameter("@serviceFee", Val(txtServiceFee.Text)))
@@ -256,6 +282,7 @@ Public Class Settings
 
         C.EntryWallet = txtWallet.Text
         C.TempWallet = txtTempWallet.Text
+        C.RefundWallet = txtRefundWallet.Text
         C.ServiceWallet = txtServiceWallet.Text
         C.ServiceFee = Val(txtServiceFee.Text)
         C.TaxFee = Val(txtTaxFee.Text)

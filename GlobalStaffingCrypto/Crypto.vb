@@ -140,7 +140,7 @@ Public Class Crypto
             .EthReplenishmentVolume = replenishAmountFiat,
             .SendWyreBankPaymentMethod = If(bankExchange = 5, BankSettings, Nothing),
             .ClientId = If(ClientID > 0, ClientID, Nothing),
-            .IntermediateWallets = intermediateWallets.ToArray,
+            .IntermediateWallets = intermediateWallets?.ToArray,
             .WithdrawDelay = withdrawDelay,
             .WithdrawalsCount = splitCount
             }

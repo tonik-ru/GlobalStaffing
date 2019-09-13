@@ -294,12 +294,13 @@ Public Class Transactions
 
 
                 For Each R As DataRow In DT.Rows
-                    Dim status As String = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value
+                    Dim status As String
 
-                    If R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 Then
-                        status = "<br/><a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & ")'>Input Needed</a>"
+                    Dim inputNeeded As Boolean = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
+                    If inputNeeded Then
+                        status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & ")'>Input Needed</a>"
                     ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 OrElse Common.ConvertInteger(R("confirmStatus")) = 5) AndAlso R("exchangeState").ToString <> "" Then 'processing
-                        status = "<br/>" & ProcessingState(Val(R("exchangeState").ToString))
+                        status = ProcessingState(Val(R("exchangeState").ToString))
                     Else
                         status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value
                     End If
@@ -313,7 +314,7 @@ Public Class Transactions
                         End If
                     End If
 
-                    If Val(R("timeToComplete").ToString) > 0 Then
+                    If inputNeeded = False AndAlso Val(R("timeToComplete").ToString) > 0 Then
                         Select Case Common.ConvertInteger(R("confirmStatus"))
                             Case 2, 3  'cancelled complete
                             Case Else
