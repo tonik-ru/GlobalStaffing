@@ -148,25 +148,27 @@
             var invoiceID = 0;
             var transID = id;
             var transPopInvoiceID = document.getElementById("transPopInvoiceID");
-            if (transPopInvoiceID) {
+            if (transPopInvoiceID && transPopInvoiceID.value != "") {
                 invoiceID = transPopInvoiceID.value;
-            }
-            head.ready(["jquery"], function () {
-                $.ajax({
-                    type: "POST",
-                    url: window.location.pathname + "?action=invoiceID&inputID=" + invoiceID + "&tID=" + transID,
-                    success: function (data) {
-                        overlayBoxClose();
-                        search(2);
-                    },
-                    error: function (data) {
-                        overlayBoxClose();
-                        loading ? loading.classList.remove("visible") : void 0;
-                        var errorData = JSON.parse(data.responseText);
-                        ajaxErrorSingle(errorData,true);
-                    }
+                head.ready(["jquery"], function () {
+                    $.ajax({
+                        type: "POST",
+                        url: window.location.pathname + "?action=invoiceID&inputID=" + invoiceID + "&tID=" + transID,
+                        success: function (data) {
+                            overlayBoxClose();
+                            search(2);
+                        },
+                        error: function (data) {
+                            overlayBoxClose();
+                            loading ? loading.classList.remove("visible") : void 0;
+                            var errorData = JSON.parse(data.responseText);
+                            ajaxErrorSingle(errorData,true);
+                        }
+                    });
                 });
-            });
+            } else {
+                transPopInvoiceID.classList.add("error");
+            }
         }
 
         function showInvoice(type, id, amount, transactionID, x) {
