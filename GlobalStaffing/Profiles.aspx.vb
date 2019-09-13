@@ -283,7 +283,6 @@ Public Class Profiles
         html.Append("<option value='2' " & If(R("withdrawExchangeID").ToString = "2", " selected='selected' ", "") & ">Coinbase</Option>")
         html.Append("<option value='3' " & If(R("withdrawExchangeID").ToString = "3", " selected='selected' ", "") & ">SendWyre</Option>")
         html.Append("<option value='5' " & If(R("withdrawExchangeID").ToString = "5", " selected='selected' ", "") & ">SendWyre External</Option>")
-        html.Append("<option value='4' " & If(R("withdrawExchangeID").ToString = "4", " selected='selected' ", "") & ">Movo</Option>")
         html.Append("</select></div></div>")
         Dim onChange As String = If(R("withdrawExchangeID").ToString = "5", " onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' ", "")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' onclick='profTestProxy(this,""txtProxy"")' " & onChange & " data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a><input type='text' id='txtProxy' name='txtProxy' class='form-control' value='" & R("withdrawProxy").ToString & "' onkeyup='disableCboBank()' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div> </div></div>")

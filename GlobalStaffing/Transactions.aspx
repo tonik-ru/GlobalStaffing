@@ -131,7 +131,7 @@
         }
 
         function transStatusPop(id) {
-            var content = "<div class='editModuleBody'><input placeholder='Invoice ID' id='transPopInvoiceID' class='form-control transPopInvoiceID' /></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='transPopInvIDSend(\'"+id+"\')' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+            var content = "<div class='editModuleBody'><input placeholder='Invoice ID' id='transPopInvoiceID' class='form-control transPopInvoiceID' /></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='transPopInvIDSend("+id+")' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
             overlayBox.setup({
                 content: content,
                 width: 350,
@@ -154,14 +154,16 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=invoiceID&invoiceid=" + invoiceID + "&transactionid=" + transID,
+                    url: window.location.pathname + "?action=invoiceID&inputID=" + invoiceID + "&tID=" + transID,
                     success: function (data) {
-
+                        overlayBoxClose();
+                        search(2);
                     },
                     error: function (data) {
-                        //loading ? loading.classList.remove("visible") : void 0;
-                        //var errorData = JSON.parse(data.responseText);
-                        //ajaxErrorSingle(errorData,true);
+                        overlayBoxClose();
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var errorData = JSON.parse(data.responseText);
+                        ajaxErrorSingle(errorData,true);
                     }
                 });
             });

@@ -296,7 +296,9 @@ Public Class Transactions
                 For Each R As DataRow In DT.Rows
                     Dim status As String = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value
 
-                    If (Common.ConvertInteger(R("confirmStatus")) = 4 OrElse Common.ConvertInteger(R("confirmStatus")) = 5) AndAlso R("exchangeState").ToString <> "" Then 'processing
+                    If R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 Then
+                        status = "<br/><a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & ")'>Input Needed</a>"
+                    ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 OrElse Common.ConvertInteger(R("confirmStatus")) = 5) AndAlso R("exchangeState").ToString <> "" Then 'processing
                         status = "<br/>" & ProcessingState(Val(R("exchangeState").ToString))
                     Else
                         status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value
@@ -417,11 +419,11 @@ Public Class Transactions
                 Return "<div class='progress'><div Class='progress-bar' style='width:50%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Exchanging</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDone
                 Return "<div class='progress'><div Class='progress-bar' style='width:60%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Withdrawing from Exchange</span>"
-            Case GlobalStaffingCrypto.ExchangeTaskState.WitdrawnFromExchange
+            Case GlobalStaffingCrypto.ExchangeTaskState.WitdrawnFromExchange, GlobalStaffingCrypto.ExchangeTaskState.AwaitingConsolidation, GlobalStaffingCrypto.ExchangeTaskState.AwaitingMoneyAtBankWithdrawalExchange
                 Return "<div class='progress'><div Class='progress-bar' style='width:70%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Withdrawing from Exchange</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
                 Return "<div class='progress'><div Class='progress-bar' style='width:80%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Waiting to Withdraw to Bank</span>"
-            Case GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated
+            Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDoneOnBankWithdrawalExchange, GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated
                 Return "<div class='progress'><div Class='progress-bar' style='width:90%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Withdrawing to Bank</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.Complete
                 Return "<div class='progress'><div Class='progress-bar' style='width:95%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Completing Transfer</span>"
@@ -490,6 +492,20 @@ Public Class Transactions
                         End If
                     Case "download"
                         Download(Request.Params("type"))
+                    Case "invoiceID"
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@id", Request.Params("tID")))
+                        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                        params.Add(New SqlParameter("@withdrawInvoiceID", Request.Params("inputID")))
+                        params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+
+
+                        DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+
+                        Controls.Clear()
+                        Response.Clear()
+
+
                 End Select
 
                 Context.Items("ajaxProcessed") = 1
