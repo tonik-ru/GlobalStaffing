@@ -493,6 +493,14 @@ Public Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@txID", result.txID))
                     GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID)
                     GlobalStaffing.SessionBasket.ResetExchangeBalances(CustomerID)
+                ElseIf result.Status = ExchangeTaskStatus.StatusInProgress Then
+                    If result.ResumeWaitFor = 1 AndAlso T.exchangePauseReason <> 1 AndAlso String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
+                        pList.Add(New SqlParameter("@exchangePauseReason", result.ResumeWaitFor))
+                    ElseIf result.ResumeWaitFor = 1 AndAlso T.exchangePauseReason = 1 AndAlso Not String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
+                        Await GlobalStaffingCrypto.Crypto.ResumeExchange(T.exchangeTicketID, T.WithdrawInvoiceID).ConfigureAwait(False)
+                    ElseIf result.ResumeWaitFor = 0 AndAlso T.exchangePauseReason = 1 AndAlso Not String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
+                        pList.Add(New SqlParameter("@exchangePauseReason", 0))
+                    End If
                 End If
             End If
             pList.Add(New SqlParameter("@id", T.id))
