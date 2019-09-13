@@ -163,9 +163,13 @@ function profilesEditXtra(x) {
             document.getElementById("txtExchangeSplit").setAttribute("disabled", "disabled");
             document.getElementById("txtExchangeDelay").value = "0";
             document.getElementById("txtExchangeSplit").value = "0";
+            cboWdrExchange.removeAttribute("disabled");
+        } else if (selType == "4") {
+            cboWdrExchange.setAttribute("disabled", "disabled");
         } else {
             document.getElementById("txtExchangeDelay").removeAttribute("disabled");
             document.getElementById("txtExchangeSplit").removeAttribute("disabled");
+            cboWdrExchange.removeAttribute("disabled");
         }
         /*
         if (selType == "1") {
