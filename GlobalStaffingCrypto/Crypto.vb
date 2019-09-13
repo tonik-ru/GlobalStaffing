@@ -171,6 +171,8 @@ Public Class Crypto
             ret.WithdrawDate = status.Withdrawal.Date
             ret.WithdrawCurrency = status.Withdrawal.CurrencyCode
         End If
+        ret.LastError = status.LastError
+        ret.ResumeWaitFor = status.ResumeWaitFor
         Select Case status.State
             Case ExchangeService.ExchangeTaskState.New
                 ret.Status = ExchangeTaskStatus.StatusNew
@@ -193,8 +195,17 @@ Public Class Crypto
             Case ExchangeService.ExchangeTaskState.WithdrawnFromExchange
                 ret.State = ExchangeTaskState.WitdrawnFromExchange
                 ret.Status = ExchangeTaskStatus.StatusInProgress
+            Case ExchangeService.ExchangeTaskState.AwaitingConsolidation
+                ret.State = ExchangeTaskState.AwaitingConsolidation
+                ret.Status = ExchangeTaskStatus.StatusInProgress
+            Case ExchangeService.ExchangeTaskState.AwaitingMoneyAtBankWithdrawalExchange
+                ret.State = ExchangeTaskState.AwaitingMoneyAtBankWithdrawalExchange
+                ret.Status = ExchangeTaskStatus.StatusInProgress
             Case ExchangeService.ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
                 ret.State = ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
+                ret.Status = ExchangeTaskStatus.StatusInProgress
+            Case ExchangeService.ExchangeTaskState.ExchangeDoneOnBankWithdrawalExchange
+                ret.State = ExchangeTaskState.ExchangeDoneOnBankWithdrawalExchange
                 ret.Status = ExchangeTaskStatus.StatusInProgress
             Case ExchangeService.ExchangeTaskState.WithdrawalToBankCreated
                 ret.State = ExchangeTaskState.WithdrawalToBankCreated
@@ -207,6 +218,15 @@ Public Class Crypto
                 ret.Status = ExchangeTaskStatus.StatusCancelled
         End Select
         Return ret
+    End Function
+
+    Public Shared Async Function ResumeExchange(taskID As Integer, InvoiceID As String) As Task
+        Dim ec As New ExchangeService.TokensExchangeServiceClient()
+        Dim req As New ExchangeService.ResumeTaskRequest With {
+            .BitPayInvoiceId = InvoiceID,
+            .ExchangeTaskId = taskID
+            }
+        Await ec.ResumeExchangeTaskAsync(req).ConfigureAwait(False)
     End Function
 
     Public Shared Function CreateWallet() As NewWallet

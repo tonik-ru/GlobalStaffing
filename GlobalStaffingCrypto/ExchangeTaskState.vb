@@ -8,7 +8,10 @@
     MoneyArrivedToExchange = 30
     ExchangeDone = 40
     WitdrawnFromExchange = 50
+    AwaitingConsolidation = 55
+    AwaitingMoneyAtBankWithdrawalExchange = 57
     MoneyArrivedToBankWithdrawalExchange = 60
+    ExchangeDoneOnBankWithdrawalExchange = 65
     WithdrawalToBankCreated = 70
     Complete = 90
     FinalSendingFromImmediate = 95

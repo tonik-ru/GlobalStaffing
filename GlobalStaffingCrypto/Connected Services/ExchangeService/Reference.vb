@@ -1068,7 +1068,7 @@ Namespace ExchangeService
         SendWyre = 3
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        Movo = 4
+        BitPay = 4
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         SendWyreExternal = 5
@@ -1249,6 +1249,9 @@ Namespace ExchangeService
         Private ProcessedAmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ResumeWaitForField As ExchangeService.ResumeWaitFor
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private SentAmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -1370,6 +1373,19 @@ Namespace ExchangeService
                 If (Me.ProcessedAmountField.Equals(value) <> true) Then
                     Me.ProcessedAmountField = value
                     Me.RaisePropertyChanged("ProcessedAmount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ResumeWaitFor() As ExchangeService.ResumeWaitFor
+            Get
+                Return Me.ResumeWaitForField
+            End Get
+            Set
+                If (Me.ResumeWaitForField.Equals(value) <> true) Then
+                    Me.ResumeWaitForField = value
+                    Me.RaisePropertyChanged("ResumeWaitFor")
                 End If
             End Set
         End Property
@@ -1548,6 +1564,17 @@ Namespace ExchangeService
     End Class
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="ResumeWaitFor", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
+    Public Enum ResumeWaitFor As Integer
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        None = 0
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ToAddress = 1
+    End Enum
+    
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
      System.Runtime.Serialization.DataContractAttribute(Name:="ExchangeTaskState", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
     Public Enum ExchangeTaskState As Integer
         
@@ -1573,7 +1600,16 @@ Namespace ExchangeService
         WithdrawnFromExchange = 50
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        AwaitingConsolidation = 55
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        AwaitingMoneyAtBankWithdrawalExchange = 57
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
         MoneyArrivedToBankWithdrawalExchange = 60
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ExchangeDoneOnBankWithdrawalExchange = 65
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         WithdrawalToBankCreated = 70
@@ -2463,6 +2499,69 @@ Namespace ExchangeService
         End Sub
     End Class
     
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="ResumeTaskRequest", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class ResumeTaskRequest
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private BitPayInvoiceIdField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExchangeTaskIdField As Integer
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property BitPayInvoiceId() As String
+            Get
+                Return Me.BitPayInvoiceIdField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.BitPayInvoiceIdField, value) <> true) Then
+                    Me.BitPayInvoiceIdField = value
+                    Me.RaisePropertyChanged("BitPayInvoiceId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExchangeTaskId() As Integer
+            Get
+                Return Me.ExchangeTaskIdField
+            End Get
+            Set
+                If (Me.ExchangeTaskIdField.Equals(value) <> true) Then
+                    Me.ExchangeTaskIdField = value
+                    Me.RaisePropertyChanged("ExchangeTaskId")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0"),  _
      System.ServiceModel.ServiceContractAttribute(ConfigurationName:="ExchangeService.ITokensExchangeService")>  _
     Public Interface ITokensExchangeService
@@ -2520,6 +2619,12 @@ Namespace ExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/UpdateCarouselAccounts", ReplyAction:="http://tempuri.org/ITokensExchangeService/UpdateCarouselAccountsResponse")>  _
         Function UpdateCarouselAccountsAsync(ByVal req As ExchangeService.UpdateCarouselAccountsRequest) As System.Threading.Tasks.Task
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ResumeExchangeTask", ReplyAction:="http://tempuri.org/ITokensExchangeService/ResumeExchangeTaskResponse")>  _
+        Sub ResumeExchangeTask(ByVal req As ExchangeService.ResumeTaskRequest)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ResumeExchangeTask", ReplyAction:="http://tempuri.org/ITokensExchangeService/ResumeExchangeTaskResponse")>  _
+        Function ResumeExchangeTaskAsync(ByVal req As ExchangeService.ResumeTaskRequest) As System.Threading.Tasks.Task
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -2623,6 +2728,14 @@ Namespace ExchangeService
         
         Public Function UpdateCarouselAccountsAsync(ByVal req As ExchangeService.UpdateCarouselAccountsRequest) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.UpdateCarouselAccountsAsync
             Return MyBase.Channel.UpdateCarouselAccountsAsync(req)
+        End Function
+        
+        Public Sub ResumeExchangeTask(ByVal req As ExchangeService.ResumeTaskRequest) Implements ExchangeService.ITokensExchangeService.ResumeExchangeTask
+            MyBase.Channel.ResumeExchangeTask(req)
+        End Sub
+        
+        Public Function ResumeExchangeTaskAsync(ByVal req As ExchangeService.ResumeTaskRequest) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.ResumeExchangeTaskAsync
+            Return MyBase.Channel.ResumeExchangeTaskAsync(req)
         End Function
     End Class
 End Namespace

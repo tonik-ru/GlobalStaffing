@@ -13,4 +13,6 @@
     Public Property WithdrawCurrency As String
     Public Property Status As ExchangeTaskStatus
     Public Property State As ExchangeTaskState
+    Public Property LastError As String
+    Public Property ResumeWaitFor As Integer
 End Class
