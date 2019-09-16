@@ -225,6 +225,9 @@ Public Class Profiles
 
         Dim wallet As String = ""
         Dim walletButton As String = ""
+        Dim banks As String = ""
+        Dim errors As String = ""
+
         If Val(Request.Params("clonefromid")) > 0 AndAlso Len(R("destinationWallet").ToString) > 10 Then
             wallet = R("destinationWallet").ToString
         ElseIf Len(R("destinationWallet").ToString) > 10 Then
@@ -232,7 +235,17 @@ Public Class Profiles
             walletButton = "<button id='butPrivateToken' type='button' onclick='copyTextToClipboard(this,""" & R("destinationWallet").ToString & """)' class='btn btn-primary'>Copy</button>"
         End If
 
-        html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
+        Try
+            banks = GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, secretKey, R("withdrawProxy").ToString, R("id").ToString, R("withdrawBankID").ToString)
+        Catch ex As Exception
+            errors = ex.Message
+        End Try
+
+        If errors = "" Then
+            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
+        Else
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+        End If
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-6 col-sm-12'>")
 
@@ -289,7 +302,6 @@ Public Class Profiles
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("withdrawapiKey").ToString & "' " & onChange & " onkeyup='disableCboBank()' /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' onkeyup='disableCboBank()' value='' " & onChange & " " & If(secretKey <> "", "placeholder='< hidden >'", "") & " /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'>")
-        Dim banks As String = GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, secretKey, R("withdrawProxy").ToString, R("id").ToString, R("withdrawBankID").ToString)
         html.Append("<select id='cboBank'" & IIf(banks.Contains(">none<") OrElse banks.Contains("couldn't"), " disabled='disabled' ", "") & " name='cboBank' class='form-control mr-1'>")
         html.Append(banks)
         html.Append("</select><button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-primary d-none'>Add New</button></div> </div></div>")

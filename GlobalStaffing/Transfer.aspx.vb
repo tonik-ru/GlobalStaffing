@@ -248,6 +248,13 @@ Public Class Transfer
                         errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Wallet Address Is invalid"})
                     End If
                 End If
+
+                'sendwire EUR withdrawal for sasha
+                If Profile("withdrawApiKey").ToString = "AK-H3GXNQZ2-X79ZHVZ9-4PG6Z42P-YWXNMHTN" Then
+                    If T.Amount < 1500 Then
+                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "EUR Withdrawal requires at least $1500"})
+                    End If
+                End If
             End If
         End If
 
@@ -333,7 +340,12 @@ Public Class Transfer
 
                 If pRow("withdrawExchangeID").ToString <> "" Then
                     Dim ExchangeID As TokensExchangeService.Exchange = Common.ConvertInteger(pRow("withdrawExchangeID"))
-                    Dim bank As DataItem = SessionBasket.ExchangeBankAccounts(ExchangeID, If(ExchangeID = TokensExchangeService.Exchange.SendWyreExternal, pRow("id"), pRow("withdrawapiKey").ToString), pRow("withdrawsecretKeyID").ToString, pRow("withdrawProxy").ToString)?.FirstOrDefault(Function(x) x.ID = pRow("withdrawBankID").ToString)
+                    Dim bank As DataItem = Nothing
+                    Try
+                        bank = SessionBasket.ExchangeBankAccounts(ExchangeID, If(ExchangeID = TokensExchangeService.Exchange.SendWyreExternal, pRow("id"), pRow("withdrawapiKey").ToString), pRow("withdrawsecretKeyID").ToString, pRow("withdrawProxy").ToString)?.FirstOrDefault(Function(x) x.ID = pRow("withdrawBankID").ToString)
+                    Catch ex As Exception
+                        Master.ShowError(ex.Message)
+                    End Try
                     If bank IsNot Nothing Then
                         txtCoin.Text &= " (Bank: " & bank.Value & ")"
                     End If
@@ -427,7 +439,9 @@ Public Class Transfer
                     hNetworkFee.Value = gasPrice * If(Common.ConvertBoolean(Profile("useIntermediate")), 3, 2)
                     hMinFee.Value = 2
                 Case Else
-                    hExchangeFee.Value = SessionBasket.CurrentVisitor.ActiveCustomer.ExchangeFee + (speed * 0.5)
+                    Dim addFee As Decimal = If(Profile("type") = 4, 3, 0) 'bitpay needs padding
+
+                    hExchangeFee.Value = SessionBasket.CurrentVisitor.ActiveCustomer.ExchangeFee + (speed * 0.5) + addFee
                     hNetworkFee.Value = If(Val(Profile("exchangeSplit").ToString) = 0, 2, Val(Profile("exchangeSplit").ToString) * 2)
                     hMinFee.Value = If(Common.ConvertBoolean(Profile("useIntermediate")), 7, 6)
             End Select

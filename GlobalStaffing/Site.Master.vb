@@ -10,6 +10,18 @@ Public Class SiteMaster
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
+            If Request.Params("action") = "availbalance" Then
+                Response.Clear()
+                If Web.HttpContext.Current.Items("sessionExpire") = 1 OrElse SessionBasket.CurrentVisitor.ActiveCustomer Is Nothing Then
+                    Response.Write("Session Expired")
+                    Response.StatusCode = 300
+                Else
+                    Response.Write(FormatCurrency(SessionBasket.AvailableFunds))
+                End If
+                Response.End()
+                Exit Sub
+            End If
+
             If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
                 Throw New Exception("Session Expired")
             End If
@@ -66,12 +78,6 @@ Public Class SiteMaster
 
                 Response.End()
                 Exit Sub
-
-            ElseIf Request.Params("action") = "availbalance" Then
-                Response.Clear()
-                Response.Write(FormatCurrency(SessionBasket.AvailableFunds))
-                Response.End()
-                Exit Sub
             End If
 
             isMobile = Microsoft.AspNet.FriendlyUrls.Resolvers.WebFormsFriendlyUrlResolver.IsMobileView(New HttpContextWrapper(Context))
@@ -102,7 +108,7 @@ Public Class SiteMaster
             End If
 
         Catch ex As Exception
-
+            ShowSystemError(ex)
         End Try
 
     End Sub

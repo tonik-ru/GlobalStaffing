@@ -23,6 +23,8 @@ Public Class Login
                 Else
                     If Request.QueryString("permission") = "0" Then
                         Master.ShowError("You don't have required permission.")
+                    ElseIf Request.QueryString("timeout") = "1" Then
+                        Master.ShowError("Session Expired.")
                     End If
                     mvLogin.ActiveViewIndex = 0
                 End If
@@ -207,6 +209,11 @@ Public Class Login
     End Sub
     Private Sub lnkCompany_Click(sender As Object, e As EventArgs) Handles lnkCompany.Click
         Try
+            If SessionBasket.CurrentVisitor.Customers Is Nothing Then
+                Response.Redirect("~/Login", True)
+                Exit Sub
+            End If
+
             If optCompnay.SelectedValue <> "" Then
                 SessionBasket.CurrentVisitor.ActiveCustomer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = optCompnay.SelectedValue)
                 CheckCompany()

@@ -882,6 +882,12 @@ function refreshHeadAmount() {
             data: "",
             success: function (data) {
                 document.querySelector(".hdr_funds").innerHTML = data;
+            },
+            error: function (data) {
+                console.log(data)
+                if (data.responseText == "Session Expired") {
+                    window.location.href = "/Login?timeout=1";
+                }
             }
         });
     }
