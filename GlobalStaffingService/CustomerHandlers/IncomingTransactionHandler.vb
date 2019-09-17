@@ -88,8 +88,9 @@ Public Class IncomingTransactionHandler
 
     Private Async Function CreateServiceFeeTransactionAsync(ev As TransferEvent, parentTx As Integer) As Task
         Try
-            Dim amount As Decimal = Math.Ceiling(CDec(ev.Amount * ServiceFee) / CDec(Math.Pow(10, ev.Coin.Decimals))) / 100D
-            Dim fromFiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ev.Coin.CoinCode, FiatCode, amount).ConfigureAwait(False)
+            Dim amount As Decimal = CDec(ev.Amount) / CDec(Math.Pow(10, ev.Coin.Decimals))
+            Dim fee As Decimal = Math.Ceiling(amount * ServiceFee * 100D / (100D + ServiceFee + TaxFee)) / 100D
+            Dim fromFiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ev.Coin.CoinCode, FiatCode, fee).ConfigureAwait(False)
             'Dim t = Await Crypto.SendAsync(IncomingAddress, PrivateKey, ServiceAddress, ev.Coin, amount)
             'Dim CoinAmount As Decimal = CDec(t.Amount) / CDec(Math.Pow(10, t.Coin.Decimals))
             'Dim toFiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ev.Coin.CoinCode, FiatCode, CoinAmount).ConfigureAwait(False)
@@ -101,7 +102,7 @@ Public Class IncomingTransactionHandler
             pList.Add(New SqlParameter("@toWallet", ServiceAddress))
             pList.Add(New SqlParameter("@fromCoinCode", ev.Coin.CoinCode))
             pList.Add(New SqlParameter("@toCoinCode", ev.Coin.CoinCode))
-            pList.Add(New SqlParameter("@fromAmount", amount))
+            pList.Add(New SqlParameter("@fromAmount", fee))
             'pList.Add(New SqlParameter("@toAmount", CoinAmount))
             'pList.Add(New SqlParameter("@fromAmountFiat", fromFiatAmount))
             'pList.Add(New SqlParameter("@toAmountFiat", toFiatAmount))
@@ -137,8 +138,9 @@ Public Class IncomingTransactionHandler
 
     Private Async Function CreateTaxFeeTransactionAsync(ev As TransferEvent, parentTx As Integer) As Task
         Try
-            Dim amount As Decimal = Math.Ceiling(CDec(ev.Amount * TaxFee) / CDec(Math.Pow(10, ev.Coin.Decimals))) / 100D
-            Dim fromFiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ev.Coin.CoinCode, FiatCode, amount).ConfigureAwait(False)
+            Dim amount As Decimal = CDec(ev.Amount) / CDec(Math.Pow(10, ev.Coin.Decimals))
+            Dim fee As Decimal = Math.Ceiling(amount * TaxFee * 100D / (100D + ServiceFee + TaxFee)) / 100D
+            Dim fromFiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ev.Coin.CoinCode, FiatCode, fee).ConfigureAwait(False)
             'Dim t = Await Crypto.SendAsync(IncomingAddress, PrivateKey, ServiceAddress, ev.Coin, amount)
 
             'Dim CoinAmount As Decimal = CDec(t.Amount) / CDec(Math.Pow(10, t.Coin.Decimals))
@@ -151,7 +153,7 @@ Public Class IncomingTransactionHandler
             pList.Add(New SqlParameter("@toWallet", ServiceAddress))
             pList.Add(New SqlParameter("@fromCoinCode", ev.Coin.CoinCode))
             pList.Add(New SqlParameter("@toCoinCode", ev.Coin.CoinCode))
-            pList.Add(New SqlParameter("@fromAmount", amount))
+            pList.Add(New SqlParameter("@fromAmount", fee))
             'pList.Add(New SqlParameter("@toAmount", CoinAmount))
             'pList.Add(New SqlParameter("@fromAmountFiat", fromFiatAmount))
             'pList.Add(New SqlParameter("@toAmountFiat", toFiatAmount))
