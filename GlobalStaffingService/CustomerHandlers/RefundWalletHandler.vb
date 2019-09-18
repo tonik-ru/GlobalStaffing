@@ -48,17 +48,18 @@ Public Class RefundWalletHandler
             Dim trans = Await Crypto.GetNewTransactionsAsync(RefundWallet, Coins, StartDate.ToUniversalTime, RefundWalletLastBlock + 1).ConfigureAwait(False)
             If trans IsNot Nothing AndAlso trans.Count > 0 Then
                 Dim ethReplAddr = Eth.GetWalletAddress(PendingTransactionHandler.EthReplenishment.PrivateKey).ToLower
+                Dim pList As New List(Of SqlParameter)
                 For Each T In trans
 
                     If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
 
-                    Dim pList As New List(Of SqlParameter)
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
                     Dim tx = txList.FirstOrDefault(Function(x) (Not String.IsNullOrEmpty(x.txID) AndAlso x.txID = T.TxID) _
                                                    OrElse (String.IsNullOrEmpty(x.txID) _
                                                     AndAlso String.Equals(x.fromAddress, T.From, StringComparison.InvariantCultureIgnoreCase) _
                                                     AndAlso String.Equals(x.toAddress, T.To, StringComparison.InvariantCultureIgnoreCase) _
                                                     AndAlso x.fromAmount = CoinAmount))
+                    pList.Clear()
                     If tx IsNot Nothing Then
                         currentTransaction = tx
                         tx.txID = T.TxID
@@ -103,6 +104,13 @@ Public Class RefundWalletHandler
 
                     End If
                 Next
+
+                LastBlock = CULng(trans.Max(Function(x) x.BlockNumber))
+                pList.Clear()
+                pList.Add(New SqlParameter("@id", CustomerID))
+                pList.Add(New SqlParameter("@refundWalletlastBlock", CLng(LastBlock)))
+                Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)
+
             End If
 
         Catch ex As Exception

@@ -712,12 +712,14 @@ Public Class PendingTransactionHandler
             Dim te = Await Crypto.SendAsync(ip.entryWallet, ip.privateKey, RefundWallet, coin, T.fromAmount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
             If Not String.IsNullOrEmpty(te.TxID) Then
                 pList.Clear()
-                pList.Add(New SqlParameter("@id", -1))
+                pList.Add(New SqlParameter("@id", dt.Rows(0).Item("id")))
                 pList.Add(New SqlParameter("@customerID", CustomerID))
                 pList.Add(New SqlParameter("@txID", te.TxID))
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
                 pList.Add(New SqlParameter("@confirmStatus", 0))
                 pList.Add(New SqlParameter("@confirmDate", Now))
+
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
             End If
         End If
     End Function

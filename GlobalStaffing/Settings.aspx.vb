@@ -21,6 +21,7 @@ Public Class Settings
                     BuildCustomer()
                 Else
                     divCustomer.Visible = False
+                    PopulateQBO()
                 End If
 
             Else
@@ -107,6 +108,19 @@ Public Class Settings
     End Sub
 
 
+    Private Sub PopulateQBO()
+        Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        txtCompanyPublic.Text = C.AccountingCompanyPublic
+        txtProxyPublic.Text = C.AccountingProxyPublic
+
+        If C.AccountingTokenPublic <> "" Then
+            txtCompanyPublic.ReadOnly = True
+        End If
+        If C.AccountingTokenPrivate <> "" Then
+            txtCompanyPrivate.ReadOnly = True
+        End If
+
+    End Sub
     Private Sub BuildCustomer()
         Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         txtWallet.Text = C.EntryWallet
@@ -128,8 +142,6 @@ Public Class Settings
         txtServiceFee.Text = C.ServiceFee
         txtTaxFee.Text = C.TaxFee
         txtExchangeFee.Text = C.ExchangeFee
-        txtCompanyPublic.Text = C.AccountingCompanyPublic
-        txtProxyPublic.Text = C.AccountingProxyPublic
         txtCompanyPrivate.Text = C.AccountingCompanyPrivate
         txtProxyPrivate.Text = C.AccountingProxyPrivate
         txtSignerEmail.Text = C.SignerEmail
@@ -147,13 +159,7 @@ Public Class Settings
         txtExchangeProxy.Text = C.ExchangeProxy
         chkOutgoinAgreement.Checked = C.OutgoingAgreements
 
-
-        If C.AccountingTokenPublic <> "" Then
-            txtCompanyPublic.ReadOnly = True
-        End If
-        If C.AccountingTokenPrivate <> "" Then
-            txtCompanyPrivate.ReadOnly = True
-        End If
+        PopulateQBO()
     End Sub
 
     Private Sub SaveCustomer()
