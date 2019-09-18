@@ -10,6 +10,10 @@ Public Class Login
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
+            If String.IsNullOrEmpty(Request.Params("action")) = False Then
+                Exit Sub
+            End If
+
             If IsPostBack = False Then
                 If Request.QueryString("authonticate") = "1" Then
                     RenderCode(SessionBasket.CurrentVisitor)

@@ -71,7 +71,7 @@ Public Class Transfer
                     cboProfile.Items.Add(New ListItem(R("name") & " (" & desc & ")", R("id")))
                 Next
 
-                For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionTypes.Where(Function(x) x.Key >= SessionBasket.publicTransactionTypeID).ToList
+                For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionTypes.Where(Function(x) SessionBasket.publicTransactionTypeIDs.Contains(x.Key)).ToList
                     cboType.Items.Add(New ListItem(type.Value, type.Key))
                 Next
                 cboType.SelectedIndex = 0

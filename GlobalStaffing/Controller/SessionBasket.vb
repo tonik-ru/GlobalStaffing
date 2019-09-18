@@ -876,7 +876,7 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Const publicTransactionTypeID As Integer = 5
+    Public Shared publicTransactionTypeIDs As Integer() = {5, 6, 7}
 
     Public Shared Function TransactionTypes() As List(Of KeyValuePair(Of Integer, String))
         Dim types As List(Of KeyValuePair(Of Integer, String)) = CType(Web.HttpContext.Current.Items("TransactionTypes"), List(Of KeyValuePair(Of Integer, String)))
@@ -902,6 +902,7 @@ Public Class SessionBasket
                     types.Add(New KeyValuePair(Of Integer, String)(5, "Vendor"))
                     types.Add(New KeyValuePair(Of Integer, String)(6, "Taxable"))
                     types.Add(New KeyValuePair(Of Integer, String)(7, "Non Taxable"))
+                    types.Add(New KeyValuePair(Of Integer, String)(8, "Refund"))
 
                     cache.Insert(key, types, New CreatePolicy(1440, True), True, False)
 

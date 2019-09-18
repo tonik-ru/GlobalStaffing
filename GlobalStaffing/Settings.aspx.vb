@@ -10,9 +10,13 @@ Public Class Settings
                 Throw New Exception("Session Expired")
             End If
 
+            If String.IsNullOrEmpty(Request.Params("action")) = False Then
+                Exit Sub
+            End If
+
             If Page.IsPostBack = False Then
 
-                If SessionBasket.CurrentVisitor.User.SuperUser Then
+                If SessionBasket.CurrentVisitor.User?.SuperUser Then
                     divCustomer.Visible = True
                     BuildCustomer()
                 Else

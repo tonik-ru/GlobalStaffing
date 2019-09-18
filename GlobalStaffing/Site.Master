@@ -175,7 +175,7 @@
                         <br />
                         <span id="divAvailableFunds" class="divAvailableFunds" runat="server">Available: $10,000.00</span>
                     </div>
-                    <nav class="main_nav">
+                    <nav class="main_nav" id="menu" runat="server" >
                         <div class="nav_item">
                             <a href="#">Profiles</a>
                             <div class="nav_itemMega borderRadius">

@@ -96,9 +96,11 @@ Public Class SiteMaster
                 divAvailableFunds.InnerHtml = "Available: <a class='hdr_funds' href='/Transactions'>" & FormatCurrency(SessionBasket.AvailableFunds) & "</a>" &
                 "<a href='/Deposits' class='badge badge-default'>Deposit</a>"
                 divAvailableFunds.Visible = True
+                menu.Visible = True
             Else
                 WelcomeText = "<a class='hdr_userName login' style='padding-top:10px;' href='/Login'>Login</a>"
                 divAvailableFunds.Visible = False
+                menu.Visible = False
             End If
 
             If isMobile Then
