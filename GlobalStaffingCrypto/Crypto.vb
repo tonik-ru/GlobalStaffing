@@ -76,7 +76,7 @@ Public Class Crypto
                                           withdrawProxy As String, bankExchange As Integer, BinanceApiKey As String, BinanceApiSecret As String,
                                           exchangeProxy As String, replenishAmountFiat As Decimal, BankSettings As BankSettings,
                                           ClientID As Integer, interWallets As IEnumerable(Of String), withdrawDelay As TimeSpan,
-                                          splitCount As Integer) As Task(Of ExchangeTaskResult)
+                                          splitCount As Integer, RefundWallet As String) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim bankInfo As ExchangeService.ExchangeApi = Nothing
         If withdrawToBank AndAlso Not String.IsNullOrEmpty(coinBaseApi) Then
@@ -142,15 +142,24 @@ Public Class Crypto
             .ClientId = If(ClientID > 0, ClientID, Nothing),
             .IntermediateWallets = intermediateWallets?.ToArray,
             .WithdrawDelay = withdrawDelay,
-            .WithdrawalsCount = splitCount
+            .WithdrawalsCount = splitCount,
+            .ChangeAddress = RefundWallet
             }
 
         Dim res = Await ec.CreateExchangeTaskAsync(req).ConfigureAwait(False)
+
         Dim ret As New ExchangeTaskResult
         ret.TaskID = res.ExchangeTaskId
         ret.EstimatedFinishDate = res.EstimatedFinishDate
         ret.State = ExchangeTaskState.New
         Return ret
+    End Function
+
+    Public Shared Async Function FindTicketIDByTxID(txID As String) As Task(Of Integer)
+        Dim ec As New ExchangeService.TokensExchangeServiceClient()
+        Dim res = Await ec.FindTaskByRefundTransactionIdAsync(txID).ConfigureAwait(False)
+        If res.HasValue Then Return res
+        Return -1
     End Function
 
     Public Shared Async Function GetExchangeStatusAsync(exchangeTaskID As Integer) As Task(Of ExchangeTaskResult)

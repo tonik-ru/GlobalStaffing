@@ -52,6 +52,7 @@ Public Class RefundWalletHandler
 
                     If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
 
+                    Dim pList As New List(Of SqlParameter)
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
                     Dim tx = txList.FirstOrDefault(Function(x) (Not String.IsNullOrEmpty(x.txID) AndAlso x.txID = T.TxID) _
                                                    OrElse (String.IsNullOrEmpty(x.txID) _
@@ -61,7 +62,6 @@ Public Class RefundWalletHandler
                     If tx IsNot Nothing Then
                         currentTransaction = tx
                         tx.txID = T.TxID
-                        Dim pList As New List(Of SqlParameter)
                         pList.Add(New SqlParameter("@id", tx.id))
                         pList.Add(New SqlParameter("@txID", tx.txID))
                         pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -73,6 +73,33 @@ Public Class RefundWalletHandler
                         If T.Coin.CoinCode.ToLower = "eth" Then
                             reserve = CoinAmount
                         End If
+                    Else
+                        Dim ticketID = Await GlobalStaffingCrypto.Crypto.FindTicketIDByTxID(T.TxID).ConfigureAwait(False)
+                        Dim parentID As Integer = 0
+                        If ticketID > 0 Then
+                            Dim dtFind = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@exchangeTicketID", ticketID)}).ConfigureAwait(False)
+                            If dtFind.Rows.Count > 0 Then
+                                parentID = dtFind.Rows(0)("id")
+                            End If
+                        End If
+                        Dim AmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.Coin.CoinCode, FiatCode, CoinAmount).ConfigureAwait(False)
+                        pList.Add(New SqlParameter("@id", -1))
+                        pList.Add(New SqlParameter("@customerID", CustomerID))
+                        pList.Add(New SqlParameter("@fromWallet", T.From))
+                        pList.Add(New SqlParameter("@toWallet", T.To))
+                        pList.Add(New SqlParameter("@fromCoinCode", T.Coin.CoinCode))
+                        pList.Add(New SqlParameter("@toCoinCode", T.Coin.CoinCode))
+                        pList.Add(New SqlParameter("@fromAmount", CoinAmount))
+                        pList.Add(New SqlParameter("@toAmount", CoinAmount))
+                        pList.Add(New SqlParameter("@fromAmountFiat", AmountFiat))
+                        pList.Add(New SqlParameter("@toAmountFiat", AmountFiat))
+                        pList.Add(New SqlParameter("@txID", T.TxID))
+                        pList.Add(New SqlParameter("@type", 8))
+                        pList.Add(New SqlParameter("@confirmStatus", 1))
+                        pList.Add(New SqlParameter("@confirmDate", Now))
+                        If parentID > 0 Then pList.Add(New SqlParameter("@parentTransactionID", parentID))
+                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                        Dim dtSave As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
 
                     End If
                 Next
