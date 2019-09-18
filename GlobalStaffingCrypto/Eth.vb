@@ -321,7 +321,7 @@ Public Class Eth
         Return Nothing
     End Function
 
-    Public Shared Function GetWalletAddress(pK As String)
+    Public Shared Function GetWalletAddress(pK As String) As String
         Dim acc As New Account(pK)
         Return acc.Address
     End Function

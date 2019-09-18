@@ -1,0 +1,127 @@
+﻿Imports System.Data.SqlClient
+Imports System.Net
+Imports System.Web.Script.Serialization
+Imports GlobalStaffingCrypto
+Imports GlobalStaffingService
+
+<WorkingPeriod(30.0)>
+Public Class RefundWalletHandler
+    Inherits HandlerBase
+
+    Protected Overrides Async Function RunAsync() As Task
+        Dim currentTransaction As Transaction = Nothing
+        Dim lastException As Exception = Nothing
+        Try
+            If StartDate > Now Then Return
+            If String.IsNullOrEmpty(RefundWallet) Then Return
+
+            If PendingTransactionHandler.isEthReplenishmentAvailable Then
+                Dim txRepl = Await PendingTransactionHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, RefundWallet, FiatCode, 0).ConfigureAwait(False)
+                If Not String.IsNullOrEmpty(txRepl) Then
+                    Dim status As Integer = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(txRepl, PendingTransactionHandler.ethcoin).ConfigureAwait(False)
+                    While status = 4
+                        Await Task.Delay(10000).ConfigureAwait(False)
+                        status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(txRepl, PendingTransactionHandler.ethcoin).ConfigureAwait(False)
+                    End While
+                End If
+            End If
+
+            Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 8), New SqlParameter("@status", 4)}).ConfigureAwait(False)
+            Dim txList = DT.Select().Select(Function(x) New Transaction(CN, x))
+            For Each tx In txList
+                currentTransaction = tx
+                Await RefundStep2(tx).ConfigureAwait(False)
+            Next
+
+            DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 8), New SqlParameter("@status", 1)}).ConfigureAwait(False)
+            txList = DT.Select().Select(Function(x) New Transaction(CN, x))
+            For Each tx In txList
+                currentTransaction = tx
+                Await RefundStep1(tx).ConfigureAwait(False)
+            Next
+
+
+            DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 8), New SqlParameter("@status", 0)}).ConfigureAwait(False)
+
+            txList = DT.Select().Select(Function(x) New Transaction(CN, x)).ToList
+
+            Dim trans = Await Crypto.GetNewTransactionsAsync(RefundWallet, Coins, StartDate.ToUniversalTime, RefundWalletLastBlock + 1).ConfigureAwait(False)
+            If trans IsNot Nothing AndAlso trans.Count > 0 Then
+                Dim ethReplAddr = Eth.GetWalletAddress(PendingTransactionHandler.EthReplenishment.PrivateKey).ToLower
+                For Each T In trans
+
+                    If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
+
+                    Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
+                    Dim tx = txList.FirstOrDefault(Function(x) (Not String.IsNullOrEmpty(x.txID) AndAlso x.txID = T.TxID) _
+                                                   OrElse (String.IsNullOrEmpty(x.txID) _
+                                                    AndAlso String.Equals(x.fromAddress, T.From, StringComparison.InvariantCultureIgnoreCase) _
+                                                    AndAlso String.Equals(x.toAddress, T.To, StringComparison.InvariantCultureIgnoreCase) _
+                                                    AndAlso x.fromAmount = CoinAmount))
+                    If tx IsNot Nothing Then
+                        currentTransaction = tx
+                        tx.txID = T.TxID
+                        Dim pList As New List(Of SqlParameter)
+                        pList.Add(New SqlParameter("@id", tx.id))
+                        pList.Add(New SqlParameter("@txID", tx.txID))
+                        pList.Add(New SqlParameter("@customerID", CustomerID))
+                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                        pList.Add(New SqlParameter("@confirmStatus", 1)) ' Got new transaction, next step is to start to refund to incomingAddress
+                        pList.Add(New SqlParameter("@confirmDate", Now))
+                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                        Dim reserve As Decimal = 0
+                        If T.Coin.CoinCode.ToLower = "eth" Then
+                            reserve = CoinAmount
+                        End If
+
+                    End If
+                Next
+            End If
+
+        Catch ex As Exception
+            Logger.Log("RefundWalletHandler.RunAsync", ex)
+            lastException = ex
+        End Try
+        If lastException IsNot Nothing AndAlso currentTransaction IsNot Nothing Then
+            Try
+                Dim pList As New List(Of SqlParameter)
+                pList.Add(New SqlParameter("@id", currentTransaction.id))
+                pList.Add(New SqlParameter("@customerID", CustomerID))
+                pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                pList.Add(New SqlParameter("@lastError", "Unexpected error: " & lastException.Message))
+                Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+            Catch ex As Exception
+                Logger.Log("RefundWalletHandler.RunAsync.ExceptionHandler", ex)
+            End Try
+        End If
+    End Function
+
+    Private Async Function RefundStep1(tx As Transaction) As Task
+        Dim Coin = Coins.FirstOrDefault(Function(x) x.CoinCode = tx.fromCoinCode)
+        Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(RefundWallet, RefundWalletPrivateKey, IncomingAddress, Coin, tx.fromAmount * CDec(Math.Pow(10, Coin.Decimals)), Nothing).ConfigureAwait(False)
+        If Not String.IsNullOrEmpty(te.TxID) Then
+            Dim pList As New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@id", tx.id))
+            pList.Add(New SqlParameter("@customerID", CustomerID))
+            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+            pList.Add(New SqlParameter("@confirmStatus", 4))
+            pList.Add(New SqlParameter("@confirmDate", Now))
+            pList.Add(New SqlParameter("@refundTxID", te.TxID))
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+        End If
+    End Function
+
+    Private Async Function RefundStep2(tx As Transaction) As Task
+        Dim Coin = Coins.FirstOrDefault(Function(x) x.CoinCode = tx.fromCoinCode)
+        Dim status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(tx.refundTxID, Coin).ConfigureAwait(False)
+        If status <> 4 Then
+            Dim pList As New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@id", tx.id))
+            pList.Add(New SqlParameter("@customerID", CustomerID))
+            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+            pList.Add(New SqlParameter("@confirmStatus", status))
+            pList.Add(New SqlParameter("@confirmDate", Now))
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+        End If
+    End Function
+End Class

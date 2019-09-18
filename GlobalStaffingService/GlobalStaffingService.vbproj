@@ -102,6 +102,7 @@
     <Compile Include="CommonHandlers\CommonHandlerBase.vb" />
     <Compile Include="CommonHandlers\DailyProxyHandler.vb" />
     <Compile Include="Attributes\DailyStartTimeAttribute.vb" />
+    <Compile Include="CustomerHandlers\RefundWalletHandler.vb" />
     <Compile Include="DestinationProfile.vb" />
     <Compile Include="CommonHandlers\GasPriceHandler.vb" />
     <Compile Include="CustomerHandlers\HandlerBase.vb" />

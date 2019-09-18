@@ -12,11 +12,23 @@ Public Class IncomingTransactionHandler
             Dim trans = Await Crypto.GetNewTransactionsAsync(IncomingAddress, Coins, StartDate.ToUniversalTime, LastBlock + 1).ConfigureAwait(False)
             If trans IsNot Nothing AndAlso trans.Count > 0 Then
                 Dim pList As New List(Of SqlParameter)
+                Dim ethReplAddr As String = Nothing
+                Dim refAddr As String = Nothing
+                If Not String.IsNullOrEmpty(PendingTransactionHandler.EthReplenishment.PrivateKey) Then
+                    ethReplAddr = Eth.GetWalletAddress(PendingTransactionHandler.EthReplenishment.PrivateKey).ToLower
+                End If
+                If Not String.IsNullOrEmpty(RefundWalletPrivateKey) Then
+                    refAddr = Eth.GetWalletAddress(RefundWalletPrivateKey).ToLower
+                End If
 
                 For Each T In trans
                     If T.Amount = 0 Then
                         Continue For
                     End If
+
+                    If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
+
+                    If Not String.IsNullOrEmpty(refAddr) AndAlso refAddr = T.From.ToLower Then Continue For
 
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
                     Dim fromAmountFiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.Coin.CoinCode, FiatCode, CoinAmount).ConfigureAwait(False)
@@ -41,20 +53,20 @@ Public Class IncomingTransactionHandler
                     If Not dt.Rows(0).IsNull("id") Then
                         If oldID = -1 Then
                             Dim newInvoice As New GlobalStaffing.Invoice() With {
-                            .ID = -1,
-                            .Items = New List(Of GlobalStaffing.InvoiceItem),
-                            .Discount = 0,
-                            .ExchangeFee = 0,
-                            .NetworkFee = 0,
-                            .Tax = 0,
-                            .Shipping = 0,
-                            .Memo = ""}
+                        .ID = -1,
+                        .Items = New List(Of GlobalStaffing.InvoiceItem),
+                        .Discount = 0,
+                        .ExchangeFee = 0,
+                        .NetworkFee = 0,
+                        .Tax = 0,
+                        .Shipping = 0,
+                        .Memo = ""}
                             newInvoice.Items.Add(New GlobalStaffing.InvoiceItem() With {
-                            .ID = -1,
-                            .Item = "Deposit USD to " + T.Coin.CoinCode,
-                            .Description = "",
-                            .Price = fromAmountFiat,
-                            .Qty = 1})
+                        .ID = -1,
+                        .Item = "Deposit USD to " + T.Coin.CoinCode,
+                        .Description = "",
+                        .Price = fromAmountFiat,
+                        .Qty = 1})
                             Await newInvoice.SaveAsync(CN, CustomerID, 1, newID).ConfigureAwait(False)
                             newInvoice.ID = -1
                             newInvoice.Items(0).ID = -1

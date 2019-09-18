@@ -115,6 +115,16 @@ Public MustInherit Class HandlerBase
             Throw New Exception("Unexpected error.", ex)
         End Try
         ExchangeProxy = GlobalStaffing.Common.ConvertString(R("exchangeProxy"))
+        RefundWallet = GlobalStaffing.Common.ConvertString(R("refundpWallet"))
+        Try
+            RefundWalletPrivateKey = Service1.GetVaultString(GlobalStaffing.Common.ConvertString(R("refundWalletPrivateKeyID")))
+        Catch ex As Security.Cryptography.CryptographicException
+            If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                Throw New Exception("Wrong data in refundWalletPrivateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
+            End If
+            Throw New Exception("Unexpected error.", ex)
+        End Try
+        RefundWalletLastBlock = GlobalStaffing.Common.ConvertLong(R("refundWalletLastBlock"))
         Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -146,4 +156,8 @@ Public MustInherit Class HandlerBase
     Property ExchangeApiKey As String
     Property ExchangeSecretKey As String
     Property ExchangeProxy As String
+    Property RefundWallet As String
+    Property RefundWalletPrivateKey As String
+    Property RefundWalletLastBlock As ULong
+
 End Class

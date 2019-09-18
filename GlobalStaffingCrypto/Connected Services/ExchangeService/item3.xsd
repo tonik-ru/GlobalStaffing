@@ -7,6 +7,7 @@
       <xs:element minOccurs="0" name="BankAccountId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="BankExchange" type="tns:Exchange" />
       <xs:element minOccurs="0" name="BankExchangeInfo" nillable="true" type="tns:ExchangeApi" />
+      <xs:element minOccurs="0" name="ChangeAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ClientId" nillable="true" type="xs:int" />
       <xs:element minOccurs="0" name="Deadline" type="xs:dateTime" />
       <xs:element minOccurs="0" name="EthReplenishmentVolume" type="xs:decimal" />
@@ -30,7 +31,7 @@
       <xs:element minOccurs="0" name="WithdrawDelay" type="ser:duration" />
       <xs:element minOccurs="0" name="WithdrawToBank" type="xs:boolean" />
       <xs:element minOccurs="0" name="WithdrawToBankProxy" nillable="true" type="tns:ProxyAccount" />
-      <xs:element minOccurs="0" name="WithdrawalsCount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="WithdrawalsCount" type="xs:int" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="CreateExchangeTaskRequest" nillable="true" type="tns:CreateExchangeTaskRequest" />
@@ -436,4 +437,53 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="ResumeTaskRequest" nillable="true" type="tns:ResumeTaskRequest" />
+  <xs:complexType name="WithdrawFundsRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Items" nillable="true" type="tns:ArrayOfWithdrawFundsItem" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="WithdrawFundsRequest" nillable="true" type="tns:WithdrawFundsRequest" />
+  <xs:complexType name="ArrayOfWithdrawFundsItem">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="WithdrawFundsItem" nillable="true" type="tns:WithdrawFundsItem" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfWithdrawFundsItem" nillable="true" type="tns:ArrayOfWithdrawFundsItem" />
+  <xs:complexType name="WithdrawFundsItem">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ApiKey" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Assets" nillable="true" type="tns:ArrayOfWithdrawFundsAsset" />
+      <xs:element minOccurs="0" name="IntermediateWallets" nillable="true" type="tns:ArrayOfWalletAccount" />
+      <xs:element minOccurs="0" name="ToAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="WithdrawDelay" type="ser:duration" />
+      <xs:element minOccurs="0" name="WithdrawalsCount" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="WithdrawFundsItem" nillable="true" type="tns:WithdrawFundsItem" />
+  <xs:complexType name="ArrayOfWithdrawFundsAsset">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="WithdrawFundsAsset" nillable="true" type="tns:WithdrawFundsAsset" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfWithdrawFundsAsset" nillable="true" type="tns:ArrayOfWithdrawFundsAsset" />
+  <xs:complexType name="WithdrawFundsAsset">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Asset" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="WithdrawFundsAsset" nillable="true" type="tns:WithdrawFundsAsset" />
+  <xs:complexType name="ArrayOfWithdrawFundsResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="WithdrawFundsResult" nillable="true" type="tns:WithdrawFundsResult" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfWithdrawFundsResult" nillable="true" type="tns:ArrayOfWithdrawFundsResult" />
+  <xs:complexType name="WithdrawFundsResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ApiKey" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="WithdrawFundsResult" nillable="true" type="tns:WithdrawFundsResult" />
 </xs:schema>

@@ -33,6 +33,7 @@
         NetworkTransactionID = GlobalStaffing.Common.ConvertInteger(R("networkID"))
         WithdrawInvoiceID = GlobalStaffing.Common.ConvertString(R("withdrawInvoiceID"))
         exchangePauseReason = GlobalStaffing.Common.ConvertInteger(R("exchangePauseReason"))
+        refundTxID = GlobalStaffing.Common.ConvertString(R("refundTxID"))
         inv = Nothing
         If externalPrivateInvoiceID > 0 Then
             inv = New GlobalStaffing.Invoice()
@@ -74,4 +75,5 @@
     Public Property NetworkTransactionID As Integer
     Public Property WithdrawInvoiceID As String
     Public Property exchangePauseReason As Integer
+    Public Property refundTxID As String
 End Class
