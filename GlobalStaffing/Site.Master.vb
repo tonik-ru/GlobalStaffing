@@ -12,7 +12,18 @@ Public Class SiteMaster
         Try
             If Request.Params("action") = "availbalance" Then
                 Response.Clear()
-                If Web.HttpContext.Current.Items("sessionExpire") = 1 OrElse SessionBasket.CurrentVisitor.ActiveCustomer Is Nothing Then
+
+                Dim dt As DateTime
+                If DateTime.TryParse(Session("hit"), dt) = False Then
+                    dt = DateTime.MinValue
+                End If
+
+                If dt.AddMinutes(45) < Now OrElse Web.HttpContext.Current.Items("sessionExpire") = 1 OrElse SessionBasket.CurrentVisitor?.ActiveCustomer Is Nothing Then
+                    SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
+                    SessionBasket.CurrentVisitor.User = Nothing
+                    SessionBasket.Visitor.IsDirty = True
+                    SessionBasket.Visitor = SessionBasket.Visitor
+
                     Response.Write("Session Expired")
                     Response.StatusCode = 300
                 Else
