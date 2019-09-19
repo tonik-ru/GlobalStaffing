@@ -90,6 +90,8 @@ Public Class Crypto
         Select Case (toCoin.CoinCode.ToLower)
             Case "btc"
                 outputCoin = ExchangeService.Asset.BTC
+            Case "eth"
+                outputCoin = ExchangeService.Asset.ETH
             Case Else
                 outputCoin = ExchangeService.Asset.ERC20Token
         End Select
