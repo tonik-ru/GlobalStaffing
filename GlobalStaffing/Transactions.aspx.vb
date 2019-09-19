@@ -311,6 +311,8 @@ Public Class Transactions
                     If Common.ConvertInteger(R("confirmStatus")) = 2 Then 'complete
                         If R("publicInvoiceStatus").ToString = "error" OrElse R("salesInvoiceStatus").ToString = "error" OrElse R("privateInvoiceStatus").ToString = "error" Then
                             status &= "<span class='gridErrorSymb' data-tooltip='QBO Sync Error'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
+                        ElseIf R("withdrawBankName").ToString <> "" Then
+                            status &= "<span class='icon-exclamation-triangle' style='height:13px' data-tooltip='" & R("withdrawBankName").ToString & "'><svg class='icon-exclamation-triangle' style='height:13px' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span>"
                         End If
                     End If
 

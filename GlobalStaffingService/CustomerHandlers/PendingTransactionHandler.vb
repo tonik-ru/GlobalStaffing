@@ -78,7 +78,7 @@ Public Class PendingTransactionHandler
 
                     If T.fromCoinCode.ToLower = "eth" AndAlso String.IsNullOrEmpty(T.txID) AndAlso T.createDate < Now Then
                         Dim amount As Decimal = T.fromAmount
-                        If T.type > 3 Then
+                        If T.type > 4 Then
                             amount = (Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False))
                         End If
                         reserve += amount
@@ -149,7 +149,7 @@ Public Class PendingTransactionHandler
                 If coin IsNot Nothing Then
                     Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
                     Dim amount As Decimal = T.fromAmount
-                    If T.type > 3 Then
+                    If T.type > 4 Then
                         amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
                     Else 'Incoming, service fee or tax fee
                         outputAmount = amount
@@ -165,7 +165,7 @@ Public Class PendingTransactionHandler
                     End If
                     Dim te = Await Crypto.SendAsync(T.fromAddress, PrivateKey, destAddress, coin, outputAmount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
                     T.txID = te.TxID
-                    If T.type > 3 Then
+                    If T.type > 4 Then
                         T.fromAmount = amount
                     End If
                     T.toAmount = T.fromAmount
@@ -188,7 +188,7 @@ Public Class PendingTransactionHandler
                 Dim fromCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
                 Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.toCoinCode)
                 Dim amount As Decimal = T.fromAmount
-                If T.type > 3 Then
+                If T.type > 4 Then
                     amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
                 Else
                     T.fromAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
@@ -319,7 +319,7 @@ Public Class PendingTransactionHandler
                 Dim pList As New List(Of SqlParameter)
                 Dim newConfirmStatus As Integer = Await Crypto.GetTransactionStatusAsync(T.txID, coin).ConfigureAwait(False)
                 Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
-                If newConfirmStatus = 2 AndAlso T.confirmStatus <> 2 AndAlso T.type > 3 Then
+                If newConfirmStatus = 2 AndAlso T.confirmStatus <> 2 AndAlso T.type > 4 Then
                     Dim outputAmount As Decimal = T.toAmount
                     If T.inv IsNot Nothing Then outputAmount = T.inv.TotalNoFees()
                     If T.fromAmount > outputAmount AndAlso T.NetworkTransactionID = 0 Then
@@ -558,7 +558,7 @@ Public Class PendingTransactionHandler
                 'Await Refund(T, it).ConfigureAwait(False) 'Can't refund. no private key if ip is nothing
                 newConfirmStatus = 3
             Else
-                If T.confirmStatus <> 2 AndAlso T.type > 3 Then
+                If T.confirmStatus <> 2 AndAlso T.type > 4 Then
                     Dim outputAmount As Decimal = T.toAmount
                     If T.inv IsNot Nothing Then outputAmount = T.inv.TotalNoFees()
                     If T.fromAmount > outputAmount AndAlso T.NetworkTransactionID = 0 Then
@@ -597,7 +597,7 @@ Public Class PendingTransactionHandler
 
                                 Dim amount As Decimal = T.fromAmount
 
-                                If T.type > 3 Then
+                                If T.type > 4 Then
                                     amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
                                 Else
                                     T.fromAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)

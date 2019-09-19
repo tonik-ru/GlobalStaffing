@@ -115,7 +115,7 @@ Public MustInherit Class HandlerBase
             Throw New Exception("Unexpected error.", ex)
         End Try
         ExchangeProxy = GlobalStaffing.Common.ConvertString(R("exchangeProxy"))
-        RefundWallet = GlobalStaffing.Common.ConvertString(R("refundpWallet"))
+        RefundWallet = GlobalStaffing.Common.ConvertString(R("refundWallet"))
         Try
             RefundWalletPrivateKey = Service1.GetVaultString(GlobalStaffing.Common.ConvertString(R("refundWalletPrivateKeyID")))
         Catch ex As Security.Cryptography.CryptographicException
