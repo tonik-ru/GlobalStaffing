@@ -77,10 +77,12 @@ Public Class RefundWalletHandler
                     Else
                         Dim ticketID = Await GlobalStaffingCrypto.Crypto.FindTicketIDByTxID(T.TxID).ConfigureAwait(False)
                         Dim parentID As Integer = 0
+                        Dim profileID As Integer = 0
                         If ticketID > 0 Then
                             Dim dtFind = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@exchangeTicketID", ticketID)}).ConfigureAwait(False)
                             If dtFind.Rows.Count > 0 Then
                                 parentID = dtFind.Rows(0)("id")
+                                profileID = dtFind.Rows(0)("destinationProfileID")
                             End If
                         End If
                         Dim AmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.Coin.CoinCode, FiatCode, CoinAmount).ConfigureAwait(False)
@@ -99,6 +101,7 @@ Public Class RefundWalletHandler
                         pList.Add(New SqlParameter("@confirmStatus", 1))
                         pList.Add(New SqlParameter("@confirmDate", Now))
                         If parentID > 0 Then pList.Add(New SqlParameter("@parentTransactionID", parentID))
+                        If profileID > 0 Then pList.Add(New SqlParameter("@destinationProfileID", profileID))
                         pList.Add(New SqlParameter("@createBy", DBNull.Value))
                         Dim dtSave As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
 
