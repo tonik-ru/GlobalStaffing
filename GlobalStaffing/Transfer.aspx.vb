@@ -203,11 +203,6 @@ Public Class Transfer
                 End If
             End If
             If errors.Count = 0 Then
-                If divInvoiceID.Visible AndAlso txtBankInvoiceID.Text = "" Then
-                    errors.Add(New DataItem With {.ID = FindKey("txtBankInvoiceID"), .Value = "Bank Invoice ID is required"})
-                End If
-            End If
-            If errors.Count = 0 Then
                 If T.PrivateInvoice.Total >= SessionBasket.AvailableFunds Then errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds"})
                 If T.Amount <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = $"Private Invoice Amount ({T.PrivateInvoice.Total}) should equal Transfer Amount ({T.Amount})"})
             End If
