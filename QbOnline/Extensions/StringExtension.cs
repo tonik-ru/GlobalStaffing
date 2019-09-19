@@ -1,4 +1,6 @@
-﻿namespace QbOnline.Extensions
+﻿using System.Text;
+
+namespace QbOnline.Extensions
 {
     public static class StringExtension
     {
@@ -11,8 +13,11 @@
         {
             if (!string.IsNullOrEmpty(str))
             {
-                var result = str.Replace("'", "''");
-                return result;
+                Encoding iso = Encoding.GetEncoding("ISO-8859-1");
+                Encoding utf8 = Encoding.UTF8;
+                byte[] utfBytes = utf8.GetBytes(str);
+                byte[] isoBytes = Encoding.Convert(utf8, iso, utfBytes);
+                return iso.GetString(isoBytes).Replace("'", "''");
             }
             return null;
         }

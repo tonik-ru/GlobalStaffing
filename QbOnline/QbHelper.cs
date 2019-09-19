@@ -241,8 +241,8 @@ namespace QbOnline
                     {
                         FreeFormNumber = phone.PrepareForSql()
                     },
-                    Title = name,
-                    CompanyName = companyName,
+                    Title = name.PrepareForSql(),
+                    CompanyName = companyName.PrepareForSql(),
                     Active = true,
                     ActiveSpecified = true,
                 };
@@ -1330,7 +1330,11 @@ namespace QbOnline
             }
         }
 
-        #endregion
+        public void TestMethod(ServiceContext context)
+        {
+            throw new NotImplementedException();
+        }
 
+        #endregion
     }
 }

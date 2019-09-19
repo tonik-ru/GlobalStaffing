@@ -161,6 +161,12 @@ namespace QbOnline
             return SyncOrder.ConvertDtToSyncOrders(ds);
         }
 
+        public void TestMethod(QBOnlineClient qbOnlineClient)
+        {
+            var provider = new QbHelper();
+            var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
+            provider.TestMethod(context);
+        }
         #endregion
 
         #region enums 
