@@ -182,7 +182,7 @@ namespace QbOnline
             var cmd = "SELECT * FROM Vendor";
 
             if (!string.IsNullOrEmpty(name))
-                cmd += $" WHERE DisplayName = '{name}'";
+                cmd += $" WHERE DisplayName = '{name.PrepareForSql()}'";
 
             int countIteration = GetCountIteration<Vendor>(context, "Vendor");
 
@@ -283,7 +283,7 @@ namespace QbOnline
             var cmd = "SELECT * FROM Customer";
 
             if (!string.IsNullOrEmpty(name))
-                cmd += $" WHERE DisplayName = '{name}'";
+                cmd += $" WHERE DisplayName = '{name.PrepareForSql()}'";
 
             int countIteration = GetCountIteration<Customer>(context, "Customer");
 
@@ -315,7 +315,7 @@ namespace QbOnline
             var cmd = "SELECT * FROM Account WHERE Active = True";
 
             if (!string.IsNullOrEmpty(name))
-                cmd += $" AND Name = '{name}'";
+                cmd += $" AND Name = '{name.PrepareForSql()}'";
 
             if (!string.IsNullOrEmpty(accountSubType))
                 cmd += $" AND AccountSubType = '{accountSubType}'";
@@ -449,7 +449,7 @@ namespace QbOnline
 
         private string FindItemBySku(ServiceContext context, string productSku)
         {
-            var cmd = $"SELECT Id FROM Item WHERE Name = '{productSku}'";
+            var cmd = $"SELECT Id FROM Item WHERE Name = '{productSku.PrepareForSql()}'";
 
             QueryService<Item> entityQueryIntentory = new QueryService<Item>(context);
             List<Item> items = entityQueryIntentory.ExecuteIdsQuery(cmd).ToList<Item>();
@@ -468,13 +468,13 @@ namespace QbOnline
         {
             DataService qbService = new DataService(context);
 
-            Intuit.Ipp.Data.Item entity = new Intuit.Ipp.Data.Item()
+            Intuit.Ipp.Data.Item entity = new Intuit.Ipp.Data.Item
             {
-                Name = name,
+                Name = name.PrepareForSql(),
                 Type = type,
                 TypeSpecified = true,
                 IncomeAccountRef = new ReferenceType() { Value = accountId },
-                Description = description,
+                Description = description.PrepareForSql(),
                 sparseSpecified = true,
             };
 
@@ -642,7 +642,7 @@ namespace QbOnline
                 line.DetailTypeSpecified = true;
                 line.Amount = syncOrder.OrderItems.Sum(i => i.Amount) + syncOrder.Tax + syncOrder.Shipping - syncOrder.Discount;
                 line.AmountSpecified = true;
-                line.Description = syncOrder.OrderItems.First().Description;
+                line.Description = syncOrder.OrderItems.First().Description.PrepareForSql();
 
                 SalesItemLineDetail lineDetail = new SalesItemLineDetail();
                 lineDetail.ItemRef = new ReferenceType { name = IncomeItemService, Value = lineItemId };
@@ -726,7 +726,7 @@ namespace QbOnline
                     line.DetailTypeSpecified = true;
                     line.Amount = lineInfo.Amount;
                     line.AmountSpecified = true;
-                    line.Description = lineInfo.Description;
+                    line.Description = lineInfo.Description.PrepareForSql();
 
                     AccountBasedExpenseLineDetail lineDetail = new AccountBasedExpenseLineDetail();
                     lineDetail.AccountRef = new ReferenceType { Value = syncOrder.Customer.AccountingCategory };
@@ -1159,7 +1159,7 @@ namespace QbOnline
             var cmd = "SELECT * FROM PaymentMethod";
 
             if (!string.IsNullOrEmpty(name))
-                cmd += $" WHERE Name = '{name}'";
+                cmd += $" WHERE Name = '{name.PrepareForSql()}'";
 
             int countIteration = GetCountIteration<PaymentMethod>(context, "PaymentMethod");
 
@@ -1332,7 +1332,24 @@ namespace QbOnline
 
         public void TestMethod(ServiceContext context)
         {
-            throw new NotImplementedException();
+            try
+            {
+                //var id = CreateVendor(context, asd);
+            }
+            catch (Intuit.Ipp.Exception.ValidationException ex)
+            {
+                throw new Exception(ex.Message, ex);
+            }
+            catch (Exception ex)
+            {
+                string errorMsg = string.Empty;
+                if (ex.InnerException != null)
+                    errorMsg += $"{ex.InnerException.Message} ";
+                else
+                    errorMsg += ex.Message;
+
+                throw new Exception(errorMsg, ex);
+            }
         }
 
         #endregion
