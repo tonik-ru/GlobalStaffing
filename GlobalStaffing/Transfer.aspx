@@ -16,6 +16,7 @@
 
                 <asp:HiddenField ID="hProfilePublic" Value="" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hProfilePrivate" Value="" runat="server"  ClientIDMode="Static" />
+                <asp:HiddenField ID="hProfileSale" Value="" runat="server"  ClientIDMode="Static" />
 
                 <asp:HiddenField ID="hReceipientPrivate" Value="" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hReceipientPublic" Value="" runat="server" ClientIDMode="Static" />
@@ -258,9 +259,9 @@
                         }
                         if (salesInvoice) {
                             var sIname = document.getElementById("txtItemName3.1");
-                            var cboProfile = document.querySelector(".cboProfile");
                             if (sIname) {
-                                sIname.value = cboProfile.options[cboProfile.selectedIndex].text;
+                                var hProfilePublic = document.getElementById("hProfileSale");
+                                sIname.value = hProfilePublic.value.replace(/~/g, "<br/>");;
                             }
                         }
                         qTipLoad();

@@ -39,11 +39,15 @@
             Dim C = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = "ETH", .Decimals = Val(coin.Value2), .ContractAddress = ""}
             Dim EntryWallet = reader.GetValue("EthReplenishmentFromAddress", GetType(String))
             Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(EntryWallet, C)).GetAwaiter.GetResult())
-            replenishMain = "<a href='https://etherscan.io/address/" & EntryWallet & "' target='_blank'>" & Math.Round(temp / CDec(Math.Pow(10, C.Decimals)), 4) & "</a>"
+            Dim ethAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
+            Dim usdAmount As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(C.CoinCode, "USD", ethAmount)).GetAwaiter.GetResult())
+            replenishMain = "<a href='https://etherscan.io/address/" & EntryWallet & "' target='_blank'>" & Math.Round(ethAmount, 4) & "</a><span style='padding-left:20px;'>" & FormatCurrency(usdAmount) & "</span>"
 
             EntryWallet = reader.GetValue("IntermediateReplenishmentFromAddress", GetType(String))
             temp = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(EntryWallet, C)).GetAwaiter.GetResult())
-            replenishInter = "<a href='https://etherscan.io/address/" & EntryWallet & "' target='_blank'>" & Math.Round(temp / CDec(Math.Pow(10, C.Decimals)), 4) & "</a>"
+            ethAmount = temp / CDec(Math.Pow(10, C.Decimals))
+            usdAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(C.CoinCode, "USD", ethAmount)).GetAwaiter.GetResult())
+            replenishInter = "<a href='https://etherscan.io/address/" & EntryWallet & "' target='_blank'>" & Math.Round(temp / CDec(Math.Pow(10, C.Decimals)), 4) & "</a><span style='padding-left:20px;'>" & FormatCurrency(usdAmount) & "</span>"
 
         Catch ex As Exception
             Master.ShowSystemError(ex)

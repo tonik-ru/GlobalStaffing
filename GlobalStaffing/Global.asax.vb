@@ -30,6 +30,7 @@ Public Class Global_asax
             If Context.Session IsNot Nothing Then
                 If Request.Params("action") <> "availbalance" Then
                     Context.Session.Item("hit") = Now
+
                 End If
 
                 Select Case Request.Url.AbsolutePath.ToLower

@@ -77,6 +77,15 @@ Partial Public Class Transfer
     Protected WithEvents hProfilePrivate As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''hProfileSale control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hProfileSale As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''hReceipientPrivate control.
     '''</summary>
     '''<remarks>

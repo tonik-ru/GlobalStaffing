@@ -92,6 +92,8 @@ Public Class SessionBasket
 
                             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
                             V.Login(CN, Val(C.Item("userid")))
+                            Dim customerID As Integer = Val(C.Item("customerID"))
+                            V.ActiveCustomer = V.Customers.FirstOrDefault(Function(x) x.ID = customerID)
                             V.IsDirty = True
                         End If
                     End If
@@ -145,12 +147,14 @@ Public Class SessionBasket
                             C.Item("rec") = Now.ToString
                             C.Item("s") = sessionID
                             C.Item("userID") = Visitor.User.ID
+                            C.Item("customerID") = Visitor.ActiveCustomer?.ID
                             C.Expires = Now.AddHours(visitorCacheHours)
                             Context.Response.Cookies.Add(C)
                         Else
                             C.Item("rec") = Now.ToString
                             C.Item("s") = sessionID
                             C.Item("userID") = value.User.ID
+                            C.Item("customerID") = value.ActiveCustomer?.ID
                             C.Expires = Now.AddHours(visitorCacheHours)
                             Try
                                 Context.Response.Cookies.Remove("visitorSession")

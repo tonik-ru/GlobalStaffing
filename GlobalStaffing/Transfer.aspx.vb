@@ -230,6 +230,8 @@ Public Class Transfer
                 If errors.Count = 0 Then
                     If Profile("accountingCompanySale").ToString = "" AndAlso T.SaleInvoice.Items.Count > 0 Then
                         errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Profile Is Not linked to Quickbooks. Sales Receipt cannot be synced"})
+                    ElseIf Profile("accountingCompanySale").ToString <> "" AndAlso T.SaleInvoice.Items.Count = 0 Then
+                        errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Sales Receipt is required"})
                     End If
                 End If
                 If errors.Count = 0 AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.IsAgreementNeeded Then
@@ -388,6 +390,7 @@ Public Class Transfer
                     hReceipientPublic.Value = ""
                 End If
 
+                hProfileSale.Value = pRow("name").ToString
 
                 If Common.ConvertBoolean(pRow("useIntermediate")) Then
                     txtAmount.Attributes.Add("max", "11000")

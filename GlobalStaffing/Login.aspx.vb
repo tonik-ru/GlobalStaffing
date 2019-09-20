@@ -220,6 +220,8 @@ Public Class Login
 
             If optCompnay.SelectedValue <> "" Then
                 SessionBasket.CurrentVisitor.ActiveCustomer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = optCompnay.SelectedValue)
+                SessionBasket.CurrentVisitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.Visitor
                 CheckCompany()
             End If
         Catch ex As Exception
