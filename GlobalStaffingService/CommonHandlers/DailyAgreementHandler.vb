@@ -23,8 +23,8 @@ Public Class DailyAgreementHandler
                 Dim dtUA As String = createDate.ToString("dd.MM.yyyy")
 
                 Dim pList As New List(Of SqlParameter)
-                Dim CoinAmount As Decimal = amount
-                Dim usd As Decimal = CoinAmount * GlobalStaffing.Common.ConvertDecimal(R("ratio")) '0.011
+                Dim CoinAmount As Decimal = Math.Floor(amount * 100) / 100
+                Dim usd As Decimal = Math.Floor(CoinAmount * GlobalStaffing.Common.ConvertDecimal(R("ratio")) * 100) / 100 '0.011
                 pList.Add(New SqlParameter("@amount", CoinAmount))
                 pList.Add(New SqlParameter("@source", 1))
                 pList.Add(New SqlParameter("@type", 3))
