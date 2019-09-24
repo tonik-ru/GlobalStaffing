@@ -7,7 +7,7 @@
         <h2><%: Title %></h2>
     </div>
 
-    <div class="row tight scheduleBoxWrp exchange srchBtnInline">
+    <div class="row tight scheduleBoxWrp exchange srchBtnInline exchangeSearchWrp">
         <div class="col col-sm-4">
             <div class="form-group">
                 <label for="exampleInputEmail1">Asset:</label>
@@ -33,32 +33,89 @@
         </div>
     </div>
 
-    <div Class="d-table exchangeResults">
-        <table>
-            <tr>
-                <td>
-                    <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
-                </td>
-                <td style="vertical-align:top;text-align:right;padding-left:30px;">
-                    <div class='form_regular exchange fl cb borderRadius shadow-normal'>
-                        <div class='exchangeBoxTitleBar'>
-                            <span class='h5'><strong>Replishment Wallets</strong></span>
-                        </div>
-                        <div class='exchangeBoxContent'>
-                            Main: <%=replenishMain  %>
-                            <br />
-                            Inter: <%=replenishInter  %>
-                        </div>
-                    </div>
-                </td>
-            </tr>
-        </table>
+    <div class='repWalletsInfo'>
+        <span class='repWTtl'>Replenishment Wallets</span>
+        <div class='repWCont'>
+            <span>Main: <%=replenishMain  %></span>
+            <span>Inter: <%=replenishInter  %></span>
+        </div>
+    </div>
+
+    <div class="exchangeModWrp">
+        <div class="d-table exchangeResults">
+            <table>
+                <tr>
+                    <td>
+                        <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div class="exchangeSide floatBoxParent clearfix">
+            <div class="exchangeSideInr floatBox form_regular shadow-normal borderRadius">
+                <h4>Withdraw Summary</h4>
+                <div class="exchWthdrwTbl"></div>
+                <a href="javascript:void(0)" onclick="exchangeWithdrawRun()" id="withdrawExBtn" class="btn btn-primary round btn-glow btn-block disabled">Withdraw</a>
+            </div>
+        </div>
     </div>
 
     <script>
-        function withdraw() {
-            document.getElementById('hWithdrawWallet').value = prompt('Destination Wallet Address');
-            __doPostBack('', '');
+        //function withdraw() {
+        //    document.getElementById('hWithdrawWallet').value = prompt('Destination Wallet Address');
+        //    __doPostBack('', '');
+        //}
+
+        function exWithdrawConfirm() {
+            var inVal = document.getElementById("exWithdrawWallet").value;
+            if (inVal == "" || inVal == 0) {
+                document.getElementById("exWithdrawWallet").classList.add("error");
+            } else {
+                document.getElementById('hWithdrawWallet').value = document.getElementById("exWithdrawWallet").value;
+                __doPostBack('', '');
+            }
+        }
+
+        var xTmr;
+        function exchangeWithdraw(x) {
+            clearTimeout(xTmr);
+            xTmr = setTimeout(function() {
+                var exchWthdrwTbl = document.querySelector(".exchWthdrwTbl");
+                var ele = x;
+                var eleType = ele.getAttribute("data-cur");
+                var number = 0;
+                if (!exchWthdrwTbl.querySelector("#" + eleType)) {
+                    exchWthdrwTbl.innerHTML += "<div id='" + eleType + "'><span>" + eleType + "</span><p></p></div>";
+                }
+                document.querySelectorAll("[data-cur='" + eleType + "']").forEach(function (el) {
+                    var n = el.value;
+                    if (n == null || n == "") {n = 0 }
+                    number += parseFloat(n);
+                });
+
+                if (number > 0) {
+                    exchWthdrwTbl.querySelector("#" + eleType).getElementsByTagName("P")[0].innerHTML = number;
+                } else {
+                    exchWthdrwTbl.querySelector("#" + eleType).remove();
+                }
+
+                if (exchWthdrwTbl.innerHTML != "") {
+                    document.getElementById("withdrawExBtn").classList.remove("disabled");
+                } else {
+                    document.getElementById("withdrawExBtn").classList.add("disabled");
+                }
+            }, 250);
+        }
+
+        function exchangeWithdrawRun() {
+            var content = "<div class='editModuleBody'><input placeholder='Wallet Address' id='exWithdrawWallet' class='form-control exWithdrawWallet' /></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='exWithdrawConfirm()' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+            overlayBox.setup({
+                content: content,
+                width: 500,
+                customclass: "editModule text-center",
+                title: "Destination Wallet Address",
+                modal: true
+            });  
         }
     </script>
 </asp:Content>

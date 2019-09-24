@@ -475,14 +475,37 @@ svg.text-warning {fill:#ffc107;}
 .homeInfoBoxBtns a.btn {margin:5px; border-radius:30px; padding-left:30px; padding-right:20px; text-align:center; min-width:120px;}
 
 /* exchange */
-.row.scheduleBoxWrp.exchange {margin-bottom:40px;}
+.exchangeModWrp {position:relative; display:flex; width:100%;}
+.row.scheduleBoxWrp.exchange {margin-bottom:70px;}
 .row.srchBtnInline > .col > input.btn {margin-top:28px; padding:6px 40px; height:38px;}
-.form_regular.exchange {width:100%; max-width:900px; padding:0; background:#f7f7f7;}
+.exchangeSearchWrp {float:left; clear:none; width:100%;}
+.exchangeResults {width:100%; max-width:70%; float:left; clear:left;}
+.exchangeResults > table {width:100%;}
+.form_regular.exchange {width:100%; max-width:100%; padding:0; background:#f7f7f7;}
 .form_regular.exchange span {font-size:14px;}
 .form_regular.exchange .exchangeBoxTitleBar {display:table; width:100%; padding:20px 20px 15px 20px; background:white; border-collapse:initial;}
 .form_regular.exchange .exchangeBoxTitleBar span {display:block; padding:3px 0; margin-bottom:0; font-size:13px;}
 .exchangeBoxContent {padding:15px 20px 20px 20px; display:table; width:100%;border-collapse:initial;}
-table.exchTbl tr > td:first-child {font-weight:600; padding-right:10px;}
+table.exchTbl {table-layout:fixed; width:100%;}
+table.exchTbl th {font-size:11px; padding-bottom:10px; color:#a0a0a0;}
+table.exchTbl td {padding:5px; height:38px; vertical-align:middle;}
+table.exchTbl tr:nth-child(2n) td {background:#efefef;}
+table.exchTbl tr > td:first-child {font-weight:600; padding-right:10px; width:80px;}
+.repWalletsInfo {float:right; clear:none; min-width:200px; max-width:400px; border:1px solid #ccc; border-radius:5px; padding:10px;}
+.repWTtl {display:block; width:100%; font-size:14px; line-height:15px; font-weight:600; margin-bottom:10px; margin-top:4px;}
+.repWCont {display:block;}
+.repWCont > span {display:block; font-size:13px; line-height:13px; padding:4px 0;}
+.repWCont > span span {padding-left:10px !important;}
+.exchangeSide {width:30%; padding-left:30px; position:relative;}
+.exchangeSideInr { position: -webkit-sticky; position: sticky; top: 0; }
+.exchangeSideInr h4 {font-size:18px; line-height:18px; margin:0; padding:0; text-align:center;}
+.exchangeWithdrawControl {width:100px; display:table; float:right; clear:both;}
+/*.exchangeWithdrawControl input.exWChk {width:20px; float:left; clear:none;}*/
+.exchangeWithdrawControl input.exWnum {width:100px; float:left; clear:none; height:28px; line-height:20px; font-size:13px; padding:5px;}
+.exchWthdrwTbl {display:block; width:100%; padding:15px 0;}
+.exchWthdrwTbl > div {display:table; width:100%; padding:6px;}
+.exchWthdrwTbl > div > span {float:left; clear:left; font-size:13px; line-height:13px; font-weight:600; padding:0; margin:0;}
+.exchWthdrwTbl > div > p {float:right; clear:right; font-size:13px; line-height:13px;  padding:0; margin:0;}
 
 /* SCE OVERLAYBOX - LIGHTBOX - SHADOWBOX - CUSTOM */
 html.oBoxMobile, html.oBoxMobile > body {overflow:hidden; position:fixed;

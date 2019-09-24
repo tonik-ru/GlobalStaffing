@@ -105,12 +105,14 @@
                    "</div>" &
                    "<div class='exchangeBoxContent'>" &
                    "<table class='exchTbl' style='width:100%'")
+        html.Append("<tr><th>Currency</th><th>Amount</th><th class='text-right'>Withdraw</th></tr>")
         For Each B As TokensExchangeService.BalanceInfo In A.Balances.Where(Function(x) x.BalanceUSD > 0)
             Dim chkID As String = A.ApiKey & "~" & B.Asset
             html.Append("   <tr>")
             html.Append("     <td>" & B.Asset & "</td>")
             html.Append("     <td><span>" & B.Balance & "<span> (" & FormatCurrency(B.BalanceUSD) & ")</span></span></td>")
-            html.Append(If(B.BalanceUSD < 100, "", "<td style='text-align:right;'><input type='checkbox' id='chkWithdraw' name='chkWithdraw' value='" & chkID & "'/><input style='display:;width:80px;' type='number' id='txt-" & chkID & "' name='txt-" & chkID & "'/><a href='javascript:void(withdraw())'>Withdraw</a></td>"))
+            html.Append(If(B.BalanceUSD < 100, "<td></td>", "<td style='text-align:right;'><div class='exchangeWithdrawControl'><input class='exWnum form-control' data-cur='" & B.Asset & "' type='number' placeholder='Amount' onchange='exchangeWithdraw(this)' onkeyup='exchangeWithdraw(this)' id='txt-" & chkID & "' name='txt-" & chkID & "'/></div> </td>"))
+            '<input type='checkbox' class='exWChk' id='chkWithdraw' name='chkWithdraw' value='" & chkID & "'/>
             html.Append("   </tr>")
         Next
         html.Append("</table>")

@@ -134,7 +134,7 @@ var overlayBox = {
         }
 
         if (settings.title != null) {
-            var title = "<div class='overlayBoxTitle' style='padding:" + settings.padding + "''><span class='h2' style='margin:0; padding;0;'>" + settings.title + "</span></div>"
+            var title = "<div class='overlayBoxTitle' style='padding:" + settings.padding + "''><span class='h2' style='margin:0; padding:0;'>" + settings.title + "</span></div>"
         } else {
             var title = ""
         }
