@@ -86,6 +86,24 @@
   <wsdl:message name="ITokensExchangeService_UpdateCarouselAccounts_OutputMessage">
     <wsdl:part name="parameters" element="tns:UpdateCarouselAccountsResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_ResumeExchangeTask_InputMessage">
+    <wsdl:part name="parameters" element="tns:ResumeExchangeTask" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_ResumeExchangeTask_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ResumeExchangeTaskResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_WithdrawFunds_InputMessage">
+    <wsdl:part name="parameters" element="tns:WithdrawFunds" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_WithdrawFunds_OutputMessage">
+    <wsdl:part name="parameters" element="tns:WithdrawFundsResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_FindTaskByRefundTransactionId_InputMessage">
+    <wsdl:part name="parameters" element="tns:FindTaskByRefundTransactionId" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_FindTaskByRefundTransactionId_OutputMessage">
+    <wsdl:part name="parameters" element="tns:FindTaskByRefundTransactionIdResponse" />
+  </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
@@ -122,6 +140,18 @@
     <wsdl:operation name="UpdateCarouselAccounts">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/UpdateCarouselAccounts" message="tns:ITokensExchangeService_UpdateCarouselAccounts_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/UpdateCarouselAccountsResponse" message="tns:ITokensExchangeService_UpdateCarouselAccounts_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ResumeExchangeTask">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/ResumeExchangeTask" message="tns:ITokensExchangeService_ResumeExchangeTask_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/ResumeExchangeTaskResponse" message="tns:ITokensExchangeService_ResumeExchangeTask_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="WithdrawFunds">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/WithdrawFunds" message="tns:ITokensExchangeService_WithdrawFunds_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/WithdrawFundsResponse" message="tns:ITokensExchangeService_WithdrawFunds_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="FindTaskByRefundTransactionId">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/FindTaskByRefundTransactionId" message="tns:ITokensExchangeService_FindTaskByRefundTransactionId_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/FindTaskByRefundTransactionIdResponse" message="tns:ITokensExchangeService_FindTaskByRefundTransactionId_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpsBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -201,6 +231,33 @@
     </wsdl:operation>
     <wsdl:operation name="UpdateCarouselAccounts">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/UpdateCarouselAccounts" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ResumeExchangeTask">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/ResumeExchangeTask" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="WithdrawFunds">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/WithdrawFunds" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="FindTaskByRefundTransactionId">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/FindTaskByRefundTransactionId" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

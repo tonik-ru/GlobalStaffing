@@ -1,6 +1,7 @@
 ﻿<%@ Page Title="Exchanges" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Exchanges.aspx.vb" Inherits="GlobalStaffing.Exchanges" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
+    <asp:HiddenField ID="hWithdrawWallet" runat="server" ClientIDMode="Static" />
 
     <div class="content_title wMod">
         <h2><%: Title %></h2>
@@ -53,4 +54,11 @@
             </tr>
         </table>
     </div>
+
+    <script>
+        function withdraw() {
+            document.getElementById('hWithdrawWallet').value = prompt('Destination Wallet Address');
+            __doPostBack('', '');
+        }
+    </script>
 </asp:Content>

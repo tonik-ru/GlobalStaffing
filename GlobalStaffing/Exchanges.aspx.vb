@@ -22,17 +22,8 @@
 
 
             Dim client As New TokensExchangeService.TokensExchangeServiceClient
-            Dim accounts As TokensExchangeService.BalanceAccountInfo() = client.ListBinanceBalances.Accounts
 
-            For Each A As TokensExchangeService.BalanceAccountInfo In accounts
-                If A.Balances IsNot Nothing AndAlso A.Balances.FirstOrDefault(Function(x) x.BalanceUSD > 0) IsNot Nothing _
-                    AndAlso (cboAsset.SelectedValue = "" OrElse A.Balances.FirstOrDefault(Function(x) x.Asset = cboAsset.SelectedValue AndAlso x.BalanceUSD > 0) IsNot Nothing) _
-                    AndAlso (Val(txtBalance.Text) = 0 OrElse A.Balances.FirstOrDefault(Function(x) x.BalanceUSD >= Val(txtBalance.Text)) IsNot Nothing) Then
-                    html.Append(BuildBox(A))
-                End If
-            Next
 
-            phList.Controls.Add(New LiteralControl(html.ToString))
 
             Dim reader = New AppSettingsReader()
             Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "ETH").Value
@@ -49,6 +40,56 @@
             usdAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(C.CoinCode, "USD", ethAmount)).GetAwaiter.GetResult())
             replenishInter = "<a href='https://etherscan.io/address/" & EntryWallet & "' target='_blank'>" & Math.Round(temp / CDec(Math.Pow(10, C.Decimals)), 4) & "</a><span style='padding-left:20px;'>" & FormatCurrency(usdAmount) & "</span>"
 
+            If Page.IsPostBack Then
+                If Request.Form("chkWithdraw") <> "" AndAlso hWithdrawWallet.Value <> "" Then
+                    Dim dict As New Dictionary(Of String, TokensExchangeService.WithdrawFundsItem)
+
+                    For Each idPair As String In Split(Request.Form("chkWithdraw"), ",")
+                        Dim apiKey As String = Split(idPair, "~")(0)
+                        Dim asset As String = Split(idPair, "~")(1)
+                        Dim coins As Integer = Request.Form("txt-" & idPair)
+                        If coins < 10 Then
+                            Master.ShowError("Minimum amount to withdraw is $10")
+                            Exit Sub
+                        End If
+
+                        Dim reqItem As New TokensExchangeService.WithdrawFundsItem
+
+                        If dict.ContainsKey(apiKey) = False Then
+                            reqItem = New TokensExchangeService.WithdrawFundsItem With {.ApiKey = apiKey, .ToAddress = hWithdrawWallet.Value}
+                            dict.Add(apiKey, reqItem)
+                        Else
+                            reqItem = dict(apiKey)
+                        End If
+
+                        Dim list As New List(Of TokensExchangeService.WithdrawFundsAsset)
+                        If reqItem.Assets IsNot Nothing Then
+                            list.AddRange(reqItem.Assets)
+                        End If
+                        list.Add(New TokensExchangeService.WithdrawFundsAsset With {.Asset = asset, .Amount = coins})
+
+                        reqItem.Assets = list.ToArray
+                    Next
+                    Dim req As New TokensExchangeService.WithdrawFundsRequest
+                    req.Items = dict.Values.ToArray
+                    client.WithdrawFunds(req)
+
+                    Master.ShowInfo("Withdraw was initiated")
+                End If
+            End If
+
+
+            Dim accounts As TokensExchangeService.BalanceAccountInfo() = client.ListBinanceBalances.Accounts
+            For Each A As TokensExchangeService.BalanceAccountInfo In accounts
+                If A.Balances IsNot Nothing AndAlso A.Balances.FirstOrDefault(Function(x) x.BalanceUSD > 0) IsNot Nothing _
+                    AndAlso (cboAsset.SelectedValue = "" OrElse A.Balances.FirstOrDefault(Function(x) x.Asset = cboAsset.SelectedValue AndAlso x.BalanceUSD > 0) IsNot Nothing) _
+                    AndAlso (Val(txtBalance.Text) = 0 OrElse A.Balances.FirstOrDefault(Function(x) x.BalanceUSD >= Val(txtBalance.Text)) IsNot Nothing) Then
+                    html.Append(BuildBox(A))
+                End If
+            Next
+
+            phList.Controls.Add(New LiteralControl(html.ToString))
+
         Catch ex As Exception
             Master.ShowSystemError(ex)
         End Try
@@ -63,12 +104,14 @@
                    "    <span><strong>Email:</strong> " & A.Email & "</span>" &
                    "</div>" &
                    "<div class='exchangeBoxContent'>" &
-                   "<table class='exchTbl'")
+                   "<table class='exchTbl' style='width:100%'")
         For Each B As TokensExchangeService.BalanceInfo In A.Balances.Where(Function(x) x.BalanceUSD > 0)
-            html.Append("   <tr>" &
-                   "            <td>" & B.Asset & "</td>" &
-                   "            <td><span>" & B.Balance & "<span> (" & FormatCurrency(B.BalanceUSD) & ")</span></span></td>" &
-                   "        </tr>")
+            Dim chkID As String = A.ApiKey & "~" & B.Asset
+            html.Append("   <tr>")
+            html.Append("     <td>" & B.Asset & "</td>")
+            html.Append("     <td><span>" & B.Balance & "<span> (" & FormatCurrency(B.BalanceUSD) & ")</span></span></td>")
+            html.Append(If(B.BalanceUSD < 100, "", "<td style='text-align:right;'><input type='checkbox' id='chkWithdraw' name='chkWithdraw' value='" & chkID & "'/><input style='display:;width:80px;' type='number' id='txt-" & chkID & "' name='txt-" & chkID & "'/><a href='javascript:void(withdraw())'>Withdraw</a></td>"))
+            html.Append("   </tr>")
         Next
         html.Append("</table>")
         html.Append("</div>")
