@@ -23,6 +23,15 @@ Partial Public Class Exchanges
     Protected WithEvents hWithdrawWallet As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''hWithdrawAssets control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hWithdrawAssets As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''cboAsset control.
     '''</summary>
     '''<remarks>

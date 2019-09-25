@@ -2,6 +2,7 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <asp:HiddenField ID="hWithdrawWallet" runat="server" ClientIDMode="Static" />
+    <asp:HiddenField ID="hWithdrawAssets" runat="server" ClientIDMode="Static" />
 
     <div class="content_title wMod">
         <h2><%: Title %></h2>
@@ -79,7 +80,7 @@
         var xTmr;
         function exchangeWithdraw(x) {
             clearTimeout(xTmr);
-            xTmr = setTimeout(function() {
+            xTmr = setTimeout(function () {
                 var exchWthdrwTbl = document.querySelector(".exchWthdrwTbl");
                 var ele = x;
                 var eleType = ele.getAttribute("data-cur");
@@ -89,8 +90,10 @@
                 }
                 document.querySelectorAll("[data-cur='" + eleType + "']").forEach(function (el) {
                     var n = el.value;
-                    if (n == null || n == "") {n = 0 }
-                    number += parseFloat(n);
+                    if (n == null || n == "") { n = 0 }
+                    else {
+                        number += parseFloat(n);
+                    }
                 });
 
                 if (number > 0) {
@@ -108,6 +111,17 @@
         }
 
         function exchangeWithdrawRun() {
+            var assets = document.getElementById("hWithdrawAssets");
+            assets.value = '';
+            document.querySelectorAll(".exWnum").forEach(function (el) {
+                var n = el.value;
+                if (n != null && n != "")  {
+                    if (assets.value != '')
+                        assets.value += ',';
+                    assets.value += el.name;
+                }
+            });
+
             var content = "<div class='editModuleBody'><input placeholder='Wallet Address' id='exWithdrawWallet' class='form-control exWithdrawWallet' /></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='exWithdrawConfirm()' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
             overlayBox.setup({
                 content: content,

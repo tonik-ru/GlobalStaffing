@@ -40,17 +40,20 @@
             usdAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(C.CoinCode, "USD", ethAmount)).GetAwaiter.GetResult())
             replenishInter = "<a href='https://etherscan.io/address/" & EntryWallet & "' target='_blank'>" & Math.Round(temp / CDec(Math.Pow(10, C.Decimals)), 4) & "</a><span style='padding-left:20px;'>" & FormatCurrency(usdAmount) & "</span>"
 
+            Dim errors As Boolean = False
+
             If Page.IsPostBack Then
-                If Request.Form("chkWithdraw") <> "" AndAlso hWithdrawWallet.Value <> "" Then
+                If hWithdrawWallet.Value <> "" AndAlso hWithdrawAssets.Value <> "" Then
                     Dim dict As New Dictionary(Of String, TokensExchangeService.WithdrawFundsItem)
 
-                    For Each idPair As String In Split(Request.Form("chkWithdraw"), ",")
+                    For Each idPair As String In Split(hWithdrawAssets.Value.Replace("txt-", ""), ",")
                         Dim apiKey As String = Split(idPair, "~")(0)
                         Dim asset As String = Split(idPair, "~")(1)
                         Dim coins As Integer = Request.Form("txt-" & idPair)
                         If coins < 10 Then
                             Master.ShowError("Minimum amount to withdraw is $10")
-                            Exit Sub
+                            errors = True
+                            Exit For
                         End If
 
                         Dim reqItem As New TokensExchangeService.WithdrawFundsItem
@@ -70,11 +73,16 @@
 
                         reqItem.Assets = list.ToArray
                     Next
-                    Dim req As New TokensExchangeService.WithdrawFundsRequest
-                    req.Items = dict.Values.ToArray
-                    client.WithdrawFunds(req)
 
-                    Master.ShowInfo("Withdraw was initiated")
+                    hWithdrawWallet.Value = ""
+                    hWithdrawAssets.Value = ""
+
+                    If errors = False Then
+                        Dim req As New TokensExchangeService.WithdrawFundsRequest
+                        req.Items = dict.Values.ToArray
+                        client.WithdrawFunds(req)
+                        Master.ShowInfo("Withdraw was initiated")
+                    End If
                 End If
             End If
 
