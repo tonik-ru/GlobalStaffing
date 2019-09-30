@@ -104,16 +104,20 @@ Public Class Eth
 
     Friend Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3) As Task(Of TransferEvent)
         Dim needRestart = False
+        Dim throwEx As Exception = Nothing
+        Dim StartBlock As HexBigInteger = Nothing
         Try
             If coin.CoinCode.ToLower = "btc" Then Return Nothing
             Dim account As New Account(privateKey)
             Dim web3 As New Web3(account, Url, Nothing, AuthenticationHeader)
             Dim result As TransactionReceipt = Nothing
+            StartBlock = Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)
             If coin.CoinCode.ToLower = "eth" Then
                 result = Await web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, amount / CDec(Math.Pow(10, coin.Decimals)), CDec(RecommendedGasPrice(gasSpeed)) / 1000000000D).ConfigureAwait(False) '15 gwei
                 'result = Await web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, amount / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
             Else
                 Dim service As New StandardTokenService(web3, coin.ContractAddress)
+
                 Dim func As New TransferFunction With {
                 .[To] = toAddress,
                 .Value = New BigInteger(amount),
@@ -133,12 +137,18 @@ Public Class Eth
             If ex.Message.IndexOf("nonce too low") >= 0 AndAlso tryCount > 1 Then
                 needRestart = True
             Else
-                Throw New Exception("Error in SendAsync", ex)
+                throwEx = New Exception("Error in SendAsync", ex)
             End If
         End Try
         If needRestart Then
             Return Await SendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, tryCount - 1)
         End If
+        Dim trans = Await GetNewTransactionsForCoinAsync(toAddress, coin, Now.AddMinutes(-5), StartBlock.Value).ConfigureAwait(False)
+        For Each T In trans
+            If T.From = fromAddress AndAlso T.To = toAddress AndAlso coin.CoinCode = T.Coin.CoinCode AndAlso amount = T.Amount Then Return T
+        Next
+
+        If throwEx IsNot Nothing Then Return New TransferEvent(throwEx)
         Return Nothing
     End Function
 

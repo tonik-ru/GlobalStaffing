@@ -1,4 +1,7 @@
 ﻿Public Class Transaction
+    Public Sub New()
+
+    End Sub
     Public Sub New(CN As SqlClient.SqlConnection, R As DataRow)
         id = GlobalStaffing.Common.ConvertInteger(R("id"))
         ScheduleID = GlobalStaffing.Common.ConvertInteger(R("scheduleID"))
@@ -22,15 +25,21 @@
         externalPublicInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalPublicInvoiceID"))
         externalSalesInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalSalesInvoiceID"))
         internalInvoiceID = GlobalStaffing.Common.ConvertInteger(R("internalInvoiceID"))
-        name = GlobalStaffing.Common.ConvertString(R("name"))
+        If R.Table.Columns.Contains("name") Then
+            name = GlobalStaffing.Common.ConvertString(R("name"))
+        End If
         invoice = GlobalStaffing.Common.ConvertString(R("invoice"))
         po = GlobalStaffing.Common.ConvertString(R("po"))
         transactionSpeed = GlobalStaffing.Common.ConvertInteger(R("transactionSpeeed"))
-        ProfileType = GlobalStaffing.Common.ConvertInteger(R("profileType"))
+        If R.Table.Columns.Contains("profileType") Then
+            ProfileType = GlobalStaffing.Common.ConvertInteger(R("profileType"))
+        End If
         replenishAmountFiat = GlobalStaffing.Common.ConvertDecimal(R("replenishAmountFiat"))
         exchangeTicketID = GlobalStaffing.Common.ConvertInteger(R("exchangeTicketID"))
         agreementID = GlobalStaffing.Common.ConvertInteger(R("agreementID"))
-        NetworkTransactionID = GlobalStaffing.Common.ConvertInteger(R("networkID"))
+        If R.Table.Columns.Contains("networkID") Then
+            NetworkTransactionID = GlobalStaffing.Common.ConvertInteger(R("networkID"))
+        End If
         WithdrawInvoiceID = GlobalStaffing.Common.ConvertString(R("withdrawInvoiceID"))
         exchangePauseReason = GlobalStaffing.Common.ConvertInteger(R("exchangePauseReason"))
         refundTxID = GlobalStaffing.Common.ConvertString(R("refundTxID"))

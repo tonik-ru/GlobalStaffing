@@ -7,7 +7,15 @@ Public Class Form1
     Private service As GlobalStaffingService.Service1
 
     Private Async Sub btnTest_Click(sender As Object, e As EventArgs) Handles btnTest.Click
-        txtRate.Text = Await Global.GlobalStaffing.CoinRates.GetRateCoinMarketCapAsync(txtFrom.Text, txtTo.Text)
+        Try
+            txtRate.Text = Await Global.GlobalStaffing.CoinRates.GetRateCoinMarketCapAsync(txtFrom.Text, txtTo.Text)
+        Catch ex As Net.WebException
+            MsgBox("WebException: " & ex.Message)
+            ex.ToString()
+        Catch ex As Exception
+            MsgBox("Exception: " & ex.Message)
+            ex.ToString()
+        End Try
     End Sub
 
     Private Async Sub btnTest2_Click(sender As Object, e As EventArgs) Handles btnTest2.Click
@@ -16,22 +24,14 @@ Public Class Form1
                                                                                  If sslPolicyErrors = Net.Security.SslPolicyErrors.None Then Return True
                                                                                  Return False
                                                                              End Function
-        'Dim fd As New OpenFileDialog()
-        'If fd.ShowDialog() = DialogResult.OK Then
-        '    Dim data As String() = IO.File.ReadAllLines(fd.FileName)
-        '    For Each row In data
-        '        Dim parts = Split(row, vbTab)
-        '        Dim adr = parts(0)
-        '        Dim keyID = parts(1)
-        '        Dim privateKey = GlobalStaffingService.Service1.GetVaultString(keyID)
-        '        Dim wa = GlobalStaffingCrypto.Eth.GetWalletAddress(privateKey)
-        '        If wa.ToString <> adr Then
-        '            wa.ToString()
-        '        End If
-        '    Next
 
-        'End If
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler))
+        'Dim pK = GlobalStaffingService.Service1.GetVaultString("pmP2wCAZOn8CuXGX66kwVgMKv896RKPTIP/i65ZVear8AUQyqz7f0+Y72KPX6jOmJ/Ykm0ITDd/6X5/ldVFeat3Lf5CgiSILTXPBtficUueB+AcBkGgkdN9Nbz6Xbjf7rGRW/ybqqcr8Eqj75YIagHvqlRtD6ivOK+NxzJrpRnkZq8g+LUoT41zpsY64XuYNq/Ng2xUKc8lT8sj7ptURhg==")
+        'Dim from = Eth.GetWalletAddress(pK)
+        'Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, "0x64Dd95d92be538ba37b5C84F4643752A3Eeb4c59",
+        '                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},
+        '                                      60790000, Nothing).ConfigureAwait(False)
+        'result.ToString()
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.DailyAgreementHandler))
     End Sub
 
     Private Sub btnRun_Click(sender As Object, e As EventArgs) Handles btnRun.Click

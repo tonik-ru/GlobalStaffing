@@ -128,8 +128,8 @@ Public Class PendingTransactionHandler
                 Throw New Exception($"Need to replenish eth for replenishment source {replenishment.FromAddress}")
             End If
             Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(replenishment.FromAddress, replenishment.PrivateKey, toAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals)), Nothing).ConfigureAwait(False)
-            If result Is Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
-                Throw New Exception("Got error on gas replenishment attempt")
+            If result Is Nothing OrElse result.LastError IsNot Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
+                Throw New Exception("Got error on gas replenishment attempt", result?.LastError)
             End If
             Return result.TxID
         Else
@@ -155,6 +155,7 @@ Public Class PendingTransactionHandler
                         outputAmount = amount
                         T.fromAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
                     End If
+                    If outputAmount <= 0 Then Return
                     If P.useIntermediate AndAlso coin.CoinCode.ToLower <> "btc" Then
                         Dim ip As IntermediateProfile = Await PrepareIntermediate(T.id, T.toCoinCode, P, outputAmount)
                         destAddress = ip.entryWallet
@@ -164,6 +165,7 @@ Public Class PendingTransactionHandler
                         newConfirmStatus = 4
                     End If
                     Dim te = Await Crypto.SendAsync(T.fromAddress, PrivateKey, destAddress, coin, outputAmount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
+                    If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
                     T.txID = te.TxID
                     If T.type > 4 Then
                         T.fromAmount = amount
@@ -193,11 +195,13 @@ Public Class PendingTransactionHandler
                 Else
                     T.fromAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
                 End If
+                If amount <= 0 Then Return
                 Dim pList As New List(Of SqlParameter)
                 If P.useIntermediate AndAlso fromCoin.CoinCode.ToLower <> "btc" Then
                     Dim ip As IntermediateProfile = Await PrepareIntermediate(T.id, T.fromCoinCode, P, amount)
                     newConfirmStatus = 5
                     Dim te = Await Crypto.SendAsync(T.fromAddress, PrivateKey, ip.entryWallet, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
+                    If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/binance in SendAsync", te?.LastError)
                     T.txID = te.TxID
                     pList.Add(New SqlParameter("@txID", T.txID))
                 Else
@@ -358,6 +362,7 @@ Public Class PendingTransactionHandler
                                 If it.dt < Now Then
                                     'Dim P = Profiles.FirstOrDefault(Function(x) x.ID = profileID)
                                     Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(ip.entryWallet, ip.privateKey, P.toAddress, toCoin, it.amount * Math.Pow(10, toCoin.Decimals), Nothing).ConfigureAwait(False)
+                                    If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on send to destination in SendAsync", te?.LastError)
                                     it.txID = te.TxID
                                     it.dt = Now
                                     pLst.Add(New SqlParameter("@txID", it.txID))
@@ -580,6 +585,7 @@ Public Class PendingTransactionHandler
                             newConfirmStatus = 4
                             If T.fromCoinCode = T.toCoinCode AndAlso T.ProfileType = 1 Then
                                 Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(ip.entryWallet, ip.privateKey, P.toAddress, toCoin, it.amount * Math.Pow(10, toCoin.Decimals), Nothing).ConfigureAwait(False)
+                                If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on send to destination in SendAsync", te?.LastError)
                                 it.txID = te.TxID
                                 it.dt = Now
                                 pLst.Add(New SqlParameter("@txID", it.txID))
@@ -662,6 +668,7 @@ Public Class PendingTransactionHandler
         If networkFee > 0 AndAlso serviceAddress <> fromAddress AndAlso GlobalStaffing.Common.isValidCoinAddress(coin.CoinCode, serviceAddress) Then
             Dim coinAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(coin.CoinCode, FiatCode, networkFee).ConfigureAwait(False)
             Dim te = Await Crypto.SendAsync(fromAddress, privateKey, serviceAddress, coin, coinAmount * CDec(Math.Pow(10, coin.Decimals)), "safeLow").ConfigureAwait(False)
+            If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on sending Network Fee in SendAsync", te?.LastError)
             If ReplenishAmountFiat > 0 Then
                 Dim replenishment As New EthReplenishment With {
                     .AmountFiat = ReplenishAmountFiat,
@@ -711,6 +718,7 @@ Public Class PendingTransactionHandler
             Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
 
             Dim te = Await Crypto.SendAsync(ip.entryWallet, ip.privateKey, RefundWallet, coin, T.fromAmount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
+            If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on Refund in SendAsync", te?.LastError)
             If Not String.IsNullOrEmpty(te.TxID) Then
                 pList.Clear()
                 pList.Add(New SqlParameter("@id", dt.Rows(0).Item("id")))

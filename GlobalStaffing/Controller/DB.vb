@@ -60,6 +60,20 @@ Public Class DB
         Return DS
     End Function
 
+    Public Shared Async Function ExecuteAsync(CN As SqlConnection, text As String, params As SqlParameter()) As Task(Of Integer)
+        If CN.State <> ConnectionState.Open Then
+            Await CN.OpenAsync().ConfigureAwait(False)
+        End If
+        Try
+            Dim CM As New SqlCommand(text, CN)
+            CM.CommandType = CommandType.StoredProcedure
+            If params IsNot Nothing Then CM.Parameters.AddRange(params)
+            Return Await CM.ExecuteNonQueryAsync().ConfigureAwait(False)
+        Finally
+            CN.Close()
+        End Try
+    End Function
+
     Public Shared Function ConvertToString(CM As SqlCommand) As String
         Dim output As New StringBuilder
         output.Append(CM.CommandText)

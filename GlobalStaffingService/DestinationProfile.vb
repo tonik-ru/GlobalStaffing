@@ -29,6 +29,7 @@ Public Class DestinationProfile
         Locked = GlobalStaffing.Common.ConvertBoolean(R("locked"))
         exchangeDelay = TimeSpan.FromMinutes(GlobalStaffing.Common.ConvertInteger(R("exchangeDelay")))
         exchangeSplit = GlobalStaffing.Common.ConvertInteger(R("exchangeSplit"))
+        accountingCompanySale = GlobalStaffing.Common.ConvertString(R("accountingCompanySale"))
         Dim rows = R.GetChildRows("bankSettings")
         If rows IsNot Nothing AndAlso rows.Count > 0 Then
             BankSettings = New BankSettings(rows(0))
@@ -53,4 +54,5 @@ Public Class DestinationProfile
     Public Property BankSettings As BankSettings
     Public Property exchangeDelay As TimeSpan
     Public Property exchangeSplit As Integer
+    Public Property accountingCompanySale As String
 End Class

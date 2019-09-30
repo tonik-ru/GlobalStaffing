@@ -8,12 +8,17 @@ Imports GlobalStaffingService
 Public Class RefundWalletHandler
     Inherits HandlerBase
 
+    Private Property Profiles As List(Of DestinationProfile)
+
     Protected Overrides Async Function RunAsync() As Task
         Dim currentTransaction As Transaction = Nothing
         Dim lastException As Exception = Nothing
         Try
             If StartDate > Now Then Return
             If String.IsNullOrEmpty(RefundWallet) Then Return
+
+            Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
+            Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
 
             If PendingTransactionHandler.isEthReplenishmentAvailable Then
                 Dim txRepl = Await PendingTransactionHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, RefundWallet, FiatCode, 0).ConfigureAwait(False)
@@ -137,6 +142,7 @@ Public Class RefundWalletHandler
     Private Async Function RefundStep1(tx As Transaction) As Task
         Dim Coin = Coins.FirstOrDefault(Function(x) x.CoinCode = tx.fromCoinCode)
         Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(RefundWallet, RefundWalletPrivateKey, IncomingAddress, Coin, tx.fromAmount * CDec(Math.Pow(10, Coin.Decimals)), Nothing).ConfigureAwait(False)
+        If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on Refund Step 1 in SendAsync", te?.LastError)
         If Not String.IsNullOrEmpty(te.TxID) Then
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@id", tx.id))
@@ -153,6 +159,33 @@ Public Class RefundWalletHandler
         Dim Coin = Coins.FirstOrDefault(Function(x) x.CoinCode = tx.fromCoinCode)
         Dim status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(tx.refundTxID, Coin).ConfigureAwait(False)
         If status <> 4 Then
+            If status = 2 Then
+                Dim newInvoice As New GlobalStaffing.Invoice() With {
+                    .ID = -1,
+                    .Items = New List(Of GlobalStaffing.InvoiceItem),
+                    .Discount = 0,
+                    .ExchangeFee = 0,
+                    .NetworkFee = 0,
+                    .Tax = 0,
+                    .Shipping = 0,
+                    .Memo = ""}
+                newInvoice.Items.Add(New GlobalStaffing.InvoiceItem() With {
+                                     .ID = -1,
+                                     .Item = "Refund USD to " + Coin.CoinCode,
+                                     .Description = "",
+                                     .Price = tx.fromAmountFiat,
+                                     .Qty = 1})
+                Await newInvoice.SaveAsync(CN, CustomerID, 1, tx.id).ConfigureAwait(False)
+                newInvoice.ID = -1
+                newInvoice.Items(0).ID = -1
+                Await newInvoice.SaveAsync(CN, CustomerID, 2, tx.id).ConfigureAwait(False)
+                Dim P = Profiles.FirstOrDefault(Function(x) x.ID = tx.profileID)
+                If Not String.IsNullOrEmpty(P?.accountingCompanySale) Then
+                    newInvoice.ID = -1
+                    newInvoice.Items(0).ID = -1
+                    Await newInvoice.SaveAsync(CN, CustomerID, 3, tx.id).ConfigureAwait(False)
+                End If
+            End If
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@id", tx.id))
             pList.Add(New SqlParameter("@customerID", CustomerID))

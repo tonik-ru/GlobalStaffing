@@ -3,6 +3,9 @@ Imports Nethereum.Contracts
 Imports Nethereum.StandardTokenEIP20.ContractDefinition
 
 Public Class TransferEvent
+    Public Sub New(err As Exception)
+        LastError = err
+    End Sub
     Public Sub New(coin As CryptoCoin, ev As EventLog(Of TransferEventDTO))
         Me.Coin = coin
         Me.From = ev.Event.From
@@ -31,4 +34,5 @@ Public Class TransferEvent
     Public Property Amount As Decimal
     Public Property BlockNumber As BigInteger
     Public Property TxID As String
+    Public Property LastError As Exception
 End Class

@@ -8,57 +8,177 @@ Public Class DailyAgreementHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-
-            Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactionsForAgreement", New SqlClient.SqlParameter() {}).ConfigureAwait(False)
-            For Each R As DataRow In dt.Rows
-                Dim customerID As Integer = GlobalStaffing.Common.ConvertInteger(R("customerID"))
-                Dim createDate As Date = GlobalStaffing.Common.ConvertDate(R("createDate"))
-                Dim agreementTriggerID As Integer = GlobalStaffing.Common.ConvertInteger(R("triggerID"))
-                Dim triggerURL As String = GlobalStaffing.Common.ConvertString(R("url")) 'https://hooks.zapier.com/hooks/catch/12661/obu4qck/
-                Dim SignerName As String = GlobalStaffing.Common.ConvertString(R("company"))
-                Dim SignerEmail As String = GlobalStaffing.Common.ConvertString(R("emailAddress"))
-                Dim amount As Decimal = GlobalStaffing.Common.ConvertDecimal(R("amount"))
-
-                Dim dtUS As String = createDate.ToString("MM.dd.yyyy")
-                Dim dtUA As String = createDate.ToString("dd.MM.yyyy")
-
-                Dim pList As New List(Of SqlParameter)
-                Dim CoinAmount As Decimal = Math.Floor(amount * 100) / 100
-                Dim usd As Decimal = Math.Floor(CoinAmount * GlobalStaffing.Common.ConvertDecimal(R("ratio")) * 100) / 100 '0.011
-                pList.Add(New SqlParameter("@amount", CoinAmount))
-                pList.Add(New SqlParameter("@source", 1))
-                pList.Add(New SqlParameter("@type", 3))
-                pList.Add(New SqlParameter("@customerID", customerID))
-                pList.Add(New SqlParameter("@agreementTriggerID", agreementTriggerID))
-                dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spCreateAgreement", pList.ToArray()).ConfigureAwait(False)
-
-                Dim agreementID = dt.Rows(0).Item("id")
-                Dim counterID = dt.Rows(0).Item("counterID")
-
-                Dim url As String = triggerURL & "?name=" & SignerName & "&email=" & SignerEmail & "&number=" & counterID & "&usd=" & usd & "&usdc=" & CoinAmount & "&dt1=" & dtUA & "&dt2=" & dtUS
-                Dim wc As New Net.WebClient
-                Dim resp = wc.DownloadString(url)
-                Dim ser As New JavaScriptSerializer()
-                Dim o As Object = ser.DeserializeObject(resp)
-                If TypeOf o Is Generic.Dictionary(Of String, Object) Then
-                    Dim d = CType(o, Generic.Dictionary(Of String, Object))
-                    If d("status") = "success" Then
-                        Dim id As String = d("id")
-
-                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)}).ConfigureAwait(False)
-                    Else
-                        Throw New Exception($"Agreement was not saved successfully ({url})")
-                    End If
-                Else
-                    Throw New Exception($"Agreement was not saved. webhook interrupted ({url})")
-                End If
-                pList.Clear()
-                pList.Add(New SqlParameter("@customerID", customerID))
-                pList.Add(New SqlParameter("@agreementID", agreementID))
-                pList.Add(New SqlParameter("@triggerID", agreementTriggerID))
-                pList.Add(New SqlParameter("@createDate", createDate))
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateTransactionsforDailyAgreement", pList.ToArray()).ConfigureAwait(False)
+            Dim ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactionsForAgreement", New SqlClient.SqlParameter() {}).ConfigureAwait(False)
+            Dim Transactions = Enumerable.Repeat(New With {.T = New Transaction, .customerID = 0, .dt = Now, .agreementTriggerID = 0, .url = "", .signerName = "", .SignerEmail = "", .agreementAmount = 0D, .Ratio = 0D}, 0).ToList()
+            Dim Agreements = Enumerable.Repeat(New With {.customerID = 0, .agreementID = 0, .Sum = 0D, .Amount = 0D}, 0).ToList()
+            For Each R As DataRow In ds.Tables(1).Rows
+                Transactions.Add(New With {.T = New Transaction(CN, R),
+                                 .customerID = GlobalStaffing.Common.ConvertInteger(R("customerID")),
+                                 .dt = GlobalStaffing.Common.ConvertDate(R("createDate")),
+                                 .agreementTriggerID = GlobalStaffing.Common.ConvertInteger(R("triggerID")),
+                                 .url = GlobalStaffing.Common.ConvertString(R("url")),
+                                 .signerName = GlobalStaffing.Common.ConvertString(R("signerName")),
+                                 .SignerEmail = GlobalStaffing.Common.ConvertString(R("emailAddress")),
+                                 .agreementAmount = GlobalStaffing.Common.ConvertDecimal(R("agreementAmount")),
+                                 .Ratio = GlobalStaffing.Common.ConvertDecimal(R("ratio"))})
             Next
+            For Each R As DataRow In ds.Tables(2).Rows
+                Agreements.Add(New With {.customerID = GlobalStaffing.Common.ConvertInteger(R("customerID")),
+                            .agreementID = GlobalStaffing.Common.ConvertInteger(R("agreementID")),
+                            .Sum = GlobalStaffing.Common.ConvertDecimal(R("s")),
+                            .Amount = GlobalStaffing.Common.ConvertDecimal(R("a"))})
+            Next
+
+            For Each Transaction In Transactions
+                Dim unassignedAmount As Decimal = Transaction.T.fromAmountFiat - Transaction.agreementAmount
+                If unassignedAmount > 0 Then
+                    For Each A In Agreements.Where(Function(x) x.customerID = Transaction.customerID)
+                        Dim availableAmount As Decimal = A.Amount - A.Sum
+                        If availableAmount > 0 Then
+                            If unassignedAmount <= availableAmount Then 'whole transaction fits into signed agreement
+                                Dim pList As New List(Of SqlParameter)
+                                pList.Add(New SqlParameter("@transactionID", Transaction.T.id))
+                                pList.Add(New SqlParameter("@agreementID", A.agreementID))
+                                pList.Add(New SqlParameter("@amount", unassignedAmount))
+                                Await GlobalStaffing.DB.ExecuteAsync(CN, "spUpdateTransactionAgreement", pList.ToArray()).ConfigureAwait(False)
+                                Transaction.agreementAmount += unassignedAmount
+                                A.Sum += unassignedAmount
+                                unassignedAmount = 0
+                                Exit For
+                            Else
+                                Dim pList As New List(Of SqlParameter)
+                                pList.Add(New SqlParameter("@transactionID", Transaction.T.id))
+                                pList.Add(New SqlParameter("@agreementID", A.agreementID))
+                                pList.Add(New SqlParameter("@amount", availableAmount))
+                                Await GlobalStaffing.DB.ExecuteAsync(CN, "spUpdateTransactionAgreement", pList.ToArray()).ConfigureAwait(False)
+                                Transaction.agreementAmount += availableAmount
+                                A.Sum += availableAmount
+                                unassignedAmount -= availableAmount
+                            End If
+                        End If
+                    Next
+
+                End If
+            Next
+
+            Dim groupped = Transactions.Where(Function(x) x.T.fromAmountFiat > x.agreementAmount).GroupBy(Function(x) New With {Key .createDate = x.T.createDate.Date, Key .customerID = x.customerID, Key .triggerID = x.agreementTriggerID, Key .url = x.url, Key .signerName = x.signerName, Key .SignerEmail = x.SignerEmail})
+            For Each g In groupped
+                Dim amount = g.Sum(Function(x) x.T.fromAmountFiat - x.agreementAmount)
+                If amount > 0 Then
+
+                    Dim dtUS As String = g.Key.createDate.ToString("MM.dd.yyyy")
+                    Dim dtUA As String = g.Key.createDate.ToString("dd.MM.yyyy")
+
+                    Dim pList As New List(Of SqlParameter)
+                    Dim CoinAmount As Decimal = Math.Floor(amount * 100) / 100
+
+                    Dim usd As Decimal = Math.Floor(CoinAmount * g.Single.Ratio * 100) / 100
+                    pList.Add(New SqlParameter("@amount", CoinAmount))
+                    pList.Add(New SqlParameter("@source", 1))
+                    pList.Add(New SqlParameter("@type", 3))
+                    pList.Add(New SqlParameter("@customerID", g.Key.customerID))
+                    pList.Add(New SqlParameter("@agreementTriggerID", g.Key.triggerID))
+                    Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spCreateAgreement", pList.ToArray()).ConfigureAwait(False)
+                    Dim agreementID = dt.Rows(0).Item("id")
+                    Dim counterID = dt.Rows(0).Item("counterID")
+                    Dim url As String = g.Key.url & "?name=" & g.Key.signerName & "&email=" & g.Key.SignerEmail & "&number=" & counterID & "&usd=" & usd & "&usdc=" & CoinAmount & "&dt1=" & dtUA & "&dt2=" & dtUS
+                    Dim wc As New Net.WebClient
+                    Dim resp = wc.DownloadString(url)
+                    Dim ser As New JavaScriptSerializer()
+                    Dim o As Object = ser.DeserializeObject(resp)
+                    If TypeOf o Is Generic.Dictionary(Of String, Object) Then
+                        Dim d = CType(o, Generic.Dictionary(Of String, Object))
+                        If d("status") = "success" Then
+                            Dim id As String = d("id")
+
+                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)}).ConfigureAwait(False)
+                        Else
+                            Throw New Exception($"Agreement was not saved successfully ({url})")
+                        End If
+                    Else
+                        Throw New Exception($"Agreement was not saved. webhook interrupted ({url})")
+                    End If
+
+                    For Each T In g
+                        pList.Clear()
+                        pList.Add(New SqlParameter("@transactionID", T.T.id))
+                        pList.Add(New SqlParameter("@agreementID", agreementID))
+                        pList.Add(New SqlParameter("@amount", T.T.fromAmountFiat - T.agreementAmount))
+                        Await GlobalStaffing.DB.ExecuteAsync(CN, "spUpdateTransactionAgreement", pList.ToArray()).ConfigureAwait(False)
+                    Next
+
+                End If
+            Next
+
+
+            'For Each R As DataRow In ds.Tables(0).Rows
+            '    Dim customerID As Integer = GlobalStaffing.Common.ConvertInteger(R("customerID"))
+            '    Dim createDate As Date = GlobalStaffing.Common.ConvertDate(R("createDate"))
+            '    Dim agreementTriggerID As Integer = GlobalStaffing.Common.ConvertInteger(R("triggerID"))
+            '    Dim triggerURL As String = GlobalStaffing.Common.ConvertString(R("url")) 'https://hooks.zapier.com/hooks/catch/12661/obu4qck/
+            '    Dim SignerName As String = GlobalStaffing.Common.ConvertString(R("company"))
+            '    Dim SignerEmail As String = GlobalStaffing.Common.ConvertString(R("emailAddress"))
+            '    Dim amount As Decimal = GlobalStaffing.Common.ConvertDecimal(R("amount"))
+            '    'Dim iLst = Refunds.Take(0).ToList
+            '    'If Refunds.Count > 0 Then
+            '    '    For i As Integer = 0 To Refunds.Count - 1
+            '    '        If Refunds(i).customerID = customerID AndAlso amount > Refunds(i).amount Then
+            '    '            iLst.Add(Refunds(i))
+            '    '            amount -= Refunds(i).amount
+            '    '        End If
+            '    '    Next
+            '    '    For Each item In iLst
+            '    '        Refunds.Remove(item)
+            '    '    Next
+            '    'End If
+
+            '    Dim dtUS As String = createDate.ToString("MM.dd.yyyy")
+            '    Dim dtUA As String = createDate.ToString("dd.MM.yyyy")
+
+            '    Dim pList As New List(Of SqlParameter)
+            '    Dim CoinAmount As Decimal = amount
+            '    Dim usd As Decimal = CoinAmount * GlobalStaffing.Common.ConvertDecimal(R("ratio")) '0.011
+            '    pList.Add(New SqlParameter("@amount", CoinAmount))
+            '    pList.Add(New SqlParameter("@source", 1))
+            '    pList.Add(New SqlParameter("@type", 3))
+            '    pList.Add(New SqlParameter("@customerID", customerID))
+            '    pList.Add(New SqlParameter("@agreementTriggerID", agreementTriggerID))
+            '    Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spCreateAgreement", pList.ToArray()).ConfigureAwait(False)
+
+            '    Dim agreementID = dt.Rows(0).Item("id")
+            '    Dim counterID = dt.Rows(0).Item("counterID")
+
+            '    Dim url As String = triggerURL & "?name=" & SignerName & "&email=" & SignerEmail & "&number=" & counterID & "&usd=" & usd & "&usdc=" & CoinAmount & "&dt1=" & dtUA & "&dt2=" & dtUS
+            '    Dim wc As New Net.WebClient
+            '    Dim resp = wc.DownloadString(url)
+            '    Dim ser As New JavaScriptSerializer()
+            '    Dim o As Object = ser.DeserializeObject(resp)
+            '    If TypeOf o Is Generic.Dictionary(Of String, Object) Then
+            '        Dim d = CType(o, Generic.Dictionary(Of String, Object))
+            '        If d("status") = "success" Then
+            '            Dim id As String = d("id")
+
+            '            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)}).ConfigureAwait(False)
+            '        Else
+            '            Throw New Exception($"Agreement was not saved successfully ({url})")
+            '        End If
+            '    Else
+            '        Throw New Exception($"Agreement was not saved. webhook interrupted ({url})")
+            '    End If
+            '    pList.Clear()
+            '    pList.Add(New SqlParameter("@customerID", customerID))
+            '    pList.Add(New SqlParameter("@agreementID", agreementID))
+            '    pList.Add(New SqlParameter("@triggerID", agreementTriggerID))
+            '    pList.Add(New SqlParameter("@createDate", createDate))
+            '    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateTransactionsforDailyAgreement", pList.ToArray()).ConfigureAwait(False)
+            '    'If iLst.Count > 0 Then
+            '    '    pList.Clear()
+            '    '    pList.Add(New SqlParameter("@customerID", customerID))
+            '    '    pList.Add(New SqlParameter("@agreementID", agreementID))
+            '    '    pList.Add(New SqlParameter("@IDs", String.Join(",", iLst.Select(Function(x) x.id.ToString))))
+            '    '    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateRefundsforDailyAgreement", pList.ToArray()).ConfigureAwait(False)
+            '    'End If
+            'Next
         Catch ex As Exception
             Logger.Log("DailyAgreementHandler.RunAsync", ex)
         End Try
