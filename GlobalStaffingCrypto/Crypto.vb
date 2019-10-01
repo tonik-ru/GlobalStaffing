@@ -2,16 +2,22 @@
 Imports GlobalStaffingCrypto
 
 Public Class Crypto
+    Public Shared Async Function GetTransactionHistoryAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, endDate As Date) As Task(Of List(Of TransferEvent))
+        If True Then 'replace with check for ethereum blockchain
+            Return Await Eth.GetTransactionHistoryAsync(incomingAddress, coins, startDate, endDate).ConfigureAwait(False)
+        End If
+        Return Nothing
+    End Function
     Public Shared Async Function GetNewTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0) As Task(Of List(Of TransferEvent))
         If True Then 'replace with check for ethereum blockchain
-            Return Await Eth.GetNewTransactionsAsync(incomingAddress, coins, startDate, startBlock)
+            Return Await Eth.GetNewTransactionsAsync(incomingAddress, coins, startDate, startBlock).ConfigureAwait(False)
         End If
         Return Nothing
     End Function
 
     Public Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String) As Task(Of TransferEvent)
         If True Then 'replace with check for ethereum blockchain
-            Return Await Eth.SendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed)
+            Return Await Eth.SendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
         End If
         Return Nothing
     End Function
@@ -22,27 +28,27 @@ Public Class Crypto
 
     Public Shared Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin) As Task(Of BigInteger)
         If True Then 'replace with check for ethereum blockchain
-            Return Await Eth.GetBalanceAsync(incomingAddress, coin)
+            Return Await Eth.GetBalanceAsync(incomingAddress, coin).ConfigureAwait(False)
         End If
         Return Nothing
     End Function
 
     Public Shared Async Function GetCoinDecimalsAsync(coin As CryptoCoin) As Task
         If True Then 'replace with check for ethereum blockchain
-            Await Eth.GetDecimalsAsync(coin)
+            Await Eth.GetDecimalsAsync(coin).ConfigureAwait(False)
         End If
     End Function
 
     Public Shared Async Function GetEstimateTransactionFeeAsync(toAddress As String, coin As CryptoCoin, amount As Decimal) As Task(Of BigInteger)
         If True Then 'replace with check for ethereum blockchain
-            Return Await Eth.GetEstimateTransactionFeeAsync(toAddress, coin, amount)
+            Return Await Eth.GetEstimateTransactionFeeAsync(toAddress, coin, amount).ConfigureAwait(False)
         End If
         Return Nothing
     End Function
 
     Public Shared Async Function GetTransactionStatusAsync(txID As String, coin As CryptoCoin) As Task(Of Integer)
         If True Then
-            Return Await Eth.GetTransactionStatusAsync(txID, coin)
+            Return Await Eth.GetTransactionStatusAsync(txID, coin).ConfigureAwait(False)
         End If
         Return Nothing
     End Function
