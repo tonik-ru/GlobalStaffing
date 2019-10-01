@@ -156,19 +156,24 @@ Public Class Transactions
 
                 output.AppendLine("Date,Type,Invoice,PO,Receipient,Status,From,To,Coin,Note,TxID")
                 For Each R As DataRow In DT.Rows
-                    output.AppendLine(
-                        CSVReady(R("createDate").ToString) & "," &
-                        CSVReady(SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value) & "," &
-                        CSVReady(R("invoice").ToString) & "," &
-                        CSVReady(R("PO").ToString) & "," &
-                        CSVReady(R("name").ToString) & "," &
-                        CSVReady(SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value) & "," &
-                        CSVReady(Val(R("fromAmountFiat").ToString)) & "," &
-                        CSVReady(Val(R("toAmountFiat").ToString)) & "," &
-                        CSVReady(R("toAmount").ToString & " " & R("toCoinCode").ToString) & "," &
-                        CSVReady(R("notes").ToString) & "," &
-                        CSVReady(R("txID").ToString)
-                    )
+                    Select Case R("Type")
+                        Case 1, 5, 6, 7
+                            output.AppendLine(
+                                CSVReady(R("createDate").ToString) & "," &
+                                CSVReady(SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value) & "," &
+                                CSVReady(R("invoice").ToString) & "," &
+                                CSVReady(R("PO").ToString) & "," &
+                                CSVReady(R("name").ToString) & "," &
+                                CSVReady(SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value) & "," &
+                                CSVReady(Val(R("fromAmountFiat").ToString)) & "," &
+                                CSVReady(Val(R("toAmountFiat").ToString)) & "," &
+                                CSVReady(R("toAmount").ToString & " " & R("toCoinCode").ToString) & "," &
+                                CSVReady(R("notes").ToString) & "," &
+                                CSVReady(R("txID").ToString)
+                            )
+                        Case Else
+                            'ignore fees and refunds
+                    End Select
                 Next
         End Select
 
@@ -374,9 +379,9 @@ Public Class Transactions
                     If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(3," & Val(R("externalSalesInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Sales Invoice</a>", "") &
                     If(U.AllowInternalInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(4," & Val(R("internalInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Internal Invoice</a>", "") &
                     "                            <hr/>" &
-                    If(R("txID").ToString <> "", "<a href = ""https://etherscan.io/tx/" & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
+                    If(R("txID").ToString <> "", "<a href = """ & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/tx/", "https://etherscan.io/tx/") & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
                     "                            <a href = 'https://etherscan.io/address/" & R("fromWallet") & "' target='_blank'>Source Wallet</a>" &
-                    If(ExchangeID = TokensExchangeService.Exchange.None AndAlso ExchangeID = TokensExchangeService.Exchange.BitPay, " <a href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>", "") &
+                    If(R("toCoinCode").ToString = "BTC", " <a href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>", "") &
                     "                        </div>" &
                     "                    </div>" &
                     "                </td>" &
