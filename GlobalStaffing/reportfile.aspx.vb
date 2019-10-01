@@ -4,7 +4,11 @@ Public Class reportfile
     Inherits PageBase
 
     Private Function CSVReady(Text As String) As String
-        Return """" & Text.Replace("""", """""").Replace(vbCr, " ").Replace(vbLf, " ") & """"
+        If String.IsNullOrEmpty(Text) Then
+            Return """" & """"
+        Else
+            Return """" & Text.Replace("""", """""").Replace(vbCr, " ").Replace(vbLf, " ") & """"
+        End If
     End Function
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
@@ -14,6 +18,8 @@ Public Class reportfile
             Dim filename As String
 
             Response.Clear()
+            Response.ClearHeaders()
+            Response.ClearContent()
 
             If Request.QueryString("a") <> "1cUE6kjEzD4nTOL8qyw1Rwrv7rv9yjVdYVcGpCFDZ" AndAlso Request.QueryString("a") <> "0cUE6kjEzD4nTOL8qyw1Rwrv7rv9yjVdYVcGpCFDZ" Then
                 Response.Write("something wrong")
@@ -33,14 +39,17 @@ Public Class reportfile
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@fromDt", fromDt))
             params.Add(New SqlParameter("@toDt", toDt))
-            Dim DS As DataSet = DB.ExecuteDS(CN, "spAccountingReport", params.ToArray)
 
             If Request.QueryString("a") = "0cUE6kjEzD4nTOL8qyw1Rwrv7rv9yjVdYVcGpCFDZ" Then
+                params.Add(New SqlParameter("@reportID", 2))
+                Dim DS As DataSet = DB.ExecuteDS(CN, "spAccountingReport", params.ToArray)
                 ReportDifferences(output, DS, fromDt, toDt)
             Else
+                params.Add(New SqlParameter("@reportID", 1))
+                Dim DS As DataSet = DB.ExecuteDS(CN, "spAccountingReport", params.ToArray)
                 output.AppendLine("Date,Type,Invoice,Sender,Sender Wallet,Profile,Receipient,Receipient Wallet,From,To,Fees,Note,TxID,Agreement,Agreement Name")
 
-                For Each R As DataRow In DS.Tables(0).Select
+                For Each R As DataRow In DS.Tables(0).Rows
                     output.AppendLine(
                     CSVReady(R("createDate").ToString) & "," &
                     CSVReady(R("type").ToString) & "," &
@@ -64,17 +73,19 @@ Public Class reportfile
             If output.Length > 0 Then
                 Response.Buffer = True
                 Response.AddHeader("Content-Length", output.Length)
-                Response.AddHeader("content-disposition", "attachment;filename=" & filename)
+                Response.AddHeader("content-disposition", "attachment; filename=" & filename)
+                Response.AddHeader("Pragma", "public")
                 Response.Charset = ""
                 Response.ContentType = "text/csv" '"application/text"
                 Response.Output.Write(output.ToString)
                 Response.Flush()
-                Response.End()
+                HttpContext.Current.ApplicationInstance.CompleteRequest()
             Else
                 Response.Write("nothing to show")
             End If
 
         Catch ex As Exception
+            Response.Write(ex.ToString)
             Response.Write("ERROR")
         End Try
 

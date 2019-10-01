@@ -376,8 +376,14 @@ Public Class Eth
         Dim TransferEvents As New List(Of TransferEvent)
 
         Dim changes As New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
-        changes.AddRange(Await GetTransactionsAsync(incomingAddress, startBlock, coin, web3, endBlock - startBlock + 1).ConfigureAwait(False))
-        changes.AddRange(Await GetIncomingTransactionsAsync(incomingAddress, startBlock, coin, web3, endBlock - startBlock + 1).ConfigureAwait(False))
+        Dim list As List(Of EventLog(Of TransferEventDTO)) = Await GetTransactionsAsync(incomingAddress, startBlock, coin, web3, endBlock - startBlock + 1).ConfigureAwait(False)
+        If list IsNot Nothing Then
+            changes.AddRange(list)
+        End If
+        list = Await GetIncomingTransactionsAsync(incomingAddress, startBlock, coin, web3, endBlock - startBlock + 1).ConfigureAwait(False)
+        If list IsNot Nothing Then
+            changes.AddRange(list)
+        End If
         If changes.Count > 0 Then
             changes.ForEach(Sub(y) TransferEvents.Add(New TransferEvent(coin, y)))
         End If

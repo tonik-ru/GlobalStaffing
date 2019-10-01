@@ -156,9 +156,8 @@ Public Class Transactions
 
                 output.AppendLine("Date,Type,Invoice,PO,Receipient,Status,From,To,Coin,Note,TxID")
                 For Each R As DataRow In DT.Rows
-                    Select Case R("Type")
-                        Case 1, 5, 6, 7
-                            output.AppendLine(
+
+                    output.AppendLine(
                                 CSVReady(R("createDate").ToString) & "," &
                                 CSVReady(SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value) & "," &
                                 CSVReady(R("invoice").ToString) & "," &
@@ -171,9 +170,7 @@ Public Class Transactions
                                 CSVReady(R("notes").ToString) & "," &
                                 CSVReady(R("txID").ToString)
                             )
-                        Case Else
-                            'ignore fees and refunds
-                    End Select
+
                 Next
         End Select
 
