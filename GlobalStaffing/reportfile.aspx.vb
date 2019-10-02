@@ -154,10 +154,13 @@ Public Class reportfile
                     CSVReady(ev.To) & "," &
                     CSVReady((ev.Amount / Math.Pow(10, ev.Coin.Decimals)).ToString) & "," &
                     CSVReady((ev.Amount / Math.Pow(10, ev.Coin.Decimals)).ToString) & "," &
+                    CSVReady((ev.Amount / Math.Pow(10, ev.Coin.Decimals)).ToString) & "," &
                     "," &
                     "," &
                     CSVReady(ev.BlockNumber.ToString) & "," &
                     CSVReady(ev.TxID) & "," &
+                    CSVReady(ev.TxID) & "," &
+                    ","
                     ","
                 )
         Next
