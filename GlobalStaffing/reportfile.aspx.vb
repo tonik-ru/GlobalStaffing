@@ -128,7 +128,7 @@ Public Class reportfile
                     CSVReady(R("toWallet").ToString) & "," &
                     CSVReady(R("fromAmount").ToString) & "," &
                     CSVReady(R("toAmount").ToString) & "," &
-                    CSVReady(ev?.Amount / CDec(Math.Pow(10, ev?.Coin.Decimals)).ToString) & "," &
+                    CSVReady(If(ev Is Nothing, "", (ev.Amount / CDec(Math.Pow(10, ev.Coin.Decimals))).ToString)) & "," &
                     CSVReady(R("fees").ToString) & "," &
                     CSVReady(R("notes").ToString) & "," &
                     CSVReady(ev?.BlockNumber.ToString) & "," &
