@@ -101,11 +101,22 @@ Public Class reportfile
             Events = GlobalStaffingCrypto.Crypto.GetTransactionHistoryAsync(entryWallet, coins, toDt.Date, fromDt.AddDays(1).Date).GetAwaiter().GetResult()
         End If
 
-        output.AppendLine("Date,Type,Invoice,Sender,Sender Wallet,Profile,Receipient,Receipient Wallet,From,To,Fees,Note,Block,TxID,Agreement,Agreement Name")
+        output.AppendLine("Date,Type,Invoice,Sender,Sender Wallet,Profile,Receipient,Receipient Wallet,From,To,Amount,Fees,Note,Block,TxID,matched TxID,possible TxID,Agreement,Agreement Name")
 
         For Each R As DataRow In DS.Tables(0).Select
             Dim txID As String = R("txID").ToString
             Dim ev = Events.FirstOrDefault(Function(x) x.TxID = txID)
+            Dim dt As Date = Common.ConvertDate(R("createDate"))
+            Dim fromAmount = Math.Abs(Common.ConvertDecimal(R("fromAmount")))
+            Dim matchDT = TimeZoneInfo.ConvertTimeToUtc(dt).AddMinutes(15)
+            Dim possibleDT = TimeZoneInfo.ConvertTimeToUtc(dt).AddHours(2)
+            Dim matches = Events.Where(Function(x) (x.Amount / CDec(Math.Pow(10, x.Coin.Decimals))) = fromAmount AndAlso matchDT >= x.BlockDate)
+            If ev Is Nothing Then
+                If matches.Count = 1 Then
+                    ev = matches.First
+                End If
+            End If
+            Dim possible = String.Join(" ", Events.Where(Function(x) Not x.Equals(ev) AndAlso x.Coin IsNot Nothing AndAlso (x.Amount / CDec(Math.Pow(10, x.Coin.Decimals))) = fromAmount AndAlso possibleDT >= x.BlockDate).Select(Function(y) y.TxID))
             output.AppendLine(
                     CSVReady(R("createDate").ToString) & "," &
                     CSVReady(R("type").ToString) & "," &
@@ -117,10 +128,13 @@ Public Class reportfile
                     CSVReady(R("toWallet").ToString) & "," &
                     CSVReady(R("fromAmount").ToString) & "," &
                     CSVReady(R("toAmount").ToString) & "," &
+                    CSVReady(ev?.Amount / CDec(Math.Pow(10, ev?.Coin.Decimals)).ToString) & "," &
                     CSVReady(R("fees").ToString) & "," &
                     CSVReady(R("notes").ToString) & "," &
                     CSVReady(ev?.BlockNumber.ToString) & "," &
                     CSVReady(R("txID").ToString) & "," &
+                    CSVReady(ev?.TxID) & "," &
+                    CSVReady(possible) & "," &
                     CSVReady(R("agreement").ToString) & "," &
                     CSVReady(R("filename").ToString)
                 )

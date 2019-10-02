@@ -385,7 +385,7 @@ Public Class Eth
             changes.AddRange(list)
         End If
         If changes.Count > 0 Then
-            changes.ForEach(Sub(y) TransferEvents.Add(New TransferEvent(coin, y)))
+            changes.ForEach(Sub(y) TransferEvents.Add(New TransferEvent(coin, y, GetBlockDateAsync(web3, y.Log.BlockNumber).GetAwaiter().GetResult())))
         End If
         Return TransferEvents
     End Function

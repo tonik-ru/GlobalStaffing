@@ -13,6 +13,17 @@ Public Class TransferEvent
         Me.Amount = CDec(ev.Event.Value)
         Me.BlockNumber = ev.Log.BlockNumber.Value
         Me.TxID = ev.Log.TransactionHash
+        Me.BlockDate = Date.MinValue
+    End Sub
+
+    Public Sub New(coin As CryptoCoin, ev As EventLog(Of TransferEventDTO), dt As Date)
+        Me.Coin = coin
+        Me.From = ev.Event.From
+        Me.To = ev.Event.To
+        Me.Amount = CDec(ev.Event.Value)
+        Me.BlockNumber = ev.Log.BlockNumber.Value
+        Me.TxID = ev.Log.TransactionHash
+        Me.BlockDate = dt
     End Sub
 
     Public Sub New(coin As CryptoCoin, receipt As Nethereum.RPC.Eth.DTOs.TransactionReceipt)
@@ -33,6 +44,7 @@ Public Class TransferEvent
     Public Property [To] As String
     Public Property Amount As Decimal
     Public Property BlockNumber As BigInteger
+    Public Property BlockDate As Date
     Public Property TxID As String
     Public Property LastError As Exception
 End Class
