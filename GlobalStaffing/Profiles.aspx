@@ -142,42 +142,6 @@
             //$(".profileBankAccWrp").remove();
         }
 
-        function changeActive(o, id, flag) {
-            setTimeout(function () {
-                if (document.querySelector(".grid_tbl_actions.active")) {
-                    document.querySelector(".grid_tbl_actions.active").classList.remove("active")
-                }
-            }, 200);
-
-            loading ? loading.classList.add("visible") : void 0;
-
-            head.ready(["jquery"], function () {
-                $.ajax({
-                    type: "POST",
-                    url: window.location.pathname + "?action=activeFlag&id=" + id + '&flag=' + flag,
-                    data: null,
-                    success: function (data) {
-                        if (flag == 0) {
-                            o.closest(".gridRow").classList.add("deactive");
-                            o.innerHTML = "Activate";
-                            o.setAttribute("onclick", "changeActive(this, " + id + ",1)");
-                        } else {
-                            o.closest(".gridRow").classList.remove("deactive");
-                            o.innerHTML = "Deactivate";
-                            o.setAttribute("onclick", "changeActive(this, " + id + ",0)");
-                        }
-                        loading ? loading.classList.remove("visible") : void 0;
-                    },
-                    error: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        var errorData = JSON.parse(data.responseText);
-                        ajaxErrorMulti(errorData, true);
-                    }
-                });
-            });
-
-        }
-
         var recSearchTmr;
         function searchRecipients() {
             clearTimeout(recSearchTmr);

@@ -94,6 +94,10 @@ Public Class DepositSchedule
                             Response.Write(BanksHTML(R, ""))
                         End If
                         Response.End()
+                    Case "activeFlag"
+                        Response.Clear()
+                        SaveDepositActiveFlag(Request.Params("id"), Request.Params("flag"))
+                        Response.End()
                 End Select
 
                 Context.Items("ajaxProcessed") = 1
@@ -103,6 +107,19 @@ Public Class DepositSchedule
             Master.ShowSystemError(ex)
         End Try
     End Sub
+
+    Private Function SaveDepositActiveFlag(ID As Integer, Flag As Integer) As Boolean
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", ID))
+        params.Add(New SqlParameter("@active", Flag))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+
+        Dim DT = DB.ExecuteDT(CN, "spSaveDepositSchedule", params.ToArray)
+        SessionBasket.DepositSchedule = Nothing
+
+        Return True
+    End Function
 
     Private Function SaveDeposit(ID As String, sendWyreID As String, fromBankID As String, toBankID As String, minBalance As String, transferAmount As String, frequency As String) As Boolean
         Dim errors As New List(Of DataItem)
