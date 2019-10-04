@@ -511,10 +511,18 @@ namespace QbOnline
                     accountId = InsertAccount(context, AccountTypeEnum.Bank, Coins, AccountClassificationEnum.Asset, CashOnHandSubType);
                 }
 
-                string salesAccountId = accounts.Find(i => string.Equals(i.Name, SaleAccount))?.Id;
-                if (string.IsNullOrEmpty(salesAccountId))
+                string salesAccountId;
+                if (!string.IsNullOrEmpty(syncOrder.Customer.AccountingCategory))
                 {
-                    salesAccountId = InsertAccount(context, AccountTypeEnum.Income, SaleAccount, AccountClassificationEnum.Asset, SalesOfProductIncomeSubType);
+                    salesAccountId = syncOrder.Customer.AccountingCategory;
+                }
+                else
+                {
+                    salesAccountId = accounts.Find(i => string.Equals(i.Name, SaleAccount))?.Id;
+                    if (string.IsNullOrEmpty(salesAccountId))
+                    {
+                        salesAccountId = InsertAccount(context, AccountTypeEnum.Income, SaleAccount, AccountClassificationEnum.Asset, SalesOfProductIncomeSubType);
+                    }
                 }
 
                 string customerId = string.Empty;
@@ -861,7 +869,7 @@ namespace QbOnline
                     Line line = new Line();
                     line.DetailType = LineDetailTypeEnum.AccountBasedExpenseLineDetail;
                     line.DetailTypeSpecified = true;
-                    line.Amount = Math.Floor((syncOrder.OrderItems.Sum(i => i.Amount) + syncOrder.Tax - syncOrder.Discount) / 100 * syncOrder.ExchangeFee *100)/ 100;
+                    line.Amount = Math.Floor((syncOrder.OrderItems.Sum(i => i.Amount) + syncOrder.Tax - syncOrder.Discount) / 100 * syncOrder.ExchangeFee * 100) / 100;
                     line.AmountSpecified = true;
                     line.Description = ExchangeFee;
 

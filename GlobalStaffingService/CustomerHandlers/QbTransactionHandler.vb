@@ -25,9 +25,7 @@ Public Class QbTransactionHandler
                 Await ProcessExpenseOrders(expenseOrders).ConfigureAwait(False)
             End If
 
-            Dim depositOrders = orders.Where(Function(order) order.TransactionType = 1 _
-                                         AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingCategory) _
-                                         AndAlso Not String.IsNullOrEmpty(order.Customer.AccountingVendor)).ToList()
+            Dim depositOrders = orders.Where(Function(order) order.TransactionType = 1).ToList()
             If depositOrders.Any() Then
                 Await ProcessDepositOrders(depositOrders).ConfigureAwait(False)
             End If
