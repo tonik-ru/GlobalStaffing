@@ -92,7 +92,7 @@ Public Class reportfile
     End Sub
 
     Private Sub ReportDifferences(output As StringBuilder, DS As DataSet, fromDt As Date, toDt As Date)
-        Dim entryWallet = DS.Tables(1).Rows(0)("entryWallet")
+        Dim entryWallet As String = DS.Tables(1).Rows(0)("entryWallet").ToString
         Dim coins = DS.Tables(2).Select.Select(Function(Row) New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
         Dim Events As List(Of GlobalStaffingCrypto.TransferEvent) = Nothing
         If fromDt <= toDt Then
@@ -118,24 +118,24 @@ Public Class reportfile
             End If
             Dim possible = String.Join(" ", Events.Where(Function(x) Not x.Equals(ev) AndAlso x.Coin IsNot Nothing AndAlso (x.Amount / CDec(Math.Pow(10, x.Coin.Decimals))) = fromAmount AndAlso possibleDT >= x.BlockDate).Select(Function(y) y.TxID))
             output.AppendLine(
-                    CSVReady(R("createDate").ToString) & "," &
-                    CSVReady(R("type").ToString) & "," &
-                    CSVReady(R("invoice").ToString) & "," &
-                    CSVReady(R("client").ToString) & "," &
-                    CSVReady(R("fromWallet").ToString) & "," &
-                    CSVReady(R("profile").ToString) & "," &
-                    CSVReady(R("receipient").ToString) & "," &
-                    CSVReady(R("toWallet").ToString) & "," &
-                    CSVReady(R("fromAmount").ToString) & "," &
-                    CSVReady(R("toAmount").ToString) & "," &
-                    CSVReady(If(ev Is Nothing, "", (ev.Amount / CDec(Math.Pow(10, ev.Coin.Decimals))).ToString)) & "," &
-                    CSVReady(R("fees").ToString) & "," &
-                    CSVReady(R("notes").ToString) & "," &
-                    CSVReady(ev?.BlockNumber.ToString) & "," &
-                    CSVReady(R("txID").ToString) & "," &
-                    CSVReady(ev?.TxID) & "," &
-                    CSVReady(possible) & "," &
-                    CSVReady(R("agreement").ToString) & "," &
+                    CSVReady(R("createDate").ToString) & " ," &
+                    CSVReady(R("type").ToString) & " ," &
+                    CSVReady(R("invoice").ToString) & " ," &
+                    CSVReady(R("client").ToString) & " ," &
+                    CSVReady(R("fromWallet").ToString) & " ," &
+                    CSVReady(R("profile").ToString) & " ," &
+                    CSVReady(R("receipient").ToString) & " ," &
+                    CSVReady(R("toWallet").ToString) & " ," &
+                    CSVReady(R("fromAmount").ToString) & " ," &
+                    CSVReady(R("toAmount").ToString) & " ," &
+                    CSVReady(If(ev Is Nothing, "", (ev.Amount / CDec(Math.Pow(10, ev.Coin.Decimals))).ToString)) & " ," &
+                    CSVReady(R("fees").ToString) & " ," &
+                    CSVReady(R("notes").ToString) & " ," &
+                    CSVReady(ev?.BlockNumber.ToString) & " ," &
+                    CSVReady(R("txID").ToString) & " ," &
+                    CSVReady(ev?.TxID) & " ," &
+                    CSVReady(possible) & " ," &
+                    CSVReady(R("agreement").ToString) & " ," &
                     CSVReady(R("filename").ToString)
                 )
             Events.Remove(ev)
@@ -144,24 +144,24 @@ Public Class reportfile
         For Each ev In Events
             If ev.Amount = 0 Then Continue For
             output.AppendLine(
-                     "," &
-                    "," &
-                    "," &
-                    "," &
-                    CSVReady(ev.From) & "," &
-                    "," &
-                    "," &
-                    CSVReady(ev.To) & "," &
-                    CSVReady((ev.Amount / Math.Pow(10, ev.Coin.Decimals)).ToString) & "," &
-                    CSVReady((ev.Amount / Math.Pow(10, ev.Coin.Decimals)).ToString) & "," &
-                    CSVReady((ev.Amount / Math.Pow(10, ev.Coin.Decimals)).ToString) & "," &
-                    "," &
-                    "," &
-                    CSVReady(ev.BlockNumber.ToString) & "," &
-                    CSVReady(ev.TxID) & "," &
-                    CSVReady(ev.TxID) & "," &
-                    ","
-                    ","
+                     " ," &
+                    " ," &
+                    " ," &
+                    " ," &
+                    CSVReady(ev.From) & " ," &
+                    " ," &
+                    " ," &
+                    CSVReady(ev.To) & " ," &
+                    CSVReady((ev.Amount / Math.Pow(10, ev.Coin.Decimals)).ToString) & " ," &
+                    CSVReady((ev.Amount / Math.Pow(10, ev.Coin.Decimals)).ToString) & " ," &
+                    CSVReady((ev.Amount / Math.Pow(10, ev.Coin.Decimals)).ToString) & " ," &
+                    " ," &
+                    " ," &
+                    CSVReady(ev.BlockNumber.ToString) & " ," &
+                    CSVReady(ev.TxID) & " ," &
+                    CSVReady(ev.TxID) & " ," &
+                    " ," &
+                    " ,"
                 )
         Next
 

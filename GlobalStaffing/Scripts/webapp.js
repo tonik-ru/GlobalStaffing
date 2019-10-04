@@ -112,7 +112,7 @@ function gridEditRow(element, id, cloneFromId, size) {
     }
     postAjax(window.location.pathname, { action: 'edit', id: id, cloneFromId: cloneFromId }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
-        content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this," + id + ")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+        content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this,\"" + id + "\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
         overlayBox.setup({
             content: content,
             width: popSize,
@@ -240,9 +240,15 @@ function disableCboBank() {
     }
 }
 
-function getProfileBankAccounts(profileID) {
+function getProfileBankAccounts(profileID, bankBox) {
     var frm = document.forms['frmEdit'];
-    document.getElementById("btnAddBank").innerHTML = "Checking...";
+    var btnAddBank = document.getElementById("btnAddBank");
+    if (btnAddBank) {
+        btnAddBank.innerHTML = "Checking...";
+    }
+    if (bankBox == null || bankBox == undefined || bankBox == '')
+        bankBox = "cboBank";
+
     if (frm) {
         head.ready(["jquery"], function () {
             $.ajax({
@@ -250,15 +256,40 @@ function getProfileBankAccounts(profileID) {
                 url: window.location.pathname + "?action=bankAccount&id=" + profileID,
                 data: $(document.forms['frmEdit']).serialize(),
                 success: function (data) {
-                    document.getElementById("btnAddBank").innerHTML = "Add New";
-                    document.getElementById("cboBank").innerHTML = data;
-                    var cboBank = document.getElementById("cboBank");
-                    var btnAddBank = document.getElementById("btnAddBank");
+                    if (btnAddBank) {
+                        btnAddBank.innerHTML = "Add New";
+                    }
+                    document.getElementById(bankBox).innerHTML = data;
+                    var cboBank = document.getElementById(bankBox);
 
                     var txtAPIkey = document.getElementById("txtAPIkey");
                     var txtSecretKey = document.getElementById("txtSecretKey");
-                    if (txtAPIkey.value != '' && txtSecretKey.value != '') {
-                        document.getElementById("btnAddBank").removeAttribute("disabled");
+
+                    if (txtAPIkey) {
+                        if (txtAPIkey.value != '' && txtSecretKey.value != '') {
+                            if (btnAddBank) {
+                                btnAddBank.removeAttribute("disabled");
+                            }
+                            if (cboBank.options.length == 1) {
+                                if (cboBank.options[0].value != "") {
+                                    cboBank.removeAttribute("disabled");
+                                } else {
+                                    cboBank.setAttribute("disabled", "disabled");
+                                }
+                            } else if (cboBank.options.length > 1) {
+                                cboBank.removeAttribute("disabled");
+                            } else {
+                                cboBank.setAttribute("disabled", "disabled");
+                            }
+                            if (btnAddBank) {
+                                btnAddBank.removeAttribute("disabled");
+                            }
+                        } else {
+                            if (btnAddBank) {
+                                btnAddBank.setAttribute("disabled", "disabled");
+                            }
+                        }
+                    } else {
                         if (cboBank.options.length == 1) {
                             if (cboBank.options[0].value != "") {
                                 cboBank.removeAttribute("disabled");
@@ -270,22 +301,15 @@ function getProfileBankAccounts(profileID) {
                         } else {
                             cboBank.setAttribute("disabled", "disabled");
                         }
-                        if (btnAddBank) {
-                            btnAddBank.removeAttribute("disabled");
-                        }
-                    } else {
-                        document.getElementById("btnAddBank").setAttribute("disabled", "disabled");
-                        if (btnAddBank) {
-                            btnAddBank.setAttribute("disabled", "disabled");
-                        }
-                    }
 
+                    }
+                        
 
                 },
                 error: function (data) {
                     var errorBox = document.getElementById("popupProfileEditError");
                     var errorData = JSON.parse(data.responseText);
-                    var cboBank = document.getElementById("cboBank");
+                    var cboBank = document.getElementById(bankBox);
                     if (errorBox) {
                         var text = "";
                         for (let i = 0; i < errorData.length; i++) {
@@ -999,4 +1023,35 @@ function isElementInViewport(el) {
         rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) && /*or $(window).height() */
         rect.right <= (window.innerWidth || document.documentElement.clientWidth) /*or $(window).width() */
     );
+}
+
+function profTestProxy(obj, boxID) {
+    var obj = obj;
+    var val = document.getElementById(boxID).value;
+    head.ready(["jquery"], function () {
+        if (val != "") {
+            obj = $(obj);
+            obj.append("<div class='inlineLoader-small'></div>");
+            obj.children("span").css({ "opacity": 0 });
+            $.ajax({
+                type: "POST",
+                url: window.location.pathname + "?action=checkProxy&value=" + val,
+                data: null,
+                success: function (data) {
+                    obj.find(".inlineLoader-small").remove();
+                    obj.children("span").css({ "opacity": 1 });
+                    if (data == 'True') {
+                        obj.find("svg").replaceWith('<svg class="icon-checkmark-round text-success"><use xlink:href="/content/icons/icons.svg#icon-checkmark-round"></use></svg>');
+                    } else {
+                        obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
+                    }
+                }, error: function (data) {
+                    obj.find(".inlineLoader-small").remove();
+                    obj.children("span").css({ "opacity": 1 });
+                    obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
+                }
+            });
+        }
+    });
+
 }

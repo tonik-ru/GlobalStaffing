@@ -182,6 +182,7 @@
                                 <a runat="server" class="dropdown-item" href="~/Recipient">Recipients</a>
                                 <a runat="server" class="dropdown-item" href="~/Profiles">Profiles</a>
                                 <a runat="server" class="dropdown-item" href="~/Schedule">Schedules</a>
+                                <a runat="server" class="dropdown-item" href="~/DepositSchedule">Deposits</a>
                             </div>
                         </div>
                         <div class="nav_item">

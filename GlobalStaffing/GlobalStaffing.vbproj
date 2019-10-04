@@ -81,10 +81,21 @@
     <Reference Include="System.Drawing.Common, Version=4.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Drawing.Common.4.5.0\lib\net461\System.Drawing.Common.dll</HintPath>
     </Reference>
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Net.Http.Formatting, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.7\lib\net45\System.Net.Http.Formatting.dll</HintPath>
+    </Reference>
     <Reference Include="System.Numerics" />
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.ServiceModel" />
     <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Web.Http, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Core.5.2.7\lib\net45\System.Web.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Http.WebHost, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.WebHost.5.2.7\lib\net45\System.Web.Http.WebHost.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Routing" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Web" />
     <Reference Include="System.Xml" />
@@ -203,6 +214,7 @@
     <Content Include="Content\icons\sort-down.svg" />
     <Content Include="Content\images\home-bannerbg.png" />
     <Content Include="Deposits.aspx" />
+    <Content Include="DepositSchedule.aspx" />
     <Content Include="Exchanges.aspx" />
     <Content Include="heartBeat.aspx" />
     <Content Include="invoiceitemtemplate.html" />
@@ -309,12 +321,20 @@
     <Compile Include="Controller\Invoice.vb" />
     <Compile Include="Controller\InvoiceItem.vb" />
     <Compile Include="Controller\NewTransfer.vb" />
+    <Compile Include="Controller\PlaidTokenController.vb" />
     <Compile Include="Controller\UserPermission.vb" />
     <Compile Include="Deposits.aspx.designer.vb">
       <DependentUpon>Deposits.aspx</DependentUpon>
     </Compile>
     <Compile Include="Deposits.aspx.vb">
       <DependentUpon>Deposits.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="DepositSchedule.aspx.designer.vb">
+      <DependentUpon>DepositSchedule.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="DepositSchedule.aspx.vb">
+      <DependentUpon>DepositSchedule.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="Exchanges.aspx.designer.vb">
@@ -512,6 +532,10 @@
     <ProjectReference Include="..\GlobalStaffingCrypto\GlobalStaffingCrypto.vbproj">
       <Project>{fe0c44e2-d944-4a6f-8e8a-d63759cdf301}</Project>
       <Name>GlobalStaffingCrypto</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\PlaidApiClient\PlaidApiClient.csproj">
+      <Project>{e92eba7a-bd45-4f44-becd-0589178922d5}</Project>
+      <Name>PlaidApiClient</Name>
     </ProjectReference>
     <ProjectReference Include="..\QbOnline\QbOnline.csproj">
       <Project>{eb22393c-e8a7-4cac-9586-882f918271d1}</Project>

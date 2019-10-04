@@ -440,7 +440,7 @@ Public Class Transfer
                     Dim addFee As Decimal = If(Profile("type") = 4, 3, 0) 'bitpay needs padding
 
                     hExchangeFee.Value = SessionBasket.CurrentVisitor.ActiveCustomer.ExchangeFee + (speed * 0.5) + addFee
-                    hNetworkFee.Value = If(Val(Profile("exchangeSplit").ToString) = 0, 2, Val(Profile("exchangeSplit").ToString) * 2)
+                    hNetworkFee.Value = If(Val(Profile("exchangeSplit").ToString) = 0, 2, Val(Profile("exchangeSplit").ToString) * 2) + If(Profile("type") = 4, 10, 0) 'bitpay needs padding
                     hMinFee.Value = If(Common.ConvertBoolean(Profile("useIntermediate")), 7, 6)
             End Select
 

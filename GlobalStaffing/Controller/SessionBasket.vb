@@ -299,6 +299,127 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Public Shared Async Function DepositScheduleAsync(CustomerID As Integer) As Threading.Tasks.Task(Of DataTable)
+        Dim DT As DataTable
+
+        Dim key As String = "depositSchedule" & CustomerID
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        DT = TryCast(cache.Retrieve(key, False), DataTable)
+
+        If DT Is Nothing Then
+            Dim doPoll As Boolean = False
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim params As New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@customerID", CustomerID))
+                    DT = Await DB.ExecuteDTAsync(CN, "spGetDepostSchedule", params.ToArray).ConfigureAwait(False)
+
+                    cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                doPoll = True
+            Catch ex As Exception
+                Throw New Exception("Error getting DepositSchedule", ex)
+            End Try
+            If doPoll Then DT = TryCast(Await PollForCachedObjAsync(key), DataTable)
+        End If
+
+        Return DT
+    End Function
+    Public Shared Property DepositSchedule() As DataTable
+        Get
+            Dim DT As DataTable = CType(Web.HttpContext.Current.Items("_DepositSchedule"), DataTable)
+            If DT IsNot Nothing Then
+                Return DT
+            End If
+
+            DT = DepositScheduleAsync(CurrentVisitor.ActiveCustomer.ID).GetAwaiter().GetResult()
+            Web.HttpContext.Current.Items("_DepositSchedule") = DT
+            Return DT
+        End Get
+        Set(value As DataTable)
+            Dim key As String = "depositSchedule" & CurrentVisitor.ActiveCustomer.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+                Web.HttpContext.Current.Items("_DepositSchedule") = Nothing
+            Else
+                cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
+            End If
+        End Set
+    End Property
+
+    Public Shared Async Function DepositSendWyreAsync(CustomerID As Integer) As Threading.Tasks.Task(Of DataSet)
+        Dim DS As DataSet
+
+        Dim key As String = "depositSendWyre" & CustomerID
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        DS = TryCast(cache.Retrieve(key, False), DataSet)
+
+        If DS Is Nothing Then
+            Dim doPoll As Boolean = False
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim params As New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@customerID", CustomerID))
+                    DS = Await DB.ExecuteDSAsync(CN, "spGetDepositSendWyre", params.ToArray).ConfigureAwait(False)
+                    DS.Tables(0).TableName = "SendWyre"
+                    DS.Tables(1).TableName = "Plaid"
+                    DS.Tables(2).TableName = "Account"
+                    DS.Relations.Add(New DataRelation("Plaid", DS.Tables("SendWyre").Columns("id"), DS.Tables("Plaid").Columns("sendWyreID")))
+                    DS.Relations.Add(New DataRelation("Account", DS.Tables("Plaid").Columns("id"), DS.Tables("Account").Columns("tokenID")))
+                    DS.RemotingFormat = SerializationFormat.Binary
+
+                    cache.Insert(key, DS, New CreatePolicy(1440, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                doPoll = True
+            Catch ex As Exception
+                Throw New Exception("Error getting DepositSendWyre", ex)
+            End Try
+            If doPoll Then DS = TryCast(Await PollForCachedObjAsync(key), DataSet)
+        End If
+
+        Return DS
+    End Function
+
+    Public Shared Property DepositSendWyre(CustomerID As Integer) As DataSet
+        Get
+            Dim DS As DataSet = CType(Web.HttpContext.Current.Items("_DepositSendWyre"), DataSet)
+            If DS IsNot Nothing Then
+                Return DS
+            End If
+
+            DS = DepositSendWyreAsync(CustomerID).GetAwaiter().GetResult()
+            Web.HttpContext.Current.Items("_DepositSendWyre") = DS
+            Return DS
+        End Get
+        Set(value As DataSet)
+            Dim key As String = "depositSendWyre" & CustomerID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+                Web.HttpContext.Current.Items("_DepositSendWyre") = Nothing
+            Else
+                cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
+            End If
+        End Set
+    End Property
+
     Public Shared Property Schedules() As DataTable
         Get
             Dim DT As DataTable = CType(Web.HttpContext.Current.Items("_Schedules"), DataTable)
@@ -398,6 +519,74 @@ Public Class SessionBasket
 
     End Function
 
+    'Public Shared Function PlaidBankAccounts() As List(Of DataItem)
+    '    Dim id As Integer = CurrentVisitor()?.ActiveCustomer?.ID
+
+    '    If id <= 0 Then
+    '        Return Nothing
+    '    End If
+
+    '    Dim accounts As List(Of DataItem) = CType(Web.HttpContext.Current.Items("PlaidBankAccounts"), List(Of DataItem))
+
+    '    If accounts IsNot Nothing Then
+    '        Return accounts
+    '    End If
+
+    '    Dim key As String = "PlaidBankAccounts" & id
+    '    Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+    '    accounts = CType(cache.Retrieve(key, False), List(Of DataItem))
+
+    '    If accounts Is Nothing Then
+    '        Try
+    '            cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+    '            Try
+    '                accounts = New List(Of DataItem)
+
+    '                Dim apiClient = New PlaidApiClient.ApiClient(PlaidTokenController.PlaidEnv, PlaidTokenController.client_id, PlaidTokenController.Secret, PlaidTokenController.PLAID_PUBLIC_KEY)
+
+    '                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetPlaidTokens", New SqlParameter() {New SqlParameter("customerID", id)})
+    '                For Each R As DataRow In DT.Rows
+    '                    Dim plaidAccounts As PlaidApiClient.Models.ListAccountsResponse = apiClient.ListAccounts(R("accessToken").ToString)
+    '                    For Each A In plaidAccounts.accounts
+    '                        Dim X As New DataItem With {.ID = A.account_id, .Value = A.name, .Value2 = A.mask, .Value3 = R("company").ToString, .Value4 = R("institutionName").ToString}
+    '                        accounts.Add(X)
+    '                    Next
+    '                Next
+
+    '                cache.Insert(key, accounts, New CreatePolicy(120, True), True, False)
+
+    '            Catch ex As Exception
+    '                Throw New Exception("Populate Cache Error", ex)
+    '            Finally
+    '                cache.Remove("lock-" & key)
+    '            End Try
+    '        Catch ex As Soss.Client.ObjectExistsException
+    '            accounts = CType(PollForCachedObj(key), List(Of DataItem))
+    '        Catch ex As Exception
+    '            Throw New Exception("Error getting PlaidBankAccounts", ex)
+    '        End Try
+    '    End If
+
+
+    '    Web.HttpContext.Current.Items("PlaidBankAccounts") = accounts
+    '    Return accounts
+
+    'End Function
+
+    'Public Shared Sub ResetPlaidBankAccounts()
+    '    Dim id As Integer = CurrentVisitor()?.ActiveCustomer?.ID
+
+    '    If id <= 0 Then
+    '        Return
+    '    End If
+
+    '    Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+    '    cache.Remove("PlaidBankAccounts" & id)
+    '    Web.HttpContext.Current.Items("PlaidBankAccounts") = Nothing
+    'End Sub
+
+
     Public Shared Sub ResetExchangeBankAccounts(APIKey As String)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         cache.Remove("ExchangeBankAccounts" & APIKey)
@@ -444,7 +633,7 @@ Public Class SessionBasket
 
                         Dim secretKey As String
 
-                        If SecretID.EndsWith("==") Then
+                        If SecretID.EndsWith("=") Then
                             Dim vault As New VaultClient.DataManager(Nothing) With {
                             .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                             .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
@@ -472,7 +661,7 @@ Public Class SessionBasket
 
 
                         For Each a As TokensExchangeService.BankAccount In res.Accounts
-                            accounts.Add(New DataItem With {.ID = a.Id, .Value = If(a.Status.ToString <> "active", "( " & a.Status & ") ", "") & a.Name})
+                            accounts.Add(New DataItem With {.ID = a.Id, .Value = If(a.Status.ToString.ToLower <> "active", "( " & a.Status & ") ", "") & a.Name, .Value2 = a.Name})
                         Next
                     End If
 

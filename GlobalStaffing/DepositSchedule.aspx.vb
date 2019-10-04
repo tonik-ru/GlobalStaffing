@@ -1,0 +1,577 @@
+﻿Imports System.Data.SqlClient
+Imports System.Web.Script.Serialization
+Imports VaultClient
+
+Public Class DepositSchedule
+    Inherits PageBase
+
+
+
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+        Try
+            If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+            If Context.Items("ajaxProcessed") = 1 Then
+                Exit Sub
+            End If
+            If String.IsNullOrEmpty(Request.Params("action")) = False Then
+                Exit Sub
+            End If
+
+
+            If Page.IsPostBack = False Then
+                If SessionBasket.DepositSchedule.Rows.Count > 0 Then
+                    hTabActive.Value = "Deposits"
+                Else
+                    hTabActive.Value = "Links"
+                End If
+            End If
+        Catch ex As Exception
+            Master.ShowSystemError(ex)
+        End Try
+
+    End Sub
+
+    Private Sub DepositSchedule_Init(sender As Object, e As EventArgs) Handles Me.Init
+        Try
+            If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            If Request.Params("action") <> "" Then
+                'ajax logic
+
+                Select Case Request.Params("action")
+                    Case "search"
+                        Dim html As String = BuildGrid(Request.Params("type"))
+                        Controls.Clear()
+                        Response.Clear()
+                        Response.Write(html)
+                    Case "edit"
+                        Response.Clear()
+                        Dim id As String = Request.Params("id")
+                        If id.StartsWith("link") Then
+                            Response.Write(BuildEditLink(id.Replace("link", "")))
+                        ElseIf id.StartsWith("deposit") Then
+                            Response.Write(BuildEditDeposit(id.Replace("deposit", "")))
+                        End If
+                        Response.End()
+                    Case "save"
+                        Response.Clear()
+                        Dim id As String = Request.Params("id")
+                        If id.StartsWith("link") Then
+                            id = id.Replace("link", "")
+                            SaveSendWyre(False, id, Request.Params("txtCompany"), Request.Params("txtProxy"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"))
+                        ElseIf id.StartsWith("deposit") Then
+                            id = id.Replace("deposit", "")
+                            SaveDeposit(id, Request.Params("cboSendWyre"), Request.Params("cboFrom"), Request.Params("cboTo"), Request.Params("txtMinBalance"), Request.Params("txtTransferAmount"), Request.Params("txtFrequency"))
+                        End If
+                        Response.End()
+                    Case "remove"
+                        Response.Clear()
+                        Dim id As String = Request.Params("id")
+                        If id.StartsWith("link") Then
+                            id = id.Replace("link", "")
+                            SaveSendWyre(True, id, Request.Params("txtCompany"), Request.Params("txtProxy"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"))
+                        ElseIf id.StartsWith("deposit") Then
+                            id = id.Replace("deposit", "")
+                            SaveDeposit(id, 0, Request.Params("cboFrom"), Request.Params("cboTo"), Request.Params("txtMinBalance"), Request.Params("txtTransferAmount"), Request.Params("txtFrequency"))
+                        ElseIf id.StartsWith("plaid") Then
+                            id = id.Replace("plaid", "")
+                            DB.ExecuteDT(CN, "spSavePlaidToken", New SqlParameter() {New SqlParameter("@id", id), New SqlParameter("@sendWyreID", 0)})
+                        End If
+                        Response.End()
+                    Case "checkProxy"
+                        Dim ret As Boolean = SessionBasket.ProxyCheck(Request.Params("value"))
+                        Response.Clear()
+                        Response.Write(ret.ToString)
+                        Response.End()
+                    Case "bankAccount"
+                        Response.Clear()
+                        If Val(Request.Params("id")) > 0 Then
+                            Dim R As DataRow = SessionBasket.DepositSendWyre(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Tables("SendWyre").Select("id=" & Request.Params("id"))(0)
+                            Response.Write(BanksHTML(R, ""))
+                        End If
+                        Response.End()
+                End Select
+
+                Context.Items("ajaxProcessed") = 1
+                Exit Sub
+            End If
+        Catch ex As Exception
+            Master.ShowSystemError(ex)
+        End Try
+    End Sub
+
+    Private Function SaveDeposit(ID As String, sendWyreID As String, fromBankID As String, toBankID As String, minBalance As String, transferAmount As String, frequency As String) As Boolean
+        Dim errors As New List(Of DataItem)
+        Dim newRow As Boolean = ID = -1
+
+        If sendWyreID <> "0" Then
+            If String.IsNullOrEmpty(sendWyreID) Then errors.Add(New DataItem With {.ID = "cboSendWyre", .Value = "SendWyre is required"})
+            If String.IsNullOrEmpty(fromBankID) Then errors.Add(New DataItem With {.ID = "cboFrom", .Value = "From Bank is required"})
+            If String.IsNullOrEmpty(toBankID) Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "To Bank is required"})
+            If String.IsNullOrEmpty(frequency) Then errors.Add(New DataItem With {.ID = "txtFrequency", .Value = "Frequency is required"})
+        End If
+
+
+        If errors.Count = 0 Then
+            Dim fromBankName As String = ""
+            Dim fromPlaidID As String = ""
+            If fromBankID <> "" AndAlso fromBankID.Contains("~") Then
+                Dim parts As String() = Split(fromBankID, "~")
+                fromBankID = parts(0)
+                fromBankName = parts(1)
+                fromPlaidID = parts(2)
+            End If
+
+            Dim toBankName As String = ""
+            If toBankID <> "" AndAlso toBankID.Contains("~") Then
+                Dim parts As String() = Split(toBankID, "~")
+                toBankID = parts(0)
+                toBankName = parts(1)
+            End If
+
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", ID))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@sendWyreID", sendWyreID))
+            params.Add(New SqlParameter("@fromPlaidTokenID", fromPlaidID))
+            params.Add(New SqlParameter("@fromBankID", fromBankID))
+            params.Add(New SqlParameter("@fromBankName", fromBankName))
+            params.Add(New SqlParameter("@toBankID", toBankID))
+            params.Add(New SqlParameter("@toBankName", toBankName))
+            params.Add(New SqlParameter("@minBalance", minBalance))
+            params.Add(New SqlParameter("@transferAmount", transferAmount))
+            params.Add(New SqlParameter("@frequency", frequency))
+
+            Dim DT = DB.ExecuteDT(CN, "spSaveDepositSchedule", params.ToArray)
+            ID = DT.Rows(0).Item("id") 'refresh if new record
+
+            SessionBasket.DepositSchedule = Nothing
+
+            If sendWyreID <> "0" Then 'not delete
+                DT = SessionBasket.DepositSchedule
+                Dim rows = DT.Select("id=" & ID)
+                If rows.Count > 0 Then
+                    Response.Write(BuildDepositGridRow(rows(0), newRow))
+                End If
+            End If
+
+            Return True
+        Else
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(errors))
+            Response.StatusCode = 300
+            Return False
+        End If
+    End Function
+
+    Private Function SaveSendWyre(Delete As Boolean, Id As Integer, Company As String, Proxy As String, APIkey As String, SecretKey As String) As Boolean
+        Dim errors As New List(Of DataItem)
+        Dim newRow As Boolean = Id = -1
+
+        If Not Delete Then
+            If String.IsNullOrEmpty(Company) Then errors.Add(New DataItem With {.ID = "txtCompany", .Value = "Company is required"})
+            If String.IsNullOrEmpty(APIkey) Then errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "API Key is required"})
+        End If
+
+
+        If errors.Count = 0 Then
+            If String.IsNullOrEmpty(SecretKey) = False Then
+                Dim vault As New DataManager(Nothing) With {
+                        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                If Id > 0 Then
+                    Dim R As DataRow = SessionBasket.DepositSendWyre(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Tables("SendWyre").Select("id = " & Id)(0)
+                    Dim extKey As String = R("sendWyreSecretKeyID").ToString
+                    If String.IsNullOrEmpty(extKey) = False Then
+                        vault.RemoveData(New StorageKey(extKey))
+                    End If
+                End If
+
+                Dim temp As IStorageKey = vault.AddString(SecretKey)
+                SecretKey = temp.EncodedKey
+            End If
+
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", Id))
+            If Not Delete Then
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            Else
+                params.Add(New SqlParameter("@customerID", 0))
+            End If
+            params.Add(New SqlParameter("@sendWyreApiKey", APIkey))
+            If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@sendWyreSecretKeyID", SecretKey))
+            params.Add(New SqlParameter("@sendWyreProxy", Proxy))
+            params.Add(New SqlParameter("@company", Company))
+
+
+            Dim DT = DB.ExecuteDT(CN, "spSaveDepositSendWyre", params.ToArray)
+            Id = DT.Rows(0).Item("id") 'refresh if new record
+
+            SessionBasket.DepositSendWyre(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
+
+            If Delete = False Then 'not delete
+                DT = SessionBasket.DepositSendWyre(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Tables("SendWyre")
+                Dim rows = DT.Select("id=" & Id)
+                If rows.Count > 0 Then
+                    Response.Write(BuildLinkGridRow(rows(0), newRow))
+                End If
+            End If
+
+            Return True
+        Else
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(errors))
+            Response.StatusCode = 300
+            Return False
+        End If
+
+
+    End Function
+
+    Public Function BuildGrid(Type As Integer) As String
+        Dim html As New StringBuilder
+
+        If Type = 1 Then 'deposit schedule
+            html.Append(
+                    "    <Table id='depositTable' Class=""cell-valignMiddle"">" &
+                    "        <thead>" &
+                    "            <th>Company</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">From</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">To</th>" &
+                    "            <th Class=""text-center d-none d-sm-table-cell"">Last Check</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Min Balance</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Amount</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Frequency</th>" &
+                    "            <th Class=""action""></th>" &
+                    "        </thead>" &
+                    "        <tbody>")
+
+            Dim DT As DataTable = SessionBasket.DepositSchedule
+            For Each R As DataRow In DT.Rows
+                html.Append(BuildDepositGridRow(R, True))
+            Next
+            html.Append(
+                    "        </tbody>" &
+                    "    </table>")
+
+        ElseIf Type = 2 Then 'sendwyre links
+            html.Append(
+                    "    <Table id='linksTable' Class=""cell-valignMiddle"">" &
+                    "        <thead>" &
+                    "            <th>Company</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">API Key</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Plaids</th>" &
+                    "            <th Class=""action""></th>" &
+                    "        </thead>" &
+                    "        <tbody>")
+
+            Dim DS As DataSet = SessionBasket.DepositSendWyre(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            For Each R As DataRow In DS.Tables("SendWyre").Rows
+                html.Append(BuildLinkGridRow(R, True))
+            Next
+
+            html.Append(
+                    "        </tbody>" &
+                    "    </table>")
+        End If
+
+        Return html.ToString
+    End Function
+    Private Function BuildLinkGridRow(R As DataRow, IncludeRow As Boolean) As String
+        Return _
+            If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
+            "                <td class='nowrap'>" & R("company").ToString & "</td>" &
+            "                <td class='nowrap'>" & R("sendWyreApiKey") & "</td>" &
+            "                <td class='nowrap'>" & R.GetChildRows("Plaid").Count & "</td>" &
+            "                <td Class=""action"">" &
+            "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
+            "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
+            "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'link" & R("id") & "', 0, 980)"">Edit</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'link" & R("id") & "')"" Class=""remove"">Remove</a>" &
+            "                        </div>" &
+            "                    </div>" &
+            "                </td>" &
+            If(IncludeRow, "</tr>", "")
+    End Function
+    Private Function BuildDepositGridRow(R As DataRow, IncludeRow As Boolean) As String
+        Return _
+            If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
+            "                <td class='nowrap'>" & R("company").ToString & "</td>" &
+            "                <td class='nowrap'>" & R("fromBankName") & "</td>" &
+            "                <td class='nowrap'>" & R("toBankName") & "</td>" &
+            "                <td class=""text-center d-none d-sm-table-cell"">" & If(R("lastRun").ToString <> "", CDate(R("lastRun")).ToShortDateString, "--") & "</td>" &
+            "                <td class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(R("minBalance")) & "</td>" &
+            "                <td class=""text-center d-none d-lg-table-cell"">" & If(R("transferAmount").ToString <> "", FormatCurrency(R("transferAmount")), "any") & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & R("frequency") & " days</td>" &
+            "                <td Class=""action"">" &
+            "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
+            "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
+            "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'deposit" & R("id") & "', 0, 980)"" data-load=""profilesEditXtra()"">Edit</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), 'deposit-1'," & R("id") & ", 980)"" data-load=""profilesEditXtra()"">Clone</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'deposit" & R("id") & "')"" Class=""remove"">Remove</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>" &
+            "                        </div>" &
+            "                    </div>" &
+            "                </td>" &
+            If(IncludeRow, "</tr>", "")
+    End Function
+
+    Private Function BanksHTML(selectedSendWyre As DataRow, SelectedBankID As String) As String
+        Dim output As New StringBuilder
+
+        Dim banks As List(Of DataItem) = Nothing
+        banks = SessionBasket.ExchangeBankAccounts(TokensExchangeService.Exchange.SendWyre, selectedSendWyre("sendWyreApiKey").ToString, selectedSendWyre("sendWyreSecretKeyID").ToString, selectedSendWyre("sendWyreProxy").ToString)
+
+        output.Append("<option value=''>Select One</option>")
+
+        For Each item As DataItem In banks
+            Dim foundPlaid As DataRow = Nothing
+            For Each rP As DataRow In selectedSendWyre.GetChildRows("Plaid")
+                foundPlaid = rP.GetChildRows("Account").FirstOrDefault(Function(x) x("mask").ToString <> "" AndAlso item.Value.Contains(x("mask").ToString))
+                If foundPlaid IsNot Nothing Then
+                    Exit For
+                End If
+            Next
+
+            If foundPlaid IsNot Nothing Then
+                output.Append("<option value='" & item.ID & "~" & item.Value & "~" & foundPlaid.GetParentRow("Account")("id") & "' " & If(SelectedBankID = item.ID, "selected", "") & " >" & item.Value & " (" & foundPlaid("name").ToString & ")</Option>")
+            Else
+                output.Append("<option value='' " & If(SelectedBankID = item.ID, "selected", "") & " >**PLAID MISSING** " & item.Value & "</Option>")
+            End If
+        Next
+
+        Return output.ToString
+    End Function
+
+    Private Function BuildEditDeposit(ID As String) As String
+        Dim DT As DataTable = SessionBasket.DepositSchedule()
+        Dim R As DataRow = Nothing
+        If ID <> "-1" AndAlso ID <> "" Then
+            R = DT.Select("id=" & ID)(0)
+        ElseIf Val(Request.Params("clonefromid")) > 0 Then
+            R = DT.Select("id=" & Request.Params("clonefromid"))(0)
+        End If
+        If R Is Nothing Then
+            R = DT.NewRow
+        End If
+
+        Dim errors As String = ""
+        Dim html As New StringBuilder
+
+        Dim sendWyres As String = ""
+        Dim fromBanks As String = ""
+        Dim toBanks As String = ""
+        Dim selectedSendWyreID As Integer = Val(R("sendWyreID").ToString)
+        Dim selectedSendWyre As DataRow = Nothing
+
+        For Each X As DataRow In SessionBasket.DepositSendWyre(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Tables("SendWyre").Rows
+            If selectedSendWyreID = X("id") Then
+                sendWyres &= "<option value='" & X("id") & "' selected>" & X("company") & "</Option>"
+                selectedSendWyre = X
+            Else
+                sendWyres &= "<option value='" & X("id") & "'>" & X("company") & "</Option>"
+            End If
+        Next
+
+        If selectedSendWyre IsNot Nothing Then
+            Try
+                fromBanks = BanksHTML(selectedSendWyre, R("fromBankID").ToString)
+                toBanks = BanksHTML(selectedSendWyre, R("toBankID").ToString)
+            Catch ex As Exception
+                errors = ex.Message
+            End Try
+        End If
+
+
+        If errors = "" Then
+            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
+        Else
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+        End If
+        html.Append("<div class='row gEditPopMainRow'>")
+        html.Append("<div class='col-lg-6 col-sm-12'>")
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>SendWyre:</label><div class='col-sm-9'>")
+        html.Append("<select id='cboSendWyre' name='cboSendWyre' class='form-control mr-1' onChange='getBankAccounts(this)'><option value=''>Select One</option>")
+        html.Append(sendWyres)
+        html.Append("</select></div></div>")
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>From:</label><div class='col-sm-9'>")
+        html.Append("<select id='cboFrom' name='cboFrom' class='form-control mr-1' " & If(fromBanks = "", "disabled", "") & ">")
+        html.Append(fromBanks)
+        html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To:</label><div class='col-sm-9'>")
+        html.Append("<select id='cboTo' name='cboTo' class='form-control mr-1' " & If(fromBanks = "", "disabled", "") & ">")
+        html.Append(toBanks)
+        html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Min Balance:</label><div class='col-sm-9'><input type='number' id='txtMinBalance' name='txtMinBalance' class='form-control' value='" & R("minBalance").ToString & "'/> $</div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Transfer Amount:</label><div class='col-sm-9'><input type='number' id='txtTransferAmount' name='txtTransferAmount' class='form-control' value='" & R("transferAmount").ToString & "'/> $</div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Every:</label><div class='col-sm-9'><input type='number' id='txtFrequency' name='txtFrequency' class='form-control' value='" & R("frequency").ToString & "'/> days</div></div>")
+
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("<div class='col-lg-6 col-sm-12'>")
+
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("</div>") 'end gEditPopMainRow
+
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
+    End Function
+
+    Private Function BuildEditLink(ID As String) As String
+        Dim secretKey As String = ""
+        Dim DT As DataTable = SessionBasket.DepositSendWyre(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Tables("SendWyre")
+        Dim R As DataRow = Nothing
+        If ID <> "-1" AndAlso ID <> "" Then
+            R = DT.Select("id=" & ID)(0)
+            secretKey = R("sendWyreSecretKeyID").ToString
+        ElseIf Val(Request.Params("clonefromid")) > 0 Then
+            R = DT.Select("id=" & Request.Params("clonefromid"))(0)
+        End If
+        If R Is Nothing Then
+            R = DT.NewRow
+        End If
+        Dim html As New StringBuilder
+
+        Dim errors As String = ""
+        Dim banks As String = ""
+        Try
+            banks = GetBankAccountsString(R("sendWyreApiKey").ToString, secretKey, R("sendWyreProxy").ToString, "", "")
+            If banks.Contains(">none<") = False Then
+                banks = "<option value='' selected>connection successful</option>"
+            End If
+        Catch ex As Exception
+            errors = ex.Message
+        End Try
+
+
+        If errors = "" Then
+            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
+        Else
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+        End If
+        html.Append("<div class='row gEditPopMainRow'>")
+        html.Append("<div class='col-lg-6 col-sm-12'>")
+
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>SendWyre Info</span></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Company:</label><div class='col-sm-9'><input type='text' id='txtCompany' name='txtCompany' class='form-control' value='" & R("company").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' onclick='profTestProxy(this,""txtProxy"")' data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a><input type='text' id='txtProxy' name='txtProxy' class='form-control' value='" & R("sendWyreProxy").ToString & "' /></div> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("sendWyreApiKey").ToString & "' onkeyup='disableCboBank()' /></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' onkeyup='disableCboBank()' value='' " & If(secretKey <> "", "placeholder='< hidden >'", "") & " /></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'>")
+        html.Append("<select id='cboBank'" & IIf(banks.Contains(">none<") OrElse banks.Contains("couldn't"), " disabled='disabled' ", "") & " name='cboBank' class='form-control mr-1'>")
+        html.Append(banks)
+        html.Append("</select></div></div>")
+
+
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("<div class='col-lg-6 col-sm-12'>")
+
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Plaids</span></div>")
+        html.Append(
+                    "    <Table id='linksTable' Class=""cell-valignMiddle"">" &
+                    "        <thead>" &
+                    "            <th>Institution</th>" &
+                    "            <th>Accounts</th>" &
+                    "            <th></th>" &
+                    "        </thead>" &
+                    "        <tbody>")
+        For Each rP As DataRow In R.GetChildRows("Plaid")
+            html.Append("<tr Class=""gridRow"">" &
+            "                <td class='nowrap'>" & rP("institutionName").ToString & "</td>" &
+            "                <td class='nowrap'>" & rP.GetChildRows("Account").Count & "</td>" &
+            "                <td class='nowrap'><a href='#' onclick=""gridRowRemove(this, 'plaid" & rP("id") & "')"">Delete</a></td>" &
+            "           </tr>")
+        Next
+        html.Append(
+                    "        </tbody>" &
+                    "    </table>")
+        html.Append("<input type='button' id='link-button' value='Link New Account' onclick='newAccount(" & ID & ")' " & If(Val(ID) < 1, " disabled ", "") & " />")
+
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("</div>") 'end gEditPopMainRow
+
+
+
+
+        'Dim banks As List(Of DataItem) = Nothing
+        'Dim plaidBanks As List(Of DataItem) = Nothing
+        'Try
+        '    banks = SessionBasket.ExchangeBankAccounts(TokensExchangeService.Exchange.SendWyre, SessionBasket.CurrentVisitor.ActiveCustomer.SendWyreApiKey, SessionBasket.CurrentVisitor.ActiveCustomer.SendWyreSecretKeyID, SessionBasket.CurrentVisitor.ActiveCustomer.SendWyreProxy)
+        'Catch ex As Exception
+        '    errors = ex.Message
+        'End Try
+        'Try
+        '    plaidBanks = SessionBasket.PlaidBankAccounts()
+        'Catch ex As Exception
+        '    errors = ex.Message
+        'End Try
+
+
+        'html.Append("<div class='form-group row rowSeparatorTitle'><span>Bank Info</span></div>")
+        'html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>From:</label><div class='col-sm-9'><select id='cboFrom' name='cboFrom' class='form-control'><option value=''>Select One</option>")
+        'If banks IsNot Nothing Then
+        '    For Each a As DataItem In banks
+        '        html.Append("<option value='" & a.ID & "~" & a.Value & "' " & If(R("fromBankID").ToString = a.ID, "selected", "") & ">" & a.Value & "</option>")
+        '    Next
+        'End If
+        'html.Append("</select></div></div>")
+        'html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To:</label><div class='col-sm-9'><select id='cboTo' name='cboTo' class='form-control'><option value=''>Select One</option>")
+        'If banks IsNot Nothing Then
+        '    For Each a As DataItem In banks
+        '        html.Append("<option value='" & a.ID & "~" & a.Value & "' " & If(R("toBankID").ToString = a.ID, "selected", "") & ">" & a.Value & "</option>")
+        '    Next
+        'End If
+        'html.Append("</select></div></div>")
+
+
+
+
+
+
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
+
+    End Function
+
+    Private Function GetBankAccountsString(apiK As String, secretK As String, Proxy As String, ID As String, SelectedValue As String) As String
+        Dim output As String = ""
+        Dim secretKey As String = ""
+        Dim list As List(Of DataItem) = Nothing
+        If secretK <> "" Then
+            secretKey = secretK
+        ElseIf ID <> "" Then
+            Dim rows As DataRow() = SessionBasket.Profiles.Select("id = " & ID)
+            If rows.Count > 0 Then
+                secretKey = rows(0)("withdrawsecretKeyID").ToString
+            End If
+        End If
+        If secretKey <> "" AndAlso apiK <> "" Then
+            Try
+                list = SessionBasket.ExchangeBankAccounts(TokensExchangeService.Exchange.SendWyre, apiK, secretKey, Proxy)
+            Catch ex As Exception
+                Throw New Exception("Bank can't be retrieved", ex)
+            End Try
+            If list Is Nothing Then
+                output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">< couldn't retrieve ></option>"
+            End If
+        Else
+            output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">none</option>"
+        End If
+        If list IsNot Nothing Then
+            For Each a As DataItem In list
+                output &= "<option value='" & a.ID & "~" & a.Value & "' " & If(SelectedValue = a.ID, "selected", "") & ">" & a.Value & "</option>"
+            Next
+        End If
+        Return output
+    End Function
+End Class
