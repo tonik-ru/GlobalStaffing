@@ -72,7 +72,7 @@ Public Class DailyAgreementHandler
                     Dim pList As New List(Of SqlParameter)
                     Dim CoinAmount As Decimal = Math.Floor(amount * 100) / 100
 
-                    Dim usd As Decimal = Math.Floor(CoinAmount * g.Single.Ratio * 100) / 100
+                    Dim usd As Decimal = Math.Floor(CoinAmount * g.First.Ratio * 100) / 100
                     pList.Add(New SqlParameter("@amount", CoinAmount))
                     pList.Add(New SqlParameter("@source", 1))
                     pList.Add(New SqlParameter("@type", 3))
