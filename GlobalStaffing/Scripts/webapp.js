@@ -240,7 +240,7 @@ function disableCboBank() {
     }
 }
 
-function getProfileBankAccounts(profileID, bankBox) {
+function getProfileBankAccounts(profileID, bankBox, callback) {
     var frm = document.forms['frmEdit'];
     var btnAddBank = document.getElementById("btnAddBank");
     if (btnAddBank) {
@@ -303,8 +303,10 @@ function getProfileBankAccounts(profileID, bankBox) {
                         }
 
                     }
-                        
-
+                    
+                    if (callback != null) {
+                        callback();
+                    }
                 },
                 error: function (data) {
                     var errorBox = document.getElementById("popupProfileEditError");
@@ -329,6 +331,10 @@ function getProfileBankAccounts(profileID, bankBox) {
                         var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
                         $(errorBox).prepend(contentEr);
                         cboBank.setAttribute("disabled", "disabled");
+                    }
+
+                    if (callback != null) {
+                        callback();
                     }
                 }
             });
@@ -369,8 +375,10 @@ function gridEditSave(x, id, formID, action) {
                     if (isGrid) {
                         if (id != null && id != -1) {
                             var trOrig = document.querySelector(".gridRow.editing");
-                            trOrig.innerHTML = data;
-                            flashRow(trOrig);
+                            if (trOrig) {
+                                trOrig.innerHTML = data;
+                                flashRow(trOrig);
+                            }
                         } else {
                             if (pos) {
                                 pos.innerHTML += data;
@@ -415,7 +423,11 @@ function gridRowRemove(x, id) {
             url: window.location.pathname + "?action=remove&id=" + id,
             data: "",
             success: function (data) {
+                var tbl = x.closest("table");
                 x.closest("tr.gridRow").remove();
+                if (tbl && tbl.querySelectorAll("tr.gridRow").length <= 0) {
+                    tbl.style.display = "none";
+                }
             },
             error: function (data) {
             }

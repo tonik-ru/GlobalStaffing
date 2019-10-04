@@ -317,8 +317,8 @@ Public Class DepositSchedule
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
             "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
             "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'deposit" & R("id") & "', 0, 980)"" data-load=""profilesEditXtra()"">Edit</a>" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), 'deposit-1'," & R("id") & ", 980)"" data-load=""profilesEditXtra()"">Clone</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'deposit" & R("id") & "', 0, 600)"" data-load=""profilesEditXtra()"">Edit</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), 'deposit-1'," & R("id") & ", 600)"" data-load=""profilesEditXtra()"">Clone</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'deposit" & R("id") & "')"" Class=""remove"">Remove</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>" &
             "                        </div>" &
@@ -347,7 +347,7 @@ Public Class DepositSchedule
             If foundPlaid IsNot Nothing Then
                 output.Append("<option value='" & item.ID & "~" & item.Value & "~" & foundPlaid.GetParentRow("Account")("id") & "' " & If(SelectedBankID = item.ID, "selected", "") & " >" & item.Value & " (" & foundPlaid("name").ToString & ")</Option>")
             Else
-                output.Append("<option value='' " & If(SelectedBankID = item.ID, "selected", "") & " >**PLAID MISSING** " & item.Value & "</Option>")
+                output.Append("<option class='dataUnusable' value='' " & If(SelectedBankID = item.ID, "selected", "") & " >**PLAID MISSING** " & item.Value & "</Option>")
             End If
         Next
 
@@ -400,13 +400,15 @@ Public Class DepositSchedule
             html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
         End If
         html.Append("<div class='row gEditPopMainRow'>")
-        html.Append("<div class='col-lg-6 col-sm-12'>")
+        html.Append("<div class='col-lg-12 col-sm-12'>")
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>SendWyre:</label><div class='col-sm-9'>")
         html.Append("<select id='cboSendWyre' name='cboSendWyre' class='form-control mr-1' onChange='getBankAccounts(this)'><option value=''>Select One</option>")
         html.Append(sendWyres)
         html.Append("</select></div></div>")
 
+        html.Append("<div class='dynamicContentLoader'><div class='inlineLoader-small'></div></div>")
+        html.Append("<div class='dynamicLoad'>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>From:</label><div class='col-sm-9'>")
         html.Append("<select id='cboFrom' name='cboFrom' class='form-control mr-1' " & If(fromBanks = "", "disabled", "") & ">")
         html.Append(fromBanks)
@@ -415,14 +417,15 @@ Public Class DepositSchedule
         html.Append("<select id='cboTo' name='cboTo' class='form-control mr-1' " & If(fromBanks = "", "disabled", "") & ">")
         html.Append(toBanks)
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Min Balance:</label><div class='col-sm-9'><input type='number' id='txtMinBalance' name='txtMinBalance' class='form-control' value='" & R("minBalance").ToString & "'/> $</div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Transfer Amount:</label><div class='col-sm-9'><input type='number' id='txtTransferAmount' name='txtTransferAmount' class='form-control' value='" & R("transferAmount").ToString & "'/> $</div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Every:</label><div class='col-sm-9'><input type='number' id='txtFrequency' name='txtFrequency' class='form-control' value='" & R("frequency").ToString & "'/> days</div></div>")
+        html.Append("</div>") 'end dynamicLoad
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Min Balance:</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input type='number' id='txtMinBalance' name='txtMinBalance' class='form-control' value='" & R("minBalance").ToString & "'/></div> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Transfer Amount:</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input type='number' id='txtTransferAmount' name='txtTransferAmount' class='form-control' value='" & R("transferAmount").ToString & "'/></div> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Every:</label><div class='col-sm-9'> <div class='input_extrabtn short'><input type='number' id='txtFrequency' name='txtFrequency' class='form-control' value='" & R("frequency").ToString & "'/> <a>days</a></div> </div></div>")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
-        html.Append("<div class='col-lg-6 col-sm-12'>")
-
-        html.Append("</div>") 'end col-lg-6 col-sm-12
+        'html.Append("<div class='col-lg-6 col-sm-12'>")
+        'html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
@@ -478,25 +481,29 @@ Public Class DepositSchedule
         html.Append("<div class='col-lg-6 col-sm-12'>")
 
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Plaids</span></div>")
-        html.Append(
-                    "    <Table id='linksTable' Class=""cell-valignMiddle"">" &
+        If R.GetChildRows("Plaid") IsNot Nothing AndAlso R.GetChildRows("Plaid").Length > 0 Then
+            html.Append(
+                    "    <table id='linksTable' Class=""Institution cell-valignMiddle"">" &
                     "        <thead>" &
                     "            <th>Institution</th>" &
                     "            <th>Accounts</th>" &
                     "            <th></th>" &
                     "        </thead>" &
                     "        <tbody>")
-        For Each rP As DataRow In R.GetChildRows("Plaid")
-            html.Append("<tr Class=""gridRow"">" &
+            For Each rP As DataRow In R.GetChildRows("Plaid")
+                html.Append("<tr Class=""gridRow"">" &
             "                <td class='nowrap'>" & rP("institutionName").ToString & "</td>" &
             "                <td class='nowrap'>" & rP.GetChildRows("Account").Count & "</td>" &
-            "                <td class='nowrap'><a href='#' onclick=""gridRowRemove(this, 'plaid" & rP("id") & "')"">Delete</a></td>" &
+            "                <td class='nowrap text-right'><a href='javascript:void(0)' onclick=""gridRowRemove(this, 'plaid" & rP("id") & "')""><svg class='icon-trash-o text-danger' style='width:20px; height:20px;'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg></a></td>" &
             "           </tr>")
-        Next
-        html.Append(
+            Next
+            html.Append(
                     "        </tbody>" &
                     "    </table>")
-        html.Append("<input type='button' id='link-button' value='Link New Account' onclick='newAccount(" & ID & ")' " & If(Val(ID) < 1, " disabled ", "") & " />")
+
+        End If
+
+        html.Append("<input type='button' id='link-button' class='btn btn-primary btn-glow gridAddRowBtn' value='Link New Account' onclick='newAccount(" & ID & ")' " & If(Val(ID) < 1, " disabled ", "") & " />")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow

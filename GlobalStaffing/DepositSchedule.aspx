@@ -2,13 +2,10 @@
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
 
-    <div class="content_title wMod">
+
+    <div class="content_title">
         <h2><%: Title %></h2>
-
-
     </div>
-
-
 
     <asp:UpdatePanel ID="updTransaction" runat="server">
     <ContentTemplate>
@@ -21,20 +18,27 @@
                 <a class="switch_tab <%=If(hTabActive.Value = "Links", "active", "")%>" data-id="sw_Links" href="javascript:void(search(2))">Links</a>
             </div>
 
-            <div class="switch_tabs_content">
-                <div id="sw_Links" class="switch_tab_box <%=If(hTabActive.Value = "Links", "active", "")%>">
-                    <a href="javascript:void(0)" id="butAddNewLink" onclick="gridEditRow(this, 'link-1', 0, 980);" data-title="Add Link" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Link</a>
-
-                    <div id="divResultLinks" class="trans_results"></div>
-                </div>
-
-                <div id="sw_Deposits" class="switch_tab_box <%=If(hTabActive.Value = "Deposits", "active", "")%>">
-                    <a href="javascript:void(0)" id="butAddNewDeposit" onclick="gridEditRow(this, 'deposit-1', 0, 980);" data-title="Add Deposit" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Deposit</a>
-                    <div class="recSearchWrp">
-                        <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                        <input type="text" id="recSearch" class="form-control" onkeyup="searchRecipients()" onpaste="searchRecipients()" placeholder="Search...">
+            <div Class="grid_regular borderRadius shadow-normal">
+                <div class="switch_tabs_content">
+                    <div id="sw_Links" class="switch_tab_box <%=If(hTabActive.Value = "Links", "active", "")%>">
+                        <div class="title-withbtn">
+                            <h2>Links</h2>
+                            <a href="javascript:void(0)" id="butAddNewLink" onclick="gridEditRow(this, 'link-1', 0, 980);" data-title="Add Link" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Link</a>
+                        </div>
+                        <div id="divResultLinks" class="trans_results"></div>
                     </div>
-                    <div id="divResultDeposits" class="trans_results"></div>    
+
+                    <div id="sw_Deposits" class="switch_tab_box <%=If(hTabActive.Value = "Deposits", "active", "")%>">
+                        <div class="title-withbtn">
+                            <h2>Deposits</h2>
+                            <a href="javascript:void(0)" id="butAddNewDeposit" onclick="gridEditRow(this, 'deposit-1', 0, 600);" data-title="Add Deposit" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Deposit</a>
+                        </div>
+                        <div class="recSearchWrp">
+                            <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                            <input type="text" id="recSearch" class="form-control" onkeyup="searchRecipients()" onpaste="searchRecipients()" placeholder="Search...">
+                        </div>
+                        <div id="divResultDeposits" class="trans_results"></div>    
+                    </div>
                 </div>
             </div>
         </div>
@@ -42,8 +46,7 @@
     </ContentTemplate>
     </asp:UpdatePanel>
 
-    <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>   
-
+        <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>   
 
     <script type="text/javascript">
         function search(type) {
@@ -99,8 +102,14 @@
 
         function getBankAccounts(box) {
             var id = box.options[box.selectedIndex].value;
-            getProfileBankAccounts(id, 'cboFrom');
-            getProfileBankAccounts(id, 'cboTo');
+                    var dynamicLoad = document.querySelector(".dynamicLoad");
+                    var dyLoader = document.querySelector(".dynamicContentLoader");
+            if (dynamicLoad && dyLoader) { dynamicLoad.style.display = "none"; dyLoader.style.display = "table"; }
+            getProfileBankAccounts(id, 'cboFrom', function () {
+                getProfileBankAccounts(id, 'cboTo', function () {
+                    if (dynamicLoad && dyLoader) { dynamicLoad.style.display = "block"; dyLoader.style.display = "none"; }
+                });
+            });
         }
 
 
