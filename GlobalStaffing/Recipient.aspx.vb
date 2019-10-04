@@ -333,6 +333,7 @@ Public Class Recipient
             triggerHTML.Append("<option value='" & row("id") & "' " & If(R("triggerID").ToString = row("id").ToString, " selected ", "") & ">" & row("name") & "</option>")
         Next
 
+        html.Append("<span id='errorMessage'></span>")
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-7 col-sm-12'>")
 
@@ -360,7 +361,6 @@ Public Class Recipient
 
         html.Append("<input type='hidden' id='hCategory' name='hCategory' value=''/>")
         html.Append("<input type='hidden' id='hVendor' name='hVendor' value=''/>")
-        html.Append("<span id='errorMessage'></span>")
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
 
 

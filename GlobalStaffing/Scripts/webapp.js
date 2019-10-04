@@ -391,9 +391,10 @@ function gridEditSave(x, id, formID, action) {
                 },
                 error: function (data) {
                     popup.querySelector(".loadingAnimation").remove();
-                    let error = JSON.parse(data.responseText);
-                    let errorBox = popup.querySelector("#errorMessage");
-                    if (errorBox) { errorBox.innerHTML = ""; }
+                    var error = JSON.parse(data.responseText);
+                    var errorBox = popup.querySelector("#errorMessage");
+                    if (!errorBox) { errorBox = popup.querySelector(".popupError")}
+                    if (errorBox) { errorBox.innerHTML = ""; errorBox.style.display = 'block';}
                     error.forEach(function (el) {
                         if (el != null && el.ID != "critical") {
                             document.getElementById(el.ID).classList.add("error");
