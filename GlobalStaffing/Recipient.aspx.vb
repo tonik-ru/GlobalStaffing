@@ -333,7 +333,7 @@ Public Class Recipient
             triggerHTML.Append("<option value='" & row("id") & "' " & If(R("triggerID").ToString = row("id").ToString, " selected ", "") & ">" & row("name") & "</option>")
         Next
 
-        html.Append("<span id='errorMessage'></span>")
+        html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-7 col-sm-12'>")
 
