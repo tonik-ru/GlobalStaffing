@@ -95,7 +95,8 @@ Public Class Visitor
                             .AllowRecipient = Common.ConvertBoolean(R.Item("allowRecipient")),
                             .AllowTransfer = Common.ConvertBoolean(R.Item("AllowTransfer")),
                             .AllowInternalInvoices = Common.ConvertBoolean(R.Item("allowInternalInvoices")),
-                            .AllowUsers = Common.ConvertBoolean(R.Item("allowUsers"))
+                            .AllowUsers = Common.ConvertBoolean(R.Item("allowUsers")),
+                            .AllowDepositSchedule = Common.ConvertBoolean(R.Item("allowDepositSchedule"))
                         },
                         .TimeStamp = R.Item("timeStamp").ToString
                     }

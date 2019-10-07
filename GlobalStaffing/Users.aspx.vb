@@ -23,7 +23,7 @@ Public Class Users
                 Case "save"
                     Response.Clear()
 
-                    SaveUser(Request.Params("id"), Request.Params("txtUsername"), Request.Params("txtFname"), Request.Params("txtLname"), Request.Params("chkAllowTransfer") = "1", Request.Params("chkAllowProfiles") = "1", Request.Params("chkAllowRecipient") = "1", Request.Params("chkAllowInvoices") = "1", Request.Params("chkAllowUsers") = "1", Request.Params("chkAllowInternal") = "1")
+                    SaveUser(Request.Params("id"), Request.Params("txtUsername"), Request.Params("txtFname"), Request.Params("txtLname"), Request.Params("chkAllowTransfer") = "1", Request.Params("chkAllowProfiles") = "1", Request.Params("chkAllowRecipient") = "1", Request.Params("chkAllowInvoices") = "1", Request.Params("chkAllowUsers") = "1", Request.Params("chkAllowDepositSchedule") = "1", Request.Params("chkAllowInternal") = "1")
 
                     Response.End()
                 Case "password"
@@ -62,6 +62,7 @@ Public Class Users
                     "            <th Class=""text-center d-none d-lg-table-cell"">Recipients</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Invoices</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Users</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Deposits</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Internal Invoices</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
@@ -102,6 +103,7 @@ Public Class Users
             "                <td Class=""text-center d-none d-lg-table-cell"">" & If(Common.ConvertBoolean(R("allowRecipient")), check, "") & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & If(Common.ConvertBoolean(R("allowInvoices")), check, "") & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & If(Common.ConvertBoolean(R("allowUsers")), check, "") & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & If(Common.ConvertBoolean(R("allowDepositSchedule")), check, "") & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & If(Common.ConvertBoolean(R("allowInternalInvoices")), check, "") & "</td>" &
             If(Not (Common.ConvertBoolean(R("superUser")) AndAlso SessionBasket.CurrentVisitor.User.SuperUser = False),
             "                <td Class=""action"">" &
@@ -138,6 +140,7 @@ Public Class Users
         html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Recipients:</label><div class='col-sm-8'><div class='form-check'><input type='checkbox' id='chkAllowRecipient' name='chkAllowRecipient' value='1' " & If(Common.ConvertBoolean(R("allowRecipient")), " checked='checked' ", "") & " /></div></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Invoices:</label><div class='col-sm-8'><div class='form-check'><input type='checkbox' id='chkAllowInvoices' name='chkAllowInvoices' value='1' " & If(Common.ConvertBoolean(R("allowInvoices")), " checked='checked' ", "") & " /></div></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Users:</label><div class='col-sm-8'><div class='form-check'><input type='checkbox' id='chkAllowUsers' name='chkAllowUsers' value='1' " & If(Common.ConvertBoolean(R("allowUsers")), " checked='checked' ", "") & " /></div></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Deposits:</label><div class='col-sm-8'><div class='form-check'><input type='checkbox' id='chkAllowDepositSchedule' name='chkAllowDepositSchedule' value='1' " & If(Common.ConvertBoolean(R("allowDepositSchedule")), " checked='checked' ", "") & " /></div></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Internal:</label><div class='col-sm-8'><div class='form-check'><input type='checkbox' id='chkAllowInternal' name='chkAllowInternal' value='1' " & If(Common.ConvertBoolean(R("allowInternalInvoices")), " checked='checked' ", "") & " /></div></div></div>")
 
 
@@ -147,7 +150,7 @@ Public Class Users
     End Function
 
 
-    Private Function SaveUser(ID As Integer, Username As String, Fname As String, Lname As String, AllowTransfer As Boolean, AllowProfiles As Boolean, AllowRecipient As Boolean, AllowInvoices As Boolean, AllowUsers As Boolean, AllowInternalInvoices As Boolean) As Boolean
+    Private Function SaveUser(ID As Integer, Username As String, Fname As String, Lname As String, AllowTransfer As Boolean, AllowProfiles As Boolean, AllowRecipient As Boolean, AllowInvoices As Boolean, AllowUsers As Boolean, AllowDepositSchedule As Boolean, AllowInternalInvoices As Boolean) As Boolean
         Dim errors As New List(Of DataItem)
         If String.IsNullOrEmpty(Username) Then errors.Add(New DataItem With {.ID = "txtUsername", .Value = "Username is required"})
         Dim newRow As Boolean = ID = -1
@@ -165,6 +168,8 @@ Public Class Users
             params.Add(New SqlParameter("@AllowRecipient", Convert.ToInt16(AllowRecipient)))
             params.Add(New SqlParameter("@allowInvoices", Convert.ToInt16(AllowInvoices)))
             params.Add(New SqlParameter("@allowUsers", Convert.ToInt16(AllowUsers)))
+            params.Add(New SqlParameter("@allowDepositSchedule", Convert.ToInt16(AllowDepositSchedule)))
+
             params.Add(New SqlParameter("@allowInternalInvoices", Convert.ToInt16(AllowInternalInvoices)))
 
             Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)

@@ -633,7 +633,7 @@ Public Class SessionBasket
 
                         Dim secretKey As String
 
-                        If SecretID.EndsWith("=") Then
+                        If SecretID.Length > 50 Then
                             Dim vault As New VaultClient.DataManager(Nothing) With {
                             .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                             .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),

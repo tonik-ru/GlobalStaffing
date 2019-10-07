@@ -88,7 +88,20 @@ Public Class Global_asax
 
                         If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso U.AllowTransfer = False Then
                             Select Case Request.Url.AbsolutePath.ToLower
-                                Case "/transfer", "/schedule", "/deposits", "/depositschedule"
+                                Case "/transfer", "/schedule", "/deposits"
+                                    If Request.Params("action") <> "" Then
+                                        Web.HttpContext.Current.Items("sessionExpire") = 1
+                                    Else
+                                        SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
+                                        Response.Redirect("~/Login?permission=0", True)
+                                    End If
+                                    Exit Sub
+                            End Select
+                        End If
+
+                        If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso U.AllowDepositSchedule = False Then
+                            Select Case Request.Url.AbsolutePath.ToLower
+                                Case "/depositschedule"
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else

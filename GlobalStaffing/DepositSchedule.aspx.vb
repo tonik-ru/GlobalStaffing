@@ -286,7 +286,7 @@ Public Class DepositSchedule
                     "        <thead>" &
                     "            <th>Company</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">API Key</th>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Plaids</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Banks</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")
@@ -436,8 +436,8 @@ Public Class DepositSchedule
         html.Append("</select></div></div>")
         html.Append("</div>") 'end dynamicLoad
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Min Balance:</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input type='number' id='txtMinBalance' name='txtMinBalance' class='form-control' value='" & R("minBalance").ToString & "'/></div> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Transfer Amount:</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input type='number' id='txtTransferAmount' name='txtTransferAmount' class='form-control' value='" & R("transferAmount").ToString & "'/></div> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Min Balance:</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input type='number' id='txtMinBalance' name='txtMinBalance' class='form-control' value='" & R("minBalance").ToString & "' placeholder='<optional>' data-tooltip='Minimum Balance to keep in the account'/></div> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Transfer Amount:</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input type='number' id='txtTransferAmount' name='txtTransferAmount' class='form-control' value='" & R("transferAmount").ToString & "' placeholder='<optional>' data-tooltip='Fixed Amount to transfer'/></div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Every:</label><div class='col-sm-9'> <div class='input_extrabtn short'><input type='number' id='txtFrequency' name='txtFrequency' class='form-control' value='" & R("frequency").ToString & "'/> <a>days</a></div> </div></div>")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -497,7 +497,7 @@ Public Class DepositSchedule
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("<div class='col-lg-6 col-sm-12'>")
 
-        html.Append("<div class='form-group row rowSeparatorTitle'><span>Plaids</span></div>")
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Bank Connections</span></div>")
         If R.GetChildRows("Plaid") IsNot Nothing AndAlso R.GetChildRows("Plaid").Length > 0 Then
             html.Append(
                     "    <table id='linksTable' Class=""Institution cell-valignMiddle"">" &
