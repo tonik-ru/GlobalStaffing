@@ -186,6 +186,7 @@ Public MustInherit Class HandlerBase
                     Throw New Exception("Unexpected error.", ex)
                 End Try
             End If
+            Return _ExchangeSecretKey
         End Get
     End Property
     Property ExchangeProxy As String
