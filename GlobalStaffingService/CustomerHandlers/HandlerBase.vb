@@ -69,14 +69,6 @@ Public MustInherit Class HandlerBase
         'Name = GlobalStaffing.Common.ConvertString(R("name"))
         IncomingAddress = GlobalStaffing.Common.ConvertString(R("entryWallet"))
         PrivateKeyID = GlobalStaffing.Common.ConvertString(R("privateKeyID"))
-        Try
-            PrivateKey = Service1.GetVaultString(PrivateKeyID)
-        Catch ex As Security.Cryptography.CryptographicException
-            If ex.Message.IndexOf("Key does not exist") >= 0 Then
-                Throw New Exception("Wrong data in privateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
-            End If
-            Throw New Exception("Unexpected error.", ex)
-        End Try
         ServiceAddress = GlobalStaffing.Common.ConvertString(R("serviceWallet"))
         ServiceFee = GlobalStaffing.Common.ConvertDecimal(R("serviceFee"))
         TaxFee = GlobalStaffing.Common.ConvertDecimal(R("taxFee"))
@@ -84,46 +76,18 @@ Public MustInherit Class HandlerBase
         StartDate = GlobalStaffing.Common.ConvertDate(R("startDate"))
         LastBlock = GlobalStaffing.Common.ConvertLong(R("lastBlock"))
         apiKey = GlobalStaffing.Common.ConvertString(R("apiKey"))
-        Try
-            apiSecretKey = Service1.GetVaultString(GlobalStaffing.Common.ConvertString(R("secretKeyID")))
-        Catch ex As Security.Cryptography.CryptographicException
-            If ex.Message.IndexOf("Key does not exist") >= 0 Then
-                Throw New Exception("Wrong data in secretKeyID column of customer table for record with customerID=" & CustomerID.ToString())
-            End If
-            Throw New Exception("Unexpected error.", ex)
-        End Try
+        secretKeyID = GlobalStaffing.Common.ConvertString(R("secretKeyID"))
         TempWallet = GlobalStaffing.Common.ConvertString(R("tempWallet"))
-        Try
-            TempWalletPrivateKey = Service1.GetVaultString(GlobalStaffing.Common.ConvertString(R("tempWalletPrivateKeyID")))
-        Catch ex As Security.Cryptography.CryptographicException
-            If ex.Message.IndexOf("Key does not exist") >= 0 Then
-                Throw New Exception("Wrong data in tempWalletPrivateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
-            End If
-            Throw New Exception("Unexpected error.", ex)
-        End Try
+        tempWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("tempWalletPrivateKeyID"))
         TempWalletLastBlock = GlobalStaffing.Common.ConvertLong(R("tempWalletLastBlock"))
         SignerName = GlobalStaffing.Common.ConvertString(R("SignerName"))
         SignerEmail = GlobalStaffing.Common.ConvertString(R("SignerEmail"))
         Proxy = GlobalStaffing.Common.ConvertString(R("proxy"))
         ExchangeApiKey = GlobalStaffing.Common.ConvertString(R("exchangeApiKey"))
-        Try
-            ExchangeSecretKey = Service1.GetVaultString(GlobalStaffing.Common.ConvertString(R("exchangeSecretKeyID")))
-        Catch ex As Security.Cryptography.CryptographicException
-            If ex.Message.IndexOf("Key does not exist") >= 0 Then
-                Throw New Exception("Wrong data in exchangeSecretKeyID column of customer table for record with customerID=" & CustomerID.ToString())
-            End If
-            Throw New Exception("Unexpected error.", ex)
-        End Try
+        exchangeSecretKeyID = GlobalStaffing.Common.ConvertString(R("exchangeSecretKeyID"))
         ExchangeProxy = GlobalStaffing.Common.ConvertString(R("exchangeProxy"))
         RefundWallet = GlobalStaffing.Common.ConvertString(R("refundWallet"))
-        Try
-            RefundWalletPrivateKey = Service1.GetVaultString(GlobalStaffing.Common.ConvertString(R("refundWalletPrivateKeyID")))
-        Catch ex As Security.Cryptography.CryptographicException
-            If ex.Message.IndexOf("Key does not exist") >= 0 Then
-                Throw New Exception("Wrong data in refundWalletPrivateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
-            End If
-            Throw New Exception("Unexpected error.", ex)
-        End Try
+        refundWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("refundWalletPrivateKeyID"))
         RefundWalletLastBlock = GlobalStaffing.Common.ConvertLong(R("refundWalletLastBlock"))
         Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -135,10 +99,45 @@ Public MustInherit Class HandlerBase
     Property CustomerID As Integer
     'Property Name As String
     Property IncomingAddress As String
-    Property PrivateKeyID As String
-    Property PrivateKey As String
+
+    Private PrivateKeyID As String
+    Private _PrivateKey As String
+    ReadOnly Property PrivateKey As String
+        Get
+            If String.IsNullOrEmpty(_PrivateKey) Then
+                Try
+                    _PrivateKey = Service1.GetVaultString(PrivateKeyID)
+                Catch ex As Security.Cryptography.CryptographicException
+                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                        Throw New Exception("Wrong data in privateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
+                    End If
+                    Throw New Exception("Unexpected error.", ex)
+                End Try
+            End If
+            Return _PrivateKey
+        End Get
+    End Property
+
     Property TempWallet As String
-    Property TempWalletPrivateKey As String
+
+    Private tempWalletPrivateKeyID As String
+    Private _TempWalletPrivateKey As String
+    ReadOnly Property TempWalletPrivateKey As String
+        Get
+            If String.IsNullOrEmpty(_TempWalletPrivateKey) Then
+                Try
+                    _TempWalletPrivateKey = Service1.GetVaultString(tempWalletPrivateKeyID)
+                Catch ex As Security.Cryptography.CryptographicException
+                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                        Throw New Exception("Wrong data in tempWalletPrivateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
+                    End If
+                    Throw New Exception("Unexpected error.", ex)
+                End Try
+            End If
+            Return _TempWalletPrivateKey
+        End Get
+    End Property
+
     Property TempWalletLastBlock As ULong
     Property ServiceAddress As String
     Property ServiceFee As Decimal
@@ -147,17 +146,69 @@ Public MustInherit Class HandlerBase
     Property StartDate As Date
     Property LastBlock As ULong
     Property apiKey As String
-    Property apiSecretKey As String
+
+    Private secretKeyID As String
+    Private _apiSecretKey As String
+    ReadOnly Property apiSecretKey As String
+        Get
+            If String.IsNullOrEmpty(_apiSecretKey) Then
+                Try
+                    _apiSecretKey = Service1.GetVaultString(secretKeyID)
+                Catch ex As Security.Cryptography.CryptographicException
+                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                        Throw New Exception("Wrong data in secretKeyID column of customer table for record with customerID=" & CustomerID.ToString())
+                    End If
+                    Throw New Exception("Unexpected error.", ex)
+                End Try
+            End If
+            Return _apiSecretKey
+        End Get
+    End Property
+
     Property SignerName As String
     Property SignerEmail As String
     Property Coins As List(Of CryptoCoin)
     Property CN As SqlConnection
     Property Proxy As String
     Property ExchangeApiKey As String
-    Property ExchangeSecretKey As String
+
+    Private exchangeSecretKeyID As String
+    Private _ExchangeSecretKey As String
+    ReadOnly Property ExchangeSecretKey As String
+        Get
+            If String.IsNullOrEmpty(_ExchangeSecretKey) Then
+                Try
+                    _ExchangeSecretKey = Service1.GetVaultString(exchangeSecretKeyID)
+                Catch ex As Security.Cryptography.CryptographicException
+                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                        Throw New Exception("Wrong data in exchangeSecretKeyID column of customer table for record with customerID=" & CustomerID.ToString())
+                    End If
+                    Throw New Exception("Unexpected error.", ex)
+                End Try
+            End If
+        End Get
+    End Property
     Property ExchangeProxy As String
     Property RefundWallet As String
-    Property RefundWalletPrivateKey As String
+
+    Private refundWalletPrivateKeyID As String
+    Private _RefundWalletPrivateKey As String
+    ReadOnly Property RefundWalletPrivateKey As String
+        Get
+            If String.IsNullOrEmpty(_RefundWalletPrivateKey) Then
+                Try
+                    _RefundWalletPrivateKey = Service1.GetVaultString(refundWalletPrivateKeyID)
+                Catch ex As Security.Cryptography.CryptographicException
+                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                        Throw New Exception("Wrong data in refundWalletPrivateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
+                    End If
+                    Throw New Exception("Unexpected error.", ex)
+                End Try
+            End If
+            Return _RefundWalletPrivateKey
+        End Get
+    End Property
+
     Property RefundWalletLastBlock As ULong
 
 End Class

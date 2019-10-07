@@ -185,6 +185,7 @@
       <xs:element minOccurs="0" name="ResumeWaitFor" type="tns:ResumeWaitFor" />
       <xs:element minOccurs="0" name="SentAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="State" type="tns:ExchangeTaskState" />
+      <xs:element minOccurs="0" name="WalletTxId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Withdrawal" nillable="true" type="tns:WithdrawInfo" />
       <xs:element minOccurs="0" name="WithdrawalToBank" nillable="true" type="tns:WithdrawInfo" />
     </xs:sequence>

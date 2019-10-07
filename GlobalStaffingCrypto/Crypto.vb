@@ -182,6 +182,7 @@ Public Class Crypto
         ret.LeftAmount = status.LeftAmount
         ret.LockedAmount = status.LockedAmount
         ret.ProcessedAmount = status.ProcessedAmount
+        ret.outTxID = status.WalletTxId
         If status.Withdrawal IsNot Nothing Then
             ret.txID = status.Withdrawal.TxId
             ret.ExchangeAmount = status.Withdrawal.Amount

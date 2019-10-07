@@ -3,6 +3,7 @@
     Public Property EstimatedFinishDate As Date
     Public Property PercentDone As Double
     Public Property txID As String
+    Public Property outTxID As String
     Public Property Amount As Decimal
     Public Property SentAmount As Decimal
     Public Property ExchangeAmount As Decimal

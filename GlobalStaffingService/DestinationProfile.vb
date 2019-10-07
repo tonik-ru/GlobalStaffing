@@ -9,14 +9,7 @@ Public Class DestinationProfile
         publicAddressID = GlobalStaffing.Common.ConvertInteger(R("publicAddressID"))
         Type = GlobalStaffing.Common.ConvertInteger(R("type"))
         withdrawApiKey = GlobalStaffing.Common.ConvertString(R("withdrawApiKey"))
-        Try
-            withdrawSecretKeyID = Service1.GetVaultString(GlobalStaffing.Common.ConvertString(R("withdrawSecretKeyID")))
-        Catch ex As Security.Cryptography.CryptographicException
-            If ex.Message.IndexOf("Key does not exist") >= 0 Then
-                Throw New Exception("Wrong data in withdrawSecretKeyID column of destinationProfile table for record with id=" & ID.ToString())
-            End If
-            Throw New Exception("Unexpected error.", ex)
-        End Try
+        withdrawSecretKeyID = GlobalStaffing.Common.ConvertString(R("withdrawSecretKeyID"))
         withdrawExchangeID = GlobalStaffing.Common.ConvertInteger(R("withdrawExchangeID"))
         withdrawBankID = GlobalStaffing.Common.ConvertString(R("withdrawBankID"))
         withdrawProxy = GlobalStaffing.Common.ConvertString(R("withdrawProxy"))
@@ -40,7 +33,25 @@ Public Class DestinationProfile
     Public Property publicAddressID As Integer
     Public Property Type As Integer
     Public Property withdrawApiKey As String
-    Public Property withdrawSecretKeyID As String
+
+    Private withdrawSecretKeyID As String
+    Private _withdrawSecretKey As String
+    Public ReadOnly Property withdrawSecretKey As String
+        Get
+            If String.IsNullOrEmpty(_withdrawSecretKey) Then
+                Try
+                    _withdrawSecretKey = Service1.GetVaultString(withdrawSecretKeyID)
+                Catch ex As Security.Cryptography.CryptographicException
+                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                        Throw New Exception("Wrong data in withdrawSecretKeyID column of destinationProfile table for record with id=" & ID.ToString())
+                    End If
+                    Throw New Exception("Unexpected error.", ex)
+                End Try
+            End If
+            Return _withdrawSecretKey
+        End Get
+    End Property
+
     Public Property withdrawExchangeID As Integer
     Public Property withdrawBankID As String
     Public Property withdrawProxy As String

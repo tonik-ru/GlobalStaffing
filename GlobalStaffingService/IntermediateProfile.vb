@@ -14,21 +14,13 @@
         emailAddress = GlobalStaffing.Common.ConvertString(R("emailAddress"))
         entryWallet = GlobalStaffing.Common.ConvertString(R("entryWallet"))
         privateKeyID = GlobalStaffing.Common.ConvertString(R("privateKeyID"))
-        Try
-            privateKey = Service1.GetVaultString(privateKeyID)
-        Catch ex As Security.Cryptography.CryptographicException
-            If ex.Message.IndexOf("Key does not exist") >= 0 Then
-                Throw New Exception("Wrong data in withdrawSecretKeyID column of destinationProfile table for record with id=" & ID.ToString())
-            End If
-            Throw New Exception("Unexpected error.", ex)
-        End Try
     End Sub
 
     Public Sub CreateWallet()
         If String.IsNullOrEmpty(entryWallet) Then
             Dim wallet = GlobalStaffingCrypto.Crypto.CreateWallet()
             Dim key = GlobalStaffingService.Service1.SaveVaultString(wallet.privateKey)
-            privateKey = wallet.privateKey
+            _privateKey = wallet.privateKey
             privateKeyID = key.EncodedKey
             entryWallet = wallet.address
         End If
@@ -47,7 +39,23 @@
     Public Property gender As String
     Public Property emailAddress As String
     Public Property entryWallet As String
-    Public Property privateKeyID As String
-    Public Property privateKey As String
+
+    Public privateKeyID As String
+    Private _privateKey As String
+    Public ReadOnly Property privateKey As String
+        Get
+            If String.IsNullOrEmpty(_privateKey) Then
+                Try
+                    _privateKey = Service1.GetVaultString(privateKeyID)
+                Catch ex As Security.Cryptography.CryptographicException
+                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                        Throw New Exception("Wrong data in withdrawSecretKeyID column of destinationProfile table for record with id=" & ID.ToString())
+                    End If
+                    Throw New Exception("Unexpected error.", ex)
+                End Try
+            End If
+            Return _privateKey
+        End Get
+    End Property
 
 End Class

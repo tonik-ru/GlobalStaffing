@@ -1274,6 +1274,9 @@ Namespace ExchangeService
         Private StateField As ExchangeService.ExchangeTaskState
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private WalletTxIdField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private WithdrawalField As ExchangeService.WithdrawInfo
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -1428,6 +1431,19 @@ Namespace ExchangeService
                 If (Me.StateField.Equals(value) <> true) Then
                     Me.StateField = value
                     Me.RaisePropertyChanged("State")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property WalletTxId() As String
+            Get
+                Return Me.WalletTxIdField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.WalletTxIdField, value) <> true) Then
+                    Me.WalletTxIdField = value
+                    Me.RaisePropertyChanged("WalletTxId")
                 End If
             End Set
         End Property
