@@ -65,7 +65,23 @@ Public Class DepositSchedule
                             SaveSendWyre(False, id, Request.Params("txtCompany"), Request.Params("txtProxy"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"))
                         ElseIf id.StartsWith("deposit") Then
                             id = id.Replace("deposit", "")
-                            SaveDeposit(id, Request.Params("cboSendWyre"), Request.Params("cboFrom"), Request.Params("cboTo"), Request.Params("txtMinBalance"), Request.Params("txtTransferAmount"), Request.Params("txtFrequency"))
+                            Dim destination As String = ""
+                            Dim type As String = ""
+                            Select Case Request.Params("DepositsTo")
+                                Case "bank"
+                                    destination = Request.Params("cboTo")
+                                    type = 3
+                                Case "wallet"
+                                    destination = Request.Params("txtWallet")
+                                    type = 2
+                                Case "sendwyre"
+                                    destination = ""
+                                    type = 1
+                                Case Else
+                                    type = 0
+                                    destination = ""
+                            End Select
+                            SaveDeposit(id, Request.Params("cboSendWyre"), Request.Params("cboFrom"), type, destination, Request.Params("txtMinBalance"), Request.Params("txtTransferAmount"), Request.Params("txtFrequency"))
                         End If
                         Response.End()
                     Case "remove"
@@ -76,7 +92,7 @@ Public Class DepositSchedule
                             SaveSendWyre(True, id, Request.Params("txtCompany"), Request.Params("txtProxy"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"))
                         ElseIf id.StartsWith("deposit") Then
                             id = id.Replace("deposit", "")
-                            SaveDeposit(id, 0, Request.Params("cboFrom"), Request.Params("cboTo"), Request.Params("txtMinBalance"), Request.Params("txtTransferAmount"), Request.Params("txtFrequency"))
+                            SaveDeposit(id, 0, Request.Params("cboFrom"), Request.Params("DepositsTo"), Request.Params("cboTo"), Request.Params("txtMinBalance"), Request.Params("txtTransferAmount"), Request.Params("txtFrequency"))
                         ElseIf id.StartsWith("plaid") Then
                             id = id.Replace("plaid", "")
                             DB.ExecuteDT(CN, "spSavePlaidToken", New SqlParameter() {New SqlParameter("@id", id), New SqlParameter("@sendWyreID", 0)})
@@ -121,7 +137,7 @@ Public Class DepositSchedule
         Return True
     End Function
 
-    Private Function SaveDeposit(ID As String, sendWyreID As String, fromBankID As String, toBankID As String, minBalance As String, transferAmount As String, frequency As String) As Boolean
+    Private Function SaveDeposit(ID As String, sendWyreID As String, fromBankID As String, toType As String, toBankID As String, minBalance As String, transferAmount As String, frequency As String) As Boolean
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = ID = -1
 
@@ -158,6 +174,7 @@ Public Class DepositSchedule
             params.Add(New SqlParameter("@fromPlaidTokenID", fromPlaidID))
             params.Add(New SqlParameter("@fromBankID", fromBankID))
             params.Add(New SqlParameter("@fromBankName", fromBankName))
+            params.Add(New SqlParameter("@toType", toType))
             params.Add(New SqlParameter("@toBankID", toBankID))
             params.Add(New SqlParameter("@toBankName", toBankName))
             params.Add(New SqlParameter("@minBalance", minBalance))
@@ -432,18 +449,18 @@ Public Class DepositSchedule
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To:</label><div class='col-sm-9'>")
         html.Append("   <div class='form-check form-check-inline'>")
-        html.Append("       <input class='form-check-input gs-radio depo_to_choice' onchange='depositsTo()' type='radio' name='DepositsTo' id='DepositsToSendWyre' value='sendwyre' checked><label class='form-check-label' for='DepositsToSendWyre'>Keep in SendWyre</label>")
+        html.Append("       <input class='form-check-input gs-radio depo_to_choice' onchange='depositsTo()' type='radio' name='DepositsTo' id='DepositsToSendWyre' value='sendwyre' " & If(R("toType").ToString = "1", "checked", "") & "><label class='form-check-label' for='DepositsToSendWyre'>Keep in SendWyre</label>")
         html.Append("   </div>")
         html.Append("   <div class='form-check form-check-inline'>")
-        html.Append("       <input class='form-check-input gs-radio depo_to_choice' onchange='depositsTo()' type='radio' name='DepositsTo' id='DepositsToWallet' value='wallet'><label class='form-check-label' for='DepositsToWallet'>Wallet</label>")
+        html.Append("       <input class='form-check-input gs-radio depo_to_choice' onchange='depositsTo()' type='radio' name='DepositsTo' id='DepositsToWallet' value='wallet' " & If(R("toType").ToString = "2", "checked", "") & "><label class='form-check-label' for='DepositsToWallet'>Wallet</label>")
         html.Append("   </div>")
         html.Append("   <div class='form-check form-check-inline'>")
-        html.Append("       <input class='form-check-input gs-radio depo_to_choice' onchange='depositsTo()' type='radio' name='DepositsTo' id='DepositsToBank' value='bank'><label class='form-check-label' for='DepositsToBank'>Bank Account</label>")
+        html.Append("       <input class='form-check-input gs-radio depo_to_choice' onchange='depositsTo()' type='radio' name='DepositsTo' id='DepositsToBank' value='bank' " & If(R("toType").ToString = "3", "checked", "") & "><label class='form-check-label' for='DepositsToBank'>Bank Account</label>")
         html.Append("   </div>")
         html.Append("</div>")
         html.Append("</div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'></label><div class='col-sm-9'>")
-        html.Append("<select id='cboTo' name='cboTo' class='form-control mr-1' disabled>")
+        html.Append("<select id='cboTo' name='cboTo' class='form-control mr-1' " & If(R("toType").ToString <> "3", "disabled", "") & ">")
         html.Append(toBanks)
         html.Append("</select>")
         html.Append("<input id='txtWallet' name='txtWallet' class='form-control' placeholder='Wallet Address' disabled style='display:none;' />")
