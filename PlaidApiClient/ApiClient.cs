@@ -3,6 +3,7 @@ using RestSharp;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -15,7 +16,7 @@ namespace PlaidApiClient
         private string publicKey;
         private RestClient client;
 
-        public ApiClient(Environmet env, string clientId, string secret, string publicKey = null)
+        public ApiClient(Environmet env, string clientId, string secret, string publicKey, WebProxy proxy = null)
         {
             this.clientId = clientId;
             this.secret = secret;
@@ -26,17 +27,29 @@ namespace PlaidApiClient
                 : "https://production.plaid.com";
 
             client = new RestClient(url);
+            client.Proxy = proxy;
             client.UseSerializer(() => new JsonNetSerializer());
         }
 
         public ApiClient(Environmet env)
-            : this(env, null, null, null)
+            : this(env, null, null, null, null)
         {
 
         }
 
         public ApiClient(Environmet env, string publicKey)
-          : this(env, null, null, publicKey)
+            : this(env, null, null, publicKey, null)
+        {
+
+        }
+        public ApiClient(Environmet env, WebProxy proxy)
+            : this(env, null, null, null, proxy)
+        {
+
+        }
+
+        public ApiClient(Environmet env, string clientId, string secret, WebProxy proxy)
+            : this(env, clientId, secret, null, proxy)
         {
 
         }

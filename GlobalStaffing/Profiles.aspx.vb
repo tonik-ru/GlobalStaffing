@@ -354,6 +354,7 @@ Public Class Profiles
         html2.Append("<option value='1'>Corporate</Option>")
         html2.Append("</select></div></div>")
         html2.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Currency:</label><div class='col-sm-9'><select id='cboWireCurrency' name='cboWireCurrency' class='form-control'>")
+        html2.Append("<option value=''>Choose one</Option>")
         html2.Append("<option value='EUR'>EUR</Option>")
         html2.Append("<option value='USD'>USD</Option>")
         html2.Append("</select></div></div>")
