@@ -102,13 +102,19 @@
 
         function getBankAccounts(box) {
             var id = box.options[box.selectedIndex].value;
-                    var dynamicLoad = document.querySelector(".dynamicLoad");
-                    var dyLoader = document.querySelector(".dynamicContentLoader");
+            var dynamicLoad = document.querySelector(".dynamicLoad");
+            var dyLoader = document.querySelector(".dynamicContentLoader");
+
             if (dynamicLoad && dyLoader) { dynamicLoad.style.display = "none"; dyLoader.style.display = "table"; }
             getProfileBankAccounts(id, 'cboFrom', function () {
-                getProfileBankAccounts(id, 'cboTo', function () {
+                var DepositsToBank = document.getElementById("DepositsToBank");
+                if (DepositsToBank && DepositsToBank.checked) {
+                    getProfileBankAccounts(id, 'cboTo', function () {
+                        if (dynamicLoad && dyLoader) { dynamicLoad.style.display = "block"; dyLoader.style.display = "none"; }
+                    });
+                } else {
                     if (dynamicLoad && dyLoader) { dynamicLoad.style.display = "block"; dyLoader.style.display = "none"; }
-                });
+                }
             });
         }
 

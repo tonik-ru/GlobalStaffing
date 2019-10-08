@@ -260,26 +260,26 @@ function getProfileBankAccounts(profileID, bankBox, callback) {
                         btnAddBank.innerHTML = "Add New";
                     }
                     document.getElementById(bankBox).innerHTML = data;
-                    var cboBank = document.getElementById(bankBox);
+                    var targetCbo = document.getElementById(bankBox);
 
                     var txtAPIkey = document.getElementById("txtAPIkey");
                     var txtSecretKey = document.getElementById("txtSecretKey");
 
-                    if (txtAPIkey) {
+                    if (txtAPIkey) { // txtapikey is only on profiles screen
                         if (txtAPIkey.value != '' && txtSecretKey.value != '') {
                             if (btnAddBank) {
                                 btnAddBank.removeAttribute("disabled");
                             }
-                            if (cboBank.options.length == 1) {
-                                if (cboBank.options[0].value != "") {
-                                    cboBank.removeAttribute("disabled");
+                            if (targetCbo.options.length == 1) {
+                                if (targetCbo.options[0].value != "") {
+                                    targetCbo.removeAttribute("disabled");
                                 } else {
                                     cboBank.setAttribute("disabled", "disabled");
                                 }
-                            } else if (cboBank.options.length > 1) {
-                                cboBank.removeAttribute("disabled");
+                            } else if (targetCbo.options.length > 1) {
+                                targetCbo.removeAttribute("disabled");
                             } else {
-                                cboBank.setAttribute("disabled", "disabled");
+                                targetCbo.setAttribute("disabled", "disabled");
                             }
                             if (btnAddBank) {
                                 btnAddBank.removeAttribute("disabled");
@@ -289,17 +289,19 @@ function getProfileBankAccounts(profileID, bankBox, callback) {
                                 btnAddBank.setAttribute("disabled", "disabled");
                             }
                         }
+                    } else if (bankBox == "cboTo") {
+                        depositsTo(bankBox);
                     } else {
-                        if (cboBank.options.length == 1) {
-                            if (cboBank.options[0].value != "") {
-                                cboBank.removeAttribute("disabled");
+                        if (targetCbo.options.length == 1) {
+                            if (targetCbo.options[0].value != "") {
+                                targetCbo.removeAttribute("disabled");
                             } else {
-                                cboBank.setAttribute("disabled", "disabled");
+                                targetCbo.setAttribute("disabled", "disabled");
                             }
-                        } else if (cboBank.options.length > 1) {
-                            cboBank.removeAttribute("disabled");
+                        } else if (targetCbo.options.length > 1) {
+                            targetCbo.removeAttribute("disabled");
                         } else {
-                            cboBank.setAttribute("disabled", "disabled");
+                            targetCbo.setAttribute("disabled", "disabled");
                         }
 
                     }
@@ -311,7 +313,7 @@ function getProfileBankAccounts(profileID, bankBox, callback) {
                 error: function (data) {
                     var errorBox = document.getElementById("popupProfileEditError");
                     var errorData = JSON.parse(data.responseText);
-                    var cboBank = document.getElementById(bankBox);
+                    var targetCbo = document.getElementById(bankBox);
                     if (errorBox) {
                         var text = "";
                         for (let i = 0; i < errorData.length; i++) {
@@ -330,7 +332,7 @@ function getProfileBankAccounts(profileID, bankBox, callback) {
                         errorBox.style.display = 'block';
                         var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
                         $(errorBox).prepend(contentEr);
-                        cboBank.setAttribute("disabled", "disabled");
+                        targetCbo.setAttribute("disabled", "disabled");
                     }
 
                     if (callback != null) {
@@ -341,6 +343,37 @@ function getProfileBankAccounts(profileID, bankBox, callback) {
         });
     }
 
+}
+
+function depositsTo(x) {
+    var cboTo = document.getElementById("cboTo");
+    var txtWallet = document.getElementById("txtWallet");
+    var radioChoice = document.querySelector(".depo_to_choice:checked").value;
+    if (radioChoice == "sendwyre") {
+        cboTo.setAttribute("disabled", "disabled");
+        cboTo.style.display = "";
+        txtWallet.style.display = "none";
+        txtWallet.setAttribute("disabled", "disabled");
+    } else if (radioChoice == "wallet") {
+        cboTo.setAttribute("disabled", "disabled");
+        cboTo.style.display = "none";
+        txtWallet.style.display = "";
+        txtWallet.removeAttribute("disabled");
+    } else if (radioChoice == "bank") {
+        cboTo.removeAttribute("disabled");
+        cboTo.style.display = "";
+        txtWallet.style.display = "none";
+        txtWallet.setAttribute("disabled", "disabled");
+
+        /* reload bank select dropdown */
+        var dynamicLoad = document.querySelector(".dynamicLoad");
+        var dyLoader = document.querySelector(".dynamicContentLoader");
+        if (dynamicLoad && dyLoader) { dynamicLoad.style.display = "none"; dyLoader.style.display = "table"; }
+        var id = document.getElementById("cboSendWyre").options[document.getElementById("cboSendWyre").selectedIndex].value;
+        getProfileBankAccounts(id, 'cboTo', function () {
+            if (dynamicLoad && dyLoader) { dynamicLoad.style.display = "block"; dyLoader.style.display = "none"; }
+        });
+    }
 }
 
 function gridEditSave(x, id, formID, action) {
