@@ -5,10 +5,5 @@
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
 
-        WelcomeText = SessionBasket.CurrentVisitor?.User?.Fname
-        If WelcomeText <> "" Then
-            hpLogin.Visible = False
-        End If
-
     End Sub
 End Class

@@ -114,6 +114,10 @@ Public Class SiteMaster
                 menu.Visible = False
             End If
 
+            If SessionBasket.CurrentVisitor?.User?.Fname = "" AndAlso Page.Title = "Home Page" Then
+                hpLogin.Visible = True
+            End If
+
             If isMobile Then
                 Body.Attributes("class") &= " rd-m"
             Else

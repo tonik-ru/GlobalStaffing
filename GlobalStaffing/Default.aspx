@@ -2,11 +2,11 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="jumbotron homeBnr">
+    <%--<div class="jumbotron homeBnr">
         <h1>Global Staffing</h1>
         <p class="lead">Management made easy.</p>
         <p id="hpLogin" runat="server"><a href="/Login" class="btn btn-primary btn-lg">Login &raquo;</a></p>
-    </div>
+    </div>--%>
 
     <div class="row homeInfoBoxes">
         <div class="col-md-4 col">

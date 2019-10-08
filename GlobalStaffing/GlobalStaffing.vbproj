@@ -19,9 +19,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -212,10 +215,12 @@
     <None Include="Connected Services\TokensExchangeService\item1.disco" />
     <Content Include="Contact.aspx" />
     <Content Include="Content\icons\sort-down.svg" />
+    <Content Include="Content\images\home-banner-bg.png" />
     <Content Include="Content\images\home-bannerbg.png" />
     <Content Include="Deposits.aspx" />
     <Content Include="DepositSchedule.aspx" />
     <Content Include="Exchanges.aspx" />
+    <Content Include="gs-logo.png" />
     <Content Include="heartBeat.aspx" />
     <Content Include="invoiceitemtemplate.html" />
     <Content Include="invoicetemplate.html" />
