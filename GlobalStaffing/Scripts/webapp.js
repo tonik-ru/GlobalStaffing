@@ -290,7 +290,34 @@ function getProfileBankAccounts(profileID, bankBox, callback) {
                             }
                         }
                     } else if (bankBox == "cboTo") {
-                        depositsTo(bankBox);
+                        var cboTo = document.getElementById("cboTo");
+                        var txtWallet = document.getElementById("txtWallet");
+                        var radioChoice = document.querySelector(".depo_to_choice:checked").value;
+                        if (radioChoice == "sendwyre") {
+                            cboTo.setAttribute("disabled", "disabled");
+                            cboTo.style.display = "";
+                            txtWallet.style.display = "none";
+                            txtWallet.setAttribute("disabled", "disabled");
+                        } else if (radioChoice == "wallet") {
+                            cboTo.setAttribute("disabled", "disabled");
+                            cboTo.style.display = "none";
+                            txtWallet.style.display = "";
+                            txtWallet.removeAttribute("disabled");
+                        } else if (radioChoice == "bank") {
+                            cboTo.removeAttribute("disabled");
+                            cboTo.style.display = "";
+                            txtWallet.style.display = "none";
+                            txtWallet.setAttribute("disabled", "disabled");
+
+                            /* reload bank select dropdown */
+                            //var dynamicLoad = document.querySelector(".dynamicLoad");
+                            //var dyLoader = document.querySelector(".dynamicContentLoader");
+                            //if (dynamicLoad && dyLoader) { dynamicLoad.style.display = "none"; dyLoader.style.display = "table"; }
+                            //var id = document.getElementById("cboSendWyre").options[document.getElementById("cboSendWyre").selectedIndex].value;
+                            //getProfileBankAccounts(id, 'cboTo', function () {
+                            //    if (dynamicLoad && dyLoader) { dynamicLoad.style.display = "block"; dyLoader.style.display = "none"; }
+                            //});
+                        }
                     } else {
                         if (targetCbo.options.length == 1) {
                             if (targetCbo.options[0].value != "") {
