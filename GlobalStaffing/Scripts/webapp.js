@@ -156,6 +156,7 @@ function profilesEditXtra(x) {
     var txtSecretKey = document.getElementById("txtSecretKey");
     var cboBank = document.getElementById("cboBank");
     var txtProxy = document.getElementById("txtProxy");
+    var txtWallet = document.getElementById("txtWallet");
     if (cboType) {
         var selType = cboType.options[cboType.selectedIndex].value;
         if (selType == "1") {
@@ -163,13 +164,25 @@ function profilesEditXtra(x) {
             document.getElementById("txtExchangeSplit").setAttribute("disabled", "disabled");
             document.getElementById("txtExchangeDelay").value = "0";
             document.getElementById("txtExchangeSplit").value = "0";
+            cboWdrExchange.setAttribute("disabled", "disabled");
+            txtWallet.removeAttribute("disabled");
+        }
+        else if (selType == "5") {
+            document.getElementById("txtExchangeDelay").setAttribute("disabled", "disabled");
+            document.getElementById("txtExchangeSplit").setAttribute("disabled", "disabled");
+            document.getElementById("txtExchangeDelay").value = "0";
+            document.getElementById("txtExchangeSplit").value = "0";
             cboWdrExchange.removeAttribute("disabled");
+            txtWallet.value = '< not applicable >';
+            txtWallet.setAttribute("disabled", "disabled");
         } else if (selType == "4") {
             cboWdrExchange.setAttribute("disabled", "disabled");
+            txtWallet.removeAttribute("disabled");
         } else {
             document.getElementById("txtExchangeDelay").removeAttribute("disabled");
             document.getElementById("txtExchangeSplit").removeAttribute("disabled");
             cboWdrExchange.removeAttribute("disabled");
+            txtWallet.removeAttribute("disabled");
         }
         /*
         if (selType == "1") {

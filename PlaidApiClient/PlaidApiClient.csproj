@@ -57,7 +57,10 @@
     <Compile Include="Models\ExchangeTokenResponse.cs" />
     <Compile Include="Models\GetInstitutionByIdRequest.cs" />
     <Compile Include="Models\GetInstitutionResponse.cs" />
+    <Compile Include="Models\JsonConverters.cs" />
     <Compile Include="Models\ListInstitutionsRequest.cs" />
+    <Compile Include="Models\ListTransactionsRequest.cs" />
+    <Compile Include="Models\ListTransactionsResponse.cs" />
     <Compile Include="Models\TokenizedRequest.cs" />
     <Compile Include="Models\ListAccountsResponse.cs" />
     <Compile Include="Models\RequestWithAuth.cs" />

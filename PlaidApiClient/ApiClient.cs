@@ -113,6 +113,17 @@ namespace PlaidApiClient
             return ExecuteRequest<GetInstitutionResponse>(req, r1);
         }
 
+        public ListTransactionsResponse ListTransactions(string access_token, DateTime startDate, DateTime endDate, List<string> accountIds = null, int count = 100, int offset = 0)
+        {
+            var req = new RestRequest("/transactions/get", Method.POST, DataFormat.Json);
+
+            var r1 = new ListTransactionsRequest { access_token = access_token, start_date = startDate, end_date = endDate };
+            if (accountIds != null || count != 100 || offset != 0)
+                r1.options = new ListTransactionsRequestOptions { account_ids = accountIds, count = count, offset = offset };
+
+            return ExecuteRequest<ListTransactionsResponse>(req, r1);
+        }
+
         protected T ExecuteRequest<T>(IRestRequest req, object body) where T : new()
         {
             if (body is IRequestWithAuth)

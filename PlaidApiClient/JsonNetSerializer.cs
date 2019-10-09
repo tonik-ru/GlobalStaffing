@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 using RestSharp;
 using RestSharp.Serialization;
 
@@ -6,17 +7,25 @@ namespace PlaidApiClient
 {
     public class JsonNetSerializer : IRestSerializer
     {
+        private static IContractResolver contractResolver = new DefaultContractResolver { NamingStrategy = new SnakeCaseNamingStrategy() };
         public string Serialize(object obj) =>
-            JsonConvert.SerializeObject(obj);
+            JsonConvert.SerializeObject(obj, new JsonSerializerSettings
+            {
+                NullValueHandling = NullValueHandling.Ignore,
+            });
 
         public string Serialize(Parameter bodyParameter) =>
-            JsonConvert.SerializeObject(bodyParameter.Value);
+            JsonConvert.SerializeObject(bodyParameter.Value, new JsonSerializerSettings
+            {
+                NullValueHandling = NullValueHandling.Ignore,
+            });
 
         public T Deserialize<T>(IRestResponse response) =>
             JsonConvert.DeserializeObject<T>(response.Content, new JsonSerializerSettings
             {
                 NullValueHandling = NullValueHandling.Ignore,
-                MissingMemberHandling = MissingMemberHandling.Ignore
+                MissingMemberHandling = MissingMemberHandling.Ignore,
+                ContractResolver = contractResolver
             });
 
         public string[] SupportedContentTypes { get; } =
