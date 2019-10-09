@@ -82,7 +82,7 @@ Public Class Crypto
                                           withdrawProxy As String, bankExchange As Integer, BinanceApiKey As String, BinanceApiSecret As String,
                                           exchangeProxy As String, replenishAmountFiat As Decimal, BankSettings As BankSettings,
                                           ClientID As Integer, interWallets As IEnumerable(Of String), withdrawDelay As TimeSpan,
-                                          splitCount As Integer, RefundWallet As String) As Task(Of ExchangeTaskResult)
+                                          splitCount As Integer, RefundWallet As String, exchangeID As Integer) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim bankInfo As ExchangeService.ExchangeApi = Nothing
         If withdrawToBank AndAlso Not String.IsNullOrEmpty(coinBaseApi) Then
@@ -125,7 +125,7 @@ Public Class Crypto
             .Amount = amount,
             .OutputAmount = outputAmount,
             .Deadline = deadline,
-            .Exchange = ExchangeService.Exchange.Binance,
+            .Exchange = exchangeID, 'ExchangeService.Exchange.Binance,
             .ExchangeApiKey = If(useIntermediate, Nothing, BinanceApiKey),
             .ExchangeApiSecret = If(useIntermediate, Nothing, BinanceApiSecret),
             .ExchangeProxy = exchangeProxyAccount,

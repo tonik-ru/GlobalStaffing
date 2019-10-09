@@ -220,7 +220,17 @@ Public Class PendingTransactionHandler
                         Await PrepareIntermediateForExchangeAsync(interWallets, P.exchangeSplit, T.toCoinCode, Nothing).ConfigureAwait(False)
                     End If
                     Dim withdrawBankID As String = If(CType(P.withdrawExchangeID, GlobalStaffing.TokensExchangeService.Exchange) = GlobalStaffing.TokensExchangeService.Exchange.BitPay, T.WithdrawInvoiceID, P.withdrawBankID)
-                    Dim result = Await Crypto.Exchange(T.fromAddress, PrivateKey, T.toAddress, fromCoin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, True, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, P.withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, CustomerID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet).ConfigureAwait(False)
+                    Dim exchangeID As Integer = 1 'Binance
+                    Dim withdrawExchangeID As Integer = P.withdrawExchangeID
+                    Dim WithdrawToBank As Boolean = True
+                    If P.Type = 5 Then
+                        outputAmount = amount
+                        exchangeID = withdrawExchangeID
+                        withdrawExchangeID = 0
+                        WithdrawToBank = False
+                        destAddress = Nothing
+                    End If
+                    Dim result = Await Crypto.Exchange(T.fromAddress, PrivateKey, T.toAddress, fromCoin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, CustomerID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID).ConfigureAwait(False)
                     pList.Add(New SqlParameter("@exchangeTicketID", result.TaskID))
                 End If
 
@@ -620,7 +630,17 @@ Public Class PendingTransactionHandler
                                 End If
 
                                 Dim withdrawBankID As String = If(CType(P.withdrawExchangeID, GlobalStaffing.TokensExchangeService.Exchange) = GlobalStaffing.TokensExchangeService.Exchange.BitPay, T.WithdrawInvoiceID, P.withdrawBankID)
-                                Dim result = Await Crypto.Exchange(ip.entryWallet, ip.privateKey, destAddress, coin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, True, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, P.withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, CustomerID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet).ConfigureAwait(False)
+                                Dim exchangeID As Integer = 1 'Binance
+                                Dim withdrawExchangeID As Integer = P.withdrawExchangeID
+                                Dim WithdrawToBank As Boolean = True
+                                If P.Type = 5 Then
+                                    outputAmount = amount
+                                    exchangeID = withdrawExchangeID
+                                    withdrawExchangeID = 0
+                                    WithdrawToBank = False
+                                    destAddress = Nothing
+                                End If
+                                Dim result = Await Crypto.Exchange(ip.entryWallet, ip.privateKey, destAddress, coin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, CustomerID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID).ConfigureAwait(False)
 
                                 pList.Add(New SqlParameter("@fromAmount", amount))
                                 pList.Add(New SqlParameter("@exchangeTicketID", result.TaskID))
