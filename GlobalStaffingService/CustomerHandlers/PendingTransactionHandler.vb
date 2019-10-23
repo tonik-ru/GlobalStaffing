@@ -131,10 +131,10 @@ Public Class PendingTransactionHandler
             If result Is Nothing OrElse result.LastError IsNot Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
                 Throw New Exception("Got error on gas replenishment attempt", result?.LastError)
             End If
-            Return result.TxID
-        Else
-            Return Nothing
+            Dim receipt = Await GlobalStaffingCrypto.Crypto.WaitReceipt(ethcoin, result.TxID).ConfigureAwait(False)
+            If receipt Then Return result.TxID
         End If
+        Return Nothing
     End Function
 
     Private Async Function ProcessTransaction(T As Transaction) As Task
@@ -191,7 +191,7 @@ Public Class PendingTransactionHandler
                 Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.toCoinCode)
                 Dim amount As Decimal = T.fromAmount
                 If T.type > 4 Then
-                    amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
+                    amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat - T.inv.NetworkFee).ConfigureAwait(False), 2)
                 Else
                     T.fromAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
                 End If
@@ -277,7 +277,15 @@ Public Class PendingTransactionHandler
     End Function
 
     Private Async Function PrepareIntermediate(id As Integer, toCoinCode As String, P As DestinationProfile, outputAmount As Decimal) As Task(Of IntermediateProfile)
-        Dim ip = Await SelectIntermediate().ConfigureAwait(False)
+        Dim ip As IntermediateProfile = Nothing
+        Dim dtit = Await GetIntermediateTransaction(id).ConfigureAwait(False)
+        If dtit.Rows.Count > 0 Then
+            Dim dtip = Await GetIntermediateProfile(GlobalStaffing.Common.ConvertInteger(dtit("intermediateProfileID"))).ConfigureAwait(False)
+            If dtip.Rows.Count > 0 Then
+                ip = New IntermediateProfile(dtip.Rows(0))
+            End If
+        End If
+        If ip Is Nothing Then ip = Await SelectIntermediate().ConfigureAwait(False)
         Dim pLst As New List(Of SqlParameter)
         pLst.Add(New SqlParameter("@id", id))
         pLst.Add(New SqlParameter("@exchangeState", ExchangeTaskState.PreparingIntermediate))
@@ -294,18 +302,20 @@ Public Class PendingTransactionHandler
             reserve = outputAmount
         End If
         Await ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, reserve * Math.Pow(10, ethcoin.Decimals)).ConfigureAwait(False)
-        pLst.Clear()
-        pLst.Add(New SqlParameter("@id", -1))
-        pLst.Add(New SqlParameter("@customerID", CustomerID))
-        pLst.Add(New SqlParameter("@destinationProfileID", P.ID))
-        pLst.Add(New SqlParameter("@intermediateProfileID", ip.ID))
-        pLst.Add(New SqlParameter("@parentTransactionID", id))
-        pLst.Add(New SqlParameter("@dt", Now))
-        pLst.Add(New SqlParameter("@amount", outputAmount))
-        pLst.Add(New SqlParameter("@confirmStatus", 1)) 'pending transaction status
-        Dim dtIT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pLst.ToArray).ConfigureAwait(False)
-        If dtIT.Rows.Count = 0 Then
-            Throw New Exception(" Cannot save intermediate transaction")
+        If dtit.Rows.Count = 0 Then
+            pLst.Clear()
+            pLst.Add(New SqlParameter("@id", -1))
+            pLst.Add(New SqlParameter("@customerID", CustomerID))
+            pLst.Add(New SqlParameter("@destinationProfileID", P.ID))
+            pLst.Add(New SqlParameter("@intermediateProfileID", ip.ID))
+            pLst.Add(New SqlParameter("@parentTransactionID", id))
+            pLst.Add(New SqlParameter("@dt", Now))
+            pLst.Add(New SqlParameter("@amount", outputAmount))
+            pLst.Add(New SqlParameter("@confirmStatus", 1)) 'pending transaction status
+            dtIT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pLst.ToArray).ConfigureAwait(False)
+            If dtIT.Rows.Count = 0 Then
+                Throw New Exception(" Cannot save intermediate transaction")
+            End If
         End If
         pLst.Clear()
         pLst.Add(New SqlParameter("@id", id))
@@ -335,9 +345,11 @@ Public Class PendingTransactionHandler
                 Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
                 If newConfirmStatus = 2 AndAlso T.confirmStatus <> 2 AndAlso T.type > 4 Then
                     Dim outputAmount As Decimal = T.toAmount
-                    If T.inv IsNot Nothing Then outputAmount = T.inv.TotalNoFees()
-                    If T.fromAmount > outputAmount AndAlso T.NetworkTransactionID = 0 Then
-                        Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.fromAmount - outputAmount, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
+                    If T.inv IsNot Nothing Then
+                        outputAmount = T.inv.TotalNoFees()
+                        If (T.fromAmount + T.inv.NetworkFee) > outputAmount AndAlso T.NetworkTransactionID = 0 Then
+                            Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.fromAmount - outputAmount + T.inv.NetworkFee, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
+                        End If
                     End If
                 End If
                 If P.useIntermediate AndAlso coin.CoinCode.ToLower <> "btc" AndAlso newConfirmStatus <> 3 Then
@@ -549,6 +561,14 @@ Public Class PendingTransactionHandler
         End If
     End Function
 
+    Private Async Function GetIntermediateTransaction(transactionID As Integer) As Task(Of DataTable)
+        Return Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", transactionID)}).ConfigureAwait(False)
+    End Function
+
+    Private Async Function GetIntermediateProfile(profileID As Integer) As Task(Of DataTable)
+        Return Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateProfile", New SqlParameter() {New SqlParameter("@id", profileID)}).ConfigureAwait(False)
+    End Function
+
     Private Async Function ProcessIntermediateStep(T As Transaction) As Task
         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
         Dim pList As New List(Of SqlParameter)
@@ -559,13 +579,13 @@ Public Class PendingTransactionHandler
         ElseIf newConfirmStatus = 3 Then
 
         ElseIf newConfirmStatus = 2 Then
-            Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", T.id)}).ConfigureAwait(False)
+            Dim dtit = Await GetIntermediateTransaction(T.id).ConfigureAwait(False)
             Dim it As IntermediateTransaction = Nothing
             Dim dtip As DataTable = Nothing
             Dim ip As IntermediateProfile = Nothing
             If dtit.Rows.Count > 0 Then
                 it = New IntermediateTransaction(dtit.Rows(0))
-                dtip = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateProfile", New SqlParameter() {New SqlParameter("@id", it.intermediateProfileID)}).ConfigureAwait(False)
+                dtip = Await GetIntermediateProfile(it.intermediateProfileID).ConfigureAwait(False)
                 If dtip.Rows.Count > 0 Then
                     ip = New IntermediateProfile(dtip.Rows(0))
                 Else
@@ -578,9 +598,11 @@ Public Class PendingTransactionHandler
             Else
                 If T.confirmStatus <> 2 AndAlso T.type > 4 Then
                     Dim outputAmount As Decimal = T.toAmount
-                    If T.inv IsNot Nothing Then outputAmount = T.inv.TotalNoFees()
-                    If T.fromAmount > outputAmount AndAlso T.NetworkTransactionID = 0 Then
-                        Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.fromAmount - outputAmount, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
+                    If T.inv IsNot Nothing Then
+                        outputAmount = T.inv.TotalNoFees()
+                        If (T.fromAmount + T.inv.NetworkFee) > outputAmount AndAlso T.NetworkTransactionID = 0 Then
+                            Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.fromAmount - outputAmount + T.inv.NetworkFee, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
+                        End If
                     End If
                 End If
                 Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.toCoinCode)
@@ -597,6 +619,7 @@ Public Class PendingTransactionHandler
                         If it.dt < Now Then
                             newConfirmStatus = 4
                             If T.fromCoinCode = T.toCoinCode AndAlso T.ProfileType = 1 Then
+                                'TODO Перед отправкой денег проверить статус была ли попытка отправки. Если была, то сначала поискать транзакцию на блокчейне и если найдена - вписать в TxID и пустить дальше, если не найдена - то послать заново
                                 Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(ip.entryWallet, ip.privateKey, P.toAddress, toCoin, it.amount * Math.Pow(10, toCoin.Decimals), Nothing).ConfigureAwait(False)
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on send to destination in SendAsync", te?.LastError)
                                 it.txID = te.TxID
