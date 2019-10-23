@@ -280,7 +280,7 @@ Public Class PendingTransactionHandler
         Dim ip As IntermediateProfile = Nothing
         Dim dtit = Await GetIntermediateTransaction(id).ConfigureAwait(False)
         If dtit.Rows.Count > 0 Then
-            Dim dtip = Await GetIntermediateProfile(GlobalStaffing.Common.ConvertInteger(dtit("intermediateProfileID"))).ConfigureAwait(False)
+            Dim dtip = Await GetIntermediateProfile(GlobalStaffing.Common.ConvertInteger(dtit.Rows(0)("intermediateProfileID"))).ConfigureAwait(False)
             If dtip.Rows.Count > 0 Then
                 ip = New IntermediateProfile(dtip.Rows(0))
             End If

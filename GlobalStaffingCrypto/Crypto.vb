@@ -24,6 +24,7 @@ Public Class Crypto
                 te.From = fromAddress
                 te.To = toAddress
                 te.Amount = amount
+                Return te
             Catch ex As Exception
                 Return New TransferEvent(ex)
             End Try
