@@ -230,7 +230,7 @@ Public Class Profiles
 
         If Val(Request.Params("clonefromid")) > 0 AndAlso Len(R("destinationWallet").ToString) > 10 Then
             wallet = R("destinationWallet").ToString
-        ElseIf R("type").ToString = 5 Then  'wallet / withdraw
+        ElseIf R("type").ToString = "5" Then  'wallet / withdraw
             wallet = "< not applicable >"
             walletButton = " "
         ElseIf Len(R("destinationWallet").ToString) > 10 Then

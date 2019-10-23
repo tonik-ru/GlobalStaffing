@@ -154,7 +154,7 @@ Public Class Transactions
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
 
-                output.AppendLine("Date,Type,Invoice,PO,Receipient,Status,From,To,Coin,Note,TxID")
+                output.AppendLine("Date,Type,Invoice,PO,Receipient,Status,From,To,Coin,Note,QB Public Sync,QB Public,QB Private Sync,QB Private,TxID")
                 For Each R As DataRow In DT.Rows
 
                     output.AppendLine(
@@ -168,6 +168,10 @@ Public Class Transactions
                                 CSVReady(Val(R("toAmountFiat").ToString)) & "," &
                                 CSVReady(R("toAmount").ToString & " " & R("toCoinCode").ToString) & "," &
                                 CSVReady(R("notes").ToString) & "," &
+                                CSVReady(R("publicInvoiceStatus").ToString) & "," &
+                                CSVReady(R("publicQBcat").ToString) & "," &
+                                CSVReady(R("privateInvoiceStatus").ToString) & "," &
+                                CSVReady(R("privateQBcat").ToString) & "," &
                                 CSVReady(R("txID").ToString)
                             )
 

@@ -97,7 +97,7 @@ Public Class PendingTransactionHandler
                 'Await Task.WhenAll(tasks).ConfigureAwait(False)
             End If
         Catch ex As Exception
-            Logger.Log("PendingTransactionHandler.RunAsync", ex)
+            Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
             lastException = ex
         End Try
         If lastException IsNot Nothing AndAlso currentTransaction IsNot Nothing Then
@@ -312,8 +312,8 @@ Public Class PendingTransactionHandler
             pLst.Add(New SqlParameter("@dt", Now))
             pLst.Add(New SqlParameter("@amount", outputAmount))
             pLst.Add(New SqlParameter("@confirmStatus", 1)) 'pending transaction status
-            dtIT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pLst.ToArray).ConfigureAwait(False)
-            If dtIT.Rows.Count = 0 Then
+            dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pLst.ToArray).ConfigureAwait(False)
+            If dtit.Rows.Count = 0 Then
                 Throw New Exception(" Cannot save intermediate transaction")
             End If
         End If
@@ -601,7 +601,11 @@ Public Class PendingTransactionHandler
                     If T.inv IsNot Nothing Then
                         outputAmount = T.inv.TotalNoFees()
                         If (T.fromAmount + T.inv.NetworkFee) > outputAmount AndAlso T.NetworkTransactionID = 0 Then
-                            Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.fromAmount - outputAmount + T.inv.NetworkFee, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
+                            If T.ProfileType > 1 Then
+                                Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.inv.NetworkFee, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
+                            Else 'wallet/wallet
+                                Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.fromAmount - outputAmount + T.inv.NetworkFee, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
+                            End If
                         End If
                     End If
                 End If
@@ -640,7 +644,7 @@ Public Class PendingTransactionHandler
                                 Dim amount As Decimal = T.fromAmount
 
                                 If T.type > 4 Then
-                                    amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
+                                    amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat - T.inv.NetworkFee).ConfigureAwait(False), 2)
                                 Else
                                     T.fromAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
                                 End If

@@ -247,11 +247,11 @@ Public Class Transfer
                 End If
 
                 'sendwire EUR withdrawal for sasha
-                If Profile("withdrawApiKey").ToString = "AK-H3GXNQZ2-X79ZHVZ9-4PG6Z42P-YWXNMHTN" Then
-                    If T.Amount < 1500 Then
-                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "EUR Withdrawal requires at least $1500"})
-                    End If
-                End If
+                'If Profile("withdrawApiKey").ToString = "AK-H3GXNQZ2-X79ZHVZ9-4PG6Z42P-YWXNMHTN" Then
+                '    If T.Amount < 1500 Then
+                '        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "EUR Withdrawal requires at least $1500"})
+                '    End If
+                'End If
             End If
         End If
 

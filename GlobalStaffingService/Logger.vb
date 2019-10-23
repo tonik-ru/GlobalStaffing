@@ -4,6 +4,7 @@
     Private Shared ReadOnly Rdm As Random = New Random()
 
     Private Shared errorCache As DataTable
+    Private Shared lock As New Object
 
     Shared Sub New()
         LogPath = "c:\Log\GlobalStaffingService.log"
@@ -24,16 +25,18 @@
 
             Dim msg As String = e.ToString()
             msg = Text.RegularExpressions.Regex.Replace(msg, "\[[\d\.,\s]+\]", "[***]")
-            Dim rows = errorCache.Select($"loc='{where.Replace("'", "''")}' and msg='{msg.Replace("'", "''")}'")
-            If rows.Count = 0 OrElse GlobalStaffing.Common.ConvertDate(rows(0)("dt")).AddHours(12) <= Now Then
-                If rows.Count > 0 Then
-                    For Each R In rows
-                        errorCache.Rows.Remove(R)
-                    Next
+            SyncLock lock
+                Dim rows = errorCache.Select($"loc='{where.Replace("'", "''")}' and msg='{msg.Replace("'", "''")}'")
+                If rows.Count = 0 OrElse GlobalStaffing.Common.ConvertDate(rows(0)("dt")).AddHours(12) <= Now Then
+                    If rows.Count > 0 Then
+                        For Each R In rows
+                            errorCache.Rows.Remove(R)
+                        Next
+                    End If
+                    errorCache.Rows.Add(where, msg, Now)
+                    SendEmailNotification(id, e.Message)
                 End If
-                errorCache.Rows.Add(where, msg, Now)
-                SendEmailNotification(id, e.Message)
-            End If
+            End SyncLock
         End If
     End Sub
 

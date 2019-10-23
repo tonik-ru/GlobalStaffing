@@ -13,6 +13,12 @@ Public Class reportfile
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
+            Response.Clear()
+            Response.ClearHeaders()
+            Response.ClearContent()
+            Response.Write("data locked")
+            Response.End()
+
             Dim fromDt As DateTime
             Dim toDt As DateTime
             Dim filename As String
