@@ -38,6 +38,20 @@ Public Class TransferEvent
             Me.Amount = CDec(ev.Event.Value)
         End If
     End Sub
+    Public Sub New(coin As CryptoCoin, tx As Nethereum.RPC.Eth.DTOs.Transaction)
+        Me.Coin = coin
+        Me.BlockNumber = tx.BlockNumber?.Value
+        Me.TxID = tx.TransactionHash
+        Me.From = tx.From
+        Me.To = tx.To
+        Me.Amount = tx.Value?.Value
+
+    End Sub
+
+    Public Sub New(coin As CryptoCoin, txID As String)
+        Me.Coin = coin
+        Me.TxID = txID
+    End Sub
 
     Public Property Coin As CryptoCoin
     Public Property From As String
