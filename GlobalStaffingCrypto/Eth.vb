@@ -81,11 +81,15 @@ Public Class Eth
 
     Friend Shared Async Function GetTransactionStatusAsync(txID As String, coin As CryptoCoin) As Task(Of Integer)
         If coin.CoinCode.ToLower = "btc" Then Return 0
+        If String.IsNullOrEmpty(txID) Then Return 0
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
-        Dim T = Await web3.Eth.Transactions.GetTransactionByHash.SendRequestAsync(txID)
-        If T Is Nothing Then Return 3 ' Cancelled
+        Dim T = Await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txID).ConfigureAwait(False)
+        'Dim T = Await web3.Eth.Transactions.GetTransactionByHash.SendRequestAsync(txID).ConfigureAwait(False)
+        'TODO find the way to check if transaction is still pending or does not exists at all. For now return "Processing"
+        If T Is Nothing Then Return 4 ' Processing
+        If T.Status.Value.IsZero Then Return 3 ' Cancelled
         Dim txBlockID = T.BlockNumber.Value
-        Dim LastBlockID = (Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync()).Value
+        Dim LastBlockID = (Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)).Value
         If (LastBlockID - txBlockID) > 6 Then Return 2 ' Completed
         Return 4 ' Processing
     End Function
@@ -103,19 +107,15 @@ Public Class Eth
         Return gasPrice * estimate
     End Function
 
-    Friend Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3) As Task(Of TransferEvent)
+    Friend Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3) As Task(Of String)
         Dim needRestart = False
         Dim throwEx As Exception = Nothing
-        Dim StartBlock As HexBigInteger = Nothing
         Try
             If coin.CoinCode.ToLower = "btc" Then Return Nothing
             Dim account As New Account(privateKey)
             Dim web3 As New Web3(account, Url, Nothing, AuthenticationHeader)
-            Dim result As TransactionReceipt = Nothing
-            StartBlock = Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)
             If coin.CoinCode.ToLower = "eth" Then
-                result = Await web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, amount / CDec(Math.Pow(10, coin.Decimals)), CDec(RecommendedGasPrice(gasSpeed)) / 1000000000D).ConfigureAwait(False) '15 gwei
-                'result = Await web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, amount / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
+                Return Await web3.Eth.GetEtherTransferService().TransferEtherAsync(toAddress, amount / CDec(Math.Pow(10, coin.Decimals)), CDec(RecommendedGasPrice(gasSpeed)) / 1000000000D).ConfigureAwait(False) '15 gwei
             Else
                 Dim service As New StandardTokenService(web3, coin.ContractAddress)
 
@@ -124,15 +124,7 @@ Public Class Eth
                 .Value = New BigInteger(amount),
                 .GasPrice = RecommendedGasPrice(gasSpeed)
                 }
-
-                result = Await service.TransferRequestAndWaitForReceiptAsync(func).ConfigureAwait(False)
-            End If
-            If result IsNot Nothing Then
-                Dim T = New TransferEvent(coin, result)
-                If String.IsNullOrEmpty(T.From) Then T.From = fromAddress
-                If String.IsNullOrEmpty(T.To) Then T.To = toAddress
-                If T.Amount = 0 Then T.Amount = amount
-                Return T
+                Return Await service.TransferRequestAsync(func).ConfigureAwait(False)
             End If
         Catch ex As Exception
             If ex.Message.IndexOf("nonce too low") >= 0 AndAlso tryCount > 1 Then
@@ -144,12 +136,8 @@ Public Class Eth
         If needRestart Then
             Return Await SendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed, tryCount - 1)
         End If
-        Dim trans = Await GetNewTransactionsForCoinAsync(toAddress, coin, Now.AddMinutes(-5), StartBlock.Value).ConfigureAwait(False)
-        For Each T In trans
-            If T.From = fromAddress AndAlso T.To = toAddress AndAlso coin.CoinCode = T.Coin.CoinCode AndAlso amount = T.Amount Then Return T
-        Next
 
-        If throwEx IsNot Nothing Then Return New TransferEvent(throwEx)
+        If throwEx IsNot Nothing Then Throw throwEx
         Return Nothing
     End Function
 
@@ -246,6 +234,11 @@ Public Class Eth
         Return TransferEvents
     End Function
 
+    Friend Shared Async Function GetTransactionReceiptAsync(coin As CryptoCoin, txID As String) As Task(Of TransactionReceipt)
+        Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+        Return Await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txID).ConfigureAwait(False)
+    End Function
+
 
     'Private Shared Async Function GetSuitableBlocksAsync(web3 As Web3, blocks As IOrderedEnumerable(Of BigInteger), startDate As Date) As Task(Of IEnumerable(Of BigInteger))
     '    If blocks Is Nothing OrElse blocks.Count = 0 Then Return New List(Of BigInteger)
@@ -290,6 +283,22 @@ Public Class Eth
         End Try
 
         Return dt
+    End Function
+
+    Friend Shared Async Function GetLastBlockAsync() As Task(Of Decimal)
+        Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+        Dim latest = Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)
+        Dim retVal As Decimal = 0
+        Decimal.TryParse(latest.Value.ToString(), retVal)
+        Return retVal
+    End Function
+
+    Friend Shared Async Function FindTransactionAsync(blockAfter As BigInteger, fromAddress As String, destAddress As String, coin As CryptoCoin, amount As Decimal) As Task(Of TransferEvent)
+        Dim trans = Await GetNewTransactionsForCoinAsync(destAddress, coin, Now.AddMinutes(-5), blockAfter).ConfigureAwait(False)
+        For Each T In trans
+            If T.From = fromAddress AndAlso T.To = destAddress AndAlso coin.CoinCode = T.Coin.CoinCode AndAlso amount = T.Amount Then Return T
+        Next
+        Return Nothing
     End Function
 
     Private Shared Async Function GetIncomingTransactionsAsync(incomingAddress As String, startblock As BigInteger, coin As CryptoCoin, web3 As Web3, blockCount As BigInteger) As Task(Of List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO)))

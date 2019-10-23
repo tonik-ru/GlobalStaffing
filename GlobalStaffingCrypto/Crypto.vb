@@ -17,7 +17,17 @@ Public Class Crypto
 
     Public Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String) As Task(Of TransferEvent)
         If True Then 'replace with check for ethereum blockchain
-            Return Await Eth.SendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
+            Dim txID As String
+            Try
+                txID = Await Eth.SendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
+                Dim te = New TransferEvent(coin, txID)
+                te.From = fromAddress
+                te.To = toAddress
+                te.Amount = amount
+            Catch ex As Exception
+                Return New TransferEvent(ex)
+            End Try
+
         End If
         Return Nothing
     End Function
@@ -163,6 +173,21 @@ Public Class Crypto
         Return ret
     End Function
 
+    Public Shared Async Function WaitReceipt(coin As CryptoCoin, txID As String) As Task(Of Boolean)
+        Dim receipt = Await Eth.GetTransactionReceiptAsync(coin, txID).ConfigureAwait(False)
+        While receipt Is Nothing
+            Await Task.Delay(2000).ConfigureAwait(False)
+            receipt = Await Eth.GetTransactionReceiptAsync(coin, txID).ConfigureAwait(False)
+        End While
+        Return receipt.Status.Value.IsOne
+    End Function
+
+    Public Shared Async Function GetTransactionReceiptAsync(coin As CryptoCoin, txID As String) As Task(Of Boolean?)
+        Dim receipt = Await Eth.GetTransactionReceiptAsync(coin, txID).ConfigureAwait(False)
+        If receipt Is Nothing Then Return Nothing
+        Return receipt.Status.Value.IsOne
+    End Function
+
     Public Shared Async Function FindTicketIDByTxID(txID As String) As Task(Of Integer)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim res = Await ec.FindTaskByRefundTransactionIdAsync(txID).ConfigureAwait(False)
@@ -236,6 +261,21 @@ Public Class Crypto
                 ret.Status = ExchangeTaskStatus.StatusCancelled
         End Select
         Return ret
+    End Function
+
+    Public Shared Async Function GetLastBlockAsync(coin As CryptoCoin) As Task(Of Decimal)
+        If coin.CoinCode.ToLower <> "btc" Then
+            Return Await Eth.GetLastBlockAsync().ConfigureAwait(False)
+        End If
+        Return 0
+    End Function
+
+    Public Shared Async Function FindTransactionAsync(blockAfter As Decimal, fromAddress As String, destAddress As String, coin As CryptoCoin, amount As Decimal) As Task(Of String)
+        If coin.CoinCode.ToLower <> "btc" Then
+            Dim T = Await Eth.FindTransactionAsync(blockAfter, fromAddress, destAddress, coin, amount).ConfigureAwait(False)
+            Return T?.TxID
+        End If
+        Return Nothing
     End Function
 
     Public Shared Async Function ResumeExchange(taskID As Integer, InvoiceID As String) As Task
