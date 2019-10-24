@@ -239,40 +239,50 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Private Shared lock As New Threading.SemaphoreSlim(1, 1)
+
     Public Shared Async Function ProfilesForCustomerAsync(CustomerID As Integer) As Threading.Tasks.Task(Of DataSet)
         Dim DS As DataSet
 
-        Dim key As String = "profiles" & CustomerID
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        DS = TryCast(cache.Retrieve(key, False), DataSet)
+        Await lock.WaitAsync().ConfigureAwait(False)
+        Try
 
-        If DS Is Nothing Then
-            Dim doPoll As Boolean = False
-            Try
-                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+            Dim key As String = "profiles" & CustomerID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            DS = TryCast(cache.Retrieve(key, False), DataSet)
 
+            If DS Is Nothing Then
+                Dim doPoll As Boolean = False
                 Try
-                    Dim params As New List(Of SqlParameter)
-                    params.Add(New SqlParameter("@customerID", CustomerID))
-                    DS = Await DB.ExecuteDSAsync(CN, "spGetProfiles", params.ToArray).ConfigureAwait(False)
-                    DS.Relations.Add("bankSettings", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("profileID"))
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
-                    cache.Insert(key, DS, New CreatePolicy(1440, True), True, False)
+                    Try
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@customerID", CustomerID))
+                        DS = Await DB.ExecuteDSAsync(CN, "spGetProfiles", params.ToArray).ConfigureAwait(False)
+                        DS.Relations.Add("bankSettings", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("profileID"))
 
+                        cache.Insert(key, DS, New CreatePolicy(1440, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    doPoll = True
                 Catch ex As Exception
-                    Throw New Exception("Populate Cache Error", ex)
-                Finally
-                    cache.Remove("lock-" & key)
+                    Throw New Exception("Error getting Profiles", ex)
                 End Try
-            Catch ex As Soss.Client.ObjectExistsException
-                doPoll = True
-            Catch ex As Exception
-                Throw New Exception("Error getting Profiles", ex)
-            End Try
-            If doPoll Then DS = TryCast(Await PollForCachedObjAsync(key), DataSet)
-        End If
+                If doPoll Then DS = TryCast(Await PollForCachedObjAsync(key), DataSet)
+            End If
 
-        Return DS
+            Return DS
+
+        Finally
+            lock.Release()
+        End Try
+
     End Function
 
     Public Shared Property Profiles() As DataTable

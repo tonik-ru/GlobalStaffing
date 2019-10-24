@@ -303,7 +303,10 @@ Public Class Transactions
                     Dim status As String
 
                     Dim inputNeeded As Boolean = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
-                    If inputNeeded Then
+                    If CDate(R("createDate")) > Now Then
+                        status = "Scheduled"
+                        inputNeeded = True
+                    ElseIf inputNeeded Then
                         status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & ")'>Input Needed</a>"
                     ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 OrElse Common.ConvertInteger(R("confirmStatus")) = 5) AndAlso R("exchangeState").ToString <> "" Then 'processing
                         status = ProcessingState(Val(R("exchangeState").ToString))
@@ -383,6 +386,8 @@ Public Class Transactions
                     If(R("txID").ToString <> "", "<a href = """ & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/tx/", "https://etherscan.io/tx/") & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
                     "                            <a href = 'https://etherscan.io/address/" & R("fromWallet") & "' target='_blank'>Source Wallet</a>" &
                     If(R("toCoinCode").ToString = "BTC", " <a href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>", "") &
+                    "                            <hr/>" &
+                    "                            <a>ID: " & R("id") & "</a>" &
                     "                        </div>" &
                     "                    </div>" &
                     "                </td>" &

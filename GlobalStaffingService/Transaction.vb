@@ -85,4 +85,8 @@
     Public Property WithdrawInvoiceID As String
     Public Property exchangePauseReason As Integer
     Public Property refundTxID As String
+
+    Public Overrides Function ToString() As String
+        Return id.ToString & " " & fromAmount
+    End Function
 End Class

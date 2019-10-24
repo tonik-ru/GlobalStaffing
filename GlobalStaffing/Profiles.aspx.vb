@@ -188,6 +188,8 @@ Public Class Profiles
             "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), -1," & R("id") & ", 980)"" data-load=""profilesEditXtra()"">Clone</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>" &
+            "                            <hr/>" &
+            "                            <a>ID: " & R("id") & "</a>" &
             "                        </div>" &
             "                    </div>" &
             "                </td>", "<td></td>") &

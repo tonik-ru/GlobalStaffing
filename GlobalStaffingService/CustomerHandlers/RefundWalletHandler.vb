@@ -99,7 +99,7 @@ Public Class RefundWalletHandler
                         pList.Add(New SqlParameter("@toCoinCode", T.Coin.CoinCode))
                         pList.Add(New SqlParameter("@fromAmount", CoinAmount))
                         pList.Add(New SqlParameter("@toAmount", CoinAmount))
-                        If ticketID > 0 Then pList.Add(New SqlParameter("@fromAmountFiat", AmountFiat)) 'leave amount blank, as available balance shoudn't be affected when refund is due to previous error
+                        pList.Add(New SqlParameter("@fromAmountFiat", AmountFiat))
                         pList.Add(New SqlParameter("@toAmountFiat", AmountFiat))
                         pList.Add(New SqlParameter("@txID", T.TxID))
                         pList.Add(New SqlParameter("@type", 8))

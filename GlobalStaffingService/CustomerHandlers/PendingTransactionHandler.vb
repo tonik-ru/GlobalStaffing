@@ -191,7 +191,7 @@ Public Class PendingTransactionHandler
                 Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.toCoinCode)
                 Dim amount As Decimal = T.fromAmount
                 If T.type > 4 Then
-                    amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat - T.inv.NetworkFee).ConfigureAwait(False), 2)
+                    amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
                 Else
                     T.fromAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
                 End If
@@ -602,7 +602,8 @@ Public Class PendingTransactionHandler
                         outputAmount = T.inv.TotalNoFees()
                         If (T.fromAmount + T.inv.NetworkFee) > outputAmount AndAlso T.NetworkTransactionID = 0 Then
                             If T.ProfileType > 1 Then
-                                Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.inv.NetworkFee, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
+                                'send all fees to Exchange
+                                'Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.inv.NetworkFee, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
                             Else 'wallet/wallet
                                 Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.fromAmount - outputAmount + T.inv.NetworkFee, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
                             End If
@@ -644,7 +645,7 @@ Public Class PendingTransactionHandler
                                 Dim amount As Decimal = T.fromAmount
 
                                 If T.type > 4 Then
-                                    amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat - T.inv.NetworkFee).ConfigureAwait(False), 2)
+                                    amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
                                 Else
                                     T.fromAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
                                 End If
