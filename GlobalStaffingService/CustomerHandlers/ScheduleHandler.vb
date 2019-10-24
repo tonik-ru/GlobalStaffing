@@ -81,7 +81,7 @@ Public Class ScheduleHandler
         Public Sub New(R As DataRow)
             ScheduleID = GlobalStaffing.Common.ConvertInteger(R("id"))
             CreateDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
-            ProfileID = GlobalStaffing.Common.ConvertInteger(R("dectinationProfileID"))
+            ProfileID = GlobalStaffing.Common.ConvertInteger(R("destinationProfileID"))
             StartDate = GlobalStaffing.Common.ConvertDate(R("startDate"))
             Interval = GlobalStaffing.Common.ConvertInteger(R("interval"))
             CoinCode = GlobalStaffing.Common.ConvertString(R("coinCode"))

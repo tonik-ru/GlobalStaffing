@@ -112,6 +112,8 @@ Public Class Settings
         Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         txtCompanyPublic.Text = C.AccountingCompanyPublic
         txtProxyPublic.Text = C.AccountingProxyPublic
+        txtCompanyPrivate.Text = C.AccountingCompanyPrivate
+        txtProxyPrivate.Text = C.AccountingProxyPrivate
 
         If C.AccountingTokenPublic <> "" Then
             txtCompanyPublic.ReadOnly = True
@@ -142,8 +144,6 @@ Public Class Settings
         txtServiceFee.Text = C.ServiceFee
         txtTaxFee.Text = C.TaxFee
         txtExchangeFee.Text = C.ExchangeFee
-        txtCompanyPrivate.Text = C.AccountingCompanyPrivate
-        txtProxyPrivate.Text = C.AccountingProxyPrivate
         txtSignerEmail.Text = C.SignerEmail
         txtSignerName.Text = C.SignerName
         txtAPIkey.Text = C.APIKey

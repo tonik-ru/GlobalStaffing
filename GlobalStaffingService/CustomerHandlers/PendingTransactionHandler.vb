@@ -501,7 +501,7 @@ Public Class PendingTransactionHandler
                         ip = New IntermediateProfile(dtip.Rows(0))
                     End If
                 End If
-                If ip Is Nothing OrElse result.Status <> ExchangeTaskStatus.StatusCancelled Then
+                If ip Is Nothing OrElse result.Status = ExchangeTaskStatus.StatusCancelled Then
                     ' this state by Anton means exchange service did not get any coins from source and real refund required if we are using intermediate wallet
                     newConfirmStatus = 3
                     If ip IsNot Nothing Then

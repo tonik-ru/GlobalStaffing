@@ -23,7 +23,7 @@
            e.Message.IndexOf("ServerTooBusyException: Server 'https://www.scevault.com/VaultWCF.svc", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
            e.Message.IndexOf("An unsecured or incorrectly secured fault", StringComparison.InvariantCultureIgnoreCase) < 0 Then
 
-            Dim msg As String = e.ToString()
+            Dim msg As String = e.Message 'e.ToString()
             msg = Text.RegularExpressions.Regex.Replace(msg, "\[[\d\.,\s]+\]", "[***]")
             SyncLock lock
                 Dim rows = errorCache.Select($"loc='{where.Replace("'", "''")}' and msg='{msg.Replace("'", "''")}'")
