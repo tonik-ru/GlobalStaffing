@@ -477,6 +477,8 @@ Public Class PendingTransactionHandler
                             End If
                             GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID)
                             GlobalStaffing.SessionBasket.ResetExchangeBalances(CustomerID)
+                        ElseIf newConfirmStatus = 3 Then
+
                         End If
                     End If
                 End If
@@ -486,7 +488,7 @@ Public Class PendingTransactionHandler
             Dim newConfirmStatus As Integer = 4
             Dim pList As New List(Of SqlParameter)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
-            If P.useIntermediate AndAlso T.toCoinCode.ToLower <> "btc" AndAlso result.Status <> ExchangeTaskStatus.StatusCancelled AndAlso Not String.IsNullOrEmpty(result.txID) Then
+            If P.useIntermediate AndAlso T.toCoinCode.ToLower <> "btc" AndAlso Not String.IsNullOrEmpty(result.txID) Then
                 Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", T.id)}).ConfigureAwait(False)
                 Dim it As IntermediateTransaction = Nothing
                 Dim dtip As DataTable = Nothing
@@ -499,9 +501,12 @@ Public Class PendingTransactionHandler
                         ip = New IntermediateProfile(dtip.Rows(0))
                     End If
                 End If
-                If ip Is Nothing OrElse result.Status = ExchangeTaskStatus.StatusCancelled Then
-                    Await Refund(T, coin, ip).ConfigureAwait(False)
+                If ip Is Nothing OrElse result.Status <> ExchangeTaskStatus.StatusCancelled Then
+                    ' this state by Anton means exchange service did not get any coins from source and real refund required if we are using intermediate wallet
                     newConfirmStatus = 3
+                    If ip IsNot Nothing Then
+                        Await Refund(T, coin, ip)
+                    End If
                 Else
                     If result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
                         newConfirmStatus = 2
@@ -527,7 +532,27 @@ Public Class PendingTransactionHandler
                 End If
             Else
                 If result.Status = ExchangeTaskStatus.StatusCancelled Then
+                    ' this state by Anton means exchange service did not get any coins from source and real refund required if we are using intermediate wallet
                     newConfirmStatus = 3
+                    ' write refund transaction with confirmStatus=2
+                    pList.Add(New SqlParameter("@id", -1))
+                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                    pList.Add(New SqlParameter("@confirmStatus", 2))
+                    pList.Add(New SqlParameter("@confirmDate", Now))
+                    pList.Add(New SqlParameter("@fromWallet", T.fromAddress))
+                    pList.Add(New SqlParameter("@toWallet", T.fromAddress))
+                    pList.Add(New SqlParameter("@fromCoinCode", T.fromCoinCode))
+                    pList.Add(New SqlParameter("@toCoinCode", T.fromCoinCode))
+                    pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                    pList.Add(New SqlParameter("@toAmount", T.fromAmount))
+                    pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
+                    pList.Add(New SqlParameter("@toAmountFiat", T.fromAmountFiat))
+                    pList.Add(New SqlParameter("@txID", "N/A"))
+                    pList.Add(New SqlParameter("@type", 8))
+                    pList.Add(New SqlParameter("@parentTransactionID", T.id))
+                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                    pList.Clear()
                 ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
                     newConfirmStatus = 2
                     pList.Add(New SqlParameter("@toAmount", result.ExchangeAmount))
@@ -577,7 +602,25 @@ Public Class PendingTransactionHandler
         If newConfirmStatus = 4 Then
             newConfirmStatus = 5
         ElseIf newConfirmStatus = 3 Then
-
+            ' write refund transaction with confirmStatus=2
+            pList.Add(New SqlParameter("@id", -1))
+            pList.Add(New SqlParameter("@customerID", CustomerID))
+            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+            pList.Add(New SqlParameter("@confirmStatus", 2))
+            pList.Add(New SqlParameter("@confirmDate", Now))
+            pList.Add(New SqlParameter("@fromWallet", T.fromAddress))
+            pList.Add(New SqlParameter("@toWallet", T.fromAddress))
+            pList.Add(New SqlParameter("@fromCoinCode", T.fromCoinCode))
+            pList.Add(New SqlParameter("@toCoinCode", T.fromCoinCode))
+            pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+            pList.Add(New SqlParameter("@toAmount", T.fromAmount))
+            pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
+            pList.Add(New SqlParameter("@toAmountFiat", T.fromAmountFiat))
+            pList.Add(New SqlParameter("@txID", "N/A"))
+            pList.Add(New SqlParameter("@type", 8))
+            pList.Add(New SqlParameter("@parentTransactionID", T.id))
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+            pList.Clear()
         ElseIf newConfirmStatus = 2 Then
             Dim dtit = Await GetIntermediateTransaction(T.id).ConfigureAwait(False)
             Dim it As IntermediateTransaction = Nothing
