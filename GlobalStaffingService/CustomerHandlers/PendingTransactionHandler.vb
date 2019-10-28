@@ -759,10 +759,14 @@ Public Class PendingTransactionHandler
     End Function
 
     Private Async Function SendNetworkFee(fromAddress As String, privateKey As String, serviceAddress As String, coin As CryptoCoin, networkFee As Decimal, transactionID As Integer, interTransactionID As Integer, amount As Decimal, type As Integer, ReplenishAmountFiat As Decimal, destAddress As String) As Task
+        Dim txID As String = Nothing
+        Dim status As Byte = 1
         If networkFee > 0 AndAlso serviceAddress <> fromAddress AndAlso GlobalStaffing.Common.isValidCoinAddress(coin.CoinCode, serviceAddress) Then
             Dim coinAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(coin.CoinCode, FiatCode, networkFee).ConfigureAwait(False)
             Dim te = Await Crypto.SendAsync(fromAddress, privateKey, serviceAddress, coin, coinAmount * CDec(Math.Pow(10, coin.Decimals)), "safeLow").ConfigureAwait(False)
             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on sending Network Fee in SendAsync", te?.LastError)
+            txID = te.TxID
+            status = 4
             If ReplenishAmountFiat > 0 Then
                 Dim replenishment As New EthReplenishment With {
                     .AmountFiat = ReplenishAmountFiat,
@@ -782,8 +786,9 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@dt", Now))
             pList.Add(New SqlParameter("@networkFee", networkFee))
             pList.Add(New SqlParameter("@amount", amount))
-            pList.Add(New SqlParameter("@confirmStatus", 1))
+            pList.Add(New SqlParameter("@confirmStatus", status))
             pList.Add(New SqlParameter("@type", type))
+            If Not String.IsNullOrEmpty(txID) Then pList.Add(New SqlParameter("@txID", txID))
             pList.Add(New SqlParameter("@toWallet", serviceAddress))
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveNetworkTransaction", pList.ToArray()).ConfigureAwait(False)
         End If

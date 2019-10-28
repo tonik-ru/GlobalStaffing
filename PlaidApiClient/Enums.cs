@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace PlaidApiClient
 {
-    public enum Environmet
+    public enum Environment
     {
         Sandbox,
         Development,

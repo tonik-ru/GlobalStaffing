@@ -43,6 +43,7 @@
         WithdrawInvoiceID = GlobalStaffing.Common.ConvertString(R("withdrawInvoiceID"))
         exchangePauseReason = GlobalStaffing.Common.ConvertInteger(R("exchangePauseReason"))
         refundTxID = GlobalStaffing.Common.ConvertString(R("refundTxID"))
+        txAfter = GlobalStaffing.Common.ConvertDecimal(R("txAfter"))
         inv = Nothing
         If externalPrivateInvoiceID > 0 Then
             inv = New GlobalStaffing.Invoice()
@@ -85,6 +86,7 @@
     Public Property WithdrawInvoiceID As String
     Public Property exchangePauseReason As Integer
     Public Property refundTxID As String
+    Public Property txAfter As Decimal
 
     Public Overrides Function ToString() As String
         Return id.ToString & " " & fromAmount

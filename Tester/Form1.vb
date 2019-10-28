@@ -58,4 +58,17 @@ Public Class Form1
         End If
 
     End Sub
+
+    Private Async Sub Refund_Click(sender As Object, e As EventArgs) Handles btnRefund.Click
+        Dim keyID = "gxz8zhPGPm9Th5506r/dkOpH87cMFurmVnC7NI0WL7A3HhTeWu8Hx0BRzKazWOkFWA9M2ez6rC5hFeTOf5uOxxtfEKKre/XhnaS/Kz3RQLeH1Hn3Vyi2cZP1UBOdey+xtQ/uOn032xNX5kF9bxDraS2YK5bDEIYKdQL+OmS0e0PqiICEcNOUL6iD/Ds7r37X"
+        Dim toAddress = "0xFF1a6e1106931CFE34D83216EbCe4156156B57Bc"
+        Dim amount = 3039.92D
+        Dim coinAmount = CDec(amount * Math.Pow(10, 6))
+        Dim pK = GlobalStaffingService.Service1.GetVaultString(keyID)
+        Dim from = Eth.GetWalletAddress(pK)
+        Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
+                                              New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},
+                                              coinAmount, Nothing).ConfigureAwait(False)
+        result.ToString()
+    End Sub
 End Class

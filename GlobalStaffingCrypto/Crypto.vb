@@ -295,6 +295,50 @@ Public Class Crypto
         wallet.address = key.GetPublicAddress()
         Return wallet
     End Function
+
+    Public Shared Async Function SendWyre(apiKey As String, apiSecret As String, fromAddress As String, toAddress As String, coin As CryptoCoin, outputAmount As Decimal, exchangeProxy As String) As Task(Of ExchangeTaskResult)
+        Dim ec As New ExchangeService.TokensExchangeServiceClient()
+
+        Dim outputCoin As ExchangeService.Asset
+        Dim contractAddress As String = Nothing
+        Select Case coin.CoinCode.ToLower
+            Case "usdc"
+                outputCoin = ExchangeService.Asset.USDC
+            Case "usdt"
+                outputCoin = ExchangeService.Asset.USDT
+            Case "eth"
+                outputCoin = ExchangeService.Asset.ETH
+            Case "btc"
+                outputCoin = ExchangeService.Asset.BTC
+            Case Else
+                outputCoin = ExchangeService.Asset.ERC20Token
+                contractAddress = coin.ContractAddress
+        End Select
+
+        Dim t As New ExchangeService.CreateExchangeTaskRequest With
+        {
+            .InputCoin = ExchangeService.Asset.USD,
+            .Exchange = ExchangeService.Exchange.SendWyre,
+            .ExchangeApiKey = apiKey,
+            .ExchangeApiSecret = apiSecret,
+            .FromAddress = fromAddress,
+            .ToAddress = toAddress,
+            .OutputAmount = outputAmount,
+            .OutputCoin = outputCoin,
+            .Deadline = DateTime.Now.AddDays(5),
+            .Urgency = ExchangeService.ExchangeUrgency.Level1
+        }
+        If Not String.IsNullOrEmpty(contractAddress) Then t.OutputContractAddress = contractAddress
+        If Not String.IsNullOrEmpty(exchangeProxy) Then t.ExchangeProxy = New ExchangeService.ProxyAccount With {.RawData = exchangeProxy}
+
+        Dim res = Await ec.CreateExchangeTaskAsync(t).ConfigureAwait(False)
+
+        Dim ret As New ExchangeTaskResult
+        ret.TaskID = res.ExchangeTaskId
+        ret.EstimatedFinishDate = res.EstimatedFinishDate
+        ret.State = ExchangeTaskState.New
+        Return ret
+    End Function
 End Class
 
 Public Class NewWallet

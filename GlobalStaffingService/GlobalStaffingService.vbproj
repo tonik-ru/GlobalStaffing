@@ -76,6 +76,7 @@
     <Reference Include="System.ServiceProcess" />
     <Reference Include="System.Web" />
     <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Web.Http, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Core" />
     <Reference Include="System.Data.DataSetExtensions" />
@@ -102,20 +103,27 @@
     <Compile Include="CommonHandlers\CommonHandlerBase.vb" />
     <Compile Include="CommonHandlers\DailyProxyHandler.vb" />
     <Compile Include="Attributes\DailyStartTimeAttribute.vb" />
+    <Compile Include="CustomerHandlers\BalanceTrackingHandler.vb" />
+    <Compile Include="CustomerHandlers\DepositScheduleHandler.vb" />
     <Compile Include="CustomerHandlers\RefundWalletHandler.vb" />
-    <Compile Include="DestinationProfile.vb" />
+    <Compile Include="DTO\DepositSchedule.vb" />
+    <Compile Include="DTO\DepositTransaction.vb" />
+    <Compile Include="DTO\DestinationProfile.vb" />
     <Compile Include="CommonHandlers\GasPriceHandler.vb" />
     <Compile Include="CustomerHandlers\HandlerBase.vb" />
     <Compile Include="CustomerHandlers\IncomingTransactionHandler.vb" />
-    <Compile Include="IntermediateProfile.vb" />
-    <Compile Include="IntermediateTransaction.vb" />
+    <Compile Include="DTO\IntermediateProfile.vb" />
+    <Compile Include="DTO\IntermediateTransaction.vb" />
+    <Compile Include="DTO\PlaidAccount.vb" />
+    <Compile Include="DTO\PlaidToken.vb" />
+    <Compile Include="DTO\SendWyreDeposit.vb" />
     <Compile Include="Logger.vb" />
     <Compile Include="My Project\Application.Designer.vb">
       <AutoGen>True</AutoGen>
       <DependentUpon>Application.myapp</DependentUpon>
     </Compile>
     <Compile Include="CustomerHandlers\PendingTransactionHandler.vb" />
-    <Compile Include="NetworkTransaction.vb" />
+    <Compile Include="DTO\NetworkTransaction.vb" />
     <Compile Include="ProjectInstaller.Designer.vb">
       <DependentUpon>ProjectInstaller.vb</DependentUpon>
     </Compile>
@@ -143,7 +151,7 @@
     </Compile>
     <Compile Include="CustomerHandlers\TempWalletHandler.vb" />
     <Compile Include="Attributes\WorkingPeriodAttribute.vb" />
-    <Compile Include="Transaction.vb" />
+    <Compile Include="DTO\Transaction.vb" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="My Project\Resources.resx">
@@ -188,6 +196,10 @@
     <ProjectReference Include="..\GlobalStaffing\GlobalStaffing.vbproj">
       <Project>{cd8e53d2-b177-494b-ae08-1ceef98e43d7}</Project>
       <Name>GlobalStaffing</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\PlaidApiClient\PlaidApiClient.csproj">
+      <Project>{e92eba7a-bd45-4f44-becd-0589178922d5}</Project>
+      <Name>PlaidApiClient</Name>
     </ProjectReference>
     <ProjectReference Include="..\QbOnline\QbOnline.csproj">
       <Project>{eb22393c-e8a7-4cac-9586-882f918271d1}</Project>

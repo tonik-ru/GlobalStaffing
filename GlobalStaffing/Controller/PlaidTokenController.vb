@@ -18,16 +18,16 @@ Public Class PlaidTokenController
 
     Public Shared PLAID_PUBLIC_KEY As String = ConfigurationManager.AppSettings.Item("plaidPublicKey")
     Public Shared client_id As String = ConfigurationManager.AppSettings.Item("plaidClientID")
-    Public Shared PlaidEnv As PlaidApiClient.Environmet = Val(ConfigurationManager.AppSettings.Item("plaidEnv"))
+    Public Shared PlaidEnv As PlaidApiClient.Environment = Val(ConfigurationManager.AppSettings.Item("plaidEnv"))
 
     Public Shared ReadOnly Property Secret As String
         Get
             Select Case PlaidEnv
-                Case PlaidApiClient.Environmet.Development
+                Case PlaidApiClient.Environment.Development
                     Return ConfigurationManager.AppSettings.Item("plaidSecretDev")
-                Case PlaidApiClient.Environmet.Production
+                Case PlaidApiClient.Environment.Production
                     Return ConfigurationManager.AppSettings.Item("plaidSecretProduction")
-                Case PlaidApiClient.Environmet.Sandbox
+                Case PlaidApiClient.Environment.Sandbox
                     Return ConfigurationManager.AppSettings.Item("plaidSecretSandbox")
                 Case Else
                     Return ""
@@ -37,14 +37,14 @@ Public Class PlaidTokenController
     Public Shared ReadOnly Property PLAID_ENV As String
         Get
             Select Case PlaidEnv
-                Case PlaidApiClient.Environmet.Development
+                Case PlaidApiClient.Environment.Development
                     Return "development"
-                Case PlaidApiClient.Environmet.Production
+                Case PlaidApiClient.Environment.Production
                     Return "production"
-                Case PlaidApiClient.Environmet.Sandbox
+                Case PlaidApiClient.Environment.Sandbox
                     Return "sandbox"
             End Select
-            Return If(PlaidEnv = PlaidApiClient.Environmet.Sandbox, "sandbox", "development")
+            Return If(PlaidEnv = PlaidApiClient.Environment.Sandbox, "sandbox", "development")
         End Get
     End Property
 

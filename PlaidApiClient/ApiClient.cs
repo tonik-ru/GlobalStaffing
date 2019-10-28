@@ -16,14 +16,14 @@ namespace PlaidApiClient
         private string publicKey;
         private RestClient client;
 
-        public ApiClient(Environmet env, string clientId, string secret, string publicKey, WebProxy proxy = null)
+        public ApiClient(Environment env, string clientId, string secret, string publicKey, WebProxy proxy = null)
         {
             this.clientId = clientId;
             this.secret = secret;
             this.publicKey = publicKey;
 
-            string url = env == Environmet.Sandbox ? "https://sandbox.plaid.com"
-                : env == Environmet.Development ? "https://development.plaid.com"
+            string url = env == Environment.Sandbox ? "https://sandbox.plaid.com"
+                : env == Environment.Development ? "https://development.plaid.com"
                 : "https://production.plaid.com";
 
             client = new RestClient(url);
@@ -31,24 +31,24 @@ namespace PlaidApiClient
             client.UseSerializer(() => new JsonNetSerializer());
         }
 
-        public ApiClient(Environmet env)
+        public ApiClient(Environment env)
             : this(env, null, null, null, null)
         {
 
         }
 
-        public ApiClient(Environmet env, string publicKey)
+        public ApiClient(Environment env, string publicKey)
             : this(env, null, null, publicKey, null)
         {
 
         }
-        public ApiClient(Environmet env, WebProxy proxy)
+        public ApiClient(Environment env, WebProxy proxy)
             : this(env, null, null, null, proxy)
         {
 
         }
 
-        public ApiClient(Environmet env, string clientId, string secret, WebProxy proxy)
+        public ApiClient(Environment env, string clientId, string secret, WebProxy proxy)
             : this(env, clientId, secret, null, proxy)
         {
 
@@ -95,6 +95,15 @@ namespace PlaidApiClient
             return ExecuteRequest<ListAccountsResponse>(req, r1);
         }
 
+        public async Task<ListAccountsResponse> ListAccountsAsync(string accessToken)
+        {
+            var req = new RestRequest("/accounts/get", Method.POST, DataFormat.Json);
+
+            var r1 = new TokenizedRequest { access_token = accessToken };
+
+            return await ExecuteRequestAsync<ListAccountsResponse>(req, r1);
+        }
+
         public ListAccountsResponse GetBalances(string accessToken)
         {
             var req = new RestRequest("/accounts/balance/get", Method.POST, DataFormat.Json);
@@ -132,9 +141,29 @@ namespace PlaidApiClient
             return ExecuteRequest<T>(req);
         }
 
+        protected async Task<T> ExecuteRequestAsync<T>(IRestRequest req, object body) where T : new()
+        {
+            if (body is IRequestWithAuth)
+                AddAuth(body as IRequestWithAuth);
+            req.AddJsonBody(body);
+            return await ExecuteRequestAsync<T>(req);
+        }
+
         protected T ExecuteRequest<T>(IRestRequest req) where T : new()
         {
             var res = client.Execute<T>(req);
+            if (res.IsSuccessful)
+                return res.Data;
+
+            var err = client.Deserialize<ErrorResponse>(res);
+            if (err.Data != null)
+                throw new ApplicationException($"Error code: {err.Data.error_code}, Message: {err.Data.error_message}");
+            throw new ApplicationException(res.Content);
+        }
+
+        protected async Task<T> ExecuteRequestAsync<T>(IRestRequest req) where T : new()
+        {
+            var res = await client.ExecuteTaskAsync<T>(req);
             if (res.IsSuccessful)
                 return res.Data;
 
