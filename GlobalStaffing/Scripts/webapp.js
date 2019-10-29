@@ -159,6 +159,10 @@ function profilesEditXtra(x) {
     var txtWallet = document.getElementById("txtWallet");
     if (cboType) {
         var selType = cboType.options[cboType.selectedIndex].value;
+
+        var cRow = document.querySelector(".amznCrdBtn").closest(".row");
+        cRow.classList.remove("amazonCard");
+
         if (selType == "1") {
             document.getElementById("txtExchangeDelay").setAttribute("disabled", "disabled");
             document.getElementById("txtExchangeSplit").setAttribute("disabled", "disabled");
@@ -166,6 +170,7 @@ function profilesEditXtra(x) {
             document.getElementById("txtExchangeSplit").value = "0";
             cboWdrExchange.setAttribute("disabled", "disabled");
             txtWallet.removeAttribute("disabled");
+            txtWallet.removeAttribute("readonly");
         }
         else if (selType == "5") {
             document.getElementById("txtExchangeDelay").setAttribute("disabled", "disabled");
@@ -176,13 +181,22 @@ function profilesEditXtra(x) {
             txtWallet.value = '< not applicable >';
             txtWallet.setAttribute("disabled", "disabled");
         } else if (selType == "4") {
+            /* wallet/bitplay*/
             cboWdrExchange.setAttribute("disabled", "disabled");
             txtWallet.removeAttribute("disabled");
+            txtWallet.removeAttribute("readonly");
+            cRow.classList.add("amazonCard");
+            if (txtWallet.value == "Amazon Card") {
+                cRow.classList.add("aCrdActive");
+            } else {
+                cRow.classList.remove("aCrdActive");
+            }
         } else {
             document.getElementById("txtExchangeDelay").removeAttribute("disabled");
             document.getElementById("txtExchangeSplit").removeAttribute("disabled");
             cboWdrExchange.removeAttribute("disabled");
             txtWallet.removeAttribute("disabled");
+            txtWallet.removeAttribute("readonly");
         }
         /*
         if (selType == "1") {

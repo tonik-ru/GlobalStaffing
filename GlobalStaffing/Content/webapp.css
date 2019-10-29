@@ -189,6 +189,14 @@ input.copied:focus { outline: none !important; }
 .OverlayBoxWrapper .popupError { padding: 10px; background: #f9c5c5; margin-bottom: 10px; border-radius: 5px; }
 .OverlayBoxWrapper .popupError > span { display: block; font-size: 12px; color: #7d0000; }
 
+.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-primary { white-space: nowrap; font-size: 13px; height: 36px; line-height:21px; background: #57688e; border-color: #57688e; }
+.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-primary:hover { background: #1d3263; border-color: #1d3263; }
+.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default { white-space: nowrap; font-size: 13px; height: 36px; line-height:21px; background: white; border-color: #cacaca; margin-left:2px;}
+.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default svg {width:14px; height:14px; color:black;}
+.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default:hover {background:#f1f1f1;}
+.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default.wire {border:1px solid black; line-height:21px;}
+.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default.wire:hover {border:1px solid black; background:black; color:white;}
+
 .gridErrorSymb { margin-left: 5px; display: inline-block; cursor: not-allowed; }
 .gridErrorSymb svg { fill: #e64343; width: 18px; height: 18px; }
 
@@ -221,6 +229,15 @@ body.tablet .OverlayBoxWrapper.addingBank, body.mobile .OverlayBoxWrapper.adding
 .profileBankAccWrp .form-control { height: 36px; font-size: 13px; width: 99%; position: relative; left: 1%; }
 .profileAddBankFormInr h2 { font-size: 24px; line-height: 24px; margin-bottom: 30px; }
 .profileNewBankAction { text-align: center; margin-top: 10px; }
+
+.amznCrdBtn {display:none; font-weight:600; margin-left:10px !important; background:linear-gradient(to bottom,#f7dfa5,#f0c14b) !important; border-color:#a88734 #9c7e31 #846a29 !important;}
+.amznCrdBtn:hover {background:linear-gradient(to bottom,#f5d78e,#eeb933) !important; border:#a88734 #9c7e31 #846a29 !important; color:black !important;}
+.row.amazonCard .amznCrdBtn {display:block;}
+.amznCrdBtnRmv {margin-left:10px !important;}
+.walletAddressField {display:block;}
+.walletAmznCardField {display:none;}
+.aCrdActive .walletAddressField {display:none;}
+.aCrdActive .walletAmznCardField {display:block;}
 
 /* HEADER*/
 .main_hdr { background: #0d1446; display: table; width: 100%; box-shadow: 0 3px 30px rgba(4,38,83,0.2); margin-bottom: 40px; height: 65px; }
@@ -765,8 +782,7 @@ footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ccc; displa
     .editModuleBody { display: table; width: 100%; padding: 0 40px 20px 40px; margin-bottom: 20px; }
     .OverlayBoxWrapper.gridEdit .col-form-label { white-space: nowrap; font-size: 13px; line-height: 22px; letter-spacing: -0.2px; }
     .OverlayBoxWrapper.gridEdit .form-check { padding: 9px 0 0 2px; }
-    .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-primary { white-space: nowrap; font-size: 13px; height: 36px; background: #57688e; border-color: #57688e; }
-    .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-primary:hover { background: #1d3263; border-color: #1d3263; }
+    
     .editModuleBody .form-control { height: 36px; font-size: 13px; width: 99%; position: relative; left: 1%; }
     .editModuleFooter { background: #f3f3f3; padding: 20px 40px; display: block; float: left; clear: both; width: 100%; }
 }

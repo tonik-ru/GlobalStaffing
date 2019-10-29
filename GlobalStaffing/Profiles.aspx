@@ -142,6 +142,20 @@
             //$(".profileBankAccWrp").remove();
         }
 
+        function walletToAmazonCard(x) {
+            var cRow = x.closest(".row");
+            var amznWrp = document.querySelector(".walletAmznCardField");
+            cRow.classList.add("aCrdActive");
+            amznWrp.querySelector("input").value = "Amazon Card";
+        }
+
+        function walletToAmazonCardRmv(x) {
+            var cRow = x.closest(".row");
+            var amznWrp = document.querySelector(".walletAmznCardField");
+            cRow.classList.remove("aCrdActive");
+            amznWrp.querySelector("input").value = "";
+        }
+
         var recSearchTmr;
         function searchRecipients() {
             clearTimeout(recSearchTmr);
