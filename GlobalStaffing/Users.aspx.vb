@@ -175,7 +175,7 @@ Public Class Users
             Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
             ID = DT.Rows(0).Item("id") 'refresh if new record
 
-            DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID), New SqlParameter("@userid", Request.Params("id"))})
+            DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID), New SqlParameter("@userid", ID)})
             Dim rows As DataRow() = DT.Select("id=" & ID)
             If rows.Count > 0 Then
                 Response.Write(BuildGridRow(rows(0), newRow))

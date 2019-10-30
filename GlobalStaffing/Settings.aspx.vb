@@ -245,9 +245,9 @@ Public Class Settings
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", C.ID))
         params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
-        params.Add(New SqlParameter("@entryWallet", txtWallet.Text))  'TODO: validate wallet type
-        params.Add(New SqlParameter("@tempWallet", txtTempWallet.Text))  'TODO: validate wallet type
-        params.Add(New SqlParameter("@refundWallet", txtRefundWallet.Text))  'TODO: validate wallet type
+        params.Add(New SqlParameter("@entryWallet", txtWallet.Text.Trim))  'TODO: validate wallet type
+        params.Add(New SqlParameter("@tempWallet", txtTempWallet.Text.Trim))  'TODO: validate wallet type
+        params.Add(New SqlParameter("@refundWallet", txtRefundWallet.Text.Trim))  'TODO: validate wallet type
         If keyID <> "" Then
             params.Add(New SqlParameter("@privateKeyID", keyID))
             C.WalletKeyID = keyID
@@ -260,12 +260,12 @@ Public Class Settings
             params.Add(New SqlParameter("@refundWalletPrivateKeyID", refundKeyID))
             C.RefundWalletPrivateKeyID = refundKeyID
         End If
-        params.Add(New SqlParameter("@serviceWallet", txtServiceWallet.Text))  'TODO: validate wallet type
+        params.Add(New SqlParameter("@serviceWallet", txtServiceWallet.Text.Trim))  'TODO: validate wallet type
         params.Add(New SqlParameter("@serviceFee", Val(txtServiceFee.Text)))
         params.Add(New SqlParameter("@taxFee", Val(txtTaxFee.Text)))
         params.Add(New SqlParameter("@exchangeFee", Val(txtExchangeFee.Text)))
-        params.Add(New SqlParameter("@signerName", txtSignerName.Text))
-        params.Add(New SqlParameter("@signerEmail", txtSignerEmail.Text))
+        params.Add(New SqlParameter("@signerName", txtSignerName.Text.Trim))
+        params.Add(New SqlParameter("@signerEmail", txtSignerEmail.Text.Trim))
         params.Add(New SqlParameter("@accountingCompanyPublic", txtCompanyPublic.Text.Replace(" ", "")))
         params.Add(New SqlParameter("@accountingCompanyPrivate", txtCompanyPrivate.Text.Replace(" ", "")))
         params.Add(New SqlParameter("@accountingProxyPrivate", txtProxyPrivate.Text.Replace(" ", "")))

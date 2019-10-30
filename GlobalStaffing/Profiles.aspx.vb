@@ -173,7 +173,7 @@ Public Class Profiles
             "                <td>" & R("name").ToString & "</td>" &
             "                <td>" & address & "</td>" &
             "                <td>" & Left(R("description").ToString, 20) & If(Len(R("description").ToString) > 20, "...", "") & "</td>" &
-            "                <td>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value.Replace("/", "<br/>") & "</td>" &
+            "                <td>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value.Replace("/", "<br/>") & If(R("destinationWallet") = "amazon", "<br/>amazon card", "") & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>" &
             "                <td class='nowrap'>" & limit & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & bank.ToString & "</td>" &
@@ -240,7 +240,7 @@ Public Class Profiles
             wallet = ""
             walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & R("destinationWallet").ToString & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
             amazonCardCls = "amazonCard"
-            If R("destinationWallet").ToString = "Amazon Card" Then
+            If R("destinationWallet").ToString = "amazon" Then
                 walletButton = ""
                 wallet = "Amazon Card"
                 amazonCardCls = "amazonCard aCrdActive"
@@ -251,7 +251,7 @@ Public Class Profiles
         End If
 
         Try
-            banks = GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, secretKey, R("withdrawProxy").ToString, R("id").ToString, R("withdrawBankID").ToString)
+            banks = GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, secretKey, R("withdrawProxy").ToString, R("id").ToString, If(Val(Request.Params("clonefromid")) > 0, "", R("withdrawBankID").ToString))
         Catch ex As Exception
             errors = ex.Message
         End Try
@@ -288,7 +288,7 @@ Public Class Profiles
         Next
         html.Append("</select></div></div>")
 
-        html.Append("<div class='form-group row " & amazonCardCls & "'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'>  <div class='walletAddressField'><div class='d-flex'><div class='input_extrabtn'>" & If(walletButton.Trim <> "", "<a href='" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & "" & R("destinationWallet").ToString & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' class='form-control" & If(walletButton <> "", " mr-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & " <a href='javascript:void(0)' class='btn btn-default amznCrdBtn wire' onclick='walletToAmazonCard(this)'><svg class='icon-amazon'><use xlink:href='/content/icons/icons.svg#icon-amazon'></use></svg> Card</a></div></div>  <div class='walletAmznCardField'><div class='d-flex'><input type='text' id='txtWalletAmazonCard' name='txtWalletAmazonCard' class='form-control' value='' readonly='readonly'/> <a href='javascript:void(0)' class='btn btn-primary amznCrdBtnRmv' onclick='walletToAmazonCardRmv(this)'>Wallet</a></div></div>        </div></div>")
+        html.Append("<div class='form-group row " & amazonCardCls & "'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'>  <div class='walletAddressField'><div class='d-flex'><div class='input_extrabtn'>" & If(walletButton.Trim <> "", "<a href='" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & "" & R("destinationWallet").ToString & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' class='form-control" & If(walletButton <> "", " mr-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & " <a href='javascript:void(0)' class='btn btn-default amznCrdBtn wire' onclick='walletToAmazonCard(this)'><svg class='icon-amazon'><use xlink:href='/content/icons/icons.svg#icon-amazon'></use></svg> Card</a></div></div>  <div class='walletAmznCardField'><div class='d-flex'><input type='text' id='txtWalletAmazonCard' name='txtWalletAmazonCard' class='form-control' value='" & wallet & "' readonly='readonly'/> <a href='javascript:void(0)' class='btn btn-primary amznCrdBtnRmv' onclick='walletToAmazonCardRmv(this)'>Wallet</a></div></div>        </div></div>")
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Settings</span></div>")
         html.Append("<div class='form-group row'><div class='col-sm-12 modCheckBoxesWrp' style='padding-top:0;'>")
         html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1' " & If(Common.ConvertBoolean(R("useIntermediate")), " checked='checked' ", "") & "'/><label for='chkIntermediate'>Special Transfer:</label></div>")
@@ -517,7 +517,9 @@ Public Class Profiles
                 If String.IsNullOrEmpty(SecretKey) = False Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Withdrawal Secret Key is not applicable"})
             End If
             If Wallet.Contains("...") = False AndAlso TypeID <> "5" Then
-                If String.IsNullOrEmpty(Wallet) Then
+                If TypeID = 4 AndAlso Request.Form("txtWalletAmazonCard") = "Amazon Card" Then
+                    Wallet = "amazon"
+                ElseIf String.IsNullOrEmpty(Wallet) Then
                     errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is required"})
                 Else
                     If Wallet <> "123" AndAlso Common.isValidCoinAddress(CoinCode, Wallet) = False Then
