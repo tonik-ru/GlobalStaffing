@@ -214,6 +214,7 @@ Public Class Crypto
             ret.ExchangeAmount = status.Withdrawal.Amount
             ret.WithdrawDate = status.Withdrawal.Date
             ret.WithdrawCurrency = status.Withdrawal.CurrencyCode
+            ret.WithdrawData = status.Withdrawal.Data
         End If
         ret.LastError = status.LastError
         ret.ResumeWaitFor = status.ResumeWaitFor

@@ -12,6 +12,7 @@
     Public Property ProcessedAmount As Decimal
     Public Property WithdrawDate As Date?
     Public Property WithdrawCurrency As String
+    Public Property WithdrawData As String
     Public Property Status As ExchangeTaskStatus
     Public Property State As ExchangeTaskState
     Public Property LastError As String

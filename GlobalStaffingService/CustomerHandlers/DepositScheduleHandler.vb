@@ -39,10 +39,9 @@ Public Class DepositScheduleHandler
                 LastSchedulingTime(CustomerID) = Now
                 For Each S In Schedules
                     If S.active AndAlso S.Deposit IsNot Nothing AndAlso S.PlaidToken IsNot Nothing AndAlso
-                    Not String.IsNullOrEmpty(S.PlaidToken.accessToken) AndAlso
-                    (S.transferAmount > 0 OrElse S.minBalance > 0) AndAlso
-                    S.lastRun.Date.AddDays(S.frequency) < Now AndAlso
-                    Transactions.Where(Function(x) x.scheduleID = S.ID AndAlso x.createDate >= Today).Count = 0 Then
+                        Not String.IsNullOrEmpty(S.PlaidToken.accessToken) AndAlso
+                        S.lastRun.Date.AddDays(S.frequency) < Now AndAlso
+                        Transactions.Where(Function(x) x.scheduleID = S.ID AndAlso x.createDate >= Today).Count = 0 Then
                         Await ProcessItemAsync(S).ConfigureAwait(False)
                     End If
                 Next
@@ -128,8 +127,14 @@ Public Class DepositScheduleHandler
                     pList.Add(New SqlParameter("@confirmStatus", T.confirmStatus))
                     Dim dtSave = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositTransaction", pList.ToArray()).ConfigureAwait(False)
                     If dtSave.Rows.Count > 0 Then
+                        T.ID = GlobalStaffing.Common.ConvertInteger(dtSave.Rows(0)("id"))
                         TryCast(Transactions, List(Of DepositTransaction))?.Add(T)
                     End If
+                    pList.Clear()
+                    pList.Add(New SqlParameter("@id", S.ID))
+                    pList.Add(New SqlParameter("@lastRun", Now))
+                    pList.Add(New SqlParameter("@updateBy", DBNull.Value))
+                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositSchedule", pList.ToArray()).ConfigureAwait(False)
                 End If
             End If
         End If

@@ -579,6 +579,9 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
             pList.Add(New SqlParameter("@confirmDate", Now))
             pList.Add(New SqlParameter("@exchangeState", result.State))
+            If Not String.IsNullOrEmpty(result.WithdrawData) Then
+                pList.Add(New SqlParameter("@exchangeData", result.WithdrawData))
+            End If
             If Not String.IsNullOrEmpty(result.outTxID) Then
                 pList.Add(New SqlParameter("@outTxID", result.outTxID))
             End If

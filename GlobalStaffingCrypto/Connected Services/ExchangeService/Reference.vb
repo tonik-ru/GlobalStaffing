@@ -1502,6 +1502,9 @@ Namespace ExchangeService
         Private CurrencyCodeField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private DataField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private DateField As Date
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -1542,6 +1545,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.CurrencyCodeField, value) <> true) Then
                     Me.CurrencyCodeField = value
                     Me.RaisePropertyChanged("CurrencyCode")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Data() As String
+            Get
+                Return Me.DataField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.DataField, value) <> true) Then
+                    Me.DataField = value
+                    Me.RaisePropertyChanged("Data")
                 End If
             End Set
         End Property
