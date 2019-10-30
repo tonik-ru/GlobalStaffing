@@ -162,6 +162,7 @@ function profilesEditXtra(x) {
 
         var cRow = document.querySelector(".amznCrdBtn").closest(".row");
         cRow.classList.remove("amazonCard");
+        cRow.classList.remove("aCrdActive")
 
         if (selType == "1") {
             document.getElementById("txtExchangeDelay").setAttribute("disabled", "disabled");
