@@ -53,8 +53,10 @@ Public Class DepositSchedule
                         Dim id As String = Request.Params("id")
                         If id.StartsWith("link") Then
                             Response.Write(BuildEditLink(id.Replace("link", "")))
-                        ElseIf id.StartsWith("deposit") Then
-                            Response.Write(BuildEditDeposit(id.Replace("deposit", "")))
+                        ElseIf id.StartsWith("depositB") Then
+                            Response.Write(BuildEditDepositB(id.Replace("depositB", "")))
+                        ElseIf id.StartsWith("depositW") Then
+                            Response.Write(BuildEditDepositW(id.Replace("depositW", "")))
                         End If
                         Response.End()
                     Case "save"
@@ -63,8 +65,8 @@ Public Class DepositSchedule
                         If id.StartsWith("link") Then
                             id = id.Replace("link", "")
                             SaveSendWyre(False, id, Request.Params("txtCompany"), Request.Params("txtProxy"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"))
-                        ElseIf id.StartsWith("deposit") Then
-                            id = id.Replace("deposit", "")
+                        ElseIf id.StartsWith("depositB") Then
+                            id = id.Replace("depositB", "")
                             Dim destination As String = ""
                             Dim type As String = ""
                             Select Case Request.Params("DepositsTo")
@@ -81,7 +83,10 @@ Public Class DepositSchedule
                                     type = 0
                                     destination = ""
                             End Select
-                            SaveDeposit(id, Request.Params("cboSendWyre"), Request.Params("cboFrom"), type, destination, Request.Params("txtMinBalance"), Request.Params("txtTransferAmount"), Request.Params("txtFrequency"))
+                            SaveDepositBank(id, Request.Params("cboSendWyre"), Request.Params("cboFrom"), type, destination, Request.Params("txtMinBalance"), Request.Params("txtTransferAmount"), Request.Params("txtFrequency"))
+                        ElseIf id.StartsWith("depositW") Then
+                            id = id.Replace("depositW", "")
+                            SaveDepositWallet(id, Request.Params("txtWalletFrom"), Request.Params("cboCoinFrom"))
                         End If
                         Response.End()
                     Case "remove"
@@ -90,9 +95,12 @@ Public Class DepositSchedule
                         If id.StartsWith("link") Then
                             id = id.Replace("link", "")
                             SaveSendWyre(True, id, Request.Params("txtCompany"), Request.Params("txtProxy"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"))
-                        ElseIf id.StartsWith("deposit") Then
-                            id = id.Replace("deposit", "")
-                            SaveDeposit(id, 0, Request.Params("cboFrom"), Request.Params("DepositsTo"), Request.Params("cboTo"), Request.Params("txtMinBalance"), Request.Params("txtTransferAmount"), Request.Params("txtFrequency"))
+                        ElseIf id.StartsWith("depositB") Then
+                            id = id.Replace("depositB", "")
+                            SaveDepositBank(id, 0, Request.Params("cboFrom"), Request.Params("DepositsTo"), Request.Params("cboTo"), Request.Params("txtMinBalance"), Request.Params("txtTransferAmount"), Request.Params("txtFrequency"))
+                        ElseIf id.StartsWith("depositW") Then
+                            id = id.Replace("depositW", "")
+                            SaveDepositWallet(id, "", Request.Params("cboCoinFrom"))
                         ElseIf id.StartsWith("plaid") Then
                             id = id.Replace("plaid", "")
                             DB.ExecuteDT(CN, "spSavePlaidToken", New SqlParameter() {New SqlParameter("@id", id), New SqlParameter("@sendWyreID", 0)})
@@ -137,7 +145,48 @@ Public Class DepositSchedule
         Return True
     End Function
 
-    Private Function SaveDeposit(ID As String, sendWyreID As String, fromBankID As String, toType As String, toBankID As String, minBalance As String, transferAmount As String, frequency As String) As Boolean
+    Private Function SaveDepositWallet(ID As String, fromBankID As String, fromBankName As String) As Boolean
+        Dim errors As New List(Of DataItem)
+        Dim newRow As Boolean = ID = -1
+        Dim deleteRow As Boolean = fromBankID = ""
+
+        If errors.Count = 0 Then
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", ID))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@fromBankID", fromBankID))
+            params.Add(New SqlParameter("@fromBankName", fromBankName))
+            params.Add(New SqlParameter("@toType", 2))
+            params.Add(New SqlParameter("@toBankID", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet))
+            params.Add(New SqlParameter("@toBankName", "USDC"))
+            If deleteRow Then
+                params.Add(New SqlParameter("@sendWyreID", 0))
+            End If
+
+            Dim DT = DB.ExecuteDT(CN, "spSaveDepositSchedule", params.ToArray)
+            ID = DT.Rows(0).Item("id") 'refresh if new record
+
+            SessionBasket.DepositSchedule = Nothing
+
+            If deleteRow = False Then 'not delete
+                DT = SessionBasket.DepositSchedule
+                Dim rows = DT.Select("id=" & ID)
+                If rows.Count > 0 Then
+                    Response.Write(BuildDepositGridRow(rows(0), newRow))
+                End If
+            End If
+
+            Return True
+        Else
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(errors))
+            Response.StatusCode = 300
+            Return False
+        End If
+    End Function
+    Private Function SaveDepositBank(ID As String, sendWyreID As String, fromBankID As String, toType As String, toBankID As String, minBalance As String, transferAmount As String, frequency As String) As Boolean
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = ID = -1
 
@@ -338,27 +387,51 @@ Public Class DepositSchedule
             If(IncludeRow, "</tr>", "")
     End Function
     Private Function BuildDepositGridRow(R As DataRow, IncludeRow As Boolean) As String
-        Return _
-            If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
-            "                <td class='nowrap'>" & R("company").ToString & "</td>" &
-            "                <td class='nowrap'>" & R("fromBankName") & "</td>" &
-            "                <td class='nowrap'>" & R("toBankName") & "</td>" &
-            "                <td class=""text-center d-none d-sm-table-cell"">" & If(R("lastRun").ToString <> "", CDate(R("lastRun")).ToShortDateString, "--") & "</td>" &
-            "                <td class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(R("minBalance")) & "</td>" &
-            "                <td class=""text-center d-none d-lg-table-cell"">" & If(R("transferAmount").ToString <> "", FormatCurrency(R("transferAmount")), "any") & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & R("frequency") & " days</td>" &
-            "                <td Class=""action"">" &
-            "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
-            "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
-            "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'deposit" & R("id") & "', 0, 600)"" data-load=""profilesEditXtra()"">Edit</a>" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), 'deposit-1'," & R("id") & ", 600)"" data-load=""profilesEditXtra()"">Clone</a>" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'deposit" & R("id") & "')"" Class=""remove"">Remove</a>" &
-            "                            <a href = ""javascript:void(0)"" onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>" &
-            "                        </div>" &
-            "                    </div>" &
-            "                </td>" &
-            If(IncludeRow, "</tr>", "")
+        If Common.ConvertInteger(R("sendWyreID")) > 0 Then
+            Return _
+                If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
+                "                <td class='nowrap'>" & R("company").ToString & "</td>" &
+                "                <td class='nowrap'>" & R("fromBankName") & "</td>" &
+                "                <td class='nowrap'>" & R("toBankName") & "</td>" &
+                "                <td class=""text-center d-none d-sm-table-cell"">" & If(R("lastRun").ToString <> "", CDate(R("lastRun")).ToShortDateString, "--") & "</td>" &
+                "                <td class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(R("minBalance")) & "</td>" &
+                "                <td class=""text-center d-none d-lg-table-cell"">" & If(R("transferAmount").ToString <> "", FormatCurrency(R("transferAmount")), "any") & "</td>" &
+                "                <td Class=""text-center d-none d-lg-table-cell"">" & R("frequency") & " days</td>" &
+                "                <td Class=""action"">" &
+                "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
+                "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
+                "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
+                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'deposit" & R("id") & "', 0, 600)"" data-load=""profilesEditXtra()"">Edit</a>" &
+                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), 'deposit-1'," & R("id") & ", 600)"" data-load=""profilesEditXtra()"">Clone</a>" &
+                "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'deposit" & R("id") & "')"" Class=""remove"">Remove</a>" &
+                "                            <a href = ""javascript:void(0)"" onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>" &
+                "                        </div>" &
+                "                    </div>" &
+                "                </td>" &
+                If(IncludeRow, "</tr>", "")
+        Else
+            Return _
+                If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
+                "                <td class='nowrap'>Wallet</td>" &
+                "                <td class='nowrap'>" & R("fromBankName") & " " & Right(R("fromBankID"), 4) & "</td>" &
+                "                <td class='nowrap'>USDC</td>" &
+                "                <td class=""text-center d-none d-sm-table-cell"">" & If(R("lastRun").ToString <> "", CDate(R("lastRun")).ToShortDateString, "--") & "</td>" &
+                "                <td class=""text-center d-none d-lg-table-cell"">--</td>" &
+                "                <td class=""text-center d-none d-lg-table-cell"">--</td>" &
+                "                <td Class=""text-center d-none d-lg-table-cell"">--</td>" &
+                "                <td Class=""action"">" &
+                "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
+                "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
+                "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
+                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'deposit" & R("id") & "', 0, 600)"" data-load=""profilesEditXtra()"">Edit</a>" &
+                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), 'deposit-1'," & R("id") & ", 600)"" data-load=""profilesEditXtra()"">Clone</a>" &
+                "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'deposit" & R("id") & "')"" Class=""remove"">Remove</a>" &
+                "                            <a href = ""javascript:void(0)"" onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>" &
+                "                        </div>" &
+                "                    </div>" &
+                "                </td>" &
+                If(IncludeRow, "</tr>", "")
+        End If
     End Function
 
     Private Function BanksHTML(selectedSendWyre As DataRow, SelectedBankID As String) As String
@@ -388,7 +461,46 @@ Public Class DepositSchedule
         Return output.ToString
     End Function
 
-    Private Function BuildEditDeposit(ID As String) As String
+    Private Function BuildEditDepositW(ID As String) As String
+        Dim DT As DataTable = SessionBasket.DepositSchedule()
+        Dim R As DataRow = Nothing
+        If ID <> "-1" AndAlso ID <> "" Then
+            R = DT.Select("id=" & ID)(0)
+        ElseIf Val(Request.Params("clonefromid")) > 0 Then
+            R = DT.Select("id=" & Request.Params("clonefromid"))(0)
+        End If
+        If R Is Nothing Then
+            R = DT.NewRow
+        End If
+
+        Dim errors As String = ""
+        Dim html As New StringBuilder
+
+        If errors = "" Then
+            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
+        Else
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+        End If
+        html.Append("<div class='row gEditPopMainRow'>")
+        html.Append("<div class='col-lg-12 col-sm-12'>")
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Coin:</label><div class='col-sm-9'>")
+        html.Append("<select id='cboCoinFrom' name='cboCoinFrom' class='form-control mr-1'><option value=''>Select One</option>")
+        For Each coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
+            html.Append("<option value='" & coin.Key & "' " & If(R("fromBankName").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
+        Next
+        html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Frow Wallet:</label><div class='col-sm-9'> <input id='txtWalletFrom' name='txtWalletFrom' class='form-control' placeholder='Wallet Address' value='" & R("fromBankID").ToString & "' /> </div></div>")
+
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        'html.Append("<div class='col-lg-6 col-sm-12'>")
+        'html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("</div>") 'end gEditPopMainRow
+
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
+    End Function
+
+    Private Function BuildEditDepositB(ID As String) As String
         Dim DT As DataTable = SessionBasket.DepositSchedule()
         Dim R As DataRow = Nothing
         If ID <> "-1" AndAlso ID <> "" Then

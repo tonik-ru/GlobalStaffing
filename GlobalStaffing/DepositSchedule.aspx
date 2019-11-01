@@ -31,7 +31,8 @@
                     <div id="sw_Deposits" class="switch_tab_box <%=If(hTabActive.Value = "Deposits", "active", "")%>">
                         <div class="title-withbtn">
                             <h2>Deposits</h2>
-                            <a href="javascript:void(0)" id="butAddNewDeposit" onclick="gridEditRow(this, 'deposit-1', 0, 600);" data-title="Add Deposit" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Deposit</a>
+                            <a href="javascript:void(0)" id="butAddNewDepositB" onclick="gridEditRow(this, 'depositB-1', 0, 600);" data-title="Add Bank Deposit" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Bank Deposit</a>
+                            <a href="javascript:void(0)" id="butAddNewDepositW" onclick="gridEditRow(this, 'depositW-1', 0, 600);" data-title="Add Wallet Deposit" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet Deposit</a>
                         </div>
                         <div class="recSearchWrp">
                             <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>

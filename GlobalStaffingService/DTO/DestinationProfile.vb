@@ -24,7 +24,7 @@ Public Class DestinationProfile
         exchangeSplit = GlobalStaffing.Common.ConvertInteger(R("exchangeSplit"))
         accountingCompanySale = GlobalStaffing.Common.ConvertString(R("accountingCompanySale"))
         Dim rows = R.GetChildRows("bankSettings")
-        If rows IsNot Nothing AndAlso rows.Count > 0 Then
+        If rows IsNot Nothing AndAlso rows.Count > 0 AndAlso Val(withdrawBankID) > 0 Then
             Dim row = rows.FirstOrDefault(Function(x) GlobalStaffing.Common.ConvertInteger(x("id")) = withdrawBankID)
             If row IsNot Nothing Then BankSettings = New BankSettings(row)
         End If
