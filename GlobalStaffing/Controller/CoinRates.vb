@@ -44,7 +44,7 @@ Public Class CoinRates
                     Dim value As Decimal = jo("price").ToObject(Of Decimal)
                     rate.Key = Key
                     rate.Rate = value
-                    rate.ExpirationTime = Stopwatch.GetTimestamp() + Stopwatch.Frequency * 61 ' rate expires in 61 second
+                    rate.ExpirationTime = Stopwatch.GetTimestamp() + Stopwatch.Frequency * 91 ' rate expires in 91 second
                     Cache(Key) = rate
                     Return value
                 End If
