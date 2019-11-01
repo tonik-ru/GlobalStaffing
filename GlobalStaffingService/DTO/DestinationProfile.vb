@@ -25,7 +25,8 @@ Public Class DestinationProfile
         accountingCompanySale = GlobalStaffing.Common.ConvertString(R("accountingCompanySale"))
         Dim rows = R.GetChildRows("bankSettings")
         If rows IsNot Nothing AndAlso rows.Count > 0 Then
-            BankSettings = New BankSettings(rows(0))
+            Dim row = rows.FirstOrDefault(Function(x) GlobalStaffing.Common.ConvertInteger(x("id")) = withdrawBankID)
+            If row IsNot Nothing Then BankSettings = New BankSettings(row)
         End If
     End Sub
     Public Property ID As Integer
