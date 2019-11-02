@@ -347,8 +347,8 @@ Public Class PendingTransactionHandler
                     Dim outputAmount As Decimal = T.toAmount
                     If T.inv IsNot Nothing Then
                         outputAmount = T.inv.TotalNoFees()
-                        If (T.fromAmount + T.inv.NetworkFee) > outputAmount AndAlso T.NetworkTransactionID = 0 Then
-                            Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.fromAmount - outputAmount + T.inv.NetworkFee, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
+                        If T.inv.TotalFees > 0 AndAlso T.NetworkTransactionID = 0 Then
+                            Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.inv.TotalFees, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
                         End If
                     End If
                 End If
@@ -646,12 +646,12 @@ Public Class PendingTransactionHandler
                     Dim outputAmount As Decimal = T.toAmount
                     If T.inv IsNot Nothing Then
                         outputAmount = T.inv.TotalNoFees()
-                        If (T.fromAmount + T.inv.NetworkFee) > outputAmount AndAlso T.NetworkTransactionID = 0 Then
+                        If T.inv.TotalFees > 0 AndAlso T.NetworkTransactionID = 0 Then
                             If T.ProfileType > 1 Then
                                 'send all fees to Exchange
                                 'Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.inv.NetworkFee, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
                             Else 'wallet/wallet
-                                Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.fromAmount - outputAmount + T.inv.NetworkFee, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
+                                Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.inv.TotalFees, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
                             End If
                         End If
                     End If
