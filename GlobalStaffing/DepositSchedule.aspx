@@ -183,8 +183,9 @@
                       accounts: metadata["accounts"],
                       sendWyreID: sendWyreID,
                       customerID: <%=GlobalStaffing.SessionBasket.CurrentVisitor.ActiveCustomer.ID %>
+                  }).done(function( data ) {
+                    eval(chainFunctionCall.replace(/~/g, '"'));
                   });
-                  eval(chainFunctionCall.replace(/~/g, '"'));
                 },
               onExit: function (err, metadata) {
                   console.log(err);

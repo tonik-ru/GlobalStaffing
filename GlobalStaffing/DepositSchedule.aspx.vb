@@ -737,7 +737,7 @@ Public Class DepositSchedule
                 html.Append("<tr Class=""gridRow"">" &
                 "                <td class='nowrap'>" & rP("institutionName").ToString & "</td>" &
                 "                <td class='nowrap' data-tooltip='" & accounts & "'>" & rP.GetChildRows("Account").Count & "</td>" &
-                "                <td class='nowrap text-right'><a href='javascript:void(0)' onclick=""gridEditRow(this, 'plaidEdit" & ID & "-" & rP("id") & "',0,600,'" & chainFunctionCall & "')""><svg Class='icon-dot-3' style='width:20px; height:20px;'><use xlink:href='/content/icons/icons.svg#icon-dot-3'></use></svg></a></td>" &
+                "                <td class='nowrap text-right' style='padding-right:0;'><a href='javascript:void(0)' class='text-default' onclick=""gridEditRow(this, 'plaidEdit" & ID & "-" & rP("id") & "',0,600,'" & chainFunctionCall & "')""><svg class='icon-pencil-square-o' style='width:20px; height:20px;'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a></td>" &
                 "                <td class='nowrap text-right'><a href='javascript:void(0)' onclick=""gridRowRemove(this, 'plaid" & rP("id") & "')""><svg class='icon-trash-o text-danger' style='width:20px; height:20px;'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg></a></td>" &
                 "           </tr>")
             Next

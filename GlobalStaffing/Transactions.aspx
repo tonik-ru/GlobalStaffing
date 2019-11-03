@@ -4,7 +4,7 @@
 
     <div class="content_title wMod">
         <h2><%: Title %></h2>
-        <span class="wModWrp">Available: <b><%=availableFunds %></b> (<%=walletFunds %>) <%If availableFunds <> walletFunds Then%><a href="javascript:void(0)" onclick="missingTransactions()">Missing Records</a><%End If%></span>
+        <span class="wModWrp"><span class="addTtl">Available:</span><b><%=availableFunds.ToString.Replace("(", "").Replace(")", "") %></b> (<%=walletFunds %>) <%If availableFunds <> walletFunds Then%><a href="javascript:void(0)" class="badge small" onclick="missingTransactions()">Missing Records</a><%End If%></span>
     </div>
 
     <asp:UpdatePanel ID="updTransaction" runat="server">

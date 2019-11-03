@@ -96,7 +96,6 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall) {
     if (size != undefined && size != null) {
         popSize = size;
     }
-
     if (id != null && id != -1) {
         if (el.closest(".gridRow")) {
             el.closest(".gridRow").classList.add("editing");
@@ -460,10 +459,15 @@ function gridEditSave(x, id, formID, action, chainFunctionCall) {
                     $(popup).append(popupLoading);
                 },
                 success: function (data) {
-                    if (chainFunctionCall != undefined && chainFunctionCall != null) {
+                    var r = false;
+                    if ((chainFunctionCall != undefined || chainFunctionCall != "undefined") && chainFunctionCall != null) {
+                        //chainFunctionCall opens additional popup | scheduled deposits links add
                         eval(chainFunctionCall.replace(/~/g, '"'));
+                        popup.querySelector(".loadingAnimation").remove();
+                        r = true;
                     }
-                    else if (isGrid) {
+
+                    if (isGrid && !r) {
                         if (id != null && id != -1) {
                             var trOrig = document.querySelector(".gridRow.editing");
                             if (trOrig) {
@@ -476,9 +480,11 @@ function gridEditSave(x, id, formID, action, chainFunctionCall) {
                             }
                         }
                     }
-                    overlayBox.setsize();
-                    popup.querySelector(".loadingAnimation").remove();
-                    overlayBoxClose();
+                    if (!r) {
+                        overlayBox.setsize();
+                        popup.querySelector(".loadingAnimation").remove();
+                        overlayBoxClose();
+                    }
                 },
                 error: function (data) {
                     popup.querySelector(".loadingAnimation").remove();
