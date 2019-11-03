@@ -126,6 +126,7 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall) {
                     }
                 }
                 qTipLoad();
+                document.querySelector(".OverlayBox").click()
             },
             onClose: function () {
                 if (document.querySelector(".gridRow.editing")) {
