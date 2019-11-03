@@ -160,8 +160,7 @@
             }, 250);
         }
 
-        function newAccount(sendWyreID) {
-
+        function newAccount(sendWyreID, chainFunctionCall) {
           var handler = Plaid.create({
                 clientName: 'Plaid Quickstart',
                 env: '<%= GlobalStaffing.PlaidTokenController.PLAID_ENV %>',
@@ -177,7 +176,7 @@
                   // The metadata object contains info about the institution the
                   // user selected and the account ID or IDs, if the
                   // Select Account view is enabled.
-                  $.post('api/PlaidToken/RetrieveToken', {
+                  $.post(window.location.protocol + "//" + window.location.host + '/api/PlaidToken/RetrieveToken', {
                       public_token: public_token,
                       institution_id: metadata["institution"].institution_id,
                       institution_name: metadata["institution"].name,
@@ -185,8 +184,10 @@
                       sendWyreID: sendWyreID,
                       customerID: <%=GlobalStaffing.SessionBasket.CurrentVisitor.ActiveCustomer.ID %>
                   });
+                  eval(chainFunctionCall.replace(/~/g, '"'));
                 },
-                onExit: function(err, metadata) {
+              onExit: function (err, metadata) {
+                  console.log(err);
                   // The user exited the Link flow.
                   if (err != null) {
                     // The user encountered a Plaid API error prior to exiting.

@@ -4,7 +4,7 @@
 
     <div class="content_title wMod">
         <h2><%: Title %></h2>
-        <span class="wModWrp">Available: <b><%=availableFunds %></b> (<%=walletFunds %>)</span>
+        <span class="wModWrp">Available: <b><%=availableFunds %></b> (<%=walletFunds %>) <%If availableFunds <> walletFunds Then%><a href="javascript:void(0)" onclick="missingTransactions()">Missing Records</a><%End If%></span>
     </div>
 
     <asp:UpdatePanel ID="updTransaction" runat="server">
@@ -169,6 +169,57 @@
             } else {
                 transPopInvoiceID.classList.add("error");
             }
+        }
+
+        function missingTransactions() {
+            loading ? loading.classList.add("visible") : void 0;
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=missingTransactions",
+                    data: {},
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+
+                        var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='popupSaveMissing()' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>"; 
+                        overlayBox.setup({
+                            content: content,
+                            width: 1000,
+                            customclass: "editModule invoicePopup",
+                            onClose: function () {
+                                if (cEl != null) {
+                                    cEl.closest(".gridRow").classList.remove("editing");
+                                }
+                            }
+                        });                       
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var errorBox = document.querySelector(".divError");
+                        var errorData = JSON.parse(data.responseText);
+                        if (errorBox) {
+                        var text = "";
+                        for (let i = 0; i < errorData.length; i++) {
+                            text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+                            var eID = errorData[i].ID;
+                            if (eID != null && eID != "critical") {
+                                console.log(eID)
+                                if (document.getElementsByName(eID)[0]) {
+                                    document.getElementsByName(eID)[0].classList.add("error");
+                                }
+                            }
+                        }
+                        if (errorBox.querySelector(".alert")) {
+                            errorBox.querySelector(".alert").remove();
+                        }
+                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+                        $(errorBox).prepend(contentEr)
+                        //overlayBox.setsize();
+                        }
+                    }
+                });
+            });
+            return false
         }
 
         function showInvoice(type, id, amount, transactionID, x) {

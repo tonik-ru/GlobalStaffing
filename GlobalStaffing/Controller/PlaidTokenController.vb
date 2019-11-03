@@ -86,6 +86,7 @@ Public Class PlaidTokenController
             SessionBasket.DepositSendWyre(req.customerID) = Nothing
 
         Catch ex As Exception
+            IO.File.AppendAllText("c:\log\plaidtokenError.txt", Now.ToString & " - " & ex.ToString & vbCrLf)
             Throw New HttpResponseException(Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex))
         End Try
 

@@ -86,7 +86,7 @@ function postAjax(url, data, success, error) {
 
 
 var loading = document.querySelector(".loadingAnimation");
-function gridEditRow(element, id, cloneFromId, size) {
+function gridEditRow(element, id, cloneFromId, size, chainFunctionCall) {
     loading ? loading.classList.add("visible") : void 0;
     var el = element;
     var title = "";
@@ -112,7 +112,7 @@ function gridEditRow(element, id, cloneFromId, size) {
     }
     postAjax(window.location.pathname, { action: 'edit', id: id, cloneFromId: cloneFromId }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
-        content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this,\"" + id + "\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+        content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this,\"" + id + "\",null,null,\"" + chainFunctionCall + "\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
         overlayBox.setup({
             content: content,
             width: popSize,
@@ -431,7 +431,7 @@ function depositsTo(x) {
     }
 }
 
-function gridEditSave(x, id, formID, action) {
+function gridEditSave(x, id, formID, action, chainFunctionCall) {
     var popupLoading = "<div class='loadingAnimation popup d-block'></div>";
     var popup = document.querySelector(".OverlayBoxWrapper");
 
@@ -460,7 +460,10 @@ function gridEditSave(x, id, formID, action) {
                     $(popup).append(popupLoading);
                 },
                 success: function (data) {
-                    if (isGrid) {
+                    if (chainFunctionCall != undefined && chainFunctionCall != null) {
+                        eval(chainFunctionCall.replace(/~/g, '"'));
+                    }
+                    else if (isGrid) {
                         if (id != null && id != -1) {
                             var trOrig = document.querySelector(".gridRow.editing");
                             if (trOrig) {

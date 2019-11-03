@@ -452,6 +452,55 @@ Public Class Transactions
         End Select
     End Function
 
+    Private Function GetMissingTransactions() As String
+        Dim fromDt As DateTime = Now.AddMonths(-1)
+        Dim toDt As DateTime = Now
+        Dim html As New StringBuilder
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@fromDt", fromDt))
+        params.Add(New SqlParameter("@toDt", toDt))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@type", If(Request.Params(FindKey("cboType")) <> "", Request.Params(FindKey("cboType")), -1)))
+        params.Add(New SqlParameter("@status", 2))
+
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
+
+        Dim coin As DataItem = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "USDC").Value
+        Dim coins As New List(Of GlobalStaffingCrypto.CryptoCoin)
+        coins.Add(New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .ContractAddress = coin.Value3, .Decimals = If(coin.Value2 = "", -1, CDec(coin.Value2))})
+
+        Dim Events As List(Of GlobalStaffingCrypto.TransferEvent) = Nothing
+        Events = GlobalStaffingCrypto.Crypto.GetTransactionHistoryAsync(entryWallet, coins, fromDt.Date, toDt.AddDays(1).Date).GetAwaiter().GetResult()
+
+
+        html.Append(
+                    "    <Table Class=""cell-valignMiddle"">" &
+                    "        <thead>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Invoice</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">PO</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Recipient</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Status</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Sent</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Received</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Fees</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Coin</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Balance</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Note</th>" &
+                    "            <th Class=""action""></th>" &
+                    "        </thead>" &
+                    "        <tbody>")
+
+        For Each ev In Events
+            If ev.From = entryWallet Then
+                Dim rows As DataRow() = DT.Select("txID = '" & ev.TxID & "'")
+            End If
+        Next
+
+        Return html.ToString
+    End Function
 
     Private Sub Transactions_Init(sender As Object, e As EventArgs) Handles Me.Init
         Try
@@ -519,7 +568,10 @@ Public Class Transactions
                         Controls.Clear()
                         Response.Clear()
 
-
+                    Case "missingTransactions"
+                        Controls.Clear()
+                        Response.Clear()
+                        Response.Write(GetMissingTransactions)
                 End Select
 
                 Context.Items("ajaxProcessed") = 1

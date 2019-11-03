@@ -57,6 +57,9 @@ Public Class DepositSchedule
                             Response.Write(BuildEditDepositB(id.Replace("depositB", "")))
                         ElseIf id.StartsWith("depositW") Then
                             Response.Write(BuildEditDepositW(id.Replace("depositW", "")))
+                        ElseIf id.StartsWith("plaidEdit") Then
+                            Dim parts As String() = Split(id.Replace("plaidEdit", ""), "-")
+                            Response.Write(BuildEditLinkName(parts(0), parts(1)))
                         End If
                         Response.End()
                     Case "save"
@@ -87,6 +90,9 @@ Public Class DepositSchedule
                         ElseIf id.StartsWith("depositW") Then
                             id = id.Replace("depositW", "")
                             SaveDepositWallet(id, Request.Params("txtWalletFrom"), Request.Params("cboCoinFrom"))
+                        ElseIf id.StartsWith("plaidEdit") Then
+                            Dim parts As String() = Split(id.Replace("plaidEdit", ""), "-")
+                            SaveLinkName(parts(0), parts(1))
                         End If
                         Response.End()
                     Case "remove"
@@ -141,6 +147,32 @@ Public Class DepositSchedule
 
         Dim DT = DB.ExecuteDT(CN, "spSaveDepositSchedule", params.ToArray)
         SessionBasket.DepositSchedule = Nothing
+
+        Return True
+    End Function
+
+    Private Function SaveLinkName(ID As String, PlaidID As String) As String
+        Dim errors As String = ""
+        Dim html As New StringBuilder
+
+        Dim R As DataRow = Nothing
+        Dim RP As DataRow = Nothing
+        Dim DT As DataTable = SessionBasket.DepositSendWyre(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Tables("SendWyre")
+
+        R = DT.Select("id=" & ID)(0)
+        RP = R.GetChildRows("Plaid").FirstOrDefault(Function(x) x("id") = PlaidID)
+
+        For Each aR In RP.GetChildRows("Account")
+            Dim newMask As String = Request.Params("txtPlaidAccount" & aR("id")).ToString.Trim
+
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", aR("id")))
+            params.Add(New SqlParameter("@tokenID", PlaidID))
+            If newMask <> "" Then params.Add(New SqlParameter("@maskCustom", newMask))
+
+            DB.ExecuteDT(CN, "spSavePlaidAccount", params.ToArray)
+        Next
+        SessionBasket.DepositSendWyre(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
 
         Return True
     End Function
@@ -379,7 +411,7 @@ Public Class DepositSchedule
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
             "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
             "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'link" & R("id") & "', 0, 980)"">Edit</a>" &
+            "                            <a id='lnkLinkEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'link" & R("id") & "', 0, 980)"">Edit</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'link" & R("id") & "')"" Class=""remove"">Remove</a>" &
             "                        </div>" &
             "                    </div>" &
@@ -401,9 +433,9 @@ Public Class DepositSchedule
                 "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
                 "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
                 "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'deposit" & R("id") & "', 0, 600)"" data-load=""profilesEditXtra()"">Edit</a>" &
-                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), 'deposit-1'," & R("id") & ", 600)"" data-load=""profilesEditXtra()"">Clone</a>" &
-                "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'deposit" & R("id") & "')"" Class=""remove"">Remove</a>" &
+                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'depositB" & R("id") & "', 0, 600)"" data-load=""profilesEditXtra()"">Edit</a>" &
+                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), 'depositB-1'," & R("id") & ", 600)"" data-load=""profilesEditXtra()"">Clone</a>" &
+                "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'depositB" & R("id") & "')"" Class=""remove"">Remove</a>" &
                 "                            <a href = ""javascript:void(0)"" onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>" &
                 "                        </div>" &
                 "                    </div>" &
@@ -423,9 +455,9 @@ Public Class DepositSchedule
                 "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
                 "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
                 "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'deposit" & R("id") & "', 0, 600)"" data-load=""profilesEditXtra()"">Edit</a>" &
-                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), 'deposit-1'," & R("id") & ", 600)"" data-load=""profilesEditXtra()"">Clone</a>" &
-                "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'deposit" & R("id") & "')"" Class=""remove"">Remove</a>" &
+                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'depositW" & R("id") & "', 0, 600)"" data-load=""profilesEditXtra()"">Edit</a>" &
+                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), 'depositW-1'," & R("id") & ", 600)"" data-load=""profilesEditXtra()"">Clone</a>" &
+                "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'depositW" & R("id") & "')"" Class=""remove"">Remove</a>" &
                 "                            <a href = ""javascript:void(0)"" onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>" &
                 "                        </div>" &
                 "                    </div>" &
@@ -445,7 +477,7 @@ Public Class DepositSchedule
         For Each item As DataItem In banks
             Dim foundPlaid As DataRow = Nothing
             For Each rP As DataRow In selectedSendWyre.GetChildRows("Plaid")
-                foundPlaid = rP.GetChildRows("Account").FirstOrDefault(Function(x) x("mask").ToString <> "" AndAlso item.Value.Contains(x("mask").ToString))
+                foundPlaid = rP.GetChildRows("Account").FirstOrDefault(Function(x) (x("mask").ToString <> "" AndAlso item.Value.Contains(x("mask").ToString)) OrElse (x("maskCustom").ToString <> "" AndAlso item.Value.Contains(x("maskCustom").ToString)))
                 If foundPlaid IsNot Nothing Then
                     Exit For
                 End If
@@ -591,6 +623,44 @@ Public Class DepositSchedule
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
     End Function
 
+    Private Function BuildEditLinkName(ID As String, PlaidID As String) As String
+        Dim errors As String = ""
+        Dim html As New StringBuilder
+
+        Dim R As DataRow = Nothing
+        Dim RP As DataRow = Nothing
+        Dim DT As DataTable = SessionBasket.DepositSendWyre(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Tables("SendWyre")
+
+        R = DT.Select("id=" & ID)(0)
+        RP = R.GetChildRows("Plaid").FirstOrDefault(Function(x) x("id") = PlaidID)
+
+
+        If errors = "" Then
+            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
+        Else
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+        End If
+
+
+        html.Append("<div class='row gEditPopMainRow'>")
+        html.Append("<div class='col-lg-12 col-sm-12'>")
+
+
+
+        For Each aR In RP.GetChildRows("Account")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & aR("name").ToString & " " & aR("mask").ToString & "</label><div class='col-sm-9'> <input id='txtPlaidAccount" & aR("id") & "' name='txtPlaidAccount" & aR("id") & "' class='form-control' placeholder='Account Mask' value='" & aR("maskCustom").ToString & "' /> </div></div>")
+        Next
+
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        'html.Append("<div class='col-lg-6 col-sm-12'>")
+        'html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("</div>") 'end gEditPopMainRow
+
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
+
+
+    End Function
+
     Private Function BuildEditLink(ID As String) As String
         Dim secretKey As String = ""
         Dim DT As DataTable = SessionBasket.DepositSendWyre(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Tables("SendWyre")
@@ -640,6 +710,9 @@ Public Class DepositSchedule
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("<div class='col-lg-6 col-sm-12'>")
 
+        Dim parentID As String = "lnkLinkEdit" & ID
+        Dim chainFunctionCall As String = "gridEditRow(document.getElementById(~" & parentID & "~), ~link" & ID & "~, 0, 980)"
+
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Bank Connections</span></div>")
         If R.GetChildRows("Plaid") IsNot Nothing AndAlso R.GetChildRows("Plaid").Length > 0 Then
             html.Append(
@@ -647,23 +720,35 @@ Public Class DepositSchedule
                     "        <thead>" &
                     "            <th>Institution</th>" &
                     "            <th>Accounts</th>" &
-                    "            <th></th>" &
+                    "            <th colspan='2'></th>" &
                     "        </thead>" &
                     "        <tbody>")
+
             For Each rP As DataRow In R.GetChildRows("Plaid")
+                Dim accounts As String = ""
+                For Each aR In rP.GetChildRows("Account")
+                    If aR("maskCustom").ToString <> "" Then
+                        accounts &= If(accounts.Length = 0, "", " / ") & aR("maskCustom").ToString
+                    Else
+                        accounts &= If(accounts.Length = 0, "", " / ") & aR("mask").ToString
+                    End If
+                Next
+
                 html.Append("<tr Class=""gridRow"">" &
-            "                <td class='nowrap'>" & rP("institutionName").ToString & "</td>" &
-            "                <td class='nowrap'>" & rP.GetChildRows("Account").Count & "</td>" &
-            "                <td class='nowrap text-right'><a href='javascript:void(0)' onclick=""gridRowRemove(this, 'plaid" & rP("id") & "')""><svg class='icon-trash-o text-danger' style='width:20px; height:20px;'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg></a></td>" &
-            "           </tr>")
+                "                <td class='nowrap'>" & rP("institutionName").ToString & "</td>" &
+                "                <td class='nowrap' data-tooltip='" & accounts & "'>" & rP.GetChildRows("Account").Count & "</td>" &
+                "                <td class='nowrap text-right'><a href='javascript:void(0)' onclick=""gridEditRow(this, 'plaidEdit" & ID & "-" & rP("id") & "',0,600,'" & chainFunctionCall & "')""><svg Class='icon-dot-3' style='width:20px; height:20px;'><use xlink:href='/content/icons/icons.svg#icon-dot-3'></use></svg></a></td>" &
+                "                <td class='nowrap text-right'><a href='javascript:void(0)' onclick=""gridRowRemove(this, 'plaid" & rP("id") & "')""><svg class='icon-trash-o text-danger' style='width:20px; height:20px;'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg></a></td>" &
+                "           </tr>")
             Next
+
             html.Append(
                     "        </tbody>" &
                     "    </table>")
 
         End If
 
-        html.Append("<input type='button' id='link-button' class='btn btn-primary btn-glow gridAddRowBtn' value='Link New Account' onclick='newAccount(" & ID & ")' " & If(Val(ID) < 1, " disabled ", "") & " />")
+        html.Append("<input type='button' id='link-button' class='btn btn-primary btn-glow gridAddRowBtn' value='Link New Account' onclick=""newAccount(" & ID & ",'" & chainFunctionCall & "')"" " & If(Val(ID) < 1, " disabled ", "") & " />")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow

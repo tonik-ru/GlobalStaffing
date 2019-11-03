@@ -146,15 +146,15 @@ Public Class SiteMaster
             text = ex.Message
         End If
 
-        If Request.Params("action") <> "" Then
+        If Context.Request.Params("action") <> "" Then
             Dim errors As New List(Of DataItem)
             errors.Add(New DataItem With {.ID = "critical", .Value = text})
-            Response.Clear()
+            Context.Response.Clear()
             Dim js As New Script.Serialization.JavaScriptSerializer()
             js.RecursionLimit = 500
-            Response.Write(js.Serialize(errors))
-            Response.StatusCode = 300
-            Response.End()
+            Context.Response.Write(js.Serialize(errors))
+            Context.Response.StatusCode = 300
+            Context.Response.End()
         Else
             divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Unexpected Error!</strong><br>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
         End If

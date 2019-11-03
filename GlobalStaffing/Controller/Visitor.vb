@@ -102,7 +102,7 @@ Public Class Visitor
                     }
 
                     For Each rr As DataRow In DS.Tables(2).Select("customerID=" & C.ID)
-                        C.Coins.Add(New KeyValuePair(Of String, DataItem)(rr("coinCode").ToString, New DataItem With {.ID = rr("coinCode").ToString, .Value = rr("coinName").ToString, .Value2 = rr("decimals").ToString}))
+                        C.Coins.Add(New KeyValuePair(Of String, DataItem)(rr("coinCode").ToString, New DataItem With {.ID = rr("coinCode").ToString, .Value = rr("coinName").ToString, .Value2 = rr("decimals").ToString, .Value3 = rr("contractAddress").ToString}))
                     Next
 
                     Customers.Add(C)
