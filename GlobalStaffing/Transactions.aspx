@@ -4,7 +4,7 @@
 
     <div class="content_title wMod">
         <h2><%: Title %></h2>
-        <span class="wModWrp"><span class="addTtl">Available:</span><b><%=availableFunds.ToString.Replace("(", "").Replace(")", "") %></b> (<%=walletFunds %>) <%If availableFunds <> walletFunds Then%><a href="javascript:void(0)" class="badge small" onclick="missingTransactions()">Missing Records</a><%End If%></span>
+        <span class="wModWrp"><span class="addTtl">Available:</span><b><%=availableFunds.ToString.Replace("(", "").Replace(")", "") %></b> (<%=walletFunds %>) <a id="lnkMissingRecords" runat="server" href="javascript:void(0)" class="badge small" onclick="missingTransactions()">Missing Records</a></span>
     </div>
 
     <asp:UpdatePanel ID="updTransaction" runat="server">
@@ -181,11 +181,17 @@
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
 
-                        var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='popupSaveMissing()' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>"; 
+                        var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this, 0, null, \"mapMissingTransactions\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>"; 
                         overlayBox.setup({
+                            modal: true,
                             content: content,
                             width: 1000,
-                            customclass: "editModule invoicePopup",
+                            customclass: "editModule gridEdit",
+                            title: "Missing Transactions",
+                            onOpen: function () {
+                                qTipLoad();
+                                document.querySelector(".OverlayBox").click()
+                            },
                             onClose: function () {
                                 if (cEl != null) {
                                     cEl.closest(".gridRow").classList.remove("editing");

@@ -16,8 +16,11 @@ Public Class Transactions
 
             entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet
             availableFunds = FormatCurrency(SessionBasket.AvailableFunds)
-            walletFunds = "<a href='https://etherscan.io/address/" & SessionBasket.CurrentVisitor.ActiveCustomer?.EntryWallet & "' target='_blank'><span style='color:#767c8c' >" & FormatCurrency(SessionBasket.ExchangeBalances().FirstOrDefault(Function(x) x.ID = "usdcWallet")?.Value) & "</span></a>"
+            Dim inWallet As String = FormatCurrency(SessionBasket.ExchangeBalances().FirstOrDefault(Function(x) x.ID = "usdcWallet")?.Value)
+            walletFunds = "<a href='https://etherscan.io/address/" & SessionBasket.CurrentVisitor.ActiveCustomer?.EntryWallet & "' target='_blank'><span style='color:#767c8c' >" & inWallet & "</span></a>"
             Master.ClearErrors()
+
+            lnkMissingRecords.Visible = availableFunds <> inWallet
 
             Dim DT As DataTable = Nothing
 
@@ -453,6 +456,7 @@ Public Class Transactions
     End Function
 
     Private Function GetMissingTransactions() As String
+        entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet
         Dim fromDt As DateTime = Now.AddMonths(-1)
         Dim toDt As DateTime = Now
         Dim html As New StringBuilder
@@ -461,10 +465,8 @@ Public Class Transactions
         params.Add(New SqlParameter("@fromDt", fromDt))
         params.Add(New SqlParameter("@toDt", toDt))
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-        params.Add(New SqlParameter("@type", If(Request.Params(FindKey("cboType")) <> "", Request.Params(FindKey("cboType")), -1)))
-        params.Add(New SqlParameter("@status", 2))
 
-        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactionsForAudit", params.ToArray)
 
         Dim coin As DataItem = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "USDC").Value
         Dim coins As New List(Of GlobalStaffingCrypto.CryptoCoin)
@@ -478,28 +480,79 @@ Public Class Transactions
                     "    <Table Class=""cell-valignMiddle"">" &
                     "        <thead>" &
                     "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Invoice</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">PO</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Recipient</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Status</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Sent</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Received</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Fees</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Coin</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Balance</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Note</th>" &
-                    "            <th Class=""action""></th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Amount</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">To</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">TxID</th>" &
+                    "            <th Class=""action"">Profile</th>" &
                     "        </thead>" &
                     "        <tbody>")
 
+        Dim profiles As String = "<option value=''>Choose Profile To Import</option>" &
+            Join(SessionBasket.Profiles.Select("active=1").Select(Function(x)
+                                                                      Dim desc As String = Left(x("description").ToString, 25)
+                                                                      If desc = "" Then
+                                                                          desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(z) z.Key = x("type")).Value
+                                                                      End If
+
+                                                                      Return "<option value='" & x("id") & "'>" & x("name") & " (" & desc & ")</option>"
+                                                                  End Function).ToArray, " ")
+        Dim counter As Integer = 0
         For Each ev In Events
-            If ev.From = entryWallet Then
+            If ev.From.Equals(entryWallet, StringComparison.OrdinalIgnoreCase) Then
                 Dim rows As DataRow() = DT.Select("txID = '" & ev.TxID & "'")
+                If rows.Count = 0 Then
+                    rows = DT.Select("networkTxId = '" & ev.TxID & "'")
+
+                    If rows.Count = 0 Then
+                        counter += 1
+                        Dim amount As Decimal = ev.Amount / CDec(Math.Pow(10, coins(0).Decimals))
+                        html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
+                        "                <td>" & ev.BlockDate & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell"">" & amount & " " & ev.Coin.CoinCode & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell nowrap""><a target='_blank' href='https://etherscan.io/address/" & ev.To & "'>" & Left(ev.To, 4) & "..." & Right(ev.To, 4) & "</a></td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell nowrap""><a target='_blank' href='https://etherscan.io/tx/" & ev.TxID & "'>" & Left(ev.TxID, 4) & "..." & Right(ev.TxID, 4) & "</a></td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell nowrap""><input type='hidden' name='hMapping" & counter & "' id='hMapping" & counter & "' value='" & ev.TxID & "~" & amount & "~" & ev.From & "~" & ev.BlockDate & "'/><select name='cboMapping" & counter & "' id='cboMapping" & counter & "'>" & profiles & "</select></td>" &
+                        "           </tr>")
+                    End If
+                End If
             End If
         Next
 
+        html.Append(
+                      "        </tbody>" &
+                      "    </table>")
+
         Return html.ToString
+    End Function
+
+    Private Function MapMissingTransactions()
+        Dim keys As String() = Request.Params.AllKeys.Where(Function(x) x.StartsWith("cboMapping")).ToArray
+        For Each key As String In keys
+            If Request.Params(key) <> "" Then
+                Dim parts As String() = Split(Request.Params(key.Replace("cbo", "h")), "~")
+
+                Dim plist = New List(Of SqlParameter)
+                plist.Add(New SqlParameter("@id", -1))
+                plist.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                plist.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet))
+                plist.Add(New SqlParameter("@toWallet", parts(2)))
+                plist.Add(New SqlParameter("@fromCoinCode", "USDC"))
+                plist.Add(New SqlParameter("@toCoinCode", "USDC"))
+                plist.Add(New SqlParameter("@fromAmount", parts(1)))
+                plist.Add(New SqlParameter("@toAmount", parts(1)))
+                plist.Add(New SqlParameter("@fromAmountFiat", parts(1)))
+                plist.Add(New SqlParameter("@toAmountFiat", parts(1)))
+                plist.Add(New SqlParameter("@txID", parts(0)))
+                plist.Add(New SqlParameter("@type", 5))
+                plist.Add(New SqlParameter("@confirmStatus", 2))
+                plist.Add(New SqlParameter("@confirmDate", Now))
+                plist.Add(New SqlParameter("@destinationProfileID", Request.Params(key)))
+                plist.Add(New SqlParameter("@createBy", DBNull.Value))
+                DB.ExecuteDT(CN, "spSaveTransaction", plist.ToArray())
+            End If
+        Next
+
+        Return True
     End Function
 
     Private Sub Transactions_Init(sender As Object, e As EventArgs) Handles Me.Init
@@ -572,6 +625,11 @@ Public Class Transactions
                         Controls.Clear()
                         Response.Clear()
                         Response.Write(GetMissingTransactions)
+                    Case "mapMissingTransactions"
+                        Controls.Clear()
+                        Response.Clear()
+
+                        MapMissingTransactions
                 End Select
 
                 Context.Items("ajaxProcessed") = 1
