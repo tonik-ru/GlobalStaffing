@@ -5,7 +5,11 @@
         accountID = GlobalStaffing.Common.ConvertString(R("accountID"))
         name = GlobalStaffing.Common.ConvertString(R("name"))
         officialName = GlobalStaffing.Common.ConvertString(R("officialName"))
-        mask = GlobalStaffing.Common.ConvertString(R("mask"))
+        If R.IsNull("maskCustom") OrElse R("maskCustom").ToString().Length = 0 Then
+            mask = GlobalStaffing.Common.ConvertString(R("mask"))
+        Else
+            mask = GlobalStaffing.Common.ConvertString(R("maskCustom"))
+        End If
         subType = GlobalStaffing.Common.ConvertString(R("subType"))
     End Sub
 
