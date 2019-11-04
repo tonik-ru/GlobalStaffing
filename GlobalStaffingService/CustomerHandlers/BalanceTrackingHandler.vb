@@ -16,7 +16,7 @@ Public Class BalanceTrackingHandler
             PlaidTokens = dsDeposits.Tables(1).Select.Select(Function(x) New PlaidToken(x, PlaidAccounts))
             Deposits = dsDeposits.Tables(0).Select.Select(Function(x) New SendWyreDeposit(x, PlaidTokens))
 
-            Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBalanceTrakers", Nothing).ConfigureAwait(False)
+            Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetBalanceTrakers", {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
             If dt.Rows.Count > 0 Then
                 Dim Trackers = dt.Select.Select(Function(x) New BalanceTracker(x))
                 For Each T In Trackers
