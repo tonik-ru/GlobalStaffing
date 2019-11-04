@@ -193,9 +193,9 @@
                                 document.querySelector(".OverlayBox").click()
                             },
                             onClose: function () {
-                                if (cEl != null) {
-                                    cEl.closest(".gridRow").classList.remove("editing");
-                                }
+                                //if (cEl && cEl != null) {
+                                //    cEl.closest(".gridRow").classList.remove("editing");
+                                //}
                             }
                         });                       
                     },

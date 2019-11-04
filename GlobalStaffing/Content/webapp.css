@@ -617,6 +617,14 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 .editModuleFooter a.btn-danger { color: black; }
 .editModuleFooter a.btn-danger:hover, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled):active, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled).active { color: white; background: black; }
 
+/* overlaybox data table*/
+.OverlayBox table.dTable {width:100%; font-size:14px;}
+.OverlayBox table.dTable th {padding: 15px 8px;background: #F5F5F5;color: #13171E;}
+.OverlayBox table.dTable th:first-of-type { padding-left: 20px;}
+.OverlayBox table.dTable tr td:first-of-type { padding-left: 20px; }
+.OverlayBox table.dTable tr td { padding: 10px 8px; vertical-align: middle; border-bottom: 1px solid #E5E5E5; font-size: 13px; line-height: 15px; }
+.OverlayBox table.dTable tr td select.form-control { padding: 5px; height: 32px; font-size: 13px; line-height: 13px }
+
 /* depo */
 .form_regular.deposit { max-width: 480px; text-align: center; }
 .dep_widget_funds { display: table; width: 100%; max-width: 250px; margin: 40px auto; border: 1px solid #ccc; padding: 5px 10px; border-radius: 5px; }
