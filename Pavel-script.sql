@@ -43,3 +43,32 @@ as
 		select id from balanceTracker where id=@id
 	end
 GO
+
+if exists(select * from sys.procedures where name='spSaveBalanceTrakerEntry')
+	drop proc spSaveBalanceTrakerEntry
+GO
+create proc spSaveBalanceTrakerEntry
+	@id int,
+	@trackerID int=null,
+	@createDate dateTime=null,
+	@amount money,
+	@currency nvarchar(10)=null,
+	@pending bit=null
+as
+	if @id<=0
+	begin
+		insert balanceTrackerEntry(trackerID,createDate,amount,currency,pending)
+		select @trackerID,@createDate,@amount,@currency,@pending
+		select SCOPE_IDENTITY() id
+	end
+	else
+	begin
+		update balanceTrackerEntry 
+		set createDate = isNULL(@createDate,createDate),
+			amount = isnull(@amount,amount),
+			currency  = isnull(@currency,currency),
+			pending = isnull(@pending,pending)
+		where id=@id
+		select id from balanceTrackerEntry where id=@id
+	end
+GO
