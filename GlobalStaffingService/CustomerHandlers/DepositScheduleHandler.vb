@@ -103,38 +103,40 @@ Public Class DepositScheduleHandler
             If match.Success Then
                 Dim mask = match.Groups("mask").Value
                 Dim account = accounts.accounts.FirstOrDefault(Function(x) x.mask = mask)
-                If account.balances.current > 0 AndAlso account.balances.current > (S.minBalance + S.transferAmount) Then
-                    Dim amount As Decimal = account.balances.current - S.minBalance
-                    If S.transferAmount > 0 Then
-                        amount = S.transferAmount
+                If account IsNot Nothing AndAlso account.balances IsNot Nothing Then
+                    If account.balances.current > 0 AndAlso account.balances.current > (S.minBalance + S.transferAmount) Then
+                        Dim amount As Decimal = account.balances.current - S.minBalance
+                        If S.transferAmount > 0 Then
+                            amount = S.transferAmount
+                        End If
+                        Dim T As New DepositTransaction With {
+                            .ID = -1,
+                            .scheduleID = S.ID,
+                            .createDate = Now,
+                            .startingBalance = account.balances.current,
+                            .transferAmount = amount,
+                            .confirmDate = Now,
+                            .confirmStatus = 1
+                        }
+                        Dim pList As New List(Of SqlParameter)
+                        pList.Add(New SqlParameter("@id", T.ID))
+                        pList.Add(New SqlParameter("@scheduleID", T.scheduleID))
+                        pList.Add(New SqlParameter("@createDate", T.createDate))
+                        pList.Add(New SqlParameter("@startingBalance", T.startingBalance))
+                        pList.Add(New SqlParameter("@transferAmount", T.transferAmount))
+                        pList.Add(New SqlParameter("@confirmDate", T.confirmDate))
+                        pList.Add(New SqlParameter("@confirmStatus", T.confirmStatus))
+                        Dim dtSave = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositTransaction", pList.ToArray()).ConfigureAwait(False)
+                        If dtSave.Rows.Count > 0 Then
+                            T.ID = GlobalStaffing.Common.ConvertInteger(dtSave.Rows(0)("id"))
+                            TryCast(Transactions, List(Of DepositTransaction))?.Add(T)
+                        End If
+                        pList.Clear()
+                        pList.Add(New SqlParameter("@id", S.ID))
+                        pList.Add(New SqlParameter("@lastRun", Now))
+                        pList.Add(New SqlParameter("@updateBy", DBNull.Value))
+                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositSchedule", pList.ToArray()).ConfigureAwait(False)
                     End If
-                    Dim T As New DepositTransaction With {
-                        .ID = -1,
-                        .scheduleID = S.ID,
-                        .createDate = Now,
-                        .startingBalance = account.balances.current,
-                        .transferAmount = amount,
-                        .confirmDate = Now,
-                        .confirmStatus = 1
-                    }
-                    Dim pList As New List(Of SqlParameter)
-                    pList.Add(New SqlParameter("@id", T.ID))
-                    pList.Add(New SqlParameter("@scheduleID", T.scheduleID))
-                    pList.Add(New SqlParameter("@createDate", T.createDate))
-                    pList.Add(New SqlParameter("@startingBalance", T.startingBalance))
-                    pList.Add(New SqlParameter("@transferAmount", T.transferAmount))
-                    pList.Add(New SqlParameter("@confirmDate", T.confirmDate))
-                    pList.Add(New SqlParameter("@confirmStatus", T.confirmStatus))
-                    Dim dtSave = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositTransaction", pList.ToArray()).ConfigureAwait(False)
-                    If dtSave.Rows.Count > 0 Then
-                        T.ID = GlobalStaffing.Common.ConvertInteger(dtSave.Rows(0)("id"))
-                        TryCast(Transactions, List(Of DepositTransaction))?.Add(T)
-                    End If
-                    pList.Clear()
-                    pList.Add(New SqlParameter("@id", S.ID))
-                    pList.Add(New SqlParameter("@lastRun", Now))
-                    pList.Add(New SqlParameter("@updateBy", DBNull.Value))
-                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositSchedule", pList.ToArray()).ConfigureAwait(False)
                 End If
             End If
         End If
