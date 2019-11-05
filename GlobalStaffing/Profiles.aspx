@@ -143,17 +143,22 @@
         }
 
         function walletToAmazonCard(x) {
-            var cRow = x.closest(".row");
+            var cRow = x.closest(".form-group.row");
             var amznWrp = document.querySelector(".walletAmznCardField");
+            var walletWrp = document.querySelector(".walletAddressField");
+            var cardSelect = walletWrp.getElementsByTagName("SELECT")[0];
+            var cSelName = cardSelect.options[cardSelect.selectedIndex].text;
             cRow.classList.add("aCrdActive");
-            amznWrp.querySelector("input").value = "Amazon Card";
+            amznWrp.querySelector("input").value = cSelName;
         }
 
         function walletToAmazonCardRmv(x) {
-            var cRow = x.closest(".row");
+            var cRow = x.closest(".form-group.row");
             var amznWrp = document.querySelector(".walletAmznCardField");
+            var walletWrp = document.querySelector(".walletAddressField");
             cRow.classList.remove("aCrdActive");
             amznWrp.querySelector("input").value = "";
+            walletWrp.querySelector("input").value = "";
         }
 
         var recSearchTmr;
