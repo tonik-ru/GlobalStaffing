@@ -99,9 +99,9 @@ Public Class DepositScheduleHandler
             AccountsCache(S.PlaidToken.accessToken) = accounts
         End If
         If accounts IsNot Nothing Then
-            Dim match = System.Text.RegularExpressions.Regex.Match(S.fromBankName, "^(.*)(\d\d\d\d)$")
+            Dim match = System.Text.RegularExpressions.Regex.Match(S.fromBankName, "^(.*)(?'mask'\d\d\d\d)$")
             If match.Success Then
-                Dim mask = match.Captures(1).Value
+                Dim mask = match.Groups("mask").Value
                 Dim account = accounts.accounts.FirstOrDefault(Function(x) x.mask = mask)
                 If account.balances.current > 0 AndAlso account.balances.current > (S.minBalance + S.transferAmount) Then
                     Dim amount As Decimal = account.balances.current - S.minBalance

@@ -173,7 +173,7 @@ Public Class Profiles
             "                <td>" & R("name").ToString & "</td>" &
             "                <td>" & address & "</td>" &
             "                <td>" & Left(R("description").ToString, 20) & If(Len(R("description").ToString) > 20, "...", "") & "</td>" &
-            "                <td>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value.Replace("/", "<br/>") & If(R("destinationWallet") = "amazon", "<br/>amazon card", "") & "</td>" &
+            "                <td>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value.Replace("/", "<br/>") & If(R("destinationWallet").ToString.StartsWith("card:"), "<br/>" & R("destinationWallet").ToString, "") & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>" &
             "                <td class='nowrap'>" & limit & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & bank.ToString & "</td>" &
@@ -237,12 +237,11 @@ Public Class Profiles
             wallet = "< not applicable >"
             walletButton = " "
         ElseIf R("type").ToString = "4" Then 'type 4 = wallet / bitpay
-            wallet = ""
+            wallet = R("destinationWallet").ToString
             walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & R("destinationWallet").ToString & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
             amazonCardCls = "amazonCard"
-            If R("destinationWallet").ToString = "amazon" Then
+            If R("destinationWallet").ToString.StartsWith("card:") Then
                 walletButton = ""
-                wallet = "Amazon Card"
                 amazonCardCls = "amazonCard aCrdActive"
             End If
         ElseIf Len(R("destinationWallet").ToString) > 10 Then
@@ -257,8 +256,11 @@ Public Class Profiles
             errors = ex.Message
         End Try
 
-        Dim cardOptions As String = "<option value='1'>Test 1</option><option value='2'>Test 2</option><option value='3'>Test 3</option>"
-
+        Dim cardOptions As New StringBuilder
+        cardOptions.Append("<option>Select Gift Card</option>")
+        For Each Card As BitPayCard In SessionBasket.BitPayGiftCards
+            cardOptions.Append("<option value='card:" & Card.name & "' " & If(R("destinationWallet").ToString = "card:" & Card.name, "selected", "") & ">" & Card.name & "</option>")
+        Next
 
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
@@ -295,7 +297,7 @@ Public Class Profiles
         html.Append("<div class='form-group row " & amazonCardCls & "'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'>")
         html.Append("<div class='walletAddressField'>")
         html.Append("   <div class='d-flex'><div class='input_extrabtn'>" & If(walletButton.Trim <> "", "<a href='" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & "" & R("destinationWallet").ToString & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' class='form-control" & If(walletButton <> "", " mr-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div>")
-        html.Append("   <div class='amznCrdBtn'><span>OR</span> <div class='row'><Label Class='col-sm-2 col-form-label'>To Card:</label><div class='col-sm-10'><select class='form-control' onchange='walletToAmazonCard(this)'>" & cardOptions & "</select></div></div> </div>")
+        html.Append("   <div class='amznCrdBtn'><span>OR</span> <div class='row'><select class='form-control' onchange='walletToAmazonCard(this)' placeholder='Gift Card'>" & cardOptions.ToString & "</select></div> </div>")
         html.Append("</div>") 'end walletAddressField
         html.Append("<div class='walletAmznCardField'><div class='d-flex'><input type='text' id='txtWalletAmazonCard' name='txtWalletAmazonCard' class='form-control' value='" & wallet & "' readonly='readonly'/> <a href='javascript:void(0)' class='btn btn-primary amznCrdBtnRmv' onclick='walletToAmazonCardRmv(this)'>Change</a></div></div>")
         html.Append("</div></div>")
@@ -556,8 +558,8 @@ Public Class Profiles
                 If CoinCode.ToLower <> "btc" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only BTC allowed with Bitpay"})
             End If
             If Wallet.Contains("...") = False AndAlso TypeID <> "5" Then
-                If TypeID = 4 AndAlso Request.Form("txtWalletAmazonCard") = "Amazon Card" Then
-                    Wallet = "amazon"
+                If TypeID = 4 AndAlso Request.Form("txtWalletAmazonCard") <> "" Then
+                    Wallet = Request.Form("txtWalletAmazonCard")
                 ElseIf String.IsNullOrEmpty(Wallet) Then
                     errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is required"})
                 Else

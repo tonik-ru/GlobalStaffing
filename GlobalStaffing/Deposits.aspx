@@ -114,6 +114,10 @@
                     <div id="divHistory" class="trans_results"></div>
                 </div>
 
+                <div id="sw_mapping" class="switch_tab_box <%=If(hTabActive.Value = "Mapping", "active", "")%>">
+                    <button type="button" value="Search" onclick="search();" class="btn btn-primary round btn-lg btn-glow trans_acBtn">New Mapping</button>
+                    <div id="divMapping" class="trans_results"></div>
+                </div>
             </div>
         </div>
 

@@ -147,7 +147,7 @@
             var amznWrp = document.querySelector(".walletAmznCardField");
             var walletWrp = document.querySelector(".walletAddressField");
             var cardSelect = walletWrp.getElementsByTagName("SELECT")[0];
-            var cSelName = cardSelect.options[cardSelect.selectedIndex].text;
+            var cSelName = cardSelect.options[cardSelect.selectedIndex].value;
             cRow.classList.add("aCrdActive");
             amznWrp.querySelector("input").value = cSelName;
         }
