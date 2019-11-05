@@ -60,6 +60,7 @@ Public Class Deposits
                 End If
 
                 txtHistoryFromDate.Text = Now.AddMonths(-1).ToShortDateString
+
             Else
                 If Request("__EVENTTARGET") = "saveDeposit" Then
                     Dim usdc As Integer = Request("__EVENTARGUMENT")
@@ -116,10 +117,19 @@ Public Class Deposits
                     req = Nothing
                     res.Close()
                     res = Nothing
+                ElseIf Request("__EVENTTARGET") = "saveMapping" Then
+                    Dim id As Integer = Request("__EVENTARGUMENT")
+                    Dim wallet As String = Request.Form("txtMapWallet" & id)
+                    Dim DT As DataTable = SessionBasket.Profiles
+                    Dim rows As DataRow() = DT.Select("id=" & id)
 
+                    DB.ExecuteDT(CN, "spSaveProfile", New SqlParameter() {New SqlParameter("@id", id), New SqlParameter("@incomingWallet", wallet), New SqlParameter("@versionStamp", rows(0).Item("timeStamp"))})
+                    hTabActive.Value = "Mapping"
+                    SessionBasket.Profiles = Nothing
                 End If
             End If
 
+            PopulateMappings()
 
 
         Catch ex As Exception
@@ -159,6 +169,36 @@ Public Class Deposits
             item = balances?.FirstOrDefault(Function(x) x.ID = "wallet")
             walletPendingCoin = "Coin Pending: <strong>" & Math.Floor(Val(item?.Value2)) & "</strong>"
         End If
+    End Sub
+
+    Private Sub PopulateMappings()
+        Dim html As New StringBuilder
+
+        html.Append(
+                    "    <Table id='profilesTable' Class=""cell-valignMiddle"">" &
+                    "        <thead>" &
+                    "            <th>Profile</th>" &
+                    "            <th>Source Wallet</th>" &
+                    "            <th Class=""action""></th>" &
+                    "        </thead>" &
+                    "        <tbody>")
+
+        For Each R As DataRow In SessionBasket.Profiles.Select("type=1")
+            html.Append(
+            "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">" &
+            "                <td>" & R("name").ToString & "</td>" &
+            "                <td><input type='text' name='txtMapWallet" & R("id") & "' value='" & R("incomingWallet").ToString & "'/></td>" &
+            "                <td Class=""action"">" &
+            "                    <a href = ""javascript:void(0)"" onclick=""saveMapping(" & R("id") & ")"" data-load=""profilesEditXtra()"">Save</a>" &
+            "                </td>" &
+           "</tr>")
+        Next
+
+        html.Append(
+                    "        </tbody>" &
+                    "    </table>")
+
+        phMappings.Controls.Add(New LiteralControl(Html.tostring))
     End Sub
 
     Private Sub Transactions_Init(sender As Object, e As EventArgs) Handles Me.Init

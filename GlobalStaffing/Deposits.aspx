@@ -19,6 +19,7 @@
                 <a class="switch_tab <%=If(hTabActive.Value = "DepositC", "active", "")%>" <%=If(coinbaseAPI = "", "disabled='disabled'", "") %> data-id="sw_depositc">Coinbase Deposit</a>
                 <a class="switch_tab <%=If(hTabActive.Value = "DepositW", "active", "")%>" data-id="sw_depositw">Wallet Deposit</a>
                 <a class="switch_tab <%=If(hTabActive.Value = "History", "active", "")%>" data-id="sw_history">History</a>
+                <a class="switch_tab <%=If(hTabActive.Value = "Mapping", "active", "")%>" data-id="sw_mapping">Profile Mapping</a>
             </div>
 
             <div class="switch_tabs_content">
@@ -115,8 +116,7 @@
                 </div>
 
                 <div id="sw_mapping" class="switch_tab_box <%=If(hTabActive.Value = "Mapping", "active", "")%>">
-                    <button type="button" value="Search" onclick="search();" class="btn btn-primary round btn-lg btn-glow trans_acBtn">New Mapping</button>
-                    <div id="divMapping" class="trans_results"></div>
+                    <asp:PlaceHolder ID="phMappings" runat="server"></asp:PlaceHolder>
                 </div>
             </div>
         </div>
@@ -125,6 +125,11 @@
     </asp:UpdatePanel>
 
     <script>
+        function saveMapping(id) {
+            __doPostBack('saveMapping', id);
+        }
+
+
         function saveDeposit() {
             var ddinput = document.querySelector(".depositAmount");
             if (ddinput.value != "") {
