@@ -187,7 +187,7 @@
                             content: content,
                             width: 1000,
                             customclass: "editModule gridEdit",
-                            title: "Missing Transactions",
+                            title: "Missing Records",
                             onOpen: function () {
                                 qTipLoad();
                                 document.querySelector(".OverlayBox").click()

@@ -241,8 +241,10 @@ Public Class Transfer
                     End If
                 End If
                 If errors.Count = 0 Then
-                    If Common.isValidCoinAddress(Profile("toCoinCode"), Profile("destinationWallet").ToString) = False Then
-                        errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Wallet Address Is invalid"})
+                    If Profile("destinationWallet").ToString <> "amazon" Then
+                        If Common.isValidCoinAddress(Profile("toCoinCode"), Profile("destinationWallet").ToString) = False Then
+                            errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Wallet Address Is invalid"})
+                        End If
                     End If
                 End If
 

@@ -249,6 +249,7 @@ Public Class Profiles
             wallet = Left(R("destinationWallet").ToString, 5) & " ... " & Right(R("destinationWallet").ToString, 5)
             walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & R("destinationWallet").ToString & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
         End If
+        SessionBasket.BitPayGiftCards()
 
         Try
             banks = GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, secretKey, R("withdrawProxy").ToString, R("id").ToString, If(Val(Request.Params("clonefromid")) > 0, "", R("withdrawBankID").ToString))
@@ -515,6 +516,9 @@ Public Class Profiles
                 If ExchangeID <> "" Then errors.Add(New DataItem With {.ID = "cboWithdrawalExchange", .Value = "Withdrawal Excahnge is not applicable"})
                 If String.IsNullOrEmpty(APIKey) = False Then errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Withdrawal API Key is not applicable"})
                 If String.IsNullOrEmpty(SecretKey) = False Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Withdrawal Secret Key is not applicable"})
+            End If
+            If Val(TypeID) = 4 Then 'wallet / bitpay
+                If CoinCode.ToLower <> "btc" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only BTC allowed with Bitpay"})
             End If
             If Wallet.Contains("...") = False AndAlso TypeID <> "5" Then
                 If TypeID = 4 AndAlso Request.Form("txtWalletAmazonCard") = "Amazon Card" Then

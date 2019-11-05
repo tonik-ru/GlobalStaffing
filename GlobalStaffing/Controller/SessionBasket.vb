@@ -1480,4 +1480,82 @@ Public Class SessionBasket
             Throw New Exception("Couldn't retrieve gas from ethgasstation.info")
         End If
     End Function
+
+    Public Shared Function BitPayGiftCards() As List(Of BitPayCard)
+        Dim cards As List(Of BitPayCard) = CType(Web.HttpContext.Current.Items("BitPayGiftCards"), List(Of BitPayCard))
+        If cards IsNot Nothing Then
+            Return cards
+        End If
+
+        Dim key As String = "BitPayGiftCards"
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        cards = CType(cache.Retrieve(key, False), List(Of BitPayCard))
+
+        If cards Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim url As String = "https://bitpay.com/gift-cards/cards"
+                    Dim req As Net.HttpWebRequest = Net.WebRequest.Create(url)
+                    req.Method = "GET"
+                    Dim res As Net.HttpWebResponse = req.GetResponse()
+                    If (req.HaveResponse AndAlso res IsNot Nothing) Then
+                        Dim reader As IO.StreamReader = New IO.StreamReader(res.GetResponseStream())
+                        Dim sbSource As Text.StringBuilder = New Text.StringBuilder(reader.ReadToEnd())
+
+                        cards = New List(Of BitPayCard)
+                        Dim ser As Web.Script.Serialization.JavaScriptSerializer = New Web.Script.Serialization.JavaScriptSerializer()
+                        Dim o As Object = ser.DeserializeObject(sbSource.ToString)
+                        If TypeOf o Is Generic.Dictionary(Of String, Object) Then
+                            For Each item As KeyValuePair(Of String, Object) In CType(o, Generic.Dictionary(Of String, Object))
+                                Dim X As BitPayCard = Nothing
+                                For Each values As Dictionary(Of String, Object) In item.Value
+                                    If X Is Nothing Then
+                                        X = New BitPayCard With {.name = item.Key,
+                                                            .cardImage = values.FirstOrDefault(Function(z) z.Key = "cardImage").Value,
+                                                            .currency = values.FirstOrDefault(Function(z) z.Key = "currency").Value,
+                                                            .defaultClaimCodeType = values.FirstOrDefault(Function(z) z.Key = "defaultClaimCodeType").Value,
+                                                            .description = values.FirstOrDefault(Function(z) z.Key = "description").Value,
+                                                            .emailRequired = Common.ConvertBoolean(values.FirstOrDefault(Function(z) z.Key = "emailRequired").Value),
+                                                            .icon = values.FirstOrDefault(Function(z) z.Key = "icon").Value,
+                                                            .logo = values.FirstOrDefault(Function(z) z.Key = "logo").Value,
+                                                            .logoBackgroundColor = values.FirstOrDefault(Function(z) z.Key = "logoBackgroundColor").Value,
+                                                            .maxAmount = Val(values.FirstOrDefault(Function(z) z.Key = "maxAmount").Value),
+                                                            .minAmount = Val(values.FirstOrDefault(Function(z) z.Key = "minAmount").Value),
+                                                            .redeemInstructions = values.FirstOrDefault(Function(z) z.Key = "redeemInstructions").Value,
+                                                            .terms = values.FirstOrDefault(Function(z) z.Key = "terms").Value,
+                                                            .type = values.FirstOrDefault(Function(z) z.Key = "type").Value,
+                                                            .website = values.FirstOrDefault(Function(z) z.Key = "website").Value}
+                                    End If
+                                    X.amount.Add(Val(values.FirstOrDefault(Function(z) z.Key = "amount").Value))
+                                Next
+
+                                cards.Add(X)
+
+                            Next
+                        Else
+                        End If
+                    End If
+                    req = Nothing
+                    res.Close()
+                    res = Nothing
+
+                    cache.Insert(key, cards, New CreatePolicy(1440, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                cards = CType(PollForCachedObj(key), List(Of BitPayCard))
+            Catch ex As Exception
+                Throw New Exception("Error getting BitPayGiftCards", ex)
+            End Try
+        End If
+
+        Web.HttpContext.Current.Items("BitPayGiftCards") = cards
+        Return cards
+    End Function
 End Class
