@@ -223,6 +223,22 @@ Public Class Transfer
                 End If
 
                 If errors.Count = 0 Then
+                    If Profile("type") = 4 Then 'wallet / bitpay
+                        If Profile("destinationWallet").ToString.StartsWith("card:") Then
+                            Dim Card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = Profile("destinationWallet").ToString.Replace("card:", ""))
+                            If Card.type = "fixed" Then
+                                If Card.amount.FirstOrDefault(Function(x) x = T.PrivateInvoice.TotalNoFees()) = 0 Then
+                                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be one of the following: $" & Join(Card.amount.Select(Function(x) x.ToString).ToArray, ", ")})
+                                End If
+                            Else
+                                If T.PrivateInvoice.TotalNoFees() < Card.minAmount OrElse T.PrivateInvoice.TotalNoFees() > Card.maxAmount Then
+                                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be between $" & Card.minAmount & " and $" & Card.maxAmount})
+                                End If
+                            End If
+                        End If
+                    End If
+                End If
+                If errors.Count = 0 Then
                     If Common.ConvertBoolean(Profile("useIntermediate")) = True AndAlso T.Amount > 11000 Then
                         errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds $11, 0 for selected Profile"})
                     End If
@@ -241,7 +257,7 @@ Public Class Transfer
                     End If
                 End If
                 If errors.Count = 0 Then
-                    If Profile("destinationWallet").ToString <> "amazon" Then
+                    If Profile("destinationWallet").ToString.StartsWith("card:") Then
                         If Common.isValidCoinAddress(Profile("toCoinCode"), Profile("destinationWallet").ToString) = False Then
                             errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Wallet Address Is invalid"})
                         End If

@@ -13,6 +13,7 @@ Public Class BitPayCard
     Public Property minAmount As Integer
     Public Property maxAmount As Integer
     Public Property redeemInstructions As String
+    Public Property redeemUrl As String
     Public Property terms As String
     Public Property type As String
     Public Property website As String

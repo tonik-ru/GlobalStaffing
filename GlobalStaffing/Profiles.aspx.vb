@@ -402,9 +402,35 @@ Public Class Profiles
         html2.Append("</div>") 'end profileAddBankFormInr
         html2.Append("</div>") 'end profileAddBankForm
 
-        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & html2.ToString & "<div class='profileBankAccWrp'></div></form><script>profilesEditXtra();</script>"
+
+
+        Dim html3 As New StringBuilder
+        html3.Append("<div class='d-none profileGiftCards'>")
+        html3.Append("<div class='profileGiftCardsInr'>")
+        html3.Append("<div class='row'>")
+
+        html3.Append("<div>" & SessionBasket.BitPayGiftCards.Count & " Gift Cards Available</div>")
+
+        For Each Card As BitPayCard In SessionBasket.BitPayGiftCards
+            html3.Append("<div>")
+            html3.Append("<a href='http://" & Card.website & "' target='_blank'><img src='" & Card.icon & "' alt='" & Card.name & "'/></a>")
+            html3.Append("<span data-tooltip='" & If(Card.redeemUrl <> "", "Redeem at: " & Card.redeemUrl, Card.redeemInstructions) & "'>" & Card.name & "</span>")
+            If Card.type = "fixed" Then
+                html3.Append("<span>" & Join(Card.amount.Select(Function(x) "$" & x).ToArray, ", ") & "</span>")
+            Else
+                html3.Append("<span> $" & Card.minAmount & " - $" & Card.maxAmount & "</span>")
+            End If
+            html3.Append("</div>")
+        Next
+
+        html3.Append("</div>") 'end row
+        html3.Append("</div>") 'end profileGiftCardsInr
+        html3.Append("</div>") 'end profileGiftCards
+
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & html2.ToString & html3.ToString & "<div class='profileBankAccWrp'></div></form><script>profilesEditXtra();</script>"
 
     End Function
+
 
     Private Sub CreateNewWireBank()
         Dim errors As New List(Of DataItem)

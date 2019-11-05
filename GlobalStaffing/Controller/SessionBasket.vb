@@ -1524,6 +1524,7 @@ Public Class SessionBasket
                                                             .maxAmount = Val(values.FirstOrDefault(Function(z) z.Key = "maxAmount").Value),
                                                             .minAmount = Val(values.FirstOrDefault(Function(z) z.Key = "minAmount").Value),
                                                             .redeemInstructions = values.FirstOrDefault(Function(z) z.Key = "redeemInstructions").Value,
+                                                            .redeemUrl = values.FirstOrDefault(Function(z) z.Key = "redeemUrl").Value,
                                                             .terms = values.FirstOrDefault(Function(z) z.Key = "terms").Value,
                                                             .type = values.FirstOrDefault(Function(z) z.Key = "type").Value,
                                                             .website = values.FirstOrDefault(Function(z) z.Key = "website").Value}
