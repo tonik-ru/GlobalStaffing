@@ -525,22 +525,31 @@ Public Class Profiles
         Dim html3 As New StringBuilder
         html3.Append("<div class='d-none profileGiftCards'>")
 
+        html3.Append("<div class='profileGiftCardsInr'>")
         html3.Append("<div class='cardsAvlb'><span>" & SessionBasket.BitPayGiftCards.Count & " Gift Cards Available</span></div>")
 
         html3.Append("<div class='row'>")
         For Each Card As BitPayCard In SessionBasket.BitPayGiftCards
-            html3.Append("<div class=''>")
-            html3.Append("<a href='http://" & Card.website & "' target='_blank'><img src='" & Card.icon & "' alt='" & Card.name & "'/></a>")
-            html3.Append("<span data-tooltip='" & If(Card.redeemUrl <> "", "Redeem at: " & Card.redeemUrl, Card.redeemInstructions) & "'>" & Card.name & "</span>")
+            html3.Append("<div class='col col-sm-12 col-md-6'>")
+            html3.Append("<div class='gcBox'>")
+            html3.Append("<a href='http://" & Card.website & "' class='gclink' target='_blank'><img src='" & Card.icon & "' alt='" & Card.name & "'/>")
+            html3.Append("  <span>")
+            html3.Append("      <span class='gcname'>" & Card.name & "</span>")
             If Card.type = "fixed" Then
-                html3.Append("<span>" & Join(Card.amount.Select(Function(x) "$" & x).ToArray, ", ") & "</span>")
+                html3.Append("  <span class='gcamount'>" & Join(Card.amount.Select(Function(x) "$" & x).ToArray, ", ") & "</span>")
             Else
-                html3.Append("<span> $" & Card.minAmount & " - $" & Card.maxAmount & "</span>")
+                html3.Append("  <span class='gcamount'> $" & Card.minAmount & " - $" & Card.maxAmount & "</span>")
             End If
+            html3.Append("</span>")
+            html3.Append("</a>")
+            html3.Append("<a class='gcmoreinfo' href=''>More Info</a>")
+            html3.Append("</div>") 'end gcBox
+            html3.Append("<span class='gcInstructions'>" & If(Card.redeemUrl <> "", "Redeem at: " & Card.redeemUrl, Card.redeemInstructions) & "</span>")
             html3.Append("</div>")
         Next
         html3.Append("</div>") 'end row
 
+        html3.Append("</div>") 'end profileGiftCardsInr
         html3.Append("<a href='javascript:void(0)' onclick='closeGiftCardsPopup()' class='btn btn-primary round btn-sm'>Close</a>")
         html3.Append("</div>") 'end profileGiftCards
 

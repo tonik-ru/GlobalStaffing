@@ -211,6 +211,13 @@
             }
         }
 
+        function closeGiftCardsPopup() {
+            var cards = document.querySelector(".profileGiftCards");
+            if (cards) {
+                cards.classList.add("d-none");
+            }
+        }
+
 
     </script>
 </asp:Content>
