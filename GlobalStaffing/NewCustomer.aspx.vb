@@ -108,7 +108,7 @@ Public Class NewCustomer
                 DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
 
 
-                Master.ShowInfo("Customer was created successfully")
+                Master.ShowInfo("Customer was created successfully<br/><br/>Entry Wallet: " & entryWallet.address & "<br/>Entry Wallet Private Key: " & entryWallet.privateKey & "<br/><br/>Refund Wallet: " & refundWallet.address & "<br/>Refund Wallet Private Key: " & refundWallet.privateKey)
                 PopulateDefaults()
             Else
                 PopulateDefaults()
