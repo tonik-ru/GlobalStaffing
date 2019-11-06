@@ -4,8 +4,10 @@
     <div Class="grid_regular borderRadius shadow-normal">
 
         <div class="title-withbtn">
-            <h2><%: Title %></h2>
+            <h2><%: Page.RouteData.Values("type") & " " & Title %></h2>
+            <%If String.IsNullOrEmpty(Page.RouteData.Values("type")) = False Then %>
             <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 980);" data-title="Add Profile" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Profile</a>
+            <%End if %>
         </div>
 
         <div class="recSearchWrp">

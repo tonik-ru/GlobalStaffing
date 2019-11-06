@@ -111,13 +111,4 @@ Partial Public Class Deposits
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboHistoryStatus As Global.System.Web.UI.WebControls.DropDownList
-    
-    '''<summary>
-    '''phMappings control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents phMappings As Global.System.Web.UI.WebControls.PlaceHolder
 End Class

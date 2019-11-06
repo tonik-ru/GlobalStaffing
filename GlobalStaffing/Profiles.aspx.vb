@@ -22,7 +22,12 @@ Public Class Profiles
             Select Case Request.Params("action")
                 Case "edit"
                     Response.Clear()
-                    Response.Write(BuildEditPopup)
+                    Select Case Page.RouteData.Values("type").ToString.ToLower
+                        Case "vendor"
+                            Response.Write(BuildEditPopupVendor)
+                        Case "income"
+                            Response.Write(BuildEditPopupIncome)
+                    End Select
                     Response.End()
                 Case "save"
                     Response.Clear()
@@ -90,9 +95,19 @@ Public Class Profiles
                     "        </thead>" &
                     "        <tbody>")
                 Dim DT As DataTable = SessionBasket.Profiles
-                For Each R As DataRow In DT.Rows
-                    html.Append(BuildGridRow(R, True))
-                Next
+                Dim rows As DataRow() = Nothing
+                If String.IsNullOrEmpty(Page.RouteData.Values("type")) = False Then
+                    If Page.RouteData.Values("type").ToString.ToLower = "vendor" Then
+                        rows = DT.Select("isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = ''", "active desc,  name")
+                    ElseIf Page.RouteData.Values("type").ToString.ToLower = "income" Then
+                        rows = DT.Select("isnull(incomingTransfer,0) <> 0 or isnull(incomingWallet,'') <> ''", "active desc,  name")
+                    End If
+                End If
+                If rows IsNot Nothing Then
+                    For Each R As DataRow In rows
+                        html.Append(BuildGridRow(R, True))
+                    Next
+                End If
 
                 html.Append(
                     "        </tbody>" &
@@ -197,8 +212,7 @@ Public Class Profiles
 
     End Function
 
-
-    Private Function BuildEditPopup() As String
+    Private Function BuildEditPopupIncome() As String
         Dim secretKey As String = ""
         Dim DT As DataTable = SessionBasket.Profiles
         Dim R As DataRow = Nothing
@@ -248,7 +262,109 @@ Public Class Profiles
             wallet = Left(R("destinationWallet").ToString, 5) & " ... " & Right(R("destinationWallet").ToString, 5)
             walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & R("destinationWallet").ToString & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
         End If
-        SessionBasket.BitPayGiftCards()
+
+        Try
+            banks = GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, secretKey, R("withdrawProxy").ToString, R("id").ToString, If(Val(Request.Params("clonefromid")) > 0, "", R("withdrawBankID").ToString))
+        Catch ex As Exception
+            errors = ex.Message
+        End Try
+
+
+        If errors = "" Then
+            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
+        Else
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+        End If
+        html.Append("<div class='row gEditPopMainRow'>")
+        html.Append("<div class='col-lg-6 col-sm-12'>")
+
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Wallet</span></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>")
+        For Each rowA As DataRow In dtAddresses.Select("type=1")
+            html.Append("<option value='" & rowA("id") & "' " & If(Request.Params("id") <> "-1" AndAlso R("addressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") '& If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
+        Next
+        html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Public Recipient:</label><div class='col-sm-9'><select id='cboPublicAddress' name='cboPublicAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>")
+        For Each rowA As DataRow In dtAddresses.Select("type=2")
+            html.Append("<option value='" & rowA("id") & "' " & If(Request.Params("id") <> "-1" AndAlso R("publicAddressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") ' & If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
+        Next
+        html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' maxlength='255' class='form-control' value='" & R("description").ToString & "'/></div></div>")
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'>")
+        html.Append("<div class='walletAddressField'>")
+        html.Append("   <div class='d-flex'><div class='input_extrabtn'>" & If(walletButton.Trim <> "", "<a href='" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & "" & R("destinationWallet").ToString & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' class='form-control" & If(walletButton <> "", " mr-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div>")
+        html.Append("</div>") 'end walletAddressField
+        html.Append("</div></div>")
+
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("<div class='col-lg-6 col-sm-12'>")
+
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>QuickBooks</span></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Company:</label><div class='col-sm-9'>   <div class='d-flex'><input type='text' id='txtSalesQB' name='txtSalesQB' class='form-control mr-1' value='" & R("accountingCompanySale").ToString & "' " & If(R("accountingCompanySale").ToString <> "", " readonly='readonly' ", "") & " data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'/><button id='butPrivateToken' type='button' onclick='getQBURL(" & Request.Params("id") & ")' class='btn btn-primary'>" & If(R("accountingCompanySale").ToString <> "", "Refresh", "Get") & " Token</button></div>     </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' onclick='profTestProxy(this,""txtSalesQBproxy"")' data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a> <input type='text' id='txtSalesQBproxy' name='txtSalesQBproxy' class='form-control' value='" & R("accountingCompanySaleProxy").ToString & "'/></div> </div></div>")
+
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("</div>") 'end gEditPopMainRow
+
+
+
+
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form><script>profilesEditXtra();</script>"
+
+    End Function
+
+    Private Function BuildEditPopupVendor() As String
+        Dim secretKey As String = ""
+        Dim DT As DataTable = SessionBasket.Profiles
+        Dim R As DataRow = Nothing
+        If Request.Params("id") <> "-1" AndAlso Request.Params("id") <> "" Then
+            R = DT.Select("id=" & Request.Params("id"))(0)
+            secretKey = R("withdrawsecretKeyID").ToString
+        ElseIf Val(Request.Params("clonefromid")) > 0 Then
+            R = DT.Select("id=" & Request.Params("clonefromid"))(0)
+            'If R("withdrawsecretKeyID").ToString <> "" Then
+            '    Dim vault As New VaultClient.DataManager(Nothing) With {
+            '    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+            '    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+            '    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+            '    Try
+            '        secretKey = vault.GetString(0, New VaultClient.StorageKey(R("withdrawsecretKeyID").ToString))
+            '    Catch ex As Exception
+            '        secretKey = ""
+            '    End Try
+            'End If
+        End If
+        If R Is Nothing Then
+            R = DT.NewRow
+        End If
+        Dim html As New StringBuilder
+
+        Dim wallet As String = ""
+        Dim walletButton As String = ""
+        Dim banks As String = ""
+        Dim errors As String = ""
+        Dim amazonCardCls As String = ""
+
+        If Val(Request.Params("clonefromid")) > 0 AndAlso Len(R("destinationWallet").ToString) > 10 Then
+            wallet = R("destinationWallet").ToString
+        ElseIf R("type").ToString = "5" Then  'wallet / withdraw
+            wallet = "< not applicable >"
+            walletButton = " "
+        ElseIf R("type").ToString = "4" Then 'type 4 = wallet / bitpay
+            wallet = R("destinationWallet").ToString
+            walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & R("destinationWallet").ToString & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
+            amazonCardCls = "amazonCard"
+            If R("destinationWallet").ToString.StartsWith("card:") Then
+                walletButton = ""
+                amazonCardCls = "amazonCard aCrdActive"
+            End If
+        ElseIf Len(R("destinationWallet").ToString) > 10 Then
+            wallet = Left(R("destinationWallet").ToString, 5) & " ... " & Right(R("destinationWallet").ToString, 5)
+            walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & R("destinationWallet").ToString & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
+        End If
 
         Try
             banks = GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, secretKey, R("withdrawProxy").ToString, R("id").ToString, If(Val(Request.Params("clonefromid")) > 0, "", R("withdrawBankID").ToString))
@@ -533,6 +649,11 @@ Public Class Profiles
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1
 
+        If Page.RouteData.Values("type").ToString.ToLower = "income" Then
+            TypeID = 1
+            CoinCode = "USDC"
+        End If
+
         If TypeID <> "-1" Then
             If String.IsNullOrEmpty(TypeID) Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Type is required"})
             If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Profile Name is required"})
@@ -618,6 +739,9 @@ Public Class Profiles
             params.Add(New SqlParameter("@withdrawBankName", withdrawBankName))
             params.Add(New SqlParameter("@withdrawProxy", withdrawProxy))
             If String.IsNullOrEmpty(Wallet) = False Then params.Add(New SqlParameter("@destinationWallet", Wallet))
+            If Page.RouteData.Values("type").ToString.ToLower = "income" Then
+                If String.IsNullOrEmpty(Wallet) = False Then params.Add(New SqlParameter("@incomingWallet", Wallet))
+            End If
             params.Add(New SqlParameter("@toCoinCode", CoinCode))
             params.Add(New SqlParameter("@fiatLimit7day", Limit7))
             params.Add(New SqlParameter("@fiatLimit30day", Limit30))

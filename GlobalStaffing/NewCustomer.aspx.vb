@@ -1,0 +1,131 @@
+﻿Imports System.Data.SqlClient
+Imports VaultClient
+
+Public Class NewCustomer
+    Inherits PageBase
+
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+        Try
+            If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            If String.IsNullOrEmpty(Request.Params("action")) = False Then
+                Exit Sub
+            End If
+
+            If Page.IsPostBack Then
+                If txtName.Text.Trim = "" Then
+                    Master.ShowError("Name required")
+                    Exit Sub
+                End If
+
+                Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+
+                Dim customerID As Integer
+                Dim privateAddressID As Integer
+                Dim publicAddressID As Integer
+                Dim userID As Integer = SessionBasket.CurrentVisitor.User.ID
+
+                Dim entryWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet
+                Dim entryWalletKey As IStorageKey = vault.AddString(entryWallet.privateKey)
+
+                Dim refundWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet
+                Dim refundWalletKey As IStorageKey = vault.AddString(refundWallet.privateKey)
+
+                Dim serviceWallet As String = If(txtServiceWallet.Text.Trim = "", "0xDdE504d0d6111c445199aA25e044691cfB6a720e", "")
+
+                Dim exchangeSecretKeyID As String = ""
+                If txtExchangeSecret.Text <> "" Then
+                    Dim temp As IStorageKey = vault.AddString(txtExchangeSecret.Text)
+                    exchangeSecretKeyID = temp.EncodedKey
+                End If
+
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@versionStamp", 0))
+                params.Add(New SqlParameter("@name", txtName.Text))
+                params.Add(New SqlParameter("@entryWallet", entryWallet.address))
+                params.Add(New SqlParameter("@privateKeyID", entryWalletKey.EncodedKey))
+                params.Add(New SqlParameter("@serviceWallet", serviceWallet))
+                params.Add(New SqlParameter("@serviceFee", Val(txtServiceFee.Text)))
+                params.Add(New SqlParameter("@taxFee", Val(txtTaxFee.Text)))
+                params.Add(New SqlParameter("@exchangeFee", Val(txtExchangeFee.Text)))
+                params.Add(New SqlParameter("@fiatCode", "USD"))
+                params.Add(New SqlParameter("@startDate", Today))
+                params.Add(New SqlParameter("@refundWallet", refundWallet.address))
+                params.Add(New SqlParameter("@refundWalletPrivateKeyID", refundWalletKey.EncodedKey))
+                params.Add(New SqlParameter("@exchangeApiKey", txtExchangeAPIKey.Text))
+                params.Add(New SqlParameter("@exchangeProxy", txtExchangeProxy.Text))
+                params.Add(New SqlParameter("@exchangeSecretKeyID", exchangeSecretKeyID))
+                params.Add(New SqlParameter("@updateBy", userID))
+
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+                customerID = DT.Rows(0).Item("id")
+
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", customerID))
+                params.Add(New SqlParameter("@company", "Income"))
+                params.Add(New SqlParameter("@name", "Income"))
+                params.Add(New SqlParameter("@createBy", userID))
+                params.Add(New SqlParameter("@type", 1))
+                DT = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+                privateAddressID = DT.Rows(0).Item("id")
+
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", customerID))
+                params.Add(New SqlParameter("@company", "Income"))
+                params.Add(New SqlParameter("@name", "Income"))
+                params.Add(New SqlParameter("@createBy", userID))
+                params.Add(New SqlParameter("@type", 2))
+                DT = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+                publicAddressID = DT.Rows(0).Item("id")
+
+
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@versionStamp", 0))
+                params.Add(New SqlParameter("@customerID", customerID))
+                params.Add(New SqlParameter("@addressID", privateAddressID))
+                params.Add(New SqlParameter("@publicAddressID", publicAddressID))
+                params.Add(New SqlParameter("@type", 1))
+                params.Add(New SqlParameter("@name", "Income"))
+                params.Add(New SqlParameter("@destinationWallet", entryWallet.address))
+                params.Add(New SqlParameter("@createBy", userID))
+                params.Add(New SqlParameter("@toCoinCode", "USDC"))
+                params.Add(New SqlParameter("@fiatLimit7day", 0))
+                params.Add(New SqlParameter("@fiatLimit30day", 0))
+                params.Add(New SqlParameter("@locked", 1))
+                params.Add(New SqlParameter("@incomingTransfer", 1))
+                params.Add(New SqlParameter("@useIntermediate", 0))
+                params.Add(New SqlParameter("@autoReplinish", 0))
+                DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
+
+
+                Master.ShowInfo("Customer was created successfully")
+                PopulateDefaults()
+            Else
+                PopulateDefaults()
+            End If
+        Catch ex As Exception
+            Master.ShowSystemError(ex)
+        End Try
+    End Sub
+
+    Private Sub PopulateDefaults()
+        txtName.Text = ""
+        txtServiceFee.Text = 0
+        txtExchangeFee.Text = 1.5
+        txtTaxFee.Text = 0
+        txtServiceWallet.Text = ""
+        txtExchangeAPIKey.Text = ""
+        txtExchangeProxy.Text = ""
+        txtExchangeSecret.Text = ""
+    End Sub
+End Class

@@ -222,6 +222,7 @@
     <Content Include="invoiceitemtemplate.html" />
     <Content Include="invoicetemplate.html" />
     <Content Include="logo.png" />
+    <Content Include="NewCustomer.aspx" />
     <Content Include="Privacy.aspx" />
     <Content Include="Proxies.aspx" />
     <Content Include="reportfile.aspx" />
@@ -352,6 +353,13 @@
     </Compile>
     <Compile Include="heartBeat.aspx.vb">
       <DependentUpon>heartBeat.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="NewCustomer.aspx.designer.vb">
+      <DependentUpon>NewCustomer.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="NewCustomer.aspx.vb">
+      <DependentUpon>NewCustomer.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="Privacy.aspx.designer.vb">

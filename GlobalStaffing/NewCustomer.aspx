@@ -1,0 +1,58 @@
+﻿<%@ Page Title="New Customer" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="NewCustomer.aspx.vb" Inherits="GlobalStaffing.NewCustomer" %>
+
+<asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
+    <script>
+        function saveCustomer() {
+            if (document.getElementById("divError"))
+                document.getElementById("divError").innerHTML = '';
+
+            __doPostBack('<%= updData.ClientID  %>', '');
+        }
+
+    </script>
+    <div class="content_title wMod">
+        <h2><%: Title %></h2>
+    </div>
+
+    <asp:UpdatePanel ID="updData" runat="server">
+    <ContentTemplate>
+            <div class="form_regular fl cb borderRadius shadow-normal">        
+                <div class="form-group">
+                    <label for="txtTempWallet">Name:</label>
+                    <asp:TextBox ID="txtName" runat="server" CssClass="form-control"></asp:TextBox>
+                </div>
+                <div class="form-group">
+                    <label for="txtServiceFee">Service Fee %:</label>
+                    <asp:TextBox ID="txtServiceFee" runat="server" CssClass="form-control" TextMode="Number"></asp:TextBox>
+                </div>
+                <div class="form-group">
+                    <label for="txtTaxFee">Tax Fee %:</label>
+                    <asp:TextBox ID="txtTaxFee" runat="server" CssClass="form-control" TextMode="Number"></asp:TextBox>
+                </div>
+                <div class="form-group">
+                    <label for="txtExchangeFee">Exchange Fee %:</label>
+                    <asp:TextBox ID="txtExchangeFee" runat="server" CssClass="form-control" TextMode="Number"></asp:TextBox>
+                </div>
+                <div class="form-group">
+                    <label for="txtServiceWallet">Service Wallet:</label>
+                    <asp:TextBox ID="txtServiceWallet" runat="server" CssClass="form-control" placeholder="<default>"></asp:TextBox>
+                </div>
+                <div class="form-group">
+                    <label for="txtExhangeAPIKey">Binance API key:</label>
+                    <asp:TextBox ID="txtExchangeAPIKey" runat="server" CssClass="form-control"></asp:TextBox>
+                </div>
+                <div class="form-group">
+                    <label for="txtExchangeSecret">Binance Secret key:</label>
+                    <asp:TextBox ID="txtExchangeSecret" runat="server" CssClass="form-control"></asp:TextBox>
+                </div>
+                <div class="form-group">
+                    <label for="txtExchangeProxy">Binance Proxy:</label>
+                    <asp:TextBox ID="txtExchangeProxy" runat="server" CssClass="form-control"></asp:TextBox>
+                </div>
+
+                <input id="butSaveCustomer" type="button" value="Create Customer" onclick="saveCustomer()" class="btn btn-primary" />
+            </div>
+    </ContentTemplate>
+    </asp:UpdatePanel>
+
+</asp:Content>

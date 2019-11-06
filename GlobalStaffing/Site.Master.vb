@@ -96,7 +96,7 @@ Public Class SiteMaster
             WelcomeText = SessionBasket.CurrentVisitor?.User?.Fname
             If WelcomeText <> "" AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer IsNot Nothing Then
                 Dim userPopup As String = "<div class='userSettingsPopup'>" &
-                If(SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Users'>Edit Users</a>", "") &
+                If(SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Users'>Edit Users</a><a href='/NewCustomer'>New Customer</a>", "") &
                 "<a href='/settings'>Settings</a>" &
                 If(SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Exchanges'>Exchanges</a>", "") &
                 If(SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Proxies'>Proxies</a>", "") &

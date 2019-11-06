@@ -179,21 +179,26 @@ Public Class Transfer
         T.ReplenishAmount = Val(Request.Params(FindKey("hReplenishAmount")))
         T.withdrawInvoiceID = Request.Params(Request.Params(FindKey("txtBankInvoiceID")))
 
-        If SessionBasket.Visitor.ActiveCustomer.ExchangeApiKey = "" Then
-            errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Exchange API key Is required"})
-        ElseIf T.ProfileID <= 0 Then
+
+        If T.ProfileID <= 0 Then
             errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Profile Is required Is required"})
         Else
+            Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
+            If SessionBasket.Visitor.ActiveCustomer.ExchangeApiKey = "" AndAlso Common.ConvertBoolean(Profile("useIntermediate")) = False Then
+                errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Exchange API key Is required or special transfer must be activated"})
+            End If
 
-            PopulateInvoice(1, T)
-            PopulateInvoice(2, T)
-            PopulateInvoice(3, T)
+            If errors.Count = 0 Then
+                PopulateInvoice(1, T)
+                PopulateInvoice(2, T)
+                PopulateInvoice(3, T)
 
-            SessionBasket.PendingTransfer = T
+                SessionBasket.PendingTransfer = T
 
-            If T.TypeID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboType"), .Value = "Transfer Type Is required"})
-            If T.ProfileID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Profile Type Is required"})
-            If T.PrivateInvoice.TotalNoFees = 0 Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = "Private Invoice Is required"})
+                If T.TypeID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboType"), .Value = "Transfer Type Is required"})
+                If T.ProfileID = 0 Then errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Profile Type Is required"})
+                If T.PrivateInvoice.TotalNoFees = 0 Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = "Private Invoice Is required"})
+            End If
 
             If errors.Count = 0 Then
                 If T.Amount = 0 Then
@@ -211,7 +216,7 @@ Public Class Transfer
                 If T.SaleInvoice.Items.Count > 0 AndAlso T.SaleInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Sale Invoice total must equal Private Invoice total"})
             End If
             If errors.Count = 0 Then
-                Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
+
                 If Profile("fiatLimit7day").ToString <> "" OrElse Profile("fiatLimit30day").ToString <> "" Then
 
                     Dim DT As DataTable = DB.ExecuteDT(CN, "spGetProfileSpent", New SqlParameter() {New SqlParameter("@profileID", T.ProfileID)})

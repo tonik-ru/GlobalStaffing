@@ -18,8 +18,6 @@
             <div class="switch_tabs">
                 <a class="switch_tab <%=If(hTabActive.Value = "DepositC", "active", "")%>" <%=If(coinbaseAPI = "", "disabled='disabled'", "") %> data-id="sw_depositc">Coinbase Deposit</a>
                 <a class="switch_tab <%=If(hTabActive.Value = "DepositW", "active", "")%>" data-id="sw_depositw">Wallet Deposit</a>
-                <a class="switch_tab <%=If(hTabActive.Value = "History", "active", "")%>" data-id="sw_history">History</a>
-                <a class="switch_tab <%=If(hTabActive.Value = "Mapping", "active", "")%>" data-id="sw_mapping">Profile Mapping</a>
             </div>
 
             <div class="switch_tabs_content">
@@ -113,10 +111,6 @@
 
                     <button type="button" value="Search" onclick="search();" class="btn btn-primary round btn-lg btn-glow trans_acBtn">Search</button>
                     <div id="divHistory" class="trans_results"></div>
-                </div>
-
-                <div id="sw_mapping" class="switch_tab_box <%=If(hTabActive.Value = "Mapping", "active", "")%>">
-                    <asp:PlaceHolder ID="phMappings" runat="server"></asp:PlaceHolder>
                 </div>
             </div>
         </div>

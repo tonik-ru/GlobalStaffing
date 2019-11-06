@@ -180,7 +180,8 @@
                             <a href="#">Profiles</a>
                             <div class="nav_itemMega borderRadius">
                                 <a runat="server" class="dropdown-item" href="~/Recipient">Recipients</a>
-                                <a runat="server" class="dropdown-item" href="~/Profiles">Profiles</a>
+                                <a runat="server" class="dropdown-item" href="~/Profile/Vendor">Expense Profiles</a>
+                                <a runat="server" class="dropdown-item" href="~/Profile/Income">Income Profiles</a>
                                 <a runat="server" class="dropdown-item" href="~/Schedule">Schedules</a>
                                 <a runat="server" class="dropdown-item" href="~/DepositSchedule">Deposits</a>
                             </div>

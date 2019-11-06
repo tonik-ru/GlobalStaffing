@@ -11,6 +11,7 @@ Public Module RouteConfig
 
 
         routes.MapPageRoute("InvoiceAddress", "Addresses/{type}", "~/Address.aspx", False)
+        routes.MapPageRoute("", "Profile/{type}", "~/Profiles.aspx", False)
 
 
         routes.MapHttpRoute("ControllerOnly", "api/{controller}")

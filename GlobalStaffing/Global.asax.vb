@@ -152,6 +152,11 @@ Public Class Global_asax
                         End If
 
                         SessionBasket.WaitingURL = ""
+                    Case "newcustomer"
+                        If SessionBasket.CurrentVisitor.IsLoggedIn = False OrElse SessionBasket.CurrentVisitor.User.SuperUser = False Then
+                            SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
+                            Response.Redirect("~/Login?permission=0", True)
+                        End If
                     Case Else
                         If Request.Url.AbsolutePath.ToLower <> "/login" Then
                             SessionBasket.WaitingURL = ""
