@@ -294,7 +294,7 @@ Public Class Profiles
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'>")
         html.Append("<div class='walletAddressField'>")
-        html.Append("   <div class='d-flex'><div class='input_extrabtn'>" & If(walletButton.Trim <> "", "<a href='" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & "" & R("destinationWallet").ToString & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' class='form-control" & If(walletButton <> "", " mr-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div>")
+        html.Append("   <div class='d-flex'><div class='input_extrabtn'>" & If(walletButton.Trim <> "", "<a href='" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & "" & R("destinationWallet").ToString & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' placeholder='Wallet Address...' class='form-control" & If(walletButton <> "", " mr-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div>")
         html.Append("</div>") 'end walletAddressField
         html.Append("</div></div>")
 
@@ -412,8 +412,8 @@ Public Class Profiles
 
         html.Append("<div class='form-group row " & amazonCardCls & "'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'>")
         html.Append("<div class='walletAddressField'>")
-        html.Append("   <div class='d-flex'><div class='input_extrabtn'>" & If(walletButton.Trim <> "", "<a href='" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & "" & R("destinationWallet").ToString & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' class='form-control" & If(walletButton <> "", " mr-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div>")
-        html.Append("   <div class='amznCrdBtn'><span>OR</span> <div class='row'><select class='form-control' onchange='walletToAmazonCard(this)' placeholder='Gift Card'>" & cardOptions.ToString & "</select></div> </div>")
+        html.Append("   <div class='d-flex'><div class='input_extrabtn'>" & If(walletButton.Trim <> "", "<a href='" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & "" & R("destinationWallet").ToString & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' placeholder='Wallet Address...' class='form-control" & If(walletButton <> "", " mr-1", "") & "' value='" & wallet & "' " & If(walletButton <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div>")
+        html.Append("   <div class='amznCrdBtn'><span>OR</span> <div class='d-flex'><select class='form-control' onchange='walletToAmazonCard(this)' placeholder='Gift Card'>" & cardOptions.ToString & "</select><a href='javascript:void(0)' class='gCrdsViewLnk' data-tooltip='See all supported gift cards' onclick='showGiftCardsPopup()'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></div> </div>")
         html.Append("</div>") 'end walletAddressField
         html.Append("<div class='walletAmznCardField'><div class='d-flex'><input type='text' id='txtWalletAmazonCard' name='txtWalletAmazonCard' class='form-control' value='" & wallet & "' readonly='readonly'/> <a href='javascript:void(0)' class='btn btn-primary amznCrdBtnRmv' onclick='walletToAmazonCardRmv(this)'>Change</a></div></div>")
         html.Append("</div></div>")
@@ -524,13 +524,12 @@ Public Class Profiles
 
         Dim html3 As New StringBuilder
         html3.Append("<div class='d-none profileGiftCards'>")
-        html3.Append("<div class='profileGiftCardsInr'>")
+
+        html3.Append("<div class='cardsAvlb'><span>" & SessionBasket.BitPayGiftCards.Count & " Gift Cards Available</span></div>")
+
         html3.Append("<div class='row'>")
-
-        html3.Append("<div>" & SessionBasket.BitPayGiftCards.Count & " Gift Cards Available</div>")
-
         For Each Card As BitPayCard In SessionBasket.BitPayGiftCards
-            html3.Append("<div>")
+            html3.Append("<div class=''>")
             html3.Append("<a href='http://" & Card.website & "' target='_blank'><img src='" & Card.icon & "' alt='" & Card.name & "'/></a>")
             html3.Append("<span data-tooltip='" & If(Card.redeemUrl <> "", "Redeem at: " & Card.redeemUrl, Card.redeemInstructions) & "'>" & Card.name & "</span>")
             If Card.type = "fixed" Then
@@ -540,9 +539,9 @@ Public Class Profiles
             End If
             html3.Append("</div>")
         Next
-
         html3.Append("</div>") 'end row
-        html3.Append("</div>") 'end profileGiftCardsInr
+
+        html3.Append("<a href='javascript:void(0)' onclick='closeGiftCardsPopup()' class='btn btn-primary round btn-sm'>Close</a>")
         html3.Append("</div>") 'end profileGiftCards
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & html2.ToString & html3.ToString & "<div class='profileBankAccWrp'></div></form><script>profilesEditXtra();</script>"

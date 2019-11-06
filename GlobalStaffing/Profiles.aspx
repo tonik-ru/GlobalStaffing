@@ -204,6 +204,12 @@
             }, 250);
         }
 
+        function showGiftCardsPopup() {
+            var cards = document.querySelector(".profileGiftCards");
+            if (cards) {
+                cards.classList.remove("d-none");
+            }
+        }
 
 
     </script>

@@ -187,7 +187,7 @@ function profilesEditXtra(x) {
             txtWallet.removeAttribute("disabled");
             txtWallet.removeAttribute("readonly");
             cRow.classList.add("amazonCard");
-            if (txtWallet.value == "Amazon Card") {
+            if (txtWallet.value.startsWith("card:")) {
                 cRow.classList.add("aCrdActive");
             } else {
                 cRow.classList.remove("aCrdActive");
