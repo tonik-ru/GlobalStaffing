@@ -94,7 +94,9 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .btn.black.wire:hover { background: black; color: white; }
 
 span.muted { color: #767c8c; }
-span.smaller {font-size:13px;}
+span.muted > a { color: #767c8c; }
+span.smaller {font-size:12px;}
+span.smaller > a {font-size:12px;}
 
 .nowrap { white-space: nowrap; }
 
