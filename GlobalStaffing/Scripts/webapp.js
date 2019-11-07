@@ -1115,8 +1115,12 @@ function copyTextToClipboard(obj, text) {
         fallbackCopyTextToClipboard(text);
         return;
     }
+    var saveVal = obj.innerHTML;
     navigator.clipboard.writeText(text).then(function () {
         obj.innerHTML = 'Copied';
+        setTimeout(function () {
+            obj.innerHTML = saveVal;
+        }, 1500);
     }, function (err) {
         alert('Could not copy');
     });

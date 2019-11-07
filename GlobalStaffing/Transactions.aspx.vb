@@ -238,8 +238,15 @@ Public Class Transactions
 
 
                 For Each R As DataRow In DT.Rows
+                    Dim Profile As DataRow = SessionBasket.Profiles.Select("id=" & R("destinationProfileID").ToString)(0)
+                    Dim receipient As String
+                    If Profile("description").ToString <> "" Then
+                        receipient = Profile("name") & "<br/><span class='muted smaller'>" & Left(Profile("description").ToString & "</span>", 20)
+                    Else
+                        receipient = Profile("name")
+                    End If
                     html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
-                    "                <td>" & SessionBasket.Profiles.Select("id=" & R("destinationProfileID").ToString)(0)("name") & "</td>" &
+                    "                <td>" & receipient & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type").ToString).Value & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("nextTransaction") & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & R("amount") & "</td>" &
@@ -327,7 +334,7 @@ Public Class Transactions
                             status &= "<span class='icon-exclamation-triangle' style='height:13px' data-tooltip='" & R("withdrawBankName").ToString & "'><svg class='icon-exclamation-triangle' style='height:13px' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span>"
                         ElseIf R("profileType") = 4 Then 'wallet / bitpay
                             If R("exchangeData").ToString <> "" Then
-                                status &= "<span class='icon-exclamation-triangle' style='height:13px'><svg class='icon-exclamation-triangle' style='height:13px' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span><br/><a href='javascript:void(0)' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'>Card To Clipoard</a>"
+                                status &= "<span class='icon-exclamation-triangle' style='height:13px'><svg class='icon-exclamation-triangle' style='height:13px' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span><br/><span class='muted smaller'><a href='javascript:void(0)' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'>Card To Clipoard</a></span>"
                             End If
                         End If
                     End If
@@ -372,7 +379,7 @@ Public Class Transactions
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("invoice").ToString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("PO").ToString & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("name").ToString & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & status & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("subTotal").ToString)) & "</td>" &
