@@ -260,7 +260,7 @@ a.gclink .gcname {display:block; color:#13171E; font-size:16px; font-weight:600;
 a.gclink:hover .gcname {text-decoration:underline !important;}
 a.gclink .gcamount {display:block; color:#13171E; font-size:12px; margin-bottom:4px;}
 .gcmoreinfo { position: absolute; bottom: 5px; right: 5px; font-size: 11px; line-height: 11px; padding: 5px 14px; background: #dae4f3; border-radius: 25px; text-decoration:none !important; }
-.gcmoreinfo:hover {background:#214ee2; color:white;}
+.gcmoreinfo:hover, .gcmoreinfo.active {background:#214ee2; color:white;}
 .gcInstructions { display: none; background: #f4f5f7; padding: 15px 20px; border: 5px; font-size: 13px; line-height: 22px; color: #4b5973; margin-top:15px; position:relative;}
 .gcInstructions:before {content:""; width:10px; height:10px; background:#f4f5f7; position:absolute; top:-5px; left:calc(50% - 5px); z-index:5; display:block; transform: rotate(45deg); }
 .cardsAvlb span { background: #dae4f3; width: 100%; display: block; padding: 10px; text-align: center; font-size: 17px; border-radius: 5px; margin-bottom: 10px; font-weight: 600; color: #556680; }
