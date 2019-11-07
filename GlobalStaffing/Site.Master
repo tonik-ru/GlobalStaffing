@@ -178,7 +178,7 @@
                     <nav class="main_nav" id="menu" runat="server" >
                         <div class="nav_item">
                             <a href="#">Profiles</a>
-                            <div class="nav_itemMega borderRadius">
+                            <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
                                 <a runat="server" class="dropdown-item" href="~/Recipient">Recipients</a>
                                 <a runat="server" class="dropdown-item" href="~/Profile/Vendor">Expense Profiles</a>
                                 <a runat="server" class="dropdown-item" href="~/Profile/Income">Income Profiles</a>
@@ -232,6 +232,11 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
     <script src="/Scripts/overlaybox.js"></script>
     <script src="/Scripts/webapp.js"></script>
+
+    <link rel="stylesheet" href="/Content/animate.css" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="/Content/animate.css">
+    </noscript>
 
 </body>
 </html>

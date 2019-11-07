@@ -576,7 +576,7 @@ table.exchTbl tr > td:first-child { font-weight: 600; padding-right: 10px; width
 .repWCont > span { display: block; font-size: 13px; line-height: 13px; padding: 4px 0; }
 .repWCont > span span { padding-left: 10px !important; }
 .exchangeSide { width: 30%; padding-left: 30px; position: relative; }
-.exchangeSideInr { position: -webkit-sticky; position: sticky; top: 0; }
+.exchangeSideInr {position:static; top: 0; }
 .exchangeSideInr h4 { font-size: 18px; line-height: 18px; margin: 0; padding: 0; text-align: center; }
 .exchangeWithdrawControl { width: 100px; display: table; float: right; clear: both; }
 /*.exchangeWithdrawControl input.exWChk {width:20px; float:left; clear:none;}*/

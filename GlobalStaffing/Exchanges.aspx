@@ -52,7 +52,7 @@
                 </tr>
             </table>
         </div>
-        <div class="exchangeSide floatBoxParent clearfix">
+        <div class="exchangeSide floatBoxParent clearfix" data-sticky-container>
             <div class="exchangeSideInr floatBox form_regular shadow-normal borderRadius">
                 <h4>Withdraw Summary</h4>
                 <div class="exchWthdrwTbl"></div>
@@ -131,5 +131,11 @@
                 modal: true
             });  
         }
+
+        head.load({ sticky: "/Scripts/sticky.min.js" }, function () {
+            var sticky = new Sticky('.floatBox');
+        });
+
+
     </script>
 </asp:Content>

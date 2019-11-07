@@ -19,9 +19,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -211,6 +214,7 @@
     </None>
     <None Include="Connected Services\TokensExchangeService\item1.disco" />
     <Content Include="Contact.aspx" />
+    <Content Include="Content\animate.css" />
     <Content Include="Content\icons\sort-down.svg" />
     <Content Include="Content\images\home-banner-bg.png" />
     <Content Include="Content\images\home-bannerbg.png" />
@@ -228,6 +232,7 @@
     <Content Include="reportfile.aspx" />
     <Content Include="rightSignature.aspx" />
     <Content Include="Scripts\overlaybox.js" />
+    <Content Include="Scripts\sticky.min.js" />
     <Content Include="Settings.aspx" />
     <Content Include="Terms.aspx" />
     <Content Include="Transactions.aspx" />
