@@ -156,10 +156,19 @@ Public Class Transactions
                 If cboInvoice.SelectedValue <> "" Then params.Add(New SqlParameter("@invoice", cboInvoice.SelectedValue))
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
+                Dim qbPrivate As List(Of DataItem) = SessionBasket.QBcategories(1)
+                Dim qbPublic As List(Of DataItem) = SessionBasket.QBcategories(2)
 
                 output.AppendLine("Date,Type,Invoice,PO,Receipient,Status,From,To,Coin,Note,QB Public Sync,QB Public,QB Private Sync,QB Private,TxID")
                 For Each R As DataRow In DT.Rows
-
+                    Dim publicCat As String = ""
+                    Dim privateCat As String = ""
+                    If qbPublic IsNot Nothing AndAlso R("publicQBcat").ToString <> "" Then
+                        publicCat = qbPublic.FirstOrDefault(Function(x) x.ID = R("publicQBcat").ToString)?.Value
+                    End If
+                    If qbPrivate IsNot Nothing AndAlso R("privateQBcat").ToString <> "" Then
+                        privateCat = qbPrivate.FirstOrDefault(Function(x) x.ID = R("privateQBcat").ToString)?.Value
+                    End If
                     output.AppendLine(
                                 CSVReady(R("createDate").ToString) & "," &
                                 CSVReady(SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value) & "," &
@@ -172,9 +181,9 @@ Public Class Transactions
                                 CSVReady(R("toAmount").ToString & " " & R("toCoinCode").ToString) & "," &
                                 CSVReady(R("notes").ToString) & "," &
                                 CSVReady(R("publicInvoiceStatus").ToString) & "," &
-                                CSVReady(R("publicQBcat").ToString) & "," &
+                                CSVReady(publicCat) & "," &
                                 CSVReady(R("privateInvoiceStatus").ToString) & "," &
-                                CSVReady(R("privateQBcat").ToString) & "," &
+                                CSVReady(privateCat) & "," &
                                 CSVReady(R("txID").ToString)
                             )
 
