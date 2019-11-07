@@ -206,6 +206,24 @@
             }, 250);
         }
 
+        function gcMoreTgl(element) {
+            var btn = element;
+            var inst = btn.parentNode.parentNode.querySelector(".gcInstructions");
+            if (btn.classList.contains("active")) {
+                btn.classList.remove("active");
+                inst.style.display = "none";
+            } else {
+                x(".gcmoreinfo").forEach((el) => {
+                    el.classList.remove("active");
+                });
+                x(".gcInstructions").forEach((el) => {
+                    el.style.display = "none";
+                });
+                btn.classList.add("active");
+                inst.style.display = "block";
+            }
+        }
+
         function showGiftCardsPopup() {
             var cards = document.querySelector(".profileGiftCards");
             if (cards) {

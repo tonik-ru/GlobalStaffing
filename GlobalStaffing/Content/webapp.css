@@ -248,17 +248,22 @@ body.tablet .OverlayBoxWrapper.addingBank, body.mobile .OverlayBoxWrapper.adding
 
 .gCrdsViewLnk {padding:5px; margin-left:5px;}
 .profileGiftCards { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 1000; padding:30px 30px 70px 30px; overflow:visible !important; }
-.profileGiftCards > a { position: absolute; bottom: 20px; left: 50%; transform: translate(-50%,0); }
-.profileGiftCards > .row > .col {position:relative;margin-top: 5px;margin-bottom: 5px;}
-.profileGiftCardsInr {position:absolute; top:0; left:0; width:100%; height:100%; padding-bottom:70px; overflow-x:visible; overflow-y:auto;}
-.gcBox { height: 100%; border: 2px solid #d7dcec; border-radius: 5px; padding: 20px; position:relative; }
-a.gclink {display:block; padding-left:70px; position:relative; text-decoration:none !important;}
+.gcbackBg {position:absolute; bottom:0; left:0; width:100%; height:70px; background:#fff;}
+.gcbackBg a { position: absolute; bottom: 20px; left: 50%; transform: translate(-50%,0); }
+.profileGiftCardsInr > .row {margin-left:-5px; margin-right:-5px;}
+.profileGiftCardsInr > .row > .col {position:relative;margin-top: 5px;margin-bottom: 5px; padding:0 5px !important;}
+.profileGiftCardsInr {position:absolute; top:0; left:0; width:100%; height:100%; padding:0 40px 70px 40px; overflow-x:visible; overflow-y:auto;}
+.gcBox { border: 2px solid #d7dcec; border-radius: 5px; padding: 20px; position:relative; }
+a.gclink {display:inline-block; padding-left:70px; position:relative; text-decoration:none !important;}
 a.gclink > img {position:absolute; top:0; left:0; width:43px;}
 a.gclink .gcname {display:block; color:#13171E; font-size:16px; font-weight:600;}
 a.gclink:hover .gcname {text-decoration:underline !important;}
-a.gclink .gcamount {display:block; color:#13171E; font-size:12px;}
-.gcmoreinfo { position: absolute; bottom: 10px; right: 10px; font-size: 11px; line-height: 11px; padding: 5px 14px; background: #dae4f3; border-radius: 25px; }
-.gcInstructions {display:none;}
+a.gclink .gcamount {display:block; color:#13171E; font-size:12px; margin-bottom:4px;}
+.gcmoreinfo { position: absolute; bottom: 5px; right: 5px; font-size: 11px; line-height: 11px; padding: 5px 14px; background: #dae4f3; border-radius: 25px; text-decoration:none !important; }
+.gcmoreinfo:hover {background:#214ee2; color:white;}
+.gcInstructions { display: none; background: #f4f5f7; padding: 15px 20px; border: 5px; font-size: 13px; line-height: 22px; color: #4b5973; margin-top:15px; position:relative;}
+.gcInstructions:before {content:""; width:10px; height:10px; background:#f4f5f7; position:absolute; top:-5px; left:calc(50% - 5px); z-index:5; display:block; transform: rotate(45deg); }
+.cardsAvlb span { background: #dae4f3; width: 100%; display: block; padding: 10px; text-align: center; font-size: 17px; border-radius: 5px; margin-bottom: 10px; font-weight: 600; color: #556680; }
 
 /* HEADER*/
 .main_hdr { background: #0d1446; display: table; width: 100%; box-shadow: 0 3px 30px rgba(4,38,83,0.2); margin-bottom: 40px; height: 65px; }
