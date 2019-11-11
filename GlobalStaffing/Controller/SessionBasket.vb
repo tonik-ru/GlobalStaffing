@@ -1570,7 +1570,7 @@ Public Class SessionBasket
         Dim output As New Dictionary(Of String, Decimal)
 
         Select Case Profile("type")
-            Case 1 'wallet to wallet
+            Case 1, 5  'wallet to wallet   or wallet / withdrawal
                 output.Item("ExchangeFee") = 0 + (speed * 0.5)
                 Dim gasPrice As Decimal = Math.Floor(SessionBasket.RecommendedGasPrice * 100) / 100
                 output.Item("NetworkFee") = gasPrice * If(Common.ConvertBoolean(Profile("useIntermediate")), 3, 2)
@@ -1582,6 +1582,10 @@ Public Class SessionBasket
                 output.Item("NetworkFee") = If(Val(Profile("exchangeSplit").ToString) = 0, 2, Val(Profile("exchangeSplit").ToString) * 2) + If(Profile("type") = 4, 10, 0) 'bitpay needs padding
                 output.Item("MinFee") = If(Common.ConvertBoolean(Profile("useIntermediate")), 7, 6)
         End Select
+
+        If Profile("withdrawExchangeID").ToString = "3" OrElse Profile("withdrawExchangeID").ToString = "5" Then 'add .5% for sendwyre fees
+            output.Item("ExchangeFee") = output.Item("ExchangeFee") + 0.5
+        End If
 
         If Common.ConvertBoolean(Profile("autoReplinish")) Then
             Dim usdAmount As Decimal = SessionBasket.ReplenishmentNeeded(Profile("type"), Profile("destinationWallet"))

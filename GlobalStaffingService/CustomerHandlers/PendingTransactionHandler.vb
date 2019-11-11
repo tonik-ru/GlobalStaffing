@@ -198,6 +198,10 @@ Public Class PendingTransactionHandler
                 If amount <= 0 Then Return
                 Dim pList As New List(Of SqlParameter)
                 If P.useIntermediate AndAlso fromCoin.CoinCode.ToLower <> "btc" Then
+                    If P.Type = 5 Then
+                        amount = amount - T.inv.NetworkFee
+                    End If
+
                     Dim ip As IntermediateProfile = Await PrepareIntermediate(T.id, T.fromCoinCode, P, amount)
                     newConfirmStatus = 5
                     Dim te = Await Crypto.SendAsync(T.fromAddress, PrivateKey, ip.entryWallet, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
@@ -224,7 +228,8 @@ Public Class PendingTransactionHandler
                     Dim withdrawExchangeID As Integer = P.withdrawExchangeID
                     Dim WithdrawToBank As Boolean = True
                     If P.Type = 5 Then
-                        outputAmount = amount
+                        amount = amount - T.inv.NetworkFee
+                        outputAmount = T.inv.TotalNoFees
                         exchangeID = withdrawExchangeID
                         withdrawExchangeID = 0
                         WithdrawToBank = False
@@ -573,6 +578,15 @@ Public Class PendingTransactionHandler
                     End If
                 End If
             End If
+
+            If (newConfirmStatus = 4 OrElse newConfirmStatus = 2) AndAlso result.State <> ExchangeTaskState.Cancelled AndAlso T.ProfileType = 5 Then
+                If T.inv IsNot Nothing Then
+                    If T.inv.NetworkFee > 0 AndAlso T.NetworkTransactionID = 0 Then
+                        Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.inv.NetworkFee, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
+                    End If
+                End If
+            End If
+
             pList.Add(New SqlParameter("@id", T.id))
             pList.Add(New SqlParameter("@customerID", CustomerID))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
@@ -647,7 +661,12 @@ Public Class PendingTransactionHandler
                     If T.inv IsNot Nothing Then
                         outputAmount = T.inv.TotalNoFees()
                         If T.inv.TotalFees > 0 AndAlso T.NetworkTransactionID = 0 Then
-                            If T.ProfileType > 1 Then
+                            If T.ProfileType = 5 Then
+                                'take only network fee from wallet/withdrawal
+                                If T.inv.NetworkFee > 0 Then
+                                    Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.inv.NetworkFee, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
+                                End If
+                            ElseIf T.ProfileType > 1 Then
                                 'send all fees to Exchange
                                 'Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.inv.NetworkFee, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
                             Else 'wallet/wallet
