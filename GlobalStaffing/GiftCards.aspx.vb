@@ -12,7 +12,7 @@ Public Class GiftCards
             Select Case Request.Params("action")
                 Case "getCard"
                     Response.Clear()
-                    Dim card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = Request.Params("card"))
+                    Dim card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = Request.Params("hcard"))
                     Dim js As New Script.Serialization.JavaScriptSerializer()
                     js.RecursionLimit = 500
                     Response.Write(js.Serialize(card))
@@ -31,7 +31,7 @@ Public Class GiftCards
                     Response.End()
                 Case "search"
                     Response.Clear()
-                    Search()
+                    Response.Write(Search())
                     Response.End()
             End Select
             If String.IsNullOrEmpty(Request.Params("action")) = False Then
@@ -79,7 +79,7 @@ Public Class GiftCards
 
     Private Function GetProfile() As DataRow
         Dim rows As DataRow()
-        Dim defaultProfile As String = "Gift Card " & Request.Params("card")
+        Dim defaultProfile As String = "Gift Card " & Request.Params("hcard")
         If Request.Params("cboProfile") <> "" Then
             rows = SessionBasket.Profiles.Select("id=" & Request.Params("cboProfile"))
         Else
@@ -163,10 +163,10 @@ Public Class GiftCards
             params.Add(New SqlParameter("@AddressID", privateAddressID))
             params.Add(New SqlParameter("@PublicAddressID", publicAddressID))
             params.Add(New SqlParameter("@Type", 4))
-            params.Add(New SqlParameter("@destinationWallet", "card:" & Request.Params("card")))
+            params.Add(New SqlParameter("@destinationWallet", "card:" & Request.Params("hcard")))
             params.Add(New SqlParameter("@toCoinCode", "BTC"))
             params.Add(New SqlParameter("@useIntermediate", 1)) 'confirm
-            params.Add(New SqlParameter("@autoReplinish", 1)) 'confirm
+            params.Add(New SqlParameter("@autoReplinish", 0)) 'confirm
             params.Add(New SqlParameter("@versionStamp", DBNull.Value))
 
             DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
@@ -187,12 +187,9 @@ Public Class GiftCards
         Dim PublicInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
         Dim PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
 
-        PublicInvoice.AddressID = Profile.Item("publicAddressID")
         PrivateInvoice.AddressID = Profile.Item("addressID")
-
-        PrivateInvoice.ExchangeFee = Request.Params(FindKey("txtExchange" & ID))
-        PrivateInvoice.NetworkFee = Request.Params(FindKey("txtNetword" & ID))
-
+        PrivateInvoice.ExchangeFee = Request.Params("hExchangeFee")
+        PrivateInvoice.NetworkFee = Request.Params("hNetworkFee")
         Dim newItem As New InvoiceItem
         If Request.Params("txtPrivate") = "" Then
             newItem.Item = Profile("name")
@@ -201,8 +198,13 @@ Public Class GiftCards
         End If
         newItem.Price = Request.Params("txtAmount")
         newItem.Qty = 1
+        newItem.Description = ""
         PrivateInvoice.Items.Add(newItem)
 
+
+        PublicInvoice.AddressID = Profile.Item("publicAddressID")
+        PublicInvoice.ExchangeFee = Request.Params("hExchangeFee")
+        PublicInvoice.NetworkFee = Request.Params("hNetworkFee")
         newItem = New InvoiceItem
         If Request.Params("txtPublic") = "" Then
             newItem.Item = Profile("name")
@@ -211,6 +213,7 @@ Public Class GiftCards
         End If
         newItem.Price = Request.Params("txtAmount")
         newItem.Qty = 1
+        newItem.Description = ""
         PublicInvoice.Items.Add(newItem)
 
 
@@ -224,7 +227,7 @@ Public Class GiftCards
         params.Add(New SqlParameter("@toWallet", Profile("destinationWallet").ToString))
         params.Add(New SqlParameter("@fromCoinCode", "USDC"))
         params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))
-        params.Add(New SqlParameter("@fromAmountFiat", Request.Params(""))) 'TOTAL 
+        params.Add(New SqlParameter("@fromAmountFiat", Request.Params("hTotal"))) 'TOTAL 
         params.Add(New SqlParameter("@fromAmount", 0))
         params.Add(New SqlParameter("@confirmStatus", 1))
         params.Add(New SqlParameter("@confirmDate", Now))
@@ -235,7 +238,7 @@ Public Class GiftCards
 
 
         Dim client As New TokensExchangeService.TokensExchangeServiceClient
-        Dim res As DateTime '= client.GetEstimatedFinishDate(T.Amount, 1)) 'TOTAL 
+        Dim res As DateTime = client.GetEstimatedFinishDate(Request.Params("hTotal"), 1) 'TOTAL 
         Dim span As New TimeSpan(res.Ticks)
         span = span.Subtract(New TimeSpan(Now.Ticks))
         If Common.ConvertBoolean(Profile.Item("useIntermediate")) Then
@@ -261,7 +264,8 @@ Public Class GiftCards
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         params.Add(New SqlParameter("@fromDt", Today.AddMonths(-6)))
         params.Add(New SqlParameter("@toWallet", "card:"))
-        If Request.Params("chkArchived") <> "" Then
+        params.Add(New SqlParameter("@type", "-1"))
+        If Request.Params("flag") = 2 Then
             params.Add(New SqlParameter("@archived", 1))
         Else
             params.Add(New SqlParameter("@archived", 0))
