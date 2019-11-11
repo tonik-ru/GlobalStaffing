@@ -328,7 +328,7 @@ Public Class Transactions
                     ElseIf inputNeeded Then
                         status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & ")'>Input Needed</a>"
                     ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 OrElse Common.ConvertInteger(R("confirmStatus")) = 5) AndAlso R("exchangeState").ToString <> "" Then 'processing
-                        status = ProcessingState(Val(R("exchangeState").ToString))
+                        status = SessionBasket.ProcessingState(Val(R("exchangeState").ToString))
                     Else
                         status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value
                     End If
@@ -437,43 +437,6 @@ Public Class Transactions
         End Select
     End Function
 
-
-    Private Function ProcessingState(State As GlobalStaffingCrypto.ExchangeTaskState) As String
-        Select Case State
-            Case GlobalStaffingCrypto.ExchangeTaskState.New
-                Return "<div class='progress'><div Class='progress-bar' style='width:5%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Transfer Started</span>"
-            Case GlobalStaffingCrypto.ExchangeTaskState.PreparingIntermediate
-                Return "<div class='progress'><div Class='progress-bar' style='width:10%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Preparing Wallet</span>"
-            Case GlobalStaffingCrypto.ExchangeTaskState.PreparingDone
-                Return "<div class='progress'><div Class='progress-bar' style='width:15%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Preparing Transfer</span>"
-            Case GlobalStaffingCrypto.ExchangeTaskState.ReadyForWalletTransfer
-                Return "<div class='progress'><div Class='progress-bar' style='width:20%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Transferring to Wallet</span>"
-            Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWallet
-                Return "<div class='progress'><div Class='progress-bar' style='width:30%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Confirming Transfer</span>"
-            Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWalletNetConfirmed
-                Return "<div class='progress'><div Class='progress-bar' style='width:40%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Transferring to Exchange</span>"
-            Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToExchange
-                Return "<div class='progress'><div Class='progress-bar' style='width:50%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Exchanging</span>"
-            Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDone
-                Return "<div class='progress'><div Class='progress-bar' style='width:60%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Withdrawing from Exchange</span>"
-            Case GlobalStaffingCrypto.ExchangeTaskState.WitdrawnFromExchange, GlobalStaffingCrypto.ExchangeTaskState.AwaitingConsolidation, GlobalStaffingCrypto.ExchangeTaskState.AwaitingMoneyAtBankWithdrawalExchange
-                Return "<div class='progress'><div Class='progress-bar' style='width:70%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Withdrawing from Exchange</span>"
-            Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
-                Return "<div class='progress'><div Class='progress-bar' style='width:80%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Waiting to Withdraw to Bank</span>"
-            Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDoneOnBankWithdrawalExchange, GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated
-                Return "<div class='progress'><div Class='progress-bar' style='width:90%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Withdrawing to Bank</span>"
-            Case GlobalStaffingCrypto.ExchangeTaskState.Complete
-                Return "<div class='progress'><div Class='progress-bar' style='width:95%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Completing Transfer</span>"
-            Case GlobalStaffingCrypto.ExchangeTaskState.FinalSendingFromImmediate
-                Return "<div class='progress'><div Class='progress-bar' style='width:95%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Completing Transfer</span>"
-            Case GlobalStaffingCrypto.ExchangeTaskState.Cancelled
-                Return "Cancelled"
-            Case Else
-                Return "unknown"
-                'Return "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop()'>Cancelled</a>"
-
-        End Select
-    End Function
 
     Private Function GetMissingTransactions() As String
         entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet

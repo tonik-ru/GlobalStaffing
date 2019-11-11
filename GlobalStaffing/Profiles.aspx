@@ -5,9 +5,9 @@
 
         <div class="title-withbtn">
             <h2><%: Page.RouteData.Values("type") & " " & Title %></h2>
-            <%If Page.RouteData.Values("type").ToString.ToLower = "vendor" Then %>
+            <%If Page.RouteData.Values("type") IsNot Nothing AndAlso Page.RouteData.Values("type").ToString.ToLower = "vendor" Then %>
             <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 980);" data-title="Add Profile" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Profile</a>
-            <%ElseIf Page.RouteData.Values("type").ToString.ToLower = "income" Then %>
+            <%ElseIf Page.RouteData.Values("type") IsNot Nothing AndAlso Page.RouteData.Values("type").ToString.ToLower = "income" Then %>
             <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 600);" data-title="Add Profile" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Profile</a>
             <%End if %>
         </div>

@@ -1,0 +1,380 @@
+﻿Imports System.Data.SqlClient
+
+Public Class GiftCards
+    Inherits PageBase
+
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+        Try
+            If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Select Case Request.Params("action")
+                Case "getCard"
+                    Response.Clear()
+                    Dim card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = Request.Params("card"))
+                    Dim js As New Script.Serialization.JavaScriptSerializer()
+                    js.RecursionLimit = 500
+                    Response.Write(js.Serialize(card))
+                    Response.End()
+                Case "getFees"
+                    Response.Clear()
+
+                    Dim fees As Dictionary(Of String, Decimal) = SessionBasket.GetTransferFee(GetProfile("id"), 0)
+                    Dim js As New Script.Serialization.JavaScriptSerializer()
+                    js.RecursionLimit = 500
+                    Response.Write(js.Serialize(fees))
+                    Response.End()
+                Case "inititate"
+                    Response.Clear()
+                    CreateTransaction()
+                    Response.End()
+                Case "search"
+                    Response.Clear()
+                    Search()
+                    Response.End()
+            End Select
+            If String.IsNullOrEmpty(Request.Params("action")) = False Then
+                Exit Sub
+            End If
+
+
+
+            Dim html As New StringBuilder
+            html.Append("<div class='row'>")
+            For Each Card As BitPayCard In SessionBasket.BitPayGiftCards
+                html.Append("<div class='col col-12 col-sm-12 col-md-6'>")
+                html.Append("<div class='gcBox'>")
+                html.Append("<a href='http://" & Card.website & "' class='gclink' target='_blank'><img src='" & Card.icon & "' alt='" & Card.name & "'/>")
+                html.Append("  <span>")
+                html.Append("      <span class='gcname'>" & Card.name & "</span>")
+                If Card.type = "fixed" Then
+                    html.Append("  <span class='gcamount'>" & Join(Card.amount.Select(Function(x) "$" & x).ToArray, ", ") & "</span>")
+                Else
+                    html.Append("  <span class='gcamount'> $" & Card.minAmount & " - $" & Card.maxAmount & "</span>")
+                End If
+                html.Append("</span>")
+                html.Append("</a>")
+                html.Append("<a class='gcmoreinfo' href='javascript:void(0)' onclick='startCard(this,""" & Card.name & """)'>CREATE THIS CARD</a>")
+                html.Append("<a class='gcmoreinfo' href='javascript:void(0)' onclick='gcMoreTgl(this)'>More Info</a>")
+                html.Append("</div>") 'end gcBox
+                html.Append("<span class='gcInstructions'>" & If(Card.redeemUrl <> "", "Redeem at: " & Card.redeemUrl, Card.redeemInstructions) & "</span>")
+                html.Append("</div>")
+            Next
+            html.Append("</div>") 'end row
+
+            divCards.InnerHtml = html.ToString
+
+
+            If Page.IsPostBack = False Then
+                cboProfile.Items.Add("< default >")
+                For Each R As DataRow In SessionBasket.Profiles.Select("type=4") 'Binance / Bitpay
+                    cboProfile.Items.Add(New ListItem(R("name"), R("id")))
+                Next
+            End If
+        Catch ex As Exception
+            Master.ShowSystemError(ex)
+        End Try
+    End Sub
+
+    Private Function GetProfile() As DataRow
+        Dim rows As DataRow()
+        Dim defaultProfile As String = "Gift Card " & Request.Params("card")
+        If Request.Params("cboProfile") <> "" Then
+            rows = SessionBasket.Profiles.Select("id=" & Request.Params("cboProfile"))
+        Else
+            rows = SessionBasket.Profiles.Select("name='" & defaultProfile & "'")
+        End If
+
+        If rows.Count > 0 Then
+            Return rows(0)
+        Else
+            Dim privateAddressID As Integer = 0
+            Dim publicAddressID As Integer = 0
+            Dim params As List(Of SqlParameter)
+            Dim DT As DataTable
+            Dim addressCreated As Boolean = False
+
+            rows = SessionBasket.Addresses.Select("type=1 and name = 'Gift Card'")
+            If rows.Count > 0 Then
+                privateAddressID = rows(0)("id")
+            Else
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@company", "Gift Card"))
+                params.Add(New SqlParameter("@address1", ""))
+                params.Add(New SqlParameter("@address2", ""))
+                params.Add(New SqlParameter("@city", ""))
+                params.Add(New SqlParameter("@state", ""))
+                params.Add(New SqlParameter("@zip", ""))
+                params.Add(New SqlParameter("@country", ""))
+                params.Add(New SqlParameter("@name", "Gift Card"))
+                params.Add(New SqlParameter("@emailAddress", ""))
+                params.Add(New SqlParameter("@phone", ""))
+                params.Add(New SqlParameter("@type", 1))
+                params.Add(New SqlParameter("@accountingVendor", ""))
+                params.Add(New SqlParameter("@accountingCategory", ""))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+
+                DT = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+                privateAddressID = DT.Rows(0).Item("id")
+                addressCreated = True
+            End If
+
+            rows = SessionBasket.Addresses.Select("type=2 and name = 'Gift Card'")
+            If rows.Count > 0 Then
+                publicAddressID = rows(0)("id")
+            Else
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@company", "Gift Card"))
+                params.Add(New SqlParameter("@address1", ""))
+                params.Add(New SqlParameter("@address2", ""))
+                params.Add(New SqlParameter("@city", ""))
+                params.Add(New SqlParameter("@state", ""))
+                params.Add(New SqlParameter("@zip", ""))
+                params.Add(New SqlParameter("@country", ""))
+                params.Add(New SqlParameter("@name", "Gift Card"))
+                params.Add(New SqlParameter("@emailAddress", ""))
+                params.Add(New SqlParameter("@phone", ""))
+                params.Add(New SqlParameter("@type", 2))
+                params.Add(New SqlParameter("@accountingVendor", ""))
+                params.Add(New SqlParameter("@accountingCategory", ""))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+
+                DT = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+                publicAddressID = DT.Rows(0).Item("id")
+                addressCreated = True
+            End If
+
+            If addressCreated Then
+                SessionBasket.Addresses = Nothing
+            End If
+
+
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", -1))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@name", defaultProfile))
+            params.Add(New SqlParameter("@description", ""))
+            params.Add(New SqlParameter("@AddressID", privateAddressID))
+            params.Add(New SqlParameter("@PublicAddressID", publicAddressID))
+            params.Add(New SqlParameter("@Type", 4))
+            params.Add(New SqlParameter("@destinationWallet", "card:" & Request.Params("card")))
+            params.Add(New SqlParameter("@toCoinCode", "BTC"))
+            params.Add(New SqlParameter("@useIntermediate", 1)) 'confirm
+            params.Add(New SqlParameter("@autoReplinish", 1)) 'confirm
+            params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+
+            DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
+            ID = DT.Rows(0).Item("id")
+
+            SessionBasket.Profiles = Nothing
+            rows = DT.Select("id=" & ID)
+            Return rows(0)
+        End If
+    End Function
+
+    Private Function CreateTransaction() As Boolean
+        Dim Profile As DataRow = GetProfile()
+
+        Dim DT As DataTable
+        Dim params As List(Of SqlParameter)
+
+        Dim PublicInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+        Dim PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+
+        PublicInvoice.AddressID = Profile.Item("publicAddressID")
+        PrivateInvoice.AddressID = Profile.Item("addressID")
+
+        PrivateInvoice.ExchangeFee = Request.Params(FindKey("txtExchange" & ID))
+        PrivateInvoice.NetworkFee = Request.Params(FindKey("txtNetword" & ID))
+
+        Dim newItem As New InvoiceItem
+        If Request.Params("txtPrivate") = "" Then
+            newItem.Item = Profile("name")
+        Else
+            newItem.Item = Request.Params("txtPrivate")
+        End If
+        newItem.Price = Request.Params("txtAmount")
+        newItem.Qty = 1
+        PrivateInvoice.Items.Add(newItem)
+
+        newItem = New InvoiceItem
+        If Request.Params("txtPublic") = "" Then
+            newItem.Item = Profile("name")
+        Else
+            newItem.Item = Request.Params("txtPublic")
+        End If
+        newItem.Price = Request.Params("txtAmount")
+        newItem.Qty = 1
+        PublicInvoice.Items.Add(newItem)
+
+
+
+        params = New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", 0))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@type", 5))
+        params.Add(New SqlParameter("@destinationProfileID", profile("id")))
+        params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet))
+        params.Add(New SqlParameter("@toWallet", Profile("destinationWallet").ToString))
+        params.Add(New SqlParameter("@fromCoinCode", "USDC"))
+        params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))
+        params.Add(New SqlParameter("@fromAmountFiat", Request.Params(""))) 'TOTAL 
+        params.Add(New SqlParameter("@fromAmount", 0))
+        params.Add(New SqlParameter("@confirmStatus", 1))
+        params.Add(New SqlParameter("@confirmDate", Now))
+        params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+        params.Add(New SqlParameter("@transactionSpeeed", 0))
+
+        'If T.ReplenishAmount > 0 Then params.Add(New SqlParameter("@replenishAmountFiat", T.ReplenishAmount))  'REPLENISHMENT
+
+
+        Dim client As New TokensExchangeService.TokensExchangeServiceClient
+        Dim res As DateTime '= client.GetEstimatedFinishDate(T.Amount, 1)) 'TOTAL 
+        Dim span As New TimeSpan(res.Ticks)
+        span = span.Subtract(New TimeSpan(Now.Ticks))
+        If Common.ConvertBoolean(Profile.Item("useIntermediate")) Then
+            span = span.Add(New TimeSpan(0, 30, 0))
+        End If
+        params.Add(New SqlParameter("@timeToComplete", span.Ticks))
+
+
+        DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+        Dim transactionID As Integer = DT.Rows(0).Item("id")
+
+
+        PrivateInvoice.Save(CN, 1, transactionID)
+        PublicInvoice.Save(CN, 2, transactionID)
+
+        Return True
+    End Function
+
+    Private Function Search() As String
+        Dim html As New StringBuilder
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@fromDt", Today.AddMonths(-6)))
+        params.Add(New SqlParameter("@toWallet", "card:"))
+        If Request.Params("chkArchived") <> "" Then
+            params.Add(New SqlParameter("@archived", 1))
+        Else
+            params.Add(New SqlParameter("@archived", 0))
+        End If
+
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
+
+        html.Append(
+                    "    <Table Class=""cell-valignMiddle"">" &
+                    "        <thead>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Status</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Sent</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Received</th>" &
+                    "            <th Class=""action""></th>" &
+                    "        </thead>" &
+                    "        <tbody>")
+
+
+        For Each R As DataRow In DT.Rows
+            Dim status As String
+
+            Dim inputNeeded As Boolean = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
+            If CDate(R("createDate")) > Now Then
+                status = "Scheduled"
+                inputNeeded = True
+            ElseIf inputNeeded Then
+                status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & ")'>Input Needed</a>"
+            ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 OrElse Common.ConvertInteger(R("confirmStatus")) = 5) AndAlso R("exchangeState").ToString <> "" Then 'processing
+                status = SessionBasket.ProcessingState(Val(R("exchangeState").ToString))
+            Else
+                status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value
+            End If
+            If R("lastError").ToString <> "" Then
+                status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
+            End If
+
+            If Common.ConvertInteger(R("confirmStatus")) = 2 Then 'complete
+                If R("publicInvoiceStatus").ToString = "error" OrElse R("salesInvoiceStatus").ToString = "error" OrElse R("privateInvoiceStatus").ToString = "error" Then
+                    status &= "<span class='gridErrorSymb' data-tooltip='QBO Sync Error'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
+                ElseIf R("withdrawBankName").ToString <> "" Then
+                    status &= "<span class='icon-exclamation-triangle' style='height:13px' data-tooltip='" & R("withdrawBankName").ToString & "'><svg class='icon-exclamation-triangle' style='height:13px' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span>"
+                ElseIf R("profileType") = 4 Then 'wallet / bitpay
+                    If R("exchangeData").ToString <> "" Then
+                        status &= "<span class='icon-exclamation-triangle' style='height:13px'><svg class='icon-exclamation-triangle' style='height:13px' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span><br/><span class='muted smaller'><a href='javascript:void(0)' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'>Card To Clipoard</a></span>"
+                    End If
+                End If
+            End If
+
+            If inputNeeded = False AndAlso Val(R("timeToComplete").ToString) > 0 Then
+                Select Case Common.ConvertInteger(R("confirmStatus"))
+                    Case 2, 3  'cancelled complete
+                    Case Else
+                        If Val(R("exchangeState").ToString) = GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated Then
+                            Dim span As New TimeSpan(Now.Ticks)
+                            span = span.Subtract(New TimeSpan(CDate(R("createDate")).Ticks))
+                            If span.TotalDays >= 1 Then
+                                status &= "<br/>Started:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hr ago"
+                            ElseIf span.TotalHours >= 1 Then
+                                status &= "<br/>Started:" & Math.Floor(span.TotalHours) & " hr " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " min ago"
+                            ElseIf span.TotalMinutes >= 0 Then
+                                status &= "<br/>Started:" & Math.Floor(span.TotalMinutes) & " min"
+                            Else
+                                status &= "<br/>Just started"
+                            End If
+                        Else
+                            Dim span As New TimeSpan(CLng(R("timeToComplete").ToString))
+                            Dim d As DateTime = CDate(R("createDate")).Add(span)
+                            span = d.Subtract(Now)
+                            If span.TotalDays >= 1 Then
+                                status &= "<br/>ETA:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hours"
+                            ElseIf span.TotalHours >= 1 Then
+                                status &= "<br/>ETA:" & Math.Floor(span.TotalHours) & " hours " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " minutes"
+                            ElseIf span.TotalMinutes >= 0 Then
+                                status &= "<br/>ETA:" & Math.Floor(span.TotalMinutes) & " minutes"
+                            Else
+                                status &= "<br/>ETA: EXPIRED"
+                            End If
+                        End If
+                End Select
+            End If
+
+            Dim ExchangeID As TokensExchangeService.Exchange = Common.ConvertInteger(R("withdrawExchangeID"))
+
+            html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
+                    "                <td>" & R("createDate") & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & status & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("subTotal").ToString)) & "</td>" &
+                    "                <td Class=""action"">" &
+                    "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
+                    "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
+                    "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
+                    "                            <a href = ""javascript:void(0)"" onclick='editNote(""" & R("notes").ToString.Replace("'", "\'").Replace("""", "\""") & """, " & R("ID") & ", this)'>Edit Note</a>" &
+                    "                            <hr/>" &
+                    If(R("txID").ToString <> "", "<a href = """ & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/tx/", "https://etherscan.io/tx/") & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
+                    "                            <a href = 'https://etherscan.io/address/" & R("fromWallet") & "' target='_blank'>Source Wallet</a>" &
+                    If(R("toCoinCode").ToString = "BTC", " <a href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>", "") &
+                    "                            <hr/>" &
+                    "                            <a>ID: " & R("id") & "</a>" &
+                    "                        </div>" &
+                    "                    </div>" &
+                    "                </td>" &
+                    "           </tr>")
+
+        Next
+
+        html.Append(
+                      "        </tbody>" &
+                      "    </table>")
+
+        Return html.ToString
+    End Function
+End Class

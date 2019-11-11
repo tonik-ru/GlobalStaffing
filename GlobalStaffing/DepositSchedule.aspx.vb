@@ -89,7 +89,7 @@ Public Class DepositSchedule
                             SaveDepositBank(id, Request.Params("cboSendWyre"), Request.Params("cboFrom"), type, destination, Request.Params("txtMinBalance"), Request.Params("txtTransferAmount"), Request.Params("txtFrequency"))
                         ElseIf id.StartsWith("depositW") Then
                             id = id.Replace("depositW", "")
-                            SaveDepositWallet(id, Request.Params("txtWalletFrom"), Request.Params("cboCoinFrom"))
+                            SaveDepositWallet(id, Request.Params("txtWalletFrom"), Request.Params("cboCoinFrom"), Request.Params("txtPrivateKey"))
                         ElseIf id.StartsWith("plaidEdit") Then
                             Dim parts As String() = Split(id.Replace("plaidEdit", ""), "-")
                             SaveLinkName(parts(0), parts(1))
@@ -106,7 +106,7 @@ Public Class DepositSchedule
                             SaveDepositBank(id, 0, Request.Params("cboFrom"), Request.Params("DepositsTo"), Request.Params("cboTo"), Request.Params("txtMinBalance"), Request.Params("txtTransferAmount"), Request.Params("txtFrequency"))
                         ElseIf id.StartsWith("depositW") Then
                             id = id.Replace("depositW", "")
-                            SaveDepositWallet(id, "", Request.Params("cboCoinFrom"))
+                            SaveDepositWallet(id, "", Request.Params("cboCoinFrom"), Request.Params("txtPrivateKey"))
                         ElseIf id.StartsWith("plaid") Then
                             id = id.Replace("plaid", "")
                             DB.ExecuteDT(CN, "spSavePlaidToken", New SqlParameter() {New SqlParameter("@id", id), New SqlParameter("@sendWyreID", 0)})
@@ -177,18 +177,39 @@ Public Class DepositSchedule
         Return True
     End Function
 
-    Private Function SaveDepositWallet(ID As String, fromBankID As String, fromBankName As String) As Boolean
+    Private Function SaveDepositWallet(ID As String, fromBankID As String, fromBankName As String, SecretKey As String) As Boolean
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = ID = -1
         Dim deleteRow As Boolean = fromBankID = ""
 
         If errors.Count = 0 Then
+            Dim keyID As String = ""
+            If SecretKey <> "" Then
+                Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                If Val(ID) > 0 Then
+                    Dim R As DataRow = SessionBasket.DepositSchedule.Select("id=" & ID)(0)
+                    If R("fromSecretKeyID").ToString <> "" Then
+                        vault.RemoveData(New StorageKey(R("fromSecretKeyID").ToString))
+                    End If
+                End If
+
+                Dim temp As IStorageKey = vault.AddString(SecretKey)
+                keyID = temp.EncodedKey
+            End If
+
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", ID))
             params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
             params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@fromBankID", fromBankID))
             params.Add(New SqlParameter("@fromBankName", fromBankName))
+            If keyID <> "" Then
+                params.Add(New SqlParameter("@fromSecretKeyID", keyID))
+            End If
             params.Add(New SqlParameter("@toType", 2))
             params.Add(New SqlParameter("@toBankID", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet))
             params.Add(New SqlParameter("@toBankName", "USDC"))
@@ -523,6 +544,8 @@ Public Class DepositSchedule
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Frow Wallet:</label><div class='col-sm-9'> <input id='txtWalletFrom' name='txtWalletFrom' class='form-control' placeholder='Wallet Address' value='" & R("fromBankID").ToString & "' /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Key:</label><div class='col-sm-9'><input type='text' id='txtPrivateKey' name='txtPrivateKey' class='form-control' value='' " & If(R("fromSecretKeyID").ToString <> "", " placeholder='<hidden>'", "") & " /></div></div>")
+
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         'html.Append("<div class='col-lg-6 col-sm-12'>")

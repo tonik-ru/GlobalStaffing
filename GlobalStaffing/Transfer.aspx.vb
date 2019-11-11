@@ -303,7 +303,7 @@ Public Class Transfer
                     Invoice.AddressID = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0).Item("addressID")
                 Catch ex As Exception
                     Throw New Exception("Private Receipient Address couldn't be retrieved", ex)
-        End Try
+                End Try
             Case 2
                 Try
                     Invoice = T.PublicInvoice
@@ -449,36 +449,11 @@ Public Class Transfer
 
     Private Sub cboSpeed_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboSpeed.SelectedIndexChanged
         Try
-            Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & cboProfile.SelectedValue)(0)
-
-            Dim speed As Integer = cboSpeed.SelectedValue
-
-            Select Case Profile("type")
-                Case 1 'wallet to wallet
-                    hExchangeFee.Value = 0 + (speed * 0.5)
-                    Dim gasPrice As Decimal = Math.Floor(SessionBasket.RecommendedGasPrice * 100) / 100
-                    hNetworkFee.Value = gasPrice * If(Common.ConvertBoolean(Profile("useIntermediate")), 3, 2)
-                    hMinFee.Value = 2
-                Case Else
-                    Dim addFee As Decimal = If(Profile("type") = 4, 3, 0) 'bitpay needs padding
-
-                    hExchangeFee.Value = SessionBasket.CurrentVisitor.ActiveCustomer.ExchangeFee + (speed * 0.5) + addFee
-                    hNetworkFee.Value = If(Val(Profile("exchangeSplit").ToString) = 0, 2, Val(Profile("exchangeSplit").ToString) * 2) + If(Profile("type") = 4, 10, 0) 'bitpay needs padding
-                    hMinFee.Value = If(Common.ConvertBoolean(Profile("useIntermediate")), 7, 6)
-            End Select
-
-            If Common.ConvertBoolean(Profile("autoReplinish")) Then
-                Dim usdAmount As Decimal = SessionBasket.ReplenishmentNeeded(Profile("type"), Profile("destinationWallet"))
-
-                If usdAmount > 0 Then
-                    hReplenishAmount.Value = usdAmount
-                    hNetworkFee.Value = Val(hNetworkFee.Value) + Val(hReplenishAmount.Value)
-                End If
-            End If
-
-            'If Common.ConvertInteger(Profile("withdrawExchangeID")) = 3 Then 'sendWyre withdrawal
-            '    hExchangeFee.Value = Val(hExchangeFee.Value) + 1.25
-            'End If
+            Dim fees As Dictionary(Of String, Decimal) = SessionBasket.GetTransferFee(cboProfile.SelectedValue, cboSpeed.SelectedValue)
+            hExchangeFee.Value = fees("ExchangeFee")
+            hNetworkFee.Value = fees("NetworkFee")
+            hMinFee.Value = fees("MinFee")
+            hReplenishAmount.Value = fees("ReplenishAmount")
 
         Catch ex As Exception
             Master.ShowSystemError(ex)

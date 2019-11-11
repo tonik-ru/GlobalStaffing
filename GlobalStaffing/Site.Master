@@ -190,7 +190,11 @@
                             <a runat="server" href="~/Transactions">Transactions</a>
                         </div>
                         <div class="nav_item">
-                            <a runat="server" href="~/Transfer">Transfer</a>
+                            <a runat="server" href="#">Payment</a>
+                            <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
+                                <a runat="server" class="dropdown-item" href="~/Transfer">Vendor Transfer</a>
+                                <a runat="server" class="dropdown-item" href="~/GiftCards">Gift Card</a>
+                            </div>
                         </div>
                     </nav>
                 </div>

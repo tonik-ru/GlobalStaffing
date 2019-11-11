@@ -1528,6 +1528,11 @@ Public Class SessionBasket
                                                             .terms = values.FirstOrDefault(Function(z) z.Key = "terms").Value,
                                                             .type = values.FirstOrDefault(Function(z) z.Key = "type").Value,
                                                             .website = values.FirstOrDefault(Function(z) z.Key = "website").Value}
+
+                                        X.description = If(String.IsNullOrEmpty(X.description) = False, X.description.Replace("\n", "<br>"), "")
+                                        X.terms = If(String.IsNullOrEmpty(X.terms) = False, X.terms.Replace("\n", "<br>"), "")
+                                        X.redeemInstructions = If(String.IsNullOrEmpty(X.redeemInstructions) = False, X.redeemInstructions.Replace("\n", "<br>"), "")
+                                        X.redeemUrl = If(String.IsNullOrEmpty(X.redeemUrl) = False, X.redeemInstructions.Replace("\n", "<br>"), "")
                                     End If
                                     X.amount.Add(Val(values.FirstOrDefault(Function(z) z.Key = "amount").Value))
                                 Next
@@ -1542,7 +1547,7 @@ Public Class SessionBasket
                     res.Close()
                     res = Nothing
 
-                    cache.Insert(key, cards, New CreatePolicy(1440, True), True, False)
+                    cache.Insert(key, cards, New CreatePolicy(2880, True), True, False)
 
                 Catch ex As Exception
                     Throw New Exception("Populate Cache Error", ex)
@@ -1558,5 +1563,76 @@ Public Class SessionBasket
 
         Web.HttpContext.Current.Items("BitPayGiftCards") = cards
         Return cards
+    End Function
+
+    Public Shared Function GetTransferFee(ProfileID As Integer, speed As Integer) As Dictionary(Of String, Decimal)
+        Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & ProfileID)(0)
+        Dim output As New Dictionary(Of String, Decimal)
+
+        Select Case Profile("type")
+            Case 1 'wallet to wallet
+                output.Item("ExchangeFee") = 0 + (speed * 0.5)
+                Dim gasPrice As Decimal = Math.Floor(SessionBasket.RecommendedGasPrice * 100) / 100
+                output.Item("NetworkFee") = gasPrice * If(Common.ConvertBoolean(Profile("useIntermediate")), 3, 2)
+                output.Item("MinFee") = 2
+            Case Else
+                Dim addFee As Decimal = If(Profile("type") = 4, 3, 0) 'bitpay needs padding
+
+                output.Item("ExchangeFee") = SessionBasket.CurrentVisitor.ActiveCustomer.ExchangeFee + (speed * 0.5) + addFee
+                output.Item("NetworkFee") = If(Val(Profile("exchangeSplit").ToString) = 0, 2, Val(Profile("exchangeSplit").ToString) * 2) + If(Profile("type") = 4, 10, 0) 'bitpay needs padding
+                output.Item("MinFee") = If(Common.ConvertBoolean(Profile("useIntermediate")), 7, 6)
+        End Select
+
+        If Common.ConvertBoolean(Profile("autoReplinish")) Then
+            Dim usdAmount As Decimal = SessionBasket.ReplenishmentNeeded(Profile("type"), Profile("destinationWallet"))
+
+            If usdAmount > 0 Then
+                output.Item("ReplenishAmount") = usdAmount
+                output.Item("NetworkFee") = output.Item("NetworkFee") + usdAmount
+            Else
+                output.Item("ReplenishAmount") = 0
+            End If
+        Else
+            output.Item("ReplenishAmount") = 0
+        End If
+
+        Return output
+    End Function
+
+    Public Shared Function ProcessingState(State As GlobalStaffingCrypto.ExchangeTaskState) As String
+        Select Case State
+            Case GlobalStaffingCrypto.ExchangeTaskState.New
+                Return "<div class='progress'><div Class='progress-bar' style='width:5%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Transfer Started</span>"
+            Case GlobalStaffingCrypto.ExchangeTaskState.PreparingIntermediate
+                Return "<div class='progress'><div Class='progress-bar' style='width:10%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Preparing Wallet</span>"
+            Case GlobalStaffingCrypto.ExchangeTaskState.PreparingDone
+                Return "<div class='progress'><div Class='progress-bar' style='width:15%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Preparing Transfer</span>"
+            Case GlobalStaffingCrypto.ExchangeTaskState.ReadyForWalletTransfer
+                Return "<div class='progress'><div Class='progress-bar' style='width:20%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Transferring to Wallet</span>"
+            Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWallet
+                Return "<div class='progress'><div Class='progress-bar' style='width:30%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Confirming Transfer</span>"
+            Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWalletNetConfirmed
+                Return "<div class='progress'><div Class='progress-bar' style='width:40%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Transferring to Exchange</span>"
+            Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToExchange
+                Return "<div class='progress'><div Class='progress-bar' style='width:50%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Exchanging</span>"
+            Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDone
+                Return "<div class='progress'><div Class='progress-bar' style='width:60%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Withdrawing from Exchange</span>"
+            Case GlobalStaffingCrypto.ExchangeTaskState.WitdrawnFromExchange, GlobalStaffingCrypto.ExchangeTaskState.AwaitingConsolidation, GlobalStaffingCrypto.ExchangeTaskState.AwaitingMoneyAtBankWithdrawalExchange
+                Return "<div class='progress'><div Class='progress-bar' style='width:70%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Withdrawing from Exchange</span>"
+            Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
+                Return "<div class='progress'><div Class='progress-bar' style='width:80%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Waiting to Withdraw to Bank</span>"
+            Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDoneOnBankWithdrawalExchange, GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated
+                Return "<div class='progress'><div Class='progress-bar' style='width:90%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Withdrawing to Bank</span>"
+            Case GlobalStaffingCrypto.ExchangeTaskState.Complete
+                Return "<div class='progress'><div Class='progress-bar' style='width:95%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Completing Transfer</span>"
+            Case GlobalStaffingCrypto.ExchangeTaskState.FinalSendingFromImmediate
+                Return "<div class='progress'><div Class='progress-bar' style='width:95%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Completing Transfer</span>"
+            Case GlobalStaffingCrypto.ExchangeTaskState.Cancelled
+                Return "Cancelled"
+            Case Else
+                Return "unknown"
+                'Return "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop()'>Cancelled</a>"
+
+        End Select
     End Function
 End Class
