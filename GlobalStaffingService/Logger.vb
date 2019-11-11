@@ -26,8 +26,9 @@
             Dim msg As String = e.Message 'e.ToString()
             Dim ex = e
             While ex.InnerException IsNot Nothing
-                msg += vbCrLf
-                msg += ex.InnerException.Message
+                If ex.InnerException.Message.StartsWith("Need to replenish eth for replenishment source") Then
+                    msg = ex.InnerException.Message
+                End If
                 ex = ex.InnerException
             End While
             msg = Text.RegularExpressions.Regex.Replace(msg, "\[[\d\.,\s]+\]", "[***]")
