@@ -678,6 +678,8 @@ Public Class Profiles
             End If
             If Val(TypeID) = 4 Then 'wallet / bitpay
                 If CoinCode.ToLower <> "btc" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only BTC allowed with Bitpay"})
+            ElseIf Val(typeid) = 5 Then 'wallet / withdrawal
+                If CoinCode.ToLower <> "usdc" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only USDC allowed with withdrawal"})
             End If
             If Wallet <> "" AndAlso Wallet.Contains("...") = False AndAlso TypeID <> "5" Then
                 If TypeID = 4 AndAlso Request.Form("txtWalletAmazonCard") <> "" Then
