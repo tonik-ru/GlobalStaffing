@@ -30,45 +30,53 @@ Public Class ScheduleHandler
             If S.NextTransaction <= Now Then
                 Dim P = Profiles.FirstOrDefault(Function(x) x.ID = S.ProfileID)
                 If P IsNot Nothing Then
-                    'Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.CoinCode)
-                    'If coin Is Nothing Then Return
+                    Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.CoinCode)
+                    If coin Is Nothing Then Return
+                    Dim balance As Decimal = 0
+                    If P.Type = 1 Then
+                        balance = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, FiatCode, Await Crypto.GetBalanceAsync(P.toAddress, coin).ConfigureAwait(False)).ConfigureAwait(False)
+                    End If
                     'If coin.Decimals < 0 Then
                     '    Await GlobalStaffingCrypto.Crypto.GetCoinDecimalsAsync(coin)
                     'End If
 
-                    Dim pList As New List(Of SqlParameter)
-                    pList.Add(New SqlParameter("@id", -1))
-                    pList.Add(New SqlParameter("@customerID", CustomerID))
-                    pList.Add(New SqlParameter("@fromWallet", IncomingAddress))
-                    pList.Add(New SqlParameter("@toWallet", P.toAddress))
-                    pList.Add(New SqlParameter("@fromCoinCode", S.CoinCode))
-                    pList.Add(New SqlParameter("@toCoinCode", P.toCoinCode))
-                    pList.Add(New SqlParameter("@fromAmountFiat", S.Amount))
-                    pList.Add(New SqlParameter("@type", S.TransactionType))
-                    pList.Add(New SqlParameter("@confirmStatus", 1))
-                    pList.Add(New SqlParameter("@confirmDate", Now))
-                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                    Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
-                    Dim txID As Integer = dt.Rows(0)("id")
+                    If P.Type > 1 OrElse balance >= S.Amount Then
+
+                        Dim pList As New List(Of SqlParameter)
+                        pList.Add(New SqlParameter("@id", -1))
+                        pList.Add(New SqlParameter("@customerID", CustomerID))
+                        pList.Add(New SqlParameter("@destinationProfileID", S.ProfileID))
+                        pList.Add(New SqlParameter("@fromWallet", IncomingAddress))
+                        pList.Add(New SqlParameter("@toWallet", P.toAddress))
+                        pList.Add(New SqlParameter("@fromCoinCode", S.CoinCode))
+                        pList.Add(New SqlParameter("@toCoinCode", P.toCoinCode))
+                        pList.Add(New SqlParameter("@fromAmountFiat", S.Amount))
+                        pList.Add(New SqlParameter("@type", S.TransactionType))
+                        pList.Add(New SqlParameter("@confirmStatus", 1))
+                        pList.Add(New SqlParameter("@confirmDate", Now))
+                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                        Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                        Dim txID As Integer = dt.Rows(0)("id")
 
 
-                    'Dim bal = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, coin)
-                    'Dim balance As Decimal = CDec(bal) / CDec(Math.Pow(10, coin.Decimals))
-                    'Dim ethBalance As Decimal
-                    'If coin.CoinCode <> "eth" Then
-                    '    bal = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, ethcoin)
-                    '    ethBalance = CDec(bal) / CDec(Math.Pow(10, ethcoin.Decimals))
-                    'Else
-                    '    ethBalance = balance
-                    'End If
-                    'Dim amount = S.Amount
-                    'Dim estimateFee = CDec((Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(P.toAddress, coin, amount).ConfigureAwait(False)))
-                    'If coin.CoinCode = "eth" Then
-                    '    amount += estimateFee
-                    'End If
-                    'If balance >= amount AndAlso ethBalance >= estimateFee Then
+                        'Dim bal = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, coin)
+                        'Dim balance As Decimal = CDec(bal) / CDec(Math.Pow(10, coin.Decimals))
+                        'Dim ethBalance As Decimal
+                        'If coin.CoinCode <> "eth" Then
+                        '    bal = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, ethcoin)
+                        '    ethBalance = CDec(bal) / CDec(Math.Pow(10, ethcoin.Decimals))
+                        'Else
+                        '    ethBalance = balance
+                        'End If
+                        'Dim amount = S.Amount
+                        'Dim estimateFee = CDec((Await GlobalStaffingCrypto.Crypto.GetEstimateTransactionFeeAsync(P.toAddress, coin, amount).ConfigureAwait(False)))
+                        'If coin.CoinCode = "eth" Then
+                        '    amount += estimateFee
+                        'End If
+                        'If balance >= amount AndAlso ethBalance >= estimateFee Then
 
-                    'End If
+                        'End If
+                    End If
                 End If
             End If
         Catch ex As Exception

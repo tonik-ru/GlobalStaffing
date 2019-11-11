@@ -24,6 +24,12 @@
            e.Message.IndexOf("An unsecured or incorrectly secured fault", StringComparison.InvariantCultureIgnoreCase) < 0 Then
 
             Dim msg As String = e.Message 'e.ToString()
+            Dim ex = e
+            While ex.InnerException IsNot Nothing
+                msg += vbCrLf
+                msg += ex.InnerException.Message
+                ex = ex.InnerException
+            End While
             msg = Text.RegularExpressions.Regex.Replace(msg, "\[[\d\.,\s]+\]", "[***]")
             SyncLock lock
                 Dim rows = errorCache.Select($"loc='{where.Replace("'", "''")}' and msg='{msg.Replace("'", "''")}'")
