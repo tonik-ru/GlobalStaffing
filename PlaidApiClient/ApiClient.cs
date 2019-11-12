@@ -155,10 +155,10 @@ namespace PlaidApiClient
             if (res.IsSuccessful)
                 return res.Data;
 
-            var err = client.Deserialize<ErrorResponse>(res);
-            if (err.Data != null)
-                throw new ApplicationException($"Error code: {err.Data.error_code}, Message: {err.Data.error_message}");
-            throw new ApplicationException(res.Content);
+            //var err = client.Deserialize<ErrorResponse>(res);
+            //if (err.Data != null)
+            //    throw new ApplicationException($"Error code: {err.Data.error_code}, Message: {err.Data.error_message}");
+            throw new ApplicationException($"Response code: {res.StatusCode} {res.Content}");
         }
 
         protected async Task<T> ExecuteRequestAsync<T>(IRestRequest req) where T : new()
@@ -167,10 +167,10 @@ namespace PlaidApiClient
             if (res.IsSuccessful)
                 return res.Data;
 
-            var err = client.Deserialize<ErrorResponse>(res);
-            if (err.Data != null)
-                throw new ApplicationException($"Error code: {err.Data.error_code}, Message: {err.Data.error_message}");
-            throw new ApplicationException(res.Content);
+            //var err = client.Deserialize<ErrorResponse>(res);
+            //if (err.Data != null)
+            //    throw new ApplicationException($"Error code: {err.Data.error_code}, Message: {err.Data.error_message}");
+            throw new ApplicationException($"Response code: {res.StatusCode} {res.Content}");
         }
     }
 }

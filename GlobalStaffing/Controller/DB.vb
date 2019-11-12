@@ -3,75 +3,125 @@ Imports System.Threading.Tasks
 
 Public Class DB
     Public Shared Function ExecuteDT(CN As SqlConnection, text As String, params As SqlParameter()) As DataTable
-        Dim CM As New SqlCommand(text, CN)
-        CM.CommandType = CommandType.StoredProcedure
-        If params IsNot Nothing Then CM.Parameters.AddRange(params)
-
-        Dim DA As New SqlDataAdapter(CM)
-        Dim DT As New DataTable
-        DA.Fill(DT)
-        CN.Close()
-
-        Return DT
-    End Function
-
-    Public Shared Async Function ExecuteDTAsync(CN As SqlConnection, text As String, params As SqlParameter()) As Task(Of DataTable)
-        Dim CM As New SqlCommand(text, CN)
-        CM.CommandType = CommandType.StoredProcedure
-        If params IsNot Nothing Then CM.Parameters.AddRange(params)
-
-        Dim DA As New SqlDataAdapter(CM)
-        Dim DT As New DataTable
-        Await Task.Run(Sub()
-                           DA.Fill(DT)
-                       End Sub).ConfigureAwait(False)
-        CN.Close()
-
-        Return DT
-    End Function
-
-    Public Shared Function ExecuteDS(CN As SqlConnection, text As String, params As SqlParameter()) As DataSet
-        Dim CM As New SqlCommand(text, CN)
-        CM.CommandType = CommandType.StoredProcedure
-        If params IsNot Nothing Then CM.Parameters.AddRange(params)
-
-        Dim DA As New SqlDataAdapter(CM)
-        Dim DS As New DataSet
-        DA.Fill(DS)
-        CN.Close()
-
-        Return DS
-    End Function
-
-    Public Shared Async Function ExecuteDSAsync(CN As SqlConnection, text As String, params As SqlParameter()) As Task(Of DataSet)
-        Dim CM As New SqlCommand(text, CN)
-        CM.CommandType = CommandType.StoredProcedure
-        If params IsNot Nothing Then CM.Parameters.AddRange(params)
-
-        Dim DA As New SqlDataAdapter(CM)
-        Dim DS As New DataSet
-
-        Await Task.Run(Sub()
-                           DA.Fill(DS)
-                       End Sub).ConfigureAwait(False)
-
-        CN.Close()
-
-        Return DS
-    End Function
-
-    Public Shared Async Function ExecuteAsync(CN As SqlConnection, text As String, params As SqlParameter()) As Task(Of Integer)
-        If CN.State <> ConnectionState.Open Then
-            Await CN.OpenAsync().ConfigureAwait(False)
-        End If
+        Dim err As Exception = Nothing
         Try
             Dim CM As New SqlCommand(text, CN)
             CM.CommandType = CommandType.StoredProcedure
             If params IsNot Nothing Then CM.Parameters.AddRange(params)
-            Return Await CM.ExecuteNonQueryAsync().ConfigureAwait(False)
-        Finally
+
+            Dim DA As New SqlDataAdapter(CM)
+            Dim DT As New DataTable
+            DA.Fill(DT)
             CN.Close()
+
+            Return DT
+        Catch ex As Exception
+            err = ex
         End Try
+        Dim pText As String = ""
+        If params IsNot Nothing AndAlso params.Length > 0 Then
+            pText = String.Join(",", params.Select(Function(x) x.ParameterName & "=" & x.Value.ToString()))
+        End If
+        Throw New Exception("SqlError: " + text + pText, err)
+    End Function
+
+    Public Shared Async Function ExecuteDTAsync(CN As SqlConnection, text As String, params As SqlParameter()) As Task(Of DataTable)
+        Dim err As Exception = Nothing
+        Try
+            Dim CM As New SqlCommand(text, CN)
+            CM.CommandType = CommandType.StoredProcedure
+            If params IsNot Nothing Then CM.Parameters.AddRange(params)
+
+            Dim DA As New SqlDataAdapter(CM)
+            Dim DT As New DataTable
+            Await Task.Run(Sub()
+                               DA.Fill(DT)
+                           End Sub).ConfigureAwait(False)
+            CN.Close()
+
+            Return DT
+        Catch ex As Exception
+            err = ex
+        End Try
+        Dim pText As String = ""
+        If params IsNot Nothing AndAlso params.Length > 0 Then
+            pText = String.Join(",", params.Select(Function(x) x.ParameterName & "=" & x.Value.ToString()))
+        End If
+        Throw New Exception("SqlError: " + text + pText, err)
+    End Function
+
+    Public Shared Function ExecuteDS(CN As SqlConnection, text As String, params As SqlParameter()) As DataSet
+        Dim err As Exception = Nothing
+        Try
+            Dim CM As New SqlCommand(text, CN)
+            CM.CommandType = CommandType.StoredProcedure
+            If params IsNot Nothing Then CM.Parameters.AddRange(params)
+
+            Dim DA As New SqlDataAdapter(CM)
+            Dim DS As New DataSet
+            DA.Fill(DS)
+            CN.Close()
+
+            Return DS
+        Catch ex As Exception
+            err = ex
+        End Try
+        Dim pText As String = ""
+        If params IsNot Nothing AndAlso params.Length > 0 Then
+            pText = String.Join(",", params.Select(Function(x) x.ParameterName & "=" & x.Value.ToString()))
+        End If
+        Throw New Exception("SqlError: " + text + pText, err)
+    End Function
+
+    Public Shared Async Function ExecuteDSAsync(CN As SqlConnection, text As String, params As SqlParameter()) As Task(Of DataSet)
+        Dim err As Exception = Nothing
+        Try
+            Dim CM As New SqlCommand(text, CN)
+            CM.CommandType = CommandType.StoredProcedure
+            If params IsNot Nothing Then CM.Parameters.AddRange(params)
+
+            Dim DA As New SqlDataAdapter(CM)
+            Dim DS As New DataSet
+
+            Await Task.Run(Sub()
+                               DA.Fill(DS)
+                           End Sub).ConfigureAwait(False)
+
+            CN.Close()
+
+            Return DS
+        Catch ex As Exception
+            err = ex
+        End Try
+        Dim pText As String = ""
+        If params IsNot Nothing AndAlso params.Length > 0 Then
+            pText = String.Join(",", params.Select(Function(x) x.ParameterName & "=" & x.Value.ToString()))
+        End If
+        Throw New Exception("SqlError: " + text + pText, err)
+    End Function
+
+    Public Shared Async Function ExecuteAsync(CN As SqlConnection, text As String, params As SqlParameter()) As Task(Of Integer)
+        Dim err As Exception = Nothing
+        Try
+            If CN.State <> ConnectionState.Open Then
+                Await CN.OpenAsync().ConfigureAwait(False)
+            End If
+            Try
+                Dim CM As New SqlCommand(text, CN)
+                CM.CommandType = CommandType.StoredProcedure
+                If params IsNot Nothing Then CM.Parameters.AddRange(params)
+                Return Await CM.ExecuteNonQueryAsync().ConfigureAwait(False)
+            Finally
+                CN.Close()
+            End Try
+        Catch ex As Exception
+            err = ex
+        End Try
+        Dim pText As String = ""
+        If params IsNot Nothing AndAlso params.Length > 0 Then
+            pText = String.Join(",", params.Select(Function(x) x.ParameterName & "=" & x.Value.ToString()))
+        End If
+        Throw New Exception("SqlError: " + text + pText, err)
     End Function
 
     Public Shared Function ConvertToString(CM As SqlCommand) As String
