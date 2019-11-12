@@ -1340,6 +1340,48 @@ Public Class SessionBasket
         Return DT
     End Function
 
+    Public Shared Function PendingRefunds() As Dictionary(Of String, Decimal)
+        Dim key As String = "PendingRefund"
+
+        Dim output As Dictionary(Of String, Decimal) = CType(Web.HttpContext.Current.Items(key), Dictionary(Of String, Decimal))
+        If output IsNot Nothing Then
+            Return output
+        End If
+
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+
+        output = CType(cache.Retrieve(key, False), Dictionary(Of String, Decimal))
+
+        If output Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
+                    output = New Dictionary(Of String, Decimal)
+
+                    For Each item In ec.GetChangeBalances
+                        output.Add(item.Address, item.Balance)
+                    Next
+
+                    cache.Insert(key, output, New CreatePolicy(360, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                output = CType(PollForCachedObj(key), Dictionary(Of String, Decimal))
+            Catch ex As Exception
+                Throw New Exception("Error getting PendingRefunds", ex)
+            End Try
+        End If
+
+        Web.HttpContext.Current.Items(key) = output
+        Return output
+    End Function
+
     Public Shared Function RefreshProxyList() As Boolean
         Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
         Dim res As TokensExchangeService.ListCarouselAccountsResult = ec.ListCarouselAccounts

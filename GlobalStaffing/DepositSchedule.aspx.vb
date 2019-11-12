@@ -268,6 +268,10 @@ Public Class DepositSchedule
                 toBankName = parts(1)
             End If
 
+            If toType = "2" Then 'wallet
+                toBankName = "USDC"
+            End If
+
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", ID))
             params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
@@ -594,6 +598,12 @@ Public Class DepositSchedule
             End Try
         End If
 
+        Dim tempWallet As String
+        If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
+            tempWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet
+        Else
+            tempWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet
+        End If
 
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
@@ -627,10 +637,10 @@ Public Class DepositSchedule
         html.Append("</div>")
         html.Append("</div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'></label><div class='col-sm-9'>")
-        html.Append("<select id='cboTo' name='cboTo' class='form-control mr-1' " & If(R("toType").ToString <> "3", "disabled", "") & ">")
+        html.Append("<select id='cboTo' name='cboTo' class='form-control mr-1' " & If(R("toType").ToString <> "3", "disabled style='display:none;'", "") & ">")
         html.Append(toBanks)
         html.Append("</select>")
-        html.Append("<input id='txtWallet' name='txtWallet' class='form-control' placeholder='Wallet Address' disabled style='display:none;' />")
+        html.Append("<input id='txtWallet' name='txtWallet' value='" & tempWallet & "' class='form-control' readonly placeholder='Wallet Address' " & If(R("toType").ToString <> "2", "disabled style='display:none;' ", "") & "/>")
         html.Append("</div></div>")
         html.Append("</div>") 'end dynamicLoad
 
@@ -669,9 +679,8 @@ Public Class DepositSchedule
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
 
-
         For Each aR In RP.GetChildRows("Account")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & aR("name").ToString & " " & aR("mask").ToString & "</label><div class='col-sm-9'> <input id='txtPlaidAccount" & aR("id") & "' name='txtPlaidAccount" & aR("id") & "' class='form-control' placeholder='Account Mask' value='" & aR("maskCustom").ToString & "' /> </div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-5 col-form-label'>" & aR("name").ToString & " " & aR("mask").ToString & "</label><div class='col-sm-7'> <input id='txtPlaidAccount" & aR("id") & "' name='txtPlaidAccount" & aR("id") & "' class='form-control' placeholder='SendWyre Mask' value='" & aR("maskCustom").ToString & "' /> </div></div>")
         Next
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -755,11 +764,14 @@ Public Class DepositSchedule
                     Else
                         accounts &= If(accounts.Length = 0, "", " / ") & aR("mask").ToString
                     End If
+                    If accounts.Length > 25 Then
+                        accounts = Left(accounts, 25) & "..."
+                    End If
                 Next
 
                 html.Append("<tr Class=""gridRow"">" &
                 "                <td class='nowrap'>" & rP("institutionName").ToString & "</td>" &
-                "                <td class='nowrap' data-tooltip='" & accounts & "'>" & rP.GetChildRows("Account").Count & "</td>" &
+                "                <td class='nowrap'>" & accounts & "</td>" &
                 "                <td class='nowrap text-right' style='padding-right:0;'><a href='javascript:void(0)' class='text-default' onclick=""gridEditRow(this, 'plaidEdit" & ID & "-" & rP("id") & "',0,600,'" & chainFunctionCall & "')""><svg class='icon-pencil-square-o' style='width:20px; height:20px;'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a></td>" &
                 "                <td class='nowrap text-right'><a href='javascript:void(0)' onclick=""gridRowRemove(this, 'plaid" & rP("id") & "')""><svg class='icon-trash-o text-danger' style='width:20px; height:20px;'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg></a></td>" &
                 "           </tr>")

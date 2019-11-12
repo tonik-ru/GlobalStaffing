@@ -208,16 +208,23 @@ Public Class Transactions
         Dim totalMoney As Decimal
         Dim totalMoney2 As Decimal
         Dim totalTransactions As Integer
+        Dim pendingRefund As Decimal
+
+        Try
+            pendingRefund = SessionBasket.PendingRefunds.FirstOrDefault(Function(x) x.Key = SessionBasket.CurrentVisitor.ActiveCustomer.RefundWallet).Value
+        Catch
+        End Try
 
 
         html.AppendLine("<div class='trans_resultsHead'>")
+        html.Append("<div class='trans_resLine left'><span><span class='muted'>Transactions</span> ~totalTransactions~</span></div>")
         Select Case Request.Params("type")
             Case 1 'schedule 
                 html.Append("<div class='trans_resLine left'><span><span class='muted'>Total</span> ~totalMoney~</span></div>")
             Case 2 'transactions
-                html.Append("<div class='trans_resLine left'><span><span class='muted'>Credits</span> ~totalCredits~</span></div><div class='trans_resLine left'><span><span class='muted'>Debits</span> ~totalDebits~</span></div>")
+                html.Append("<div class='trans_resLine left'><span><span class='muted'>Credits</span> ~totalCredits~</span></div><div class='trans_resLine left'><span><span class='muted'>Debits</span> ~totalDebits~</span><span></div>")
+                html.Append("<div class='trans_resLine left'><span><span class='muted'>Pending Refund</span>" & FormatCurrency(pendingRefund) & "</span></div>")
         End Select
-        html.Append("<div class='trans_resLine left'><span><span class='muted'>Transactions</span> ~totalTransactions~</span></div>")
         html.Append("<div class='trans_resLine right'><a href=""javascript:void(download('" & Request.Params("type") & "'))"" class='btn btn-secondary btn-sm black wire downloadCSV'>Download</a></div>")
         html.AppendLine("</div>")
 
@@ -322,6 +329,8 @@ Public Class Transactions
                     Dim status As String
 
                     Dim inputNeeded As Boolean = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
+                    Dim inputResetNeeded As Boolean = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString <> "" AndAlso R("lastError").ToString <> ""
+
                     If CDate(R("createDate")) > Now Then
                         status = "Scheduled"
                         inputNeeded = True
@@ -335,6 +344,10 @@ Public Class Transactions
                     If R("lastError").ToString <> "" Then
                         status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
                     End If
+                    If inputResetNeeded Then '
+                        status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusReset(" & R("id") & ")'>Reset Input</a>"
+                    End If
+
 
                     If Common.ConvertInteger(R("confirmStatus")) = 2 Then 'complete
                         If R("publicInvoiceStatus").ToString = "error" OrElse R("salesInvoiceStatus").ToString = "error" OrElse R("privateInvoiceStatus").ToString = "error" Then
@@ -598,6 +611,16 @@ Public Class Transactions
                         params.Add(New SqlParameter("@withdrawInvoiceID", Request.Params("inputID")))
                         params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
 
+                        DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+
+                        Controls.Clear()
+                        Response.Clear()
+                    Case "resetInvoiceID"
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@id", Request.Params("tID")))
+                        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                        params.Add(New SqlParameter("@withdrawInvoiceID", ""))
+                        params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
 
                         DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
 

@@ -104,6 +104,12 @@
   <wsdl:message name="ITokensExchangeService_FindTaskByRefundTransactionId_OutputMessage">
     <wsdl:part name="parameters" element="tns:FindTaskByRefundTransactionIdResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetChangeBalances_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetChangeBalances" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetChangeBalances_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetChangeBalancesResponse" />
+  </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
@@ -152,6 +158,10 @@
     <wsdl:operation name="FindTaskByRefundTransactionId">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/FindTaskByRefundTransactionId" message="tns:ITokensExchangeService_FindTaskByRefundTransactionId_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/FindTaskByRefundTransactionIdResponse" message="tns:ITokensExchangeService_FindTaskByRefundTransactionId_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="GetChangeBalances">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetChangeBalances" message="tns:ITokensExchangeService_GetChangeBalances_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetChangeBalancesResponse" message="tns:ITokensExchangeService_GetChangeBalances_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpsBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -258,6 +268,15 @@
     </wsdl:operation>
     <wsdl:operation name="FindTaskByRefundTransactionId">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/FindTaskByRefundTransactionId" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetChangeBalances">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetChangeBalances" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

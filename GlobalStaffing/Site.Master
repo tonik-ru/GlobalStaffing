@@ -182,8 +182,7 @@
                                 <a runat="server" class="dropdown-item" href="~/Recipient">Recipients</a>
                                 <a runat="server" class="dropdown-item" href="~/Profile/Vendor">Expense Profiles</a>
                                 <a runat="server" class="dropdown-item" href="~/Profile/Income">Income Profiles</a>
-                                <a runat="server" class="dropdown-item" href="~/Schedule">Schedules</a>
-                                <a runat="server" class="dropdown-item" href="~/DepositSchedule">Deposits</a>
+                                <a runat="server" class="dropdown-item" href="~/DepositSchedule">Recurring Deposits</a>
                             </div>
                         </div>
                         <div class="nav_item">
@@ -194,6 +193,7 @@
                             <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
                                 <a runat="server" class="dropdown-item" href="~/Transfer">Vendor Transfer</a>
                                 <a runat="server" class="dropdown-item" href="~/GiftCards">Gift Card</a>
+                                <a runat="server" class="dropdown-item" href="~/Schedule">Schedules</a>
                             </div>
                         </div>
                     </nav>

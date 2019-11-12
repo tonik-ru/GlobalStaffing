@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Scheduled Deposits" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="DepositSchedule.aspx.vb" Inherits="GlobalStaffing.DepositSchedule" %>
+﻿<%@ Page Title="Recurring Deposits" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="DepositSchedule.aspx.vb" Inherits="GlobalStaffing.DepositSchedule" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
 
@@ -15,14 +15,14 @@
         <div class="switch_tabs_component">
             <div class="switch_tabs">
                 <a class="switch_tab <%=If(hTabActive.Value = "Deposits", "active", "")%>" data-id="sw_Deposits" href="javascript:void(search(1))">Deposits</a>
-                <a class="switch_tab <%=If(hTabActive.Value = "Links", "active", "")%>" data-id="sw_Links" href="javascript:void(search(2))">Links</a>
+                <a class="switch_tab <%=If(hTabActive.Value = "Links", "active", "")%>" data-id="sw_Links" href="javascript:void(search(2))">Banks</a>
             </div>
 
             <div Class="grid_regular borderRadius shadow-normal">
                 <div class="switch_tabs_content">
                     <div id="sw_Links" class="switch_tab_box <%=If(hTabActive.Value = "Links", "active", "")%>">
                         <div class="title-withbtn">
-                            <h2>Links</h2>
+                            <h2>Banks</h2>
                             <a href="javascript:void(0)" id="butAddNewLink" onclick="gridEditRow(this, 'link-1', 0, 980);" data-title="Add Link" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Link</a>
                         </div>
                         <div id="divResultLinks" class="trans_results"></div>

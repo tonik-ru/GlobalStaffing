@@ -213,7 +213,7 @@ Public Class Login
     End Sub
     Private Sub lnkCompany_Click(sender As Object, e As EventArgs) Handles lnkCompany.Click
         Try
-            If SessionBasket.CurrentVisitor.Customers Is Nothing Then
+            If SessionBasket.CurrentVisitor.Customers Is Nothing AndAlso SessionBasket.CurrentVisitor.User Is Nothing Then
                 Response.Redirect("~/Login", True)
                 Exit Sub
             End If

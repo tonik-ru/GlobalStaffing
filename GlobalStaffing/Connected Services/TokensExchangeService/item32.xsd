@@ -162,4 +162,16 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+  <xs:element name="GetChangeBalances">
+    <xs:complexType>
+      <xs:sequence />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetChangeBalancesResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q17="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="GetChangeBalancesResult" nillable="true" type="q17:ArrayOfChangeBalance" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

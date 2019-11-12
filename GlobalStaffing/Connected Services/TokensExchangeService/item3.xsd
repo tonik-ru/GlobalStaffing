@@ -16,6 +16,7 @@
       <xs:element minOccurs="0" name="ExchangeApiKey" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ExchangeApiSecret" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ExchangeProxy" nillable="true" type="tns:ProxyAccount" />
+      <xs:element minOccurs="0" name="ExchangeRule" nillable="true" type="tns:ExchangeRule" />
       <xs:element minOccurs="0" name="FromAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="InputCoin" type="tns:Asset" />
       <xs:element minOccurs="0" name="InputContractAddress" nillable="true" type="xs:string" />
@@ -69,6 +70,14 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="ProxyAccount" nillable="true" type="tns:ProxyAccount" />
+  <xs:complexType name="ExchangeRule">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="MaxOrderDepthPercent" type="xs:double" />
+      <xs:element minOccurs="0" name="MaxOrderVolume" type="xs:double" />
+      <xs:element minOccurs="0" name="StopLossPercent" type="xs:double" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ExchangeRule" nillable="true" type="tns:ExchangeRule" />
   <xs:simpleType name="Asset">
     <xs:restriction base="xs:string">
       <xs:enumeration value="None" />
@@ -185,6 +194,7 @@
       <xs:element minOccurs="0" name="ResumeWaitFor" type="tns:ResumeWaitFor" />
       <xs:element minOccurs="0" name="SentAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="State" type="tns:ExchangeTaskState" />
+      <xs:element minOccurs="0" name="WalletTxId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Withdrawal" nillable="true" type="tns:WithdrawInfo" />
       <xs:element minOccurs="0" name="WithdrawalToBank" nillable="true" type="tns:WithdrawInfo" />
     </xs:sequence>
@@ -298,6 +308,7 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
       <xs:element minOccurs="0" name="CurrencyCode" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Data" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Date" type="xs:dateTime" />
       <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="WithdrawStatus" type="tns:WithdrawStatus" />
@@ -486,4 +497,20 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="WithdrawFundsResult" nillable="true" type="tns:WithdrawFundsResult" />
+  <xs:complexType name="ArrayOfChangeBalance">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="ChangeBalance" nillable="true" type="tns:ChangeBalance" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfChangeBalance" nillable="true" type="tns:ArrayOfChangeBalance" />
+  <xs:complexType name="ChangeBalance">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Address" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ApiKey" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Asset" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Balance" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Exchange" type="tns:Exchange" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ChangeBalance" nillable="true" type="tns:ChangeBalance" />
 </xs:schema>

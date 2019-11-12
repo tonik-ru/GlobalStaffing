@@ -130,6 +130,25 @@
             });*/
         }
 
+        function transStatusReset(id) {
+                head.ready(["jquery"], function () {
+                    $.ajax({
+                        type: "POST",
+                        url: window.location.pathname + "?action=resetInvoiceID&tID=" + id,
+                        success: function (data) {
+                            overlayBoxClose();
+                            search(2);
+                        },
+                        error: function (data) {
+                            overlayBoxClose();
+                            loading ? loading.classList.remove("visible") : void 0;
+                            var errorData = JSON.parse(data.responseText);
+                            ajaxErrorSingle(errorData,true);
+                        }
+                    });
+                });
+        }
+
         function transStatusPop(id) {
             var content = "<div class='editModuleBody'><input placeholder='Invoice ID' id='transPopInvoiceID' class='form-control transPopInvoiceID' /></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='transPopInvIDSend("+id+")' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
             overlayBox.setup({

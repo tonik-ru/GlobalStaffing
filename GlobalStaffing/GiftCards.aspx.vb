@@ -165,8 +165,8 @@ Public Class GiftCards
             params.Add(New SqlParameter("@Type", 4))
             params.Add(New SqlParameter("@destinationWallet", "card:" & Request.Params("hcard")))
             params.Add(New SqlParameter("@toCoinCode", "BTC"))
-            params.Add(New SqlParameter("@useIntermediate", 1)) 'confirm
-            params.Add(New SqlParameter("@autoReplinish", 0)) 'confirm
+            params.Add(New SqlParameter("@useIntermediate", 1))
+            params.Add(New SqlParameter("@autoReplinish", 0))
             params.Add(New SqlParameter("@versionStamp", DBNull.Value))
 
             DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
@@ -352,7 +352,7 @@ Public Class GiftCards
             Dim ExchangeID As TokensExchangeService.Exchange = Common.ConvertInteger(R("withdrawExchangeID"))
 
             html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
-                    "                <td>" & R("createDate") & "</td>" &
+                    "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & status & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
