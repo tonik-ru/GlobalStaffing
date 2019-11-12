@@ -66,6 +66,7 @@ Public MustInherit Class HandlerBase
     Protected Sub Init(R As DataRow)
 
         CustomerID = GlobalStaffing.Common.ConvertInteger(R("id"))
+        IntermediateSegmentID = GlobalStaffing.Common.ConvertInteger(R("IntermediateSegmentID"))
         'Name = GlobalStaffing.Common.ConvertString(R("name"))
         IncomingAddress = GlobalStaffing.Common.ConvertString(R("entryWallet"))
         PrivateKeyID = GlobalStaffing.Common.ConvertString(R("privateKeyID"))
@@ -97,6 +98,7 @@ Public MustInherit Class HandlerBase
     Protected MustOverride Async Function RunAsync() As Task
 
     Property CustomerID As Integer
+    Property IntermediateSegmentID As Integer
     'Property Name As String
     Property IncomingAddress As String
 

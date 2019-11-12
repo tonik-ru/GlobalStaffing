@@ -235,7 +235,7 @@ Public Class PendingTransactionHandler
                         WithdrawToBank = False
                         destAddress = Nothing
                     End If
-                    Dim result = Await Crypto.Exchange(T.fromAddress, PrivateKey, T.toAddress, fromCoin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, CustomerID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID).ConfigureAwait(False)
+                    Dim result = Await Crypto.Exchange(T.fromAddress, PrivateKey, T.toAddress, fromCoin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, IntermediateSegmentID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID).ConfigureAwait(False)
                     pList.Add(New SqlParameter("@exchangeTicketID", result.TaskID))
                 End If
 
@@ -733,7 +733,7 @@ Public Class PendingTransactionHandler
                                     WithdrawToBank = False
                                     destAddress = Nothing
                                 End If
-                                Dim result = Await Crypto.Exchange(ip.entryWallet, ip.privateKey, destAddress, coin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, CustomerID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID).ConfigureAwait(False)
+                                Dim result = Await Crypto.Exchange(ip.entryWallet, ip.privateKey, destAddress, coin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, IntermediateSegmentID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID).ConfigureAwait(False)
 
                                 pList.Add(New SqlParameter("@fromAmount", amount))
                                 pList.Add(New SqlParameter("@exchangeTicketID", result.TaskID))

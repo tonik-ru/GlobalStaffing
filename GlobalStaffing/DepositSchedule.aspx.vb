@@ -335,7 +335,7 @@ Public Class DepositSchedule
                     End If
                 End If
 
-                Dim temp As IStorageKey = vault.AddString(SecretKey)
+                Dim temp As IStorageKey = vault.AddString(SecretKey.Trim)
                 SecretKey = temp.EncodedKey
             End If
 
@@ -346,10 +346,10 @@ Public Class DepositSchedule
             Else
                 params.Add(New SqlParameter("@customerID", 0))
             End If
-            params.Add(New SqlParameter("@sendWyreApiKey", APIkey))
+            params.Add(New SqlParameter("@sendWyreApiKey", APIkey.Trim))
             If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@sendWyreSecretKeyID", SecretKey))
-            params.Add(New SqlParameter("@sendWyreProxy", Proxy))
-            params.Add(New SqlParameter("@company", Company))
+            params.Add(New SqlParameter("@sendWyreProxy", Proxy.Trim))
+            params.Add(New SqlParameter("@company", Company.Trim))
 
 
             Dim DT = DB.ExecuteDT(CN, "spSaveDepositSendWyre", params.ToArray)

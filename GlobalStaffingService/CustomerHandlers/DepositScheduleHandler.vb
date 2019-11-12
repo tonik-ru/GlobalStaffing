@@ -13,11 +13,21 @@ Public Class DepositScheduleHandler
     Protected Schedules As IEnumerable(Of DepositSchedule)
     Private Shared LastSchedulingTime As New Dictionary(Of Integer, Date)
     Private AccountsCache As Dictionary(Of String, PlaidApiClient.Models.ListAccountsResponse)
+    Private Shared SessionBasketSync As New Threading.SemaphoreSlim(1, 1)
     Protected Overrides Async Function RunAsync() As Task
         Try
-            Dim dsDeposits = Await GlobalStaffing.SessionBasket.DepositSendWyreAsync(CustomerID).ConfigureAwait(False)
-            Dim dtSchedules = Await GlobalStaffing.SessionBasket.DepositScheduleAsync(CustomerID).ConfigureAwait(False)
-            Dim dtTransactions = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetPendingDepositTransactions", {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
+            Await SessionBasketSync.WaitAsync()
+            Dim dsDeposits As DataSet
+            Dim dtSchedules As DataTable
+            Dim dtTransactions As DataTable
+            Try
+                dsDeposits = Await GlobalStaffing.SessionBasket.DepositSendWyreAsync(CustomerID).ConfigureAwait(False)
+                dtSchedules = Await GlobalStaffing.SessionBasket.DepositScheduleAsync(CustomerID).ConfigureAwait(False)
+                dtTransactions = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetPendingDepositTransactions", {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
+            Finally
+                SessionBasketSync.Release()
+            End Try
+
             Transactions = dtTransactions.Select.Select(Function(x) New DepositTransaction(x))
             PlaidAccounts = dsDeposits.Tables(2).Select.Select(Function(x) New PlaidAccount(x))
             PlaidTokens = dsDeposits.Tables(1).Select.Select(Function(x) New PlaidToken(x, PlaidAccounts))
@@ -64,7 +74,9 @@ Public Class DepositScheduleHandler
         pList.Add(New SqlParameter("@confirmDate", Now))
         pList.Add(New SqlParameter("@confirmStatus", 4))
         If S.sendWyreID <> 0 AndAlso S.fromPlaidTokenID <> 0 Then
-            Dim res = Await Crypto.SendWyre(ExchangeApiKey, ExchangeSecretKey, S.fromBankID, S.toBankID, Coins(0), T.transferAmount, ExchangeProxy).ConfigureAwait(False)
+            Dim sendWyre = Deposits.FirstOrDefault(Function(x) x.ID = S.sendWyreID)
+
+            Dim res = Await Crypto.SendWyre(sendWyre.sendWyreApiKey, sendWyre.sendWyreSecretKey, S.fromBankID, S.toBankID, Coins(0), T.transferAmount, sendWyre.sendWyreProxy).ConfigureAwait(False)
             pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
             pList.Add(New SqlParameter("@exchangeState", res.State))
         Else
@@ -135,9 +147,16 @@ Public Class DepositScheduleHandler
                 Dim match = System.Text.RegularExpressions.Regex.Match(S.fromBankName, "^(.*)(?'mask'\d\d\d\d)$")
                 If match.Success Then
                     Dim mask = match.Groups("mask").Value
-                    Dim account = accounts.accounts.FirstOrDefault(Function(x) x.mask = mask)
+
+                    Dim acc = S.PlaidToken.Accounts.FirstOrDefault(Function(x) If(x.maskCustom = "", x.mask, x.maskCustom) = mask)
+
+                    Dim account = accounts.accounts.FirstOrDefault(Function(x) x.mask = acc.mask)
                     If account IsNot Nothing AndAlso account.balances IsNot Nothing Then
-                        currentBalance = account.balances.current > 0
+                        If account.balances.available > 0 Then
+                            currentBalance = account.balances.available
+                        Else
+                            currentBalance = account.balances.current
+                        End If
                     End If
                 End If
             End If
@@ -149,7 +168,7 @@ Public Class DepositScheduleHandler
             End If
             currentBalance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(S.fromBankID, coin).ConfigureAwait(False) ' TODO make it working for Bitcoin also
         End If
-        If currentBalance > S.minBalance AndAlso currentBalance >= (S.minBalance + S.transferAmount) Then
+        If currentBalance > S.minBalance AndAlso currentBalance >= (S.minBalance + S.transferAmount + 0.07D) Then
             Dim amount As Decimal = currentBalance - S.minBalance
             If S.transferAmount > 0 Then
                 amount = S.transferAmount
@@ -159,7 +178,7 @@ Public Class DepositScheduleHandler
                                 .scheduleID = S.ID,
                                 .createDate = Now,
                                 .startingBalance = currentBalance,
-                                .transferAmount = amount,
+                                .transferAmount = amount + (Weekday(Today, FirstDayOfWeek.Monday) * 0.01D),
                                 .confirmDate = Now,
                                 .confirmStatus = 1
                             }
