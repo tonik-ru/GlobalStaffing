@@ -178,7 +178,7 @@ Public Class DepositScheduleHandler
                                 .scheduleID = S.ID,
                                 .createDate = Now,
                                 .startingBalance = currentBalance,
-                                .transferAmount = amount + (Weekday(Today, FirstDayOfWeek.Monday) * 0.01D),
+                                .transferAmount = amount + (Today.Day * 0.01D),
                                 .confirmDate = Now,
                                 .confirmStatus = 1
                             }

@@ -676,15 +676,17 @@ Public Class Profiles
                 If String.IsNullOrEmpty(APIKey) = False Then errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Withdrawal API Key is not applicable"})
                 If String.IsNullOrEmpty(SecretKey) = False Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Withdrawal Secret Key is not applicable"})
             End If
+
             If Val(TypeID) = 4 Then 'wallet / bitpay
                 If CoinCode.ToLower <> "btc" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only BTC allowed with Bitpay"})
             ElseIf Val(typeid) = 5 Then 'wallet / withdrawal
                 If CoinCode.ToLower <> "usdc" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only USDC allowed with withdrawal"})
             End If
-            If Wallet <> "" AndAlso Wallet.Contains("...") = False AndAlso TypeID <> "5" Then
-                If TypeID = 4 AndAlso Request.Form("txtWalletAmazonCard") <> "" Then
-                    Wallet = Request.Form("txtWalletAmazonCard")
-                ElseIf String.IsNullOrEmpty(Wallet) Then
+
+            If TypeID = 4 AndAlso Request.Form("txtWalletAmazonCard") <> "" Then
+                Wallet = Request.Form("txtWalletAmazonCard")
+            ElseIf (String.IsNullOrEmpty(Wallet) OrElse Wallet.Contains("...") = False) AndAlso TypeID <> "5" Then
+                If String.IsNullOrEmpty(Wallet) Then
                     errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is required"})
                 Else
                     If Wallet <> "123" AndAlso Common.isValidCoinAddress(CoinCode, Wallet) = False Then
