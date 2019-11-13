@@ -21,7 +21,9 @@ Public Class DepositSchedule
 
 
             If Page.IsPostBack = False Then
-                If SessionBasket.DepositSchedule.Rows.Count > 0 Then
+                If SessionBasket.DepositSchedule.Select("active=1").Length > 0 Then
+                    hTabActive.Value = "Transfers"
+                ElseIf SessionBasket.DepositSchedule.Rows.Count > 0 Then
                     hTabActive.Value = "Deposits"
                 Else
                     hTabActive.Value = "Links"
@@ -422,9 +424,66 @@ Public Class DepositSchedule
             html.Append(
                     "        </tbody>" &
                     "    </table>")
+        ElseIf Type = 3 Then 'transfers
+
+            Dim params As New List(Of SqlParameter)
+            If Request.Params("txtTransferFromDate") <> "" Then params.Add(New SqlParameter("@fromDt", Request.Params("txtTransferFromDate")))
+            If Request.Params("txtTransferToDate") <> "" Then params.Add(New SqlParameter("@toDt", Request.Params("txtTransferToDate")))
+            Dim DT As DataTable = DB.ExecuteDT(CN, "spGetDepositTransactions", params.ToArray)
+
+            Dim sumAll = DT.Compute("Sum(transferAmount)", String.Empty)
+            Dim sumPending = DT.Compute("Sum(transferAmount)", "confirmStatus = 1 or confirmStatus = 4")
+
+            html.AppendLine("<div class='trans_resultsHead'>")
+            html.Append("<div class='trans_resLine left'><span><span class='muted'>Transactions</span> " & DT.Rows.Count & "</span></div>")
+            html.Append("<div class='trans_resLine left'><span><span class='muted'>Total</span> " & FormatCurrency(Val(sumAll)) & "</span></div>")
+            html.Append("<div class='trans_resLine left'><span><span class='muted'>Pending</span> " & FormatCurrency(Val(sumPending)) & "</span></div>")
+            html.Append("<div class='trans_resLine right'><a href=""javascript:void(download())"" class='btn btn-secondary btn-sm black wire downloadCSV'>Download</a></div>")
+            html.AppendLine("</div>")
+
+            html.Append(
+                    "    <Table id='linksTable' Class=""cell-valignMiddle"">" &
+                    "        <thead>" &
+                    "            <th>Company</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">From</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Satus</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Amount</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Balance</th>" &
+                    "        </thead>" &
+                    "        <tbody>")
+
+            For Each R As DataRow In DT.Rows
+                html.Append(BuildTransferGridRow(R, True))
+            Next
+            html.Append(
+                    "        </tbody>" &
+                    "    </table>")
         End If
 
         Return html.ToString
+    End Function
+
+    Private Function BuildTransferGridRow(R As DataRow, IncludeRow As Boolean) As String
+        Dim status As String = ""
+        Select Case R("confirmStatus")
+            Case 1
+                status = "pending"
+            Case 2
+                status = "complete"
+            Case 4
+                status = "withdrawing"
+            Case 5
+                status = "processing"
+        End Select
+
+        Return _
+            If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
+            "                <td class='nowrap'>" & R("company").ToString & "</td>" &
+            "                <td class='nowrap'>" & R("fromBankName") & "</td>" &
+            "                <td class='nowrap'>" & status & "</td>" &
+            "                <td class='nowrap'>" & FormatCurrency(R("transferAmount")) & "</td>" &
+            "                <td class='nowrap'>" & FormatCurrency(R("startingBalance") - R("transferAmount")) & "</td>" &
+            If(IncludeRow, "</tr>", "")
     End Function
     Private Function BuildLinkGridRow(R As DataRow, IncludeRow As Boolean) As String
         Return _
@@ -645,7 +704,7 @@ Public Class DepositSchedule
         html.Append("</div>") 'end dynamicLoad
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Min Balance:</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input type='number' id='txtMinBalance' name='txtMinBalance' class='form-control' value='" & R("minBalance").ToString & "' placeholder='<optional>' data-tooltip='Minimum Balance to keep in the account'/></div> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Transfer Amount:</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input type='number' id='txtTransferAmount' name='txtTransferAmount' class='form-control' value='" & R("transferAmount").ToString & "' placeholder='<optional>' data-tooltip='Fixed Amount to transfer'/></div> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Transfer Amount:</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input type='number' min='1' step='1' id='txtTransferAmount' name='txtTransferAmount' class='form-control' value='" & R("transferAmount").ToString & "' placeholder='<optional>' data-tooltip='Fixed Amount to transfer'/></div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Every:</label><div class='col-sm-9'> <div class='input_extrabtn short'><input type='number' id='txtFrequency' name='txtFrequency' class='form-control' value='" & R("frequency").ToString & "'/> <a>days</a></div> </div></div>")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12

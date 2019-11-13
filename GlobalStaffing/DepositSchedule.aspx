@@ -14,6 +14,7 @@
 
         <div class="switch_tabs_component">
             <div class="switch_tabs">
+                <a class="switch_tab <%=If(hTabActive.Value = "Transfers", "active", "")%>" data-id="sw_Transfers" href="javascript:void(search(1))">Transfers</a>
                 <a class="switch_tab <%=If(hTabActive.Value = "Deposits", "active", "")%>" data-id="sw_Deposits" href="javascript:void(search(1))">Deposits</a>
                 <a class="switch_tab <%=If(hTabActive.Value = "Links", "active", "")%>" data-id="sw_Links" href="javascript:void(search(2))">Banks</a>
             </div>
@@ -39,6 +40,30 @@
                             <input type="text" id="recSearch" class="form-control" onkeyup="searchRecipients()" onpaste="searchRecipients()" placeholder="Search...">
                         </div>
                         <div id="divResultDeposits" class="trans_results"></div>    
+                    </div>
+
+                    <div id="sw_Transfers" class="switch_tab_box <%=If(hTabActive.Value = "Transfers", "active", "")%>">
+                         <div class="row tight scheduleBoxWrp">
+                            <div class="col col-sm-4">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">From:</label>
+                                    <asp:TextBox ID="txtTransferFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                                </div>
+                            </div>
+                            <div class="col col-sm-4">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">To:</label>
+                                    <asp:TextBox ID="txtTransferToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" value="Search" onclick="search(3);" class="btn btn-primary round btn-lg btn-glow trans_acBtn">Search</button>
+
+                        <div class="recSearchWrp">
+                            <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                            <input type="text" id="transferSearch" class="form-control" onkeyup="searchRecipients()" onpaste="searchRecipients()" placeholder="Search...">
+                        </div>
+                        <div id="divResultTransfers" class="trans_results"></div>
                     </div>
                 </div>
             </div>
@@ -66,6 +91,9 @@
                         } else if (type == 2) {
                             document.getElementById("divResultLinks").innerHTML = data;
                             document.getElementById("divResultLinks").scrollIntoView({ behavior: 'smooth' });
+                        } else if (type == 3) {
+                            document.getElementById("divResultTransfers").innerHTML = data;
+                            document.getElementById("divResultTransfers").scrollIntoView({ behavior: 'smooth' });
                         }
                         qTipLoad();
                     },
@@ -96,8 +124,15 @@
                 });
             });
         }
-         document.addEventListener("DOMContentLoaded", function(event) {
-            search( <%=If(hTabActive.Value = "Deposits", "1", "2")%>);
+        document.addEventListener("DOMContentLoaded", function (event) {
+            <%Select Case hTabActive.Value
+                Case "Deposits"%>
+                    search(1)
+            <%  Case "Links"%>    
+                    search(2)
+            <%  Case "Transfers"%>    
+                    search(3)
+            <%End Select%>
          });
 
 
@@ -213,5 +248,17 @@
 
             handler.open();
         }
+
+        function assignDateFields() {
+            var dateFields = document.querySelectorAll(".tinydatepicker-init");
+            dateFields.forEach(function (field) {
+                TinyDatePicker(field, { mode: 'dp-below' });
+            });
+        }
+
+        head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
+            assignDateFields();
+
+        });
     </script>
 </asp:Content>

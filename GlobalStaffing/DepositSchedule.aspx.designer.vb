@@ -32,6 +32,24 @@ Partial Public Class DepositSchedule
     Protected WithEvents hTabActive As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''txtTransferFromDate control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtTransferFromDate As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtTransferToDate control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtTransferToDate As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''phList control.
     '''</summary>
     '''<remarks>
