@@ -6,6 +6,8 @@ Public Class CoinRates
 
     Private Shared Property CoinMarketCapApiKey As String
     Private Shared Cache As New Dictionary(Of String, CoinRates)
+    Private Shared SyncCache As New Dictionary(Of String, Threading.SemaphoreSlim)
+    Private Shared SyncObj As New Threading.SemaphoreSlim(1, 1)
 
     Protected Property Key As String
     Protected Property Rate As Decimal
@@ -25,45 +27,60 @@ Public Class CoinRates
         Dim we As Net.WebException = Nothing
         Try
             Dim Key = FromCurrency + "/" + ToCurrency
-            Dim rate As CoinRates = Nothing
-            If Cache.TryGetValue(Key, rate) Then
-                If rate.ExpirationTime > Stopwatch.GetTimestamp() Then
-                    Return rate.Rate
+            Dim SyncKey As Threading.SemaphoreSlim = Nothing
+            Await SyncObj.WaitAsync().ConfigureAwait(False)
+            Try
+                If Not SyncCache.TryGetValue(Key, SyncKey) Then
+                    SyncKey = New Threading.SemaphoreSlim(1, 1)
+                    SyncCache(Key) = SyncKey
                 End If
-            Else
-                rate = New CoinRates()
-            End If
-
-            Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
-            Using client = New Net.WebClient()
-
-                Dim url = "https://www.binance.com/api/v3/avgPrice?symbol=" + FromCurrency + ToCurrency
-                Dim strResp = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
-                Dim jo = Newtonsoft.Json.JsonConvert.DeserializeObject(strResp)
-                If jo IsNot Nothing AndAlso Not String.IsNullOrEmpty(jo("price").ToString()) Then
-                    Dim value As Decimal = jo("price").ToObject(Of Decimal)
-                    rate.Key = Key
-                    rate.Rate = value
-                    rate.ExpirationTime = Stopwatch.GetTimestamp() + Stopwatch.Frequency * 91 ' rate expires in 91 second
-                    Cache(Key) = rate
-                    Return value
+            Finally
+                SyncObj.Release()
+            End Try
+            Await SyncKey.WaitAsync()
+            Try
+                Dim rate As CoinRates = Nothing
+                If Cache.TryGetValue(Key, rate) Then
+                    If rate.ExpirationTime > Stopwatch.GetTimestamp() Then
+                        Return rate.Rate
+                    End If
+                Else
+                    rate = New CoinRates()
                 End If
-                'client.Headers().Add("X-CMC_PRO_API_KEY", CoinMarketCapApiKey) ' 4b479512-1f47-479e-8866-774cb9107ac4
-                'Dim url = "https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest?symbol=" & FromCurrency & "&convert=" & ToCurrency
-                'Dim strResp = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
 
-                'Dim jo = Newtonsoft.Json.JsonConvert.DeserializeObject(strResp)
-                'If jo IsNot Nothing AndAlso jo("status")("error_code").Value = 0 AndAlso jo("data") IsNot Nothing Then
-                '    Dim value As Decimal = jo("data")(FromCurrency)("quote")(ToCurrency)("price").Value
-                '    rate.Key = Key
-                '    rate.Rate = value
-                '    rate.ExpirationTime = Stopwatch.GetTimestamp() + Stopwatch.Frequency * 61 ' rate expires in 61 second
-                '    Cache(Key) = rate
-                '    Return value
-                'ElseIf jo IsNot Nothing AndAlso jo("status")("error_code").Value <> 0 Then
-                '    Throw New Exception(jo("status")("error_message").Value.ToString())
-                'End If
-            End Using
+                Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
+                Using client = New Net.WebClient()
+
+                    Dim url = "https://www.binance.com/api/v3/avgPrice?symbol=" + FromCurrency + ToCurrency
+                    Dim strResp = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
+                    Dim jo = Newtonsoft.Json.JsonConvert.DeserializeObject(strResp)
+                    If jo IsNot Nothing AndAlso Not String.IsNullOrEmpty(jo("price").ToString()) Then
+                        Dim value As Decimal = jo("price").ToObject(Of Decimal)
+                        rate.Key = Key
+                        rate.Rate = value
+                        rate.ExpirationTime = Stopwatch.GetTimestamp() + Stopwatch.Frequency * 91 ' rate expires in 91 second
+                        Cache(Key) = rate
+                        Return value
+                    End If
+                    'client.Headers().Add("X-CMC_PRO_API_KEY", CoinMarketCapApiKey) ' 4b479512-1f47-479e-8866-774cb9107ac4
+                    'Dim url = "https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest?symbol=" & FromCurrency & "&convert=" & ToCurrency
+                    'Dim strResp = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
+
+                    'Dim jo = Newtonsoft.Json.JsonConvert.DeserializeObject(strResp)
+                    'If jo IsNot Nothing AndAlso jo("status")("error_code").Value = 0 AndAlso jo("data") IsNot Nothing Then
+                    '    Dim value As Decimal = jo("data")(FromCurrency)("quote")(ToCurrency)("price").Value
+                    '    rate.Key = Key
+                    '    rate.Rate = value
+                    '    rate.ExpirationTime = Stopwatch.GetTimestamp() + Stopwatch.Frequency * 61 ' rate expires in 61 second
+                    '    Cache(Key) = rate
+                    '    Return value
+                    'ElseIf jo IsNot Nothing AndAlso jo("status")("error_code").Value <> 0 Then
+                    '    Throw New Exception(jo("status")("error_message").Value.ToString())
+                    'End If
+                End Using
+            Finally
+                SyncKey.Release()
+            End Try
 
             Throw New Exception($"Get rate {FromCurrency}/{ToCurrency} unknown error")
         Catch ex As Net.WebException
