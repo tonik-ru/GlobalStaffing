@@ -434,6 +434,7 @@ Public Class DepositSchedule
             Dim sumAll = DT.Compute("Sum(transferAmount)", String.Empty)
             Dim sumPending = DT.Compute("Sum(transferAmount)", "confirmStatus = 1 or confirmStatus = 4")
 
+            html.Append("<div Class='grid_regular borderRadius shadow-normal'>")
             html.AppendLine("<div class='trans_resultsHead'>")
             html.Append("<div class='trans_resLine left'><span><span class='muted'>Transactions</span> " & DT.Rows.Count & "</span></div>")
             html.Append("<div class='trans_resLine left'><span><span class='muted'>Total</span> " & FormatCurrency(Val(sumAll)) & "</span></div>")
@@ -441,8 +442,13 @@ Public Class DepositSchedule
             html.Append("<div class='trans_resLine right'><a href=""javascript:void(download())"" class='btn btn-secondary btn-sm black wire downloadCSV'>Download</a></div>")
             html.AppendLine("</div>")
 
+            html.Append("<div class='recSearchWrp partofTblStyl'>")
+            html.Append("<span data-icon='<svg class=""icon-search-find""><use xlink:href=""/content/icons/icons.svg#icon-search-find""></use></svg>'><svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg></span>")
+            html.Append("<input type='text' id='recSearch' class='recSearch form-control' onkeyup=""searchTable('scheduleDepositTable')"" onpaste=""searchTable('scheduleDepositTable')"" placeholder='Search...'/>")
+            html.Append("</div>")
+
             html.Append(
-                    "    <Table id='linksTable' Class=""cell-valignMiddle"">" &
+                    "    <Table id='scheduleDepositTable' Class=""cell-valignMiddle"">" &
                     "        <thead>" &
                     "            <th>Company</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">From</th>" &
@@ -458,6 +464,8 @@ Public Class DepositSchedule
             html.Append(
                     "        </tbody>" &
                     "    </table>")
+            html.Append("</div>") 'end grid_regular
+
         End If
 
         Return html.ToString

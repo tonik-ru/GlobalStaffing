@@ -19,27 +19,31 @@
                 <a class="switch_tab <%=If(hTabActive.Value = "Links", "active", "")%>" data-id="sw_Links" href="javascript:void(search(2))">Banks</a>
             </div>
 
-            <div Class="grid_regular borderRadius shadow-normal">
+            
                 <div class="switch_tabs_content">
                     <div id="sw_Links" class="switch_tab_box <%=If(hTabActive.Value = "Links", "active", "")%>">
-                        <div class="title-withbtn">
-                            <h2>Banks</h2>
-                            <a href="javascript:void(0)" id="butAddNewLink" onclick="gridEditRow(this, 'link-1', 0, 980);" data-title="Add Link" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Link</a>
+                        <div class="grid_regular borderRadius shadow-normal">
+                            <div class="title-withbtn">
+                                <h2>Banks</h2>
+                                <a href="javascript:void(0)" id="butAddNewLink" onclick="gridEditRow(this, 'link-1', 0, 980);" data-title="Add Link" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Link</a>
+                            </div>
+                            <div id="divResultLinks" class="trans_results wSearch"></div>
                         </div>
-                        <div id="divResultLinks" class="trans_results"></div>
                     </div>
 
                     <div id="sw_Deposits" class="switch_tab_box <%=If(hTabActive.Value = "Deposits", "active", "")%>">
-                        <div class="title-withbtn">
-                            <h2>Deposits</h2>
-                            <a href="javascript:void(0)" id="butAddNewDepositB" onclick="gridEditRow(this, 'depositB-1', 0, 600);" data-title="Add Bank Deposit" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Bank Deposit</a>
-                            <a href="javascript:void(0)" id="butAddNewDepositW" onclick="gridEditRow(this, 'depositW-1', 0, 600);" data-title="Add Wallet Deposit" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet Deposit</a>
+                        <div class="grid_regular borderRadius shadow-normal">
+                            <div class="title-withbtn">
+                                <h2>Deposits</h2>
+                                <a href="javascript:void(0)" id="butAddNewDepositB" onclick="gridEditRow(this, 'depositB-1', 0, 600);" data-title="Add Bank Deposit" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Bank Deposit</a>
+                                <a href="javascript:void(0)" id="butAddNewDepositW" onclick="gridEditRow(this, 'depositW-1', 0, 600);" data-title="Add Wallet Deposit" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet Deposit</a>
+                            </div>
+                            <div class="recSearchWrp">
+                                <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable()" onpaste="searchTable()" placeholder="Search...">
+                            </div>
+                            <div id="divResultDeposits" class="trans_results wSearch"></div>
                         </div>
-                        <div class="recSearchWrp">
-                            <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                            <input type="text" id="recSearch" class="form-control" onkeyup="searchRecipients()" onpaste="searchRecipients()" placeholder="Search...">
-                        </div>
-                        <div id="divResultDeposits" class="trans_results"></div>    
                     </div>
 
                     <div id="sw_Transfers" class="switch_tab_box <%=If(hTabActive.Value = "Transfers", "active", "")%>">
@@ -59,14 +63,9 @@
                         </div>
                         <button type="button" value="Search" onclick="search(3);" class="btn btn-primary round btn-lg btn-glow trans_acBtn">Search</button>
 
-                        <div class="recSearchWrp">
-                            <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                            <input type="text" id="transferSearch" class="form-control" onkeyup="searchRecipients()" onpaste="searchRecipients()" placeholder="Search...">
-                        </div>
                         <div id="divResultTransfers" class="trans_results"></div>
                     </div>
                 </div>
-            </div>
         </div>
 
     </ContentTemplate>
@@ -154,46 +153,7 @@
             });
         }
 
-        var recSearchTmr;
-        function searchRecipients() {
-            clearTimeout(recSearchTmr);
-            recSearchTmr = setTimeout(function() {
-                var icon = document.querySelector(".recSearchWrp").querySelector("span");
-                icon.innerHTML = "<div class='inlineLoader-small'></div>";
-                var input, filter, table, tr, td, i, txtValue;
-                input = document.getElementById("recSearch");
-                filter = input.value.toUpperCase();
-                table = document.getElementById("depositTable");
-                tr = table.querySelector("tbody").getElementsByTagName("tr");
-
-                // Loop through all table rows, and hide those who don't match the search query
-                for (i = 0; i < tr.length; i++) {
-                    td = tr[i].querySelectorAll("td");
-                    var found = false;
-                    tdsearch: for (a = 0; a < td.length; a++) {
-                        if (td[a]) {
-                            txtValue = td[a].textContent || td[a].innerText;
-                            if (txtValue.toUpperCase().indexOf(filter) > -1) {
-                            //tr[i].style.display = "";
-                                found = true;
-                                break tdsearch;
-                            } else {
-                            //tr[i].style.display = "none";
-                                found = false;
-                            }
-                        } 
-                    }
-                    if (found) {
-                        tr[i].style.display = "";
-                    } else {
-                        tr[i].style.display = "none";
-                    }
-                }
-                setTimeout(function(){
-                    icon.innerHTML = icon.getAttribute("data-icon");
-                }, 100);
-            }, 250);
-        }
+        
 
         function newAccount(sendWyreID, chainFunctionCall) {
           var handler = Plaid.create({

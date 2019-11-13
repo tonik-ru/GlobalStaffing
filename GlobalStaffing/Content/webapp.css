@@ -455,6 +455,7 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 /* transactions*/
 .scheduleBoxWrp { max-width: 700px; }
 .trans_results { margin: 20px 0; }
+.trans_results.wSearch {margin-top:0;}
 .trans_acBtn { margin: 10px 0; }
 .trans_resultsHead { padding: 20px 20px 0 20px; display: table; margin-bottom: 20px; width: 100%; }
 .trans_resLine span { font-weight: 600; font-size: 17px; line-height: 28px; }
@@ -475,7 +476,9 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 
 /* recipients */
 .recSearchWrp { padding: 0 20px 20px 20px; position: relative; }
+.recSearchWrp.partofTblStyl { background: #fbfbfb; padding: 20px 20px; border-bottom: 1px solid #e6e6e6; border-top: 1px solid #e6e6e6; }
 .recSearchWrp > span { position: absolute; top: 11px; left: 32px; width: 16px; height: 16px; display: block; }
+.recSearchWrp.partofTblStyl > span {top:31px;}
 .recSearchWrp > span svg { width: 16px; height: 16px; fill: #b9b9b9; position: relative; margin-top: -10px; }
 .recSearchWrp > input { padding-left: 35px; }
 

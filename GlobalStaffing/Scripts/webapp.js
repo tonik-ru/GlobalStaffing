@@ -1207,3 +1207,45 @@ function changeActive(o, id, flag) {
     });
 
 }
+
+
+var recSearchTmr;
+function searchTable(x) {
+    clearTimeout(recSearchTmr);
+    recSearchTmr = setTimeout(function () {
+        var icon = $(".recSearchWrp:visible").find("span");
+        icon.html("<div class='inlineLoader-small'></div>");
+        var input, filter, table, tr, td, i, txtValue;
+        input = $(".recSearch:visible");
+        filter = input[0].value.toUpperCase();
+        table = document.getElementById(x);
+        tr = table.querySelector("tbody").getElementsByTagName("tr");
+
+        // Loop through all table rows, and hide those who don't match the search query
+        for (i = 0; i < tr.length; i++) {
+            td = tr[i].querySelectorAll("td");
+            var found = false;
+            tdsearch: for (a = 0; a < td.length; a++) {
+                if (td[a]) {
+                    txtValue = td[a].textContent || td[a].innerText;
+                    if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                        //tr[i].style.display = "";
+                        found = true;
+                        break tdsearch;
+                    } else {
+                        //tr[i].style.display = "none";
+                        found = false;
+                    }
+                }
+            }
+            if (found) {
+                tr[i].style.display = "";
+            } else {
+                tr[i].style.display = "none";
+            }
+        }
+        setTimeout(function () {
+            icon.html(icon[0].getAttribute("data-icon"));
+        }, 100);
+    }, 250);
+}
