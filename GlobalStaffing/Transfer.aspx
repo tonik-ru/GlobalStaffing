@@ -20,6 +20,7 @@
 
                 <asp:HiddenField ID="hReceipientPrivate" Value="" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hReceipientPublic" Value="" runat="server" ClientIDMode="Static" />
+                <asp:HiddenField ID="hBTCprice" Value="" runat="server" />
 
                 <div class="tra_b2">
 

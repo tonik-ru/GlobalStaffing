@@ -26,7 +26,15 @@ Public Class Schedule
                 Case "remove"
                     Response.Clear()
 
-                    SaveSchedule(Request.Params("id"), -1, #1/1/2000#, 0, "", 0)
+                    Dim type As String = Left(Request.Params("id"), 1)
+                    Dim id As String = Mid(Request.Params("id"), 2)
+
+                    If type = "s" Then 'schedule
+                        SaveSchedule(id, -1, #1/1/2000#, 0, "", 0)
+                    ElseIf type = "t" Then 'future transaction
+                        DB.ExecuteDT(CN, "spDeleteTransaction", New SqlParameter() {New SqlParameter("id", id)})
+                        SessionBasket.Schedules = Nothing
+                    End If
 
                     Response.End()
             End Select
@@ -133,7 +141,7 @@ Public Class Schedule
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
             "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
             "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, '" & If(R("interval") = 0, "t" & R("transactionID"), "s" & R("id")) & "')"" Class=""remove"">Remove</a>" &
             "                        </div>" &
             "                    </div>" &
             "                </td>", "<td></td>") &

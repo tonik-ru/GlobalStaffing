@@ -23,7 +23,7 @@
 
     <script>
         function prefillName(cbo) {
-            if (document.getElementById("txtName").value == '')
+            if (document.getElementById("txtName").value == '' && cbo.options[cbo.selectedIndex].value != 'new')
                 document.getElementById("txtName").value = cbo.options[cbo.selectedIndex].innerHTML;
         }
 
@@ -197,6 +197,9 @@
             }
         }
 
-
+        function showDescriptor(box) {
+            var selected = box.options[box.selectedIndex];
+            this.setAttribute('data-tooltip', selected.getAttribute('data-descriptor'));
+        }
     </script>
 </asp:Content>

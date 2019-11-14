@@ -353,10 +353,19 @@ Public Class Transfer
             If rows?.Count > 0 Then
                 Dim pRow As DataRow = rows(0)
 
-                txtCoin.Text = pRow("toCoinCode") & " - " & Microsoft.VisualBasic.Right(pRow("destinationWallet").ToString, 4)
+                If pRow("toCoinCode") = "BTC" AndAlso pRow("destinationWallet").ToString.StartsWith("card:") Then
+                    txtCoin.Text = pRow("destinationWallet").ToString
+                    walletAddress = "#"
+                Else
+                    txtCoin.Text = pRow("toCoinCode") & " - " & Microsoft.VisualBasic.Right(pRow("destinationWallet").ToString, 4)
+                    walletAddress = If(pRow("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & pRow("destinationWallet").ToString
+                End If
 
-                walletAddress = If(pRow("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & pRow("destinationWallet").ToString
-
+                If pRow("toCoinCode") = "BTC" Then
+                    hBTCprice.Value = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("BTC", "USD", 1)).GetAwaiter.GetResult())
+                Else
+                    hBTCprice.Value = ""
+                End If
 
                 If pRow("withdrawExchangeID").ToString <> "" Then
                     Dim ExchangeID As TokensExchangeService.Exchange = Common.ConvertInteger(pRow("withdrawExchangeID"))

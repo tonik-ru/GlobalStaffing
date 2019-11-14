@@ -140,7 +140,11 @@ Public Class Profiles
             Try
                 list = SessionBasket.ExchangeBankAccounts(ExchangeID, apiK, secretKey, Proxy)
             Catch ex As Exception
-                Throw New Exception("Bank can't be retrieved", ex)
+                If ex.InnerException IsNot Nothing Then
+                    Throw New Exception("Bank can't be retrieved - " & ex.InnerException.Message, ex)
+                Else
+                    Throw New Exception("Bank can't be retrieved", ex)
+                End If
             End Try
             If list Is Nothing Then
                 output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">< couldn't retrieve ></option>"
@@ -150,7 +154,7 @@ Public Class Profiles
         End If
         If list IsNot Nothing Then
             For Each a As DataItem In list
-                output &= "<option value='" & a.ID & "~" & a.Value & "' " & If(SelectedValue = a.ID, "selected", "") & ">" & a.Value & "</option>"
+                output &= "<option value='" & a.ID & "~" & a.Value & "' " & If(SelectedValue = a.ID, "selected", "") & " data-description='" & a.Value2.Replace("'", """") & "'>" & a.Value & "</option>"
             Next
         End If
         Return output
@@ -241,7 +245,6 @@ Public Class Profiles
 
         Dim wallet As String = ""
         Dim walletButton As String = ""
-        Dim banks As String = ""
         Dim errors As String = ""
         Dim amazonCardCls As String = ""
 
@@ -262,13 +265,6 @@ Public Class Profiles
             wallet = Left(R("destinationWallet").ToString, 5) & " ... " & Right(R("destinationWallet").ToString, 5)
             walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & R("destinationWallet").ToString & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
         End If
-
-        Try
-            banks = GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, secretKey, R("withdrawProxy").ToString, R("id").ToString, If(Val(Request.Params("clonefromid")) > 0, "", R("withdrawBankID").ToString))
-        Catch ex As Exception
-            errors = ex.Message
-        End Try
-
 
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
@@ -380,14 +376,14 @@ Public Class Profiles
         html.Append("<div class='col-lg-6 col-sm-12'>")
 
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Wallet</span></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>" & If(Request.Params("id") = "-1", "<option value='new'>< NEW ></option>", ""))
         For Each rowA As DataRow In dtAddresses.Select("type=1")
             html.Append("<option value='" & rowA("id") & "' " & If(Request.Params("id") <> "-1" AndAlso R("addressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") '& If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
         Next
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Public Recipient:</label><div class='col-sm-9'><select id='cboPublicAddress' name='cboPublicAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Public Recipient:</label><div class='col-sm-9'><select id='cboPublicAddress' name='cboPublicAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>" & If(Request.Params("id") = "-1", "<option value='new'>< NEW ></option>", ""))
         For Each rowA As DataRow In dtAddresses.Select("type=2")
-            html.Append("<option value='" & rowA("id") & "' " & If(Request.Params("id") <> "-1" AndAlso R("publicAddressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") ' & If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
+            html.Append("<Option value='" & rowA("id") & "' " & If(Request.Params("id") <> "-1" AndAlso R("publicAddressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") ' & If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
@@ -438,7 +434,7 @@ Public Class Profiles
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("withdrawapiKey").ToString & "' " & onChange & " onkeyup='disableCboBank()' /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' onkeyup='disableCboBank()' value='' " & onChange & " " & If(secretKey <> "", "placeholder='< hidden >'", "") & " /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'>")
-        html.Append("<select id='cboBank'" & IIf(banks.Contains(">none<") OrElse banks.Contains("couldn't"), " disabled='disabled' ", "") & " name='cboBank' class='form-control mr-1'>")
+        html.Append("<select id='cboBank'" & IIf(banks.Contains(">none<") OrElse banks.Contains("couldn't"), " disabled='disabled' ", "") & " name='cboBank' class='form-control mr-1' onchange='showDescriptor(this);'>")
         html.Append(banks)
         html.Append("</select><button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-primary d-none'>Add New</button></div> </div></div>")
 
@@ -728,7 +724,36 @@ Public Class Profiles
                 withdrawBankName = parts(1)
             End If
 
-            Dim params As New List(Of SqlParameter)
+            Dim params As List(Of SqlParameter)
+            Dim DT As DataTable
+
+            If AddressID = "new" Then
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@company", Name))
+                params.Add(New SqlParameter("@name", Name))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@type", 1))
+                DT = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+                AddressID = DT.Rows(0).Item("id")
+                SessionBasket.Addresses = Nothing
+            End If
+
+            If PublicAddressID = "new" Then
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@company", Name))
+                params.Add(New SqlParameter("@name", Name))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@type", 2))
+                DT = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+                PublicAddressID = DT.Rows(0).Item("id")
+                SessionBasket.Addresses = Nothing
+            End If
+
+            params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", Id))
             params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
@@ -765,7 +790,7 @@ Public Class Profiles
             params.Add(New SqlParameter("@accountingCompanySale", accountingCompanySale))
             params.Add(New SqlParameter("@accountingCompanySaleProxy", accountingCompanySaleProxy))
 
-            Dim DT As DataTable = SessionBasket.Profiles
+            dt = SessionBasket.Profiles
             Dim rows As DataRow() = DT.Select("id=" & Id)
             If rows.Count > 0 Then
                 params.Add(New SqlParameter("@versionStamp", rows(0).Item("timeStamp")))

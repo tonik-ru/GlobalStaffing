@@ -104,6 +104,15 @@ Partial Public Class Transfer
     Protected WithEvents hReceipientPublic As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''hBTCprice control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hBTCprice As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''cboProfile control.
     '''</summary>
     '''<remarks>

@@ -154,6 +154,8 @@ Public Class Transactions
                 If cboProfile.SelectedValue <> "" Then params.Add(New SqlParameter("@profileID", cboProfile.SelectedValue))
                 If cboStatus.SelectedValue <> "" Then params.Add(New SqlParameter("@status", cboStatus.SelectedValue))
                 If cboInvoice.SelectedValue <> "" Then params.Add(New SqlParameter("@invoice", cboInvoice.SelectedValue))
+                If txtID.Text <> "" Then params.Add(New SqlParameter("@id", txtID.Text))
+
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
                 Dim qbPrivate As List(Of DataItem) = SessionBasket.QBcategories(1)
@@ -301,6 +303,7 @@ Public Class Transactions
                 If Request.Params(FindKey("cboProfile")) <> "" Then params.Add(New SqlParameter("@profileID", Request.Params(FindKey("cboProfile"))))
                 If Request.Params(FindKey("cboStatus")) <> "" Then params.Add(New SqlParameter("@status", Request.Params(FindKey("cboStatus"))))
                 If Request.Params(FindKey("cboInvoice")) <> "" Then params.Add(New SqlParameter("@invoice", Request.Params(FindKey("cboInvoice"))))
+                If Request.Params(FindKey("txtID")) <> "" Then params.Add(New SqlParameter("@id", Request.Params(FindKey("txtID"))))
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
 
@@ -421,7 +424,7 @@ Public Class Transactions
                     "                            <hr/>" &
                     If(R("txID").ToString <> "", "<a href = """ & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/tx/", "https://etherscan.io/tx/") & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
                     "                            <a href = 'https://etherscan.io/address/" & R("fromWallet") & "' target='_blank'>Source Wallet</a>" &
-                    If(R("toCoinCode").ToString = "BTC", " <a href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>", "") &
+                    If(R("toCoinCode").ToString = "BTC" AndAlso R("toWallet").ToString.StartsWith("card:") = False, " <a href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>", "") &
                     "                            <hr/>" &
                     "                            <a>ID: " & R("id") & "</a>" &
                     "                        </div>" &

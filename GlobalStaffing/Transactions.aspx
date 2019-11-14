@@ -54,39 +54,45 @@
 
                 <div id="sw_debit" class="switch_tab_box <%=If(hTabActive.Value = "Debit", "active", "")%>">
                     <div class="row tight scheduleBoxWrp">
-                        <div class="col col-sm-4">
+                        <div class="col col-sm-3">
                             <div class="form-group">
                                 <label for="exampleInputEmail1">Type:</label>
                                 <asp:DropDownList ID="cboType" runat="server" CssClass="form-control" ></asp:DropDownList>
                             </div>
                         </div>
-                        <div class="col col-sm-4">
+                        <div class="col col-sm-3">
                             <div class="form-group">
                                 <label for="exampleInputEmail1">From:</label>
                                 <asp:TextBox ID="txtFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox>
                             </div>
                         </div>
-                        <div class="col col-sm-4">
+                        <div class="col col-sm-3">
                             <div class="form-group">
                                 <label for="exampleInputEmail1">To:</label>
                                 <asp:TextBox ID="txtToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox>
                             </div>
                         </div>
+                        <div class="col col-sm-3">
+                            <div class="form-group">
+                                <label for="exampleInputEmail1">ID:</label>
+                                <asp:TextBox ID="txtID" runat="server" CssClass="form-control" placeholder="Transaction ID" autocomplete="off" TextMode="Number"></asp:TextBox>
+                            </div>
+                        </div>
                     </div>
                     <div class="row tight scheduleBoxWrp">
-                        <div class="col col-sm-4">
+                        <div class="col col-sm-3">
                             <div class="form-group">
-                                <label for="exampleInputEmail1">Recipient:</label>
+                                <label for="exampleInputEmail1">Vendor:</label>
                                 <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control" ></asp:DropDownList>
                             </div>
                         </div>
-                        <div class="col col-sm-4">
+                        <div class="col col-sm-3">
                             <div class="form-group">
                                 <label for="exampleInputEmail1">Status:</label>
                                 <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control" ></asp:DropDownList>
                             </div>
                         </div>
-                        <div class="col col-sm-4">
+                        <div class="col col-sm-3">
                             <div class="form-group">
                                 <label for="exampleInputEmail1">Invoice:</label>
                                 <asp:DropDownList ID="cboInvoice" runat="server" CssClass="form-control" ></asp:DropDownList>

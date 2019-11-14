@@ -28,6 +28,8 @@ Public Class DepositSchedule
                 Else
                     hTabActive.Value = "Links"
                 End If
+
+                txtTransferFromDate.Text = Today.AddMonths(-3)
             End If
         Catch ex As Exception
             Master.ShowSystemError(ex)
@@ -348,10 +350,10 @@ Public Class DepositSchedule
             Else
                 params.Add(New SqlParameter("@customerID", 0))
             End If
-            params.Add(New SqlParameter("@sendWyreApiKey", APIkey.Trim))
+            If String.IsNullOrEmpty(APIkey) = False Then params.Add(New SqlParameter("@sendWyreApiKey", APIkey.Trim))
             If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@sendWyreSecretKeyID", SecretKey))
-            params.Add(New SqlParameter("@sendWyreProxy", Proxy.Trim))
-            params.Add(New SqlParameter("@company", Company.Trim))
+            If String.IsNullOrEmpty(Proxy) = False Then params.Add(New SqlParameter("@sendWyreProxy", Proxy.Trim))
+            If String.IsNullOrEmpty(Company) = False Then params.Add(New SqlParameter("@company", Company.Trim))
 
 
             Dim DT = DB.ExecuteDT(CN, "spSaveDepositSendWyre", params.ToArray)

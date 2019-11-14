@@ -634,7 +634,29 @@ Public Class SessionBasket
                     If ExchangeID = TokensExchangeService.Exchange.SendWyreExternal Then
                         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetWithdrawBanks", New SqlParameter() {New SqlParameter("@profileID", APIKey)})
                         For Each R As DataRow In DT.Rows
-                            accounts.Add(New DataItem With {.ID = R("id"), .Value = R("beneficiaryCompanyName") & " " & Right(R("accountNumber").ToString, 4)})
+                            accounts.Add(New DataItem With {.Value3 = 1,
+                                         .ID = R("id"),
+                                         .Value = R("beneficiaryCompanyName") & " " & Right(R("accountNumber").ToString, 4),
+                                         .Value2 = "beneficiaryName: " & R("beneficiaryName").ToString & "<br/>" &
+                                                 "beneficiaryCompanyName: " & R("beneficiaryCompanyName").ToString & "<br/>" &
+                                                 "country: " & R("country").ToString & "<br/>" &
+                                                 "Address: " & R("beneficiaryAddress").ToString & "<br/>" &
+                                                 "Address2: " & R("beneficiaryAddress2").ToString & "<br/>" &
+                                                 "City: " & R("beneficiaryCity").ToString & "<br/>" &
+                                                 "EinTin: " & R("beneficiaryEinTin").ToString & "<br/>" &
+                                                 "PhoneNumber: " & R("beneficiaryPhoneNumber").ToString & "<br/>" &
+                                                 "LandlineNumber: " & R("beneficiaryLandlineNumber").ToString & "<br/>" &
+                                                 "EmailAddress: " & R("beneficiaryEmailAddress").ToString & "<br/>" &
+                                                 "beneficiaryType: " & R("beneficiaryType").ToString & "<br/>" &
+                                                 "currency: " & R("currency").ToString & "<br/>" &
+                                                 "firstName: " & R("firstNameOnAccount").ToString & "<br/>" &
+                                                 "lastName: " & R("lastNameOnAccount").ToString & "<br/>" &
+                                                 "accountNumber: " & R("accountNumber").ToString & "<br/>" &
+                                                 "routingNumber: " & R("routingNumber").ToString & "<br/>" &
+                                                 "swiftBic: " & R("swiftBic").ToString & "<br/>" &
+                                                 "accountType: " & R("accountType").ToString & "<br/>"
+                                           })
+
                         Next
                     Else
                         If SecretID = "" Then
@@ -671,14 +693,17 @@ Public Class SessionBasket
 
 
                         For Each a As TokensExchangeService.BankAccount In res.Accounts
-                            accounts.Add(New DataItem With {.ID = a.Id, .Value = If(a.Status.ToString.ToLower <> "active", "( " & a.Status & ") ", "") & a.Name, .Value2 = a.Name})
+                            accounts.Add(New DataItem With {.Value3 = 2,
+                                                    .ID = a.Id,
+                                                    .Value = If(a.Status.ToString.ToLower <> "active", "( " & a.Status & ") ", "") & a.Name,
+                                                    .Value2 = a.Name})
                         Next
                     End If
 
                     cache.Insert(key, accounts, New CreatePolicy(120, True), True, False)
 
                 Catch ex As Exception
-                    Throw New Exception("Populate Cache Error", ex)
+                    Throw New Exception("Error retriving Banks: " & ex.Message, ex)
                 Finally
                     cache.Remove("lock-" & key)
                 End Try
