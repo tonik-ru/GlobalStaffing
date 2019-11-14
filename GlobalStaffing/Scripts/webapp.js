@@ -701,6 +701,23 @@ function traInvoiceAmountCalc(x) {
                     itemCalc = itemCalc || 0;
                     subTotal += itemCalc;
                     boxAmount.innerHTML = formatter.format(itemCalc);
+
+                    /* convert btc */
+                    var hBTCPr = document.getElementById("hBTCprice");
+                    if (hBTCPr) {
+                        var bv = hBTCPr.value;
+                        if (bv != "") {
+                            var place = (".tra_invoice_fields_right");
+                            var fmtr = new Intl.NumberFormat('us-us', {
+                                style: 'decimal',
+                                useGrouping: false,
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 5
+                            });
+                            var result = fmtr.format(itemCalc / parseFloat(bv).toFixed(2));
+                            inner.querySelector(".tra_invoice_fields_right .tra_item_conv").innerHTML = "BTC " + result;
+                        }
+                    }
                 });
 
                 var discount = parseFloat(el.querySelector(".tra_invoice_discount").value) || 0;
@@ -742,6 +759,23 @@ function traInvoiceAmountCalc(x) {
                 itemCalc = itemCalc || 0;
                 subTotal += itemCalc;
                 boxAmount.innerHTML = formatter.format(itemCalc);
+
+                /* convert btc */
+                var hBTCPr = document.getElementById("hBTCprice");
+                if (hBTCPr) {
+                    var bv = hBTCPr.value;
+                    if (bv != "") {
+                        var place = (".tra_invoice_fields_right");
+                        var fmtr = new Intl.NumberFormat('us-us', {
+                            style: 'decimal',
+                            useGrouping: false,
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 5
+                        });
+                        var result = fmtr.format(itemCalc / parseFloat(bv).toFixed(2));
+                        el.querySelector(".tra_invoice_fields_right .tra_item_conv").innerHTML = "BTC " + result;
+                    }
+                }
             });
 
             var discount = parseFloat(parent.querySelector(".tra_invoice_discount").value) || 0;
@@ -768,6 +802,7 @@ function traInvoiceAmountCalc(x) {
             parent.querySelector(".tra_invoice_total").innerHTML = formatter.format(total);
             parent.querySelector(".tra_invoice_subtotal").value = formatter.format(subTotal);
             parent.querySelector(".tra_invoice_subtotal").setAttribute("data-sub", subTotal);
+
         }
     }, 250);
 }
