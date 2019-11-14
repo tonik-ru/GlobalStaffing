@@ -250,7 +250,7 @@ Public Class DepositSchedule
         If sendWyreID <> "0" Then
             If String.IsNullOrEmpty(sendWyreID) Then errors.Add(New DataItem With {.ID = "cboSendWyre", .Value = "SendWyre is required"})
             If String.IsNullOrEmpty(fromBankID) Then errors.Add(New DataItem With {.ID = "cboFrom", .Value = "From Bank is required"})
-            If String.IsNullOrEmpty(toBankID) Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "To Bank is required"})
+            If String.IsNullOrEmpty(toBankID) AndAlso toType <> "1" Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "To Bank is required"})  'not kept in sendwyre
             If String.IsNullOrEmpty(frequency) Then errors.Add(New DataItem With {.ID = "txtFrequency", .Value = "Frequency is required"})
         End If
 
@@ -429,6 +429,7 @@ Public Class DepositSchedule
         ElseIf Type = 3 Then 'transfers
 
             Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
             If Request.Params("txtTransferFromDate") <> "" Then params.Add(New SqlParameter("@fromDt", Request.Params("txtTransferFromDate")))
             If Request.Params("txtTransferToDate") <> "" Then params.Add(New SqlParameter("@toDt", Request.Params("txtTransferToDate")))
             Dim DT As DataTable = DB.ExecuteDT(CN, "spGetDepositTransactions", params.ToArray)
@@ -452,7 +453,8 @@ Public Class DepositSchedule
             html.Append(
                     "    <Table id='scheduleDepositTable' Class=""cell-valignMiddle"">" &
                     "        <thead>" &
-                    "            <th>Company</th>" &
+                    "            <th>Date</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Company</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">From</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">Satus</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">Amount</th>" &
@@ -488,6 +490,7 @@ Public Class DepositSchedule
 
         Return _
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
+            "                <td class='nowrap'>" & CDate(R("createDate")).ToShortDateString & "</td>" &
             "                <td class='nowrap'>" & R("company").ToString & "</td>" &
             "                <td class='nowrap'>" & R("fromBankName") & "</td>" &
             "                <td class='nowrap'>" & status & "</td>" &

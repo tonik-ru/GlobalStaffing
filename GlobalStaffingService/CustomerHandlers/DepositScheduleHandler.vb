@@ -64,167 +64,222 @@ Public Class DepositScheduleHandler
     End Function
 
     Private Async Function ProcessPending(T As DepositTransaction) As Task
+        Dim lastError As Exception = Nothing
         Dim S = Schedules.FirstOrDefault(Function(x) x.ID = T.scheduleID)
-        If S Is Nothing Then
-            Logger.Log("DepositScheduleHandler.ProcessPending", $"Schedule (ID={T.scheduleID.ToString()}) not found for transaction {T.ID.ToString()}")
-            Return
-        End If
-        Dim pList As New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@id", T.ID))
-        pList.Add(New SqlParameter("@confirmDate", Now))
-        pList.Add(New SqlParameter("@confirmStatus", 4))
-        If S.sendWyreID <> 0 AndAlso S.fromPlaidTokenID <> 0 Then
-            Dim sendWyre = Deposits.FirstOrDefault(Function(x) x.ID = S.sendWyreID)
 
-            Dim res = Await Crypto.SendWyre(sendWyre.sendWyreApiKey, sendWyre.sendWyreSecretKey, S.fromBankID, S.toBankID, Coins(0), T.transferAmount, sendWyre.sendWyreProxy).ConfigureAwait(False)
-            pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
-            pList.Add(New SqlParameter("@exchangeState", res.State))
-        Else
-            Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.fromBankName)
-            If coin Is Nothing Then Return
-            If coin.CoinCode.ToLower = "btc" Then
-                'TODO send BTC through exchange service
-            Else
-                Dim res = Await Crypto.SendAsync(S.fromBankID, S.fromSecretKeyID, S.toBankID, coin, T.transferAmount, Nothing).ConfigureAwait(False)
-                If res IsNot Nothing Then
-                    If res.LastError Is Nothing AndAlso Not String.IsNullOrEmpty(res.TxID) Then
-                        pList.Add(New SqlParameter("@fromTransactionID", res.TxID))
-                        pList.Add(New SqlParameter("@toTransactionID", res.TxID))
-                    End If
-                End If
-
-            End If
-        End If
-        Await GlobalStaffing.DB.ExecuteAsync(CN, "spSaveDepositTransaction", pList.ToArray()).ConfigureAwait(False)
-    End Function
-
-    Private Async Function CheckProcessing(T As DepositTransaction) As Task
-        Dim newConfirmStatus = 4
-        Dim pList As New List(Of SqlParameter)
-        If T.exchangeTicketID > 0 Then
-            Dim result = Await Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
-            If result.Status = ExchangeTaskStatus.StatusCancelled Then
-                newConfirmStatus = 3
-            ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
-                newConfirmStatus = 2
-
-                pList.Add(New SqlParameter("@fromTransactionID", result.txID))
-                pList.Add(New SqlParameter("@toTransactionID", result.outTxID))
-            End If
-            pList.Add(New SqlParameter("@exchangeState", result.State))
-            'If String.IsNullOrEmpty(result.txID) Then
-            '    pList.Add(New SqlParameter("@txID", result.txID))
-            'End If
-        ElseIf Not String.IsNullOrEmpty(T.fromTransactionID) Then
-            Dim S = Schedules.FirstOrDefault(Function(x) x.ID = T.scheduleID)
+        Try
             If S Is Nothing Then
                 Logger.Log("DepositScheduleHandler.ProcessPending", $"Schedule (ID={T.scheduleID.ToString()}) not found for transaction {T.ID.ToString()}")
                 Return
             End If
-            Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.fromBankName)
-            If coin Is Nothing Then
-                Logger.Log("DepositScheduleHandler.ProcessPending", $"Coin ({S.fromBankName}) not found for deposit schedule {S.ID.ToString()}")
-                Return
-            End If
-            Dim result = Await Crypto.GetTransactionStatusAsync(T.fromTransactionID, coin).ConfigureAwait(False)
-        End If
-        pList.Add(New SqlParameter("@id", T.ID))
-        pList.Add(New SqlParameter("@confirmDate", Now))
-        pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
-        Await GlobalStaffing.DB.ExecuteAsync(CN, "spSaveDepositTransaction", pList.ToArray()).ConfigureAwait(False)
-    End Function
-
-    Private Async Function ProcessItemAsync(S As DepositSchedule) As Task
-        Dim currentBalance As Decimal = 0
-        If S.sendWyreID <> 0 AndAlso S.fromPlaidTokenID <> 0 Then
-            Dim client As New PlaidApiClient.ApiClient(GlobalStaffing.PlaidTokenController.PlaidEnv, GlobalStaffing.PlaidTokenController.client_id, GlobalStaffing.PlaidTokenController.Secret, GlobalStaffing.PlaidTokenController.PLAID_PUBLIC_KEY)
-            Dim accounts As PlaidApiClient.Models.ListAccountsResponse = Nothing
-            If Not AccountsCache.TryGetValue(S.PlaidToken.accessToken, accounts) Then
-                accounts = Await client.ListAccountsAsync(S.PlaidToken.accessToken).ConfigureAwait(False)
-                AccountsCache(S.PlaidToken.accessToken) = accounts
-            End If
-            If accounts IsNot Nothing Then
-                Dim match = System.Text.RegularExpressions.Regex.Match(S.fromBankName, "^(.*)(?'mask'\d\d\d\d)$")
-                If match.Success Then
-                    Dim mask = match.Groups("mask").Value
-
-                    Dim acc = S.PlaidToken.Accounts.FirstOrDefault(Function(x) If(x.maskCustom = "", x.mask, x.maskCustom) = mask)
-
-                    Dim account = accounts.accounts.FirstOrDefault(Function(x) x.mask = acc.mask)
-                    If account IsNot Nothing AndAlso account.balances IsNot Nothing Then
-                        If account.balances.available > 0 Then
-                            currentBalance = account.balances.available
-                        Else
-                            currentBalance = account.balances.current
-                        End If
-                        currentBalance -= Transactions.Where(Function(x) x.scheduleID = S.ID).Sum(Function(y) y.transferAmount)
-                        Dim sd As Date = Transactions.Where(Function(x) x.scheduleID = S.ID).Min(Function(y) y.createDate)
-                        Dim al As New List(Of String)
-                        al.Add(account.account_id)
-                        Dim trResp = client.ListTransactions(S.PlaidToken.accessToken, sd, Today.AddDays(1), al, 500, 0)
-                        If trResp IsNot Nothing AndAlso trResp.Transactions IsNot Nothing Then
-                            For Each T In trResp.Transactions
-                                Dim amount As Decimal = T.Amount
-                                Dim tr = Transactions.FirstOrDefault(Function(x) x.scheduleID = S.ID AndAlso x.transferAmount = amount)
-                                If tr IsNot Nothing Then
-                                    currentBalance += amount
-                                    If tr.confirmStatus <> 5 Then
-                                        tr.confirmStatus = 5
-                                        tr.confirmDate = Now
-                                        Dim pList As New List(Of SqlParameter)
-                                        pList.Add(New SqlParameter("@id", tr.ID))
-                                        pList.Add(New SqlParameter("@confirmStatus", tr.confirmStatus))
-                                        pList.Add(New SqlParameter("@confirmDate", tr.confirmDate))
-                                        pList.Add(New SqlParameter("@fromTransactionID", T.TransactionId))
-                                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositTransaction", pList.ToArray()).ConfigureAwait(False)
-                                    End If
-                                End If
-                            Next
-                        End If
-                    End If
-                End If
-            End If
-        Else
-            Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.fromBankName)
-            If coin Is Nothing Then
-                Logger.Log("DepositScheduleHandler.ProcessPending", $"Coin ({S.fromBankName}) not found for deposit schedule {S.ID.ToString()}")
-                Return
-            End If
-            currentBalance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(S.fromBankID, coin).ConfigureAwait(False) ' TODO make it working for Bitcoin also
-        End If
-        If currentBalance > S.minBalance AndAlso currentBalance >= (S.minBalance + S.transferAmount + 0.31D) Then
-            Dim amount As Decimal = currentBalance - S.minBalance
-            If S.transferAmount > 0 Then
-                amount = S.transferAmount
-            End If
-            Dim T As New DepositTransaction With {
-                                .ID = -1,
-                                .scheduleID = S.ID,
-                                .createDate = Now,
-                                .startingBalance = currentBalance,
-                                .transferAmount = amount + (Today.Day * 0.01D),
-                                .confirmDate = Now,
-                                .confirmStatus = 1
-                            }
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@id", T.ID))
-            pList.Add(New SqlParameter("@scheduleID", T.scheduleID))
-            pList.Add(New SqlParameter("@createDate", T.createDate))
-            pList.Add(New SqlParameter("@startingBalance", T.startingBalance))
-            pList.Add(New SqlParameter("@transferAmount", T.transferAmount))
-            pList.Add(New SqlParameter("@confirmDate", T.confirmDate))
-            pList.Add(New SqlParameter("@confirmStatus", T.confirmStatus))
-            Dim dtSave = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositTransaction", pList.ToArray()).ConfigureAwait(False)
-            If dtSave.Rows.Count > 0 Then
-                T.ID = GlobalStaffing.Common.ConvertInteger(dtSave.Rows(0)("id"))
-                TryCast(Transactions, List(Of DepositTransaction))?.Add(T)
+            pList.Add(New SqlParameter("@confirmDate", Now))
+            pList.Add(New SqlParameter("@confirmStatus", 4))
+            If S.sendWyreID <> 0 AndAlso S.fromPlaidTokenID <> 0 Then
+                Dim sendWyre = Deposits.FirstOrDefault(Function(x) x.ID = S.sendWyreID)
+
+                Dim res = Await Crypto.SendWyre(sendWyre.sendWyreApiKey, sendWyre.sendWyreSecretKey, S.fromBankID, S.toBankID, Coins(0), T.transferAmount, sendWyre.sendWyreProxy).ConfigureAwait(False)
+                pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
+                pList.Add(New SqlParameter("@exchangeState", res.State))
+            Else
+                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.fromBankName)
+                If coin Is Nothing Then Return
+                If coin.CoinCode.ToLower = "btc" Then
+                    'TODO send BTC through exchange service
+                Else
+                    Dim res = Await Crypto.SendAsync(S.fromBankID, S.fromSecretKeyID, S.toBankID, coin, T.transferAmount, Nothing).ConfigureAwait(False)
+                    If res IsNot Nothing Then
+                        If res.LastError Is Nothing AndAlso Not String.IsNullOrEmpty(res.TxID) Then
+                            pList.Add(New SqlParameter("@fromTransactionID", res.TxID))
+                            pList.Add(New SqlParameter("@toTransactionID", res.TxID))
+                        End If
+                    End If
+
+                End If
             End If
-            pList.Clear()
+            Await GlobalStaffing.DB.ExecuteAsync(CN, "spSaveDepositTransaction", pList.ToArray()).ConfigureAwait(False)
+        Catch ex As Exception
+            lastError = ex
+        End Try
+
+        If lastError IsNot Nothing Then
+            Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@id", S.ID))
             pList.Add(New SqlParameter("@lastRun", Now))
             pList.Add(New SqlParameter("@updateBy", DBNull.Value))
-            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositSchedule", pList.ToArray()).ConfigureAwait(False)
+            pList.Add(New SqlParameter("@lastError", lastError.Message))
 
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositSchedule", pList.ToArray()).ConfigureAwait(False)
+            Logger.Log("DepositScheduleHandler.ProcessPending", lastError)
         End If
+
+
+    End Function
+
+    Private Async Function CheckProcessing(T As DepositTransaction) As Task
+        Dim lastError As Exception = Nothing
+
+        Dim S = Schedules.FirstOrDefault(Function(x) x.ID = T.scheduleID)
+        Try
+            Dim newConfirmStatus = 4
+            Dim pList As New List(Of SqlParameter)
+            If T.exchangeTicketID > 0 Then
+                Dim result = Await Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
+                If result.Status = ExchangeTaskStatus.StatusCancelled Then
+                    newConfirmStatus = 3
+                ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
+                    newConfirmStatus = 2
+
+                    pList.Add(New SqlParameter("@fromTransactionID", result.txID))
+                    pList.Add(New SqlParameter("@toTransactionID", result.outTxID))
+                End If
+                pList.Add(New SqlParameter("@exchangeState", result.State))
+                'If String.IsNullOrEmpty(result.txID) Then
+                '    pList.Add(New SqlParameter("@txID", result.txID))
+                'End If
+            ElseIf Not String.IsNullOrEmpty(T.fromTransactionID) Then
+                If S Is Nothing Then
+                    Logger.Log("DepositScheduleHandler.ProcessPending", $"Schedule (ID={T.scheduleID.ToString()}) not found for transaction {T.ID.ToString()}")
+                    Return
+                End If
+                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.fromBankName)
+                If coin Is Nothing Then
+                    Logger.Log("DepositScheduleHandler.ProcessPending", $"Coin ({S.fromBankName}) not found for deposit schedule {S.ID.ToString()}")
+                    Return
+                End If
+                Dim result = Await Crypto.GetTransactionStatusAsync(T.fromTransactionID, coin).ConfigureAwait(False)
+            End If
+            pList.Add(New SqlParameter("@id", T.ID))
+            pList.Add(New SqlParameter("@confirmDate", Now))
+            pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
+            Await GlobalStaffing.DB.ExecuteAsync(CN, "spSaveDepositTransaction", pList.ToArray()).ConfigureAwait(False)
+        Catch ex As Exception
+            lastError = ex
+        End Try
+
+        If lastError IsNot Nothing Then
+            Dim pList As New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@id", S.ID))
+            pList.Add(New SqlParameter("@lastRun", Now))
+            pList.Add(New SqlParameter("@updateBy", DBNull.Value))
+            pList.Add(New SqlParameter("@lastError", lastError.Message))
+
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositSchedule", pList.ToArray()).ConfigureAwait(False)
+            Logger.Log("DepositScheduleHandler.Checkprocessing", lastError)
+        End If
+
+    End Function
+
+    Private Async Function ProcessItemAsync(S As DepositSchedule) As Task
+        Dim lastError As Exception = Nothing
+
+        Try
+            Dim currentBalance As Decimal = 0
+            If S.sendWyreID <> 0 AndAlso S.fromPlaidTokenID <> 0 Then
+                Dim client As New PlaidApiClient.ApiClient(GlobalStaffing.PlaidTokenController.PlaidEnv, GlobalStaffing.PlaidTokenController.client_id, GlobalStaffing.PlaidTokenController.Secret, GlobalStaffing.PlaidTokenController.PLAID_PUBLIC_KEY)
+                Dim accounts As PlaidApiClient.Models.ListAccountsResponse = Nothing
+                If Not AccountsCache.TryGetValue(S.PlaidToken.accessToken, accounts) Then
+                    accounts = Await client.ListAccountsAsync(S.PlaidToken.accessToken).ConfigureAwait(False)
+                    AccountsCache(S.PlaidToken.accessToken) = accounts
+                End If
+                If accounts IsNot Nothing Then
+                    Dim match = System.Text.RegularExpressions.Regex.Match(S.fromBankName, "^(.*)(?'mask'\d\d\d\d)$")
+                    If match.Success Then
+                        Dim mask = match.Groups("mask").Value
+
+                        Dim acc = S.PlaidToken.Accounts.FirstOrDefault(Function(x) If(x.maskCustom = "", x.mask, x.maskCustom) = mask)
+
+                        Dim account = accounts.accounts.FirstOrDefault(Function(x) x.mask = acc.mask)
+                        If account IsNot Nothing AndAlso account.balances IsNot Nothing Then
+                            If account.balances.available > 0 Then
+                                currentBalance = account.balances.available
+                            Else
+                                currentBalance = account.balances.current
+                            End If
+                            currentBalance -= Transactions.Where(Function(x) x.scheduleID = S.ID).Sum(Function(y) y.transferAmount)
+                            Dim sd As Date = Transactions.Where(Function(x) x.scheduleID = S.ID).Min(Function(y) y.createDate)
+                            Dim al As New List(Of String)
+                            al.Add(account.account_id)
+                            Dim trResp = client.ListTransactions(S.PlaidToken.accessToken, sd, Today.AddDays(1), al, 500, 0)
+                            If trResp IsNot Nothing AndAlso trResp.Transactions IsNot Nothing Then
+                                For Each T In trResp.Transactions
+                                    Dim amount As Decimal = T.Amount
+                                    Dim tr = Transactions.FirstOrDefault(Function(x) x.scheduleID = S.ID AndAlso x.transferAmount = Math.Abs(amount))
+                                    If tr IsNot Nothing Then
+                                        currentBalance += amount
+                                        If tr.confirmStatus <> 5 Then
+                                            tr.confirmStatus = 5
+                                            tr.confirmDate = Now
+                                            Dim pList As New List(Of SqlParameter)
+                                            pList.Add(New SqlParameter("@id", tr.ID))
+                                            pList.Add(New SqlParameter("@confirmStatus", tr.confirmStatus))
+                                            pList.Add(New SqlParameter("@confirmDate", tr.confirmDate))
+                                            pList.Add(New SqlParameter("@fromTransactionID", T.TransactionId))
+                                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositTransaction", pList.ToArray()).ConfigureAwait(False)
+                                        End If
+                                    End If
+                                Next
+                            End If
+                        End If
+                    End If
+                End If
+            Else
+                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.fromBankName)
+                If coin Is Nothing Then
+                    Logger.Log("DepositScheduleHandler.ProcessPending", $"Coin ({S.fromBankName}) not found for deposit schedule {S.ID.ToString()}")
+                    Return
+                End If
+                currentBalance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(S.fromBankID, coin).ConfigureAwait(False) ' TODO make it working for Bitcoin also
+            End If
+            If currentBalance > S.minBalance AndAlso currentBalance >= (S.minBalance + S.transferAmount + 0.31D) Then
+                Dim amount As Decimal = currentBalance - S.minBalance
+                If S.transferAmount > 0 Then
+                    amount = S.transferAmount
+                End If
+                Dim T As New DepositTransaction With {
+                                    .ID = -1,
+                                    .scheduleID = S.ID,
+                                    .createDate = Now,
+                                    .startingBalance = currentBalance,
+                                    .transferAmount = amount + (Today.Day * 0.01D),
+                                    .confirmDate = Now,
+                                    .confirmStatus = 1
+                                }
+                Dim pList As New List(Of SqlParameter)
+                pList.Add(New SqlParameter("@id", T.ID))
+                pList.Add(New SqlParameter("@scheduleID", T.scheduleID))
+                pList.Add(New SqlParameter("@createDate", T.createDate))
+                pList.Add(New SqlParameter("@startingBalance", T.startingBalance))
+                pList.Add(New SqlParameter("@transferAmount", T.transferAmount))
+                pList.Add(New SqlParameter("@confirmDate", T.confirmDate))
+                pList.Add(New SqlParameter("@confirmStatus", T.confirmStatus))
+                Dim dtSave = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositTransaction", pList.ToArray()).ConfigureAwait(False)
+                If dtSave.Rows.Count > 0 Then
+                    T.ID = GlobalStaffing.Common.ConvertInteger(dtSave.Rows(0)("id"))
+                    TryCast(Transactions, List(Of DepositTransaction))?.Add(T)
+                End If
+                pList.Clear()
+                pList.Add(New SqlParameter("@id", S.ID))
+                pList.Add(New SqlParameter("@lastRun", Now))
+                pList.Add(New SqlParameter("@updateBy", DBNull.Value))
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositSchedule", pList.ToArray()).ConfigureAwait(False)
+
+            End If
+        Catch ex As Exception
+            lastError = ex
+        End Try
+
+        If lastError IsNot Nothing Then
+            Dim pList As New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@id", S.ID))
+            pList.Add(New SqlParameter("@lastRun", Now))
+            pList.Add(New SqlParameter("@updateBy", DBNull.Value))
+            pList.Add(New SqlParameter("@lastError", lastError.Message))
+
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositSchedule", pList.ToArray()).ConfigureAwait(False)
+            Logger.Log("DepositScheduleHandler.ProcessItemAsync", lastError)
+        End If
+
     End Function
 End Class
