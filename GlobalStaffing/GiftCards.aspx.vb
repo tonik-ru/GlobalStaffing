@@ -78,7 +78,7 @@ Public Class GiftCards
                 html.Append("   </div>")
                 html.Append("</div>")
                 html.Append("</div>") 'end gcBox
-                html.Append("<span class='gcInstructions'>" & If(Card.redeemUrl <> "", "Redeem at: " & Card.redeemUrl, Card.redeemInstructions) & "</span>")
+                html.Append("<span class='gcInstructions' data-id=""spanC" & Card.name & """>" & If(Card.redeemUrl <> "", "Redeem at: " & Card.redeemUrl, Card.redeemInstructions) & Card.description & Card.terms & Card.website & "</span>")
                 html.Append("</div>")
 
 
