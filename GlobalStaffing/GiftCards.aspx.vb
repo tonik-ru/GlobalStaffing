@@ -41,12 +41,12 @@ Public Class GiftCards
 
 
             Dim html As New StringBuilder
-            html.Append("<div class='row'>")
+            html.Append("<div class='row gCardsList'>")
             For Each Card As BitPayCard In SessionBasket.BitPayGiftCards
                 html.Append("<div class='col col-12 col-sm-12 col-md-6'>")
                 html.Append("<div class='gcBox'>")
                 html.Append("<a href='http://" & Card.website & "' class='gclink' target='_blank'><img src='" & Card.icon & "' alt='" & Card.name & "'/>")
-                html.Append("  <span>")
+                html.Append("  <span class='gcContent'>")
                 html.Append("      <span class='gcname'>" & Card.name & "</span>")
                 If Card.type = "fixed" Then
                     html.Append("  <span class='gcamount'>" & Join(Card.amount.Select(Function(x) "$" & x).ToArray, ", ") & "</span>")
@@ -55,11 +55,19 @@ Public Class GiftCards
                 End If
                 html.Append("</span>")
                 html.Append("</a>")
-                html.Append("<a class='gcmoreinfo' href='javascript:void(0)' onclick='startCard(this,""" & Card.name & """)'>CREATE THIS CARD</a>")
-                html.Append("<a class='gcmoreinfo' href='javascript:void(0)' onclick='gcMoreTgl(this)'>More Info</a>")
+                html.Append("<div class='gcBoxOvrly'>")
+                html.Append("   <div class='gcBoxOvrlyBtns'>")
+                html.Append("       <span>" & Card.name & "</span>")
+                html.Append("       <a class='gcActionBtn' href='javascript:void(0)' onclick='startCard(this,""" & Card.name & """)'>Select</a>")
+                html.Append("       <a class='gcActionBtn scnd' href='javascript:void(0)' onclick='gcPopupMoreInfo(this)'>More Info</a>")
+                html.Append("       <span class='gcSelCheck'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg>Selected</span>")
+                html.Append("   </div>")
+                html.Append("</div>")
                 html.Append("</div>") 'end gcBox
                 html.Append("<span class='gcInstructions'>" & If(Card.redeemUrl <> "", "Redeem at: " & Card.redeemUrl, Card.redeemInstructions) & "</span>")
                 html.Append("</div>")
+
+
             Next
             html.Append("</div>") 'end row
 
