@@ -580,24 +580,25 @@ Public Class PendingTransactionHandler
                 If result.Withdrawals?.Count > 0 OrElse result.Transactions?.Count > 0 Then
                     Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", T.id), New SqlParameter("@getAll", 1)}).ConfigureAwait(False)
                     Dim trList = dtit.Select.Select(Function(x) x("txID").ToString())
-                    If result.Withdrawals IsNot Nothing Then
-                        For Each W In result.Withdrawals
-                            If trList.FirstOrDefault(Function(x) x = W.TxId) Is Nothing Then
-                                Dim pl As New List(Of SqlParameter)
-                                pl.Add(New SqlParameter("@id", -1))
-                                pl.Add(New SqlParameter("@transactionType", IntermediateTransaction.eIntermediateTransactionType.Withdrawal))
-                                pl.Add(New SqlParameter("@customerID", CustomerID))
-                                pl.Add(New SqlParameter("@destinationProfileID", T.profileID))
-                                pl.Add(New SqlParameter("@intermediateProfileID", Val(W.AddressTag)))
-                                pl.Add(New SqlParameter("@parentTransactionID", T.id))
-                                pl.Add(New SqlParameter("@dt", W.Date))
-                                pl.Add(New SqlParameter("@amount", W.Amount))
-                                pl.Add(New SqlParameter("@confirmStatus", 2))
-                                pl.Add(New SqlParameter("@txID", W.TxId))
-                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pl.ToArray).ConfigureAwait(False)
-                            End If
-                        Next
-                    End If
+                    'If result.Withdrawals IsNot Nothing Then
+                    '    For Each W In result.Withdrawals
+                    '        If trList.FirstOrDefault(Function(x) x = W.TxId) Is Nothing Then
+                    '            Dim pl As New List(Of SqlParameter)
+                    '            pl.Add(New SqlParameter("@id", -1))
+                    '            pl.Add(New SqlParameter("@transactionType", IntermediateTransaction.eIntermediateTransactionType.Withdrawal))
+                    '            pl.Add(New SqlParameter("@customerID", CustomerID))
+                    '            pl.Add(New SqlParameter("@destinationProfileID", T.profileID))
+                    '            pl.Add(New SqlParameter("@intermediateProfileID", Val(W.AddressTag)))
+                    '            pl.Add(New SqlParameter("@parentTransactionID", T.id))
+                    '            pl.Add(New SqlParameter("@intermediateWallet", tr.FromAddress))
+                    '            pl.Add(New SqlParameter("@dt", W.Date))
+                    '            pl.Add(New SqlParameter("@amount", W.Amount))
+                    '            pl.Add(New SqlParameter("@confirmStatus", 2))
+                    '            pl.Add(New SqlParameter("@txID", W.TxId))
+                    '            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pl.ToArray).ConfigureAwait(False)
+                    '        End If
+                    '    Next
+                    'End If
                     If result.Transactions IsNot Nothing Then
                         For Each tr In result.Transactions
                             If trList.FirstOrDefault(Function(x) x = tr.TxId) Is Nothing Then
@@ -608,6 +609,7 @@ Public Class PendingTransactionHandler
                                 pl.Add(New SqlParameter("@destinationProfileID", T.profileID))
                                 pl.Add(New SqlParameter("@intermediateProfileID", Val(tr.FromAddressTag)))
                                 pl.Add(New SqlParameter("@parentTransactionID", T.id))
+                                pl.Add(New SqlParameter("@intermediateWallet", tr.FromAddress))
                                 pl.Add(New SqlParameter("@dt", tr.Date))
                                 pl.Add(New SqlParameter("@amount", tr.Amount))
                                 pl.Add(New SqlParameter("@confirmStatus", 2))
