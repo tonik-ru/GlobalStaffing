@@ -309,7 +309,9 @@
                         qTipLoad();
 
                         clearTimeout(searchTmr);
-                        searchTmr = setTimeout(function () {search(type,0)}, 60000);
+                        if (document.getElementsByClassName('progress-bar').length > 0) {
+                            searchTmr = setTimeout(function () {search(type,0)}, 30000);
+                        }
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;

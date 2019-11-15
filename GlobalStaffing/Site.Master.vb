@@ -50,6 +50,12 @@ Public Class SiteMaster
                 SessionBasket.Visitor.IsDirty = True
                 SessionBasket.Visitor = SessionBasket.Visitor
 
+                Try
+                    Dim url As New Uri(Request.Params("HTTP_REFERER"))
+                    SessionBasket.WaitingURL = "~" & url.AbsolutePath
+                Catch
+                End Try
+
                 Response.Redirect("~/login", True)
             End If
 

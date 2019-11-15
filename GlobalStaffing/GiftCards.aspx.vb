@@ -33,6 +33,20 @@ Public Class GiftCards
                     Response.Clear()
                     Response.Write(Search())
                     Response.End()
+                Case "markCard"
+                    Response.Clear()
+                    Dim params = New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@id", Request.Params("id")))
+                    params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                    params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                    If Request.Params("flag") = 1 Then
+                        params.Add(New SqlParameter("@archiveDate", Today))
+                    Else
+                        params.Add(New SqlParameter("@archiveDate", #1/1/2000#))
+                    End If
+                    Dim DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+                    Response.Write(Search())
+                    Response.End()
             End Select
             If String.IsNullOrEmpty(Request.Params("action")) = False Then
                 Exit Sub
@@ -296,6 +310,7 @@ Public Class GiftCards
 
         For Each R As DataRow In DT.Rows
             Dim status As String
+            Dim markCard As String = ""
 
             Dim inputNeeded As Boolean = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
             If CDate(R("createDate")) > Now Then
@@ -319,10 +334,26 @@ Public Class GiftCards
                     status &= "<span class='icon-exclamation-triangle' style='height:13px' data-tooltip='" & R("withdrawBankName").ToString & "'><svg class='icon-exclamation-triangle' style='height:13px' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span>"
                 ElseIf R("profileType") = 4 Then 'wallet / bitpay
                     If R("exchangeData").ToString <> "" Then
-                        status &= "<span class='icon-exclamation-triangle' style='height:13px'><svg class='icon-exclamation-triangle' style='height:13px' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span><br/><span class='muted smaller'><a href='javascript:void(0)' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'>Card To Clipoard</a></span>"
+                        status &= "<span class='icon-exclamation-triangle' style='height:13px'><svg class='icon-exclamation-triangle' style='height:13px' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span>" &
+                        "<br/><span class='muted smaller'><a href='javascript:void(0)' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'>Card To Clipoard</a></span>"
+
+
+                        If R("archiveDate").ToString <> "" Then
+                            markCard = "<a href = ""javascript:void(0)"" onclick='markCard(" & R("ID") & ",2, this)'>Mark Active</a><hr/>"
+                        Else
+                            markCard = "<a href = ""javascript:void(0)"" onclick='markCard(" & R("ID") & ",1, this)'>Mark Used</a><hr/>"
+                        End If
+
+                        Dim card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = R("toWallet").ToString.Replace("card:", ""))
+
+                        markCard &= "<a href='http://" & card.website & "' target='_blank'>Website</a>" &
+                                "<a href='javascript:void(alert(""" & card.redeemInstructions & """))'>Redeem Instructions</a>" &
+                                "<a href='javascript:void(alert(""" & card.description & """))'>Description</a>" &
+                                "<a href='javascript:void(alert(""" & card.terms & """))'>Card Terms</a>"
                     End If
                 End If
             End If
+
 
             If inputNeeded = False AndAlso Val(R("timeToComplete").ToString) > 0 Then
                 Select Case Common.ConvertInteger(R("confirmStatus"))
@@ -359,6 +390,7 @@ Public Class GiftCards
 
             Dim ExchangeID As TokensExchangeService.Exchange = Common.ConvertInteger(R("withdrawExchangeID"))
 
+
             html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
                     "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
@@ -369,8 +401,7 @@ Public Class GiftCards
                     "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
                     "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
                     "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-                    "                            <a href = ""javascript:void(0)"" onclick='editNote(""" & R("notes").ToString.Replace("'", "\'").Replace("""", "\""") & """, " & R("ID") & ", this)'>Edit Note</a>" &
-                    "                            <hr/>" &
+                    "                            " & markCard &
                     If(R("txID").ToString <> "", "<a href = """ & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/tx/", "https://etherscan.io/tx/") & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
                     "                            <a href = 'https://etherscan.io/address/" & R("fromWallet") & "' target='_blank'>Source Wallet</a>" &
                     If(R("toCoinCode").ToString = "BTC", " <a href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>", "") &
