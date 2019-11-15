@@ -218,9 +218,9 @@ Public Class PendingTransactionHandler
                         rAddress = EthReplenishment.FromAddress
                         rPrivateKey = EthReplenishment.PrivateKey
                     End If
-                    Dim interWallets As List(Of String) = Nothing
+                    Dim interWallets As List(Of GlobalStaffingCrypto.WalletAccount) = Nothing
                     If P.exchangeSplit > 1 Then
-                        interWallets = New List(Of String)
+                        interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
                         Await PrepareIntermediateForExchangeAsync(interWallets, P.exchangeSplit, T.toCoinCode, Nothing).ConfigureAwait(False)
                     End If
                     Dim withdrawBankID As String = If(CType(P.withdrawExchangeID, GlobalStaffing.TokensExchangeService.Exchange) = GlobalStaffing.TokensExchangeService.Exchange.BitPay, T.WithdrawInvoiceID, P.withdrawBankID)
@@ -251,7 +251,7 @@ Public Class PendingTransactionHandler
 
     End Function
 
-    Private Async Function PrepareIntermediateForExchangeAsync(interWallets As List(Of String), exchangeSplit As Integer, toCoinCode As String, existingProfile As IntermediateProfile) As Task
+    Private Async Function PrepareIntermediateForExchangeAsync(interWallets As List(Of GlobalStaffingCrypto.WalletAccount), exchangeSplit As Integer, toCoinCode As String, existingProfile As IntermediateProfile) As Task
         For i As Integer = 0 To exchangeSplit - 1
             Dim ip = Await SelectIntermediate().ConfigureAwait(False)
             While existingProfile IsNot Nothing AndAlso ip.entryWallet = existingProfile.entryWallet
@@ -261,7 +261,7 @@ Public Class PendingTransactionHandler
                 Await CreateWallet(ip).ConfigureAwait(False)
             End If
             Await ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, 0).ConfigureAwait(False)
-            interWallets.Add(ip.privateKey)
+            interWallets.Add(New WalletAccount() With {.privateKey = ip.privateKey, .profileID = ip.ID})
         Next
     End Function
 
@@ -577,6 +577,46 @@ Public Class PendingTransactionHandler
                         pList.Add(New SqlParameter("@exchangePauseReason", 0))
                     End If
                 End If
+                If result.Withdrawals?.Count > 0 OrElse result.Transactions?.Count > 0 Then
+                    Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", T.id), New SqlParameter("@getAll", 1)}).ConfigureAwait(False)
+                    Dim trList = dtit.Select.Select(Function(x) x("txID").ToString())
+                    If result.Withdrawals IsNot Nothing Then
+                        For Each W In result.Withdrawals
+                            If trList.FirstOrDefault(Function(x) x = W.TxId) Is Nothing Then
+                                Dim pl As New List(Of SqlParameter)
+                                pl.Add(New SqlParameter("@id", -1))
+                                pl.Add(New SqlParameter("@transactionType", IntermediateTransaction.eIntermediateTransactionType.Withdrawal))
+                                pl.Add(New SqlParameter("@customerID", CustomerID))
+                                pl.Add(New SqlParameter("@destinationProfileID", T.profileID))
+                                pl.Add(New SqlParameter("@intermediateProfileID", Val(W.AddressTag)))
+                                pl.Add(New SqlParameter("@parentTransactionID", T.id))
+                                pl.Add(New SqlParameter("@dt", W.Date))
+                                pl.Add(New SqlParameter("@amount", W.Amount))
+                                pl.Add(New SqlParameter("@confirmStatus", 2))
+                                pl.Add(New SqlParameter("@txID", W.TxId))
+                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pl.ToArray).ConfigureAwait(False)
+                            End If
+                        Next
+                    End If
+                    If result.Transactions IsNot Nothing Then
+                        For Each tr In result.Transactions
+                            If trList.FirstOrDefault(Function(x) x = tr.TxId) Is Nothing Then
+                                Dim pl As New List(Of SqlParameter)
+                                pl.Add(New SqlParameter("@id", -1))
+                                pl.Add(New SqlParameter("@transactionType", IntermediateTransaction.eIntermediateTransactionType.Destination))
+                                pl.Add(New SqlParameter("@customerID", CustomerID))
+                                pl.Add(New SqlParameter("@destinationProfileID", T.profileID))
+                                pl.Add(New SqlParameter("@intermediateProfileID", Val(tr.FromAddressTag)))
+                                pl.Add(New SqlParameter("@parentTransactionID", T.id))
+                                pl.Add(New SqlParameter("@dt", tr.Date))
+                                pl.Add(New SqlParameter("@amount", tr.Amount))
+                                pl.Add(New SqlParameter("@confirmStatus", 2))
+                                pl.Add(New SqlParameter("@txID", tr.TxId))
+                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pl.ToArray).ConfigureAwait(False)
+                            End If
+                        Next
+                    End If
+                End If
             End If
 
             If (newConfirmStatus = 4 OrElse newConfirmStatus = 2) AndAlso result.State <> ExchangeTaskState.Cancelled AndAlso T.ProfileType = 5 Then
@@ -716,9 +756,9 @@ Public Class PendingTransactionHandler
                                 End If
                                 Dim outputAmount As Decimal = T.inv.TotalNoFees
 
-                                Dim interWallets As List(Of String) = Nothing
+                                Dim interWallets As List(Of WalletAccount) = Nothing
                                 If P.exchangeSplit > 1 Then
-                                    interWallets = New List(Of String)
+                                    interWallets = New List(Of WalletAccount)
                                     Await PrepareIntermediateForExchangeAsync(interWallets, P.exchangeSplit, T.toCoinCode, ip).ConfigureAwait(False)
                                 End If
 

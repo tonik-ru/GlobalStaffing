@@ -12,7 +12,14 @@
         accountingSyncDate = GlobalStaffing.Common.ConvertDate(R("accountingSyncDate"))
         accountingError = GlobalStaffing.Common.ConvertString(R("accountingError"))
         accountingID = GlobalStaffing.Common.ConvertInteger(R("accountingID"))
+        TransactionType = GlobalStaffing.Common.ConvertByte(R("transactionType"))
     End Sub
+
+    Enum eIntermediateTransactionType As Byte
+        Starting
+        Withdrawal
+        Destination
+    End Enum
 
     Public Property ID As Integer
     Public Property customerID As Integer
@@ -26,5 +33,5 @@
     Public Property accountingSyncDate As DateTime
     Public Property accountingError As String
     Public Property accountingID As Integer
-
+    Public Property TransactionType As eIntermediateTransactionType
 End Class

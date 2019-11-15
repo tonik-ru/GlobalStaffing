@@ -148,6 +148,7 @@
     </Compile>
     <Compile Include="TransferEvent.vb" />
     <Compile Include="BankSettings.vb" />
+    <Compile Include="WalletAccount.vb" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="My Project\Resources.resx">
@@ -162,10 +163,16 @@
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.BankAccount.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
+    <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.ChangeBalance.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.CreateExchangeTaskResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.ExchangeTaskStatus.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.ForceWithdrawChangeResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.GetBalancesResult.datasource">

@@ -162,4 +162,30 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+  <xs:element name="GetChangeBalances">
+    <xs:complexType>
+      <xs:sequence />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetChangeBalancesResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q17="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="GetChangeBalancesResult" nillable="true" type="q17:ArrayOfChangeBalance" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ForceWithdrawChange">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="changeAddress" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ForceWithdrawChangeResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q18="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="ForceWithdrawChangeResult" nillable="true" type="q18:ForceWithdrawChangeResult" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

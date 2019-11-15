@@ -92,7 +92,7 @@ Public Class Crypto
                                           useIntermediate As Boolean, replenishmentAddress As String, replenishmentPrivateKey As String,
                                           withdrawProxy As String, bankExchange As Integer, BinanceApiKey As String, BinanceApiSecret As String,
                                           exchangeProxy As String, replenishAmountFiat As Decimal, BankSettings As BankSettings,
-                                          ClientID As Integer, interWallets As IEnumerable(Of String), withdrawDelay As TimeSpan,
+                                          ClientID As Integer, interWallets As IEnumerable(Of WalletAccount), withdrawDelay As TimeSpan,
                                           splitCount As Integer, RefundWallet As String, exchangeID As Integer) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim bankInfo As ExchangeService.ExchangeApi = Nothing
@@ -122,8 +122,9 @@ Public Class Crypto
             intermediateWallets = New List(Of ExchangeService.WalletAccount)()
             For Each W In interWallets
                 Dim acc As New ExchangeService.WalletAccount
-                acc.PrivateKey = W
-                acc.Address = Eth.GetWalletAddress(W)
+                acc.PrivateKey = W.privateKey
+                acc.Address = Eth.GetWalletAddress(W.privateKey)
+                acc.AddressTag = W.profileID.ToString()
                 intermediateWallets.Add(acc)
             Next
             splitCount = intermediateWallets.Count
@@ -209,12 +210,41 @@ Public Class Crypto
         ret.LockedAmount = status.LockedAmount
         ret.ProcessedAmount = status.ProcessedAmount
         ret.outTxID = status.WalletTxId
-        If status.Withdrawal IsNot Nothing Then
-            ret.txID = status.Withdrawal.TxId
-            ret.ExchangeAmount = status.Withdrawal.Amount
-            ret.WithdrawDate = status.Withdrawal.Date
-            ret.WithdrawCurrency = status.Withdrawal.CurrencyCode
-            ret.WithdrawData = status.Withdrawal.Data
+        If status.Withdrawals?.Count > 0 Then
+            ret.Withdrawals = New List(Of ExchangeTaskResult.WithdrawalInfo)
+            For Each W In status.Withdrawals
+                Dim ww = New ExchangeTaskResult.WithdrawalInfo With {
+                    .AddressTag = W.AddressTag,
+                    .Amount = W.Amount,
+                    .CurrencyCode = W.CurrencyCode,
+                    .Data = W.Data,
+                    .[Date] = W.Date,
+                    .Status = W.WithdrawStatus,
+                    .TxId = W.TxId
+                    }
+                ret.Withdrawals.Add(ww)
+            Next
+            'ElseIf status.Withdrawal IsNot Nothing Then
+            'ret.txID = status.Withdrawal.TxId
+            'ret.ExchangeAmount = status.Withdrawal.Amount
+            'ret.WithdrawDate = status.Withdrawal.Date
+            'ret.WithdrawCurrency = status.Withdrawal.CurrencyCode
+            'ret.WithdrawData = status.Withdrawal.Data
+        End If
+        If status.Transactions?.Count > 0 Then
+            ret.Transactions = New List(Of ExchangeTaskResult.TransactionInfo)
+            For Each T In status.Transactions
+                Dim tt = New ExchangeTaskResult.TransactionInfo With {
+                    .Amount = T.Amount,
+                    .[Date] = T.Date,
+                    .FromAddress = T.FromAddress,
+                    .FromAddressTag = T.FromAddressTag,
+                    .ToAddress = T.ToAddress,
+                    .ToAddressTag = T.ToAddressTag,
+                    .TxId = T.TxId
+                    }
+                ret.Transactions.Add(tt)
+            Next
         End If
         ret.LastError = status.LastError
         ret.ResumeWaitFor = status.ResumeWaitFor

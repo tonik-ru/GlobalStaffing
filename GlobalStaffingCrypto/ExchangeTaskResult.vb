@@ -2,19 +2,71 @@
     Public Property TaskID As Integer
     Public Property EstimatedFinishDate As Date
     Public Property PercentDone As Double
-    Public Property txID As String
+    Public ReadOnly Property txID As String
+        Get
+            Return Withdrawals.FirstOrDefault()?.TxId
+        End Get
+    End Property
     Public Property outTxID As String
     Public Property Amount As Decimal
     Public Property SentAmount As Decimal
-    Public Property ExchangeAmount As Decimal
+    Public ReadOnly Property ExchangeAmount As Decimal
+        Get
+            Return Withdrawals.Sum(Function(x) x.Amount)
+        End Get
+    End Property
     Public Property LeftAmount As Decimal
     Public Property LockedAmount As Decimal
     Public Property ProcessedAmount As Decimal
-    Public Property WithdrawDate As Date?
-    Public Property WithdrawCurrency As String
-    Public Property WithdrawData As String
+    Public ReadOnly Property WithdrawDate As Date?
+        Get
+            Return Withdrawals.FirstOrDefault()?.Date
+        End Get
+    End Property
+    Public ReadOnly Property WithdrawCurrency As String
+        Get
+            Return Withdrawals.FirstOrDefault()?.CurrencyCode
+        End Get
+    End Property
+    Public ReadOnly Property WithdrawData As String
+        Get
+            Return Withdrawals.FirstOrDefault()?.Data
+        End Get
+    End Property
     Public Property Status As ExchangeTaskStatus
     Public Property State As ExchangeTaskState
     Public Property LastError As String
     Public Property ResumeWaitFor As Integer
+    Public Property Withdrawals As List(Of WithdrawalInfo)
+    Public Property Transactions As List(Of TransactionInfo)
+
+    Public Class WithdrawalInfo
+        Public Property AddressTag As String
+        Public Property Amount As Decimal
+        Public Property CurrencyCode As String
+        Public Property Data As String
+        Public Property [Date] As Date
+        Public Property TxId As String
+        Public Property Status As WithdrawStatus
+
+        Public Enum WithdrawStatus As Integer
+            EmailSent = 0
+            Cancelled = 1
+            AwaitingApproval = 2
+            Rejected = 3
+            Processing = 4
+            Failure = 5
+            Completed = 6
+        End Enum
+    End Class
+
+    Public Class TransactionInfo
+        Public Property Amount As Decimal
+        Public Property [Date] As Date
+        Public Property FromAddress As String
+        Public Property FromAddressTag As String
+        Public Property ToAddress As String
+        Public Property ToAddressTag As String
+        Public Property TxId As String
+    End Class
 End Class
