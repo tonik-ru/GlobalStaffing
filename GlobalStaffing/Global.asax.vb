@@ -28,9 +28,9 @@ Public Class Global_asax
 
             Dim Context As Web.HttpContext = Web.HttpContext.Current
             If Context.Session IsNot Nothing Then
-                If Request.Params("action") <> "availbalance" Then
-                    Context.Session.Item("hit") = Now
 
+                If Request.Params("action") <> "availbalance" AndAlso Request.Params("manualSearch") <> "0" Then
+                    Context.Session.Item("hit") = Now
                 End If
 
                 Select Case Request.Url.AbsolutePath.ToLower

@@ -288,13 +288,14 @@
             return false
         }
 
-        function search(type) {
+        var searchTmr;
+        function search(type,manualSearch=1) {
             head.ready(["jquery"], function () {
                 loading ? loading.classList.add("visible") : void 0;
 
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=search&type=" + type,
+                    url: window.location.pathname + "?action=search&type=" + type + '&manualSearch=' + manualSearch,
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -306,6 +307,9 @@
                             document.getElementById("divResultDebit").scrollIntoView({ behavior: 'smooth' });
                         }
                         qTipLoad();
+
+                        clearTimeout(searchTmr);
+                        searchTmr = setTimeout(function () {search(type,0)}, 60000);
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
