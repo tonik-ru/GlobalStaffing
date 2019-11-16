@@ -12,7 +12,7 @@
     Public Property SentAmount As Decimal
     Public ReadOnly Property ExchangeAmount As Decimal
         Get
-            Return Withdrawals.Sum(Function(x) x.Amount)
+            Return Withdrawals?.Sum(Function(x) x.Amount)
         End Get
     End Property
     Public Property LeftAmount As Decimal
@@ -20,17 +20,17 @@
     Public Property ProcessedAmount As Decimal
     Public ReadOnly Property WithdrawDate As Date?
         Get
-            Return Withdrawals.FirstOrDefault()?.Date
+            Return Withdrawals?.FirstOrDefault()?.Date
         End Get
     End Property
     Public ReadOnly Property WithdrawCurrency As String
         Get
-            Return Withdrawals.FirstOrDefault()?.CurrencyCode
+            Return Withdrawals?.FirstOrDefault()?.CurrencyCode
         End Get
     End Property
     Public ReadOnly Property WithdrawData As String
         Get
-            Return Withdrawals.FirstOrDefault()?.Data
+            Return Withdrawals?.FirstOrDefault()?.Data
         End Get
     End Property
     Public Property Status As ExchangeTaskStatus

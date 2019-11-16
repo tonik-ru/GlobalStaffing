@@ -216,6 +216,10 @@
             });
         }
 
+        function download() {
+            window.open('/DepositSchedule?action=download');
+        }
+
         head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
             assignDateFields();
 

@@ -32,6 +32,9 @@ Partial Class Form1
         Me.btnTest2 = New System.Windows.Forms.Button()
         Me.btnRun = New System.Windows.Forms.Button()
         Me.btnRefund = New System.Windows.Forms.Button()
+        Me.Button1 = New System.Windows.Forms.Button()
+        Me.txtPrivateKey = New System.Windows.Forms.TextBox()
+        Me.txtWallet = New System.Windows.Forms.TextBox()
         Me.SuspendLayout()
         '
         'btnTest
@@ -121,11 +124,37 @@ Partial Class Form1
         Me.btnRefund.Text = "Refund"
         Me.btnRefund.UseVisualStyleBackColor = True
         '
+        'Button1
+        '
+        Me.Button1.Location = New System.Drawing.Point(325, 12)
+        Me.Button1.Name = "Button1"
+        Me.Button1.Size = New System.Drawing.Size(111, 23)
+        Me.Button1.TabIndex = 5
+        Me.Button1.Text = "Create Wallet"
+        Me.Button1.UseVisualStyleBackColor = True
+        '
+        'txtPrivateKey
+        '
+        Me.txtPrivateKey.Location = New System.Drawing.Point(325, 70)
+        Me.txtPrivateKey.Name = "txtPrivateKey"
+        Me.txtPrivateKey.Size = New System.Drawing.Size(205, 20)
+        Me.txtPrivateKey.TabIndex = 6
+        '
+        'txtWallet
+        '
+        Me.txtWallet.Location = New System.Drawing.Point(325, 44)
+        Me.txtWallet.Name = "txtWallet"
+        Me.txtWallet.Size = New System.Drawing.Size(205, 20)
+        Me.txtWallet.TabIndex = 7
+        '
         'Form1
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(271, 206)
+        Me.ClientSize = New System.Drawing.Size(542, 206)
+        Me.Controls.Add(Me.txtWallet)
+        Me.Controls.Add(Me.txtPrivateKey)
+        Me.Controls.Add(Me.Button1)
         Me.Controls.Add(Me.Label3)
         Me.Controls.Add(Me.Label2)
         Me.Controls.Add(Me.txtRate)
@@ -153,4 +182,7 @@ Partial Class Form1
     Friend WithEvents btnTest2 As Button
     Friend WithEvents btnRun As Button
     Friend WithEvents btnRefund As Button
+    Friend WithEvents Button1 As Button
+    Friend WithEvents txtPrivateKey As TextBox
+    Friend WithEvents txtWallet As TextBox
 End Class

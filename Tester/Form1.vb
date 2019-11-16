@@ -42,7 +42,20 @@ Public Class Form1
         '                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},
         '                                      60790000, Nothing).ConfigureAwait(False)
         'result.ToString()
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.DepositScheduleHandler))
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler))
+
+        Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
+        Dim c As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient
+        Dim req As New GlobalStaffingCrypto.ExchangeService.GetBalancesRequest With {
+            .Exchange = GlobalStaffingCrypto.ExchangeService.Exchange.SendWyre,
+            .ExchangeApi = New GlobalStaffingCrypto.ExchangeService.ExchangeApi With {
+                .ApiKey = "AK-47ZMFEXA-XGARH4HP-VVA6ALQE-XQ79WBHQ",
+                .ApiSecret = GlobalStaffingService.Service1.GetVaultString("tR0k8e9PemO0He6jMyJEq6Pv/sqSvBcVDvRGYJ7mgKYWzfjZM71IbrDVyKFx0BH3zEF3IuV00cGydpnzduM9g4sHYkbQLAEG7/15BQOMRiUEK7ZYtcX/EHWLO5PlBSccgTZ2B9CTLZrTa71Hro09FvVpBaL3o0jZJhqwbKdpn8nmamCfAhcNIMnXl5kT4Gv07Cn1El2NUsca/8X/Mm+4yg==")
+            },
+            .Proxy = If(String.IsNullOrEmpty("zproxy.lum-superproxy.io:22225:lum-customer-shoppincartsd-zone-gsproxies-country-us-state-ut-city-ogden-session-u5552h:qehmk8tl1sj6"), Nothing, New GlobalStaffingCrypto.ExchangeService.ProxyAccount With {.RawData = "zproxy.lum-superproxy.io:22225:lum-customer-shoppincartsd-zone-gsproxies-country-us-state-ut-city-ogden-session-u5552h:qehmk8tl1sj6"})
+        }
+
+        Dim B = Await c.GetBalancesAsync(req).ConfigureAwait(False)
     End Sub
 
     Private Sub btnRun_Click(sender As Object, e As EventArgs) Handles btnRun.Click
@@ -72,5 +85,11 @@ Public Class Form1
                                               New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},
                                               coinAmount, Nothing).ConfigureAwait(False)
         result.ToString()
+    End Sub
+
+    Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
+        Dim wallet = GlobalStaffingCrypto.Crypto.CreateWallet
+        txtWallet.Text = wallet.address
+        txtPrivateKey.Text = wallet.privateKey
     End Sub
 End Class

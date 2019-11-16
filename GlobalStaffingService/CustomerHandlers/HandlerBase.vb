@@ -71,6 +71,7 @@ Public MustInherit Class HandlerBase
         IncomingAddress = GlobalStaffing.Common.ConvertString(R("entryWallet"))
         PrivateKeyID = GlobalStaffing.Common.ConvertString(R("privateKeyID"))
         ServiceAddress = GlobalStaffing.Common.ConvertString(R("serviceWallet"))
+        serviceKeyID = GlobalStaffing.Common.ConvertString(R("serviceKeyID"))
         ServiceFee = GlobalStaffing.Common.ConvertDecimal(R("serviceFee"))
         TaxFee = GlobalStaffing.Common.ConvertDecimal(R("taxFee"))
         FiatCode = GlobalStaffing.Common.ConvertString(R("fiatCode"))
@@ -104,6 +105,24 @@ Public MustInherit Class HandlerBase
 
     Private PrivateKeyID As String
     Private _PrivateKey As String
+    Private serviceKeyID As String
+    Private _ServiceKey As String
+
+    ReadOnly Property ServiceKey As String
+        Get
+            If String.IsNullOrEmpty(_ServiceKey) Then
+                Try
+                    _ServiceKey = Service1.GetVaultString(serviceKeyID)
+                Catch ex As Security.Cryptography.CryptographicException
+                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                        Throw New Exception("Wrong data in serviceKeyID column of customer table for record with customerID=" & CustomerID.ToString())
+                    End If
+                    Throw New Exception("Unexpected error.", ex)
+                End Try
+            End If
+            Return _ServiceKey
+        End Get
+    End Property
     ReadOnly Property PrivateKey As String
         Get
             If String.IsNullOrEmpty(_PrivateKey) Then
