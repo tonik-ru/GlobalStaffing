@@ -308,6 +308,7 @@ Public Class GiftCards
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
 
+        html.Append("<div class='grid_regular borderRadius shadow-normal'>")
         html.Append(
                     "    <Table Class=""cell-valignMiddle"">" &
                     "        <thead>" &
@@ -430,6 +431,7 @@ Public Class GiftCards
         html.Append(
                       "        </tbody>" &
                       "    </table>")
+        html.Append("</div>") 'end grid_regular
 
         Return html.ToString
     End Function
