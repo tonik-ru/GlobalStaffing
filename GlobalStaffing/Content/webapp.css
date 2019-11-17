@@ -735,8 +735,9 @@ table.Institution tr:hover { background: #f9f9f9; }
 .gcBox.selected .gcBoxOvrlyBtns > span.gcSelCheck {color:white; font-size: 15px; margin-top: 0px; border: 2px solid #59d435; display: inline-block; padding: 5px 18px; border-radius: 50px; top: -11px; }
 span.gcSelCheck svg { fill: #59d435; width: 18px; height: 18px; margin-right: 1px; left: -4px; position: relative; }
 
-.gcCardInfo {display:table; width:100%; margin-bottom:10px;}
-.gcCardInfo > img {box-shadow: 0 10px 30px -14px rgba(17, 32, 60, 0.45); margin-bottom:20px;}
+.gcCardInfo { display: table; width: 100%; margin-bottom: 20px; text-align: center; position: relative; box-shadow: 0 19px 17px -16px rgba(12, 52, 86, 0.12); padding-bottom: 20px; }
+.gcCardInfo:after { top: 100%; left: 50%; border: solid transparent; content: " "; height: 0; width: 0; position: absolute; pointer-events: none; border-color: rgba(255, 255, 255, 0); border-top-color: #F9F9F9; border-width: 10px; margin-left: -10px; }
+.gcCardInfo > img {box-shadow: 0 10px 30px -14px rgba(17, 32, 60, 0.45); width:140px; margin:0 auto 20px auto;}
 .gcCardInfo .h3 {display:block; font-size:22px; line-height:25px; font-weight:600;}
 .gcCardInfo .h5 {display:block; font-size:13px; line-height:22px; font-weight:600;}
 .gcCardInfo .h5 > span > span {display:block; font-size:15px; font-weight:normal;}
