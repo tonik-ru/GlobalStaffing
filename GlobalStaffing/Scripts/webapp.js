@@ -1099,7 +1099,13 @@ function switchTabsClick(a) {
     tabs.querySelectorAll(".switch_tab").forEach((el) => { el.classList.remove("active") });
     tab.classList.add("active");
     component.querySelectorAll(".switch_tab_box").forEach((el) => { el.classList.remove("active") });
-    component.querySelector("#"+ tabBox).classList.add("active");
+    component.querySelector("#" + tabBox).classList.add("active");
+
+    /* resize overlaybox if tabs are clicked within a popup */
+    var overlaybox = document.querySelector(".OverlayBox");
+    if (overlaybox && overlaybox.offsetWidth > 0 && overlaybox.offsetHeight > 0) {
+        overlayBox.setsize();
+    }
 }
 
 function showDepositQr(address) {

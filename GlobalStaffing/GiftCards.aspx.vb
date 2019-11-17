@@ -71,16 +71,29 @@ Public Class GiftCards
                 html.Append("</a>")
                 html.Append("<div class='gcBoxOvrly'>")
                 html.Append("   <div class='gcBoxOvrlyBtns'>")
-                html.Append("       <span>" & Card.name & "</span>")
+                html.Append("       <a class='gcLnkToIss' target='_blank' href='http://" & Card.website & "'>" & Card.name & "</a>")
                 html.Append("       <a class='gcActionBtn' href='javascript:void(0)' onclick='startCard(this,""" & Card.name & """)'>Select</a>")
                 html.Append("       <a class='gcActionBtn scnd' href='javascript:void(0)' onclick='gcPopupMoreInfo(this)'>More Info</a>")
                 html.Append("       <span class='gcSelCheck'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg>Selected</span>")
                 html.Append("   </div>")
                 html.Append("</div>")
                 html.Append("</div>") 'end gcBox
-                html.Append("<span class='gcInstructions' data-id=""spanC" & Card.name & """>" & If(Card.redeemUrl <> "", "Redeem at: " & Card.redeemUrl, Card.redeemInstructions) & Card.description & Card.terms & Card.website & "</span>")
+                html.Append("<div class='gcInstructions' data-id=""spanC" & Card.name & """>")
+                html.Append("   <a class='gcLnkToIss' target='_blank' href='http://" & Card.website & "'>" & Card.name & "</a>")
+                html.Append("   <div class='switch_tabs_component'>")
+                html.Append("       <div class='switch_tabs'>")
+                html.Append("           <a class='switch_tab active' data-id='inst' >Instructions</a>")
+                html.Append("           <a class='switch_tab' data-id='desc'>Description</a>")
+                html.Append("           <a class='switch_tab' data-id='term'>Terms</a>")
+                html.Append("       </div>")
+                html.Append("       <div class='switch_tabs_content'>")
+                html.Append("           <div class='switch_tab_box active' id='inst'>" & If(Card.redeemUrl <> "", "Redeem at: " & Card.redeemUrl, Card.redeemInstructions) & "</div>")
+                html.Append("           <div class='switch_tab_box' id='desc'>" & Card.description & "</div>")
+                html.Append("           <div class='switch_tab_box' id='term'>" & Card.terms & "</div>")
+                html.Append("       </div>")
+                html.Append("   </div>") 'end switch_tabs_component
                 html.Append("</div>")
-
+                html.Append("</div>")
 
             Next
             html.Append("</div>") 'end row

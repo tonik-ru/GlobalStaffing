@@ -39,7 +39,7 @@
                 </div>
                 <div class="form-group">
                     <label>Card Amount:</label>
-                    <input type="number" name="txtAmount" id ="txtAmount" class="form-control" onchange="calculateTotal()" />
+                    <input type="number" name="txtAmount" id ="txtAmount" class="form-control req" onchange="calculateTotal()" />
                     <select id="gcAmountDropdown" class="form-control" onchange="gcAmountDD()"></select>
                 </div>
                 <div class="form-group">
@@ -54,25 +54,28 @@
                 <div class="form-group row mb-1">
                     <label class="col-sm-5 col-form-label pr-0">Network Fees:</label>
                     <div class="col-sm-7 pl-0">
-                        <input type="text" id="gcNetFees" readonly class="form-control form-control-sm" id="txtNetFee" />
+                        <input type="text" readonly class="form-control form-control-sm d-none" id="txtNetFee" />
+                        <input type="text" readonly class="form-control form-control-sm" id="txtNetFeeVis" />
                     </div>
                 </div>
                 <div class="form-group row mb-1">
                     <label class="col-sm-5 col-form-label pr-0">Exchange Fees:</label>
                     <div class="col-sm-7 pl-0">
-                        <input type="text" id="gcExFees" readonly class="form-control form-control-sm" id="txtExchangeFee" />
+                        <input type="text" readonly class="form-control form-control-sm d-none" id="txtExchangeFee" />
+                        <input type="text" readonly class="form-control form-control-sm" id="txtExchangeFeeVis" />
                     </div>
                 </div>
                 <div class="form-group row mb-1">
                     <label class="col-sm-5 col-form-label pr-0">All fees:</label>
                     <div class="col-sm-7 pl-0">
-                        <input type="text" readonly id="gcAllFees" class="form-control form-control-sm" id="txtFees" />
+                        <input type="text" readonly class="form-control form-control-sm d-none" id="txtFees" />
+                        <input type="text" readonly class="form-control form-control-sm" id="txtFeesVis" />
                     </div>
                 </div>
                 <div class="form-group row mb-1">
-                    <input type="text" id="gcTotalInpt" readonly class="form-control form-control-sm" id="txtTotal" />
+                    <input type="text" readonly class="form-control form-control-sm" id="txtTotal" />
                     <span class="gcTotalTitle">Total</span>
-                    <span class="gcTotalNum"></span>
+                    <span class="gcTotalNum">$0.00</span>
                 </div>
             </div>
 
@@ -146,7 +149,11 @@
     }
 
     function gcPopupMoreInfo(x) {
-        var gcb = x.closest(".col");
+        if (x == 0) {
+            var gcb = document.querySelector(".gcBox.selected").parentElement;
+        } else {
+            var gcb = x.closest(".col");
+        }
         var gcInst = gcb.querySelector(".gcInstructions").innerHTML;
         if (gcInst.trim() != "") {
             overlayBox.setup({
@@ -226,7 +233,8 @@
                         gcAmountDropdown.style.display = "none";
                     }
 
-                    document.getElementById("gcCardInfo").innerHTML = "<img src='"+ gcData.cardImage +"' /><span class='h3'>"+ gcData.name +"</span><span class='h5'>"+ avAmount +"</span>";
+                    document.getElementById("gcCardInfo").innerHTML = "<img src='" + gcData.cardImage + "' /><span class='h3'>" + gcData.name + "</span><span class='h5'>" + avAmount + "</span>";
+                    document.getElementById("gcCardInfo").innerHTML += "<a href='javascript:void(0)' onclick='gcPopupMoreInfo(0)' class='btn btn-xs black wire'>More Information</a>";
 
 
                 },
@@ -280,19 +288,25 @@
                     loading ? loading.classList.remove("visible") : void 0;
                     var feeData = JSON.parse(data);
 
-                    var gcNetFees = document.getElementById("gcNetFees");
-                    var gcExFees = document.getElementById("gcExFees");
-                    var gcAllFees = document.getElementById("gcAllFees");
-                    var gcTotalInpt = document.getElementById("gcTotalInpt");
+                    var txtNetFee = document.getElementById("txtNetFee");
+                    var txtNetFeeVis = document.getElementById("txtNetFeeVis");
+                    var txtExchangeFee = document.getElementById("txtExchangeFee");
+                    var txtExchangeFeeVis = document.getElementById("txtExchangeFeeVis");
+                    var txtFees = document.getElementById("txtFees");
+                    var txtFeesVis = document.getElementById("txtFeesVis");
+                    var txtTotal = document.getElementById("txtTotal");
                     var gcTotalNum = document.querySelector(".gcTotalNum");
                     var txtAmount = document.getElementById("txtAmount");
 
                     if (txtAmount.value != "") {
-                        gcNetFees.value = formatter.format(feeData.NetworkFee);
-                        gcExFees.value = formatter.format(feeData.ExchangeFee);
-                        gcAllFees.value = formatter.format(feeData.NetworkFee + feeData.ExchangeFee);
+                        txtNetFeeVis.value = formatter.format(feeData.NetworkFee);
+                        txtNetFee.value = feeData.NetworkFee;
+                        txtExchangeFeeVis.value = formatter.format(feeData.ExchangeFee);
+                        txtExchangeFee.value = feeData.ExchangeFee;
+                        txtFeesVis.value = formatter.format(feeData.NetworkFee + feeData.ExchangeFee);
+                        txtFees.value = feeData.NetworkFee + feeData.ExchangeFee;
                         var total = parseFloat(txtAmount.value) + feeData.NetworkFee + feeData.ExchangeFee;
-                        gcTotalInpt.value = formatter.format(total);
+                        txtTotal.value = total;
                         gcTotalNum.innerHTML = formatter.format(total);
                     }
 
@@ -306,6 +320,17 @@
     }
 
     function createCard() {
+
+        var txtAmount = document.getElementById("txtAmount");
+        var gcAmountDropdown = document.getElementById("gcAmountDropdown");
+        if (txtAmount && txtAmount.value == "") {
+            txtAmount.classList.add("error");
+            if (gcAmountDropdown) {
+                gcAmountDropdown.classList.add("error");
+            }
+            return false;
+        }
+
         head.ready(["jquery"], function () {
             loading ? loading.classList.add("visible") : void 0;
 
@@ -320,27 +345,8 @@
                 },
                 error: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
-                    var errorBox = document.querySelector(".divError");
                     var errorData = JSON.parse(data.responseText);
-                    if (errorBox) {
-                    var text = "";
-                    for (let i = 0; i < errorData.length; i++) {
-                        text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
-                        var eID = errorData[i].ID;
-                        if (eID != null && eID != "critical") {
-                            console.log(eID)
-                            if (document.getElementsByName(eID)[0]) {
-                                document.getElementsByName(eID)[0].classList.add("error");
-                            }
-                        }
-                    }
-                    if (errorBox.querySelector(".alert")) {
-                        errorBox.querySelector(".alert").remove();
-                    }
-                    var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
-                    $(errorBox).prepend(contentEr)
-                    //overlayBox.setsize();
-                }
+                    ajaxErrorMulti(errorData, true);
                 }
             });
         });
