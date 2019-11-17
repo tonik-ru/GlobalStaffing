@@ -5,100 +5,101 @@
         <h2><%: Title %></h2>
     </div>
 
-    <div class="row gcListRow">
-        <div class="col col-lg-8 gcList gcStepActive">
-            <div class="gcListBoxWrp">
-                <span class="h2 gcStpTitle">
-                    <span class="gcStp">1.</span>
-                    <span class="gcStpN">Select a Card</span>
-                </span>
-                <div class="recSearchWrp gCards">
-                    <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                    <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search cards...">
-                </div>
-
-                <div id="divCards" class="divCards" runat="server"></div>
-            </div>
-        </div>
-        <div class="col col-lg-4 gcCreateBox">
-            <span class="h2 gcStpTitle">
-                <span class="gcStp">2.</span>
-                <span class="gcStpN">Create a Card</span>
-            </span>
-            <div>
-                <input type="hidden" id="hCard" name="hCard" />
-                <input type="hidden" id="hNetworkFee" name="hNetworkFee" />
-                <input type="hidden" id="hExchangeFee" name="hExchangeFee" />
-                <input type="hidden" id="hTotal" name="hTotal" />
-
-                <div id="gcCardInfo" class="gcCardInfo"></div>
-
-                <div class="form-group">
-                    <label>Profile:</label>
-                    <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control" ClientIDMode="Static" onchange="calculateTotal()"></asp:DropDownList>
-                </div>
-                <div class="form-group">
-                    <label>Card Amount:</label>
-                    <input type="number" name="txtAmount" id ="txtAmount" class="form-control req" onchange="calculateTotal()" />
-                    <select id="gcAmountDropdown" class="form-control" onchange="gcAmountDD()"></select>
-                </div>
-                <div class="form-group">
-                    <label>Private Invoice:</label>
-                    <input type="text" placeholder="< default >" class="form-control" id="txtPrivate" name="txtPrivate" />
-                </div>
-                <div class="form-group">
-                    <label>Public Invoice:</label>
-                    <input type="text" placeholder="< default >" class="form-control" id="txtPublic" name="txtPublic" />
-                </div>
-
-                <div class="form-group row mb-1">
-                    <label class="col-sm-5 col-form-label pr-0">Network Fees:</label>
-                    <div class="col-sm-7 pl-0">
-                        <input type="text" readonly class="form-control form-control-sm d-none" id="txtNetFee" />
-                        <input type="text" readonly class="form-control form-control-sm" id="txtNetFeeVis" />
-                    </div>
-                </div>
-                <div class="form-group row mb-1">
-                    <label class="col-sm-5 col-form-label pr-0">Exchange Fees:</label>
-                    <div class="col-sm-7 pl-0">
-                        <input type="text" readonly class="form-control form-control-sm d-none" id="txtExchangeFee" />
-                        <input type="text" readonly class="form-control form-control-sm" id="txtExchangeFeeVis" />
-                    </div>
-                </div>
-                <div class="form-group row mb-1">
-                    <label class="col-sm-5 col-form-label pr-0">All fees:</label>
-                    <div class="col-sm-7 pl-0">
-                        <input type="text" readonly class="form-control form-control-sm d-none" id="txtFees" />
-                        <input type="text" readonly class="form-control form-control-sm" id="txtFeesVis" />
-                    </div>
-                </div>
-                <div class="form-group row mb-1">
-                    <input type="text" readonly class="form-control form-control-sm" id="txtTotal" />
-                    <span class="gcTotalTitle">Total</span>
-                    <span class="gcTotalNum">$0.00</span>
-                </div>
-            </div>
-
-            <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow big" onclick="createCard()">Create a Card</button>
-            </div>
-        </div>
-
-        <div class="switch_tabs_component">
+    <div class="switch_tabs_component">
             <div class="switch_tabs">
-                <a class="switch_tab active" data-id="sw_active" onclick="searchCards(1)">Active</a>
-                <a class="switch_tab" data-id="sw_used" onclick="searchCards(2)">Used</a>
+                <a class="switch_tab active" data-id="new">Create a Card</a>
+                <a class="switch_tab" data-id="sw_active" onclick="searchCards(1)">Active Cards</a>
+                <a class="switch_tab" data-id="sw_used" onclick="searchCards(2)">Used Cards</a>
             </div>
 
             <div class="switch_tabs_content">
-                <div id="sw_active" class="switch_tab_box active">
+                <div id="new" class="switch_tab_box active">
+                    <div class="row gcListRow">
+                        <div class="col col-lg-8 gcList gcStepActive">
+                            <div class="gcListBoxWrp">
+                                <span class="h2 gcStpTitle">
+                                    <span class="gcStp">1.</span>
+                                    <span class="gcStpN">Select a Card</span>
+                                </span>
+                                <div class="recSearchWrp gCards">
+                                    <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                                    <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search cards...">
+                                </div>
+
+                                <div id="divCards" class="divCards" runat="server"></div>
+                            </div>
+                        </div>
+                        <div class="col col-lg-4 gcCreateBox">
+                            <span class="h2 gcStpTitle">
+                                <span class="gcStp">2.</span>
+                                <span class="gcStpN">Create a Card</span>
+                            </span>
+                            <div>
+                                <input type="hidden" id="hCard" name="hCard" />
+                                <input type="hidden" id="hNetworkFee" name="hNetworkFee" />
+                                <input type="hidden" id="hExchangeFee" name="hExchangeFee" />
+                                <input type="hidden" id="hTotal" name="hTotal" />
+
+                                <div id="gcCardInfo" class="gcCardInfo"></div>
+
+                                <div class="form-group">
+                                    <label>Profile:</label>
+                                    <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control" ClientIDMode="Static" onchange="calculateTotal()"></asp:DropDownList>
+                                </div>
+                                <div class="form-group">
+                                    <label>Card Amount:</label>
+                                    <input type="number" name="txtAmount" id ="txtAmount" class="form-control req" onchange="calculateTotal()" />
+                                    <select id="gcAmountDropdown" class="form-control" onchange="gcAmountDD()"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Private Invoice:</label>
+                                    <input type="text" placeholder="< default >" class="form-control" id="txtPrivate" name="txtPrivate" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Public Invoice:</label>
+                                    <input type="text" placeholder="< default >" class="form-control" id="txtPublic" name="txtPublic" />
+                                </div>
+
+                                <div class="form-group row mb-1">
+                                    <label class="col-sm-5 col-form-label pr-0">Network Fees:</label>
+                                    <div class="col-sm-7 pl-0">
+                                        <input type="text" readonly class="form-control form-control-sm d-none" id="txtNetFee" />
+                                        <input type="text" readonly class="form-control form-control-sm" id="txtNetFeeVis" />
+                                    </div>
+                                </div>
+                                <div class="form-group row mb-1">
+                                    <label class="col-sm-5 col-form-label pr-0">Exchange Fees:</label>
+                                    <div class="col-sm-7 pl-0">
+                                        <input type="text" readonly class="form-control form-control-sm d-none" id="txtExchangeFee" />
+                                        <input type="text" readonly class="form-control form-control-sm" id="txtExchangeFeeVis" />
+                                    </div>
+                                </div>
+                                <div class="form-group row mb-1">
+                                    <label class="col-sm-5 col-form-label pr-0">All fees:</label>
+                                    <div class="col-sm-7 pl-0">
+                                        <input type="text" readonly class="form-control form-control-sm d-none" id="txtFees" />
+                                        <input type="text" readonly class="form-control form-control-sm" id="txtFeesVis" />
+                                    </div>
+                                </div>
+                                <div class="form-group row mb-1">
+                                    <input type="text" readonly class="form-control form-control-sm" id="txtTotal" />
+                                    <span class="gcTotalTitle">Total</span>
+                                    <span class="gcTotalNum">$0.00</span>
+                                </div>
+                            </div>
+
+                            <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow big" onclick="createCard()">Create a Card</button>
+                            </div>
+                        </div>
+                </div>
+                <div id="sw_active" class="switch_tab_box">
                     <div id="divActiveResult" class="trans_results"></div>
                 </div>
-
                 <div id="sw_used" class="switch_tab_box">
                     <div id="divUsedResult" class="trans_results"></div>
                 </div>
             </div>
-        </div>
+
 
 <script>
 
