@@ -42,22 +42,30 @@
 
                                 <div id="gcCardInfo" class="gcCardInfo"></div>
 
-                                <div class="form-group">
-                                    <label>Profile:</label>
-                                    <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control" ClientIDMode="Static" onchange="calculateTotal()"></asp:DropDownList>
+                                <div class="form-group row">
+                                    <label class="col-sm-5 col-form-label pr-0">Profile:</label>
+                                    <div class="col-sm-7 pl-0">
+                                        <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control" ClientIDMode="Static" onchange="calculateTotal()"></asp:DropDownList>
+                                    </div>
                                 </div>
-                                <div class="form-group">
-                                    <label>Card Amount:</label>
-                                    <input type="number" name="txtAmount" id ="txtAmount" class="form-control req" onchange="calculateTotal()" />
-                                    <select id="gcAmountDropdown" class="form-control" onchange="gcAmountDD()"></select>
+                                <div class="form-group row">
+                                    <label class="col-sm-5 col-form-label pr-0">Card Amount:</label>
+                                    <div class="col-sm-7 pl-0">
+                                        <input type="number" name="txtAmount" id ="txtAmount" class="form-control req" onchange="calculateTotal()" />
+                                        <select id="gcAmountDropdown" class="form-control" onchange="gcAmountDD()"></select>
+                                    </div>
                                 </div>
-                                <div class="form-group">
-                                    <label>Private Invoice:</label>
-                                    <input type="text" placeholder="< default >" class="form-control" id="txtPrivate" name="txtPrivate" />
+                                <div class="form-group row">
+                                    <label class="col-sm-5 col-form-label pr-0">Private Invoice:</label>
+                                    <div class="col-sm-7 pl-0">
+                                        <input type="text" placeholder="< default >" class="form-control" id="txtPrivate" name="txtPrivate" />
+                                    </div>
                                 </div>
-                                <div class="form-group">
-                                    <label>Public Invoice:</label>
-                                    <input type="text" placeholder="< default >" class="form-control" id="txtPublic" name="txtPublic" />
+                                <div class="form-group row">
+                                    <label class="col-sm-5 col-form-label pr-0">Public Invoice:</label>
+                                    <div class="col-sm-7 pl-0">
+                                        <input type="text" placeholder="< default >" class="form-control" id="txtPublic" name="txtPublic" />
+                                    </div>
                                 </div>
 
                                 <div class="form-group row mb-1 d-none">
@@ -234,7 +242,7 @@
                         gcAmountDropdown.style.display = "none";
                     }
 
-                    document.getElementById("gcCardInfo").innerHTML = "<img src='" + gcData.cardImage + "' /><span class='h3'>" + gcData.name + "</span><span class='h5'>" + avAmount + "</span>";
+                    document.getElementById("gcCardInfo").innerHTML = "<img src='" + gcData.cardImage + "' /><div><span class='h3'>" + gcData.name + "</span><span class='h5'>" + avAmount + "</span></div>";
                     document.getElementById("gcCardInfo").innerHTML += "<a href='javascript:void(0)' onclick='gcPopupMoreInfo(0)' class='btn btn-xs black wire'>More Information</a>";
 
 

@@ -695,13 +695,13 @@ table.Institution tr:hover { background: #f9f9f9; }
 
 /* gift cards*/
 
-.gcListRow {padding-top:20px;}
+.gcListRow {padding-top:10px;}
 .row.gcListRow > .col {pointer-events: none; touch-action:none; opacity:0.5;}
 .row.gcListRow > .col.gcStepActive, .row.gcListRow > .col.gcStepDone {pointer-events:all; touch-action:auto; opacity:1;}
-.divCards {min-height:400px; height:720px; padding-right:20px;}
-.gcStepActive .divCards {height:485px;}
+.divCards {min-height:400px; height:470px; padding-right:20px;}
+.gcStepActive .divCards {height:363px;}
 .gcListBoxWrp {padding-right:20px;}
-.h2.gcStpTitle {display:table; margin-bottom:30px; opacity:0.3; transition:all 0.3s ease;}
+.h2.gcStpTitle {display:table; margin-bottom:20px; opacity:0.3; transition:all 0.3s ease;}
 .gcStepActive .h2.gcStpTitle {opacity:1;}
 .h2.gcStpTitle .gcStp { color: #dde6ff;background: #9fa8c3; width:45px; height:45px; display:block; float:left; clear:none; border-radius:50%; text-align:center; font-size: 18px;line-height: 45px; font-weight:bold;}
 .gcStepActive .h2.gcStpTitle .gcStp {background: #214ee2; box-shadow: 0 4px 14px rgba(71,138,213,0.48);}
@@ -736,12 +736,12 @@ table.Institution tr:hover { background: #f9f9f9; }
 .gcBox.selected .gcBoxOvrlyBtns > span.gcSelCheck {color:white; font-size: 15px; margin-top: 0px; border: 2px solid #59d435; display: inline-block; padding: 5px 18px; border-radius: 50px; top: -11px; }
 span.gcSelCheck svg { fill: #59d435; width: 18px; height: 18px; margin-right: 1px; left: -4px; position: relative; }
 
-.gcCardInfo { display: table; width: 100%; margin-bottom: 20px; text-align: center; position: relative; box-shadow: 0 19px 17px -16px rgba(12, 52, 86, 0.12); padding-bottom: 20px; }
-.gcCardInfo:after { top: 100%; left: 50%; border: solid transparent; content: " "; height: 0; width: 0; position: absolute; pointer-events: none; border-color: rgba(255, 255, 255, 0); border-top-color: #F9F9F9; border-width: 10px; margin-left: -10px; }
-.gcCardInfo > img {box-shadow: 0 10px 30px -14px rgba(17, 32, 60, 0.45); width:140px; margin:0 auto 20px auto;}
-.gcCardInfo .h3 {display:block; font-size:22px; line-height:25px; font-weight:600;}
+.gcCardInfo { display: table; width: 100%; margin-bottom: 30px; text-align: left; position: relative; padding-left:100px;}
+.gcCardInfo > img {box-shadow: 0 10px 30px -14px rgba(17, 32, 60, 0.45); width:80px; position:absolute; top:0; left:0;}
+.gcCardInfo > div {}
+.gcCardInfo .h3 {display:block; font-size:20px; line-height:22px; font-weight:600;}
 .gcCardInfo .h5 {display:block; font-size:13px; line-height:22px; font-weight:600;}
-.gcCardInfo .h5 > span > span {display:block; font-size:15px; font-weight:normal;}
+.gcCardInfo .h5 > span > span {display:block; font-size:13px; font-weight:normal;}
 #gcAmountDropdown {display:none;}
 #txtTotal {display:none;}
 .gcTotalTitle { display: block; font-size: 14px; text-align: center; line-height: 28px; width: 100%; margin-top: 15px; }
