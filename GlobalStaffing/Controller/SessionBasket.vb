@@ -1614,7 +1614,7 @@ Public Class SessionBasket
                     res.Close()
                     res = Nothing
 
-                    cache.Insert(key, cards, New CreatePolicy(2880, True), True, False)
+                    cache.Insert(key, cards, New CreatePolicy(4320, True), True, False)
 
                 Catch ex As Exception
                     Throw New Exception("Populate Cache Error", ex)

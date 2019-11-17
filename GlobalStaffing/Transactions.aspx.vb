@@ -28,8 +28,8 @@ Public Class Transactions
                 cboProfile.Items.Add(New ListItem("< any >", ""))
                 choScheduleProfile.Items.Add(New ListItem("< any >", ""))
                 For Each R As DataRow In SessionBasket.Profiles.Rows
-                    cboProfile.Items.Add(New ListItem(R("name"), R("id")))
-                    choScheduleProfile.Items.Add(New ListItem(R("name"), R("id")))
+                    cboProfile.Items.Add(New ListItem(R("name") & If(R("description").ToString <> "", " (" & R("description").ToString & ")", ""), R("id")))
+                    choScheduleProfile.Items.Add(New ListItem(R("name") & If(R("description").ToString <> "", " (" & R("description").ToString & ")", ""), R("id")))
                 Next
 
                 cboType.Items.Add(New ListItem("< any >", ""))

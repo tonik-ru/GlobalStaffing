@@ -493,6 +493,8 @@ Public Class DepositSchedule
 
             Dim sumAll = DT.Compute("Sum(transferAmount)", String.Empty)
             Dim sumPending = DT.Compute("Sum(transferAmount)", "confirmStatus = 1 or confirmStatus = 4")
+            If sumAll Is DBNull.Value Then sumAll = 0
+            If sumPending Is DBNull.Value Then sumPending = 0
 
             html.Append("<div Class='grid_regular borderRadius shadow-normal'>")
             html.AppendLine("<div class='trans_resultsHead'>")
