@@ -698,7 +698,8 @@ table.Institution tr:hover { background: #f9f9f9; }
 .gcListRow {padding-top:20px;}
 .row.gcListRow > .col {pointer-events: none; touch-action:none; opacity:0.5;}
 .row.gcListRow > .col.gcStepActive, .row.gcListRow > .col.gcStepDone {pointer-events:all; touch-action:auto; opacity:1;}
-.divCards {min-height:400px; height:530px; padding-right:20px;}
+.divCards {min-height:400px; height:720px; padding-right:20px;}
+.gcStepActive .divCards {height:485px;}
 .gcListBoxWrp {padding-right:20px;}
 .h2.gcStpTitle {display:table; margin-bottom:30px; opacity:0.3; transition:all 0.3s ease;}
 .gcStepActive .h2.gcStpTitle {opacity:1;}

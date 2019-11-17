@@ -60,14 +60,14 @@
                                     <input type="text" placeholder="< default >" class="form-control" id="txtPublic" name="txtPublic" />
                                 </div>
 
-                                <div class="form-group row mb-1">
+                                <div class="form-group row mb-1 d-none">
                                     <label class="col-sm-5 col-form-label pr-0">Network Fees:</label>
                                     <div class="col-sm-7 pl-0">
                                         <input type="text" readonly class="form-control form-control-sm d-none" id="txtNetFee" />
                                         <input type="text" readonly class="form-control form-control-sm" id="txtNetFeeVis" />
                                     </div>
                                 </div>
-                                <div class="form-group row mb-1">
+                                <div class="form-group row mb-1 d-none">
                                     <label class="col-sm-5 col-form-label pr-0">Exchange Fees:</label>
                                     <div class="col-sm-7 pl-0">
                                         <input type="text" readonly class="form-control form-control-sm d-none" id="txtExchangeFee" />
@@ -75,7 +75,7 @@
                                     </div>
                                 </div>
                                 <div class="form-group row mb-1">
-                                    <label class="col-sm-5 col-form-label pr-0">All fees:</label>
+                                    <label class="col-sm-5 col-form-label pr-0">Fees:</label>
                                     <div class="col-sm-7 pl-0">
                                         <input type="text" readonly class="form-control form-control-sm d-none" id="txtFees" />
                                         <input type="text" readonly class="form-control form-control-sm" id="txtFeesVis" />
