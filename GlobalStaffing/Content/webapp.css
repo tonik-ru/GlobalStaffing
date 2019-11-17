@@ -490,11 +490,11 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .switch_tab_box { display: none; }
 .switch_tab_box.active { display: block; }
 .switch_tabs { display: block; margin-bottom: 30px; }
-.switch_tabs > a { display: inline-block; padding: 20px 30px; background: white; cursor: pointer; font-size: 16px; line-height: 16px; border-radius: 5px; color: #13171E; text-decoration: none !important; }
+.switch_tabs > a { display: inline-block; padding: 20px 30px; background: #fff; cursor: pointer; font-size: 16px; line-height: 16px; border-radius: 5px; color: #13171E; text-decoration: none !important; }
 .switch_tabs > a[disabled] { opacity: 0.5; pointer-events: none; }
-.switch_tabs > a:hover, .switch_tabs > a.active { color: white !important; background: #214ee2; }
+.switch_tabs > a:hover, .switch_tabs > a.active, .OverlayBox .switch_tabs > a:hover, .OverlayBox .switch_tabs > a.active { color: white !important; background: #214ee2; }
 .switch_tabs_content { margin: 20px 0; }
-.OverlayBox .switch_tabs > a {padding:15px 22px;}
+.OverlayBox .switch_tabs > a {padding:15px 22px; background:#f1f1f1;}
 
 /* login */
 .loginBox2FAWrp { max-width: 550px; margin: 0 auto; padding: 0; }
