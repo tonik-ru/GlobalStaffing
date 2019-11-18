@@ -4,7 +4,7 @@
     Public Property PercentDone As Double
     Public ReadOnly Property txID As String
         Get
-            Return Withdrawals.FirstOrDefault()?.TxId
+            Return Withdrawals?.FirstOrDefault()?.TxId
         End Get
     End Property
     Public Property outTxID As String
