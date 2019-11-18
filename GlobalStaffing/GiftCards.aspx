@@ -71,26 +71,22 @@
                                 <div class="form-group row mb-1 d-none">
                                     <label class="col-sm-5 col-form-label pr-0">Network Fees:</label>
                                     <div class="col-sm-7 pl-0">
-                                        <input type="text" readonly class="form-control form-control-sm d-none" id="txtNetFee" />
                                         <input type="text" readonly class="form-control form-control-sm" id="txtNetFeeVis" />
                                     </div>
                                 </div>
                                 <div class="form-group row mb-1 d-none">
                                     <label class="col-sm-5 col-form-label pr-0">Exchange Fees:</label>
                                     <div class="col-sm-7 pl-0">
-                                        <input type="text" readonly class="form-control form-control-sm d-none" id="txtExchangeFee" />
                                         <input type="text" readonly class="form-control form-control-sm" id="txtExchangeFeeVis" />
                                     </div>
                                 </div>
                                 <div class="form-group row mb-1">
                                     <label class="col-sm-5 col-form-label pr-0">Fees:</label>
                                     <div class="col-sm-7 pl-0">
-                                        <input type="text" readonly class="form-control form-control-sm d-none" id="txtFees" />
                                         <input type="text" readonly class="form-control form-control-sm" id="txtFeesVis" />
                                     </div>
                                 </div>
                                 <div class="form-group row mb-1">
-                                    <input type="text" readonly class="form-control form-control-sm" id="txtTotal" />
                                     <span class="gcTotalTitle">Total</span>
                                     <span class="gcTotalNum">$0.00</span>
                                 </div>
@@ -297,24 +293,26 @@
                     loading ? loading.classList.remove("visible") : void 0;
                     var feeData = JSON.parse(data);
 
-                    var txtNetFee = document.getElementById("txtNetFee");
+                    var txtNetFee = document.getElementById("hNetworkFee");
                     var txtNetFeeVis = document.getElementById("txtNetFeeVis");
-                    var txtExchangeFee = document.getElementById("txtExchangeFee");
+                    var txtExchangeFee = document.getElementById("hExchangeFee");
                     var txtExchangeFeeVis = document.getElementById("txtExchangeFeeVis");
-                    var txtFees = document.getElementById("txtFees");
                     var txtFeesVis = document.getElementById("txtFeesVis");
-                    var txtTotal = document.getElementById("txtTotal");
+                    var txtTotal = document.getElementById("hTotal");
                     var gcTotalNum = document.querySelector(".gcTotalNum");
                     var txtAmount = document.getElementById("txtAmount");
+
+                    var exchangeValue = Math.floor(subTotal * feeData.ExchangeFee) / 100
 
                     if (txtAmount.value != "") {
                         txtNetFeeVis.value = formatter.format(feeData.NetworkFee);
                         txtNetFee.value = feeData.NetworkFee;
-                        txtExchangeFeeVis.value = formatter.format(feeData.ExchangeFee);
+
+                        txtExchangeFeeVis.value = exchangeValue.toString() + '%';
                         txtExchangeFee.value = feeData.ExchangeFee;
-                        txtFeesVis.value = formatter.format(feeData.NetworkFee + feeData.ExchangeFee);
-                        txtFees.value = feeData.NetworkFee + feeData.ExchangeFee;
-                        var total = parseFloat(txtAmount.value) + feeData.NetworkFee + feeData.ExchangeFee;
+
+                        txtFeesVis.value = formatter.format(feeData.NetworkFee + exchangeValue);
+                        var total = subTotal + feeData.NetworkFee + exchangeValue;
                         txtTotal.value = total;
                         gcTotalNum.innerHTML = formatter.format(total);
                     }
