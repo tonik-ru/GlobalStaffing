@@ -1525,7 +1525,7 @@ Public Class SessionBasket
 
                 End Try
                 If String.IsNullOrEmpty(fieldName) OrElse d.ContainsKey(fieldName) = False Then fieldName = "average"
-                Dim ethAmount As Decimal = Convert.ToDecimal(d(fieldName)) / 1000000000 * 100000
+                Dim ethAmount As Decimal = Convert.ToDecimal(d(fieldName)) / 10000000000 * 100000
                 Dim usdAmount As Decimal = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USD", ethAmount).ConfigureAwait(False))
                 Dim dict As New Dictionary(Of String, Decimal)
                 dict("recommended") = usdAmount
