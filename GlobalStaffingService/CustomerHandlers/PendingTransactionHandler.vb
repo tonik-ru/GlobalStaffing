@@ -239,6 +239,9 @@ Public Class PendingTransactionHandler
                         ExchangeApiKey = P.withdrawApiKey
                         exchangeSecret = P.withdrawSecretKey
                         ExchangeProxy = P.withdrawProxy
+                    ElseIf P.Type = 4 AndAlso toCoin.CoinCode.ToLower = "eth" Then
+                        interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
+                        Await PrepareIntermediateForExchangeAsync(interWallets, 1, toCoin.CoinCode, Nothing).ConfigureAwait(False)
                     End If
                     Dim result = Await Crypto.Exchange(T.fromAddress, PrivateKey, T.toAddress, fromCoin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKey, exchangeSecret, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, IntermediateSegmentID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID).ConfigureAwait(False)
                     pList.Add(New SqlParameter("@exchangeTicketID", result.TaskID))
@@ -795,6 +798,9 @@ Public Class PendingTransactionHandler
                                     ExchangeApiKey = P.withdrawApiKey
                                     exchangeSecret = P.withdrawSecretKey
                                     ExchangeProxy = P.withdrawProxy
+                                ElseIf P.Type = 4 AndAlso toCoin.CoinCode.ToLower = "eth" Then
+                                    interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
+                                    Await PrepareIntermediateForExchangeAsync(interWallets, 1, toCoin.CoinCode, Nothing).ConfigureAwait(False)
                                 End If
                                 Dim result = Await Crypto.Exchange(ip.entryWallet, ip.privateKey, destAddress, coin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKey, exchangeSecret, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, IntermediateSegmentID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID).ConfigureAwait(False)
 
