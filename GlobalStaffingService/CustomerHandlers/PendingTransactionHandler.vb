@@ -227,6 +227,7 @@ Public Class PendingTransactionHandler
                     Dim exchangeID As Integer = 1 'Binance
                     Dim withdrawExchangeID As Integer = P.withdrawExchangeID
                     Dim WithdrawToBank As Boolean = True
+                    Dim exchangeSecret = ExchangeSecretKey
                     If P.Type = 5 Then
                         amount = amount - T.inv.NetworkFee
                         outputAmount = T.inv.TotalNoFees
@@ -234,8 +235,12 @@ Public Class PendingTransactionHandler
                         withdrawExchangeID = 0
                         WithdrawToBank = False
                         destAddress = Nothing
+
+                        ExchangeApiKey = P.withdrawApiKey
+                        exchangeSecret = P.withdrawSecretKey
+                        ExchangeProxy = P.withdrawProxy
                     End If
-                    Dim result = Await Crypto.Exchange(T.fromAddress, PrivateKey, T.toAddress, fromCoin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, IntermediateSegmentID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID).ConfigureAwait(False)
+                    Dim result = Await Crypto.Exchange(T.fromAddress, PrivateKey, T.toAddress, fromCoin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKey, exchangeSecret, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, IntermediateSegmentID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID).ConfigureAwait(False)
                     pList.Add(New SqlParameter("@exchangeTicketID", result.TaskID))
                 End If
 
