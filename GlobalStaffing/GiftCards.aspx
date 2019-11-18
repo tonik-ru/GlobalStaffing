@@ -337,6 +337,9 @@
             }
             return false;
         }
+        txtAmount.classList.remove("error");
+        gcAmountDropdown.classList.remove("error");
+
 
         head.ready(["jquery"], function () {
             loading ? loading.classList.add("visible") : void 0;
@@ -347,8 +350,8 @@
                 data: $(document.forms[0]).serialize(),
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
-                    console.log(JSON.parse(data));
-                    qTipLoad();
+                    searchCards(1);
+                    switchTabsClick("sw_active");
                 },
                 error: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;

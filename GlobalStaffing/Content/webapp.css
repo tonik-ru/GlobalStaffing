@@ -1,4 +1,4 @@
-﻿html, body { overflow-x: hidden; }
+﻿html, body { overflow: visible;}
 body { background: #F9F9F9; font-family: 'Open Sans', sans-serif; font-size: 14px; color: #13171E; }
 
 /* general styles*/
@@ -160,7 +160,7 @@ input.copied:focus { outline: none !important; }
 .grid_regular table { width: 100%; font-size: 14px; margin-bottom: 40px; }
 .grid_regular table th { padding: 15px 8px; background: #F5F5F5; color: #13171E; }
 .grid_regular table th:first-of-type { padding-left: 20px; }
-.grid_regular table th:last-of-type { padding-right: 20px; }
+.grid_regular table th:last-of-type { padding-right: 20px; width:40px; }
 .grid_regular table th a { color: #13171E; display: block; position: relative; text-decoration: none !important; }
 .grid_regular table th a:after { width: 16px; height: 16px; background: url(/content/icons/sort-down.svg) center center no-repeat; background-size: 16px; display: block; content: ""; position: absolute; top: 4px; right: 0; opacity: 0.4; }
 .grid_regular table th a:hover:after { opacity: 1; }

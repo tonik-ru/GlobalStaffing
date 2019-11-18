@@ -1089,13 +1089,21 @@ document.addEventListener('click', function (e) {
 });
 
 function switchTabsClick(a) {
-    var tab = a;
-    if (tab.getAttribute("disabled")) {
-        return false;
+    var tab = "";
+    if (typeof a != "string") {
+        var tabBox = a.getAttribute("data-id");
+        var tabs = a.closest(".switch_tabs");
+        var component = a.closest(".switch_tabs_component");
+        tab = a;
+        if (tab.getAttribute("disabled")) {
+            return false;
+        }
+    } else {
+        var tabBox = a;
+        tab = document.querySelector("[data-id='" + a + "']");
+        var tabs = tab.closest(".switch_tabs");
+        var component = tabs.closest(".switch_tabs_component");
     }
-    var tabBox = a.getAttribute("data-id");
-    var tabs = a.closest(".switch_tabs");
-    var component = a.closest(".switch_tabs_component");
     tabs.querySelectorAll(".switch_tab").forEach((el) => { el.classList.remove("active") });
     tab.classList.add("active");
     component.querySelectorAll(".switch_tab_box").forEach((el) => { el.classList.remove("active") });

@@ -312,11 +312,11 @@ Public Class GiftCards
         html.Append(
                     "    <Table Class=""cell-valignMiddle"">" &
                     "        <thead>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Status</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Sent</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Received</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"" style='width:115px;'>Date</th>" &
+                    "            <th Class=""d-none d-lg-table-cell"">Type</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"" style='width:150px;'>Status</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"" style='width:115px;'>Sent</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"" style='width:115px;'>Received</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")
@@ -348,7 +348,7 @@ Public Class GiftCards
                     status &= "<span class='icon-exclamation-triangle' style='height:13px' data-tooltip='" & R("withdrawBankName").ToString & "'><svg class='icon-exclamation-triangle' style='height:13px' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span>"
                 ElseIf R("profileType") = 4 Then 'wallet / bitpay
                     If R("exchangeData").ToString <> "" Then
-                        status &= "<span class='icon-exclamation-triangle' style='height:13px'><svg class='icon-exclamation-triangle' style='height:13px' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span>" &
+                        status &= "<span class='icon-exclamation-triangle' style='height:13px; width:18px;'><svg class='icon-exclamation-triangle' style='height:13px; width:18px;' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span>" &
                         "<br/><span class='muted smaller'><a href='javascript:void(0)' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'>Card To Clipoard</a></span>"
 
 
@@ -407,7 +407,7 @@ Public Class GiftCards
 
             html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
                     "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
+                    "                <td Class=""d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & status & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("subTotal").ToString)) & "</td>" &
