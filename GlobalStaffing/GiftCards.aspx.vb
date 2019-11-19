@@ -199,7 +199,7 @@ Public Class GiftCards
             params.Add(New SqlParameter("@PublicAddressID", publicAddressID))
             params.Add(New SqlParameter("@Type", 4))
             params.Add(New SqlParameter("@destinationWallet", "card:" & Request.Params("hcard")))
-            params.Add(New SqlParameter("@toCoinCode", "BTC"))
+            params.Add(New SqlParameter("@toCoinCode", "ETH"))
             params.Add(New SqlParameter("@useIntermediate", 1))
             params.Add(New SqlParameter("@autoReplinish", 0))
             params.Add(New SqlParameter("@versionStamp", DBNull.Value))

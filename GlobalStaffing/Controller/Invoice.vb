@@ -21,7 +21,7 @@ Public Class Invoice
     End Function
     Public Function Total() As Decimal
         Dim x As Decimal = SubTotal() + Tax + Shipping - Discount
-        x += Math.Floor((ExchangeFee / 100 * x) * 100) / 100 + NetworkFee
+        x += Math.Floor((ExchangeFee / 100D * x) * 100D) / 100D + NetworkFee
         Return x
     End Function
     Public Function TotalNoFees() As Decimal
@@ -29,7 +29,7 @@ Public Class Invoice
     End Function
     Public Function TotalFees() As Decimal
         Dim x As Decimal = SubTotal() + Tax + Shipping - Discount
-        Return Math.Floor((ExchangeFee / 100 * x) * 100) / 100 + NetworkFee
+        Return Math.Floor((ExchangeFee / 100D * x) * 100D) / 100D + NetworkFee
     End Function
 
     Public Function Load(CN As SqlConnection, ID As Integer, ProfileID As Integer) As Boolean

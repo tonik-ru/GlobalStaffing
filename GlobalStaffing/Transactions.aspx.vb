@@ -424,7 +424,7 @@ Public Class Transactions
                     "                            <hr/>" &
                     If(R("txID").ToString <> "", "<a href = """ & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/tx/", "https://etherscan.io/tx/") & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
                     "                            <a href = 'https://etherscan.io/address/" & R("fromWallet") & "' target='_blank'>Source Wallet</a>" &
-                    If(R("toCoinCode").ToString = "BTC" AndAlso R("toWallet").ToString.StartsWith("card:") = False, " <a href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>", "") &
+                    If((R("toCoinCode").ToString = "BTC" OrElse R("toCoinCode").ToString = "ETH") AndAlso R("toWallet").ToString.StartsWith("card:") = False, " <a href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>", "") &
                     "                            <hr/>" &
                     "                            <a>ID: " & R("id") & "</a>" &
                     "                        </div>" &

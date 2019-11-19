@@ -78,8 +78,11 @@ Public Class Transfer
 
                 For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
                     cboFromCoin.Items.Add(New ListItem(Coin.Key, Coin.Key))
+                    If Coin.Key = "USDC" Then
+                        cboFromCoin.SelectedIndex = cboFromCoin.Items.Count - 1
+                    End If
                 Next
-                cboFromCoin.SelectedIndex = 0
+
 
                 maxTotalAmountLbl.Visible = False
                 divInvoiceID.Visible = False
@@ -262,7 +265,7 @@ Public Class Transfer
                     End If
                 End If
                 If errors.Count = 0 Then
-                    If Profile("destinationWallet").ToString.StartsWith("card:") Then
+                    If Profile("destinationWallet").ToString.StartsWith("card:") = False AndAlso Profile("type") <> 4 Then
                         If Common.isValidCoinAddress(Profile("toCoinCode"), Profile("destinationWallet").ToString) = False Then
                             errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Wallet Address Is invalid"})
                         End If
@@ -353,7 +356,7 @@ Public Class Transfer
             If rows?.Count > 0 Then
                 Dim pRow As DataRow = rows(0)
 
-                If pRow("toCoinCode") = "BTC" AndAlso pRow("destinationWallet").ToString.StartsWith("card:") Then
+                If (pRow("toCoinCode") = "BTC" OrElse pRow("toCoinCode") = "ETH") AndAlso pRow("destinationWallet").ToString.StartsWith("card:") Then
                     txtCoin.Text = pRow("destinationWallet").ToString
                     walletAddress = "#"
                 Else
