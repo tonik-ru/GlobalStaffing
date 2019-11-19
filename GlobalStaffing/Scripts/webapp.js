@@ -1081,6 +1081,25 @@ function qTipLoad() {
     });
 }
 
+function inputNumCheck(x) {
+    var input = x;
+    var inVal = parseFloat(input.value);
+    var max = parseFloat(input.getAttribute("max"));
+    var min = parseFloat(input.getAttribute("min"));
+
+    if (input.getAttribute("max")) {
+        if (inVal > max) {
+            input.value = max;
+        }
+    }
+    if (min) {
+        if (inVal < min) {
+            input.value = min;
+        }
+    } 
+
+}
+
 /* SWITCH TABS */
 document.addEventListener('click', function (e) {
     if (e.target.classList.contains("switch_tab")) {

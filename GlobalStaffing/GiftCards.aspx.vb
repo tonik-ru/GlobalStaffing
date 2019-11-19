@@ -57,28 +57,22 @@ Public Class GiftCards
             Dim html As New StringBuilder
             html.Append("<div class='row gCardsList'>")
             For Each Card As BitPayCard In SessionBasket.BitPayGiftCards
-                html.Append("<div class='col col-12 col-sm-12 col-md-6'>")
-                html.Append("<div class='gcBox'>")
-                html.Append("<a href='http://" & Card.website & "' class='gclink' target='_blank'><img src='" & Card.icon & "' alt='" & Card.name & "'/>")
+                html.Append("<div class='col col-12 col-sm-12 col-md-6 col-lg-4'>")
+                html.Append("<div class='gcBox' onclick='startCard(this,""" & Card.name & """)'>")
+                'html.Append("<a href='http://" & Card.website & "' class='gclink' target='_blank'><img src='" & Card.icon & "' alt='" & Card.name & "'/>")
                 html.Append("  <span class='gcContent'>")
+                html.Append("       <img src='" & Card.icon & "' alt='" & Card.name & "'/>")
                 html.Append("      <span class='gcname'>" & Card.name & "</span>")
                 If Card.type = "fixed" Then
-                    html.Append("  <span class='gcamount'>" & Join(Card.amount.Select(Function(x) "$" & x).ToArray, ", ") & "</span>")
+                    html.Append("  <span class='gcamount'><span>Available amounts: </span>" & Join(Card.amount.Select(Function(x) "$" & x).ToArray, ", ") & "</span>")
                 Else
-                    html.Append("  <span class='gcamount'> $" & Card.minAmount & " - $" & Card.maxAmount & "</span>")
+                    html.Append("  <span class='gcamount'><span>Available amount: </span>$" & Card.minAmount & " - $" & Card.maxAmount & "</span>")
                 End If
                 html.Append("</span>")
-                html.Append("</a>")
-                html.Append("<div class='gcBoxOvrly'>")
-                html.Append("   <div class='gcBoxOvrlyBtns'>")
-                html.Append("       <a class='gcLnkToIss' target='_blank' href='http://" & Card.website & "'>" & Card.name & "</a>")
-                html.Append("       <a class='gcActionBtn' href='javascript:void(0)' onclick='startCard(this,""" & Card.name & """)'>Select</a>")
-                html.Append("       <a class='gcActionBtn scnd' href='javascript:void(0)' onclick='gcPopupMoreInfo(this)'>More Info</a>")
-                html.Append("       <span class='gcSelCheck'><svg class='icon-checkmark-round'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg>Selected</span>")
-                html.Append("   </div>")
-                html.Append("</div>")
+                'html.Append("</a>")
                 html.Append("</div>") 'end gcBox
                 html.Append("<div class='gcInstructions' data-id=""spanC" & Card.name & """>")
+                html.Append("   <a href='javascript:void(0)' class='gc-info-close' onclick='gcInfoClose()'><svg class='icon-angle-down r90'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg> Close</a>")
                 html.Append("   <a class='gcLnkToIss' target='_blank' href='http://" & Card.website & "'>" & Card.name & "</a>")
                 html.Append("   <div class='switch_tabs_component'>")
                 html.Append("       <div class='switch_tabs'>")

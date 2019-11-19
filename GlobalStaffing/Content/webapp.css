@@ -92,7 +92,7 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .btn.round.btn-lg { font-size: 16px; line-height: 16px; padding: 13px 40px; }
 .btn.black.wire { color: black; border: 2px solid black; background: none; }
 .btn.black.wire:hover { background: black; color: white; }
-.btn.big { padding: 15px 70px; height: 52px; clear: both; margin: 0 auto; border-radius: 50px; font-size: 16px; line-height: 16px; margin-bottom: 20px; }
+.btn.big { padding: 15px 70px; height: 52px; clear: both; margin: 0 auto; border-radius: 50px; font-size: 16px; line-height: 16px;}
 
 span.muted { color: #767c8c; }
 span.muted > a { color: #767c8c; }
@@ -494,7 +494,8 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .switch_tabs > a[disabled] { opacity: 0.5; pointer-events: none; }
 .switch_tabs > a:hover, .switch_tabs > a.active, .OverlayBox .switch_tabs > a:hover, .OverlayBox .switch_tabs > a.active { color: white !important; background: #214ee2; }
 .switch_tabs_content { margin: 20px 0; }
-.OverlayBox .switch_tabs > a {padding:15px 22px; background:#f1f1f1;}
+.OverlayBox .switch_tabs > a {padding:10px 18px; font-size:14px; background:#f1f1f1;}
+.OverlayBox .switch_tabs {text-align:center;}
 
 /* login */
 .loginBox2FAWrp { max-width: 550px; margin: 0 auto; padding: 0; }
@@ -696,59 +697,42 @@ table.Institution tr:hover { background: #f9f9f9; }
 /* gift cards*/
 
 .gcListRow {padding-top:10px;}
-.row.gcListRow > .col {pointer-events: none; touch-action:none; opacity:0.5;}
-.row.gcListRow > .col.gcStepActive, .row.gcListRow > .col.gcStepDone {pointer-events:all; touch-action:auto; opacity:1;}
-.divCards {min-height:400px; height:470px; padding-right:20px;}
-.gcStepActive .divCards {height:363px;}
-.gcListBoxWrp {padding-right:20px;}
-.h2.gcStpTitle {display:table; margin-bottom:20px; opacity:0.3; transition:all 0.3s ease;}
-.gcStepActive .h2.gcStpTitle {opacity:1;}
-.h2.gcStpTitle .gcStp { color: #dde6ff;background: #9fa8c3; width:45px; height:45px; display:block; float:left; clear:none; border-radius:50%; text-align:center; font-size: 18px;line-height: 45px; font-weight:bold;}
-.gcStepActive .h2.gcStpTitle .gcStp {background: #214ee2; box-shadow: 0 4px 14px rgba(71,138,213,0.48);}
-.h2.gcStpTitle .gcStpN {font-size:22px; line-height:22px; font-weight:600; display:block; float:left; clear:none; margin:10px 0 0 12px; }
-.gcStepActive .h2.gcStpTitle .gcStpN {color:#214ee2;}
 
-.recSearchWrp.gCards {margin:0; padding:0 20px 20px 0;}
+.recSearchWrp.gCards {margin:0; padding:0 0 30px 0;}
 .recSearchWrp.gCards > span {left:12px;}
 
-.divCards .gcBox {background: white; min-height:98px; box-shadow: 0 10px 30px -12px rgba(17, 32, 60, 0.15); border:none; margin-bottom:20px; transition:all 0.2s ease;}
-.divCards .gcBox:hover {box-shadow: 0 10px 30px -14px rgba(17, 32, 60, 0.45);}
-.gcBoxOvrly {display:none; position:absolute; top:0; left:0; width:100%; height:100%; background:#0538c7b0; border-radius:5px; text-align:center;}
-.gcBox.selected .gcBoxOvrly {background:#214ee2eb;}
-.divCards .gcBox:hover .gcBoxOvrly, .divCards .gcBox.selected .gcBoxOvrly {display:block;}
-.divCards a.gclink > img {width:53px;}
-.divCards .gcBox:hover > a, .divCards .gcBox.selected > a {filter:blur(2px)}
-.divCards a.gclink .gcamount {line-height:15px;}
+.divCards .gcBox { background: white; margin-bottom:30px; border-color: white; box-shadow: 0 10px 18px -9px rgba(16, 27, 53, 0.15); min-height:130px; cursor:pointer; transition:all 0.2s ease;}
+.divCards .gcBox:hover, .divCards .gcBox.active {box-shadow: 0 12px 18px -6px rgba(16, 27, 53, 0.20); border-color:#91b99a;}
+.divCards .gcContent { display: block; width: 89%; padding-left: 80px; top: 50%; position: absolute; transform: translate(0,-50%); }
+.divCards .gcContent > img {position:absolute; top:calc(50% - 30px); left:0; width:60px;}
+.divCards .gcBox .gcname {display:block; font-size:18px; line-height:22px; font-weight:600; margin-bottom:5px;}
+.divCards .gcBox .gcamount {display:block; font-size:13px; line-height:17px; font-weight:600;}
+.divCards .gcBox .gcamount span {display:block; font-size:12px; font-weight:400; margin-bottom:2px;}
 
-.divCards .scrollbar-track {opacity:1 !important;}
-.divCards .scrollbar-thumb {opacity:1 !important;}
+.cardCreateInfo {display:none;}
+.OverlayBox .cardCreateInfo {display:block;}
+.OverlayBox .gcLnkToIss {display:table; text-align:center; max-width:250px; font-size:19px; line-height:18px; color:black; font-weight:600; margin:0 auto 20px auto; clear:both;}
+.OverlayBox .cardInstructonsBox {position:absolute; top:0; left:0; width:100%; height:100%; background:white; z-index:10; display:none; border-radius:5px; padding:30px; box-shadow: 0 10px 18px -9px rgba(16, 27, 53, 0.15);}
+.OverlayBoxWrapper.gc-popup .switch_tabs_component {height:94%;}
+.OverlayBoxWrapper.gc-popup .switch_tabs_content {height:86%; overflow:auto;}
 
-.gcBoxOvrlyBtns { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width:100%; }
-.gcActionBtn {font-size: 14px; line-height: 15px; padding: 7px 20px; background:#fff; border-radius: 25px; text-decoration:none !important; font-weight:600; border:2px solid white; }
-.gcActionBtn:hover, .gcActionBtn.active {background:#14288e; border-color:#14288e; color:white;}
-.gcActionBtn.scnd {font-weight:normal; background:transparent; color:white; border:2px solid white;}
-.gcActionBtn.scnd:hover {background:#14288e; color:white; border-color:#14288e;}
-.gcBoxOvrlyBtns > a.gcLnkToIss {display:block; font-size:15px; line-height:20px; color:white; font-weight:600; top: -19px; position: relative;}
-.gcBox.selected .gcBoxOvrlyBtns > a.gcLnkToIss {top:-11px;}
-.gcBox.selected .gcActionBtn {display:none;}
+.OverlayBox .gc-info-close { display: block; position: absolute; top: 29px; left: 18px;font-size: 14px;line-height: 14px;}
+.OverlayBox .gc-info-close svg {width:24px; height:22px;}
 
-.OverlayBox .gcLnkToIss {display:block; font-size:19px; line-height:18px; color:black; font-weight:600; margin:0 0 20px 0;}
-
-.gcBox.selected .gcBoxOvrlyBtns > span {display:none;}
-.gcBoxOvrlyBtns > span.gcSelCheck {display:none;}
-.gcBox.selected .gcBoxOvrlyBtns > span.gcSelCheck {color:white; font-size: 15px; margin-top: 0px; border: 2px solid #59d435; display: inline-block; padding: 5px 18px; border-radius: 50px; top: -11px; }
-span.gcSelCheck svg { fill: #59d435; width: 18px; height: 18px; margin-right: 1px; left: -4px; position: relative; }
-
-.gcCardInfo { display: table; width: 100%; margin-bottom: 30px; text-align: left; position: relative; padding-left:100px;}
-.gcCardInfo > img {box-shadow: 0 10px 30px -14px rgba(17, 32, 60, 0.45); width:80px; position:absolute; top:0; left:0;}
-.gcCardInfo > div {}
+.gcCardInfo { display: table; width: 100%; text-align:center; padding:30px; position: relative; background:#f7f7f7; border-top-left-radius:5px; border-top-right-radius:5px;}
+.gcCardInfo > img {box-shadow: 0 10px 30px -14px rgba(17, 32, 60, 0.45); width:100%; max-width:200px; margin-bottom:20px;}
 .gcCardInfo .h3 {display:block; font-size:20px; line-height:22px; font-weight:600;}
-.gcCardInfo .h5 {display:block; font-size:13px; line-height:22px; font-weight:600;}
+.gcCardInfo .h5 { display: block; font-size: 13px; line-height: 22px; font-weight: 600; max-width: 280px; margin: 0 auto 10px auto; }
 .gcCardInfo .h5 > span > span {display:block; font-size:13px; font-weight:normal;}
+.gcCardInfo > a.btn {margin:0 3px;}
+.gc-popenter {padding:30px 30px 0; width:100%;}
+.gc-popenter input {height:50px; padding:15px; font-size:22px; text-align:center; color:black; max-width:300px; margin:0 auto;}
+.gc-popenter select { height:50px; max-width:300px; margin:0 auto;}
 #gcAmountDropdown {display:none;}
 #txtTotal {display:none;}
 .gcTotalTitle { display: block; font-size: 14px; text-align: center; line-height: 28px; width: 100%; margin-top: 15px; }
 .gcTotalNum { display: block; font-size: 20px; font-weight: 600; text-align: center; width: 100%; margin-bottom: 12px; line-height: 20px; }
+.btn.big.gcCardCreate {margin-bottom: 30px; }
 
 /* footer */
 footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ccc; display: table; margin-bottom: 40px; }

@@ -14,45 +14,36 @@
 
             <div class="switch_tabs_content">
                 <div id="new" class="switch_tab_box active">
-                    <div class="row gcListRow">
-                        <div class="col col-lg-8 gcList gcStepActive">
-                            <div class="gcListBoxWrp">
-                                <span class="h2 gcStpTitle">
-                                    <span class="gcStp">1.</span>
-                                    <span class="gcStpN">Select a Card</span>
-                                </span>
-                                <div class="recSearchWrp gCards">
-                                    <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                                    <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search cards...">
-                                </div>
+                    <div class="gcListBoxWrp">
 
-                                <div id="divCards" class="divCards" runat="server"></div>
-                            </div>
+                        <div class="recSearchWrp gCards">
+                            <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                            <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search cards...">
                         </div>
-                        <div class="col col-lg-4 gcCreateBox">
-                            <span class="h2 gcStpTitle">
-                                <span class="gcStp">2.</span>
-                                <span class="gcStpN">Create a Card</span>
-                            </span>
-                            <div>
-                                <input type="hidden" id="hCard" name="hCard" />
-                                <input type="hidden" id="hNetworkFee" name="hNetworkFee" />
-                                <input type="hidden" id="hExchangeFee" name="hExchangeFee" />
-                                <input type="hidden" id="hTotal" name="hTotal" />
 
-                                <div id="gcCardInfo" class="gcCardInfo"></div>
+                        <div id="divCards" class="divCards" runat="server"></div>
 
+                        <div class="gc-server d-none">
+                            <input type="hidden" id="hCard" name="hCard" />
+                            <input type="hidden" id="hNetworkFee" name="hNetworkFee" />
+                            <input type="hidden" id="hExchangeFee" name="hExchangeFee" />
+                            <input type="hidden" id="hTotal" name="hTotal" />
+                        </div>
+
+                        <div class="cardCreateInfo">
+                            <div class="cardInstructonsBox animated slideInLeft"></div>
+                            <div id="gcCardInfo" class="gcCardInfo"></div>
+
+                            <div class="gc-popenter">
+                                <input type="number" name="txtAmount" id="txtAmount" class="form-control req" placeholder="Enter amount" onchange="inputNumCheck(this);calculateTotal()" onkeyup="inputNumCheck(this)" />
+                                <select id="gcAmountDropdown" class="form-control" onchange="gcAmountDD()"></select>
+                            </div>
+
+                            <div class="gc-additional d-none">
                                 <div class="form-group row">
                                     <label class="col-sm-5 col-form-label pr-0">Profile:</label>
                                     <div class="col-sm-7 pl-0">
                                         <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control" ClientIDMode="Static" onchange="calculateTotal()"></asp:DropDownList>
-                                    </div>
-                                </div>
-                                <div class="form-group row">
-                                    <label class="col-sm-5 col-form-label pr-0">Card Amount:</label>
-                                    <div class="col-sm-7 pl-0">
-                                        <input type="number" name="txtAmount" id ="txtAmount" class="form-control req" onchange="calculateTotal()" />
-                                        <select id="gcAmountDropdown" class="form-control" onchange="gcAmountDD()"></select>
                                     </div>
                                 </div>
                                 <div class="form-group row">
@@ -86,15 +77,18 @@
                                         <input type="text" readonly class="form-control form-control-sm" id="txtFeesVis" />
                                     </div>
                                 </div>
-                                <div class="form-group row mb-1">
-                                    <span class="gcTotalTitle">Total</span>
-                                    <span class="gcTotalNum">$0.00</span>
-                                </div>
                             </div>
 
-                            <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow big" onclick="createCard()">Create a Card</button>
+                            <div class="form-group row mb-1">
+                                <span class="gcTotalTitle">Total</span>
+                                <span class="gcTotalNum">$0.00</span>
                             </div>
+
+                            <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow big gcCardCreate" onclick="createCard()">Create a Card</button>
                         </div>
+
+                    </div>
+
                 </div>
                 <div id="sw_active" class="switch_tab_box">
                     <div id="divActiveResult" class="trans_results"></div>
@@ -107,11 +101,11 @@
 
 <script>
 
-    head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
+    /*head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
         var Scrollbar = window.Scrollbar;
         Scrollbar.init(document.querySelector('.divCards'));
 
-    });
+    });*/
 
     var recSearchTmr;
     function searchGiftCards() {
@@ -153,35 +147,35 @@
         }, 250);
     }
 
-    function gcPopupMoreInfo(x) {
-        if (x == 0) {
-            var gcb = document.querySelector(".gcBox.selected").parentElement;
-        } else {
-            var gcb = x.closest(".col");
-        }
-        var gcInst = gcb.querySelector(".gcInstructions").innerHTML;
-        if (gcInst.trim() != "") {
-            overlayBox.setup({
-            content: "<div class='editModuleBody'>" + gcInst.replace(/(?:\r\n|\r|\n)/g, '<br>') + "</div>",
-            width: 800,
-            customclass: "editModule gridEdit",
-            title: "Card Information",
-            onOpen: function () {
-            },
-            onClose: function () {
-            }
-        });
-        }
+    function gcPopupMoreInfo() {
+        var gcBox = $(".gcBox.active");
+        var cardInstBox = $(".cardInstructonsBox");
+        cardInstBox.html("");
+        var ghtml = gcBox.parent().find(".gcInstructions").html().replace(/(?:\r\n|\r|\n)/g, '<br>');
+        cardInstBox.html(ghtml)
+        cardInstBox.addClass("d-block");
+    }
+
+    function gcInfoClose() {
+        var cardInstBox = $(".cardInstructonsBox");
+        cardInstBox.removeClass("slideInLeft");
+        cardInstBox.addClass("slideOutLeft");
+        //cardInstBox.removeClass("d-block");
+        setTimeout(function () {
+            cardInstBox.removeClass("slideOutLeft");
+            cardInstBox.addClass("slideInLeft");
+            cardInstBox.removeClass("d-block");
+        }, 900);
     }
 
     function startCard(el, id) {
         document.getElementById('hCard').value = id;
+        var element = el;
 
         head.ready(["jquery"], function () {
             loading ? loading.classList.add("visible") : void 0;
 
-            $(".gcStepActive").removeClass("gcStepActive");
-            $(".gcBox").removeClass("selected")
+            $(".gcBox").removeClass("active");
 
             $.ajax({
                 type: "POST",
@@ -192,10 +186,7 @@
                     var gcData = JSON.parse(data);
                     console.log(gcData);
 
-                    $(".gcCreateBox").addClass("gcStepActive");
-                    $(".gcList").addClass("gcStepDone");
-                    var selectedGC = el.closest(".gcBox");
-                    selectedGC.classList.add("selected");
+                    element.classList.add("active");
 
                     var avAmount = "";
                     var txtAmount = document.getElementById("txtAmount");
@@ -211,7 +202,7 @@
                         /* amounts */
                         avAmount = "<span class='gcAvAmounts'><span>Available amounts:</span>";
                         var count = 0;
-                        gcAmountDropdown.innerHTML += "<option value='0' disabled selected>Select Amount...</option>";
+                        gcAmountDropdown.innerHTML = "<option value='0' disabled selected>Select Amount...</option>";
                         gcData.amount.forEach(function (arr) {
                             count += 1;
                             avAmount += formatter.format(arr);
@@ -239,33 +230,29 @@
                     }
 
                     document.getElementById("gcCardInfo").innerHTML = "<img src='" + gcData.cardImage + "' /><div><span class='h3'>" + gcData.name + "</span><span class='h5'>" + avAmount + "</span></div>";
-                    document.getElementById("gcCardInfo").innerHTML += "<a href='javascript:void(0)' onclick='gcPopupMoreInfo(0)' class='btn btn-xs black wire'>More Information</a>";
+                    document.getElementById("gcCardInfo").innerHTML += "<a href='javascript:void(0)' onclick='gcPopupMoreInfo()' class='btn btn-xs black wire'>More Information</a><a href='https://www."+ gcData.website +"' target='_blank' class='btn btn-xs black wire'>Website</a>";
+
+                    overlayBox.setup({
+                        content: "",
+                        width: 460,
+                        customclass: "gc-popup",
+                        onOpen: function () {
+                            $(".cardCreateInfo").contents().detach().appendTo(".OverlayBox");
+                        },
+                        onClose: function () {
+                            $(".cardInstructonsBox").html("");
+                            $(".cardInstructonsBox").removeClass("d-block");
+                            $(".OverlayBox").contents().detach().appendTo(".cardCreateInfo");
+                            $(".gcBox").removeClass("active");
+                        }
+                    });
 
 
                 },
                 error: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
-                    var errorBox = document.querySelector(".divError");
                     var errorData = JSON.parse(data.responseText);
-                    if (errorBox) {
-                    var text = "";
-                    for (let i = 0; i < errorData.length; i++) {
-                        text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
-                        var eID = errorData[i].ID;
-                        if (eID != null && eID != "critical") {
-                            console.log(eID)
-                            if (document.getElementsByName(eID)[0]) {
-                                document.getElementsByName(eID)[0].classList.add("error");
-                            }
-                        }
-                    }
-                    if (errorBox.querySelector(".alert")) {
-                        errorBox.querySelector(".alert").remove();
-                    }
-                    var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
-                    $(errorBox).prepend(contentEr)
-                    //overlayBox.setsize();
-                }
+                    ajaxErrorMulti(errorData, true);
                 }
             });
         });
@@ -319,7 +306,9 @@
 
                 },
                 error: function (data) {
-                    
+                    loading ? loading.classList.remove("visible") : void 0;
+                    var errorData = JSON.parse(data.responseText);
+                    ajaxErrorMulti(errorData, true);
                 }
             });
         });
@@ -337,9 +326,18 @@
             }
             return false;
         }
+        if (txtAmount.value > txtAmount.getAttribute("max") || txtAmount.value < txtAmount.getAttribute("min")) {
+            txtAmount.classList.add("error");
+            return false;
+        }
         txtAmount.classList.remove("error");
         gcAmountDropdown.classList.remove("error");
 
+        $(".cardInstructonsBox").html("");
+        $(".cardInstructonsBox").removeClass("d-block");
+        $(".OverlayBox").contents().detach().appendTo(".cardCreateInfo");
+        $(".gcBox").removeClass("active");
+        overlayBoxClose();
 
         head.ready(["jquery"], function () {
             loading ? loading.classList.add("visible") : void 0;
