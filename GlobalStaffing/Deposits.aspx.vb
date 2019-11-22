@@ -53,7 +53,7 @@ Public Class Deposits
                 If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
                     tempWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet
                 Else
-                    tempWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet
+                    tempWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
                 End If
                 If String.IsNullOrEmpty(tempWallet) Then
                     tempWallet = "< not available >"

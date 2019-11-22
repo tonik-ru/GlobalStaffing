@@ -186,7 +186,8 @@
                             </div>
                         </div>
                         <div class="nav_item">
-                            <a runat="server" href="~/Transactions">Transactions</a>
+                            <a runat="server" href="#">Transactions</a>
+                            <%=WalletList.ToString  %>
                         </div>
                         <div class="nav_item">
                             <a runat="server" href="#">Payment</a>

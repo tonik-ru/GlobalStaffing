@@ -243,6 +243,8 @@ Public Class Transfer
                                     errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be between $" & Card.minAmount & " and $" & Card.maxAmount})
                                 End If
                             End If
+                        ElseIf T.PrivateInvoice.TotalNoFees < 25 Then
+                            errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal Or greater than 25"})
                         End If
                     End If
                 End If

@@ -34,7 +34,16 @@ Public Class Global_asax
                 End If
 
                 Select Case Request.Url.AbsolutePath.ToLower
-                    Case "/transfer", "/profiles", "/profile/vendor", "/profile/income", "/recipient", "/schedule", "/transactions", "/users", "/deposits", "/settings", "/exchanges", "/proxies", "/depositschedule", "/giftcards"
+                    Case "/transfer", "/profiles", "/profile/vendor", "/profile/income", "/recipient", "/schedule", "/transactions", "/users", "/deposits", "/settings", "/exchanges", "/proxies", "/depositschedule", "/giftcards", "/wallets"
+
+                        Dim V As Visitor
+                        Try
+                            V = SessionBasket.CurrentVisitor
+                        Catch ex As Exception
+                            Web.HttpContext.Current.Items("sessionExpire") = 1
+                            Web.HttpContext.Current.Items("sessionerror") = ex.Message
+                            Exit Sub
+                        End Try
 
                         If SessionBasket.CurrentVisitor.IsLoggedIn = False Then
                             If Request.Params("action") <> "" Then
@@ -88,7 +97,7 @@ Public Class Global_asax
 
                         If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso U.AllowTransfer = False Then
                             Select Case Request.Url.AbsolutePath.ToLower
-                                Case "/transfer", "/schedule", "/deposits", "/giftcards"
+                                Case "/transfer", "/schedule", "/deposits", "/giftcards", "/wallets"
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else

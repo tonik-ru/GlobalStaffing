@@ -255,11 +255,13 @@ Public Class Profiles
             walletButton = " "
         ElseIf R("type").ToString = "4" Then 'type 4 = wallet / bitpay
             wallet = R("destinationWallet").ToString
-            walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & R("destinationWallet").ToString & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
             amazonCardCls = "amazonCard"
             If R("destinationWallet").ToString.StartsWith("card:") Then
                 walletButton = ""
                 amazonCardCls = "amazonCard aCrdActive"
+            Else
+                wallet = "< not applicable >"
+                walletButton = " "
             End If
         ElseIf Len(R("destinationWallet").ToString) > 10 Then
             wallet = Left(R("destinationWallet").ToString, 5) & " ... " & Right(R("destinationWallet").ToString, 5)
@@ -343,12 +345,13 @@ Public Class Profiles
             wallet = "< not applicable >"
             walletButton = " "
         ElseIf R("type").ToString = "4" Then 'type 4 = wallet / bitpay
-            wallet = R("destinationWallet").ToString
-            walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & R("destinationWallet").ToString & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
             amazonCardCls = "amazonCard"
             If R("destinationWallet").ToString.StartsWith("card:") Then
                 walletButton = ""
                 amazonCardCls = "amazonCard aCrdActive"
+            Else
+                wallet = "< not applicable >"
+                walletButton = " "
             End If
         ElseIf Len(R("destinationWallet").ToString) > 10 Then
             wallet = Left(R("destinationWallet").ToString, 5) & " ... " & Right(R("destinationWallet").ToString, 5)
@@ -674,17 +677,17 @@ Public Class Profiles
             End If
 
             If Val(TypeID) = 4 Then 'wallet / bitpay
-                If Request.Form("txtWalletAmazonCard") <> "" Then
-                    If CoinCode.ToLower <> "btc" AndAlso CoinCode.ToLower <> "eth" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only BTC or ETH allowed with Bitpay"})
-                Else
-                    If CoinCode.ToLower <> "btc" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only BTC allowed with Bitpay"})
-                End If
+                If CoinCode.ToLower <> "btc" AndAlso CoinCode.ToLower <> "eth" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only BTC or ETH allowed with Bitpay"})
             ElseIf Val(TypeID) = 5 Then 'wallet / withdrawal
                 If CoinCode.ToLower <> "usdc" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only USDC allowed with withdrawal"})
             End If
 
             If Val(TypeID) = 4 AndAlso Request.Form("txtWalletAmazonCard") <> "" Then
-                Wallet = Request.Form("txtWalletAmazonCard")
+                If Request.Form("txtWalletAmazonCard").StartsWith("card:") Then
+                    Wallet = Request.Form("txtWalletAmazonCard")
+                Else
+                    Wallet = ""
+                End If
             ElseIf (String.IsNullOrEmpty(Wallet) OrElse Wallet.Contains("...") = False) AndAlso TypeID <> "5" Then
                 If String.IsNullOrEmpty(Wallet) Then
                     errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is required"})

@@ -2,8 +2,6 @@
 Public Class Customer
     Public Property ID As Integer
     Public Property Name As String
-    Public Property EntryWallet As String
-    Public Property WalletKeyID As String
     Public Property ServiceWallet As String
     Public Property ServiceFee As Decimal
     Public Property TaxFee As Decimal
@@ -34,10 +32,17 @@ Public Class Customer
     Public Property Permission As UserPermission
     Public Property PreferedCustomer As Boolean
     Public Property Coins As List(Of KeyValuePair(Of String, DataItem))
+    Public Property Wallets As List(Of Wallet)
 
     Public ReadOnly Property IsAgreementNeeded As Boolean
         Get
             Return (SignerName <> "" OrElse SignerEmail <> "")
+        End Get
+    End Property
+
+    Public ReadOnly Property EntryWallet As Wallet
+        Get
+            Return Wallets.FirstOrDefault(Function(x) x.Type = 1)
         End Get
     End Property
 End Class

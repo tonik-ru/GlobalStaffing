@@ -158,6 +158,15 @@ Partial Public Class Login
     Protected WithEvents lnkRetry As Global.System.Web.UI.WebControls.HyperLink
     
     '''<summary>
+    '''chkRememberCode control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents chkRememberCode As Global.System.Web.UI.WebControls.CheckBox
+    
+    '''<summary>
     '''viewCompany control.
     '''</summary>
     '''<remarks>

@@ -5,6 +5,7 @@ Public Class SiteMaster
     Inherits MasterPage
 
     Public WelcomeText As String
+    Public WalletList As New StringBuilder
 
     Public isMobile As Boolean = False 'make it work like on sce
 
@@ -34,7 +35,11 @@ Public Class SiteMaster
             End If
 
             If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
-                Throw New Exception("Session Expired")
+                If String.IsNullOrEmpty(Web.HttpContext.Current.Items("sessionerror")) Then
+                    Throw New Exception("Session Expired")
+                Else
+                    Throw New Exception(Web.HttpContext.Current.Items("sessionerror"))
+                End If
             End If
 
             If Request.QueryString("logoff") = "1" Then
@@ -68,7 +73,7 @@ Public Class SiteMaster
                 If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
                     wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet
                 Else
-                    wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet
+                    wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
                 End If
 
                 If String.IsNullOrEmpty(wallet) Then
@@ -104,6 +109,7 @@ Public Class SiteMaster
                 Dim userPopup As String = "<div class='userSettingsPopup animated animated-fast fadeIn'>" &
                 If(SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Users'>Edit Users</a><a href='/NewCustomer'>New Customer</a>", "") &
                 "<a href='/settings'>Settings</a>" &
+                "<a href='/wallets'>Wallets</a>" &
                 If(SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Exchanges'>Exchanges</a>", "") &
                 If(SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Proxies'>Proxies</a>", "") &
                 If(SessionBasket.CurrentVisitor?.Customers.Count > 1, "<a href='/?switchcompany=1' class='logoff'>Switch Company</a>", "") &
@@ -114,8 +120,14 @@ Public Class SiteMaster
                 "<a href='/Deposits' class='badge badge-default'>Deposit</a>"
                 divAvailableFunds.Visible = True
                 menu.Visible = True
+
+                WalletList.Append("<div Class='nav_itemMega borderRadius animated animated-fast fadeIn'>")
+                For Each W In SessionBasket.CurrentVisitor?.ActiveCustomer?.Wallets
+                    WalletList.Append("<a Class='dropdown-item' href='/Transactions?w=" & W.Address & "'><span class='walletType'>" & W.TypeName & "</span> <span class='walletName'>" & W.DisplayName & "</span></a>")
+                Next
+                WalletList.Append("</div>")
             Else
-                WelcomeText = "<a class='hdr_userName login' style='padding-top:10px;' href='/Login'>Login</a>"
+                WelcomeText = "<a Class='hdr_userName login' style='padding-top:10px;' href='/Login'>Login</a>"
                 divAvailableFunds.Visible = False
                 menu.Visible = False
             End If

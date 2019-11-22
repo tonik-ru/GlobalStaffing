@@ -486,6 +486,7 @@ Public Class SessionBasket
 
     Public Shared Function AvailableFunds() As Decimal
         Dim id As Integer = CurrentVisitor()?.ActiveCustomer?.ID
+        Dim walletAddress As String = CurrentVisitor()?.ActiveCustomer?.EntryWallet.Address
 
         If id <= 0 Then
             Return 0
@@ -508,6 +509,7 @@ Public Class SessionBasket
                 Try
                     Dim params As New List(Of SqlParameter)
                     params.Add(New SqlParameter("@customerID", id))
+                    params.Add(New SqlParameter("@walletAddress", walletAddress))
                     DT = DB.ExecuteDT(CN, "spGetAvailable", params.ToArray)
 
                     cache.Insert(key, DT, New CreatePolicy(3, True), True, False)
@@ -766,7 +768,7 @@ Public Class SessionBasket
 
                     Dim coin As DataItem = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "USDC").Value
                     Dim C As New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = "USDC", .Decimals = Val(coin.Value2), .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"}
-                    Dim EntryWallet As String = CurrentVisitor()?.ActiveCustomer?.EntryWallet
+                    Dim EntryWallet As String = CurrentVisitor()?.ActiveCustomer?.EntryWallet.Address
                     Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(EntryWallet, C)).GetAwaiter.GetResult())
                     Dim usdcAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
                     balance.Add(New DataItem With {.ID = "usdcWallet", .Value = usdcAmount, .Value2 = 0})
@@ -1131,6 +1133,7 @@ Public Class SessionBasket
                     types.Add(New KeyValuePair(Of Integer, String)(6, "Taxable"))
                     types.Add(New KeyValuePair(Of Integer, String)(7, "Non Taxable"))
                     types.Add(New KeyValuePair(Of Integer, String)(8, "Refund"))
+                    types.Add(New KeyValuePair(Of Integer, String)(9, "Transfer"))
 
                     cache.Insert(key, types, New CreatePolicy(1440, True), True, False)
 

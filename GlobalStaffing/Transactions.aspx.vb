@@ -4,9 +4,10 @@ Imports System.Web.Script.Serialization
 Public Class Transactions
     Inherits PageBase
 
-    Public entryWallet As String
-    Public availableFunds As String
-    Public walletFunds As String
+    Public entryWallet As String = ""
+    Public availableFunds As String = ""
+    Public walletFunds As String = ""
+    Public targetWallet As String = ""
 
     Private Sub Transactions_Load(sender As Object, e As EventArgs) Handles Me.Load
         Try
@@ -14,10 +15,13 @@ Public Class Transactions
                 Exit Sub
             End If
 
-            entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet
+            entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
+            targetWallet = Request.QueryString("w")
+            If targetWallet = "" Then targetWallet = entryWallet
+
             availableFunds = FormatCurrency(SessionBasket.AvailableFunds)
             Dim inWallet As String = FormatCurrency(SessionBasket.ExchangeBalances().FirstOrDefault(Function(x) x.ID = "usdcWallet")?.Value)
-            walletFunds = "<a href='https://etherscan.io/address/" & SessionBasket.CurrentVisitor.ActiveCustomer?.EntryWallet & "' target='_blank'><span style='color:#767c8c' >" & inWallet & "</span></a>"
+            walletFunds = "<a href='https://etherscan.io/address/" & SessionBasket.CurrentVisitor.ActiveCustomer?.EntryWallet.Address & "' target='_blank'><span style='color:#767c8c' >" & inWallet & "</span></a>"
             Master.ClearErrors()
 
             lnkMissingRecords.Visible = availableFunds <> inWallet
@@ -149,6 +153,7 @@ Public Class Transactions
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 params.Add(New SqlParameter("@type", If(cboType.SelectedValue <> "", cboType.SelectedValue, -1)))
+                params.Add(New SqlParameter("@walletAddress", targetWallet))
                 If txtFromDate.Text <> "" Then params.Add(New SqlParameter("@fromDt", txtFromDate.Text))
                 If txtToDate.Text <> "" Then params.Add(New SqlParameter("@toDt", txtToDate.Text))
                 If cboProfile.SelectedValue <> "" Then params.Add(New SqlParameter("@profileID", cboProfile.SelectedValue))
@@ -298,6 +303,7 @@ Public Class Transactions
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 params.Add(New SqlParameter("@type", If(Request.Params(FindKey("cboType")) <> "", Request.Params(FindKey("cboType")), -1)))
+                params.Add(New SqlParameter("@walletAddress", targetWallet))
                 If Request.Params(FindKey("txtFromDate")) <> "" Then params.Add(New SqlParameter("@fromDt", Request.Params(FindKey("txtFromDate"))))
                 If Request.Params(FindKey("txtToDate")) <> "" Then params.Add(New SqlParameter("@toDt", Request.Params(FindKey("txtToDate"))))
                 If Request.Params(FindKey("cboProfile")) <> "" Then params.Add(New SqlParameter("@profileID", Request.Params(FindKey("cboProfile"))))
@@ -455,7 +461,7 @@ Public Class Transactions
 
 
     Private Function GetMissingTransactions() As String
-        entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet
+        entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
         Dim fromDt As DateTime = Now.AddMonths(-1)
         Dim toDt As DateTime = Now
         Dim html As New StringBuilder

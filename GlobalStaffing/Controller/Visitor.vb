@@ -28,6 +28,11 @@ Public Class Visitor
         params.Add(New SqlParameter("@userid", UserID))
 
         Dim DS As DataSet = DB.ExecuteDS(Cn, "spLoginUser", params.ToArray)
+        DS.Tables(0).TableName = "Status"
+        DS.Tables(1).TableName = "Customer"
+        DS.Tables(2).TableName = "Coin"
+        DS.Tables(3).TableName = "Wallet"
+        DS.Tables(4).TableName = "User"
 
         Return PopulateUser(DS)
 
@@ -40,14 +45,18 @@ Public Class Visitor
         params.Add(New SqlParameter("@ipAddress", IPAddress))
 
         Dim DS As DataSet = DB.ExecuteDS(CN, "spLoginUser", params.ToArray)
-
+        DS.Tables(0).TableName = "Status"
+        DS.Tables(1).TableName = "Customer"
+        DS.Tables(2).TableName = "Coin"
+        DS.Tables(3).TableName = "Wallet"
+        DS.Tables(4).TableName = "User"
 
         Return PopulateUser(DS)
     End Function
 
     Private Function PopulateUser(DS As DataSet) As String
         Dim errorOut As String = ""
-        Select Case DS.Tables(0).Rows(0).Item("status")
+        Select Case DS.Tables("Status").Rows(0).Item("status")
             Case 1
                 errorOut = "Invalid Username"
             Case 2
@@ -56,12 +65,10 @@ Public Class Visitor
                 errorOut = "Restricted IP Address"
             Case Else
                 Customers = New List(Of Customer)
-                For Each R As DataRow In DS.Tables(1).Rows
+                For Each R As DataRow In DS.Tables("Customer").Rows
                     Dim C = New Customer() With {
                         .ID = R.Item("id"),
                         .Name = R.Item("name").ToString,
-                        .EntryWallet = R.Item("entryWallet").ToString,
-                        .WalletKeyID = R.Item("privateKeyID").ToString,
                         .TempWallet = R.Item("tempWallet").ToString,
                         .TempWalletPrivateKeyID = R.Item("tempWalletPrivateKeyID").ToString,
                         .RefundWallet = R.Item("refundWallet").ToString,
@@ -101,22 +108,32 @@ Public Class Visitor
                         .TimeStamp = R.Item("timeStamp").ToString
                     }
 
-                    For Each rr As DataRow In DS.Tables(2).Select("customerID=" & C.ID)
+                    For Each rr As DataRow In DS.Tables("Coin").Select("customerID=" & C.ID)
                         C.Coins.Add(New KeyValuePair(Of String, DataItem)(rr("coinCode").ToString, New DataItem With {.ID = rr("coinCode").ToString, .Value = rr("coinName").ToString, .Value2 = rr("decimals").ToString, .Value3 = rr("contractAddress").ToString}))
+                    Next
+
+                    C.Wallets = New List(Of Wallet)
+                    For Each rr As DataRow In DS.Tables("Wallet").Select("customerID=" & C.ID)
+                        C.Wallets.Add(New Wallet With {
+                            .Type = rr("Typeid"),
+                            .ID = rr("id"),
+                            .Address = rr("Address").ToString,
+                            .PrivateKeyID = rr("privateKeyID").ToString,
+                            .Name = rr("name").ToString})
                     Next
 
                     Customers.Add(C)
                 Next
 
-
+                Dim uR As DataRow = DS.Tables("User").Rows(0)
                 User = New User() With {
-                    .ID = DS.Tables(3).Rows(0).Item("id"),
-                    .Username = DS.Tables(3).Rows(0).Item("Username").ToString,
-                    .TwoFactorKeyID = DS.Tables(3).Rows(0).Item("twoFactorKeyID").ToString,
-                    .Fname = DS.Tables(3).Rows(0).Item("fname").ToString,
-                    .Lname = DS.Tables(3).Rows(0).Item("lname").ToString,
-                    .ResetPassRequired = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("passResetRequired")),
-                    .SuperUser = Common.ConvertBoolean(DS.Tables(3).Rows(0).Item("SuperUser"))
+                    .ID = uR.Item("id"),
+                    .Username = uR.Item("Username").ToString,
+                    .TwoFactorKeyID = uR.Item("twoFactorKeyID").ToString,
+                    .Fname = uR.Item("fname").ToString,
+                    .Lname = uR.Item("lname").ToString,
+                    .ResetPassRequired = Common.ConvertBoolean(uR.Item("passResetRequired")),
+                    .SuperUser = Common.ConvertBoolean(uR.Item("SuperUser"))
                 }
 
                 If User.TwoFactorKeyID = "" Then

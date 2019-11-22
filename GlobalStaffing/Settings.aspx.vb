@@ -102,6 +102,7 @@ Public Class Settings
                 hActionValue.Value = ""
                 hActionValue2.Value = ""
             End If
+
         Catch ex As Exception
             Master.ShowSystemError(ex)
         End Try
@@ -125,9 +126,9 @@ Public Class Settings
     End Sub
     Private Sub BuildCustomer()
         Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
-        txtWallet.Text = C.EntryWallet
+        txtWallet.Text = C.EntryWallet.Address
         txtPrivateKey.Text = ""
-        If C.WalletKeyID <> "" Then
+        If C.EntryWallet.PrivateKeyID <> "" Then
             txtPrivateKey.Attributes("placeholder") = "<hidden>"
         End If
         txtTempWallet.Text = C.TempWallet
@@ -174,8 +175,8 @@ Public Class Settings
                     .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
 
-            If String.IsNullOrEmpty(C.WalletKeyID) = False Then
-                vault.RemoveData(New StorageKey(C.WalletKeyID))
+            If String.IsNullOrEmpty(C.EntryWallet.PrivateKeyID) = False Then
+                vault.RemoveData(New StorageKey(C.EntryWallet.PrivateKeyID))
             End If
 
             Dim temp As IStorageKey = vault.AddString(txtPrivateKey.Text)
@@ -250,7 +251,7 @@ Public Class Settings
         params.Add(New SqlParameter("@refundWallet", txtRefundWallet.Text.Trim))  'TODO: validate wallet type
         If keyID <> "" Then
             params.Add(New SqlParameter("@privateKeyID", keyID))
-            C.WalletKeyID = keyID
+            C.EntryWallet.PrivateKeyID = keyID
         End If
         If tempKeyID <> "" Then
             params.Add(New SqlParameter("@tempWalletPrivateKeyID", tempKeyID))
@@ -290,7 +291,7 @@ Public Class Settings
             params.Add(New SqlParameter("@outgoingAgreements", 0))
         End If
 
-        C.EntryWallet = txtWallet.Text
+        C.EntryWallet.Address = txtWallet.Text
         C.TempWallet = txtTempWallet.Text
         C.RefundWallet = txtRefundWallet.Text
         C.ServiceWallet = txtServiceWallet.Text

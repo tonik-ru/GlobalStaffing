@@ -65,6 +65,9 @@
                         <asp:Button ID="butAuthonticate" runat="server" Text="Submit" CssClass="btn btn-primary butAuthonticate" />
                     </div>
                     <asp:HyperLink ID="lnkRetry" runat="server" NavigateUrl="~/Login?authonticate=1" Text="Retry" CssClass="lnkRetry"></asp:HyperLink>
+                    <div style="display:block;padding-top:10px;">
+                        <asp:CheckBox runat="server" ID="chkRememberCode" Text="Remember This Device" ClientIDMode="Static" />
+                    </div>
                 </div>
             </div>
         </asp:View>

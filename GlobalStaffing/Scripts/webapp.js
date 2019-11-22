@@ -184,8 +184,7 @@ function profilesEditXtra(x) {
         } else if (selType == "4") {
             /* wallet/bitplay*/
             cboWdrExchange.setAttribute("disabled", "disabled");
-            txtWallet.removeAttribute("disabled");
-            txtWallet.removeAttribute("readonly");
+            txtWallet.setAttribute("disabled", "disabled");
             cRow.classList.add("amazonCard");
             if (txtWallet.value.startsWith("card:")) {
                 cRow.classList.add("aCrdActive");

@@ -173,10 +173,17 @@ Public Class Login
             If IsValid = False Then
                 Master.ShowError("Invalid Code")
             Else
-                Dim C As New Web.HttpCookie("authorizedDevice")
-                C.Item("r") = Now.ToString
-                C.Expires = Now.AddMonths(1)
-                Context.Response.Cookies.Add(C)
+                If chkRememberCode.Checked Then
+                    Dim C As New Web.HttpCookie("authorizedDevice")
+                    C.Item("r") = Now.ToString
+                    C.Expires = Now.AddMonths(1)
+                    Context.Response.Cookies.Add(C)
+                End If
+
+                Dim V As Visitor = SessionBasket.CurrentVisitor
+                V.DeviceAuthorized = True
+                V.IsDirty = True
+                SessionBasket.Visitor = V
 
                 CheckCompany()
 
@@ -188,9 +195,14 @@ Public Class Login
 
     Private Sub CheckCompany()
         Dim V As Visitor = SessionBasket.CurrentVisitor
-        If V.User IsNot Nothing AndAlso V.ActiveCustomer Is Nothing Then
+        If V.DeviceAuthorized = False Then
+            RenderCode(V)
+            mvLogin.ActiveViewIndex = 2
+        ElseIf V.User IsNot Nothing AndAlso V.ActiveCustomer Is Nothing Then
             If V.Customers.Count = 1 Then
                 V.ActiveCustomer = V.Customers(0)
+                V.IsDirty = True
+                SessionBasket.Visitor = V
 
                 If SessionBasket.WaitingURL = "" Then
                     Response.Redirect("/", True)
