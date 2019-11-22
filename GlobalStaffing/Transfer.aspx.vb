@@ -99,7 +99,7 @@ Public Class Transfer
 
     Private Sub Authonticate()
         Dim authenticator As New Google.Authenticator.TwoFactorAuthenticator
-        Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.User.TwoFactorKeyID, Request.Params("txtCode"))
+        Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.User.TwoFactorKeyID, Request.Params("txtCode"), New TimeSpan(0, 0, 5))
         Response.Clear()
         If Not IsValid Then
             Response.StatusCode = 300

@@ -344,7 +344,7 @@ Public Class Transactions
                         status = "Scheduled"
                         inputNeeded = True
                     ElseIf inputNeeded Then
-                        status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & ")'>Input Needed</a>"
+                        status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & ")'>Action Required</a>"
                     ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 OrElse Common.ConvertInteger(R("confirmStatus")) = 5) AndAlso R("exchangeState").ToString <> "" Then 'processing
                         status = SessionBasket.ProcessingState(Val(R("exchangeState").ToString))
                     Else
@@ -354,7 +354,7 @@ Public Class Transactions
                         status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
                     End If
                     If inputResetNeeded Then '
-                        status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusReset(" & R("id") & ")'>Reset Input</a>"
+                        status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusReset(" & R("id") & ")'>Reset Invoice</a>"
                     End If
 
 

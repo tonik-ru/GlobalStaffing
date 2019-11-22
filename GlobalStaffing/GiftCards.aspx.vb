@@ -333,20 +333,18 @@ Public Class GiftCards
             Else
                 status = "<span class='usrGC_stat pending'>" & SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value & "</span>"
             End If
-            If R("lastError").ToString <> "" Then
-                status &= "<span class='usrGC_statError' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
-            End If
 
             If Common.ConvertInteger(R("confirmStatus")) = 2 Then 'complete
-                If R("publicInvoiceStatus").ToString = "error" OrElse R("salesInvoiceStatus").ToString = "error" OrElse R("privateInvoiceStatus").ToString = "error" Then
-                    status &= "<span class='usrGC_statError' data-tooltip='QBO Sync Error'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
-                ElseIf R("withdrawBankName").ToString <> "" Then
-                    'status &= "<span class='icon-exclamation-triangle' style='height:13px' data-tooltip='" & R("withdrawBankName").ToString & "'><svg class='icon-exclamation-triangle' style='height:13px' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span>"
-                ElseIf R("profileType") = 4 Then 'wallet / bitpay
+                status = "<span class='usrGC_stat confirmed'>" & SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value & "</span>"
+
+                If R("profileType") = 4 Then 'wallet / bitpay
                     If R("exchangeData").ToString <> "" Then
-                        'status &= "<span class='icon-exclamation-triangle' style='height:13px; width:18px;'><svg class='icon-exclamation-triangle' style='height:13px; width:18px;' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span>" &
-                        '"<br/><span class='muted smaller'><a href='javascript:void(0)' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'>Card To Clipoard</a></span>"
-                        status &= "<a href='javascript:void(0)' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'>Card To Clipoard</a>"
+                        Dim card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = R("toWallet").ToString.Replace("card:", ""))
+                        If card.redeemUrl <> "" Then
+                            status &= "<a href='" & card.redeemUrl & "' target='_blank'>Redeem</a>"
+                        Else
+                            status &= "<a href='javascript:void(0)' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'>Card To Clipoard</a>"
+                        End If
 
                         If R("archiveDate").ToString <> "" Then
                             markCard = "<a href = ""javascript:void(0)"" onclick='markCard(" & R("ID") & ",2, this)'>Mark Active</a><hr/>"
@@ -354,7 +352,6 @@ Public Class GiftCards
                             markCard = "<a href = ""javascript:void(0)"" onclick='markCard(" & R("ID") & ",1, this)'>Mark Used</a><hr/>"
                         End If
 
-                        Dim card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = R("toWallet").ToString.Replace("card:", ""))
 
                         markCard &= "<a href='http://" & card.website & "' target='_blank'>Website</a>" &
                                 "<a href='javascript:void(alert(""" & card.redeemInstructions & """))'>Redeem Instructions</a>" &
@@ -362,6 +359,10 @@ Public Class GiftCards
                                 "<a href='javascript:void(alert(""" & card.terms & """))'>Card Terms</a>"
                     End If
                 End If
+            End If
+
+            If R("lastError").ToString <> "" Then
+                status &= "<span class='usrGC_statError' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
             End If
 
 

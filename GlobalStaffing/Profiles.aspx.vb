@@ -733,6 +733,7 @@ Public Class Profiles
 
             Dim params As List(Of SqlParameter)
             Dim DT As DataTable
+            Dim addressChanged As Boolean = False
 
             If AddressID = "new" Then
                 params = New List(Of SqlParameter)
@@ -745,6 +746,7 @@ Public Class Profiles
                 DT = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
                 AddressID = DT.Rows(0).Item("id")
                 SessionBasket.Addresses = Nothing
+                addressChanged = True
             End If
 
             If PublicAddressID = "new" Then
@@ -758,6 +760,7 @@ Public Class Profiles
                 DT = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
                 PublicAddressID = DT.Rows(0).Item("id")
                 SessionBasket.Addresses = Nothing
+                addressChanged = True
             End If
 
             params = New List(Of SqlParameter)
@@ -809,6 +812,9 @@ Public Class Profiles
             Id = DT.Rows(0).Item("id") 'refresh if new record
 
             SessionBasket.Profiles = Nothing
+            If addressChanged Then
+                dtAddresses = SessionBasket.Addresses
+            End If
 
             If TypeID > 0 Then 'not delete
                 DT = SessionBasket.Profiles
