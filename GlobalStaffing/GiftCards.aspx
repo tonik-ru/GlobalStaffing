@@ -35,7 +35,7 @@
                             <div id="gcCardInfo" class="gcCardInfo"></div>
 
                             <div class="gc-popenter">
-                                <input type="number" name="txtAmount" id="txtAmount" class="form-control req" placeholder="Enter amount" onchange="inputNumCheck(this);calculateTotal()" onkeyup="inputNumCheck(this)" />
+                                <input type="number" name="txtAmount" id="txtAmount" class="form-control req" placeholder="Enter amount" onchange="inputNumCheck(this);calculateTotal()" onkeyup="inputNumCheck(this);calculateTotal()"" />
                                 <select id="gcAmountDropdown" class="form-control" onchange="gcAmountDD()"></select>
                             </div>
 
@@ -232,6 +232,9 @@
                     document.getElementById("gcCardInfo").innerHTML = "<img src='" + gcData.cardImage + "' /><div><span class='h3'>" + gcData.name + "</span><span class='h5'>" + avAmount + "</span></div>";
                     document.getElementById("gcCardInfo").innerHTML += "<a href='javascript:void(0)' onclick='gcPopupMoreInfo()' class='btn btn-xs black wire'>More Information</a><a href='https://www."+ gcData.website +"' target='_blank' class='btn btn-xs black wire'>Website</a>";
 
+                    var gcTotalNum = document.querySelector(".gcTotalNum");
+                    if (gcTotalNum) { gcTotalNum.innerHTML = "$0.00"; }
+
                     overlayBox.setup({
                         content: "",
                         width: 460,
@@ -265,54 +268,58 @@
         calculateTotal();
     }
 
+    var calcTmr;
     function calculateTotal() {
-        var subTotal = parseFloat(document.getElementById('txtAmount').value);
-        var profileID = document.getElementById('cboProfile').options[document.getElementById('cboProfile').selectedIndex].value;
 
-        head.ready(["jquery"], function () {
-            loading ? loading.classList.add("visible") : void 0;
+        clearTimeout(calcTmr);
+        calcTmr = setTimeout(function () {
+            var subTotal = parseFloat(document.getElementById('txtAmount').value);
+            var profileID = document.getElementById('cboProfile').options[document.getElementById('cboProfile').selectedIndex].value;
 
-            $.ajax({
-                type: "POST",
-                url: window.location.pathname + "?action=getFees",
-                data: $(document.forms[0]).serialize(),
-                success: function (data) {
-                    loading ? loading.classList.remove("visible") : void 0;
-                    var feeData = JSON.parse(data);
+            head.ready(["jquery"], function () {
+                loading ? loading.classList.add("visible") : void 0;
 
-                    var txtNetFee = document.getElementById("hNetworkFee");
-                    var txtNetFeeVis = document.getElementById("txtNetFeeVis");
-                    var txtExchangeFee = document.getElementById("hExchangeFee");
-                    var txtExchangeFeeVis = document.getElementById("txtExchangeFeeVis");
-                    var txtFeesVis = document.getElementById("txtFeesVis");
-                    var txtTotal = document.getElementById("hTotal");
-                    var gcTotalNum = document.querySelector(".gcTotalNum");
-                    var txtAmount = document.getElementById("txtAmount");
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=getFees",
+                    data: $(document.forms[0]).serialize(),
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var feeData = JSON.parse(data);
 
-                    var exchangeValue = Math.floor(subTotal * feeData.ExchangeFee) / 100
+                        var txtNetFee = document.getElementById("hNetworkFee");
+                        var txtNetFeeVis = document.getElementById("txtNetFeeVis");
+                        var txtExchangeFee = document.getElementById("hExchangeFee");
+                        var txtExchangeFeeVis = document.getElementById("txtExchangeFeeVis");
+                        var txtFeesVis = document.getElementById("txtFeesVis");
+                        var txtTotal = document.getElementById("hTotal");
+                        var gcTotalNum = document.querySelector(".gcTotalNum");
+                        var txtAmount = document.getElementById("txtAmount");
 
-                    if (txtAmount.value != "") {
-                        txtNetFeeVis.value = formatter.format(feeData.NetworkFee);
-                        txtNetFee.value = feeData.NetworkFee;
+                        var exchangeValue = Math.floor(subTotal * feeData.ExchangeFee) / 100
 
-                        txtExchangeFeeVis.value = exchangeValue.toString() + '%';
-                        txtExchangeFee.value = feeData.ExchangeFee;
+                        if (txtAmount.value != "") {
+                            txtNetFeeVis.value = formatter.format(feeData.NetworkFee);
+                            txtNetFee.value = feeData.NetworkFee;
 
-                        txtFeesVis.value = formatter.format(feeData.NetworkFee + exchangeValue);
-                        var total = subTotal + feeData.NetworkFee + exchangeValue;
-                        txtTotal.value = total;
-                        gcTotalNum.innerHTML = formatter.format(total);
+                            txtExchangeFeeVis.value = exchangeValue.toString() + '%';
+                            txtExchangeFee.value = feeData.ExchangeFee;
+
+                            txtFeesVis.value = formatter.format(feeData.NetworkFee + exchangeValue);
+                            var total = subTotal + feeData.NetworkFee + exchangeValue;
+                            txtTotal.value = total;
+                            gcTotalNum.innerHTML = formatter.format(total);
+                        }
+
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var errorData = JSON.parse(data.responseText);
+                        ajaxErrorMulti(errorData, true);
                     }
-
-                },
-                error: function (data) {
-                    loading ? loading.classList.remove("visible") : void 0;
-                    var errorData = JSON.parse(data.responseText);
-                    ajaxErrorMulti(errorData, true);
-                }
+                });
             });
-        });
-
+        }, 500);
     }
 
     function createCard() {
@@ -326,10 +333,7 @@
             }
             return false;
         }
-        if (txtAmount.value > txtAmount.getAttribute("max") || txtAmount.value < txtAmount.getAttribute("min")) {
-            txtAmount.classList.add("error");
-            return false;
-        }
+
         txtAmount.classList.remove("error");
         gcAmountDropdown.classList.remove("error");
 

@@ -302,19 +302,21 @@ Public Class GiftCards
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
 
-        html.Append("<div class='grid_regular borderRadius shadow-normal'>")
-        html.Append(
-                    "    <Table Class=""cell-valignMiddle"">" &
-                    "        <thead>" &
-                    "            <th Class=""d-none d-sm-table-cell"" style='width:115px;'>Date</th>" &
-                    "            <th Class=""d-none d-lg-table-cell"">Type</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"" style='width:150px;'>Status</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"" style='width:115px;'>Sent</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"" style='width:115px;'>Received</th>" &
-                    "            <th Class=""action""></th>" &
-                    "        </thead>" &
-                    "        <tbody>")
+        'html.Append("<div class='grid_regular borderRadius shadow-normal'>")
+        'html.Append(
+        '            "    <Table Class=""cell-valignMiddle"">" &
+        '            "        <thead>" &
+        '            "            <th Class=""d-none d-sm-table-cell"" style='width:115px;'>Date</th>" &
+        '            "            <th Class=""d-none d-lg-table-cell"">Type</th>" &
+        '            "            <th Class=""text-center d-none d-lg-table-cell"" style='width:150px;'>Status</th>" &
+        '            "            <th Class=""text-center d-none d-lg-table-cell"" style='width:115px;'>Sent</th>" &
+        '            "            <th Class=""text-center d-none d-lg-table-cell"" style='width:115px;'>Received</th>" &
+        '            "            <th Class=""action""></th>" &
+        '            "        </thead>" &
+        '            "        <tbody>")
 
+
+        html.Append("<div class='userGiftCards'>")
 
         For Each R As DataRow In DT.Rows
             Dim status As String
@@ -322,29 +324,29 @@ Public Class GiftCards
 
             Dim inputNeeded As Boolean = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
             If CDate(R("createDate")) > Now Then
-                status = "Scheduled"
+                status = "<span class='usrGC_stat scheduled'>Scheduled</span>"
                 inputNeeded = True
             ElseIf inputNeeded Then
-                status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & ")'>Input Needed</a>"
+                status = "<a href='javascript:void(0)' class='usrGC_stat error' onclick='transStatusPop(" & R("id") & ")'>Action Required</a>"
             ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 OrElse Common.ConvertInteger(R("confirmStatus")) = 5) AndAlso R("exchangeState").ToString <> "" Then 'processing
-                status = SessionBasket.ProcessingState(Val(R("exchangeState").ToString))
+                status = "<span class='usrGC_stat pending'>" & SessionBasket.ProcessingState(Val(R("exchangeState").ToString)) & "</span>"
             Else
-                status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value
+                status = "<span class='usrGC_stat pending'>" & SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value & "</span>"
             End If
             If R("lastError").ToString <> "" Then
-                status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
+                status &= "<span class='usrGC_statError' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
             End If
 
             If Common.ConvertInteger(R("confirmStatus")) = 2 Then 'complete
                 If R("publicInvoiceStatus").ToString = "error" OrElse R("salesInvoiceStatus").ToString = "error" OrElse R("privateInvoiceStatus").ToString = "error" Then
-                    status &= "<span class='gridErrorSymb' data-tooltip='QBO Sync Error'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
+                    status &= "<span class='usrGC_statError' data-tooltip='QBO Sync Error'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
                 ElseIf R("withdrawBankName").ToString <> "" Then
-                    status &= "<span class='icon-exclamation-triangle' style='height:13px' data-tooltip='" & R("withdrawBankName").ToString & "'><svg class='icon-exclamation-triangle' style='height:13px' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span>"
+                    'status &= "<span class='icon-exclamation-triangle' style='height:13px' data-tooltip='" & R("withdrawBankName").ToString & "'><svg class='icon-exclamation-triangle' style='height:13px' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span>"
                 ElseIf R("profileType") = 4 Then 'wallet / bitpay
                     If R("exchangeData").ToString <> "" Then
-                        status &= "<span class='icon-exclamation-triangle' style='height:13px; width:18px;'><svg class='icon-exclamation-triangle' style='height:13px; width:18px;' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span>" &
-                        "<br/><span class='muted smaller'><a href='javascript:void(0)' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'>Card To Clipoard</a></span>"
-
+                        'status &= "<span class='icon-exclamation-triangle' style='height:13px; width:18px;'><svg class='icon-exclamation-triangle' style='height:13px; width:18px;' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span>" &
+                        '"<br/><span class='muted smaller'><a href='javascript:void(0)' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'>Card To Clipoard</a></span>"
+                        status &= "<a href='javascript:void(0)' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'>Card To Clipoard</a>"
 
                         If R("archiveDate").ToString <> "" Then
                             markCard = "<a href = ""javascript:void(0)"" onclick='markCard(" & R("ID") & ",2, this)'>Mark Active</a><hr/>"
@@ -371,61 +373,86 @@ Public Class GiftCards
                             Dim span As New TimeSpan(Now.Ticks)
                             span = span.Subtract(New TimeSpan(CDate(R("createDate")).Ticks))
                             If span.TotalDays >= 1 Then
-                                status &= "<br/>Started:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hr ago"
+                                status &= "<span class='usrGC_time'>Started:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hr ago</span>"
                             ElseIf span.TotalHours >= 1 Then
-                                status &= "<br/>Started:" & Math.Floor(span.TotalHours) & " hr " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " min ago"
+                                status &= "<span class='usrGC_time'>Started:" & Math.Floor(span.TotalHours) & " hr " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " min ago</span>"
                             ElseIf span.TotalMinutes >= 0 Then
-                                status &= "<br/>Started:" & Math.Floor(span.TotalMinutes) & " min"
+                                status &= "<span class='usrGC_time'>Started:" & Math.Floor(span.TotalMinutes) & " min</span>"
                             Else
-                                status &= "<br/>Just started"
+                                status &= "<span class='usrGC_time'>Just started</span>"
                             End If
                         Else
                             Dim span As New TimeSpan(CLng(R("timeToComplete").ToString))
                             Dim d As DateTime = CDate(R("createDate")).Add(span)
                             span = d.Subtract(Now)
                             If span.TotalDays >= 1 Then
-                                status &= "<br/>ETA:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hours"
+                                status &= "<span class='usrGC_time'>ETA:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hours</span>"
                             ElseIf span.TotalHours >= 1 Then
-                                status &= "<br/>ETA:" & Math.Floor(span.TotalHours) & " hours " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " minutes"
+                                status &= "<span class='usrGC_time'>ETA:" & Math.Floor(span.TotalHours) & " hours " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " minutes</span>"
                             ElseIf span.TotalMinutes >= 0 Then
-                                status &= "<br/>ETA:" & Math.Floor(span.TotalMinutes) & " minutes"
+                                status &= "<span class='usrGC_time'>ETA:" & Math.Floor(span.TotalMinutes) & " minutes</span>"
                             Else
-                                status &= "<br/>ETA: EXPIRED"
+                                status &= "<span class='usrGC_time'>ETA: EXPIRED</span>"
                             End If
                         End If
                 End Select
             End If
 
             Dim ExchangeID As TokensExchangeService.Exchange = Common.ConvertInteger(R("withdrawExchangeID"))
+            Dim card1 As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = R("toWallet").ToString.Replace("card:", ""))
 
+            html.Append("<div class='usrGCBox'>")
+            html.Append("   <div class='usrGCInnr'>")
+            html.Append("       <img src='" & card1.cardImage & "' />")
+            html.Append("       <div class='usrGCContent'>")
+            html.Append("           <div class='usrGCCol col1'>")
+            html.Append("               <span class='userGCDate'>" & CDate(R("createDate")).ToShortDateString & " <span class='usrGCID'>(ID: " & R("id") & ")</span></span>")
+            html.Append("               <span class='usrGCName'>" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</span>")
+            html.Append("           </div>")
+            html.Append("           <div class='usrGCCol col2'>")
+            html.Append("               <span class='usrGCAmount'>" & FormatCurrency(Val(R("subTotal").ToString)) & "</span>")
+            html.Append("           </div>")
+            html.Append("           <div class='usrGCCol col3'>")
+            html.Append("               <div class='usrGCStatus'>" & status & "</div>")
+            html.Append("           </div>")
+            html.Append("       </div>") 'end userGCContent
+            html.Append("   </div>") 'end usrGCInnr
+            html.Append("")
+            html.Append("")
+            html.Append("")
+            html.Append("")
+            html.Append("")
+            html.Append("</div>") 'end usrGCBox
 
-            html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
-                    "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
-                    "                <td Class=""d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & status & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("subTotal").ToString)) & "</td>" &
-                    "                <td Class=""action"">" &
-                    "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
-                    "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
-                    "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-                    "                            " & markCard &
-                    If(R("txID").ToString <> "", "<a href = """ & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/tx/", "https://etherscan.io/tx/") & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
-                    "                            <a href = 'https://etherscan.io/address/" & R("fromWallet") & "' target='_blank'>Source Wallet</a>" &
-                    If(R("toCoinCode").ToString = "BTC", " <a href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>", "") &
-                    "                            <hr/>" &
-                    "                            <a>ID: " & R("id") & "</a>" &
-                    "                        </div>" &
-                    "                    </div>" &
-                    "                </td>" &
-                    "           </tr>")
+            'html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
+            '        "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
+            '        "                <td Class=""d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
+            '        "                <td Class=""text-center d-none d-lg-table-cell"">" & status & "</td>" &
+            '        "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
+            '        "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("subTotal").ToString)) & "</td>" &
+            '        "                <td Class=""action"">" &
+            '        "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
+            '        "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
+            '        "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
+            '        "                            " & markCard &
+            '        If(R("txID").ToString <> "", "<a href = """ & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/tx/", "https://etherscan.io/tx/") & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
+            '        "                            <a href = 'https://etherscan.io/address/" & R("fromWallet") & "' target='_blank'>Source Wallet</a>" &
+            '        If(R("toCoinCode").ToString = "BTC", " <a href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>", "") &
+            '        "                            <hr/>" &
+            '        "                            <a>ID: " & R("id") & "</a>" &
+            '        "                        </div>" &
+            '        "                    </div>" &
+            '        "                </td>" &
+            '        "           </tr>")
 
         Next
 
-        html.Append(
-                      "        </tbody>" &
-                      "    </table>")
-        html.Append("</div>") 'end grid_regular
+        html.Append("</div>") 'end userGiftCards
+
+        'html.Append(
+        '              "        </tbody>" &
+        '              "    </table>")
+        'html.Append("</div>") 'end grid_regular
 
         Return html.ToString
     End Function
