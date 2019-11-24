@@ -325,17 +325,26 @@ Public Class GiftCards
             Dim cardStatus As String = "pending"
 
             markCard &= "<span class='gs_cm_title'>Created on: " & CDate(R("createDate")).ToShortDateString & " <span class='usrGCID'>ID: " & R("id") & "</span></span>"
+            Dim mrk As String = ""
 
             Dim inputNeeded As Boolean = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
             If CDate(R("createDate")) > Now Then
                 status = "<span Class='usrGC_stat scheduled'>Scheduled</span>"
+                mrk &= "<span class='gs_cm_ni'>Card is pending</span>"
                 inputNeeded = True
             ElseIf inputNeeded Then
                 status = "<a href='javascript:void(0)' class='usrGC_stat error' onclick='transStatusPop(" & R("id") & ")'>Action Required</a>"
+                mrk &= "<a class='gs_cm_item' href='javascript:void(0)' onclick='transStatusPop(" & R("id") & ")'>Action Required</a>"
             ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 OrElse Common.ConvertInteger(R("confirmStatus")) = 5) AndAlso R("exchangeState").ToString <> "" Then 'processing
                 status = "<span class='usrGC_stat pending'>" & SessionBasket.ProcessingState(Val(R("exchangeState").ToString)) & "</span>"
+                mrk &= "<span class='gs_cm_ni'>Card is pending</span>"
             Else
                 status = "<span class='usrGC_stat pending'>" & SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value & "</span>"
+                mrk &= "<span class='gs_cm_ni'>Card is pending</span>"
+            End If
+
+            If Common.ConvertInteger(R("confirmStatus")) <> 2 Then 'complete
+                markCard &= mrk
             End If
 
             If Common.ConvertInteger(R("confirmStatus")) = 2 Then 'complete
