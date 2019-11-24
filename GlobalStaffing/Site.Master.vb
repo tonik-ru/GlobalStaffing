@@ -102,7 +102,8 @@ Public Class SiteMaster
                 Exit Sub
             End If
 
-            isMobile = Microsoft.AspNet.FriendlyUrls.Resolvers.WebFormsFriendlyUrlResolver.IsMobileView(New HttpContextWrapper(Context))
+            Dim myBrowserCaps As System.Web.HttpBrowserCapabilities = Request.Browser
+            isMobile = myBrowserCaps.IsMobileDevice
 
             WelcomeText = SessionBasket.CurrentVisitor?.User?.Fname
             If WelcomeText <> "" AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer IsNot Nothing Then
