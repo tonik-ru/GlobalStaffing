@@ -772,6 +772,7 @@ table.Institution tr:hover { background: #f9f9f9; }
 .usrGCInnr {position:relative; padding-left:100px; min-height:50px;}
 .usrGCInnr > img {width:100%; max-width:80px; position:absolute; top:0; left:0;}
 span.userGCDate {font-size:13px; line-height:13px; display:block; margin-bottom:7px;}
+.usrGCBox .gsContextMenu {top: calc(50% - 20px);}
 
 span.usrGCName {display:block; font-size:16px; line-height:16px; font-weight:600;}
 .usrGCContent {display:table; table-layout:fixed; min-height:50px; width:100%;}
@@ -892,7 +893,7 @@ footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ccc; displa
 
     /* context menu */
     .gsContextMenu.active:before {content:""; position:fixed; top:0; left:0; width:100%; height:100vh; z-index:100; background:black; opacity:0.3; display:block;}
-    .gs_cmw {position:fixed; top:auto; left:0 !important; right:auto !important; bottom:0 !important; width:100% !important; max-width:85vh; -webkit-overflow-scrolling:touch; border-radius:0 !important;}
+    .gs_cmw {position:fixed; min-height:35vh; top:auto; left:0 !important; right:auto !important; bottom:0 !important; width:100% !important; max-width:85vh; -webkit-overflow-scrolling:touch; border-radius:0 !important;}
     .gs_cmw:before {content:""; width:50px; height:30px; position:absolute; top:-40px; right:0; background: url(/Content/icons/close-white.svg) center center no-repeat; background-size: 20px 20px;}
     .gs_cm_item {padding:15px;}
     .gs_cm_ni {padding:15px;}

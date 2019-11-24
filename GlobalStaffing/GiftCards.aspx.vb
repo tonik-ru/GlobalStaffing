@@ -320,7 +320,7 @@ Public Class GiftCards
 
         For Each R As DataRow In DT.Rows
             Dim status As String
-            Dim markCard As String = "<div class='gsContextMenu hasTitle p-a l-r l-t50' onclick='gsContextMenu(this,event)'><div class='gs_cmw animated zoomIn animated-fast'>"
+            Dim markCard As String = "<div class='gsContextMenu hasTitle p-a l-r' onclick='gsContextMenu(this,event)'><div class='gs_cmw animated zoomIn animated-fast'>"
             Dim card1 As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = R("toWallet").ToString.Replace("card:", ""))
             Dim cardStatus As String = "pending"
 
