@@ -328,6 +328,8 @@
                             var total = subTotal + feeData.NetworkFee + exchangeValue;
                             txtTotal.value = total;
                             gcTotalNum.innerHTML = formatter.format(total);
+                        } else {
+                            gcTotalNum.innerHTML = "$0.00";
                         }
 
                     },
@@ -422,6 +424,18 @@
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
                     qTipLoad();
+
+                    if (flag == 1) {
+                        setTimeout(function () {
+                            //switchTabsClick("sw_used");
+                            searchCards(1)
+                        }, 0);
+                    } else if (flag == 2) {
+                        setTimeout(function () {
+                            //switchTabsClick("sw_active");
+                            searchCards(2);
+                        }, 0);
+                    }
                 },
                 error: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;

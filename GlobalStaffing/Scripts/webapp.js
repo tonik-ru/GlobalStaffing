@@ -1231,9 +1231,12 @@ function copyTextToClipboard(obj, text) {
     }
     var saveVal = obj.innerHTML;
     navigator.clipboard.writeText(text).then(function () {
-        obj.innerHTML = 'Copied';
+        //obj.innerHTML = 'Copied';
+        obj.classList.add("clipCopied");
         setTimeout(function () {
-            obj.innerHTML = saveVal;
+            obj.classList.remove("clipCopied");
+            obj.blur();
+            //obj.innerHTML = saveVal;
         }, 1500);
     }, function (err) {
         alert('Could not copy');

@@ -104,6 +104,15 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .btn.black.wire:hover { background: black; color: white; }
 .btn.big { padding: 15px 70px; height: 52px; clear: both; margin: 0 auto; border-radius: 50px; font-size: 16px; line-height: 16px;}
 
+.btn-default {background:#f1f1f1; color:#212529;}
+.btn-default:hover {background:#e2e2e2;}
+.btn svg {width:16px; height:16px; margin-top: -2px;}
+
+svg.text-danger { fill: #dc3545 !important; }
+svg.text-success { fill: #28a745 !important; }
+svg.text-warning { fill: #ffc107 !important; }
+
+
 span.muted { color: #767c8c; }
 span.muted > a { color: #767c8c; }
 span.smaller {font-size:12px;}
@@ -120,6 +129,9 @@ option.dataUnusable { color: #a7a7a7; font-style: italic; }
 
 .link-icon { position: relative; padding-left: 20px; text-decoration: none !important; }
 .link-icon > svg { position: absolute; top: calc(50% - 8px); left: 0; width: 16px; height: 16px; }
+
+.clipCopied {position:relative;}
+.clipCopied:before {content:"Copied to clipboard"; display:block; position:absolute; top:-120%; left:-45px; z-index:100; background:#fff; box-shadow:0 8px 18px -5px rgba(16, 27, 53, 0.31); white-space:nowrap; font-size:13px; line-height:13px; padding:11px; border-radius:5px;}
 
 /* UNIVERSAL LOADER LOADING ANIMATION*/
 .loadingAnimationSmall, .loadingAnimation, .CheckoutMainPanel #loadingOverlay { width: 100%; height: 100%; position: fixed; top: 0; left: 0; z-index: 9999; background-color: rgba(255, 255, 255, 0.7); background-position: center center; }
@@ -177,6 +189,7 @@ input.copied:focus { outline: none !important; }
 .gs_cmw.top {top:auto; bottom:40px;}
 .gs_cm_item {display:block; width:100%; padding:8px 15px; font-size:14px; line-height:14px; color:#13171E !important; text-decoration:none !important; background:white;}
 .gs_cm_item:hover {font-weight:600;}
+.gs_cm_item > svg {width:18px; height:18px;}
 .gs_cm_ni {display:block; width:100%; padding:8px 15px; font-size:14px; line-height:14px; color:#13171E; cursor:default;}
 .gs_cm_title { display: block; width: 100%; padding: 15px 15px; margin-bottom: 10px; font-size: 14px; line-height: 14px; font-weight: 600; color: #13171E !important; text-decoration: none !important; background: #e9eaec; border-top-left-radius: 5px; border-top-right-radius: 5px; cursor: text; }
 .gs_cm_title span.usrGCID {font-style:italic; float:right; color:#a9a9a9; white-space:nowrap;}
@@ -296,7 +309,7 @@ a.gclink .gcamount {display:block; color:#13171E; font-size:12px; margin-bottom:
 .cardsAvlb span { background: #dae4f3; width: 100%; display: block; padding: 10px; text-align: center; font-size: 17px; border-radius: 5px; margin-bottom: 10px; font-weight: 600; color: #556680; }
 
 /* HEADER*/
-.main_hdr { background: #0d1446; display: table; width: 100%; box-shadow: 0 3px 30px rgba(4,38,83,0.2); margin-bottom: 40px; height: 65px; }
+.main_hdr { background: #323165; display: table; width: 100%; box-shadow: 0 3px 30px rgba(4,38,83,0.2); margin-bottom: 40px; height: 65px; }
 .main_hdrInr { display: table; width: 100%; }
 .hdr_logo { display: block; text-align: left; float: left; clear: none; margin-top: 14px; }
 .logowrp { position: relative; display: table; width: auto; }
@@ -308,7 +321,7 @@ a.gclink .gcamount {display:block; color:#13171E; font-size:12px; margin-bottom:
 .nav_item > a { display: block; font-size: 17px; line-height: 25px; color: white; padding: 20px; text-decoration: none !important; }
 .nav_item:hover > a { background: #214ee2; }
 .nav_itemMega { display: none; position: absolute; background: white;  padding:10px 0;; box-shadow: 0 3px 40px rgba(0,0,0,0.2); z-index: 100; }
-.nav_item:hover .nav_itemMega { display: block; width: 200px; top: 65px; left: -50%; }
+.nav_item:hover .nav_itemMega { display: block; width: 200px; top: 65px; left: calc(-100px + 50%); }
 .main_nav .nav_itemMega .dropdown-item {padding:6px 10px;}
 .main_nav .nav_itemMega .dropdown-item:hover, .main_nav .nav_itemMega .dropdown-item:focus {font-weight:600;}
 
@@ -572,13 +585,9 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .statusBadge { display: block; font-size: 13px; }
 .statusBadge svg { width: 12px; height: 12px; position: relative; margin: -2px 3px 0 0; }
 
-svg.text-danger { fill: #dc3545; }
-svg.text-success { fill: #28a745; }
-svg.text-warning { fill: #ffc107; }
-
 /* home */
 .homepageBanner { position: relative; margin-top: -40px; }
-.homeBnr { background: url(/content/images/home-banner-bg.png) center center no-repeat; padding:120px 20px; background-size: cover; text-align: center; border-radius: 0px !important; }
+.homeBnr { background: url(/content/images/home-banner-bg.png) center center no-repeat; padding:60px 20px; background-size: cover; text-align: center; border-radius: 0px !important; }
 .homeBnr h1 { color: white; }
 .homeBnr p { color: white; }
 .homeBnr a.btn { background: none; border: 2px solid white; color: white; }
@@ -769,6 +778,8 @@ table.Institution tr:hover { background: #f9f9f9; }
 .usrGCBox.pending {border-right-color:#efc54f;}
 .usrGCBox.error {border-right-color:#ef4b4b;}
 .usrGCBox.confirmed {border-right-color:#65c120;}
+.usrGCBox.archived {border-right-color:#ccc;}
+.usrGCBox.archived img {-webkit-filter: grayscale(100%);filter: grayscale(100%);}
 .usrGCInnr {position:relative; padding-left:100px; min-height:50px;}
 .usrGCInnr > img {width:100%; max-width:80px; position:absolute; top:0; left:0;}
 span.userGCDate {font-size:13px; line-height:13px; display:block; margin-bottom:7px;}
@@ -788,6 +799,11 @@ a.usrGC_stat:before {left:5px;}
 .usrGC_stat.confirmed:before {background:#65c120;}
 .usrGC_stat.pending:before {background:#efc54f;}
 .usrGC_time {display:block; font-size:13px; line-height:17px;}
+.usrGC_code {width:100%; max-width:200px;}
+.usrGC_code input { font-size: 12px; height: 32px; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.usrGC_code .btn { height: 32px; line-height: 16px; background: #f7f7f7; border: 1px solid #ced4da; border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 0; }
+.usrGC_code .btn:hover {background:white;}
+.usrGC_code_inst {font-size:12px; line-height:12px; color:#909090;}
 
 /* footer */
 footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ccc; display: table; margin-bottom: 40px; }

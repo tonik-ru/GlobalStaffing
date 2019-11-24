@@ -326,6 +326,7 @@ Public Class GiftCards
 
             markCard &= "<span class='gs_cm_title'>Created on: " & CDate(R("createDate")).ToShortDateString & " <span class='usrGCID'>ID: " & R("id") & "</span></span>"
             Dim mrk As String = ""
+            Dim archived As String = ""
 
             Dim inputNeeded As Boolean = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
             If CDate(R("createDate")) > Now Then
@@ -357,13 +358,17 @@ Public Class GiftCards
                         If card.redeemUrl <> "" Then
                             status &= "<a href='" & card.redeemUrl & "' target='_blank'>Redeem</a>"
                         Else
-                            status &= "<a href='javascript:void(0)' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'>Card To Clipoard</a>"
+                            status &= "<div class='usrGC_code'><div class='d-flex'>"
+                            status &= "<input class='form-control mr-0' value='" & R("exchangeData").ToString & "' readonly />"
+                            status &= "<a href='javascript:void(0)' class='btn btn-default' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></a>"
+                            status &= "</div><a href='javascript:void(0)' onclick='gcPopupMoreInfo(""spanC" & card1.name & """)' class='usrGC_code_inst'>Redeem Instructions</a></div>"
                         End If
 
                         If R("archiveDate").ToString <> "" Then
-                            markCard &= "<a href = ""javascript:void(0)"" class=""gs_cm_item"" onclick='markCard(" & R("ID") & ",2, this)'>Mark Active</a>"
+                            archived = "archived"
+                            markCard &= "<a href = ""javascript:void(0)"" class=""gs_cm_item"" onclick='markCard(" & R("ID") & ",2, this)'><svg class='icon-checkmark-round text-success'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg> Activate Card</a>"
                         Else
-                            markCard &= "<a href = ""javascript:void(0)"" class=""gs_cm_item"" onclick='markCard(" & R("ID") & ",1, this)'>Mark Used</a>"
+                            markCard &= "<a href = ""javascript:void(0)"" class=""gs_cm_item"" onclick='markCard(" & R("ID") & ",1, this)'><svg class='icon-cross-mark text-danger'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg> Deactivate Card</a>"
                         End If
 
                         markCard &= "<hr> <a href='javascript:void(0)' onclick='gcPopupMoreInfo(""spanC" & card1.name & """)' class=""gs_cm_item"">More Information</a>"
@@ -417,7 +422,7 @@ Public Class GiftCards
 
             Dim ExchangeID As TokensExchangeService.Exchange = Common.ConvertInteger(R("withdrawExchangeID"))
 
-            html.Append("<div class='usrGCBox " & cardStatus & "' data-id=""spanC" & card1.name & """>")
+            html.Append("<div class='usrGCBox " & cardStatus & " " & archived & "' data-id=""spanC" & card1.name & """>")
             html.Append("   <div class='usrGCInnr'>")
             html.Append("       <img src='" & card1.cardImage & "' />")
             html.Append("       <div class='usrGCContent'>")
