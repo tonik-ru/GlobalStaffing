@@ -1602,7 +1602,7 @@ Public Class SessionBasket
                                         X.description = If(String.IsNullOrEmpty(X.description) = False, X.description.Replace("\n", "<br>"), "")
                                         X.terms = If(String.IsNullOrEmpty(X.terms) = False, X.terms.Replace("\n", "<br>"), "")
                                         X.redeemInstructions = If(String.IsNullOrEmpty(X.redeemInstructions) = False, X.redeemInstructions.Replace("\n", "<br>"), "")
-                                        X.redeemUrl = If(String.IsNullOrEmpty(X.redeemUrl) = False, X.redeemInstructions.Replace("\n", "<br>"), "")
+                                        X.redeemUrl = If(String.IsNullOrEmpty(X.redeemUrl) = False, X.redeemUrl.Replace("\n", "<br>"), "")
                                     End If
                                     X.amount.Add(Val(values.FirstOrDefault(Function(z) z.Key = "amount").Value))
                                 Next

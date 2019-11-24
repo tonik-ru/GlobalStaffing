@@ -57,6 +57,10 @@ Public Class GiftCards
             Dim html As New StringBuilder
             html.Append("<div class='row gCardsList'>")
             For Each Card As BitPayCard In SessionBasket.BitPayGiftCards
+                Dim instructions As Boolean = Card.redeemUrl <> "" OrElse Card.redeemInstructions <> ""
+                Dim description As Boolean = Card.description <> ""
+                Dim terms As Boolean = Card.terms <> ""
+
                 html.Append("<div class='col col-12 col-sm-12 col-md-6 col-lg-4'>")
                 html.Append("<div class='gcBox' onclick='startCard(this,""" & Card.name & """)'>")
                 'html.Append("<a href='http://" & Card.website & "' class='gclink' target='_blank'><img src='" & Card.icon & "' alt='" & Card.name & "'/>")
@@ -76,14 +80,14 @@ Public Class GiftCards
                 html.Append("   <a class='gcLnkToIss' target='_blank' href='http://" & Card.website & "'>" & Card.name & "</a>")
                 html.Append("   <div class='switch_tabs_component'>")
                 html.Append("       <div class='switch_tabs'>")
-                html.Append("           " & If(Card.redeemUrl <> "" OrElse Card.redeemInstructions <> "", "<a class='switch_tab " & If(Card.redeemUrl <> "" OrElse Card.redeemInstructions <> "", "active", "") & "' data-id='inst'>Instructions</a>", ""))
-                html.Append("           <a class='switch_tab " & If(Card.redeemUrl = "" AndAlso Card.redeemInstructions = "", "active", "") & "' data-id='desc'>Description</a>")
-                html.Append("           <a class='switch_tab' data-id='term'>Terms</a>")
+                html.Append("           " & If(instructions, "<a class='switch_tab active' data-id='inst'>Instructions</a>", ""))
+                html.Append("           " & If(description, "<a class='switch_tab " & If(instructions = False, "active", "") & "' data-id='desc'>Description</a>", ""))
+                html.Append("           " & If(terms, "<a class='switch_tab " & If(instructions = False AndAlso description = False, "active", "") & "' data-id='term'>Terms</a>", ""))
                 html.Append("       </div>")
                 html.Append("       <div class='switch_tabs_content'>")
-                html.Append("           <div class='switch_tab_box " & If(Card.redeemUrl <> "" OrElse Card.redeemInstructions <> "", "active", "") & "' id='inst'>" & If(Card.redeemUrl <> "", "Redeem at: " & Card.redeemUrl, Card.redeemInstructions) & "</div>")
-                html.Append("           <div class='switch_tab_box " & If(Card.redeemUrl = "" AndAlso Card.redeemInstructions = "", "active", "") & "' id='desc'>" & Card.description & "</div>")
-                html.Append("           <div class='switch_tab_box' id='term'>" & Card.terms & "</div>")
+                html.Append("           <div class='switch_tab_box " & If(instructions, "active", "") & "' id='inst'>" & If(Card.redeemUrl <> "", "Redeem at: " & Card.redeemUrl, Card.redeemInstructions) & "</div>")
+                html.Append("           <div class='switch_tab_box " & If(instructions = False AndAlso description, "active", "") & "' id='desc'>" & Card.description & "</div>")
+                html.Append("           <div class='switch_tab_box " & If(instructions = False AndAlso description = False AndAlso terms, "active", "") & "' id='term'>" & Card.terms & "</div>")
                 html.Append("       </div>")
                 html.Append("   </div>") 'end switch_tabs_component
                 html.Append("</div>")
@@ -368,7 +372,7 @@ Public Class GiftCards
                             archived = "archived"
                             markCard &= "<a href = ""javascript:void(0)"" class=""gs_cm_item"" onclick='markCard(" & R("ID") & ",2, this)'><svg class='icon-checkmark-round text-success'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg> Activate Card</a>"
                         Else
-                            markCard &= "<a href = ""javascript:void(0)"" class=""gs_cm_item"" onclick='markCard(" & R("ID") & ",1, this)'><svg class='icon-cross-mark text-danger'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg> Deactivate Card</a>"
+                            markCard &= "<a href = ""javascript:void(0)"" class=""gs_cm_item"" onclick='markCard(" & R("ID") & ",1, this)'><svg class='icon-cross-mark text-danger'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg> Mark Used</a>"
                         End If
 
                         markCard &= "<hr> <a href='javascript:void(0)' onclick='gcPopupMoreInfo(""spanC" & card1.name & """)' class=""gs_cm_item"">More Information</a>"
