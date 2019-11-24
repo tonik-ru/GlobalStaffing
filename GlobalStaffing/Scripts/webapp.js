@@ -1032,6 +1032,53 @@ function toggleActive(a, b, c, d) {
 
 }
 
+/* CONTEXT MENU */
+function gsContextMenu(x, e) {
+    head.ready(["jquery"], function () {
+        var t = $(e.target);
+        var cb = $(x);
+        var context = cb.find(".gs_cmw");
+
+        if (t.hasClass("gs_cmw") || t.hasClass("gs_cm_ni") || t.closest(".gs_cm_ni").length > 0 || t.hasClass("gs_cm_title") || t.closest(".gs_cm_title").length > 0) {
+            return false;
+        }
+        //reset
+        context.removeClass("left top bottom right");
+
+        if (cb.hasClass("active")) {
+            cb.removeClass("active");
+            $("#gs_mob_close").remove();
+        } else {
+            $(".gsContextMenu.active").removeClass("active");
+            cb.addClass("active");
+            if (!isMobile) {
+                if (context.offset().left < 0 || context.offset().left <= 150) {
+                    context.addClass("right");
+                }
+                if ((window.innerHeight + window.scrollY) < context.offset().top + context.height()) {
+                    context.addClass("top");
+                }
+            } else {
+                context.prepend("<div id='gs_mob_close'>asd</div>");
+            }
+        }
+
+        setTimeout(function () {
+            $("body").unbind("click.toggleActiveFunction").bind("click.toggleActiveFunction", function (e) {
+                var target = $(e.target);
+                if (target != cb && target.closest(".gsContextMenu").length <= 0) {
+                    cb.removeClass("active");
+                    $("#gs_mob_close").remove();
+                    $("body").unbind("click.toggleActiveFunction");
+                }
+                
+            });
+        }, 0);
+    });
+
+}
+
+
 head.ready(["jquery"], function () {
     $(document).ready(function () {
         qTipLoad();

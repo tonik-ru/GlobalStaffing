@@ -147,13 +147,32 @@
         }, 250);
     }
 
-    function gcPopupMoreInfo() {
+    function gcPopupMoreInfo(card) {
+
         var gcBox = $(".gcBox.active");
         var cardInstBox = $(".cardInstructonsBox");
         cardInstBox.html("");
-        var ghtml = gcBox.parent().find(".gcInstructions").html().replace(/(?:\r\n|\r|\n)/g, '<br>');
-        cardInstBox.html(ghtml)
-        cardInstBox.addClass("d-block");
+        if (card == null || card == "") {
+            var ghtml = gcBox.parent().find(".gcInstructions").html().replace(/(?:\r\n|\r|\n)/g, '<br>');
+            cardInstBox.html(ghtml)
+            cardInstBox.addClass("d-block");
+        } else {
+            var ghtml = $(".gcInstructions[data-id='" + card + "']").html().replace(/(?:\r\n|\r|\n)/g, '<br>');
+            overlayBox.setup({
+                        content: "<div class='cardInstructonsBox-direct'>" + ghtml + "</div>",
+                        width: 460,
+                        customclass: "gc-popup",
+                        onOpen: function () {
+                           // $(".cardCreateInfo").contents().detach().appendTo(".OverlayBox");
+                        },
+                        onClose: function () {
+                            //$(".cardInstructonsBox").html("");
+                            //$(".cardInstructonsBox").removeClass("d-block");
+                            //$(".OverlayBox").contents().detach().appendTo(".cardCreateInfo");
+                            //$(".gcBox").removeClass("active");
+                        }
+                    });
+        }
     }
 
     function gcInfoClose() {

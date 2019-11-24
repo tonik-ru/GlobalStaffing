@@ -320,11 +320,15 @@ Public Class GiftCards
 
         For Each R As DataRow In DT.Rows
             Dim status As String
-            Dim markCard As String = ""
+            Dim markCard As String = "<div class='gsContextMenu hasTitle p-a l-r l-t50' onclick='gsContextMenu(this,event)'><div class='gs_cmw animated zoomIn animated-fast'>"
+            Dim card1 As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = R("toWallet").ToString.Replace("card:", ""))
+            Dim cardStatus As String = "pending"
+
+            markCard &= "<span class='gs_cm_title'>Created on: " & CDate(R("createDate")).ToShortDateString & " <span class='usrGCID'>ID: " & R("id") & "</span></span>"
 
             Dim inputNeeded As Boolean = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
             If CDate(R("createDate")) > Now Then
-                status = "<span class='usrGC_stat scheduled'>Scheduled</span>"
+                status = "<span Class='usrGC_stat scheduled'>Scheduled</span>"
                 inputNeeded = True
             ElseIf inputNeeded Then
                 status = "<a href='javascript:void(0)' class='usrGC_stat error' onclick='transStatusPop(" & R("id") & ")'>Action Required</a>"
@@ -335,7 +339,8 @@ Public Class GiftCards
             End If
 
             If Common.ConvertInteger(R("confirmStatus")) = 2 Then 'complete
-                status = "<span class='usrGC_stat confirmed'>" & SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value & "</span>"
+                status = ""
+                cardStatus = "confirmed"
 
                 If R("profileType") = 4 Then 'wallet / bitpay
                     If R("exchangeData").ToString <> "" Then
@@ -347,24 +352,26 @@ Public Class GiftCards
                         End If
 
                         If R("archiveDate").ToString <> "" Then
-                            markCard = "<a href = ""javascript:void(0)"" onclick='markCard(" & R("ID") & ",2, this)'>Mark Active</a><hr/>"
+                            markCard &= "<a href = ""javascript:void(0)"" class=""gs_cm_item"" onclick='markCard(" & R("ID") & ",2, this)'>Mark Active</a>"
                         Else
-                            markCard = "<a href = ""javascript:void(0)"" onclick='markCard(" & R("ID") & ",1, this)'>Mark Used</a><hr/>"
+                            markCard &= "<a href = ""javascript:void(0)"" class=""gs_cm_item"" onclick='markCard(" & R("ID") & ",1, this)'>Mark Used</a>"
                         End If
 
-
-                        markCard &= "<a href='http://" & card.website & "' target='_blank'>Website</a>" &
-                                "<a href='javascript:void(alert(""" & card.redeemInstructions & """))'>Redeem Instructions</a>" &
-                                "<a href='javascript:void(alert(""" & card.description & """))'>Description</a>" &
-                                "<a href='javascript:void(alert(""" & card.terms & """))'>Card Terms</a>"
+                        markCard &= "<hr> <a href='javascript:void(0)' onclick='gcPopupMoreInfo(""spanC" & card1.name & """)' class=""gs_cm_item"">More Information</a>"
+                        'markCard &= "<hr> <a href='http://" & card.website & "' class=""gs_cm_item"" target='_blank'>Website</a>" &
+                        '        "<a href='javascript:void(alert(""" & card.redeemInstructions & """))' class='gs_cm_item'>Redeem Instructions</a>" &
+                        '        "<a href='javascript:void(alert(""" & card.description & """))' class='gs_cm_item'>Description</a>" &
+                        '        "<a href='javascript:void(alert(""" & card.terms & """))' class='gs_cm_item'>Card Terms</a>"
                     End If
                 End If
             End If
 
             If R("lastError").ToString <> "" Then
+                cardStatus = "error"
                 status &= "<span class='usrGC_statError' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
             End If
 
+            markCard &= "</div></div>" 'ends gsContextMenu
 
             If inputNeeded = False AndAlso Val(R("timeToComplete").ToString) > 0 Then
                 Select Case Common.ConvertInteger(R("confirmStatus"))
@@ -400,14 +407,12 @@ Public Class GiftCards
             End If
 
             Dim ExchangeID As TokensExchangeService.Exchange = Common.ConvertInteger(R("withdrawExchangeID"))
-            Dim card1 As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = R("toWallet").ToString.Replace("card:", ""))
 
-            html.Append("<div class='usrGCBox'>")
+            html.Append("<div class='usrGCBox " & cardStatus & "' data-id=""spanC" & card1.name & """>")
             html.Append("   <div class='usrGCInnr'>")
             html.Append("       <img src='" & card1.cardImage & "' />")
             html.Append("       <div class='usrGCContent'>")
             html.Append("           <div class='usrGCCol col1'>")
-            html.Append("               <span class='userGCDate'>" & CDate(R("createDate")).ToShortDateString & " <span class='usrGCID'>(ID: " & R("id") & ")</span></span>")
             html.Append("               <span class='usrGCName'>" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</span>")
             html.Append("           </div>")
             html.Append("           <div class='usrGCCol col2'>")
@@ -415,6 +420,7 @@ Public Class GiftCards
             html.Append("           </div>")
             html.Append("           <div class='usrGCCol col3'>")
             html.Append("               <div class='usrGCStatus'>" & status & "</div>")
+            html.Append(markCard)
             html.Append("           </div>")
             html.Append("       </div>") 'end userGCContent
             html.Append("   </div>") 'end usrGCInnr

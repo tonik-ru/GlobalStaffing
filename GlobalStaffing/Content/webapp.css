@@ -1,5 +1,6 @@
-﻿html, body { overflow: visible; overflow-x:hidden;}
-body { background: #F9F9F9; font-family: 'Open Sans', sans-serif; font-size: 14px; color: #13171E; }
+﻿html, body { overflow: visible; overflow-x:hidden; height:100%;}
+body { background: #F9F9F9; font-family: 'Open Sans', sans-serif;overflow-x: hidden; font-size: 14px; color: #13171E; }
+body form {height:100%; overflow:visible !important;}
 
 /* general styles*/
 .borderRadius { border-radius: 5px; }
@@ -71,6 +72,15 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .opacity1 { opacity: 1; }
 
 .text-default {color:#13171E;}
+
+.p-a {position:absolute !important;}
+.p-r {position:relative !important;}
+.p-f {position:fixed !important;}
+.l-r {right:0; left:auto;}
+.l-l {right:auto; left:0;}
+.l-t {top:0; bottom:auto;}
+.l-b {bottom:0; top:auto;}
+.l-t50 {top:50%; transform:translate(0,-50%);}
 
 /* CSS ARROWS */
 .arrow5W-up { border-bottom: 5px solid white; border-left: 5px solid transparent; border-right: 5px solid transparent; height: 0; width: 0; }
@@ -152,6 +162,24 @@ option.dataUnusable { color: #a7a7a7; font-style: italic; }
 
 input.copied { background: #f5f5f5; }
 input.copied:focus { outline: none !important; }
+
+/* context menu */
+.gsContextMenu {position:relative; width:40px; height:40px;border-radius:50%; cursor:pointer; background:#eaebec;}
+.gsContextMenu:before  { content: ""; width: 40px; height: 40px; background: url(/Content/icons/menu-dots.svg) center center no-repeat; background-size: 20px 20px; position: absolute; top: 0px; left: 0; transform: rotate(0); display:block; }
+.gsContextMenu:after { content: ""; width: 40px; height: 40px; background: url(/Content/icons/close.svg) center center no-repeat; background-size: 12px 12px; position: absolute; top: 0px; left: 0; display:none; }
+.gsContextMenu:hover, .gsContextMenu.active {background-color:#d3d6e0;}
+.gs_cmw {display:none; position:absolute; z-index:1000; padding:15px 0; right:40px; top:0; width:300px; border-radius:5px; box-shadow:0 5px 36px rgba(7, 17, 51, 0.18); background:white; overflow:visible !important; }
+.gsContextMenu.hasTitle .gs_cmw {padding-top:0;}
+.gsContextMenu.active:before {display:none;}
+.gsContextMenu.active:after {display:block;}
+.gsContextMenu.active .gs_cmw {display:block;}
+.gs_cmw.right {right:auto; left:40px;}
+.gs_cmw.top {top:auto; bottom:40px;}
+.gs_cm_item {display:block; width:100%; padding:8px 15px; font-size:14px; line-height:14px; color:#13171E !important; text-decoration:none !important; background:white;}
+.gs_cm_item:hover {font-weight:600;}
+.gs_cm_ni {display:block; width:100%; padding:8px 15px; font-size:14px; line-height:14px; color:#13171E; cursor:default;}
+.gs_cm_title { display: block; width: 100%; padding: 15px 15px; margin-bottom: 10px; font-size: 14px; line-height: 14px; font-weight: 600; color: #13171E !important; text-decoration: none !important; background: #e9eaec; border-top-left-radius: 5px; border-top-right-radius: 5px; cursor: text; }
+.gs_cm_title span.usrGCID {font-style:italic; float:right; color:#a9a9a9; white-space:nowrap;}
 
 /* data styles */
 /*grid*/
@@ -713,6 +741,8 @@ table.Institution tr:hover { background: #f9f9f9; }
 .OverlayBox .cardCreateInfo {display:block;}
 .OverlayBox .gcLnkToIss {display:table; text-align:center; max-width:250px; font-size:19px; line-height:18px; color:black; font-weight:600; margin:0 auto 20px auto; clear:both;}
 .OverlayBox .cardInstructonsBox {position:absolute; top:0; left:0; width:100%; height:100%; background:white; z-index:10; display:none; border-radius:5px; padding:30px; box-shadow: 0 10px 18px -9px rgba(16, 27, 53, 0.15);}
+.OverlayBox .cardInstructonsBox-direct {position:relative; border-radius:5px; padding:30px; max-height:80vh;}
+.OverlayBox .cardInstructonsBox-direct .gc-info-close {display:none !important;}
 .OverlayBoxWrapper.gc-popup .switch_tabs_component {height:94%;}
 .OverlayBoxWrapper.gc-popup .switch_tabs_content {height:86%; overflow:auto;}
 
@@ -735,11 +765,14 @@ table.Institution tr:hover { background: #f9f9f9; }
 .btn.big.gcCardCreate {margin-bottom: 30px; }
 
 .userGiftCards {display:table; width:100%;}
-.usrGCBox {float:left; clear:both; width:100%; display:block; padding:15px; margin-bottom:15px; background:white; box-shadow: 0 10px 18px -9px rgba(16, 27, 53, 0.15); border-radius:5px;}
+.usrGCBox {float:left; clear:both; width:100%; display:block; padding:15px; margin-bottom:15px; background:white; border-right:5px solid transparent; box-shadow: 0 10px 18px -9px rgba(16, 27, 53, 0.15); border-radius:5px;}
+.usrGCBox.pending {border-right-color:#efc54f;}
+.usrGCBox.error {border-right-color:#ef4b4b;}
+.usrGCBox.confirmed {border-right-color:#65c120;}
 .usrGCInnr {position:relative; padding-left:100px; min-height:50px;}
 .usrGCInnr > img {width:100%; max-width:80px; position:absolute; top:0; left:0;}
 span.userGCDate {font-size:13px; line-height:13px; display:block; margin-bottom:7px;}
-span.usrGCID {font-style:italic; margin-left:2px; color:#a9a9a9; white-space:nowrap;}
+
 span.usrGCName {display:block; font-size:16px; line-height:16px; font-weight:600;}
 .usrGCContent {display:table; table-layout:fixed; min-height:50px; width:100%;}
 .usrGCContent .usrGCCol {display:table-cell; vertical-align:middle;}
@@ -856,6 +889,13 @@ footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ccc; displa
 
     .OverlayBoxWrapper.mobileWarningPopup .OverlayBox { padding: 30px !important; }
     .OverlayBoxWrapper.mobileWarningPopup .overlayBoxTitle { background: whitesmoke; }
+
+    /* context menu */
+    .gsContextMenu.active:before {content:""; position:fixed; top:0; left:0; width:100%; height:100vh; z-index:100; background:black; opacity:0.3; display:block;}
+    .gs_cmw {position:fixed; top:auto; left:0 !important; right:auto !important; bottom:0 !important; width:100% !important; max-width:85vh; -webkit-overflow-scrolling:touch; border-radius:0 !important;}
+    .gs_cmw:before {content:""; width:50px; height:30px; position:absolute; top:-40px; right:0; background: url(/Content/icons/close-white.svg) center center no-repeat; background-size: 20px 20px;}
+    .gs_cm_item {padding:15px;}
+    .gs_cm_ni {padding:15px;}
 
     /* mobileSleek design */
 

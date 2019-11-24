@@ -18,7 +18,6 @@
         <asp:HiddenField ID="hTransactionID" runat="server" EnableViewState="False" />
         <asp:HiddenField ID="hInvoiceType" runat="server" EnableViewState="False" />
         
-
         <div class="switch_tabs_component">
             <div class="switch_tabs">
                 <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_debit">Credit/Debits</a>
