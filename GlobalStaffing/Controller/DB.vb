@@ -59,7 +59,7 @@ Public Class DB
         If params IsNot Nothing AndAlso params.Length > 0 Then
             pText = String.Join(",", params.Select(Function(x) x.ParameterName & "=" & x.Value.ToString()))
         End If
-        Throw New Exception("SqlError: " + text + pText, err)
+        Throw New Exception("SqlError: " + text + " " + pText, err)
     End Function
 
     Public Shared Function ExecuteDS(CN As SqlConnection, text As String, params As SqlParameter()) As DataSet
@@ -82,7 +82,7 @@ Public Class DB
         If params IsNot Nothing AndAlso params.Length > 0 Then
             pText = String.Join(",", params.Select(Function(x) x.ParameterName & "=" & x.Value.ToString()))
         End If
-        Throw New Exception("SqlError: " + text + pText, err)
+        Throw New Exception("SqlError: " + text + " " + pText, err)
     End Function
 
     Public Shared Async Function ExecuteDSAsync(CN As SqlConnection, text As String, params As SqlParameter()) As Task(Of DataSet)
@@ -109,7 +109,7 @@ Public Class DB
         If params IsNot Nothing AndAlso params.Length > 0 Then
             pText = String.Join(",", params.Select(Function(x) x.ParameterName & "=" & x.Value.ToString()))
         End If
-        Throw New Exception("SqlError: " + text + pText, err)
+        Throw New Exception("SqlError: " + text + " " + pText, err)
     End Function
 
     Public Shared Async Function ExecuteAsync(CN As SqlConnection, text As String, params As SqlParameter()) As Task(Of Integer)
@@ -133,7 +133,7 @@ Public Class DB
         If params IsNot Nothing AndAlso params.Length > 0 Then
             pText = String.Join(",", params.Select(Function(x) x.ParameterName & "=" & x.Value.ToString()))
         End If
-        Throw New Exception("SqlError: " + text + pText, err)
+        Throw New Exception("SqlError: " + text + " " + pText, err)
     End Function
 
     Public Shared Function ConvertToString(CM As SqlCommand) As String

@@ -31,6 +31,7 @@ Public MustInherit Class HandlerBase
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
                 Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0)}).ConfigureAwait(False)
                 ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
+                ds.Relations.Add(New DataRelation("CustomerWallets", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
 
                 Dim tasks = ds.Tables(0).Select.Select(Function(x) RunAsync(T, x))
                 Await Task.WhenAll(tasks).ConfigureAwait(False)
@@ -68,8 +69,8 @@ Public MustInherit Class HandlerBase
         CustomerID = GlobalStaffing.Common.ConvertInteger(R("id"))
         IntermediateSegmentID = GlobalStaffing.Common.ConvertInteger(R("IntermediateSegmentID"))
         'Name = GlobalStaffing.Common.ConvertString(R("name"))
-        IncomingAddress = GlobalStaffing.Common.ConvertString(R("entryWallet"))
-        PrivateKeyID = GlobalStaffing.Common.ConvertString(R("privateKeyID"))
+        'IncomingAddress = GlobalStaffing.Common.ConvertString(R("entryWallet"))
+        'PrivateKeyID = GlobalStaffing.Common.ConvertString(R("privateKeyID"))
         ServiceAddress = GlobalStaffing.Common.ConvertString(R("serviceWallet"))
         serviceKeyID = GlobalStaffing.Common.ConvertString(R("serviceKeyID"))
         ServiceFee = GlobalStaffing.Common.ConvertDecimal(R("serviceFee"))
@@ -92,6 +93,7 @@ Public MustInherit Class HandlerBase
         refundWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("refundWalletPrivateKeyID"))
         RefundWalletLastBlock = GlobalStaffing.Common.ConvertLong(R("refundWalletLastBlock"))
         Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
+        Wallets = R.GetChildRows("CustomerWallets").Select(Function(Row) New CustomerWallet(Row)).ToList()
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
     End Sub
@@ -101,10 +103,14 @@ Public MustInherit Class HandlerBase
     Property CustomerID As Integer
     Property IntermediateSegmentID As Integer
     'Property Name As String
-    Property IncomingAddress As String
+    ReadOnly Property IncomingAddress As String
+        Get
+            Return CheckingWallet?.address
+        End Get
+    End Property
 
-    Private PrivateKeyID As String
-    Private _PrivateKey As String
+    'Private PrivateKeyID As String
+    'Private _PrivateKey As String
     Private serviceKeyID As String
     Private _ServiceKey As String
 
@@ -125,17 +131,18 @@ Public MustInherit Class HandlerBase
     End Property
     ReadOnly Property PrivateKey As String
         Get
-            If String.IsNullOrEmpty(_PrivateKey) Then
-                Try
-                    _PrivateKey = Service1.GetVaultString(PrivateKeyID)
-                Catch ex As Security.Cryptography.CryptographicException
-                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
-                        Throw New Exception("Wrong data in privateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
-                    End If
-                    Throw New Exception("Unexpected error.", ex)
-                End Try
-            End If
-            Return _PrivateKey
+            Return CheckingWallet?.PrivateKey
+            'If String.IsNullOrEmpty(_PrivateKey) Then
+            '    Try
+            '        _PrivateKey = Service1.GetVaultString(PrivateKeyID)
+            '    Catch ex As Security.Cryptography.CryptographicException
+            '        If ex.Message.IndexOf("Key does not exist") >= 0 Then
+            '            Throw New Exception("Wrong data in privateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
+            '        End If
+            '        Throw New Exception("Unexpected error.", ex)
+            '    End Try
+            'End If
+            'Return _PrivateKey
         End Get
     End Property
 
@@ -189,6 +196,7 @@ Public MustInherit Class HandlerBase
     Property SignerName As String
     Property SignerEmail As String
     Property Coins As List(Of CryptoCoin)
+    Property Wallets As List(Of CustomerWallet)
     Property CN As SqlConnection
     Property Proxy As String
     Property ExchangeApiKey As String
@@ -232,5 +240,11 @@ Public MustInherit Class HandlerBase
     End Property
 
     Property RefundWalletLastBlock As ULong
+
+    Public ReadOnly Property CheckingWallet As CustomerWallet
+        Get
+            Return Wallets?.FirstOrDefault(Function(x) x.typeID = 1)
+        End Get
+    End Property
 
 End Class
