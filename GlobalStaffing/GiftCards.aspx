@@ -35,7 +35,7 @@
                             <div id="gcCardInfo" class="gcCardInfo"></div>
 
                             <div class="gc-popenter">
-                                <input type="number" name="txtAmount" id="txtAmount" class="form-control req" placeholder="Enter amount" onchange="inputNumCheck(this);calculateTotal()" onkeyup="inputNumCheck(this);calculateTotal()"" />
+                                <input type="number" name="txtAmount" id="txtAmount" class="form-control req" placeholder="Enter amount" onchange="calculateTotal(this)" onkeyup="calculateTotal(this)"" />
                                 <select id="gcAmountDropdown" class="form-control" onchange="gcAmountDD()"></select>
                             </div>
 
@@ -288,10 +288,34 @@
     }
 
     var calcTmr;
-    function calculateTotal() {
+    function calculateTotal(inputBox) {
 
         clearTimeout(calcTmr);
         calcTmr = setTimeout(function () {
+
+            var input = inputBox;
+            var inVal = parseFloat(input.value);
+            var max = parseFloat(input.getAttribute("max"));
+            var min = parseFloat(input.getAttribute("min"));
+
+            var checkedValue = parseFloat(input.getAttribute("checkedValue"));
+
+            if (checkedValue == inVal)
+                return;
+
+            if (input.getAttribute("max")) {
+                if (inVal > max) {
+                    input.value = max;
+                }
+            }
+            if (min) {
+                if (inVal < min) {
+                    input.value = min;
+                }
+            }
+
+            input.setAttribute("checkedValue", input.value);
+
             var subTotal = parseFloat(document.getElementById('txtAmount').value);
             var profileID = document.getElementById('cboProfile').options[document.getElementById('cboProfile').selectedIndex].value;
 

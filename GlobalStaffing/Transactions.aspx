@@ -429,6 +429,23 @@
                     },
                     error: function (data) {
                         var errorData = JSON.parse(data.responseText);
+                        ajaxErrorMulti(errorData, true)
+                    }
+                });
+            });
+        }
+
+        function transferStatus(transferID, id, el) {
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=transferStatus",
+                    data: {transferID: transferID, id: id},
+                    success: function (data) {
+                        window.open(data);
+                    },
+                    error: function (data) {
+                        var errorData = JSON.parse(data.responseText);
                         ajaxErrorSingle(errorData, true)
                     }
                 });

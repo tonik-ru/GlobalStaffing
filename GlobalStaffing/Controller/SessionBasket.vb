@@ -1389,7 +1389,11 @@ Public Class SessionBasket
                     output = New Dictionary(Of String, Decimal)
 
                     For Each item In ec.GetChangeBalances
-                        output.Add(item.Address, item.Balance)
+                        If output.ContainsKey(item.Address) Then
+                            output.Item(item.Address) = output.Item(item.Address) + item.Balance
+                        Else
+                            output.Add(item.Address, item.Balance)
+                        End If
                     Next
 
                     cache.Insert(key, output, New CreatePolicy(360, True), True, False)
@@ -1605,8 +1609,13 @@ Public Class SessionBasket
                                         X.redeemUrl = If(String.IsNullOrEmpty(X.redeemUrl) = False, X.redeemUrl.Replace("\n", "<br>"), "")
                                     End If
                                     X.amount.Add(Val(values.FirstOrDefault(Function(z) z.Key = "amount").Value))
+                                    X.amount.Sort()
                                 Next
 
+                                If X.type = "fixed" AndAlso X.amount.Count > 1 Then
+                                    X.maxAmount = 0
+                                    X.minAmount = 0
+                                End If
                                 cards.Add(X)
 
                             Next

@@ -130,7 +130,7 @@ Public Class Schedule
 
         Return _
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
-            "                <td>" & SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value & "</td>" &
+            "                <td>" & SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value & "</td>" &
             "                <td>" & profile & "</td>" &
             "                <td>" & CDate(R("startDate")).ToShortDateString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & interval & "</td>" &

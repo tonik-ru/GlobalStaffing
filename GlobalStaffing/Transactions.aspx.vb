@@ -370,6 +370,9 @@ Public Class Transactions
                         End If
                     End If
 
+                    Dim ExchangeID As TokensExchangeService.Exchange = Common.ConvertInteger(R("withdrawExchangeID"))
+                    Dim openSendWyre As String = ""
+
                     If inputNeeded = False AndAlso Val(R("timeToComplete").ToString) > 0 Then
                         Select Case Common.ConvertInteger(R("confirmStatus"))
                             Case 2, 3  'cancelled complete
@@ -400,10 +403,14 @@ Public Class Transactions
                                         status &= "<br/>ETA: EXPIRED"
                                     End If
                                 End If
+
+                                If (ExchangeID = TokensExchangeService.Exchange.SendWyre OrElse ExchangeID = TokensExchangeService.Exchange.SendWyreExternal) Then
+                                    openSendWyre = R("exchangeTicketID").ToString
+                                End If
                         End Select
                     End If
 
-                    Dim ExchangeID As TokensExchangeService.Exchange = Common.ConvertInteger(R("withdrawExchangeID"))
+
 
                     html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
                     "                <td>" & R("createDate") & "</td>" &
@@ -431,6 +438,7 @@ Public Class Transactions
                     If(R("txID").ToString <> "", "<a href = """ & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/tx/", "https://etherscan.io/tx/") & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
                     "                            <a href = 'https://etherscan.io/address/" & R("fromWallet") & "' target='_blank'>Source Wallet</a>" &
                     If((R("toCoinCode").ToString = "BTC" OrElse R("toCoinCode").ToString = "ETH") AndAlso R("toWallet").ToString.StartsWith("card:") = False, " <a href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>", "") &
+                    If(openSendWyre <> "", "     <a href = ""javascript:void(0)"" onclick='transferStatus(""" & openSendWyre & """, " & R("ID") & ", this)'>SendWyre Status</a>", "") &
                     "                            <hr/>" &
                     "                            <a>ID: " & R("id") & "</a>" &
                     "                        </div>" &
@@ -644,7 +652,24 @@ Public Class Transactions
                         Controls.Clear()
                         Response.Clear()
 
-                        MapMissingTransactions
+                        MapMissingTransactions()
+                    Case "transferStatus"
+                        Controls.Clear()
+                        Response.Clear()
+
+                        If String.IsNullOrEmpty(Request.Params("transferID")) Then
+                            Throw New Exception("ID is required")
+                        End If
+
+                        Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
+                        Dim status = ec.GetExchangeTaskStatus(Request.Params("transferID"))
+                        Dim ID As String = status.WithdrawalToBank.ExchangeWithdrawId
+
+                        If String.IsNullOrEmpty(ID) Then
+                            Throw New Exception("ID not available")
+                        End If
+
+                        Response.Write("https://dash.sendwyre.com/track/" & ID)
                 End Select
 
                 Context.Items("ajaxProcessed") = 1

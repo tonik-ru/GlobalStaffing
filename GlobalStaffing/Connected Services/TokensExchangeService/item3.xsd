@@ -3,6 +3,7 @@
   <xs:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
   <xs:complexType name="CreateExchangeTaskRequest">
     <xs:sequence>
+      <xs:element minOccurs="0" name="Addresses" nillable="true" type="tns:ArrayOfAddressInfo" />
       <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
       <xs:element minOccurs="0" name="BankAccountId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="BankExchange" type="tns:Exchange" />
@@ -36,6 +37,19 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="CreateExchangeTaskRequest" nillable="true" type="tns:CreateExchangeTaskRequest" />
+  <xs:complexType name="ArrayOfAddressInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="AddressInfo" nillable="true" type="tns:AddressInfo" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfAddressInfo" nillable="true" type="tns:ArrayOfAddressInfo" />
+  <xs:complexType name="AddressInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Address" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Tag" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="AddressInfo" nillable="true" type="tns:AddressInfo" />
   <xs:simpleType name="Exchange">
     <xs:restriction base="xs:string">
       <xs:enumeration value="None" />
@@ -99,6 +113,7 @@
   <xs:complexType name="WalletAccount">
     <xs:sequence>
       <xs:element minOccurs="0" name="Address" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="AddressTag" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="PrivateKey" nillable="true" type="xs:string" />
     </xs:sequence>
   </xs:complexType>
@@ -194,9 +209,11 @@
       <xs:element minOccurs="0" name="ResumeWaitFor" type="tns:ResumeWaitFor" />
       <xs:element minOccurs="0" name="SentAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="State" type="tns:ExchangeTaskState" />
+      <xs:element minOccurs="0" name="Transactions" nillable="true" type="tns:ArrayOfTransactionInfo" />
       <xs:element minOccurs="0" name="WalletTxId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Withdrawal" nillable="true" type="tns:WithdrawInfo" />
       <xs:element minOccurs="0" name="WithdrawalToBank" nillable="true" type="tns:WithdrawInfo" />
+      <xs:element minOccurs="0" name="Withdrawals" nillable="true" type="tns:ArrayOfWithdrawInfo" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="ExchangeTaskStatus" nillable="true" type="tns:ExchangeTaskStatus" />
@@ -242,6 +259,13 @@
         <xs:annotation>
           <xs:appinfo>
             <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">40</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="ReadyForWithdrawal">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">45</EnumerationValue>
           </xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
@@ -304,12 +328,33 @@
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="ExchangeTaskState" nillable="true" type="tns:ExchangeTaskState" />
+  <xs:complexType name="ArrayOfTransactionInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="TransactionInfo" nillable="true" type="tns:TransactionInfo" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfTransactionInfo" nillable="true" type="tns:ArrayOfTransactionInfo" />
+  <xs:complexType name="TransactionInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Date" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="FromAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="FromAddressTag" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ToAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ToAddressTag" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="TransactionInfo" nillable="true" type="tns:TransactionInfo" />
   <xs:complexType name="WithdrawInfo">
     <xs:sequence>
+      <xs:element minOccurs="0" name="AddressTag" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
       <xs:element minOccurs="0" name="CurrencyCode" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Data" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Date" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="ExchangeWithdrawId" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ToAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="WithdrawStatus" type="tns:WithdrawStatus" />
     </xs:sequence>
@@ -327,6 +372,12 @@
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="WithdrawStatus" nillable="true" type="tns:WithdrawStatus" />
+  <xs:complexType name="ArrayOfWithdrawInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="WithdrawInfo" nillable="true" type="tns:WithdrawInfo" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfWithdrawInfo" nillable="true" type="tns:ArrayOfWithdrawInfo" />
   <xs:complexType name="ListBankAccountsRequest">
     <xs:sequence>
       <xs:element minOccurs="0" name="AccountId" nillable="true" type="xs:string" />
@@ -513,4 +564,10 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="ChangeBalance" nillable="true" type="tns:ChangeBalance" />
+  <xs:complexType name="ForceWithdrawChangeResult">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ForceWithdrawChangeResult" nillable="true" type="tns:ForceWithdrawChangeResult" />
 </xs:schema>
