@@ -727,7 +727,7 @@ function traInvoiceAmountCalc(x) {
                 var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
                 var minFee = parseFloat(document.getElementById("hMinFee").value) || 0; 
                 var exFeeValue = (parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee / 100;
-                exFeeValue = Math.floor(exFeeValue * 100) / 100;
+                exFeeValue = Math.round(exFeeValue * 100) / 100;
 
                 if (exFeeValue + netFee < minFee) {//anton needs for fees
                     netFee = minFee; //netFee + minFee - exFeeValue;
@@ -785,7 +785,7 @@ function traInvoiceAmountCalc(x) {
             var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
             var minFee = parseFloat(document.getElementById("hMinFee").value) || 0; 
             var exFeeValue = (parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee / 100;
-            exFeeValue = Math.floor(exFeeValue * 100) / 100;
+            exFeeValue = Math.round(exFeeValue * 100) / 100;
 
             if (exFeeValue + netFee < minFee) { //anton needs for fees
                 netFee = minFee;//netFee + minFee - exFeeValue;
