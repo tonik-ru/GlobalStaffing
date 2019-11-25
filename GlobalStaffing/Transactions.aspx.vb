@@ -344,7 +344,7 @@ Public Class Transactions
                         status = "Scheduled"
                         inputNeeded = True
                     ElseIf inputNeeded Then
-                        status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & ")'>Action Required</a>"
+                        status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & "," & R("exchangeTicketID") & ")'>Action Required</a>"
                     ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 OrElse Common.ConvertInteger(R("confirmStatus")) = 5) AndAlso R("exchangeState").ToString <> "" Then 'processing
                         status = SessionBasket.ProcessingState(Val(R("exchangeState").ToString))
                     Else
@@ -622,11 +622,14 @@ Public Class Transactions
                     Case "download"
                         Download(Request.Params("type"))
                     Case "invoiceID"
+                        GlobalStaffingCrypto.Crypto.ResumeExchange(Request.Params("ticketID"), Request.Params("inputID")).GetAwaiter().GetResult()
+
                         Dim params As New List(Of SqlParameter)
                         params.Add(New SqlParameter("@id", Request.Params("tID")))
                         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                         params.Add(New SqlParameter("@withdrawInvoiceID", Request.Params("inputID")))
                         params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                        params.Add(New SqlParameter("@exchangePauseReason", 0))
 
                         DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
 

@@ -18,11 +18,23 @@ Public Class DB
         Catch ex As Exception
             err = ex
         End Try
+
         Dim pText As String = ""
         If params IsNot Nothing AndAlso params.Length > 0 Then
-            pText = String.Join(",", params.Select(Function(x) x.ParameterName & "=" & x.Value.ToString()))
+            pText = String.Join(",", params.Select(Function(x)
+                                                       If x.Value Is DBNull.Value Then
+                                                           Return x.ParameterName & "= null"
+                                                       Else
+                                                           Select Case x.DbType
+                                                               Case DbType.Date, DbType.DateTime, DbType.DateTime2, DbType.Guid, DbType.String, DbType.StringFixedLength
+                                                                   Return x.ParameterName & "= '" & x.Value.ToString() & "'"
+                                                               Case Else
+                                                                   Return x.ParameterName & "= " & x.Value.ToString()
+                                                           End Select
+                                                       End If
+                                                   End Function))
         End If
-        Throw New Exception("SqlError: " + text + pText, err)
+        Throw New Exception("SqlError: " + text + " " & pText, err)
     End Function
 
     Public Shared Async Function ExecuteDTAsync(CN As SqlConnection, text As String, params As SqlParameter()) As Task(Of DataTable)

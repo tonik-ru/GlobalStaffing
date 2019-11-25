@@ -256,7 +256,7 @@ Public Class GiftCards
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         params.Add(New SqlParameter("@type", 5))
         params.Add(New SqlParameter("@destinationProfileID", profile("id")))
-        params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet))
+        params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.ToString))
         params.Add(New SqlParameter("@toWallet", Profile("destinationWallet").ToString))
         params.Add(New SqlParameter("@fromCoinCode", "USDC"))
         params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))
@@ -337,9 +337,6 @@ Public Class GiftCards
                 status = "<span Class='usrGC_stat scheduled'>Scheduled</span>"
                 mrk &= "<span class='gs_cm_ni'>Card is pending</span>"
                 inputNeeded = True
-            ElseIf inputNeeded Then
-                status = "<a href='javascript:void(0)' class='usrGC_stat error' onclick='transStatusPop(" & R("id") & ")'>Action Required</a>"
-                mrk &= "<a class='gs_cm_item' href='javascript:void(0)' onclick='transStatusPop(" & R("id") & ")'>Action Required</a>"
             ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 OrElse Common.ConvertInteger(R("confirmStatus")) = 5) AndAlso R("exchangeState").ToString <> "" Then 'processing
                 status = "<span class='usrGC_stat pending'>" & SessionBasket.ProcessingState(Val(R("exchangeState").ToString)) & "</span>"
                 mrk &= "<span class='gs_cm_ni'>Card is pending</span>"

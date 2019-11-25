@@ -168,6 +168,7 @@ Public Class Transfer
     Private Function Save() As Boolean
         Dim T As New NewTransfer(True)
         Dim errors As New List(Of DataItem)
+        T.DestinationWallet = Request.Params(FindKey("hWalletAddress")) 'Profile("destinationWallet").ToString
 
         T.ProfileID = Val(Request.Params(FindKey("cboProfile")))
         T.FromCoinCode = Request.Params(FindKey("cboFromCoin"))
@@ -187,7 +188,7 @@ Public Class Transfer
             errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Profile Is required Is required"})
         Else
             Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
-            If SessionBasket.Visitor.ActiveCustomer.ExchangeApiKey = "" AndAlso Common.ConvertBoolean(Profile("useIntermediate")) = False Then
+            If Profile("type") <> 1 AndAlso SessionBasket.Visitor.ActiveCustomer.ExchangeApiKey = "" AndAlso Common.ConvertBoolean(Profile("useIntermediate")) = False Then
                 errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Exchange API key Is required or special transfer must be activated"})
             End If
 
@@ -232,8 +233,8 @@ Public Class Transfer
 
                 If errors.Count = 0 Then
                     If Profile("type") = 4 Then 'wallet / bitpay
-                        If Profile("destinationWallet").ToString.StartsWith("card:") Then
-                            Dim Card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = Profile("destinationWallet").ToString.Replace("card:", ""))
+                        If T.DestinationWallet.StartsWith("card:") Then
+                            Dim Card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = T.DestinationWallet.Replace("card:", ""))
                             If Card.type = "fixed" Then
                                 If Card.amount.FirstOrDefault(Function(x) x = T.PrivateInvoice.TotalNoFees()) = 0 Then
                                     errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be one of the following: $" & Join(Card.amount.Select(Function(x) x.ToString).ToArray, ", ")})
@@ -267,8 +268,8 @@ Public Class Transfer
                     End If
                 End If
                 If errors.Count = 0 Then
-                    If Profile("destinationWallet").ToString.StartsWith("card:") = False AndAlso Profile("type") <> 4 Then
-                        If Common.isValidCoinAddress(Profile("toCoinCode"), Profile("destinationWallet").ToString) = False Then
+                    If T.DestinationWallet.StartsWith("card:") = False AndAlso Profile("type") <> 4 Then
+                        If Common.isValidCoinAddress(Profile("toCoinCode"), T.DestinationWallet) = False Then
                             errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Wallet Address Is invalid"})
                         End If
                     End If
@@ -361,9 +362,15 @@ Public Class Transfer
                 If (pRow("toCoinCode") = "BTC" OrElse pRow("toCoinCode") = "ETH") AndAlso pRow("destinationWallet").ToString.StartsWith("card:") Then
                     txtCoin.Text = pRow("destinationWallet").ToString
                     walletAddress = "#"
+                    hWalletAddress.Value = pRow("destinationWallet").ToString
+                ElseIf pRow("destinationWallet").ToString = "123" Then
+                    txtCoin.Text = "< dynamic wallet >"
+                    walletAddress = "#"
+                    hWalletAddress.Value = ""
                 Else
                     txtCoin.Text = pRow("toCoinCode") & " - " & Microsoft.VisualBasic.Right(pRow("destinationWallet").ToString, 4)
                     walletAddress = If(pRow("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & pRow("destinationWallet").ToString
+                    hWalletAddress.Value = pRow("destinationWallet").ToString
                 End If
 
                 If pRow("toCoinCode") = "BTC" Then
@@ -564,7 +571,7 @@ Public Class Transfer
                 If scheduleID > 0 Then params.Add(New SqlParameter("@scheduleID", scheduleID))
                 params.Add(New SqlParameter("@destinationProfileID", T.ProfileID))
                 params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet))
-                params.Add(New SqlParameter("@toWallet", Profile("destinationWallet").ToString))
+                params.Add(New SqlParameter("@toWallet", T.DestinationWallet))
                 params.Add(New SqlParameter("@fromCoinCode", T.FromCoinCode))
                 params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))
                 params.Add(New SqlParameter("@fromAmountFiat", T.Amount))

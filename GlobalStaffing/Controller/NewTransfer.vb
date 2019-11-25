@@ -18,6 +18,7 @@ Public Class NewTransfer
     Public Property InternalInvoice As Invoice  'not used yet
 
     Public Property ReplenishAmount As Decimal 'used as flag for binance to replanish destination wallet
+    Public Property DestinationWallet As String
 
     Public Sub New()
     End Sub

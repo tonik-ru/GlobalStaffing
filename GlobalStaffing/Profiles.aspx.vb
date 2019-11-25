@@ -813,6 +813,7 @@ Public Class Profiles
 
             SessionBasket.Profiles = Nothing
             If addressChanged Then
+                SessionBasket.Addresses = Nothing
                 dtAddresses = SessionBasket.Addresses
             End If
 

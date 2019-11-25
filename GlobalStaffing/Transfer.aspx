@@ -13,6 +13,7 @@
                 <asp:HiddenField ID="hNetworkFee" Value="" runat="server"  ClientIDMode="Static" />
                 <asp:HiddenField ID="hMinFee" Value="" runat="server"  ClientIDMode="Static" />
                 <asp:HiddenField ID="hReplenishAmount" Value="" runat="server" ClientIDMode="Static" />
+                <asp:HiddenField ID="hWalletAddress" Value="" ClientIDMode="Static" runat="server" />
 
                 <asp:HiddenField ID="hProfilePublic" Value="" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hProfilePrivate" Value="" runat="server"  ClientIDMode="Static" />
@@ -60,7 +61,9 @@
 	                    <label for="colFormLabel" class="col-sm-2 col-form-label">To:</label>
 	                    <div class="col-sm-10">
                             <div class="input_extrabtn">
+                                <%if walletAddress <> "#" Then %>
                                 <a href="<%=walletAddress%>" target="_blank"><svg class="icon-eye"><use xlink:href="/content/icons/icons.svg#icon-eye"></use></svg>View</a>
+                                <%End If%>
                                 <asp:TextBox ID="txtCoin" runat="server" CssClass="form-control" Enabled="False"></asp:TextBox> 
                             </div>
 	                    </div>
@@ -317,7 +320,32 @@
             }
         }
 
+        function getWalletAddress() {
+            content = "<div class='editModuleBody'>" +
+                  "<form name='frmWallet' id='frmWallet'>" +
+                  "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Destination Address:</label><div class='col-sm-8'><input type='text' id='txtWallet' name='txtWallet' class='form-control' placeholder='Wallet Address' value=''/></div></div>" +
+                    "</form>" +
+                  "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='captureWallet()' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+
+            overlayBox.setup({
+                content: content,
+                width: 600,
+                customclass: "editModule passChange",
+                title: "Destination Wallet Address"
+            });
+        }
+
+        function captureWallet() {
+            document.getElementById("hWalletAddress").value = document.getElementById("txtWallet").value;
+            saveTransfer();
+        }
+
         function saveTransfer() {
+            if (document.getElementById("hWalletAddress").value == '') {
+                getWalletAddress();
+                return
+            }
+
             loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {
                 $.ajax({

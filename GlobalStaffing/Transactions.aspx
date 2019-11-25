@@ -154,8 +154,8 @@
                 });
         }
 
-        function transStatusPop(id) {
-            var content = "<div class='editModuleBody'><input placeholder='Invoice ID' id='transPopInvoiceID' class='form-control transPopInvoiceID' /></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='transPopInvIDSend("+id+")' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+        function transStatusPop(id, ticketID) {
+            var content = "<div class='editModuleBody'><input placeholder='Invoice ID' id='transPopInvoiceID' class='form-control transPopInvoiceID' /></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='transPopInvIDSend(" + id + "," + ticketID + ')' class='btn btn - primary'>Confirm</a> <a href='javascript: void (0)' onclick='overlayBoxClose()' class='btn btn - danger'>Cancel</a> </div>";
             overlayBox.setup({
                 content: content,
                 width: 350,
@@ -168,7 +168,7 @@
                 }
             });  
         }
-        function transPopInvIDSend(id) {
+        function transPopInvIDSend(id,ticketID) {
             var invoiceID = 0;
             var transID = id;
             var transPopInvoiceID = document.getElementById("transPopInvoiceID");
@@ -177,7 +177,8 @@
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",
-                        url: window.location.pathname + "?action=invoiceID&inputID=" + invoiceID + "&tID=" + transID,
+                        url: window.location.pathname + "?action=invoiceID",
+                        data: { inputID: invoiceID, tID: transID, ticketID: ticketID },
                         success: function (data) {
                             overlayBoxClose();
                             search(2);
