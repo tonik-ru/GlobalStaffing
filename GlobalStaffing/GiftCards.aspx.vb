@@ -423,28 +423,25 @@ Public Class GiftCards
 
             Dim ExchangeID As TokensExchangeService.Exchange = Common.ConvertInteger(R("withdrawExchangeID"))
 
-            html.Append("<div class='usrGCBox " & cardStatus & " " & archived & "' data-id=""spanC" & card1.name & """>")
-            html.Append("   <div class='usrGCInnr'>")
-            html.Append("       <img src='" & card1.cardImage & "' />")
-            html.Append("       <div class='usrGCContent'>")
-            html.Append("           <div class='usrGCCol col1'>")
-            html.Append("               <span class='usrGCName'>" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</span>")
-            html.Append("           </div>")
-            html.Append("           <div class='usrGCCol col2'>")
-            html.Append("               <span class='usrGCAmount'>" & FormatCurrency(Val(R("subTotal").ToString)) & "</span>")
-            html.Append("           </div>")
-            html.Append("           <div class='usrGCCol col3'>")
-            html.Append("               <div class='usrGCStatus'>" & status & "</div>")
-            html.Append(markCard)
-            html.Append("           </div>")
-            html.Append("       </div>") 'end userGCContent
-            html.Append("   </div>") 'end usrGCInnr
-            html.Append("")
-            html.Append("")
-            html.Append("")
-            html.Append("")
-            html.Append("")
-            html.Append("</div>") 'end usrGCBox
+            If card1 IsNot Nothing Then
+                html.Append("<div class='usrGCBox " & cardStatus & " " & archived & "' data-id=""spanC" & card1.name & """>")
+                html.Append("   <div class='usrGCInnr'>")
+                html.Append("       <img src='" & card1.cardImage & "' />")
+                html.Append("       <div class='usrGCContent'>")
+                html.Append("           <div class='usrGCCol col1'>")
+                html.Append("               <span class='usrGCName'>" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</span>")
+                html.Append("           </div>")
+                html.Append("           <div class='usrGCCol col2'>")
+                html.Append("               <span class='usrGCAmount'>" & FormatCurrency(Val(R("subTotal").ToString)) & "</span>")
+                html.Append("           </div>")
+                html.Append("           <div class='usrGCCol col3'>")
+                html.Append("               <div class='usrGCStatus'>" & status & "</div>")
+                html.Append(markCard)
+                html.Append("           </div>")
+                html.Append("       </div>") 'end userGCContent
+                html.Append("   </div>") 'end usrGCInnr
+                html.Append("</div>") 'end usrGCBox
+            End If
 
             'html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
             '        "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
