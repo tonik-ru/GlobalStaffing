@@ -325,7 +325,12 @@ Public Class GiftCards
         For Each R As DataRow In DT.Rows
             Dim status As String
             Dim markCard As String = "<div class='gsContextMenu hasTitle p-a l-r' onclick='gsContextMenu(this,event)'><div class='gs_cmw animated zoomIn animated-fast'>"
-            Dim card1 As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = R("toWallet").ToString.Replace("card:", ""))
+            Dim card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = R("toWallet").ToString.Replace("card:", ""))
+
+            If card Is Nothing Then
+                Continue For
+            End If
+
             Dim cardStatus As String = "pending"
 
             markCard &= "<span class='gs_cm_title'>Created on: " & CDate(R("createDate")).ToShortDateString & " <span class='usrGCID'>ID: " & R("id") & "</span></span>"
@@ -355,14 +360,13 @@ Public Class GiftCards
 
                 If R("profileType") = 4 Then 'wallet / bitpay
                     If R("exchangeData").ToString <> "" Then
-                        Dim card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = R("toWallet").ToString.Replace("card:", ""))
                         If card.redeemUrl <> "" Then
                             status &= "<a href='" & card.redeemUrl & "' target='_blank'>Redeem</a>"
                         Else
                             status &= "<div class='usrGC_code'><div class='d-flex'>"
                             status &= "<input class='form-control mr-0' value='" & R("exchangeData").ToString & "' readonly />"
                             status &= "<a href='javascript:void(0)' class='btn btn-default' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></a>"
-                            status &= "</div><a href='javascript:void(0)' onclick='gcPopupMoreInfo(""spanC" & card1.name & """)' class='usrGC_code_inst'>Redeem Instructions</a></div>"
+                            status &= "</div><a href='javascript:void(0)' onclick='gcPopupMoreInfo(""spanC" & card.name & """)' class='usrGC_code_inst'>Redeem Instructions</a></div>"
                         End If
 
                         If R("archiveDate").ToString <> "" Then
@@ -372,7 +376,7 @@ Public Class GiftCards
                             markCard &= "<a href = ""javascript:void(0)"" class=""gs_cm_item"" onclick='markCard(" & R("ID") & ",1, this)'><svg class='icon-cross-mark text-danger'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg> Mark Used</a>"
                         End If
 
-                        markCard &= "<hr> <a href='javascript:void(0)' onclick='gcPopupMoreInfo(""spanC" & card1.name & """)' class=""gs_cm_item"">More Information</a>"
+                        markCard &= "<hr> <a href='javascript:void(0)' onclick='gcPopupMoreInfo(""spanC" & card.name & """)' class=""gs_cm_item"">More Information</a>"
                         'markCard &= "<hr> <a href='http://" & card.website & "' class=""gs_cm_item"" target='_blank'>Website</a>" &
                         '        "<a href='javascript:void(alert(""" & card.redeemInstructions & """))' class='gs_cm_item'>Redeem Instructions</a>" &
                         '        "<a href='javascript:void(alert(""" & card.description & """))' class='gs_cm_item'>Description</a>" &
@@ -423,25 +427,24 @@ Public Class GiftCards
 
             Dim ExchangeID As TokensExchangeService.Exchange = Common.ConvertInteger(R("withdrawExchangeID"))
 
-            If card1 IsNot Nothing Then
-                html.Append("<div class='usrGCBox " & cardStatus & " " & archived & "' data-id=""spanC" & card1.name & """>")
-                html.Append("   <div class='usrGCInnr'>")
-                html.Append("       <img src='" & card1.cardImage & "' />")
-                html.Append("       <div class='usrGCContent'>")
-                html.Append("           <div class='usrGCCol col1'>")
-                html.Append("               <span class='usrGCName'>" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</span>")
-                html.Append("           </div>")
-                html.Append("           <div class='usrGCCol col2'>")
-                html.Append("               <span class='usrGCAmount'>" & FormatCurrency(Val(R("subTotal").ToString)) & "</span>")
-                html.Append("           </div>")
-                html.Append("           <div class='usrGCCol col3'>")
-                html.Append("               <div class='usrGCStatus'>" & status & "</div>")
-                html.Append(markCard)
-                html.Append("           </div>")
-                html.Append("       </div>") 'end userGCContent
-                html.Append("   </div>") 'end usrGCInnr
-                html.Append("</div>") 'end usrGCBox
-            End If
+            html.Append("<div class='usrGCBox " & cardStatus & " " & archived & "' data-id=""spanC" & card.name & """>")
+            html.Append("   <div class='usrGCInnr'>")
+            html.Append("       <img src='" & card.cardImage & "' />")
+            html.Append("       <div class='usrGCContent'>")
+            html.Append("           <div class='usrGCCol col1'>")
+            html.Append("               <span class='usrGCName'>" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</span>")
+            html.Append("           </div>")
+            html.Append("           <div class='usrGCCol col2'>")
+            html.Append("               <span class='usrGCAmount'>" & FormatCurrency(Val(R("subTotal").ToString)) & "</span>")
+            html.Append("           </div>")
+            html.Append("           <div class='usrGCCol col3'>")
+            html.Append("               <div class='usrGCStatus'>" & status & "</div>")
+            html.Append(markCard)
+            html.Append("           </div>")
+            html.Append("       </div>") 'end userGCContent
+            html.Append("   </div>") 'end usrGCInnr
+            html.Append("</div>") 'end usrGCBox
+
 
             'html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
             '        "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
