@@ -93,22 +93,6 @@ Public Class Transfer
                 SessionBasket.PendingTransfer = Nothing
             End If
 
-            For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = ''", "lastTransaction desc").Take(10)
-                If R("lastTransaction").ToString = "" Then
-                    Exit For
-                End If
-
-                Dim desc As String = Left(R("description").ToString, 25)
-                If desc = "" Then
-                    desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value
-                End If
-
-                recentVendors.Append("<div data-id='" & R("id") & "'>")
-                recentVendors.Append("      <span>" & R("name") & " (" & desc & ")</span>")
-                recentVendors.Append("      <span>" & CDate(R("lastTransaction")).ToShortDateString & "</span>")
-                recentVendors.Append("      <span>" & FormatCurrency(R("lastAmount")) & "</span>")
-                recentVendors.Append("</div>")
-            Next
 
         Catch ex As Exception
             Master.ShowSystemError(ex)
@@ -637,6 +621,31 @@ Public Class Transfer
             Return False
         End If
     End Function
+
+    Private Sub Transfer_Init(sender As Object, e As EventArgs) Handles Me.Init
+        Try
+            For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = ''", "lastTransaction desc").Take(10)
+                If R("lastTransaction").ToString = "" Then
+                    Exit For
+                End If
+
+                Dim desc As String = Left(R("description").ToString, 25)
+                If desc = "" Then
+                    desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value
+                End If
+
+                recentVendors.Append("<div data-id='" & R("id") & "'>")
+                recentVendors.Append("      <span>" & R("name") & " (" & desc & ")</span>")
+                recentVendors.Append("      <span>" & CDate(R("lastTransaction")).ToShortDateString & "</span>")
+                recentVendors.Append("      <span>" & FormatCurrency(R("lastAmount")) & "</span>")
+                recentVendors.Append("</div>")
+            Next
+            phRecent.Controls.Add(New LiteralControl(recentVendors.ToString))
+        Catch ex As Exception
+            Master.ShowSystemError(ex)
+        End Try
+
+    End Sub
 
 
     'Private Sub butSaveTransfer_Click(sender As Object, e As EventArgs)

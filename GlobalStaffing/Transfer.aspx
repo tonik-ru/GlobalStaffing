@@ -7,6 +7,7 @@
 
     <div id="divTransaction" runat="server" class="w100 dt divTransWrp">
         <div class="tra_top">
+            <asp:PlaceHolder ID="phRecent" runat="server"></asp:PlaceHolder>
             <asp:UpdatePanel runat="server">
             <ContentTemplate >
                 <asp:HiddenField ID="hExchangeFee" Value="" runat="server" ClientIDMode="Static" />
@@ -50,7 +51,7 @@
 	                    </div>
                     </div>
 
-                    <div class="form-group row">
+                    <div class="form-group row d-none">
 	                    <label for="colFormLabel" class="col-sm-2 col-form-label">From:</label>
 	                    <div class="col-sm-10">
                             <asp:DropDownList ID="cboFromCoin" runat="server" CssClass="form-control"></asp:DropDownList>
@@ -223,8 +224,6 @@
     </div>
 
     <script>
-        var recentVendors = '<%=recentVendors.ToString.Replace("'", "\'") %>';
-
         var loading = document.querySelector(".loadingAnimation");
 
         function assignDateFields() {
