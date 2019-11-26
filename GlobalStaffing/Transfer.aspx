@@ -223,6 +223,7 @@
     </div>
 
     <script>
+        var recentVendors = '<%=recentVendors.ToString.Replace("'", "\'") %>';
 
         var loading = document.querySelector(".loadingAnimation");
 

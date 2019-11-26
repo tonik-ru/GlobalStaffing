@@ -649,7 +649,7 @@ Public Class Profiles
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1
 
-        If Page.RouteData.Values("type").ToString.ToLower = "income" Then
+        If TypeID <> "-1" AndAlso Page.RouteData.Values("type").ToString.ToLower = "income" Then
             TypeID = 1
             CoinCode = "USDC"
         End If

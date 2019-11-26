@@ -361,7 +361,7 @@ Public Class GiftCards
                 If R("profileType") = 4 Then 'wallet / bitpay
                     If R("exchangeData").ToString <> "" Then
                         If card.redeemUrl <> "" Then
-                            status &= "<a href='" & card.redeemUrl & "' target='_blank'>Redeem</a>"
+                            status &= "<a href='" & card.redeemUrl & R("exchangeData").ToString & "' target='_blank'>Redeem</a>"
                         Else
                             status &= "<div class='usrGC_code'><div class='d-flex'>"
                             status &= "<input class='form-control mr-0' value='" & R("exchangeData").ToString & "' readonly />"

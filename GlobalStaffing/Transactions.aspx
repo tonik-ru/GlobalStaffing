@@ -155,7 +155,7 @@
         }
 
         function transStatusPop(id, ticketID) {
-            var content = "<div class='editModuleBody'><input placeholder='Invoice ID' id='transPopInvoiceID' class='form-control transPopInvoiceID' /></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='transPopInvIDSend(" + id + "," + ticketID + ')' class='btn btn - primary'>Confirm</a> <a href='javascript: void (0)' onclick='overlayBoxClose()' class='btn btn - danger'>Cancel</a> </div>";
+            var content = "<div class='editModuleBody'><input placeholder='Invoice ID' id='transPopInvoiceID' class='form-control transPopInvoiceID' /></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='transPopInvIDSend(" + id + ",\'" + ticketID + "\')' class='btn btn - primary'>Confirm</a> <a href='javascript: void (0)' onclick='overlayBoxClose()' class='btn btn - danger'>Cancel</a> </div>";
             overlayBox.setup({
                 content: content,
                 width: 350,

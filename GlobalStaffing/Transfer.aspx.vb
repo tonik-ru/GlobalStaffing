@@ -5,6 +5,8 @@ Public Class Transfer
     Inherits PageBase
 
     Public walletAddress As String
+    Public recentVendors As New StringBuilder
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
             If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
@@ -83,7 +85,6 @@ Public Class Transfer
                     End If
                 Next
 
-
                 maxTotalAmountLbl.Visible = False
                 divInvoiceID.Visible = False
 
@@ -91,6 +92,24 @@ Public Class Transfer
 
                 SessionBasket.PendingTransfer = Nothing
             End If
+
+            For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = ''", "lastTransaction desc").Take(10)
+                If R("lastTransaction").ToString = "" Then
+                    Exit For
+                End If
+
+                Dim desc As String = Left(R("description").ToString, 25)
+                If desc = "" Then
+                    desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value
+                End If
+
+                recentVendors.Append("<div data-id='" & R("id") & "'>")
+                recentVendors.Append("      <span>" & R("name") & " (" & desc & ")</span>")
+                recentVendors.Append("      <span>" & CDate(R("lastTransaction")).ToShortDateString & "</span>")
+                recentVendors.Append("      <span>" & FormatCurrency(R("lastAmount")) & "</span>")
+                recentVendors.Append("</div>")
+            Next
+
         Catch ex As Exception
             Master.ShowSystemError(ex)
         End Try
@@ -401,10 +420,9 @@ Public Class Transfer
 
                 'txtAmount.Text = 0
 
-                Dim Invoice As Invoice = SessionBasket.LastInvoice(cboProfile.SelectedValue)
-                If Invoice?.Items?.Count > 0 Then
-                    lblLastPaidAmount.Text = FormatCurrency(Invoice.Total)
-                    lblLastPaidDate.Text = Invoice.CreateDate.ToShortDateString
+                If pRow("lastTransaction").ToString <> "" Then
+                    lblLastPaidAmount.Text = FormatCurrency(pRow("lastAmount"))
+                    lblLastPaidDate.Text = CDate(pRow("lastTransaction")).ToShortDateString
                 Else
                     lblLastPaidAmount.Text = "n/a"
                     lblLastPaidDate.Text = "n/a"
