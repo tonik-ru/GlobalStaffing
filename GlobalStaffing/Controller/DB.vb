@@ -2,6 +2,19 @@
 Imports System.Threading.Tasks
 
 Public Class DB
+    Private Shared Function ParamText(X As SqlParameter) As String
+        If X.Value Is DBNull.Value Then
+            Return X.ParameterName & "= null"
+        Else
+            Select Case X.DbType
+                Case DbType.Date, DbType.DateTime, DbType.DateTime2, DbType.Guid, DbType.String, DbType.StringFixedLength
+                    Return X.ParameterName & "= '" & X.Value.ToString() & "'"
+                Case Else
+                    Return X.ParameterName & "= " & X.Value.ToString()
+            End Select
+        End If
+    End Function
+
     Public Shared Function ExecuteDT(CN As SqlConnection, text As String, params As SqlParameter()) As DataTable
         Dim err As Exception = Nothing
         Try
@@ -21,18 +34,7 @@ Public Class DB
 
         Dim pText As String = ""
         If params IsNot Nothing AndAlso params.Length > 0 Then
-            pText = String.Join(",", params.Select(Function(x)
-                                                       If x.Value Is DBNull.Value Then
-                                                           Return x.ParameterName & "= null"
-                                                       Else
-                                                           Select Case x.DbType
-                                                               Case DbType.Date, DbType.DateTime, DbType.DateTime2, DbType.Guid, DbType.String, DbType.StringFixedLength
-                                                                   Return x.ParameterName & "= '" & x.Value.ToString() & "'"
-                                                               Case Else
-                                                                   Return x.ParameterName & "= " & x.Value.ToString()
-                                                           End Select
-                                                       End If
-                                                   End Function))
+            pText = String.Join(",", params.Select(Function(x) ParamText(x)))
         End If
         Throw New Exception("SqlError: " + text + " " & pText, err)
     End Function
@@ -57,10 +59,11 @@ Public Class DB
         End Try
         Dim pText As String = ""
         If params IsNot Nothing AndAlso params.Length > 0 Then
-            pText = String.Join(",", params.Select(Function(x) x.ParameterName & "=" & x.Value.ToString()))
+            pText = String.Join(",", params.Select(Function(x) ParamText(x)))
         End If
         Throw New Exception("SqlError: " + text + " " + pText, err)
     End Function
+
 
     Public Shared Function ExecuteDS(CN As SqlConnection, text As String, params As SqlParameter()) As DataSet
         Dim err As Exception = Nothing
@@ -80,7 +83,7 @@ Public Class DB
         End Try
         Dim pText As String = ""
         If params IsNot Nothing AndAlso params.Length > 0 Then
-            pText = String.Join(",", params.Select(Function(x) x.ParameterName & "=" & x.Value.ToString()))
+            pText = String.Join(",", params.Select(Function(x) ParamText(x)))
         End If
         Throw New Exception("SqlError: " + text + " " + pText, err)
     End Function
@@ -107,7 +110,7 @@ Public Class DB
         End Try
         Dim pText As String = ""
         If params IsNot Nothing AndAlso params.Length > 0 Then
-            pText = String.Join(",", params.Select(Function(x) x.ParameterName & "=" & x.Value.ToString()))
+            pText = String.Join(",", params.Select(Function(x) ParamText(x)))
         End If
         Throw New Exception("SqlError: " + text + " " + pText, err)
     End Function
@@ -131,7 +134,7 @@ Public Class DB
         End Try
         Dim pText As String = ""
         If params IsNot Nothing AndAlso params.Length > 0 Then
-            pText = String.Join(",", params.Select(Function(x) x.ParameterName & "=" & x.Value.ToString()))
+            pText = String.Join(",", params.Select(Function(x) ParamText(x)))
         End If
         Throw New Exception("SqlError: " + text + " " + pText, err)
     End Function

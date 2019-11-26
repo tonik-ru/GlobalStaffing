@@ -267,7 +267,7 @@ Public Class Transactions
                     End If
                     html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
                     "                <td>" & receipient & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type").ToString).Value & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("Type").ToString).Value & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("nextTransaction") & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & R("amount") & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("coinCode") & "</td>" &

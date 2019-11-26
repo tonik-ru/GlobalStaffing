@@ -16,7 +16,7 @@ Public Class ScheduleHandler
                 'Dim dtProfiles = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetProfiles", {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
                 Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
                 Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
-                For Each R As DataRow In DT.Rows ' execute one by one, not simultaneously
+                For Each R As DataRow In DT.Select("id>0") ' execute one by one, not simultaneously
                     Await ProcessScheduleAsync(New Schedule(R)).ConfigureAwait(False)
                 Next
             End If
@@ -51,10 +51,13 @@ Public Class ScheduleHandler
                         pList.Add(New SqlParameter("@fromCoinCode", S.CoinCode))
                         pList.Add(New SqlParameter("@toCoinCode", P.toCoinCode))
                         pList.Add(New SqlParameter("@fromAmountFiat", S.Amount))
-                        pList.Add(New SqlParameter("@type", S.TransactionType))
+                        pList.Add(New SqlParameter("@type", 5))
+                        pList.Add(New SqlParameter("@scheduleID", S.ScheduleID))
                         pList.Add(New SqlParameter("@confirmStatus", 1))
                         pList.Add(New SqlParameter("@confirmDate", Now))
                         pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                        pList.Add(New SqlParameter("@clonePrivateInvoiceID", S.PrivateInvoiceID))
+                        pList.Add(New SqlParameter("@clonePublicInvoiceID", S.PublicInvoiceID))
                         Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                         Dim txID As Integer = dt.Rows(0)("id")
 
@@ -94,9 +97,12 @@ Public Class ScheduleHandler
             Interval = GlobalStaffing.Common.ConvertInteger(R("interval"))
             CoinCode = GlobalStaffing.Common.ConvertString(R("coinCode"))
             Amount = GlobalStaffing.Common.ConvertDecimal(R("amount"))
-            TransactionType = GlobalStaffing.Common.ConvertInteger(R("type"))
+            ProfileType = GlobalStaffing.Common.ConvertInteger(R("type"))
             LastTransaction = GlobalStaffing.Common.ConvertDate(R("lastTransaction"))
             NextTransaction = GlobalStaffing.Common.ConvertDate(R("nextTransaction"))
+
+            PublicInvoiceID = GlobalStaffing.Common.ConvertInteger(R("PublicInvoiceID"))
+            PrivateInvoiceID = GlobalStaffing.Common.ConvertInteger(R("PrivateInvoiceID"))
         End Sub
 
         Public Property ScheduleID As Integer
@@ -106,9 +112,11 @@ Public Class ScheduleHandler
         Public Property Interval As Integer
         Public Property CoinCode As String
         Public Property Amount As Decimal
-        Public Property TransactionType As Integer
+        Public Property ProfileType As Integer
         Public Property LastTransaction As Date
         Public Property NextTransaction As Date
 
+        Public Property PublicInvoiceID As Integer
+        Public Property PrivateInvoiceID As Integer
     End Class
 End Class
