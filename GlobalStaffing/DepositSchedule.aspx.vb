@@ -272,7 +272,7 @@ Public Class DepositSchedule
                 params.Add(New SqlParameter("@fromSecretKeyID", keyID))
             End If
             params.Add(New SqlParameter("@toType", 2))
-            params.Add(New SqlParameter("@toBankID", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet))
+            params.Add(New SqlParameter("@toBankID", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
             params.Add(New SqlParameter("@toBankName", "USDC"))
             If deleteRow Then
                 params.Add(New SqlParameter("@sendWyreID", 0))

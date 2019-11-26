@@ -256,7 +256,7 @@ Public Class GiftCards
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         params.Add(New SqlParameter("@type", 5))
         params.Add(New SqlParameter("@destinationProfileID", profile("id")))
-        params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.ToString))
+        params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
         params.Add(New SqlParameter("@toWallet", Profile("destinationWallet").ToString))
         params.Add(New SqlParameter("@fromCoinCode", "USDC"))
         params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))

@@ -572,7 +572,7 @@ Public Class Transfer
                 params.Add(New SqlParameter("@type", T.TypeID))
                 If scheduleID > 0 Then params.Add(New SqlParameter("@scheduleID", scheduleID))
                 params.Add(New SqlParameter("@destinationProfileID", T.ProfileID))
-                params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet))
+                params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
                 params.Add(New SqlParameter("@toWallet", T.DestinationWallet))
                 params.Add(New SqlParameter("@fromCoinCode", T.FromCoinCode))
                 params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))

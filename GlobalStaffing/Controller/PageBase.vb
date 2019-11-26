@@ -17,6 +17,13 @@ Public Class PageBase
         End Get
     End Property
 
+    Private Sub PageBase_Disposed(sender As Object, e As EventArgs) Handles Me.Disposed
+        Try
+            CN.Dispose()
+        Catch
+        End Try
+    End Sub
+
     Protected Function FindKey(ID As String) As String
         Return Request.Params.AllKeys.FirstOrDefault(Function(x) x.ToLower.EndsWith(ID.ToLower))
     End Function

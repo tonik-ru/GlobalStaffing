@@ -95,8 +95,10 @@ Public Class SessionBasket
                         If V IsNot Nothing Then
                             V.SessionID = sessionID
 
-                            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-                            V.Login(CN, Val(C.Item("userid")))
+                            Dim CN As SqlConnection = SessionBasket.CN
+                            Using CN
+                                V.Login(CN, Val(C.Item("userid")))
+                            End Using
                             Dim customerID As Integer = Val(C.Item("customerID"))
                             V.ActiveCustomer = V.Customers.FirstOrDefault(Function(x) x.ID = customerID)
                             V.IsDirty = True
@@ -214,7 +216,10 @@ Public Class SessionBasket
                     Try
                         Dim params As New List(Of SqlParameter)
                         params.Add(New SqlParameter("@customerID", CurrentVisitor.ActiveCustomer.ID))
-                        DT = DB.ExecuteDT(CN, "spGetAddresses", params.ToArray)
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            DT = DB.ExecuteDT(CN, "spGetAddresses", params.ToArray)
+                        End Using
 
                         cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
 
@@ -264,7 +269,11 @@ Public Class SessionBasket
                     Try
                         Dim params As New List(Of SqlParameter)
                         params.Add(New SqlParameter("@customerID", CustomerID))
-                        DS = Await DB.ExecuteDSAsync(CN, "spGetProfiles", params.ToArray).ConfigureAwait(False)
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            DS = Await DB.ExecuteDSAsync(CN, "spGetProfiles", params.ToArray).ConfigureAwait(False)
+                        End Using
+
                         DS.Relations.Add("bankSettings", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("profileID"))
 
                         cache.Insert(key, DS, New CreatePolicy(1440, True), True, False)
@@ -329,7 +338,11 @@ Public Class SessionBasket
                 Try
                     Dim params As New List(Of SqlParameter)
                     params.Add(New SqlParameter("@customerID", CustomerID))
-                    DT = Await DB.ExecuteDTAsync(CN, "spGetDepostSchedule", params.ToArray).ConfigureAwait(False)
+                    Dim CN As SqlConnection = SessionBasket.CN
+                    Using CN
+                        DT = Await DB.ExecuteDTAsync(CN, "spGetDepostSchedule", params.ToArray).ConfigureAwait(False)
+                    End Using
+
 
                     cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
 
@@ -386,7 +399,11 @@ Public Class SessionBasket
                 Try
                     Dim params As New List(Of SqlParameter)
                     params.Add(New SqlParameter("@customerID", CustomerID))
-                    DS = Await DB.ExecuteDSAsync(CN, "spGetDepositSendWyre", params.ToArray).ConfigureAwait(False)
+                    Dim CN As SqlConnection = SessionBasket.CN
+                    Using CN
+                        DS = Await DB.ExecuteDSAsync(CN, "spGetDepositSendWyre", params.ToArray).ConfigureAwait(False)
+                    End Using
+
                     DS.Tables(0).TableName = "SendWyre"
                     DS.Tables(1).TableName = "Plaid"
                     DS.Tables(2).TableName = "Account"
@@ -454,7 +471,11 @@ Public Class SessionBasket
                     Try
                         Dim params As New List(Of SqlParameter)
                         params.Add(New SqlParameter("@customerID", CurrentVisitor.ActiveCustomer.ID))
-                        DT = DB.ExecuteDT(CN, "spGetSchedules", params.ToArray)
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            DT = DB.ExecuteDT(CN, "spGetSchedules", params.ToArray)
+                        End Using
+
 
                         cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
 
@@ -490,20 +511,23 @@ Public Class SessionBasket
     End Sub
 
     Public Shared Function AvailableFunds() As Decimal
-        Dim id As Integer = CurrentVisitor()?.ActiveCustomer?.ID
         Dim walletAddress As String = CurrentVisitor()?.ActiveCustomer?.EntryWallet.Address
+        Return AvailableFunds(walletAddress)
+    End Function
+    Public Shared Function AvailableFunds(WalletAddress As String) As Decimal
+        Dim id As Integer = CurrentVisitor()?.ActiveCustomer?.ID
+        Dim key As String = "AvailableFunds" & WalletAddress
 
         If id <= 0 Then
             Return 0
         End If
 
-        Dim DT As DataTable = CType(Web.HttpContext.Current.Items("AvailableFunds"), DataTable)
+        Dim DT As DataTable = CType(Web.HttpContext.Current.Items(key), DataTable)
         If DT IsNot Nothing Then
             Return DT.Rows(0)("availableFiat")
         End If
 
 
-        Dim key As String = "AvailableFunds" & id
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         DT = CType(cache.Retrieve(key, False), DataTable)
 
@@ -515,7 +539,10 @@ Public Class SessionBasket
                     Dim params As New List(Of SqlParameter)
                     params.Add(New SqlParameter("@customerID", id))
                     params.Add(New SqlParameter("@walletAddress", walletAddress))
-                    DT = DB.ExecuteDT(CN, "spGetAvailable", params.ToArray)
+                    Dim CN As SqlConnection = SessionBasket.CN
+                    Using CN
+                        DT = DB.ExecuteDT(CN, "spGetAvailable", params.ToArray)
+                    End Using
 
                     cache.Insert(key, DT, New CreatePolicy(3, True), True, False)
 
@@ -527,11 +554,11 @@ Public Class SessionBasket
             Catch ex As Soss.Client.ObjectExistsException
                 DT = CType(PollForCachedObj(key), DataTable)
             Catch ex As Exception
-                Throw New Exception("Error getting Schedules", ex)
+                Throw New Exception("Error getting AvailableFunds", ex)
             End Try
         End If
 
-        Web.HttpContext.Current.Items("AvailableFunds") = DT
+        Web.HttpContext.Current.Items(key) = DT
         Return DT.Rows(0)("availableFiat")
 
     End Function
@@ -639,7 +666,12 @@ Public Class SessionBasket
                     accounts = New List(Of DataItem)
 
                     If ExchangeID = TokensExchangeService.Exchange.SendWyreExternal Then
-                        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetWithdrawBanks", New SqlParameter() {New SqlParameter("@profileID", APIKey)})
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Dim DT As DataTable
+                        Using CN
+                            DT = DB.ExecuteDT(CN, "spGetWithdrawBanks", New SqlParameter() {New SqlParameter("@profileID", APIKey)})
+                        End Using
+
                         For Each R As DataRow In DT.Rows
                             accounts.Add(New DataItem With {.Value3 = 1,
                                          .ID = R("id"),
@@ -762,8 +794,12 @@ Public Class SessionBasket
 
                 Try
                     balance = New List(Of DataItem)
+                    Dim CN As SqlConnection = SessionBasket.CN
+                    Dim DT As DataTable
+                    Using CN
+                        DT = DB.ExecuteDT(CN, "spGetAgreements", New SqlParameter() {New SqlParameter("@customerID", id), New SqlParameter("@pending", 1)})
+                    End Using
 
-                    Dim DT As DataTable = DB.ExecuteDT(CN, "spGetAgreements", New SqlParameter() {New SqlParameter("@customerID", id), New SqlParameter("@pending", 1)})
 
                     Dim pending As Decimal = 0
                     Dim rows As DataRow() = DT.Select("source=3")
@@ -858,8 +894,10 @@ Public Class SessionBasket
                         Dim tokenParams As New List(Of SqlParameter)
                         tokenParams.Add(New SqlParameter("@company", company))
                         tokenParams.Add(New SqlParameter("@token", QbOnlineClient.RefreshToken))
-
-                        DB.ExecuteDT(CN, "spSaveQBtoken", tokenParams.ToArray())
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            DB.ExecuteDT(CN, "spSaveQBtoken", tokenParams.ToArray())
+                        End Using
                     End If
 
                     cache.Insert(key, QbOnlineClient, New CreatePolicy(30, True), True, False)
@@ -1056,7 +1094,10 @@ Public Class SessionBasket
 
                 Try
                     I = New Invoice()
-                    I.Load(CN, 0, ProfileID)
+                    Dim CN As SqlConnection = SessionBasket.CN
+                    Using CN
+                        I.Load(CN, 0, ProfileID)
+                    End Using
 
                     cache.Insert(key, I, New CreatePolicy(30, True), True, False)
                 Catch ex As Exception
@@ -1319,7 +1360,11 @@ Public Class SessionBasket
             If Not String.IsNullOrEmpty(filename) Then pList.Add(New SqlParameter("@filename", filename))
             If status.ToLower = "signed" Then
                 pList.Add(New SqlParameter("@status", 2))
-                Dim dt = DB.ExecuteDT(CN, "spSaveAgreement", pList.ToArray)
+                Dim CN As SqlConnection = SessionBasket.CN
+                Dim DT As DataTable
+                Using CN
+                    DT = DB.ExecuteDT(CN, "spSaveAgreement", pList.ToArray)
+                End Using
                 If dt.Rows.Count > 0 Then
                     Return True
                 Else
@@ -1353,7 +1398,10 @@ Public Class SessionBasket
                 cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                 Try
-                    DT = DB.ExecuteDT(CN, "spGetAgreementTrigger", Nothing)
+                    Dim CN As SqlConnection = SessionBasket.CN
+                    Using CN
+                        DT = DB.ExecuteDT(CN, "spGetAgreementTrigger", Nothing)
+                    End Using
 
                     cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
 
@@ -1425,7 +1473,10 @@ Public Class SessionBasket
 
         Dim list As String = Join(res.Accounts.Select(Function(x) x.Proxy.RawData & "!" & x.Id).ToArray, ",")
 
-        DB.ExecuteDT(CN, "spRefreshProxyList", New SqlParameter() {New SqlParameter("@externalList", list)})
+        Dim CN As SqlConnection = SessionBasket.CN
+        Using CN
+            DB.ExecuteDT(CN, "spRefreshProxyList", New SqlParameter() {New SqlParameter("@externalList", list)})
+        End Using
 
         Return True
     End Function

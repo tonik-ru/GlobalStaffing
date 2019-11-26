@@ -119,8 +119,10 @@ Public Class Visitor
                             .ID = rr("id"),
                             .Address = rr("Address").ToString,
                             .PrivateKeyID = rr("privateKeyID").ToString,
+                            .InvestAPR = Val(rr("investAPR").ToString),
                             .Name = rr("name").ToString})
                     Next
+                    C.Wallets.Sort()
 
                     Customers.Add(C)
                 Next

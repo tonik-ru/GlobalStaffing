@@ -46,6 +46,7 @@ Public Class SiteMaster
                 SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
                 SessionBasket.CurrentVisitor.User = Nothing
                 SessionBasket.Visitor.IsDirty = True
+                SessionBasket.Visitor.DeviceAuthorized = False
                 SessionBasket.Visitor = SessionBasket.Visitor
 
                 Response.Redirect("~/", True)
