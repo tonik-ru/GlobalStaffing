@@ -361,12 +361,20 @@ Public Class GiftCards
                 If R("profileType") = 4 Then 'wallet / bitpay
                     If R("exchangeData").ToString <> "" Then
                         If card.redeemUrl <> "" Then
-                            status &= "<a href='" & card.redeemUrl & R("exchangeData").ToString & "' target='_blank'>Redeem</a>"
+                            status &= "<a href='" & card.redeemUrl & R("exchangeData").ToString & "' class='btn btn-success btn-sm round wire svg t-6' target='_blank'>Redeem <svg class='icon-angle-double-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-double-down'></use></svg></a>"
                         Else
-                            status &= "<div class='usrGC_code'><div class='d-flex'>"
-                            status &= "<input class='form-control mr-0' value='" & R("exchangeData").ToString & "' readonly />"
-                            status &= "<a href='javascript:void(0)' class='btn btn-default' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></a>"
-                            status &= "</div><a href='javascript:void(0)' onclick='gcPopupMoreInfo(""spanC" & card.name & """)' class='usrGC_code_inst'>Redeem Instructions</a></div>"
+                            If R("exchangeData").ToString.IndexOf("Pin:") > -1 Then
+                                status &= "<div class='usrGC_code'><div class='d-flex'>"
+                                status &= "<input class='form-control mr-0' value='" & R("exchangeData").ToString.Split(" Pin:")(0) & "' readonly />"
+                                status &= "<a href='javascript:void(0)' class='btn btn-default' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString.Split(" Pin:")(0) & """)'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></a>"
+                                status &= "<span class='usrGC_pin'>Pin: " & R("exchangeData").ToString.Split(" Pin:")(2) & "</span>"
+                                status &= "</div><a href='javascript:void(0)' onclick='gcPopupMoreInfo(""spanC" & card.name & """)' class='usrGC_code_inst'>Redeem Instructions</a></div>"
+                            Else
+                                status &= "<div class='usrGC_code'><div class='d-flex'>"
+                                status &= "<input class='form-control mr-0' value='" & R("exchangeData").ToString & "' readonly />"
+                                status &= "<a href='javascript:void(0)' class='btn btn-default' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></a>"
+                                status &= "</div><a href='javascript:void(0)' onclick='gcPopupMoreInfo(""spanC" & card.name & """)' class='usrGC_code_inst'>Redeem Instructions</a></div>"
+                            End If
                         End If
 
                         If R("archiveDate").ToString <> "" Then

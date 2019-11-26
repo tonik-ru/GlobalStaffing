@@ -82,6 +82,9 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .l-b {bottom:0; top:auto;}
 .l-t50 {top:50%; transform:translate(0,-50%);}
 
+.t-4 {font-weight:400;}
+.t-6 { font-weight: 600; }
+
 /* CSS ARROWS */
 .arrow5W-up { border-bottom: 5px solid white; border-left: 5px solid transparent; border-right: 5px solid transparent; height: 0; width: 0; }
 .arrow5W-down { border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 5px solid white; height: 0; width: 0; }
@@ -98,11 +101,13 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .btn-xs, .btn-group-xs > .btn { padding: 0.15rem 0.4rem; font-size: 0.8rem; line-height: 1.4; }
 /*.btn {border-radius:25px;}*/
 .btn-glow { box-shadow: 0 4px 14px rgba(71,138,213,0.48); }
-.btn.round { border-radius: 50px; padding-left: 30px; padding-right: 30px; }
+.btn.round { border-radius: 50px; padding-left: 20px; padding-right: 20px; }
 .btn.round.btn-lg { font-size: 16px; line-height: 16px; padding: 13px 40px; }
 .btn.black.wire { color: black; border: 2px solid black; background: none; }
 .btn.black.wire:hover { background: black; color: white; }
 .btn.big { padding: 15px 70px; height: 52px; clear: both; margin: 0 auto; border-radius: 50px; font-size: 16px; line-height: 16px;}
+.btn-success.wire { color: #28a745; background: none; border: 2px solid #28a745;}
+.btn-success.wire:hover { color: white; background: #28a745; border: 2px solid #28a745; }
 
 .btn-default {background:#f1f1f1; color:#212529;}
 .btn-default:hover {background:#e2e2e2;}
@@ -799,11 +804,12 @@ a.usrGC_stat:before {left:5px;}
 .usrGC_stat.confirmed:before {background:#65c120;}
 .usrGC_stat.pending:before {background:#efc54f;}
 .usrGC_time {display:block; font-size:13px; line-height:17px;}
-.usrGC_code {width:100%; max-width:200px;}
-.usrGC_code input { font-size: 12px; height: 32px; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.usrGC_code {width:100%; max-width:270px; }
+.usrGC_code input { font-size: 12px; height: 32px; border-top-right-radius: 0; border-bottom-right-radius: 0; max-width: 150px; width:100%;}
 .usrGC_code .btn { height: 32px; line-height: 16px; background: #f7f7f7; border: 1px solid #ced4da; border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 0; }
 .usrGC_code .btn:hover {background:white;}
-.usrGC_code_inst {font-size:12px; line-height:12px; color:#909090;}
+.usrGC_code_inst {font-size:11px; line-height:11px; color:#909090;}
+.usrGC_pin { white-space: nowrap; font-weight: 600; padding: 5px; font-size: 14px; line-height: 22px; margin-left: 7px; }
 
 /* footer */
 footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ccc; display: table; margin-bottom: 40px; }
