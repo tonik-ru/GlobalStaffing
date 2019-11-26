@@ -1032,8 +1032,10 @@ function toggleActive(a, b, c, d) {
 
 }
 
+
 /* CONTEXT MENU */
 function gsContextMenu(x, e) {
+
     head.ready(["jquery"], function () {
         var t = $(e.target);
         var cb = $(x);

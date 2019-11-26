@@ -15,10 +15,6 @@ Public Class Transactions
                 Exit Sub
             End If
 
-            entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
-            targetWallet = Request.QueryString("w")
-            If targetWallet = "" Then targetWallet = entryWallet
-
             availableFunds = FormatCurrency(SessionBasket.AvailableFunds)
             Dim inWallet As String = FormatCurrency(SessionBasket.ExchangeBalances().FirstOrDefault(Function(x) x.ID = "usdcWallet")?.Value)
             walletFunds = "<a href='https://etherscan.io/address/" & SessionBasket.CurrentVisitor.ActiveCustomer?.EntryWallet.Address & "' target='_blank'><span style='color:#767c8c' >" & inWallet & "</span></a>"
@@ -58,6 +54,7 @@ Public Class Transactions
                 txtFromDate.Text = Today.AddDays(-3)
 
                 hTabActive.Value = "Debit"
+                hWallet.Value = targetWallet
             End If
 
             hAction.Value = ""
@@ -573,6 +570,14 @@ Public Class Transactions
             If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
                 Throw New Exception("Session Expired")
             End If
+
+
+            entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
+            targetWallet = Request.Params("w")
+            If targetWallet = "" AndAlso Request.Params(FindKey("hWallet")) <> "" Then
+                targetWallet = Request.Params(FindKey("hWallet"))
+            End If
+            If targetWallet = "" Then targetWallet = entryWallet
 
             If Request.Params("action") <> "" Then
                 'ajax logic

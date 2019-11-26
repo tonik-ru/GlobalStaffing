@@ -8,7 +8,12 @@ Public Class SessionBasket
     Const CacheName As String = "globalStaffing"
     Const visitorCacheHours As Integer = 12
 
-    Public Shared CN As New SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings("db").ConnectionString)
+    Public Shared ReadOnly Property CN As SqlConnection
+        Get
+            Return New SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        End Get
+    End Property
+
     Private Shared sharedLock As New Object
 
     Public Shared Function CurrentVisitor() As Visitor
