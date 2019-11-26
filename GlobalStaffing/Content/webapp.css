@@ -428,7 +428,7 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 .tra_invoice_body { display: none; width: 100%; padding: 10px 20px 20px 20px; }
 .tra_invoice.active .tra_invoice_body { display: table; }
 .invoiceToolbar { position: absolute; top: 50%; right: 15px; z-index: 10; transform: translate(0,-50%); }
-.invoiceToolbar a { color: black; text-decoration: none; font-size: 12px; background: #e8e8e8; padding: 3px 7px; margin: 0 3px; border-radius: 5px; }
+.invoiceToolbar a { color: black; text-decoration: none; display:inline-block; font-size: 12px; background: #e8e8e8; padding: 1px 7px; margin: 0 3px; border-radius: 5px; }
 .invoiceToolbar a:hover { background: #ccc; }
 
 .tra_payDateWrp input { width: 49%; float: left; clear: left; font-size: 12px; padding-left: 10px; padding-right: 5px; }
@@ -478,6 +478,7 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 .tra_memo { float: left; clear: none; width: 40%; max-width: 450px; min-width: 100px; margin-top: 30px; }
 
 #traInvoice1 .invTlbr.clone { display: none !important; }
+#traInvoice1 .invTlbr.copyLastPaid {display:inline-block !important;}
 .lpiWrp { display: block; margin: 1px 0 5px; }
 .lpiWrp.scnd { margin-top: -6px; }
 .lastPaidInfo span { font-size: 14px; line-height: 14px; margin-left: 10px; }
