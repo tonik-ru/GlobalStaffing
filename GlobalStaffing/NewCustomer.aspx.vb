@@ -37,6 +37,9 @@ Public Class NewCustomer
                 Dim refundWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet
                 Dim refundWalletKey As IStorageKey = vault.AddString(refundWallet.privateKey)
 
+                Dim investWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet
+                Dim investWalletKey As IStorageKey = vault.AddString(investWallet.privateKey)
+
                 Dim serviceWallet As String = If(txtServiceWallet.Text.Trim = "", "0xDdE504d0d6111c445199aA25e044691cfB6a720e", "")
 
                 Dim exchangeSecretKeyID As String = ""
@@ -107,6 +110,15 @@ Public Class NewCustomer
                 params.Add(New SqlParameter("@autoReplinish", 0))
                 DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
 
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", customerID))
+                params.Add(New SqlParameter("@typeID", 3))
+                params.Add(New SqlParameter("@name", "Investment"))
+                params.Add(New SqlParameter("@investAPR", 4.5))
+                params.Add(New SqlParameter("@address", investWallet))
+                params.Add(New SqlParameter("@privateKeyID", investWalletKey.EncodedKey))
+                DT = DB.ExecuteDT(CN, "spSaveCustomerWallet", params.ToArray)
 
                 Master.ShowInfo("Customer was created successfully<br/><br/>Entry Wallet: " & entryWallet.address & "<br/>Entry Wallet Private Key: " & entryWallet.privateKey & "<br/><br/>Refund Wallet: " & refundWallet.address & "<br/>Refund Wallet Private Key: " & refundWallet.privateKey)
                 PopulateDefaults()

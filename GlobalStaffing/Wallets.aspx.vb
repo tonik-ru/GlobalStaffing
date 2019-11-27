@@ -93,6 +93,7 @@ Public Class Wallets
                 html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Invested</span><span class='fr cn t-6'>$0</span></div>")
                 html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Interest Rate</span><span class='fr cn t-6'>" & W.InvestAPR & "%</span></div>")
                 html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Total Earned Interests</span><span class='fr cn t-6'>$0</span></div>")
+                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Unpaid Interests</span><span class='fr cn t-6'>$0</span></div>")
                 html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Next Interest Payout</span><span class='fr cn t-6'>1/1/2020</span></div>")
         End Select
         html.Append("            </div>")
@@ -240,9 +241,9 @@ Public Class Wallets
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'> <div class='d-flex'><div class='input_extrabtn'>" & If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & W.Address & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' placeholder='Wallet Address...' class='form-control" & If(wallet.Contains("..."), " mr-1", "") & "' value='" & wallet & "' " & If(wallet.Contains("...") OrElse readOnlyMark <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' " & readOnlyMark & If(W.PrivateKeyID <> "", "placeholder='< hidden >'", "") & " /></div></div>")
         If W.Type = eWalletType.Storage Then
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Auto-Invest:</label>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Earn Intrest:</label>")
             html.Append("<div class='col-sm-9'>")
-            html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkInvest' name='chkInvest' value='1' " & If(1 = 1, " checked='checked' ", "") & "'/><label for='chkInvest'></label></div>")
+            html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkInvest' name='chkInvest' value='1' " & If(1 = 0, " checked='checked' ", "") & "'/><label for='chkInvest'></label></div>")
             html.Append("   <span class='w_editAutoInvest infoEditRowTxt fl cn'>* In Accordance With <a href='#'>Terms Of Contract</a></span>")
             'html.Append("<div class='form-group row'><div class='col-sm-12 modCheckBoxesWrp' style='padding-top:0;'>")
             html.Append("</div></div>")
