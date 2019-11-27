@@ -130,8 +130,8 @@ Public Class SiteMaster
                     WalletList.Append("<a Class='dropdown-item' href='/Transactions?w=" & W.Address & "'><span class='walletType'>" & W.TypeName & "</span> <span class='walletName'>" & W.DisplayName & "</span></a>")
                 Next
                 Dim X As Wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.Wallets.FirstOrDefault(Function(z) z.Type = eWalletType.Interest)
-                WalletList.Append("<hr style='margin-top:0px; margin-bottom:0px;'/><a Class='dropdown-item' href='/Transactions?w=" & X.Address & "'><span class='walletType'>" & X.TypeName & "</span> <span class='walletName'>" & X.DisplayName & "</span></a>")
-                WalletList.Append("<hr style='margin-top:0px;'><a Class='dropdown-item' href='/Wallets'>Manage</a>")
+                WalletList.Append("<a Class='dropdown-item' href='/Transactions?w=" & X.Address & "'><span class='walletType'>" & X.TypeName & "</span> <span class='walletName'>" & X.DisplayName & "</span></a>")
+                WalletList.Append("<a Class='dropdown-item' href='/Wallets'>Manage Accounts</a>")
 
                 WalletList.Append("</div>")
             Else
