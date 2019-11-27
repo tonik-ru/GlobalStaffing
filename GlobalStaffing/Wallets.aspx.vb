@@ -75,26 +75,29 @@ Public Class Wallets
         html.Append("                </div>")
         html.Append("                <div Class='dtc text-right align-vm'>")
         html.Append("                    <div Class='w_edit'>")
-        html.Append("                        <a href = '#' data-tooltip='Edit Wallet' onclick='walletEdit(this, " & W.ID & ")'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>")
+        html.Append("                        <a href = '#' data-tooltip='Edit Account' onclick='walletEdit(this, " & W.ID & ")'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>")
         If W.Type = eWalletType.Storage Then
-            html.Append("                        <a href = '#' data-tooltip='Remove Wallet' onclick='walletRemovePre(this, " & W.ID & ")'><svg Class='icon-trash-o text-danger'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg></a>")
+            html.Append("                        <a href = '#' data-tooltip='Remove Account' onclick='walletRemovePre(this, " & W.ID & ")'><svg Class='icon-trash-o text-danger'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg></a>")
         End If
         html.Append("                    </div>")
         html.Append("                </div> ")
         html.Append("            </div>")
         html.Append("            <div Class='wallet-content'>")
-        html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Balance</span><span class='fr cn t-6'>" & FormatCurrency(balance) & "</span></div>")
-        html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Interest Rate</span><span class='fr cn t-6'>" & interest & "</span></div>")
-        html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Total Earned Interests</span><span class='fr cn t-6'>" & earned & "</span></div>")
-        html.Append("            </div>")
-        html.Append("            <div Class='wallet-action dt w100'>")
         Select Case W.Type
             Case eWalletType.Income, eWalletType.Storage
-                html.Append("                <a href = 'javascript:void(prepareTransfer(this," & W.ID & "))' Class='btn btn-primary fl cn' style='width:48%;'>Transfer</a>")
+                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Balance</span><span class='fr cn t-6'>" & FormatCurrency(balance) & "</span></div>")
+                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Interest Rate</span><span class='fr cn t-6'>" & interest & "</span></div>")
+                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Total Earned Interests</span><span class='fr cn t-6'>" & earned & "</span></div>")
             Case eWalletType.Interest
-                html.Append("                <a href = '#' Class='btn btn-primary fl cn' style='width:48%;'>Invest</a>")
-                html.Append("                <a href = '#' Class='btn btn-primary wire fr cn' style='width:48%;'>Withdraw</a>")
+                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Balance</span><span class='fr cn t-6'>" & FormatCurrency(balance) & "</span></div>")
+                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Invested</span><span class='fr cn t-6'>$0</span></div>")
+                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Interest Rate</span><span class='fr cn t-6'>" & W.InvestAPR & "%</span></div>")
+                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Total Earned Interests</span><span class='fr cn t-6'>$0</span></div>")
+                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Next Interest Payout</span><span class='fr cn t-6'>1/1/2020</span></div>")
         End Select
+        html.Append("            </div>")
+        html.Append("            <div Class='wallet-action dt w100'>")
+        html.Append("                <a href = 'javascript:void(prepareTransfer(this," & W.ID & "))' Class='btn btn-primary fl cn' style='width:48%;'>Transfer</a>")
         html.Append("            </div>")
         html.Append("        </div>")
         html.Append("    </div>")
@@ -236,7 +239,11 @@ Public Class Wallets
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='Wallet Name' value='" & W.Name & "' /> </div></div>")
         html.Append("<div class='d-flex'><div class='input_extrabtn'>" & If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & W.Address & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' placeholder='Wallet Address...' class='form-control" & If(wallet.Contains("..."), " mr-1", "") & "' value='" & wallet & "' " & If(wallet.Contains("...") OrElse readOnlyMark <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' " & readOnlyMark & If(W.PrivateKeyID <> "", "placeholder='< hidden >'", "") & " /></div></div>")
-
+        If W.Type = eWalletType.Storage Then
+            html.Append("<div class='form-group row'><div class='col-sm-12 modCheckBoxesWrp' style='padding-top:0;'>")
+            html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkInvest' name='chkInvest' value='1' " & If(1 = 1, " checked='checked' ", "") & "'/><label for='chkInvest'>Auto-Invest</label>In Accordance With <a href='#'>Terms Of Contract</a></div>")
+            html.Append("</div></div>")
+        End If
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         'html.Append("<div class='col-lg-6 col-sm-12'>")

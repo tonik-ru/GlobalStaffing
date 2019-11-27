@@ -16,7 +16,7 @@ Public Class Wallet
             Select Case Type
                 Case 1 : Return "Checking"
                 Case 2 : Return "Saving"
-                Case 3 : Return "Interest"
+                Case 3 : Return "Money Market"
                 Case Else : Return "Unknown"
             End Select
         End Get

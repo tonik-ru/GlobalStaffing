@@ -1,8 +1,8 @@
-﻿<%@ Page Title="Wallets" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Wallets.aspx.vb" Inherits="GlobalStaffing.Wallets" %>
+﻿<%@ Page Title="Accounts" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Wallets.aspx.vb" Inherits="GlobalStaffing.Wallets" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <div class="content_title wBtn">
         <h2><%: Title %></h2>
-        <a href="javascript:void(0)" id="butAddNew" onclick="walletEdit(this,-1);" data-title="Add Wallet" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet</a>
+        <a href="javascript:void(0)" id="butAddNew" onclick="walletEdit(this,-1);" data-title="Add Account" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Account</a>
     </div>
 
     <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>      
@@ -56,9 +56,9 @@
             var content = "";
 
             if (id <= 0)
-                title = "New Wallet"
+                title = "New Account"
             else
-                title = "Edit Wallet"
+                title = "Edit Account"
 
             var popSize = 600;
 
@@ -112,7 +112,7 @@
         }
                 
         function walletRemovePre(x, id) {
-            var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to remove your wallet?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletRemove(" + id + ")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+            var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to remove your account?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletRemove(" + id + ")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
             overlayBox.setup({
                 content: content,
                 width: 500,
