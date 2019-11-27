@@ -809,10 +809,16 @@ Public Class SessionBasket
 
                     Dim coin As DataItem = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "USDC").Value
                     Dim C As New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = "USDC", .Decimals = Val(coin.Value2), .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"}
-                    Dim EntryWallet As String = CurrentVisitor()?.ActiveCustomer?.EntryWallet.Address
-                    Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(EntryWallet, C)).GetAwaiter.GetResult())
-                    Dim usdcAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
-                    balance.Add(New DataItem With {.ID = "usdcWallet", .Value = usdcAmount, .Value2 = 0})
+                    For Each W As Wallet In CurrentVisitor()?.ActiveCustomer?.Wallets
+                        If W.Type = eWalletType.Interest Then
+                            Continue For
+                        End If
+                        Dim EntryWallet As String = W.Address
+                        Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(EntryWallet, C)).GetAwaiter.GetResult())
+                        Dim usdcAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
+                        balance.Add(New DataItem With {.ID = "usdcWallet" & W.Address, .Value = usdcAmount, .Value2 = 0})
+                    Next
+
 
                     If APIKey <> "" Then
 

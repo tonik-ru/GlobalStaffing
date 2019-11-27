@@ -511,15 +511,20 @@ function gridEditSave(x, id, formID, action, chainFunctionCall) {
     }
 }
 
-function gridRowRemove(x, id) {
+function gridRowRemove(x, id, arg1, arg2) {
     if (!confirm("Are you sure?"))
         return 
+
+    if (arg1 == undefined)
+        arg1 = '';
+    if (arg2 == undefined)
+        arg2 = '';
 
     head.ready(["jquery"], function () {
         $.ajax({
             type: "POST",
             url: window.location.pathname + "?action=remove&id=" + id,
-            data: "",
+            data: { arg1: arg1, arg2: arg2 },
             success: function (data) {
                 var tbl = x.closest("table");
                 x.closest("tr.gridRow").remove();

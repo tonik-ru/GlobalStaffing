@@ -4,7 +4,6 @@ Imports System.Web.Script.Serialization
 Public Class Transactions
     Inherits PageBase
 
-    Public entryWallet As String = ""
     Public availableFunds As String = ""
     Public walletFunds As String = ""
     Public targetWallet As String = ""
@@ -15,9 +14,9 @@ Public Class Transactions
                 Exit Sub
             End If
 
-            availableFunds = FormatCurrency(SessionBasket.AvailableFunds)
-            Dim inWallet As String = FormatCurrency(SessionBasket.ExchangeBalances().FirstOrDefault(Function(x) x.ID = "usdcWallet")?.Value)
-            walletFunds = "<a href='https://etherscan.io/address/" & SessionBasket.CurrentVisitor.ActiveCustomer?.EntryWallet.Address & "' target='_blank'><span style='color:#767c8c' >" & inWallet & "</span></a>"
+            availableFunds = FormatCurrency(SessionBasket.AvailableFunds(targetWallet))
+            Dim inWallet As String = FormatCurrency(SessionBasket.ExchangeBalances().FirstOrDefault(Function(x) x.ID = "usdcWallet" & targetWallet)?.Value)
+            walletFunds = "<a href='https://etherscan.io/address/" & targetWallet & "' target='_blank'><span style='color:#767c8c' >" & inWallet & "</span></a>"
             Master.ClearErrors()
 
             lnkMissingRecords.Visible = availableFunds <> inWallet
@@ -466,7 +465,6 @@ Public Class Transactions
 
 
     Private Function GetMissingTransactions() As String
-        entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
         Dim fromDt As DateTime = Now.AddMonths(-1)
         Dim toDt As DateTime = Now
         Dim html As New StringBuilder
@@ -483,7 +481,7 @@ Public Class Transactions
         coins.Add(New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .ContractAddress = coin.Value3, .Decimals = If(coin.Value2 = "", -1, CDec(coin.Value2))})
 
         Dim Events As List(Of GlobalStaffingCrypto.TransferEvent) = Nothing
-        Events = GlobalStaffingCrypto.Crypto.GetTransactionHistoryAsync(entryWallet, coins, fromDt.Date, toDt.AddDays(1).Date).GetAwaiter().GetResult()
+        Events = GlobalStaffingCrypto.Crypto.GetTransactionHistoryAsync(targetWallet, coins, fromDt.Date, toDt.AddDays(1).Date).GetAwaiter().GetResult()
 
 
         html.Append(
@@ -508,7 +506,7 @@ Public Class Transactions
                                                                   End Function).ToArray, " ")
         Dim counter As Integer = 0
         For Each ev In Events
-            If ev.From.Equals(entryWallet, StringComparison.OrdinalIgnoreCase) Then
+            If ev.From.Equals(targetWallet, StringComparison.OrdinalIgnoreCase) Then
                 Dim rows As DataRow() = DT.Select("txID = '" & ev.TxID & "'")
                 If rows.Count = 0 Then
                     rows = DT.Select("networkTxId = '" & ev.TxID & "'")
@@ -544,7 +542,7 @@ Public Class Transactions
                 Dim plist = New List(Of SqlParameter)
                 plist.Add(New SqlParameter("@id", -1))
                 plist.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-                plist.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet))
+                plist.Add(New SqlParameter("@fromWallet", targetWallet))
                 plist.Add(New SqlParameter("@toWallet", parts(2)))
                 plist.Add(New SqlParameter("@fromCoinCode", "USDC"))
                 plist.Add(New SqlParameter("@toCoinCode", "USDC"))
@@ -572,7 +570,7 @@ Public Class Transactions
             End If
 
 
-            entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
+            Dim entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
             targetWallet = Request.Params("w")
             If targetWallet = "" AndAlso Request.Params(FindKey("hWallet")) <> "" Then
                 targetWallet = Request.Params(FindKey("hWallet"))

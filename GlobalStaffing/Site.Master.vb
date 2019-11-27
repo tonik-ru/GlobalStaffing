@@ -111,7 +111,6 @@ Public Class SiteMaster
                 Dim userPopup As String = "<div class='userSettingsPopup animated animated-fast fadeIn'>" &
                 If(SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Users'>Edit Users</a><a href='/NewCustomer'>New Customer</a>", "") &
                 "<a href='/settings'>Settings</a>" &
-                "<a href='/wallets'>Wallets</a>" &
                 If(SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Exchanges'>Exchanges</a>", "") &
                 If(SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Proxies'>Proxies</a>", "") &
                 If(SessionBasket.CurrentVisitor?.Customers.Count > 1, "<a href='/?switchcompany=1' class='logoff'>Switch Company</a>", "") &
@@ -125,8 +124,15 @@ Public Class SiteMaster
 
                 WalletList.Append("<div Class='nav_itemMega borderRadius animated animated-fast fadeIn'>")
                 For Each W In SessionBasket.CurrentVisitor?.ActiveCustomer?.Wallets
+                    If W.Type = eWalletType.Interest Then
+                        Continue For
+                    End If
                     WalletList.Append("<a Class='dropdown-item' href='/Transactions?w=" & W.Address & "'><span class='walletType'>" & W.TypeName & "</span> <span class='walletName'>" & W.DisplayName & "</span></a>")
                 Next
+                Dim X As Wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.Wallets.FirstOrDefault(Function(z) z.Type = eWalletType.Interest)
+                WalletList.Append("<hr style='margin-top:0px; margin-bottom:0px;'/><a Class='dropdown-item' href='/Transactions?w=" & X.Address & "'><span class='walletType'>" & X.TypeName & "</span> <span class='walletName'>" & X.DisplayName & "</span></a>")
+                WalletList.Append("<hr style='margin-top:0px;'><a Class='dropdown-item' href='/Wallets'>Manage</a>")
+
                 WalletList.Append("</div>")
             Else
                 WelcomeText = "<a Class='hdr_userName login' style='padding-top:10px;' href='/Login'>Login</a>"

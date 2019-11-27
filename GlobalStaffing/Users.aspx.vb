@@ -41,7 +41,7 @@ Public Class Users
                 Case "remove"
                     Response.Clear()
 
-                    RemoveUser(Request.Params("id"))
+                    RemoveUser(Request.Params("id"), Request.Params("arg1"))
 
                     Response.End()
 
@@ -113,7 +113,8 @@ Public Class Users
             "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ", 0)"">Edit</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""editPassword(this, " & R("id") & ")"" >Change Password</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridEditSave(this, " & R("id") & ", document.forms[0].id, '2fa')"" >Reset 2FA</a>" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ",0)"" Class=""remove"">Remove From Here</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ",1)"" Class=""remove"">Remove From All</a>" &
             "                        </div>" &
             "                    </div>" &
             "                </td>", "<td></td>") &
@@ -217,12 +218,13 @@ Public Class Users
         End If
     End Function
 
-    Private Sub RemoveUser(ID As Integer)
+    Private Sub RemoveUser(ID As Integer, RemoveFlag As Integer)
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         params.Add(New SqlParameter("@id", ID))
         params.Add(New SqlParameter("@username", ""))
+        params.Add(New SqlParameter("@removeFlag", RemoveFlag))
 
         DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
