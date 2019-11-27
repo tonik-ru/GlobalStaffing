@@ -56,19 +56,27 @@ Public Class Wallets
         Dim balance As Decimal = SessionBasket.AvailableFunds(W.Address)
         Dim interest As String
         Dim earned As String
+        Dim walletIcon As String = "<svg class='icon-wallet'><use xlink:href='/content/icons/icons.svg#icon-wallet'></use></svg>"
+        Dim wIconClass As String = "checking"
         If W.Type = eWalletType.Interest Then
             interest = W.InvestAPR & "%"
             earned = "$0"
+            walletIcon = "<svg class='icon-invest'><use xlink:href='/content/icons/icons.svg#icon-invest'></use></svg>"
+            wIconClass = "invest"
         Else
             interest = "n/a"
             earned = "n/a"
+            If W.Type = eWalletType.Storage Then
+                walletIcon = "<svg class='icon-saving'><use xlink:href='/content/icons/icons.svg#icon-saving'></use></svg>"
+                wIconClass = "saving"
+            End If
         End If
 
         html.Append("    <div Class='col col-12 col-sm-12 col-md-6 col-lg-4'>")
-        html.Append("        <div Class='walletBox'>")
+        html.Append("        <div Class='walletBox " & wIconClass & "'>")
         html.Append("            <div Class='title-bar dt w100'>")
         html.Append("                <div Class='dtc text-left align-vm'>")
-        html.Append("                    <img Class='fl cn' src='https://www.coinopsy.com/media/img/quality_logo/usd-coin-usdc.png' />")
+        html.Append("                    <div class='w_icon'>" & walletIcon & "</div>")
         html.Append("                    <div Class='fl cn'>")
         html.Append("                        <span Class='w_currency'>" & W.TypeName & " Account</span><span class='w_type'>" & W.DisplayName & "</span>")
         html.Append("                    </div>")
@@ -98,7 +106,7 @@ Public Class Wallets
         End Select
         html.Append("            </div>")
         html.Append("            <div Class='wallet-action dt w100'>")
-        html.Append("                <a href = 'javascript:void(prepareTransfer(this," & W.ID & "))' Class='btn btn-primary fl cn' style='width:48%;'>Transfer</a>")
+        html.Append("                <a href = 'javascript:void(prepareTransfer(this," & W.ID & "))' Class='btn btn-primary AlignCenter btn-glow-soft wire round btn-wider'>Transfer</a>")
         html.Append("            </div>")
         html.Append("        </div>")
         html.Append("    </div>")
