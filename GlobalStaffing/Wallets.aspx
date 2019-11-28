@@ -15,7 +15,7 @@
 
             postAjax(window.location.pathname, { action: 'prepareTransfer', id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='transfer(" + id + ")' class='btn btn-primary'>Transfer</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='initiateTransfer(" + id + ")' class='btn btn-primary'>Transfer</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
                     content: content,
                     width: popSize,
@@ -40,6 +40,27 @@
                 ajaxErrorSingle(errorData, true);
             });
 
+        }
+
+        function initiateTransfer(id) {
+            loading ? loading.classList.add("visible") : void 0;
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=initiateTransfer&id=" + id,
+                    data: $(document.forms['frmEdit']).serialize(),
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+
+                        qTipLoad();
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var errorData = JSON.parse(data.responseText);
+                        ajaxErrorMulti(errorData, true);
+                    }
+                });
+            });
         }
 
         function markNewWallet(x) {

@@ -113,14 +113,15 @@ Public Class Visitor
                     Next
 
                     C.Wallets = New List(Of Wallet)
-                    For Each rr As DataRow In DS.Tables("Wallet").Select("customerID=" & C.ID)
+                    For Each rr As DataRow In DS.Tables("Wallet").Select("customerID=" & C.ID, "id")
                         C.Wallets.Add(New Wallet With {
                             .Type = rr("Typeid"),
                             .ID = rr("id"),
                             .Address = rr("Address").ToString,
                             .PrivateKeyID = rr("privateKeyID").ToString,
                             .InvestAPR = Val(rr("investAPR").ToString),
-                            .Name = rr("name").ToString})
+                            .Name = rr("name").ToString,
+                            .AutoInvest = Common.ConvertBoolean(rr("autoInvest"))})
                     Next
                     C.Wallets.Sort()
 

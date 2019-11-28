@@ -1,4 +1,5 @@
 ﻿Imports System.Data.SqlClient
+Imports System.Web.Script.Serialization
 Imports VaultClient
 
 Public Class Wallets
@@ -17,11 +18,15 @@ Public Class Wallets
                     Response.End()
                 Case "saveWallet"
                     Response.Clear()
-                    SaveWallet(Request.Params("id"), Request.Params("txtWalletName"), Request.Params("txtWallet"), Request.Params("txtSecretKey"))
+                    SaveWallet(Request.Params("id"), Request.Params("txtWalletName"), Request.Params("txtWallet"), Request.Params("txtSecretKey"), Request.Params("chkInvest"))
                     Response.End()
                 Case "prepareTransfer"
                     Response.Clear()
                     Response.Write(BuildTransferPopup(Request.Params("id")))
+                    Response.End()
+                Case "initiateTransfer"
+                    Response.Clear()
+                    Response.Write(StartTransfer())
                     Response.End()
                 Case "removeWallet"
                     Response.Clear()
@@ -128,7 +133,55 @@ Public Class Wallets
         Return True
     End Function
 
-    Private Function SaveWallet(ID As Integer, Name As String, Wallet As String, SecretKey As String) As Boolean
+    Private Function StartTransfer() As Boolean
+        Dim errors As New List(Of DataItem)
+        Dim amount As Decimal = Request.Params("txtAmount")
+        Dim WalletFrom As Wallet = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.ID = Request.Params("id"))
+        If SessionBasket.AvailableFunds(WalletFrom.Address) < amount Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not Enough Funds"})
+
+        If errors.Count = 0 Then
+            Dim WalletTo As Wallet = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.ID = Request.Params("cboTo"))
+            Dim Profile As DataRow = SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0)
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", 0))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@type", 9))
+            params.Add(New SqlParameter("@destinationProfileID", Profile("id")))
+            params.Add(New SqlParameter("@fromWallet", WalletFrom.Address))
+            params.Add(New SqlParameter("@toWallet", WalletTo.Address))
+            params.Add(New SqlParameter("@fromCoinCode", "USDC"))
+            params.Add(New SqlParameter("@toCoinCode", "USDC"))
+            params.Add(New SqlParameter("@fromAmountFiat", amount))
+            params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
+            params.Add(New SqlParameter("@confirmStatus", 1))
+            params.Add(New SqlParameter("@confirmDate", Now))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@transactionSpeeed", 0))
+
+
+            Dim client As New TokensExchangeService.TokensExchangeServiceClient
+            Dim res As DateTime = client.GetEstimatedFinishDate(amount, 1)
+            Dim span As New TimeSpan(res.Ticks)
+            span = span.Subtract(New TimeSpan(Now.Ticks))
+            params.Add(New SqlParameter("@timeToComplete", span.Ticks))
+
+
+            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+            Dim transactionID As Integer = DT.Rows(0).Item("id")
+
+            SessionBasket.ResetAvailableFunds(Request.Params("txtFrom"))
+            Return False
+        Else
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(errors))
+            Response.StatusCode = 300
+            Return False
+        End If
+
+    End Function
+
+    Private Function SaveWallet(ID As Integer, Name As String, Wallet As String, SecretKey As String, AutoInvest As String) As Boolean
         Dim DT As DataTable
         Dim W As Wallet
         Dim newRecord As Boolean = False
@@ -184,6 +237,7 @@ Public Class Wallets
         params.Add(New SqlParameter("@typeID", W.Type))
         params.Add(New SqlParameter("@name", Name))
         params.Add(New SqlParameter("@investAPR", W.InvestAPR))
+        params.Add(New SqlParameter("@autoInvest", AutoInvest))
         If Wallet <> "" Then params.Add(New SqlParameter("@address", Wallet))
         If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@privateKeyID", SecretKey))
 
@@ -192,6 +246,7 @@ Public Class Wallets
 
         W.ID = ID
         W.Name = Name
+        W.AutoInvest = If(AutoInvest = 1, True, False)
         If Wallet <> "" Then W.Address = Wallet
         If String.IsNullOrEmpty(SecretKey) = False Then
             W.PrivateKeyID = SecretKey
@@ -278,7 +333,7 @@ Public Class Wallets
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>From Account:</label><div class='col-sm-9'> <input id='txtFrom' name='txtFrom' class='form-control' placeholder='Wallet Type' value='" & W.DisplayName & "' disabled readonly /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>From Account:</label><div class='col-sm-9'> <input id='txtFrom' name='txtFrom' class='form-control' placeholder='Wallet Type' value='" & W.DisplayName & "' readonly /> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To Account:</label><div class='col-sm-9'><select id='cboTo' name='cboTo' class='form-control'><option value=''>Select One</option>")
         For Each X As Wallet In SessionBasket.CurrentVisitor.ActiveCustomer.Wallets
             If X.ID <> ID Then

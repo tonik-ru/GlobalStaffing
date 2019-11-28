@@ -64,7 +64,7 @@ Public Class Transfer
 
             If Page.IsPostBack = False Then
                 cboProfile.Items.Add(New ListItem("< choose one >", ""))
-                For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = ''")
+                For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%'")
                     Dim desc As String = Left(R("description").ToString, 25)
                     If desc = "" Then
                         desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value

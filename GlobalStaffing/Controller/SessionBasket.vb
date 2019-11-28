@@ -505,9 +505,9 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Sub ResetAvailableFunds(CustomerID As Integer)
+    Public Shared Sub ResetAvailableFunds(WalletAddress)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        cache.Remove("AvailableFunds" & CustomerID)
+        cache.Remove("AvailableFunds" & WalletAddress)
     End Sub
 
     Public Shared Function AvailableFunds() As Decimal

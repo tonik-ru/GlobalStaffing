@@ -10,6 +10,7 @@ Public Class Wallet
     Public Property PrivateKeyID As String
     Public Property Type As eWalletType
     Public Property InvestAPR As Decimal
+    Public Property AutoInvest As Boolean
 
     Public ReadOnly Property TypeName As String
         Get
