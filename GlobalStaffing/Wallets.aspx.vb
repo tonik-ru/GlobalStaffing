@@ -69,7 +69,7 @@ Public Class Wallets
             walletIcon = "<svg class='icon-invest'><use xlink:href='/content/icons/icons.svg#icon-invest'></use></svg>"
             wIconClass = "invest"
         Else
-            interest = "n/a"
+            interest = "0%"
             earned = "n/a"
             If W.Type = eWalletType.Storage Then
                 walletIcon = "<svg class='icon-saving'><use xlink:href='/content/icons/icons.svg#icon-saving'></use></svg>"
@@ -99,8 +99,8 @@ Public Class Wallets
         Select Case W.Type
             Case eWalletType.Income, eWalletType.Storage
                 html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Balance</span><span class='fr cn t-6'>" & FormatCurrency(balance) & "</span></div>")
+                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Pending Balance</span><span class='fr cn t-6'>$0</span></div>")
                 html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Interest Rate</span><span class='fr cn t-6'>" & interest & "</span></div>")
-                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Total Earned Interests</span><span class='fr cn t-6'>" & earned & "</span></div>")
             Case eWalletType.Interest
                 html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Balance</span><span class='fr cn t-6'>" & FormatCurrency(balance) & "</span></div>")
                 html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Invested</span><span class='fr cn t-6'>$0</span></div>")
@@ -301,9 +301,9 @@ Public Class Wallets
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'> <input id='txtType' name='txtType' class='form-control' placeholder='Wallet Type' value='" & W.TypeName & "' disabled readonly /> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='Wallet Name' value='" & W.Name & "' /> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'> <div class='d-flex'><div class='input_extrabtn'>" & If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & W.Address & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' placeholder='Wallet Address...' class='form-control" & If(wallet.Contains("..."), " mr-1", "") & "' value='" & wallet & "' " & If(wallet.Contains("...") OrElse readOnlyMark <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' " & readOnlyMark & If(W.PrivateKeyID <> "", "placeholder='< hidden >'", "") & " /></div></div>")
         If W.Type = eWalletType.Storage Then
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'> <div class='d-flex'><div class='input_extrabtn'>" & If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & W.Address & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' placeholder='Wallet Address...' class='form-control" & If(wallet.Contains("..."), " mr-1", "") & "' value='" & wallet & "' " & If(wallet.Contains("...") OrElse readOnlyMark <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div> </div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' " & readOnlyMark & If(W.PrivateKeyID <> "", "placeholder='< hidden >'", "") & " /></div></div>")
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Earn Intrest:</label>")
             html.Append("<div class='col-sm-9'>")
             html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkInvest' name='chkInvest' value='1' " & If(1 = 0, " checked='checked' ", "") & "'/><label for='chkInvest'></label></div>")
