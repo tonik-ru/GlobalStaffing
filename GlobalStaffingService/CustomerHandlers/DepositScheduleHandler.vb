@@ -191,35 +191,37 @@ Public Class DepositScheduleHandler
                         Dim acc = S.PlaidToken.Accounts.FirstOrDefault(Function(x) If(x.maskCustom = "", x.mask, x.maskCustom) = mask)
                         Dim tList = Transactions.Where(Function(x) x.scheduleID = S.ID)
                         Dim account = accounts.accounts.FirstOrDefault(Function(x) x.mask = acc.mask)
-                        If account IsNot Nothing AndAlso account.balances IsNot Nothing AndAlso tList.Count > 0 Then
+                        If account IsNot Nothing AndAlso account.balances IsNot Nothing Then
                             If account.balances.available > 0 Then
                                 currentBalance = account.balances.available
                             Else
                                 currentBalance = account.balances.current
                             End If
-                            currentBalance -= tList.Sum(Function(y) y.transferAmount)
-                            Dim sd As Date = tList.Min(Function(y) y.createDate)
-                            Dim al As New List(Of String)
-                            al.Add(account.account_id)
-                            Dim trResp = client.ListTransactions(S.PlaidToken.accessToken, sd, Today.AddDays(1), al, 500, 0)
-                            If trResp IsNot Nothing AndAlso trResp.Transactions IsNot Nothing Then
-                                For Each T In trResp.Transactions
-                                    Dim amount As Decimal = T.Amount
-                                    Dim tr = Transactions.FirstOrDefault(Function(x) x.scheduleID = S.ID AndAlso x.transferAmount = Math.Abs(amount))
-                                    If tr IsNot Nothing Then
-                                        currentBalance += amount
-                                        If tr.confirmStatus <> 5 Then
-                                            tr.confirmStatus = 5
-                                            tr.confirmDate = Now
-                                            Dim pList As New List(Of SqlParameter)
-                                            pList.Add(New SqlParameter("@id", tr.ID))
-                                            pList.Add(New SqlParameter("@confirmStatus", tr.confirmStatus))
-                                            pList.Add(New SqlParameter("@confirmDate", tr.confirmDate))
-                                            pList.Add(New SqlParameter("@fromTransactionID", T.TransactionId))
-                                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositTransaction", pList.ToArray()).ConfigureAwait(False)
+                            If tList.Count > 0 Then
+                                currentBalance -= tList.Sum(Function(y) y.transferAmount)
+                                Dim sd As Date = tList.Min(Function(y) y.createDate)
+                                Dim al As New List(Of String)
+                                al.Add(account.account_id)
+                                Dim trResp = client.ListTransactions(S.PlaidToken.accessToken, sd, Today.AddDays(1), al, 500, 0)
+                                If trResp IsNot Nothing AndAlso trResp.Transactions IsNot Nothing Then
+                                    For Each T In trResp.Transactions
+                                        Dim amount As Decimal = T.Amount
+                                        Dim tr = Transactions.FirstOrDefault(Function(x) x.scheduleID = S.ID AndAlso x.transferAmount = Math.Abs(amount))
+                                        If tr IsNot Nothing Then
+                                            currentBalance += amount
+                                            If tr.confirmStatus <> 5 Then
+                                                tr.confirmStatus = 5
+                                                tr.confirmDate = Now
+                                                Dim pList As New List(Of SqlParameter)
+                                                pList.Add(New SqlParameter("@id", tr.ID))
+                                                pList.Add(New SqlParameter("@confirmStatus", tr.confirmStatus))
+                                                pList.Add(New SqlParameter("@confirmDate", tr.confirmDate))
+                                                pList.Add(New SqlParameter("@fromTransactionID", T.TransactionId))
+                                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositTransaction", pList.ToArray()).ConfigureAwait(False)
+                                            End If
                                         End If
-                                    End If
-                                Next
+                                    Next
+                                End If
                             End If
                         End If
                     End If
