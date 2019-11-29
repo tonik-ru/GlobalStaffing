@@ -189,16 +189,16 @@ Public Class DepositScheduleHandler
                         Dim mask = match.Groups("mask").Value
 
                         Dim acc = S.PlaidToken.Accounts.FirstOrDefault(Function(x) If(x.maskCustom = "", x.mask, x.maskCustom) = mask)
-
+                        Dim tList = Transactions.Where(Function(x) x.scheduleID = S.ID)
                         Dim account = accounts.accounts.FirstOrDefault(Function(x) x.mask = acc.mask)
-                        If account IsNot Nothing AndAlso account.balances IsNot Nothing Then
+                        If account IsNot Nothing AndAlso account.balances IsNot Nothing AndAlso tList.Count > 0 Then
                             If account.balances.available > 0 Then
                                 currentBalance = account.balances.available
                             Else
                                 currentBalance = account.balances.current
                             End If
-                            currentBalance -= Transactions.Where(Function(x) x.scheduleID = S.ID).Sum(Function(y) y.transferAmount)
-                            Dim sd As Date = Transactions.Where(Function(x) x.scheduleID = S.ID).Min(Function(y) y.createDate)
+                            currentBalance -= tList.Sum(Function(y) y.transferAmount)
+                            Dim sd As Date = tList.Min(Function(y) y.createDate)
                             Dim al As New List(Of String)
                             al.Add(account.account_id)
                             Dim trResp = client.ListTransactions(S.PlaidToken.accessToken, sd, Today.AddDays(1), al, 500, 0)
