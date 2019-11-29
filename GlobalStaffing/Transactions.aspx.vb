@@ -340,20 +340,20 @@ Public Class Transactions
                         status = "Scheduled"
                         inputNeeded = True
                     ElseIf inputNeeded Then
-                        status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & "," & R("exchangeTicketID") & ")'>Action Required</a>"
+                        status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & "," & R("exchangeTicketID") & ")' style=""display:block;"">Action Required</a>"
                     ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 OrElse Common.ConvertInteger(R("confirmStatus")) = 5) AndAlso R("exchangeState").ToString <> "" Then 'processing
                         status = SessionBasket.ProcessingState(Val(R("exchangeState").ToString))
                     Else
                         status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value
                     End If
-                    If R("lastError").ToString <> "" Then
-                        status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
+                    If inputNeeded OrElse inputResetNeeded Then
+                        status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("exchangeTicketID") & ") style=""display:block;""'>Cancel Invoice</a>"
                     End If
                     If inputResetNeeded Then '
-                        status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusReset(" & R("id") & ")'>Reset Invoice</a>"
+                        status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusReset(" & R("id") & ")' style=""display:block;"">Reset Invoice</a>"
                     End If
-                    If inputNeeded OrElse inputResetNeeded Then
-                        status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("exchangeTicketID") & ")'>Cancel Invoice</a>"
+                    If R("lastError").ToString <> "" Then
+                        status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
                     End If
 
 
