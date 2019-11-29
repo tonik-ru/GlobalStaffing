@@ -98,7 +98,7 @@ Public Class Wallets
         html.Append("            <div Class='wallet-content'>")
         Select Case W.Type
             Case eWalletType.Income, eWalletType.Storage
-                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Balance</span><span class='fr cn t-6'>" & FormatCurrency(balance) & "</span></div>")
+                html.Append("                <div Class='w_cline dt w100 centerBig'><span class='w_c_blnc muted'>Balance</span><span class='w_c_curr t-6'>" & FormatCurrency(balance) & "</span></div>")
                 html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Pending Balance</span><span class='fr cn t-6'>$0</span></div>")
                 html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Interest Rate</span><span class='fr cn t-6'>" & interest & "</span></div>")
             Case eWalletType.Interest
@@ -106,12 +106,15 @@ Public Class Wallets
                 html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Invested</span><span class='fr cn t-6'>$0</span></div>")
                 html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Interest Rate</span><span class='fr cn t-6'>" & W.InvestAPR & "%</span></div>")
                 html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Total Earned Interests</span><span class='fr cn t-6'>$0</span></div>")
-                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Unpaid Interests</span><span class='fr cn t-6'>$0</span></div>")
-                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Next Interest Payout</span><span class='fr cn t-6'>1/1/2020</span></div>")
+                html.Append("                <div Class='w_cline dt w100 ex-h animated slideInDown animated-fast'><span class='fl cn muted'>Unpaid Interests</span><span class='fr cn t-6'>$0</span></div>")
+                html.Append("                <div Class='w_cline dt w100 ex-h animated slideInDown animated-fast'><span class='fl cn muted'>Next Interest Payout</span><span class='fr cn t-6'>1/1/2020</span></div>")
         End Select
         html.Append("            </div>")
+        If W.Type = eWalletType.Interest Then
+            html.Append("<div class='w_clineExpand' onclick='walletExpandCline(this)'><span>Show All</span></div>")
+        End If
         html.Append("            <div Class='wallet-action dt w100'>")
-        html.Append("                <a href = 'javascript:void(prepareTransfer(this," & W.ID & "))' Class='btn btn-primary AlignCenter btn-glow-soft wire round btn-wider'>Transfer</a>")
+        html.Append("                <a href = 'javascript:void(prepareTransfer(this," & W.ID & "))' Class='btn btn-primary AlignCenter btn-glow-soft wire round btn-wider black'>Transfer</a>")
         html.Append("            </div>")
         html.Append("        </div>")
         html.Append("    </div>")
@@ -306,8 +309,8 @@ Public Class Wallets
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' " & readOnlyMark & If(W.PrivateKeyID <> "", "placeholder='< hidden >'", "") & " /></div></div>")
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Earn Intrest:</label>")
             html.Append("<div class='col-sm-9'>")
-            html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkInvest' name='chkInvest' value='1' " & If(1 = 0, " checked='checked' ", "") & "'/><label for='chkInvest'></label></div>")
-            html.Append("   <span class='w_editAutoInvest infoEditRowTxt fl cn'>* In Accordance With <a href='#'>Terms Of Contract</a></span>")
+            html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkInvest' onChange='walletAutoEarn()' name='chkInvest' value='0'/><label for='chkInvest'></label></div>")
+            html.Append("   <span class='w_editAutoInvest infoEditRowTxt fl cn'>* In Accordance With <a href='javascript:void(0)' onclick='walletAutoEarn(true)'>Terms Of Contract</a></span>")
             'html.Append("<div class='form-group row'><div class='col-sm-12 modCheckBoxesWrp' style='padding-top:0;'>")
             html.Append("</div></div>")
         End If
@@ -341,7 +344,9 @@ Public Class Wallets
             End If
         Next
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Amount: $</label><div class='col-sm-9'><input type='text' id='txtAmount' name='txtAmount' class='form-control' value='10' min='10' step='1' max='" & SessionBasket.AvailableFunds(W.Address) & "'/></div></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Amount:</label><div class='col-sm-9'>")
+        html.Append("<div class='input-group mb-2'><div class='input-group-prepend'><div class='input-group-text'>$</div></div><input type='text' id='txtAmount' name='txtAmount' class='form-control' value='10' min='10' step='1' max='" & SessionBasket.AvailableFunds(W.Address) & "'/></div>")
+        html.Append("</div></div></div>")
 
 
         html.Append("</div>") 'end col-lg-6 col-sm-12

@@ -1,5 +1,10 @@
 ﻿<%@ Page Title="Accounts" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Wallets.aspx.vb" Inherits="GlobalStaffing.Wallets" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
+    <asp:UpdatePanel runat="server">
+            <ContentTemplate >
+                <asp:HiddenField ID="hEarnInterestTerms" Value="Dummy text replace with real's terms..." runat="server" ClientIDMode="Static" />
+            </ContentTemplate>
+    </asp:UpdatePanel>
     <div class="content_title wBtn">
         <h2><%: Title %></h2>
         <a href="javascript:void(0)" id="butAddNew" onclick="walletEdit(this,-1);" data-title="Add Account" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Account</a>
@@ -159,6 +164,44 @@
                 }
                 ajaxErrorSingle(errorData, true);
             });
+        }
+
+        function walletExpandCline(x) {
+            head.ready(["jquery"], function () {
+                var b = $(x);
+                var box = b.closest(".walletBox");
+                var boxContent = box.find(".wallet-content");
+                if (boxContent.hasClass("expanded")) {
+                    boxContent.removeClass("expanded");
+                    b.find("span").text("Show All");
+                } else {
+                    boxContent.addClass("expanded");
+                    b.find("span").text("Show Less");
+                }
+            });
+        }
+
+        function walletAutoEarn(link) {
+            var chkInvest = document.getElementById("chkInvest");
+            var earnTerms = document.getElementById("hEarnInterestTerms").value;
+            var termsAction = "<div class='w_earnTrmsAction'><a href='javascript:void(0)' onclick='earnTermsAction(1)' class='btn btn-success'>Agree</a><a href='javascript:void(0)' onclick='earnTermsAction(0)' class='btn btn-danger'>Cancel</a></div>";
+            if (link) {
+                overlayBoxInnerPopup(earnTerms.replace(/'/g, "\'") + termsAction, "Earn Interest Terms", true);
+            } else {
+                if (chkInvest.checked) {
+                    overlayBoxInnerPopup(earnTerms.replace(/'/g, "\'") + termsAction, "Earn Interest Terms", true);
+                }
+            }
+        }
+
+        function earnTermsAction(a) {
+            var chkInvest = document.getElementById("chkInvest");
+            if (a == 1) {
+                chkInvest.checked = true;
+            } else {
+                chkInvest.checked = false;
+            }
+            overlayBoxInnerPopupClose();
         }
 
     </script>

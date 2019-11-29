@@ -594,6 +594,42 @@ function gridToggleRow(x) {
     }
 }
 
+function overlayBoxInnerPopup(text, title, hideClose) {
+    var o = $(".OverlayBox");
+    var boxC = o.find(".innerPopup").length;
+    var box = "";
+    var noTitle = "noTitle";
+    if (boxC <= 0) {
+        o.prepend("<div class='innerPopup animated slideInLeft'></div>");
+    }
+    o.closest(".OverlayBoxWrapper").addClass("inrPop");
+    box = o.find(".innerPopup");
+    box.html("");
+    if (title != undefined && title != null && title != "") {
+        box.append("<div class='inr_pop_title'>" + title + "</div>");
+        noTitle = "";
+    }
+
+    if (hideClose == undefined || hideClose == false) {
+        box.prepend("<a href='javascript:void(0)' class='gc-info-close " + noTitle +"' onclick='overlayBoxInnerPopupClose()'><svg class='icon-angle-down r90'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg> Close</a>")
+    }
+    box.append("<div class='inr_pop_content'>" + text + "</div>");
+    setTimeout(function () {
+        box.addClass("d-flex");
+    }, 10);
+}
+
+function overlayBoxInnerPopupClose() {
+    var cardInstBox = $(".innerPopup");
+    cardInstBox.removeClass("slideInLeft");
+    cardInstBox.addClass("slideOutLeft");
+    setTimeout(function () {
+        cardInstBox.removeClass("slideOutLeft");
+        cardInstBox.addClass("slideInLeft");
+        cardInstBox.removeClass("d-flex");
+    }, 900);
+}
+
 function ajaxErrorSingle(data, scroll) {
     var errorBox = document.querySelector(".divError");
     var errorData = data;
@@ -607,11 +643,20 @@ function ajaxErrorSingle(data, scroll) {
 
 function ajaxErrorMulti(data, scroll) {
     var errorData = data;
-    var errorBox = document.querySelector(".divError");
-    var prevErFields = document.querySelectorAll(".error");
+    var overlaybox = document.querySelector(".OverlayBox");
+    var isPopup = false;
+    if (overlaybox && overlaybox.offsetWidth > 0 && overlaybox.offsetHeight > 0) {
+        isPopup = true;
+        var errorBox = document.getElementById("popupProfileEditError");
+        var prevErFields = overlaybox.querySelectorAll(".error");
+    } else {
+        var errorBox = document.querySelector(".divError");
+        var prevErFields = document.querySelectorAll(".error");
+    }
     prevErFields.forEach((el) => {
         el.classList.remove("error");
     });
+
     if (errorBox) {
         var text = "";
         for (let i = 0; i < errorData.length; i++) {
@@ -622,7 +667,16 @@ function ajaxErrorMulti(data, scroll) {
             }
         }
         errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
-        if (scroll) {
+        if (isPopup) {
+            errorBox.style.display = 'block';
+            overlayBox.setsize();
+            if (typeof jQuery != "undefined") {
+                $('.popupError .alert').on('closed.bs.alert', function () {
+                    overlayBox.setsize();
+                });
+            }
+        }
+        if (scroll && !isPopup) {
             setTimeout(function () {
                 errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }, 100);
