@@ -754,7 +754,7 @@ table.Institution tr:hover { background: #f9f9f9; }
 /* inner popup */
 .OverlayBoxWrapper.inrPop {position:relative; overflow:hidden;}
 .inrPop .OverlayBox { position: static; }
-.OverlayBox .innerPopup { position: absolute; flex-direction: column; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 10; display: none; border-radius: 5px; padding: 30px; box-shadow: 0 10px 18px -9px rgba(16, 27, 53, 0.15); }
+.OverlayBox .innerPopup { position: absolute; flex-direction: column; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 101; display: none; border-radius: 5px; padding: 30px; box-shadow: 0 10px 18px -9px rgba(16, 27, 53, 0.15); }
 .inr_pop_title { display: block; width: 100%; text-align: center; padding: 0 80px 20px; font-weight: 600; font-size: 19px; line-height: 18px; color: black; }
 .inr_pop_content { display: block; width: 100%; font-size: 13px; overflow: auto; -webkit-overflow-scrolling:touch; line-height: 21px; color: black; }
 /* gift cards*/
