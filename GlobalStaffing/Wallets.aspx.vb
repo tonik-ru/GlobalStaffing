@@ -99,13 +99,16 @@ Public Class Wallets
         Select Case W.Type
             Case eWalletType.Income, eWalletType.Storage
                 html.Append("                <div Class='w_cline dt w100 centerBig'><span class='w_c_blnc muted'>Balance</span><span class='w_c_curr t-6'>" & FormatCurrency(balance) & "</span></div>")
-                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Pending Balance</span><span class='fr cn t-6'>$0</span></div>")
+                'html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Balance</span><span class='fr cn t-6'>" & FormatCurrency(balance) & "</span></div>")
+                'html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Pending Balance</span><span class='fr cn t-6'>$0</span></div>")
                 html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Interest Rate</span><span class='fr cn t-6'>" & interest & "</span></div>")
             Case eWalletType.Interest
-                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Balance</span><span class='fr cn t-6'>" & FormatCurrency(balance) & "</span></div>")
-                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Invested</span><span class='fr cn t-6'>$0</span></div>")
+                html.Append("<div class='w_clineDbl'>")
+                html.Append("                <div Class='w_cline dt w100 centerBig'><span class='w_c_blnc muted'>Balance</span><span class='w_c_curr t-6'>" & FormatCurrency(balance) & "</span></div>")
+                html.Append("                <div Class='w_cline dt w100 centerBig'><span class='w_c_blnc muted'>Invested</span><span class='w_c_curr t-6'>$0</span></div>")
+                html.Append("</div>")
                 html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Interest Rate</span><span class='fr cn t-6'>" & W.InvestAPR & "%</span></div>")
-                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Total Earned Interests</span><span class='fr cn t-6'>$0</span></div>")
+                html.Append("                <div Class='w_cline dt w100 ex-h animated slideInDown animated-fast'><span class='fl cn muted'>Total Earned Interests</span><span class='fr cn t-6'>$0</span></div>")
                 html.Append("                <div Class='w_cline dt w100 ex-h animated slideInDown animated-fast'><span class='fl cn muted'>Unpaid Interests</span><span class='fr cn t-6'>$0</span></div>")
                 html.Append("                <div Class='w_cline dt w100 ex-h animated slideInDown animated-fast'><span class='fl cn muted'>Next Interest Payout</span><span class='fr cn t-6'>1/1/2020</span></div>")
         End Select
