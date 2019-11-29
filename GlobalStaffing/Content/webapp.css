@@ -853,7 +853,8 @@ a.usrGC_stat:before {left:5px;}
 .w_cline.centerBig { border-bottom: none; margin-bottom: 13px; }
 .w_cline.centerBig .w_c_blnc { margin: 0 auto; text-align: center; display: table; font-size:13px; line-height:13px; margin-bottom:6px;}
 .w_cline.centerBig .w_c_curr { margin: 0 auto; text-align: center; display: table; font-size: 25px; line-height: 25px; }
-.w_clineExpand {position:relative; width:100%; display:block; height:1px;}
+.w_clineDbl .w_cline.centerBig .w_c_curr { font-size:23px;}
+.w_clineExpand { position: relative; width: 100%; display: block; height: 1px; }
 .w_clineExpand span { display: block; position: absolute; top: -33px; left: calc(50% - 35px); width: 70px; height: 16px; font-size: 11px; line-height: 16px; background: #ececec; border-radius: 50px; text-align: center; cursor: pointer; user-select:none; }
 .w_clineExpand span:hover { background: #e4e4e4; }
 .w_cline.ex-h {display:none;}
