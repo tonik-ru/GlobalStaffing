@@ -369,7 +369,7 @@ Public Class Transactions
                         End If
                     End If
 
-                    Dim ExchangeID As TokensExchangeService.Exchange = Common.ConvertInteger(R("withdrawExchangeID"))
+                    Dim ExchangeID As ExchangeService.Exchange = Common.ConvertInteger(R("withdrawExchangeID"))
                     Dim openSendWyre As String = ""
 
                     If inputNeeded = False AndAlso Val(R("timeToComplete").ToString) > 0 Then
@@ -403,7 +403,7 @@ Public Class Transactions
                                     End If
                                 End If
 
-                                If (ExchangeID = TokensExchangeService.Exchange.SendWyre OrElse ExchangeID = TokensExchangeService.Exchange.SendWyreExternal) Then
+                                If (ExchangeID = ExchangeService.Exchange.SendWyre OrElse ExchangeID = ExchangeService.Exchange.SendWyreExternal) Then
                                     openSendWyre = R("exchangeTicketID").ToString
                                 End If
                         End Select
@@ -655,7 +655,7 @@ Public Class Transactions
                     Case "cancelInvoiceID"
                         Controls.Clear()
                         Response.Clear()
-                        Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
+                        Dim ec As New ExchangeService.TokensExchangeServiceClient()
                         ec.CancelTask(Request.Params("ticketID"))
                     Case "missingTransactions"
                         Controls.Clear()
@@ -674,7 +674,7 @@ Public Class Transactions
                             Throw New Exception("ID is required")
                         End If
 
-                        Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
+                        Dim ec As New ExchangeService.TokensExchangeServiceClient()
                         Dim status = ec.GetExchangeTaskStatus(Request.Params("transferID"))
                         Dim ID As String = status.WithdrawalToBank.ExchangeWithdrawId
 

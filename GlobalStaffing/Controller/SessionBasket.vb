@@ -637,7 +637,7 @@ Public Class SessionBasket
         Web.HttpContext.Current.Items("ExchangeBankAccounts") = Nothing
     End Sub
 
-    Public Shared Function ExchangeBankAccounts(ExchangeID As TokensExchangeService.Exchange, APIKey As String, SecretID As String, Proxy As String) As List(Of DataItem)
+    Public Shared Function ExchangeBankAccounts(ExchangeID As ExchangeService.Exchange, APIKey As String, SecretID As String, Proxy As String) As List(Of DataItem)
         Dim id As Integer = CurrentVisitor()?.ActiveCustomer?.ID
 
         If id <= 0 Then
@@ -665,7 +665,7 @@ Public Class SessionBasket
                 Try
                     accounts = New List(Of DataItem)
 
-                    If ExchangeID = TokensExchangeService.Exchange.SendWyreExternal Then
+                    If ExchangeID = ExchangeService.Exchange.SendWyreExternal Then
                         Dim CN As SqlConnection = SessionBasket.CN
                         Dim DT As DataTable
                         Using CN
@@ -723,15 +723,15 @@ Public Class SessionBasket
                             secretKey = SecretID
                         End If
 
-                        Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
-                        Dim res As TokensExchangeService.ListBankAccountsResult = ec.ListBankAccounts(New TokensExchangeService.ListBankAccountsRequest _
+                        Dim ec As New ExchangeService.TokensExchangeServiceClient()
+                        Dim res As ExchangeService.ListBankAccountsResult = ec.ListBankAccounts(New ExchangeService.ListBankAccountsRequest _
                                                                                                 With {.Exchange = ExchangeID,
-                                                                                                      .ExchangeApi = New TokensExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey},
-                                                                                                      .Proxy = New TokensExchangeService.ProxyAccount With {.RawData = Proxy}
+                                                                                                      .ExchangeApi = New ExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey},
+                                                                                                      .Proxy = New ExchangeService.ProxyAccount With {.RawData = Proxy}
                                                                                                 })
 
 
-                        For Each a As TokensExchangeService.BankAccount In res.Accounts
+                        For Each a As ExchangeService.BankAccount In res.Accounts
                             accounts.Add(New DataItem With {.Value3 = 2,
                                                     .ID = a.Id,
                                                     .Value = If(a.Status.ToString.ToLower <> "active", "( " & a.Status & ") ", "") & a.Name,
@@ -828,14 +828,14 @@ Public Class SessionBasket
                             .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
                         Dim secretKey As String = vault.GetString(0, New VaultClient.StorageKey(SecretID))
-                        Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
-                        Dim res As TokensExchangeService.GetBalancesResult = ec.GetBalances(New TokensExchangeService.GetBalancesRequest _
-                                                                                                With {.Exchange = TokensExchangeService.Exchange.Coinbase,
-                                                                                                      .ExchangeApi = New TokensExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey},
-                                                                                                      .Proxy = New TokensExchangeService.ProxyAccount With {.RawData = Proxy}
+                        Dim ec As New ExchangeService.TokensExchangeServiceClient()
+                        Dim res As ExchangeService.GetBalancesResult = ec.GetBalances(New ExchangeService.GetBalancesRequest _
+                                                                                                With {.Exchange = ExchangeService.Exchange.Coinbase,
+                                                                                                      .ExchangeApi = New ExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey},
+                                                                                                      .Proxy = New ExchangeService.ProxyAccount With {.RawData = Proxy}
                                                                                                 })
 
-                        For Each a As TokensExchangeService.BalanceInfo In res.Balances
+                        For Each a As ExchangeService.BalanceInfo In res.Balances
                             rows = DT.Select("source=" & If(a.Asset = "USD", "1", "2"))
                             pending = 0
                             If rows.Count > 0 Then pending = rows(0)("amount")
@@ -1444,7 +1444,7 @@ Public Class SessionBasket
                 cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                 Try
-                    Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
+                    Dim ec As New ExchangeService.TokensExchangeServiceClient()
                     output = New Dictionary(Of String, Decimal)
 
                     For Each item In ec.GetChangeBalances
@@ -1474,8 +1474,8 @@ Public Class SessionBasket
     End Function
 
     Public Shared Function RefreshProxyList() As Boolean
-        Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
-        Dim res As TokensExchangeService.ListCarouselAccountsResult = ec.ListCarouselAccounts
+        Dim ec As New ExchangeService.TokensExchangeServiceClient()
+        Dim res As ExchangeService.ListCarouselAccountsResult = ec.ListCarouselAccounts
 
         Dim list As String = Join(res.Accounts.Select(Function(x) x.Proxy.RawData & "!" & x.Id).ToArray, ",")
 

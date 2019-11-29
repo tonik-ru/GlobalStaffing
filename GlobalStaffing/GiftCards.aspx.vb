@@ -270,7 +270,7 @@ Public Class GiftCards
         'If T.ReplenishAmount > 0 Then params.Add(New SqlParameter("@replenishAmountFiat", T.ReplenishAmount))  'REPLENISHMENT
 
 
-        Dim client As New TokensExchangeService.TokensExchangeServiceClient
+        Dim client As New ExchangeService.TokensExchangeServiceClient
         Dim res As DateTime = client.GetEstimatedFinishDate(Request.Params("hTotal"), 1) 'TOTAL 
         Dim span As New TimeSpan(res.Ticks)
         span = span.Subtract(New TimeSpan(Now.Ticks))
@@ -433,7 +433,7 @@ Public Class GiftCards
                 End Select
             End If
 
-            Dim ExchangeID As TokensExchangeService.Exchange = Common.ConvertInteger(R("withdrawExchangeID"))
+            Dim ExchangeID As ExchangeService.Exchange = Common.ConvertInteger(R("withdrawExchangeID"))
 
             html.Append("<div class='usrGCBox " & cardStatus & " " & archived & "' data-id=""spanC" & card.name & """>")
             html.Append("   <div class='usrGCInnr'>")

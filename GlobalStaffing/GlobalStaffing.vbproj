@@ -19,12 +19,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -182,37 +179,37 @@
     <Import Include="System.Web.UI.HtmlControls" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Connected Services\TokensExchangeService\GlobalStaffing.TokensExchangeService.GetBalancesResult.datasource">
+    <Content Include="Connected Services\ExchangeService\GlobalStaffing.TokensExchangeService.GetBalancesResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Content>
-    <Content Include="Connected Services\TokensExchangeService\GlobalStaffing.TokensExchangeService.CreateExchangeTaskResult.datasource">
+    <Content Include="Connected Services\ExchangeService\GlobalStaffing.TokensExchangeService.CreateExchangeTaskResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Content>
-    <Content Include="Connected Services\TokensExchangeService\GlobalStaffing.TokensExchangeService.ExchangeTaskStatus.datasource">
+    <Content Include="Connected Services\ExchangeService\GlobalStaffing.TokensExchangeService.ExchangeTaskStatus.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Content>
-    <Content Include="Connected Services\TokensExchangeService\GlobalStaffing.TokensExchangeService.ListBankAccountsResult.datasource">
+    <Content Include="Connected Services\ExchangeService\GlobalStaffing.TokensExchangeService.ListBankAccountsResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Content>
-    <Content Include="Connected Services\TokensExchangeService\GlobalStaffing.TokensExchangeService.GetBalancesResult.datasource">
+    <Content Include="Connected Services\ExchangeService\GlobalStaffing.TokensExchangeService.GetBalancesResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Content>
-    <None Include="Connected Services\TokensExchangeService\configuration91.svcinfo" />
-    <None Include="Connected Services\TokensExchangeService\configuration.svcinfo" />
-    <None Include="Connected Services\TokensExchangeService\item3.xsd">
+    <None Include="Connected Services\ExchangeService\configuration91.svcinfo" />
+    <None Include="Connected Services\ExchangeService\configuration.svcinfo" />
+    <None Include="Connected Services\ExchangeService\item3.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\TokensExchangeService\item31.xsd">
+    <None Include="Connected Services\ExchangeService\item31.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\TokensExchangeService\item32.xsd">
+    <None Include="Connected Services\ExchangeService\item32.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\TokensExchangeService\Reference.svcmap">
+    <None Include="Connected Services\ExchangeService\Reference.svcmap">
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.vb</LastGenOutput>
     </None>
-    <None Include="Connected Services\TokensExchangeService\item1.disco" />
+    <None Include="Connected Services\ExchangeService\item1.disco" />
     <Content Include="Contact.aspx" />
     <Content Include="Content\animate.css" />
     <Content Include="Content\icons\close-white.svg" />
@@ -278,7 +275,7 @@
     <Content Include="My Project\DataSources\GlobalStaffingCrypto.ExchangeService.CreateExchangeTaskResult.datasource" />
     <Content Include="My Project\DataSources\GlobalStaffingCrypto.ExchangeService.ExchangeTaskStatus.datasource" />
     <Content Include="My Project\DataSources\GlobalStaffingCrypto.ExchangeService.ListBankAccountsResult.datasource" />
-    <None Include="Connected Services\TokensExchangeService\TokensExchangeService1.wsdl" />
+    <None Include="Connected Services\ExchangeService\TokensExchangeService1.wsdl" />
     <None Include="My Project\PublishProfiles\FolderProfile.pubxml" />
     <None Include="Scripts\jquery-3.3.1.intellisense.js" />
     <Content Include="Scripts\bootstrap.js" />
@@ -316,7 +313,7 @@
     <Content Include="Bundle.config" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Connected Services\TokensExchangeService\Reference.vb">
+    <Compile Include="Connected Services\ExchangeService\Reference.vb">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
       <DependentUpon>Reference.svcmap</DependentUpon>
@@ -583,7 +580,7 @@
     <WCFMetadata Include="Connected Services\" />
   </ItemGroup>
   <ItemGroup>
-    <WCFMetadataStorage Include="Connected Services\TokensExchangeService\" />
+    <WCFMetadataStorage Include="Connected Services\ExchangeService\" />
   </ItemGroup>
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>

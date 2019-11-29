@@ -162,7 +162,7 @@ Public Class Wallets
             params.Add(New SqlParameter("@transactionSpeeed", 0))
 
 
-            Dim client As New TokensExchangeService.TokensExchangeServiceClient
+            Dim client As New ExchangeService.TokensExchangeServiceClient
             Dim res As DateTime = client.GetEstimatedFinishDate(amount, 1)
             Dim span As New TimeSpan(res.Ticks)
             span = span.Subtract(New TimeSpan(Now.Ticks))

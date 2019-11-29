@@ -14,7 +14,7 @@ Option Explicit On
 Imports System
 Imports System.Runtime.Serialization
 
-Namespace TokensExchangeService
+Namespace ExchangeService
     
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -28,7 +28,7 @@ Namespace TokensExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private AddressesField() As TokensExchangeService.AddressInfo
+        Private AddressesField() As ExchangeService.AddressInfo
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private AmountField As Decimal
@@ -37,10 +37,10 @@ Namespace TokensExchangeService
         Private BankAccountIdField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private BankExchangeField As TokensExchangeService.Exchange
+        Private BankExchangeField As ExchangeService.Exchange
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private BankExchangeInfoField As TokensExchangeService.ExchangeApi
+        Private BankExchangeInfoField As ExchangeService.ExchangeApi
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ChangeAddressField As String
@@ -55,10 +55,10 @@ Namespace TokensExchangeService
         Private EthReplenishmentVolumeField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ExchangeField As TokensExchangeService.Exchange
+        Private ExchangeField As ExchangeService.Exchange
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ExchangeAccountToUseField As TokensExchangeService.ExchangeAccountUseType
+        Private ExchangeAccountToUseField As ExchangeService.ExchangeAccountUseType
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ExchangeApiKeyField As String
@@ -67,43 +67,43 @@ Namespace TokensExchangeService
         Private ExchangeApiSecretField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ExchangeProxyField As TokensExchangeService.ProxyAccount
+        Private ExchangeProxyField As ExchangeService.ProxyAccount
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ExchangeRuleField As TokensExchangeService.ExchangeRule
+        Private ExchangeRuleField As ExchangeService.ExchangeRule
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private FromAddressField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private InputCoinField As TokensExchangeService.Asset
+        Private InputCoinField As ExchangeService.Asset
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private InputContractAddressField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private IntermediateWalletsField() As TokensExchangeService.WalletAccount
+        Private IntermediateWalletsField() As ExchangeService.WalletAccount
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private OutputAmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private OutputCoinField As TokensExchangeService.Asset
+        Private OutputCoinField As ExchangeService.Asset
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private OutputContractAddressField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ReplenishmentWalletField As TokensExchangeService.WalletAccount
+        Private ReplenishmentWalletField As ExchangeService.WalletAccount
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private SendWyreBankPaymentMethodField As TokensExchangeService.BankPaymentMethodInfo
+        Private SendWyreBankPaymentMethodField As ExchangeService.BankPaymentMethodInfo
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ToAddressField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private UrgencyField As TokensExchangeService.ExchangeUrgency
+        Private UrgencyField As ExchangeService.ExchangeUrgency
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private WalletPrivateKeyField As String
@@ -115,7 +115,7 @@ Namespace TokensExchangeService
         Private WithdrawToBankField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private WithdrawToBankProxyField As TokensExchangeService.ProxyAccount
+        Private WithdrawToBankProxyField As ExchangeService.ProxyAccount
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private WithdrawalsCountField As Integer
@@ -131,7 +131,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Addresses() As TokensExchangeService.AddressInfo()
+        Public Property Addresses() As ExchangeService.AddressInfo()
             Get
                 Return Me.AddressesField
             End Get
@@ -170,7 +170,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property BankExchange() As TokensExchangeService.Exchange
+        Public Property BankExchange() As ExchangeService.Exchange
             Get
                 Return Me.BankExchangeField
             End Get
@@ -183,7 +183,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property BankExchangeInfo() As TokensExchangeService.ExchangeApi
+        Public Property BankExchangeInfo() As ExchangeService.ExchangeApi
             Get
                 Return Me.BankExchangeInfoField
             End Get
@@ -248,7 +248,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Exchange() As TokensExchangeService.Exchange
+        Public Property Exchange() As ExchangeService.Exchange
             Get
                 Return Me.ExchangeField
             End Get
@@ -261,7 +261,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property ExchangeAccountToUse() As TokensExchangeService.ExchangeAccountUseType
+        Public Property ExchangeAccountToUse() As ExchangeService.ExchangeAccountUseType
             Get
                 Return Me.ExchangeAccountToUseField
             End Get
@@ -300,7 +300,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property ExchangeProxy() As TokensExchangeService.ProxyAccount
+        Public Property ExchangeProxy() As ExchangeService.ProxyAccount
             Get
                 Return Me.ExchangeProxyField
             End Get
@@ -313,7 +313,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property ExchangeRule() As TokensExchangeService.ExchangeRule
+        Public Property ExchangeRule() As ExchangeService.ExchangeRule
             Get
                 Return Me.ExchangeRuleField
             End Get
@@ -339,7 +339,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property InputCoin() As TokensExchangeService.Asset
+        Public Property InputCoin() As ExchangeService.Asset
             Get
                 Return Me.InputCoinField
             End Get
@@ -365,7 +365,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property IntermediateWallets() As TokensExchangeService.WalletAccount()
+        Public Property IntermediateWallets() As ExchangeService.WalletAccount()
             Get
                 Return Me.IntermediateWalletsField
             End Get
@@ -391,7 +391,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property OutputCoin() As TokensExchangeService.Asset
+        Public Property OutputCoin() As ExchangeService.Asset
             Get
                 Return Me.OutputCoinField
             End Get
@@ -417,7 +417,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property ReplenishmentWallet() As TokensExchangeService.WalletAccount
+        Public Property ReplenishmentWallet() As ExchangeService.WalletAccount
             Get
                 Return Me.ReplenishmentWalletField
             End Get
@@ -430,7 +430,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property SendWyreBankPaymentMethod() As TokensExchangeService.BankPaymentMethodInfo
+        Public Property SendWyreBankPaymentMethod() As ExchangeService.BankPaymentMethodInfo
             Get
                 Return Me.SendWyreBankPaymentMethodField
             End Get
@@ -456,7 +456,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Urgency() As TokensExchangeService.ExchangeUrgency
+        Public Property Urgency() As ExchangeService.ExchangeUrgency
             Get
                 Return Me.UrgencyField
             End Get
@@ -508,7 +508,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property WithdrawToBankProxy() As TokensExchangeService.ProxyAccount
+        Public Property WithdrawToBankProxy() As ExchangeService.ProxyAccount
             Get
                 Return Me.WithdrawToBankProxyField
             End Get
@@ -874,7 +874,7 @@ Namespace TokensExchangeService
         Private AccountNumberField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private AccountTypeField As TokensExchangeService.BankAccountType
+        Private AccountTypeField As ExchangeService.BankAccountType
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private BeneficiaryAddressField As String
@@ -904,7 +904,7 @@ Namespace TokensExchangeService
         Private BeneficiaryPhoneNumberField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private BeneficiaryTypeField As TokensExchangeService.BeneficiaryType
+        Private BeneficiaryTypeField As ExchangeService.BeneficiaryType
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private CountryField As String
@@ -951,7 +951,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property AccountType() As TokensExchangeService.BankAccountType
+        Public Property AccountType() As ExchangeService.BankAccountType
             Get
                 Return Me.AccountTypeField
             End Get
@@ -1081,7 +1081,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property BeneficiaryType() As TokensExchangeService.BeneficiaryType
+        Public Property BeneficiaryType() As ExchangeService.BeneficiaryType
             Get
                 Return Me.BeneficiaryTypeField
             End Get
@@ -1455,28 +1455,28 @@ Namespace TokensExchangeService
         Private ProcessedAmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ResumeWaitForField As TokensExchangeService.ResumeWaitFor
+        Private ResumeWaitForField As ExchangeService.ResumeWaitFor
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private SentAmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private StateField As TokensExchangeService.ExchangeTaskState
+        Private StateField As ExchangeService.ExchangeTaskState
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private TransactionsField() As TokensExchangeService.TransactionInfo
+        Private TransactionsField() As ExchangeService.TransactionInfo
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private WalletTxIdField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private WithdrawalField As TokensExchangeService.WithdrawInfo
+        Private WithdrawalField As ExchangeService.WithdrawInfo
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private WithdrawalToBankField As TokensExchangeService.WithdrawInfo
+        Private WithdrawalToBankField As ExchangeService.WithdrawInfo
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private WithdrawalsField() As TokensExchangeService.WithdrawInfo
+        Private WithdrawalsField() As ExchangeService.WithdrawInfo
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -1593,7 +1593,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property ResumeWaitFor() As TokensExchangeService.ResumeWaitFor
+        Public Property ResumeWaitFor() As ExchangeService.ResumeWaitFor
             Get
                 Return Me.ResumeWaitForField
             End Get
@@ -1619,7 +1619,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property State() As TokensExchangeService.ExchangeTaskState
+        Public Property State() As ExchangeService.ExchangeTaskState
             Get
                 Return Me.StateField
             End Get
@@ -1632,7 +1632,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Transactions() As TokensExchangeService.TransactionInfo()
+        Public Property Transactions() As ExchangeService.TransactionInfo()
             Get
                 Return Me.TransactionsField
             End Get
@@ -1658,7 +1658,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Withdrawal() As TokensExchangeService.WithdrawInfo
+        Public Property Withdrawal() As ExchangeService.WithdrawInfo
             Get
                 Return Me.WithdrawalField
             End Get
@@ -1671,7 +1671,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property WithdrawalToBank() As TokensExchangeService.WithdrawInfo
+        Public Property WithdrawalToBank() As ExchangeService.WithdrawInfo
             Get
                 Return Me.WithdrawalToBankField
             End Get
@@ -1684,7 +1684,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Withdrawals() As TokensExchangeService.WithdrawInfo()
+        Public Property Withdrawals() As ExchangeService.WithdrawInfo()
             Get
                 Return Me.WithdrawalsField
             End Get
@@ -1742,7 +1742,7 @@ Namespace TokensExchangeService
         Private TxIdField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private WithdrawStatusField As TokensExchangeService.WithdrawStatus
+        Private WithdrawStatusField As ExchangeService.WithdrawStatus
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -1859,7 +1859,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property WithdrawStatus() As TokensExchangeService.WithdrawStatus
+        Public Property WithdrawStatus() As ExchangeService.WithdrawStatus
             Get
                 Return Me.WithdrawStatusField
             End Get
@@ -2126,13 +2126,13 @@ Namespace TokensExchangeService
         Private AccountIdField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ExchangeField As TokensExchangeService.Exchange
+        Private ExchangeField As ExchangeService.Exchange
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ExchangeApiField As TokensExchangeService.ExchangeApi
+        Private ExchangeApiField As ExchangeService.ExchangeApi
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ProxyField As TokensExchangeService.ProxyAccount
+        Private ProxyField As ExchangeService.ProxyAccount
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -2158,7 +2158,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Exchange() As TokensExchangeService.Exchange
+        Public Property Exchange() As ExchangeService.Exchange
             Get
                 Return Me.ExchangeField
             End Get
@@ -2171,7 +2171,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property ExchangeApi() As TokensExchangeService.ExchangeApi
+        Public Property ExchangeApi() As ExchangeService.ExchangeApi
             Get
                 Return Me.ExchangeApiField
             End Get
@@ -2184,7 +2184,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Proxy() As TokensExchangeService.ProxyAccount
+        Public Property Proxy() As ExchangeService.ProxyAccount
             Get
                 Return Me.ProxyField
             End Get
@@ -2218,7 +2218,7 @@ Namespace TokensExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private AccountsField() As TokensExchangeService.BankAccount
+        Private AccountsField() As ExchangeService.BankAccount
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -2231,7 +2231,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Accounts() As TokensExchangeService.BankAccount()
+        Public Property Accounts() As ExchangeService.BankAccount()
             Get
                 Return Me.AccountsField
             End Get
@@ -2344,13 +2344,13 @@ Namespace TokensExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ExchangeField As TokensExchangeService.Exchange
+        Private ExchangeField As ExchangeService.Exchange
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ExchangeApiField As TokensExchangeService.ExchangeApi
+        Private ExchangeApiField As ExchangeService.ExchangeApi
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ProxyField As TokensExchangeService.ProxyAccount
+        Private ProxyField As ExchangeService.ProxyAccount
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -2363,7 +2363,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Exchange() As TokensExchangeService.Exchange
+        Public Property Exchange() As ExchangeService.Exchange
             Get
                 Return Me.ExchangeField
             End Get
@@ -2376,7 +2376,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property ExchangeApi() As TokensExchangeService.ExchangeApi
+        Public Property ExchangeApi() As ExchangeService.ExchangeApi
             Get
                 Return Me.ExchangeApiField
             End Get
@@ -2389,7 +2389,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Proxy() As TokensExchangeService.ProxyAccount
+        Public Property Proxy() As ExchangeService.ProxyAccount
             Get
                 Return Me.ProxyField
             End Get
@@ -2423,7 +2423,7 @@ Namespace TokensExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private BalancesField() As TokensExchangeService.BalanceInfo
+        Private BalancesField() As ExchangeService.BalanceInfo
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -2436,7 +2436,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Balances() As TokensExchangeService.BalanceInfo()
+        Public Property Balances() As ExchangeService.BalanceInfo()
             Get
                 Return Me.BalancesField
             End Get
@@ -2549,7 +2549,7 @@ Namespace TokensExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private AccountsField() As TokensExchangeService.BalanceAccountInfo
+        Private AccountsField() As ExchangeService.BalanceAccountInfo
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -2562,7 +2562,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Accounts() As TokensExchangeService.BalanceAccountInfo()
+        Public Property Accounts() As ExchangeService.BalanceAccountInfo()
             Get
                 Return Me.AccountsField
             End Get
@@ -2599,7 +2599,7 @@ Namespace TokensExchangeService
         Private ApiKeyField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private BalancesField() As TokensExchangeService.BalanceInfo
+        Private BalancesField() As ExchangeService.BalanceInfo
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private EmailField As String
@@ -2631,7 +2631,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Balances() As TokensExchangeService.BalanceInfo()
+        Public Property Balances() As ExchangeService.BalanceInfo()
             Get
                 Return Me.BalancesField
             End Get
@@ -2691,13 +2691,13 @@ Namespace TokensExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ExchangeAccountField As TokensExchangeService.ExchangeApi
+        Private ExchangeAccountField As ExchangeService.ExchangeApi
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private PaymentMethodField As TokensExchangeService.BankPaymentMethodInfo
+        Private PaymentMethodField As ExchangeService.BankPaymentMethodInfo
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ProxyField As TokensExchangeService.ProxyAccount
+        Private ProxyField As ExchangeService.ProxyAccount
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -2710,7 +2710,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property ExchangeAccount() As TokensExchangeService.ExchangeApi
+        Public Property ExchangeAccount() As ExchangeService.ExchangeApi
             Get
                 Return Me.ExchangeAccountField
             End Get
@@ -2723,7 +2723,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property PaymentMethod() As TokensExchangeService.BankPaymentMethodInfo
+        Public Property PaymentMethod() As ExchangeService.BankPaymentMethodInfo
             Get
                 Return Me.PaymentMethodField
             End Get
@@ -2736,7 +2736,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Proxy() As TokensExchangeService.ProxyAccount
+        Public Property Proxy() As ExchangeService.ProxyAccount
             Get
                 Return Me.ProxyField
             End Get
@@ -2770,7 +2770,7 @@ Namespace TokensExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private AccountsField() As TokensExchangeService.ExchangeAccountInfo
+        Private AccountsField() As ExchangeService.ExchangeAccountInfo
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -2783,7 +2783,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Accounts() As TokensExchangeService.ExchangeAccountInfo()
+        Public Property Accounts() As ExchangeService.ExchangeAccountInfo()
             Get
                 Return Me.AccountsField
             End Get
@@ -2829,7 +2829,7 @@ Namespace TokensExchangeService
         Private IsActiveField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ProxyField As TokensExchangeService.ProxyAccount
+        Private ProxyField As ExchangeService.ProxyAccount
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -2894,7 +2894,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Proxy() As TokensExchangeService.ProxyAccount
+        Public Property Proxy() As ExchangeService.ProxyAccount
             Get
                 Return Me.ProxyField
             End Get
@@ -2928,7 +2928,7 @@ Namespace TokensExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private AccountsField() As TokensExchangeService.ExchangeAccountInfo
+        Private AccountsField() As ExchangeService.ExchangeAccountInfo
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -2941,7 +2941,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Accounts() As TokensExchangeService.ExchangeAccountInfo()
+        Public Property Accounts() As ExchangeService.ExchangeAccountInfo()
             Get
                 Return Me.AccountsField
             End Get
@@ -3038,7 +3038,7 @@ Namespace TokensExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ItemsField() As TokensExchangeService.WithdrawFundsItem
+        Private ItemsField() As ExchangeService.WithdrawFundsItem
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -3051,7 +3051,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Items() As TokensExchangeService.WithdrawFundsItem()
+        Public Property Items() As ExchangeService.WithdrawFundsItem()
             Get
                 Return Me.ItemsField
             End Get
@@ -3088,10 +3088,10 @@ Namespace TokensExchangeService
         Private ApiKeyField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private AssetsField() As TokensExchangeService.WithdrawFundsAsset
+        Private AssetsField() As ExchangeService.WithdrawFundsAsset
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private IntermediateWalletsField() As TokensExchangeService.WalletAccount
+        Private IntermediateWalletsField() As ExchangeService.WalletAccount
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ToAddressField As String
@@ -3126,7 +3126,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Assets() As TokensExchangeService.WithdrawFundsAsset()
+        Public Property Assets() As ExchangeService.WithdrawFundsAsset()
             Get
                 Return Me.AssetsField
             End Get
@@ -3139,7 +3139,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property IntermediateWallets() As TokensExchangeService.WalletAccount()
+        Public Property IntermediateWallets() As ExchangeService.WalletAccount()
             Get
                 Return Me.IntermediateWalletsField
             End Get
@@ -3350,7 +3350,7 @@ Namespace TokensExchangeService
         Private BalanceField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ExchangeField As TokensExchangeService.Exchange
+        Private ExchangeField As ExchangeService.Exchange
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
         Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
@@ -3415,7 +3415,7 @@ Namespace TokensExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property Exchange() As TokensExchangeService.Exchange
+        Public Property Exchange() As ExchangeService.Exchange
             Get
                 Return Me.ExchangeField
             End Get
@@ -3485,74 +3485,74 @@ Namespace TokensExchangeService
     End Class
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0"),  _
-     System.ServiceModel.ServiceContractAttribute(ConfigurationName:="TokensExchangeService.ITokensExchangeService")>  _
+     System.ServiceModel.ServiceContractAttribute(ConfigurationName:="ExchangeService.ITokensExchangeService")>  _
     Public Interface ITokensExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/CreateExchangeTask", ReplyAction:="http://tempuri.org/ITokensExchangeService/CreateExchangeTaskResponse")>  _
-        Function CreateExchangeTask(ByVal req As TokensExchangeService.CreateExchangeTaskRequest) As TokensExchangeService.CreateExchangeTaskResult
+        Function CreateExchangeTask(ByVal req As ExchangeService.CreateExchangeTaskRequest) As ExchangeService.CreateExchangeTaskResult
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/CreateExchangeTask", ReplyAction:="http://tempuri.org/ITokensExchangeService/CreateExchangeTaskResponse")>  _
-        Function CreateExchangeTaskAsync(ByVal req As TokensExchangeService.CreateExchangeTaskRequest) As System.Threading.Tasks.Task(Of TokensExchangeService.CreateExchangeTaskResult)
+        Function CreateExchangeTaskAsync(ByVal req As ExchangeService.CreateExchangeTaskRequest) As System.Threading.Tasks.Task(Of ExchangeService.CreateExchangeTaskResult)
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatus", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusResponse")>  _
-        Function GetExchangeTaskStatus(ByVal exchangeTaskId As Integer) As TokensExchangeService.ExchangeTaskStatus
+        Function GetExchangeTaskStatus(ByVal exchangeTaskId As Integer) As ExchangeService.ExchangeTaskStatus
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatus", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusResponse")>  _
-        Function GetExchangeTaskStatusAsync(ByVal exchangeTaskId As Integer) As System.Threading.Tasks.Task(Of TokensExchangeService.ExchangeTaskStatus)
+        Function GetExchangeTaskStatusAsync(ByVal exchangeTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.ExchangeTaskStatus)
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetEstimatedFinishDate", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetEstimatedFinishDateResponse")>  _
-        Function GetEstimatedFinishDate(ByVal amount As Decimal, ByVal urgency As TokensExchangeService.ExchangeUrgency) As Date
+        Function GetEstimatedFinishDate(ByVal amount As Decimal, ByVal urgency As ExchangeService.ExchangeUrgency) As Date
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetEstimatedFinishDate", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetEstimatedFinishDateResponse")>  _
-        Function GetEstimatedFinishDateAsync(ByVal amount As Decimal, ByVal urgency As TokensExchangeService.ExchangeUrgency) As System.Threading.Tasks.Task(Of Date)
+        Function GetEstimatedFinishDateAsync(ByVal amount As Decimal, ByVal urgency As ExchangeService.ExchangeUrgency) As System.Threading.Tasks.Task(Of Date)
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ListBankAccounts", ReplyAction:="http://tempuri.org/ITokensExchangeService/ListBankAccountsResponse")>  _
-        Function ListBankAccounts(ByVal req As TokensExchangeService.ListBankAccountsRequest) As TokensExchangeService.ListBankAccountsResult
+        Function ListBankAccounts(ByVal req As ExchangeService.ListBankAccountsRequest) As ExchangeService.ListBankAccountsResult
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ListBankAccounts", ReplyAction:="http://tempuri.org/ITokensExchangeService/ListBankAccountsResponse")>  _
-        Function ListBankAccountsAsync(ByVal req As TokensExchangeService.ListBankAccountsRequest) As System.Threading.Tasks.Task(Of TokensExchangeService.ListBankAccountsResult)
+        Function ListBankAccountsAsync(ByVal req As ExchangeService.ListBankAccountsRequest) As System.Threading.Tasks.Task(Of ExchangeService.ListBankAccountsResult)
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetBalances", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetBalancesResponse")>  _
-        Function GetBalances(ByVal req As TokensExchangeService.GetBalancesRequest) As TokensExchangeService.GetBalancesResult
+        Function GetBalances(ByVal req As ExchangeService.GetBalancesRequest) As ExchangeService.GetBalancesResult
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetBalances", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetBalancesResponse")>  _
-        Function GetBalancesAsync(ByVal req As TokensExchangeService.GetBalancesRequest) As System.Threading.Tasks.Task(Of TokensExchangeService.GetBalancesResult)
+        Function GetBalancesAsync(ByVal req As ExchangeService.GetBalancesRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetBalancesResult)
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ListBinanceBalances", ReplyAction:="http://tempuri.org/ITokensExchangeService/ListBinanceBalancesResponse")>  _
-        Function ListBinanceBalances() As TokensExchangeService.ListBalancesResult
+        Function ListBinanceBalances() As ExchangeService.ListBalancesResult
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ListBinanceBalances", ReplyAction:="http://tempuri.org/ITokensExchangeService/ListBinanceBalancesResponse")>  _
-        Function ListBinanceBalancesAsync() As System.Threading.Tasks.Task(Of TokensExchangeService.ListBalancesResult)
+        Function ListBinanceBalancesAsync() As System.Threading.Tasks.Task(Of ExchangeService.ListBalancesResult)
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/CreateSendWyrePaymentMethod", ReplyAction:="http://tempuri.org/ITokensExchangeService/CreateSendWyrePaymentMethodResponse")>  _
-        Function CreateSendWyrePaymentMethod(ByVal req As TokensExchangeService.CreatePaymentMethodRequest) As TokensExchangeService.BankAccount
+        Function CreateSendWyrePaymentMethod(ByVal req As ExchangeService.CreatePaymentMethodRequest) As ExchangeService.BankAccount
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/CreateSendWyrePaymentMethod", ReplyAction:="http://tempuri.org/ITokensExchangeService/CreateSendWyrePaymentMethodResponse")>  _
-        Function CreateSendWyrePaymentMethodAsync(ByVal req As TokensExchangeService.CreatePaymentMethodRequest) As System.Threading.Tasks.Task(Of TokensExchangeService.BankAccount)
+        Function CreateSendWyrePaymentMethodAsync(ByVal req As ExchangeService.CreatePaymentMethodRequest) As System.Threading.Tasks.Task(Of ExchangeService.BankAccount)
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ListCarouselAccounts", ReplyAction:="http://tempuri.org/ITokensExchangeService/ListCarouselAccountsResponse")>  _
-        Function ListCarouselAccounts() As TokensExchangeService.ListCarouselAccountsResult
+        Function ListCarouselAccounts() As ExchangeService.ListCarouselAccountsResult
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ListCarouselAccounts", ReplyAction:="http://tempuri.org/ITokensExchangeService/ListCarouselAccountsResponse")>  _
-        Function ListCarouselAccountsAsync() As System.Threading.Tasks.Task(Of TokensExchangeService.ListCarouselAccountsResult)
+        Function ListCarouselAccountsAsync() As System.Threading.Tasks.Task(Of ExchangeService.ListCarouselAccountsResult)
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/UpdateCarouselAccounts", ReplyAction:="http://tempuri.org/ITokensExchangeService/UpdateCarouselAccountsResponse")>  _
-        Sub UpdateCarouselAccounts(ByVal req As TokensExchangeService.UpdateCarouselAccountsRequest)
+        Sub UpdateCarouselAccounts(ByVal req As ExchangeService.UpdateCarouselAccountsRequest)
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/UpdateCarouselAccounts", ReplyAction:="http://tempuri.org/ITokensExchangeService/UpdateCarouselAccountsResponse")>  _
-        Function UpdateCarouselAccountsAsync(ByVal req As TokensExchangeService.UpdateCarouselAccountsRequest) As System.Threading.Tasks.Task
+        Function UpdateCarouselAccountsAsync(ByVal req As ExchangeService.UpdateCarouselAccountsRequest) As System.Threading.Tasks.Task
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ResumeExchangeTask", ReplyAction:="http://tempuri.org/ITokensExchangeService/ResumeExchangeTaskResponse")>  _
-        Sub ResumeExchangeTask(ByVal req As TokensExchangeService.ResumeTaskRequest)
+        Sub ResumeExchangeTask(ByVal req As ExchangeService.ResumeTaskRequest)
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ResumeExchangeTask", ReplyAction:="http://tempuri.org/ITokensExchangeService/ResumeExchangeTaskResponse")>  _
-        Function ResumeExchangeTaskAsync(ByVal req As TokensExchangeService.ResumeTaskRequest) As System.Threading.Tasks.Task
+        Function ResumeExchangeTaskAsync(ByVal req As ExchangeService.ResumeTaskRequest) As System.Threading.Tasks.Task
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/WithdrawFunds", ReplyAction:="http://tempuri.org/ITokensExchangeService/WithdrawFundsResponse")>  _
-        Function WithdrawFunds(ByVal req As TokensExchangeService.WithdrawFundsRequest) As TokensExchangeService.WithdrawFundsResult()
+        Function WithdrawFunds(ByVal req As ExchangeService.WithdrawFundsRequest) As ExchangeService.WithdrawFundsResult()
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/WithdrawFunds", ReplyAction:="http://tempuri.org/ITokensExchangeService/WithdrawFundsResponse")>  _
-        Function WithdrawFundsAsync(ByVal req As TokensExchangeService.WithdrawFundsRequest) As System.Threading.Tasks.Task(Of TokensExchangeService.WithdrawFundsResult())
+        Function WithdrawFundsAsync(ByVal req As ExchangeService.WithdrawFundsRequest) As System.Threading.Tasks.Task(Of ExchangeService.WithdrawFundsResult())
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/FindTaskByRefundTransactionId", ReplyAction:="http://tempuri.org/ITokensExchangeService/FindTaskByRefundTransactionIdResponse")>  _
         Function FindTaskByRefundTransactionId(ByVal transactionId As String) As System.Nullable(Of Integer)
@@ -3561,16 +3561,16 @@ Namespace TokensExchangeService
         Function FindTaskByRefundTransactionIdAsync(ByVal transactionId As String) As System.Threading.Tasks.Task(Of System.Nullable(Of Integer))
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetChangeBalances", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetChangeBalancesResponse")>  _
-        Function GetChangeBalances() As TokensExchangeService.ChangeBalance()
+        Function GetChangeBalances() As ExchangeService.ChangeBalance()
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetChangeBalances", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetChangeBalancesResponse")>  _
-        Function GetChangeBalancesAsync() As System.Threading.Tasks.Task(Of TokensExchangeService.ChangeBalance())
+        Function GetChangeBalancesAsync() As System.Threading.Tasks.Task(Of ExchangeService.ChangeBalance())
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ForceWithdrawChange", ReplyAction:="http://tempuri.org/ITokensExchangeService/ForceWithdrawChangeResponse")>  _
-        Function ForceWithdrawChange(ByVal changeAddress As String) As TokensExchangeService.ForceWithdrawChangeResult
+        Function ForceWithdrawChange(ByVal changeAddress As String) As ExchangeService.ForceWithdrawChangeResult
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ForceWithdrawChange", ReplyAction:="http://tempuri.org/ITokensExchangeService/ForceWithdrawChangeResponse")>  _
-        Function ForceWithdrawChangeAsync(ByVal changeAddress As String) As System.Threading.Tasks.Task(Of TokensExchangeService.ForceWithdrawChangeResult)
+        Function ForceWithdrawChangeAsync(ByVal changeAddress As String) As System.Threading.Tasks.Task(Of ExchangeService.ForceWithdrawChangeResult)
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/CancelTask", ReplyAction:="http://tempuri.org/ITokensExchangeService/CancelTaskResponse")>  _
         Sub CancelTask(ByVal exchangeTaskId As Integer)
@@ -3581,14 +3581,14 @@ Namespace TokensExchangeService
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
     Public Interface ITokensExchangeServiceChannel
-        Inherits TokensExchangeService.ITokensExchangeService, System.ServiceModel.IClientChannel
+        Inherits ExchangeService.ITokensExchangeService, System.ServiceModel.IClientChannel
     End Interface
     
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
     Partial Public Class TokensExchangeServiceClient
-        Inherits System.ServiceModel.ClientBase(Of TokensExchangeService.ITokensExchangeService)
-        Implements TokensExchangeService.ITokensExchangeService
+        Inherits System.ServiceModel.ClientBase(Of ExchangeService.ITokensExchangeService)
+        Implements ExchangeService.ITokensExchangeService
         
         Public Sub New()
             MyBase.New
@@ -3610,123 +3610,123 @@ Namespace TokensExchangeService
             MyBase.New(binding, remoteAddress)
         End Sub
         
-        Public Function CreateExchangeTask(ByVal req As TokensExchangeService.CreateExchangeTaskRequest) As TokensExchangeService.CreateExchangeTaskResult Implements TokensExchangeService.ITokensExchangeService.CreateExchangeTask
+        Public Function CreateExchangeTask(ByVal req As ExchangeService.CreateExchangeTaskRequest) As ExchangeService.CreateExchangeTaskResult Implements ExchangeService.ITokensExchangeService.CreateExchangeTask
             Return MyBase.Channel.CreateExchangeTask(req)
         End Function
         
-        Public Function CreateExchangeTaskAsync(ByVal req As TokensExchangeService.CreateExchangeTaskRequest) As System.Threading.Tasks.Task(Of TokensExchangeService.CreateExchangeTaskResult) Implements TokensExchangeService.ITokensExchangeService.CreateExchangeTaskAsync
+        Public Function CreateExchangeTaskAsync(ByVal req As ExchangeService.CreateExchangeTaskRequest) As System.Threading.Tasks.Task(Of ExchangeService.CreateExchangeTaskResult) Implements ExchangeService.ITokensExchangeService.CreateExchangeTaskAsync
             Return MyBase.Channel.CreateExchangeTaskAsync(req)
         End Function
         
-        Public Function GetExchangeTaskStatus(ByVal exchangeTaskId As Integer) As TokensExchangeService.ExchangeTaskStatus Implements TokensExchangeService.ITokensExchangeService.GetExchangeTaskStatus
+        Public Function GetExchangeTaskStatus(ByVal exchangeTaskId As Integer) As ExchangeService.ExchangeTaskStatus Implements ExchangeService.ITokensExchangeService.GetExchangeTaskStatus
             Return MyBase.Channel.GetExchangeTaskStatus(exchangeTaskId)
         End Function
         
-        Public Function GetExchangeTaskStatusAsync(ByVal exchangeTaskId As Integer) As System.Threading.Tasks.Task(Of TokensExchangeService.ExchangeTaskStatus) Implements TokensExchangeService.ITokensExchangeService.GetExchangeTaskStatusAsync
+        Public Function GetExchangeTaskStatusAsync(ByVal exchangeTaskId As Integer) As System.Threading.Tasks.Task(Of ExchangeService.ExchangeTaskStatus) Implements ExchangeService.ITokensExchangeService.GetExchangeTaskStatusAsync
             Return MyBase.Channel.GetExchangeTaskStatusAsync(exchangeTaskId)
         End Function
         
-        Public Function GetEstimatedFinishDate(ByVal amount As Decimal, ByVal urgency As TokensExchangeService.ExchangeUrgency) As Date Implements TokensExchangeService.ITokensExchangeService.GetEstimatedFinishDate
+        Public Function GetEstimatedFinishDate(ByVal amount As Decimal, ByVal urgency As ExchangeService.ExchangeUrgency) As Date Implements ExchangeService.ITokensExchangeService.GetEstimatedFinishDate
             Return MyBase.Channel.GetEstimatedFinishDate(amount, urgency)
         End Function
         
-        Public Function GetEstimatedFinishDateAsync(ByVal amount As Decimal, ByVal urgency As TokensExchangeService.ExchangeUrgency) As System.Threading.Tasks.Task(Of Date) Implements TokensExchangeService.ITokensExchangeService.GetEstimatedFinishDateAsync
+        Public Function GetEstimatedFinishDateAsync(ByVal amount As Decimal, ByVal urgency As ExchangeService.ExchangeUrgency) As System.Threading.Tasks.Task(Of Date) Implements ExchangeService.ITokensExchangeService.GetEstimatedFinishDateAsync
             Return MyBase.Channel.GetEstimatedFinishDateAsync(amount, urgency)
         End Function
         
-        Public Function ListBankAccounts(ByVal req As TokensExchangeService.ListBankAccountsRequest) As TokensExchangeService.ListBankAccountsResult Implements TokensExchangeService.ITokensExchangeService.ListBankAccounts
+        Public Function ListBankAccounts(ByVal req As ExchangeService.ListBankAccountsRequest) As ExchangeService.ListBankAccountsResult Implements ExchangeService.ITokensExchangeService.ListBankAccounts
             Return MyBase.Channel.ListBankAccounts(req)
         End Function
         
-        Public Function ListBankAccountsAsync(ByVal req As TokensExchangeService.ListBankAccountsRequest) As System.Threading.Tasks.Task(Of TokensExchangeService.ListBankAccountsResult) Implements TokensExchangeService.ITokensExchangeService.ListBankAccountsAsync
+        Public Function ListBankAccountsAsync(ByVal req As ExchangeService.ListBankAccountsRequest) As System.Threading.Tasks.Task(Of ExchangeService.ListBankAccountsResult) Implements ExchangeService.ITokensExchangeService.ListBankAccountsAsync
             Return MyBase.Channel.ListBankAccountsAsync(req)
         End Function
         
-        Public Function GetBalances(ByVal req As TokensExchangeService.GetBalancesRequest) As TokensExchangeService.GetBalancesResult Implements TokensExchangeService.ITokensExchangeService.GetBalances
+        Public Function GetBalances(ByVal req As ExchangeService.GetBalancesRequest) As ExchangeService.GetBalancesResult Implements ExchangeService.ITokensExchangeService.GetBalances
             Return MyBase.Channel.GetBalances(req)
         End Function
         
-        Public Function GetBalancesAsync(ByVal req As TokensExchangeService.GetBalancesRequest) As System.Threading.Tasks.Task(Of TokensExchangeService.GetBalancesResult) Implements TokensExchangeService.ITokensExchangeService.GetBalancesAsync
+        Public Function GetBalancesAsync(ByVal req As ExchangeService.GetBalancesRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetBalancesResult) Implements ExchangeService.ITokensExchangeService.GetBalancesAsync
             Return MyBase.Channel.GetBalancesAsync(req)
         End Function
         
-        Public Function ListBinanceBalances() As TokensExchangeService.ListBalancesResult Implements TokensExchangeService.ITokensExchangeService.ListBinanceBalances
+        Public Function ListBinanceBalances() As ExchangeService.ListBalancesResult Implements ExchangeService.ITokensExchangeService.ListBinanceBalances
             Return MyBase.Channel.ListBinanceBalances
         End Function
         
-        Public Function ListBinanceBalancesAsync() As System.Threading.Tasks.Task(Of TokensExchangeService.ListBalancesResult) Implements TokensExchangeService.ITokensExchangeService.ListBinanceBalancesAsync
+        Public Function ListBinanceBalancesAsync() As System.Threading.Tasks.Task(Of ExchangeService.ListBalancesResult) Implements ExchangeService.ITokensExchangeService.ListBinanceBalancesAsync
             Return MyBase.Channel.ListBinanceBalancesAsync
         End Function
         
-        Public Function CreateSendWyrePaymentMethod(ByVal req As TokensExchangeService.CreatePaymentMethodRequest) As TokensExchangeService.BankAccount Implements TokensExchangeService.ITokensExchangeService.CreateSendWyrePaymentMethod
+        Public Function CreateSendWyrePaymentMethod(ByVal req As ExchangeService.CreatePaymentMethodRequest) As ExchangeService.BankAccount Implements ExchangeService.ITokensExchangeService.CreateSendWyrePaymentMethod
             Return MyBase.Channel.CreateSendWyrePaymentMethod(req)
         End Function
         
-        Public Function CreateSendWyrePaymentMethodAsync(ByVal req As TokensExchangeService.CreatePaymentMethodRequest) As System.Threading.Tasks.Task(Of TokensExchangeService.BankAccount) Implements TokensExchangeService.ITokensExchangeService.CreateSendWyrePaymentMethodAsync
+        Public Function CreateSendWyrePaymentMethodAsync(ByVal req As ExchangeService.CreatePaymentMethodRequest) As System.Threading.Tasks.Task(Of ExchangeService.BankAccount) Implements ExchangeService.ITokensExchangeService.CreateSendWyrePaymentMethodAsync
             Return MyBase.Channel.CreateSendWyrePaymentMethodAsync(req)
         End Function
         
-        Public Function ListCarouselAccounts() As TokensExchangeService.ListCarouselAccountsResult Implements TokensExchangeService.ITokensExchangeService.ListCarouselAccounts
+        Public Function ListCarouselAccounts() As ExchangeService.ListCarouselAccountsResult Implements ExchangeService.ITokensExchangeService.ListCarouselAccounts
             Return MyBase.Channel.ListCarouselAccounts
         End Function
         
-        Public Function ListCarouselAccountsAsync() As System.Threading.Tasks.Task(Of TokensExchangeService.ListCarouselAccountsResult) Implements TokensExchangeService.ITokensExchangeService.ListCarouselAccountsAsync
+        Public Function ListCarouselAccountsAsync() As System.Threading.Tasks.Task(Of ExchangeService.ListCarouselAccountsResult) Implements ExchangeService.ITokensExchangeService.ListCarouselAccountsAsync
             Return MyBase.Channel.ListCarouselAccountsAsync
         End Function
         
-        Public Sub UpdateCarouselAccounts(ByVal req As TokensExchangeService.UpdateCarouselAccountsRequest) Implements TokensExchangeService.ITokensExchangeService.UpdateCarouselAccounts
+        Public Sub UpdateCarouselAccounts(ByVal req As ExchangeService.UpdateCarouselAccountsRequest) Implements ExchangeService.ITokensExchangeService.UpdateCarouselAccounts
             MyBase.Channel.UpdateCarouselAccounts(req)
         End Sub
         
-        Public Function UpdateCarouselAccountsAsync(ByVal req As TokensExchangeService.UpdateCarouselAccountsRequest) As System.Threading.Tasks.Task Implements TokensExchangeService.ITokensExchangeService.UpdateCarouselAccountsAsync
+        Public Function UpdateCarouselAccountsAsync(ByVal req As ExchangeService.UpdateCarouselAccountsRequest) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.UpdateCarouselAccountsAsync
             Return MyBase.Channel.UpdateCarouselAccountsAsync(req)
         End Function
         
-        Public Sub ResumeExchangeTask(ByVal req As TokensExchangeService.ResumeTaskRequest) Implements TokensExchangeService.ITokensExchangeService.ResumeExchangeTask
+        Public Sub ResumeExchangeTask(ByVal req As ExchangeService.ResumeTaskRequest) Implements ExchangeService.ITokensExchangeService.ResumeExchangeTask
             MyBase.Channel.ResumeExchangeTask(req)
         End Sub
         
-        Public Function ResumeExchangeTaskAsync(ByVal req As TokensExchangeService.ResumeTaskRequest) As System.Threading.Tasks.Task Implements TokensExchangeService.ITokensExchangeService.ResumeExchangeTaskAsync
+        Public Function ResumeExchangeTaskAsync(ByVal req As ExchangeService.ResumeTaskRequest) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.ResumeExchangeTaskAsync
             Return MyBase.Channel.ResumeExchangeTaskAsync(req)
         End Function
         
-        Public Function WithdrawFunds(ByVal req As TokensExchangeService.WithdrawFundsRequest) As TokensExchangeService.WithdrawFundsResult() Implements TokensExchangeService.ITokensExchangeService.WithdrawFunds
+        Public Function WithdrawFunds(ByVal req As ExchangeService.WithdrawFundsRequest) As ExchangeService.WithdrawFundsResult() Implements ExchangeService.ITokensExchangeService.WithdrawFunds
             Return MyBase.Channel.WithdrawFunds(req)
         End Function
         
-        Public Function WithdrawFundsAsync(ByVal req As TokensExchangeService.WithdrawFundsRequest) As System.Threading.Tasks.Task(Of TokensExchangeService.WithdrawFundsResult()) Implements TokensExchangeService.ITokensExchangeService.WithdrawFundsAsync
+        Public Function WithdrawFundsAsync(ByVal req As ExchangeService.WithdrawFundsRequest) As System.Threading.Tasks.Task(Of ExchangeService.WithdrawFundsResult()) Implements ExchangeService.ITokensExchangeService.WithdrawFundsAsync
             Return MyBase.Channel.WithdrawFundsAsync(req)
         End Function
         
-        Public Function FindTaskByRefundTransactionId(ByVal transactionId As String) As System.Nullable(Of Integer) Implements TokensExchangeService.ITokensExchangeService.FindTaskByRefundTransactionId
+        Public Function FindTaskByRefundTransactionId(ByVal transactionId As String) As System.Nullable(Of Integer) Implements ExchangeService.ITokensExchangeService.FindTaskByRefundTransactionId
             Return MyBase.Channel.FindTaskByRefundTransactionId(transactionId)
         End Function
         
-        Public Function FindTaskByRefundTransactionIdAsync(ByVal transactionId As String) As System.Threading.Tasks.Task(Of System.Nullable(Of Integer)) Implements TokensExchangeService.ITokensExchangeService.FindTaskByRefundTransactionIdAsync
+        Public Function FindTaskByRefundTransactionIdAsync(ByVal transactionId As String) As System.Threading.Tasks.Task(Of System.Nullable(Of Integer)) Implements ExchangeService.ITokensExchangeService.FindTaskByRefundTransactionIdAsync
             Return MyBase.Channel.FindTaskByRefundTransactionIdAsync(transactionId)
         End Function
         
-        Public Function GetChangeBalances() As TokensExchangeService.ChangeBalance() Implements TokensExchangeService.ITokensExchangeService.GetChangeBalances
+        Public Function GetChangeBalances() As ExchangeService.ChangeBalance() Implements ExchangeService.ITokensExchangeService.GetChangeBalances
             Return MyBase.Channel.GetChangeBalances
         End Function
         
-        Public Function GetChangeBalancesAsync() As System.Threading.Tasks.Task(Of TokensExchangeService.ChangeBalance()) Implements TokensExchangeService.ITokensExchangeService.GetChangeBalancesAsync
+        Public Function GetChangeBalancesAsync() As System.Threading.Tasks.Task(Of ExchangeService.ChangeBalance()) Implements ExchangeService.ITokensExchangeService.GetChangeBalancesAsync
             Return MyBase.Channel.GetChangeBalancesAsync
         End Function
         
-        Public Function ForceWithdrawChange(ByVal changeAddress As String) As TokensExchangeService.ForceWithdrawChangeResult Implements TokensExchangeService.ITokensExchangeService.ForceWithdrawChange
+        Public Function ForceWithdrawChange(ByVal changeAddress As String) As ExchangeService.ForceWithdrawChangeResult Implements ExchangeService.ITokensExchangeService.ForceWithdrawChange
             Return MyBase.Channel.ForceWithdrawChange(changeAddress)
         End Function
         
-        Public Function ForceWithdrawChangeAsync(ByVal changeAddress As String) As System.Threading.Tasks.Task(Of TokensExchangeService.ForceWithdrawChangeResult) Implements TokensExchangeService.ITokensExchangeService.ForceWithdrawChangeAsync
+        Public Function ForceWithdrawChangeAsync(ByVal changeAddress As String) As System.Threading.Tasks.Task(Of ExchangeService.ForceWithdrawChangeResult) Implements ExchangeService.ITokensExchangeService.ForceWithdrawChangeAsync
             Return MyBase.Channel.ForceWithdrawChangeAsync(changeAddress)
         End Function
         
-        Public Sub CancelTask(ByVal exchangeTaskId As Integer) Implements TokensExchangeService.ITokensExchangeService.CancelTask
+        Public Sub CancelTask(ByVal exchangeTaskId As Integer) Implements ExchangeService.ITokensExchangeService.CancelTask
             MyBase.Channel.CancelTask(exchangeTaskId)
         End Sub
         
-        Public Function CancelTaskAsync(ByVal exchangeTaskId As Integer) As System.Threading.Tasks.Task Implements TokensExchangeService.ITokensExchangeService.CancelTaskAsync
+        Public Function CancelTaskAsync(ByVal exchangeTaskId As Integer) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.CancelTaskAsync
             Return MyBase.Channel.CancelTaskAsync(exchangeTaskId)
         End Function
     End Class

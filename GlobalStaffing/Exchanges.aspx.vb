@@ -21,7 +21,7 @@
             End If
 
 
-            Dim client As New TokensExchangeService.TokensExchangeServiceClient
+            Dim client As New ExchangeService.TokensExchangeServiceClient
 
 
 
@@ -44,7 +44,7 @@
 
             If Page.IsPostBack Then
                 If hWithdrawWallet.Value <> "" AndAlso hWithdrawAssets.Value <> "" Then
-                    Dim dict As New Dictionary(Of String, TokensExchangeService.WithdrawFundsItem)
+                    Dim dict As New Dictionary(Of String, ExchangeService.WithdrawFundsItem)
 
                     For Each idPair As String In Split(hWithdrawAssets.Value.Replace("txt-", ""), ",")
                         Dim apiKey As String = Split(idPair, "~")(0)
@@ -56,20 +56,20 @@
                             Exit For
                         End If
 
-                        Dim reqItem As New TokensExchangeService.WithdrawFundsItem
+                        Dim reqItem As New ExchangeService.WithdrawFundsItem
 
                         If dict.ContainsKey(apiKey) = False Then
-                            reqItem = New TokensExchangeService.WithdrawFundsItem With {.ApiKey = apiKey, .ToAddress = hWithdrawWallet.Value}
+                            reqItem = New ExchangeService.WithdrawFundsItem With {.ApiKey = apiKey, .ToAddress = hWithdrawWallet.Value}
                             dict.Add(apiKey, reqItem)
                         Else
                             reqItem = dict(apiKey)
                         End If
 
-                        Dim list As New List(Of TokensExchangeService.WithdrawFundsAsset)
+                        Dim list As New List(Of ExchangeService.WithdrawFundsAsset)
                         If reqItem.Assets IsNot Nothing Then
                             list.AddRange(reqItem.Assets)
                         End If
-                        list.Add(New TokensExchangeService.WithdrawFundsAsset With {.Asset = asset, .Amount = coins})
+                        list.Add(New ExchangeService.WithdrawFundsAsset With {.Asset = asset, .Amount = coins})
 
                         reqItem.Assets = list.ToArray
                     Next
@@ -78,7 +78,7 @@
                     hWithdrawAssets.Value = ""
 
                     If errors = False Then
-                        Dim req As New TokensExchangeService.WithdrawFundsRequest
+                        Dim req As New ExchangeService.WithdrawFundsRequest
                         req.Items = dict.Values.ToArray
                         client.WithdrawFunds(req)
                         Master.ShowInfo("Withdraw was initiated")
@@ -87,8 +87,8 @@
             End If
 
 
-            Dim accounts As TokensExchangeService.BalanceAccountInfo() = client.ListBinanceBalances.Accounts
-            For Each A As TokensExchangeService.BalanceAccountInfo In accounts
+            Dim accounts As ExchangeService.BalanceAccountInfo() = client.ListBinanceBalances.Accounts
+            For Each A As ExchangeService.BalanceAccountInfo In accounts
                 If A.Balances IsNot Nothing AndAlso A.Balances.FirstOrDefault(Function(x) x.BalanceUSD > 0) IsNot Nothing _
                     AndAlso (cboAsset.SelectedValue = "" OrElse A.Balances.FirstOrDefault(Function(x) x.Asset = cboAsset.SelectedValue AndAlso x.BalanceUSD > 0) IsNot Nothing) _
                     AndAlso (Val(txtBalance.Text) = 0 OrElse A.Balances.FirstOrDefault(Function(x) x.BalanceUSD >= Val(txtBalance.Text)) IsNot Nothing) Then
@@ -103,7 +103,7 @@
         End Try
     End Sub
 
-    Private Function BuildBox(A As TokensExchangeService.BalanceAccountInfo) As String
+    Private Function BuildBox(A As ExchangeService.BalanceAccountInfo) As String
         Dim html As New StringBuilder
 
         html.Append("<div class='form_regular exchange fl cb borderRadius shadow-normal'>" &
@@ -114,7 +114,7 @@
                    "<div class='exchangeBoxContent'>" &
                    "<table class='exchTbl' style='width:100%'")
         html.Append("<tr><th>Currency</th><th>Amount</th><th class='text-right'>Withdraw</th></tr>")
-        For Each B As TokensExchangeService.BalanceInfo In A.Balances.Where(Function(x) x.BalanceUSD > 0)
+        For Each B As ExchangeService.BalanceInfo In A.Balances.Where(Function(x) x.BalanceUSD > 0)
             Dim chkID As String = A.ApiKey & "~" & B.Asset
             html.Append("   <tr>")
             html.Append("     <td>" & B.Asset & "</td>")

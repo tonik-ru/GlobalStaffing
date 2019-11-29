@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<SavedWcfConfigurationInformation xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" Version="9.1" CheckSum="rCftcPlwCvgmW2xXQNfR2yvh7Hw=">
+<SavedWcfConfigurationInformation xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" Version="9.1" CheckSum="Zd2k1LzSj+L+eqKMokYUaC3jZe8=">
   <bindingConfigurations>
     <bindingConfiguration bindingType="basicHttpBinding" name="BasicHttpsBinding_ITokensExchangeService">
       <properties>
@@ -112,7 +112,7 @@
     </bindingConfiguration>
   </bindingConfigurations>
   <endpoints>
-    <endpoint name="BasicHttpsBinding_ITokensExchangeService" contract="TokensExchangeService.ITokensExchangeService" bindingType="basicHttpBinding" address="https://144.168.49.225:23505/TokensExchangeService/" bindingConfiguration="BasicHttpsBinding_ITokensExchangeService">
+    <endpoint name="BasicHttpsBinding_ITokensExchangeService" contract="ExchangeService.ITokensExchangeService" bindingType="basicHttpBinding" address="https://144.168.49.225:23505/TokensExchangeService/" bindingConfiguration="BasicHttpsBinding_ITokensExchangeService">
       <properties>
         <property path="/address" isComplexType="false" isExplicitlyDefined="true" clrType="System.Uri, System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
           <serializedValue>https://144.168.49.225:23505/TokensExchangeService/</serializedValue>
@@ -127,7 +127,7 @@
           <serializedValue>BasicHttpsBinding_ITokensExchangeService</serializedValue>
         </property>
         <property path="/contract" isComplexType="false" isExplicitlyDefined="true" clrType="System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
-          <serializedValue>TokensExchangeService.ITokensExchangeService</serializedValue>
+          <serializedValue>ExchangeService.ITokensExchangeService</serializedValue>
         </property>
         <property path="/headers" isComplexType="true" isExplicitlyDefined="false" clrType="System.ServiceModel.Configuration.AddressHeaderCollectionElement, System.ServiceModel, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
           <serializedValue>System.ServiceModel.Configuration.AddressHeaderCollectionElement</serializedValue>

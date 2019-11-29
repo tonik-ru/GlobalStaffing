@@ -37,7 +37,7 @@ Public Class Transfer
                     Response.End()
                 Case "transferETA"
                     Response.Clear()
-                    Dim client As New TokensExchangeService.TokensExchangeServiceClient
+                    Dim client As New ExchangeService.TokensExchangeServiceClient
                     Dim res As String = client.GetEstimatedFinishDate(Request.Params("amount"), Val(Request.Params("urgency") + 1))
                     Dim dt As DateTime
                     If DateTime.TryParse(res, dt) Then
@@ -387,10 +387,10 @@ Public Class Transfer
                 End If
 
                 If pRow("withdrawExchangeID").ToString <> "" Then
-                    Dim ExchangeID As TokensExchangeService.Exchange = Common.ConvertInteger(pRow("withdrawExchangeID"))
+                    Dim ExchangeID As ExchangeService.Exchange = Common.ConvertInteger(pRow("withdrawExchangeID"))
                     Dim bank As DataItem = Nothing
                     Try
-                        bank = SessionBasket.ExchangeBankAccounts(ExchangeID, If(ExchangeID = TokensExchangeService.Exchange.SendWyreExternal, pRow("id"), pRow("withdrawapiKey").ToString), pRow("withdrawsecretKeyID").ToString, pRow("withdrawProxy").ToString)?.FirstOrDefault(Function(x) x.ID = pRow("withdrawBankID").ToString)
+                        bank = SessionBasket.ExchangeBankAccounts(ExchangeID, If(ExchangeID = ExchangeService.Exchange.SendWyreExternal, pRow("id"), pRow("withdrawapiKey").ToString), pRow("withdrawsecretKeyID").ToString, pRow("withdrawProxy").ToString)?.FirstOrDefault(Function(x) x.ID = pRow("withdrawBankID").ToString)
                     Catch ex As Exception
                         Master.ShowError(ex.Message)
                     End Try
@@ -593,7 +593,7 @@ Public Class Transfer
                 If T.WithdrawInvoiceID <> "" Then params.Add(New SqlParameter("@withdrawInvoiceID", T.WithdrawInvoiceID))
 
 
-                Dim client As New TokensExchangeService.TokensExchangeServiceClient
+                Dim client As New ExchangeService.TokensExchangeServiceClient
                 Dim res As DateTime = client.GetEstimatedFinishDate(T.Amount, Val(Request.Params("urgency") + 1))
                 Dim span As New TimeSpan(res.Ticks)
                 span = span.Subtract(New TimeSpan(Now.Ticks))

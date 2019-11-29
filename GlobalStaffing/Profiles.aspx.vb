@@ -121,7 +121,7 @@ Public Class Profiles
 
     End Sub
 
-    Private Function GetBankAccountsString(ExchangeID As TokensExchangeService.Exchange, apiK As String, secretK As String, Proxy As String, ID As String, SelectedValue As String) As String
+    Private Function GetBankAccountsString(ExchangeID As ExchangeService.Exchange, apiK As String, secretK As String, Proxy As String, ID As String, SelectedValue As String) As String
         Dim output As String = ""
         Dim secretKey As String = ""
         Dim list As List(Of DataItem) = Nothing
@@ -133,7 +133,7 @@ Public Class Profiles
                 secretKey = rows(0)("withdrawsecretKeyID").ToString
             End If
         End If
-        If ExchangeID = TokensExchangeService.Exchange.SendWyreExternal Then
+        If ExchangeID = ExchangeService.Exchange.SendWyreExternal Then
             apiK = ID
         End If
         If secretKey <> "" AndAlso apiK <> "" Then
@@ -183,7 +183,7 @@ Public Class Profiles
             limit = "no limit"
         End If
 
-        Dim bank As String = CType(Val(R("withdrawExchangeID").ToString), TokensExchangeService.Exchange).ToString
+        Dim bank As String = CType(Val(R("withdrawExchangeID").ToString), ExchangeService.Exchange).ToString
         If bank <> "" Then
             bank &= "<br/>" & R("withdrawBankName").ToString
         End If
@@ -568,7 +568,7 @@ Public Class Profiles
         If String.IsNullOrEmpty(Request.Params("txtWireRouting")) Then errors.Add(New DataItem With {.ID = "txtWireRouting", .Value = "Routing # is required"})
 
         If errors.Count = 0 Then
-            If Val(Request.Params("cboWithdrawalExchange")) = TokensExchangeService.Exchange.SendWyreExternal Then
+            If Val(Request.Params("cboWithdrawalExchange")) = ExchangeService.Exchange.SendWyreExternal Then
                 Dim list As New List(Of SqlParameter)
 
                 list.Add(New SqlParameter("@profileID", Request.Params("id")))
@@ -607,9 +607,9 @@ Public Class Profiles
                     secretKey = vault.GetString(0, New VaultClient.StorageKey(rows(0)("withdrawSecretKeyID")))
                 End If
 
-                Dim client As New TokensExchangeService.TokensExchangeServiceClient
-                Dim req As New TokensExchangeService.CreatePaymentMethodRequest
-                Dim p As New TokensExchangeService.BankPaymentMethodInfo
+                Dim client As New ExchangeService.TokensExchangeServiceClient
+                Dim req As New ExchangeService.CreatePaymentMethodRequest
+                Dim p As New ExchangeService.BankPaymentMethodInfo
                 req.PaymentMethod = p
                 p.BeneficiaryType = Request.Params("cboWireType")
                 p.FirstNameOnAccount = Request.Params("txtWireFirst")
@@ -631,8 +631,8 @@ Public Class Profiles
                 p.AccountType = Request.Params("cboWireAccount")
                 p.SwiftBic = Request.Params("txtWireSwift")
 
-                req.Proxy = New TokensExchangeService.ProxyAccount With {.RawData = Request.Params("txtProxy")}
-                req.ExchangeAccount = New TokensExchangeService.ExchangeApi With {.ApiKey = Request.Params("txtAPIkey"), .ApiSecret = secretKey}
+                req.Proxy = New ExchangeService.ProxyAccount With {.RawData = Request.Params("txtProxy")}
+                req.ExchangeAccount = New ExchangeService.ExchangeApi With {.ApiKey = Request.Params("txtAPIkey"), .ApiSecret = secretKey}
 
                 client.CreateSendWyrePaymentMethod(req)
                 SessionBasket.ResetExchangeBankAccounts(Request.Params("txtAPIkey"))

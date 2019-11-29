@@ -13,13 +13,13 @@
                     Response.Clear()
 
                     If Request.Params("type") = 6 Then 'external
-                        Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
+                        Dim ec As New ExchangeService.TokensExchangeServiceClient()
 
 
-                        Dim req As New TokensExchangeService.UpdateCarouselAccountsRequest
-                        req.Accounts = New TokensExchangeService.ExchangeAccountInfo() {New TokensExchangeService.ExchangeAccountInfo}
+                        Dim req As New ExchangeService.UpdateCarouselAccountsRequest
+                        req.Accounts = New ExchangeService.ExchangeAccountInfo() {New ExchangeService.ExchangeAccountInfo}
                         req.Accounts(0).Id = Request.Params("id")
-                        req.Accounts(0).Proxy = New TokensExchangeService.ProxyAccount With {.RawData = Request.Params("value")}
+                        req.Accounts(0).Proxy = New ExchangeService.ProxyAccount With {.RawData = Request.Params("value")}
                     End If
 
                     DB.ExecuteDT(CN, "spSaveProxy", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", Request.Params("id")), New SqlClient.SqlParameter("@proxy", Request.Params("value")), New SqlClient.SqlParameter("@type", Request.Params("type"))})

@@ -626,7 +626,7 @@ Public Class DepositSchedule
         Dim output As New StringBuilder
 
         Dim banks As List(Of DataItem) = Nothing
-        banks = SessionBasket.ExchangeBankAccounts(TokensExchangeService.Exchange.SendWyre, selectedSendWyre("sendWyreApiKey").ToString, selectedSendWyre("sendWyreSecretKeyID").ToString, selectedSendWyre("sendWyreProxy").ToString)
+        banks = SessionBasket.ExchangeBankAccounts(ExchangeService.Exchange.SendWyre, selectedSendWyre("sendWyreApiKey").ToString, selectedSendWyre("sendWyreSecretKeyID").ToString, selectedSendWyre("sendWyreProxy").ToString)
 
         output.Append("<option value=''>Select One</option>")
 
@@ -975,7 +975,7 @@ Public Class DepositSchedule
         End If
         If secretKey <> "" AndAlso apiK <> "" Then
             Try
-                list = SessionBasket.ExchangeBankAccounts(TokensExchangeService.Exchange.SendWyre, apiK, secretKey, Proxy)
+                list = SessionBasket.ExchangeBankAccounts(ExchangeService.Exchange.SendWyre, apiK, secretKey, Proxy)
             Catch ex As Exception
                 Throw New Exception("Bank can't be retrieved", ex)
             End Try
