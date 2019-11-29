@@ -28,6 +28,9 @@ Namespace ExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AddressesField() As ExchangeService.AddressInfo
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private AmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -124,6 +127,19 @@ Namespace ExchangeService
             End Get
             Set
                 Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Addresses() As ExchangeService.AddressInfo()
+            Get
+                Return Me.AddressesField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.AddressesField, value) <> true) Then
+                    Me.AddressesField = value
+                    Me.RaisePropertyChanged("Addresses")
+                End If
             End Set
         End Property
         
@@ -1178,6 +1194,69 @@ Namespace ExchangeService
         End Sub
     End Class
     
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="AddressInfo", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class AddressInfo
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AddressField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private TagField As String
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Address() As String
+            Get
+                Return Me.AddressField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.AddressField, value) <> true) Then
+                    Me.AddressField = value
+                    Me.RaisePropertyChanged("Address")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Tag() As String
+            Get
+                Return Me.TagField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.TagField, value) <> true) Then
+                    Me.TagField = value
+                    Me.RaisePropertyChanged("Tag")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
      System.Runtime.Serialization.DataContractAttribute(Name:="Exchange", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
     Public Enum Exchange As Integer
@@ -1654,6 +1733,12 @@ Namespace ExchangeService
         Private DateField As Date
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExchangeWithdrawIdField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ToAddressField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private TxIdField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -1730,6 +1815,32 @@ Namespace ExchangeService
                 If (Me.DateField.Equals(value) <> true) Then
                     Me.DateField = value
                     Me.RaisePropertyChanged("Date")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExchangeWithdrawId() As String
+            Get
+                Return Me.ExchangeWithdrawIdField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ExchangeWithdrawIdField, value) <> true) Then
+                    Me.ExchangeWithdrawIdField = value
+                    Me.RaisePropertyChanged("ExchangeWithdrawId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ToAddress() As String
+            Get
+                Return Me.ToAddressField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ToAddressField, value) <> true) Then
+                    Me.ToAddressField = value
+                    Me.RaisePropertyChanged("ToAddress")
                 End If
             End Set
         End Property
@@ -3460,6 +3571,12 @@ Namespace ExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ForceWithdrawChange", ReplyAction:="http://tempuri.org/ITokensExchangeService/ForceWithdrawChangeResponse")>  _
         Function ForceWithdrawChangeAsync(ByVal changeAddress As String) As System.Threading.Tasks.Task(Of ExchangeService.ForceWithdrawChangeResult)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/CancelTask", ReplyAction:="http://tempuri.org/ITokensExchangeService/CancelTaskResponse")>  _
+        Sub CancelTask(ByVal exchangeTaskId As Integer)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/CancelTask", ReplyAction:="http://tempuri.org/ITokensExchangeService/CancelTaskResponse")>  _
+        Function CancelTaskAsync(ByVal exchangeTaskId As Integer) As System.Threading.Tasks.Task
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -3603,6 +3720,14 @@ Namespace ExchangeService
         
         Public Function ForceWithdrawChangeAsync(ByVal changeAddress As String) As System.Threading.Tasks.Task(Of ExchangeService.ForceWithdrawChangeResult) Implements ExchangeService.ITokensExchangeService.ForceWithdrawChangeAsync
             Return MyBase.Channel.ForceWithdrawChangeAsync(changeAddress)
+        End Function
+        
+        Public Sub CancelTask(ByVal exchangeTaskId As Integer) Implements ExchangeService.ITokensExchangeService.CancelTask
+            MyBase.Channel.CancelTask(exchangeTaskId)
+        End Sub
+        
+        Public Function CancelTaskAsync(ByVal exchangeTaskId As Integer) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.CancelTaskAsync
+            Return MyBase.Channel.CancelTaskAsync(exchangeTaskId)
         End Function
     End Class
 End Namespace

@@ -138,22 +138,49 @@
         }
 
         function transStatusReset(id) {
-                head.ready(["jquery"], function () {
-                    $.ajax({
-                        type: "POST",
-                        url: window.location.pathname + "?action=resetInvoiceID&tID=" + id,
-                        success: function (data) {
-                            overlayBoxClose();
-                            search(2);
-                        },
-                        error: function (data) {
-                            overlayBoxClose();
-                            loading ? loading.classList.remove("visible") : void 0;
-                            var errorData = JSON.parse(data.responseText);
-                            ajaxErrorSingle(errorData,true);
-                        }
-                    });
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=resetInvoiceID&tID=" + id,
+                    success: function (data) {
+                        overlayBoxClose();
+                        search(2);
+                    },
+                    error: function (data) {
+                        overlayBoxClose();
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var errorData = JSON.parse(data.responseText);
+                        ajaxErrorSingle(errorData,true);
+                    }
                 });
+            });
+        }
+
+        function transStatusCancel(id) {
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=cancelInvoiceID&ticketID=" + id,
+                    success: function (data) {
+                        overlayBoxClose();
+
+                        var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>Please allow few min for the system to process your request</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Close</a> </div>";
+                        overlayBox.setup({
+                            content: content,
+                            width: 500,
+                            customclass: "editModule text-center",
+                            title: "Wallet Removal",
+                            modal: false
+                        });
+                    },
+                    error: function (data) {
+                        overlayBoxClose();
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var errorData = JSON.parse(data.responseText);
+                        ajaxErrorSingle(errorData,true);
+                    }
+                });
+            });
         }
 
         function transStatusPop(id, ticketID) {

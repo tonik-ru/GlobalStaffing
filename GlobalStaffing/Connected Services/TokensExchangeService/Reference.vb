@@ -3571,6 +3571,12 @@ Namespace TokensExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/ForceWithdrawChange", ReplyAction:="http://tempuri.org/ITokensExchangeService/ForceWithdrawChangeResponse")>  _
         Function ForceWithdrawChangeAsync(ByVal changeAddress As String) As System.Threading.Tasks.Task(Of TokensExchangeService.ForceWithdrawChangeResult)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/CancelTask", ReplyAction:="http://tempuri.org/ITokensExchangeService/CancelTaskResponse")>  _
+        Sub CancelTask(ByVal exchangeTaskId As Integer)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/CancelTask", ReplyAction:="http://tempuri.org/ITokensExchangeService/CancelTaskResponse")>  _
+        Function CancelTaskAsync(ByVal exchangeTaskId As Integer) As System.Threading.Tasks.Task
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -3714,6 +3720,14 @@ Namespace TokensExchangeService
         
         Public Function ForceWithdrawChangeAsync(ByVal changeAddress As String) As System.Threading.Tasks.Task(Of TokensExchangeService.ForceWithdrawChangeResult) Implements TokensExchangeService.ITokensExchangeService.ForceWithdrawChangeAsync
             Return MyBase.Channel.ForceWithdrawChangeAsync(changeAddress)
+        End Function
+        
+        Public Sub CancelTask(ByVal exchangeTaskId As Integer) Implements TokensExchangeService.ITokensExchangeService.CancelTask
+            MyBase.Channel.CancelTask(exchangeTaskId)
+        End Sub
+        
+        Public Function CancelTaskAsync(ByVal exchangeTaskId As Integer) As System.Threading.Tasks.Task Implements TokensExchangeService.ITokensExchangeService.CancelTaskAsync
+            Return MyBase.Channel.CancelTaskAsync(exchangeTaskId)
         End Function
     End Class
 End Namespace

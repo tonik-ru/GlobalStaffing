@@ -3,6 +3,7 @@
   <xs:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
   <xs:complexType name="CreateExchangeTaskRequest">
     <xs:sequence>
+      <xs:element minOccurs="0" name="Addresses" nillable="true" type="tns:ArrayOfAddressInfo" />
       <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
       <xs:element minOccurs="0" name="BankAccountId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="BankExchange" type="tns:Exchange" />
@@ -36,6 +37,19 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="CreateExchangeTaskRequest" nillable="true" type="tns:CreateExchangeTaskRequest" />
+  <xs:complexType name="ArrayOfAddressInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="AddressInfo" nillable="true" type="tns:AddressInfo" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfAddressInfo" nillable="true" type="tns:ArrayOfAddressInfo" />
+  <xs:complexType name="AddressInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Address" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Tag" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="AddressInfo" nillable="true" type="tns:AddressInfo" />
   <xs:simpleType name="Exchange">
     <xs:restriction base="xs:string">
       <xs:enumeration value="None" />
@@ -339,6 +353,8 @@
       <xs:element minOccurs="0" name="CurrencyCode" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Data" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Date" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="ExchangeWithdrawId" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ToAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="TxId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="WithdrawStatus" type="tns:WithdrawStatus" />
     </xs:sequence>

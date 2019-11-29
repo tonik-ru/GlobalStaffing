@@ -116,6 +116,12 @@
   <wsdl:message name="ITokensExchangeService_ForceWithdrawChange_OutputMessage">
     <wsdl:part name="parameters" element="tns:ForceWithdrawChangeResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_CancelTask_InputMessage">
+    <wsdl:part name="parameters" element="tns:CancelTask" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_CancelTask_OutputMessage">
+    <wsdl:part name="parameters" element="tns:CancelTaskResponse" />
+  </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
@@ -172,6 +178,10 @@
     <wsdl:operation name="ForceWithdrawChange">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/ForceWithdrawChange" message="tns:ITokensExchangeService_ForceWithdrawChange_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/ForceWithdrawChangeResponse" message="tns:ITokensExchangeService_ForceWithdrawChange_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="CancelTask">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CancelTask" message="tns:ITokensExchangeService_CancelTask_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/CancelTaskResponse" message="tns:ITokensExchangeService_CancelTask_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpsBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -296,6 +306,15 @@
     </wsdl:operation>
     <wsdl:operation name="ForceWithdrawChange">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/ForceWithdrawChange" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CancelTask">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/CancelTask" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

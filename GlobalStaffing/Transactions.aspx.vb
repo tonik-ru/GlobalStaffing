@@ -352,6 +352,9 @@ Public Class Transactions
                     If inputResetNeeded Then '
                         status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusReset(" & R("id") & ")'>Reset Invoice</a>"
                     End If
+                    If inputNeeded OrElse inputResetNeeded Then
+                        status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("exchangeTicketID") & ")'>Cancel Invoice</a>"
+                    End If
 
 
                     If Common.ConvertInteger(R("confirmStatus")) = 2 Then 'complete
@@ -649,7 +652,11 @@ Public Class Transactions
 
                         Controls.Clear()
                         Response.Clear()
-
+                    Case "cancelInvoiceID"
+                        Controls.Clear()
+                        Response.Clear()
+                        Dim ec As New TokensExchangeService.TokensExchangeServiceClient()
+                        ec.CancelTask(Request.Params("ticketID"))
                     Case "missingTransactions"
                         Controls.Clear()
                         Response.Clear()
