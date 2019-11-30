@@ -102,7 +102,7 @@ Public Class Transfer
 
     Private Sub Authonticate()
         Dim authenticator As New Google.Authenticator.TwoFactorAuthenticator
-        Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.User.TwoFactorKeyID, Request.Params("txtCode"), New TimeSpan(0, 0, 30))
+        Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.User.TwoFactorKeyID, Request.Params("txtCode"), New TimeSpan(0, 0, 60))
         Response.Clear()
         If Not IsValid Then
             Response.StatusCode = 300
@@ -239,7 +239,7 @@ Public Class Transfer
                 End If
 
                 If errors.Count = 0 Then
-                    If Profile("withdrawExchangeID") = 4 Then 'wallet / bitpay
+                    If Val(Profile("type").ToString) = 4 Then 'binance / bitpay
                         If T.DestinationWallet.StartsWith("card:") Then
                             Dim Card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = T.DestinationWallet.Replace("card:", ""))
                             If Card.type = "fixed" Then
@@ -268,14 +268,14 @@ Public Class Transfer
                         errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Sales Receipt is required"})
                     End If
                 End If
-                If errors.Count = 0 AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.IsAgreementNeeded Then
+                If errors.Count = 0 AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.IsAgreementNeeded AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements Then
                     Dim rows As DataRow() = SessionBasket.Addresses.Select("id=" & Val(Profile("addressID").ToString))
                     If rows(0)("triggerID").ToString = "" Then
                         errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Agreement URL Is missing"})
                     End If
                 End If
                 If errors.Count = 0 Then
-                    If T.DestinationWallet.StartsWith("card:") = False AndAlso Profile("withdrawExchangeID") <> 4 Then 'not bitpay needs valid wallet
+                    If T.DestinationWallet.StartsWith("card:") = False AndAlso Val(Profile("type").ToString) <> 4 Then 'not bitpay needs valid wallet
                         If Common.isValidCoinAddress(Profile("toCoinCode"), T.DestinationWallet) = False Then
                             errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Wallet Address Is invalid"})
                         End If
@@ -370,6 +370,10 @@ Public Class Transfer
                     txtCoin.Text = pRow("destinationWallet").ToString
                     walletAddress = "#"
                     hWalletAddress.Value = pRow("destinationWallet").ToString
+                ElseIf Val(pRow("type").ToString) = 4 Then 'binance / bitpay
+                    txtCoin.Text = "bitpay invoice"
+                    walletAddress = "#"
+                    hWalletAddress.Value = "123"
                 ElseIf pRow("destinationWallet").ToString = "123" Then
                     txtCoin.Text = "< dynamic wallet >"
                     walletAddress = "#"
@@ -450,7 +454,7 @@ Public Class Transfer
                     maxTotalAmountLbl.Visible = False
                 End If
 
-                If Common.ConvertInteger(pRow("withdrawExchangeID")) = 4 Then 'bitpay
+                If Common.ConvertInteger(pRow("type")) = 4 Then 'bitpay
                     divInvoiceID.Visible = True
                     cboFrequency.SelectedIndex = 0
                     cboFrequency.Enabled = False

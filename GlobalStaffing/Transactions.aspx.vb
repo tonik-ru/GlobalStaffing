@@ -340,7 +340,7 @@ Public Class Transactions
                         status = "Scheduled"
                         inputNeeded = True
                     ElseIf inputNeeded Then
-                        status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & "," & R("exchangeTicketID") & ")' style=""display:block;"">Action Required</a>"
+                        status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & "," & R("exchangeTicketID") & ")' style=""display:block;"">Enter Bitpay URL</a>"
                     ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 OrElse Common.ConvertInteger(R("confirmStatus")) = 5) AndAlso R("exchangeState").ToString <> "" Then 'processing
                         status = SessionBasket.ProcessingState(Val(R("exchangeState").ToString))
                     Else

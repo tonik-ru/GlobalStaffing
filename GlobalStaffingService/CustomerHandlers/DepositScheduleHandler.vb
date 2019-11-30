@@ -176,6 +176,7 @@ Public Class DepositScheduleHandler
 
         Try
             Dim currentBalance As Decimal = 0
+            Dim bankBalanace As Decimal = 0
             If S.sendWyreID <> 0 AndAlso S.fromPlaidTokenID <> 0 Then
                 Dim client As New PlaidApiClient.ApiClient(GlobalStaffing.PlaidTokenController.PlaidEnv, GlobalStaffing.PlaidTokenController.client_id, GlobalStaffing.PlaidTokenController.Secret, GlobalStaffing.PlaidTokenController.PLAID_PUBLIC_KEY)
                 Dim accounts As PlaidApiClient.Models.ListAccountsResponse = Nothing
@@ -197,6 +198,8 @@ Public Class DepositScheduleHandler
                             Else
                                 currentBalance = account.balances.current
                             End If
+                            bankBalanace = currentBalance
+
                             If tList.Count > 0 Then
                                 currentBalance -= tList.Sum(Function(y) y.transferAmount)
                                 Dim sd As Date = tList.Min(Function(y) y.createDate)
@@ -233,7 +236,9 @@ Public Class DepositScheduleHandler
                     Return
                 End If
                 currentBalance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(S.fromBankID, coin).ConfigureAwait(False) ' TODO make it working for Bitcoin also
+                bankBalanace = currentBalance
             End If
+
             If currentBalance > S.minBalance AndAlso currentBalance >= (S.minBalance + S.transferAmount + 0.31D) Then
                 Dim amount As Decimal = currentBalance - S.minBalance
                 If S.transferAmount > 0 Then
@@ -265,8 +270,17 @@ Public Class DepositScheduleHandler
                 pList.Add(New SqlParameter("@id", S.ID))
                 pList.Add(New SqlParameter("@lastRun", Now))
                 pList.Add(New SqlParameter("@updateBy", DBNull.Value))
+                pList.Add(New SqlParameter("@lastcheck", Now))
+                pList.Add(New SqlParameter("@fromBankBalance", bankBalanace))
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositSchedule", pList.ToArray()).ConfigureAwait(False)
+            Else
+                Dim pList As New List(Of SqlParameter)
+                pList.Add(New SqlParameter("@id", S.ID))
+                pList.Add(New SqlParameter("@updateBy", DBNull.Value))
+                pList.Add(New SqlParameter("@lastcheck", Now))
+                pList.Add(New SqlParameter("@fromBankBalance", bankBalanace))
 
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositSchedule", pList.ToArray()).ConfigureAwait(False)
             End If
         Catch ex As Exception
             lastError = ex

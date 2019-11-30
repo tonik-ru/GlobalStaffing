@@ -131,6 +131,7 @@ Public Class Wallets
         params.Add(New SqlParameter("@id", W.ID))
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         params.Add(New SqlParameter("@typeID", 0))
+        params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
         DB.ExecuteDT(CN, "spSaveCustomerWallet", params.ToArray)
         SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.Remove(W)
         SessionBasket.Visitor.IsDirty = True
@@ -244,6 +245,7 @@ Public Class Wallets
         params.Add(New SqlParameter("@name", Name))
         params.Add(New SqlParameter("@investAPR", W.InvestAPR))
         params.Add(New SqlParameter("@autoInvest", AutoInvest))
+        params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
         If Wallet <> "" Then params.Add(New SqlParameter("@address", Wallet))
         If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@privateKeyID", SecretKey))
 

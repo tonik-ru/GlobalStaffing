@@ -682,8 +682,8 @@ Public Class Profiles
                 If CoinCode.ToLower <> "usdc" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only USDC allowed with withdrawal"})
             End If
 
-            If Val(TypeID) = 4 AndAlso Request.Form("txtWalletAmazonCard") <> "" Then
-                If Request.Form("txtWalletAmazonCard").StartsWith("card:") Then
+            If Val(TypeID) = 4 Then
+                If Request.Form("txtWalletAmazonCard") <> "" AndAlso Request.Form("txtWalletAmazonCard").StartsWith("card:") Then
                     Wallet = Request.Form("txtWalletAmazonCard")
                 Else
                     Wallet = ""
