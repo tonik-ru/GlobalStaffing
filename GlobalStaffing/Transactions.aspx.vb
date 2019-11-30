@@ -347,7 +347,7 @@ Public Class Transactions
                         status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value
                     End If
                     If inputNeeded OrElse inputResetNeeded Then
-                        status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("exchangeTicketID") & ") style=""display:block;""'>Cancel Invoice</a>"
+                        status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("exchangeTicketID") & ")' style=""display:block;"">Cancel Invoice</a>"
                     End If
                     If inputResetNeeded Then '
                         status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusReset(" & R("id") & ")' style=""display:block;"">Reset Invoice</a>"

@@ -114,7 +114,7 @@ Public Class NewCustomer
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", customerID))
                 params.Add(New SqlParameter("@typeID", 3))
-                params.Add(New SqlParameter("@name", "Investment"))
+                params.Add(New SqlParameter("@name", "Savings"))
                 params.Add(New SqlParameter("@investAPR", 4.5))
                 params.Add(New SqlParameter("@address", investWallet))
                 params.Add(New SqlParameter("@privateKeyID", investWalletKey.EncodedKey))

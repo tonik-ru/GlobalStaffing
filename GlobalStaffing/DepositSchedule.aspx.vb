@@ -93,7 +93,7 @@ Public Class DepositSchedule
                             SaveDepositBank(id, Request.Params("cboSendWyre"), Request.Params("cboFrom"), type, destination, Request.Params("txtMinBalance"), Request.Params("txtTransferAmount"), Request.Params("txtFrequency"))
                         ElseIf id.StartsWith("depositW") Then
                             id = id.Replace("depositW", "")
-                            SaveDepositWallet(id, Request.Params("txtWalletFrom"), Request.Params("cboCoinFrom"), Request.Params("txtPrivateKey"))
+                            SaveDepositWallet(id, Request.Params("txtWalletFrom"), Request.Params("cboCoinFrom"), Request.Params("txtPrivateKey"), Request.Params("txtMinBalance"))
                         ElseIf id.StartsWith("plaidEdit") Then
                             Dim parts As String() = Split(id.Replace("plaidEdit", ""), "-")
                             SaveLinkName(parts(0), parts(1))
@@ -110,7 +110,7 @@ Public Class DepositSchedule
                             SaveDepositBank(id, 0, Request.Params("cboFrom"), Request.Params("DepositsTo"), Request.Params("cboTo"), Request.Params("txtMinBalance"), Request.Params("txtTransferAmount"), Request.Params("txtFrequency"))
                         ElseIf id.StartsWith("depositW") Then
                             id = id.Replace("depositW", "")
-                            SaveDepositWallet(id, "", Request.Params("cboCoinFrom"), Request.Params("txtPrivateKey"))
+                            SaveDepositWallet(id, "", Request.Params("cboCoinFrom"), Request.Params("txtPrivateKey"), Request.Params("txtMinBalance"))
                         ElseIf id.StartsWith("plaid") Then
                             id = id.Replace("plaid", "")
                             DB.ExecuteDT(CN, "spSavePlaidToken", New SqlParameter() {New SqlParameter("@id", id), New SqlParameter("@sendWyreID", 0)})
@@ -238,7 +238,7 @@ Public Class DepositSchedule
         Return True
     End Function
 
-    Private Function SaveDepositWallet(ID As String, fromBankID As String, fromBankName As String, SecretKey As String) As Boolean
+    Private Function SaveDepositWallet(ID As String, fromBankID As String, fromBankName As String, SecretKey As String, minBalance As String) As Boolean
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = ID = -1
         Dim deleteRow As Boolean = fromBankID = ""
@@ -277,6 +277,7 @@ Public Class DepositSchedule
             If deleteRow Then
                 params.Add(New SqlParameter("@sendWyreID", 0))
             End If
+            params.Add(New SqlParameter("@minBalance", minBalance))
 
             Dim DT = DB.ExecuteDT(CN, "spSaveDepositSchedule", params.ToArray)
             ID = DT.Rows(0).Item("id") 'refresh if new record
@@ -515,7 +516,7 @@ Public Class DepositSchedule
                     "            <th>Date</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">Company</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">From</th>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Satus</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Status</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">Amount</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">Balance</th>" &
                     "        </thead>" &
@@ -541,6 +542,8 @@ Public Class DepositSchedule
                 status = "pending"
             Case 2
                 status = "complete"
+            Case 3
+                status = "cancelled"
             Case 4
                 status = "withdrawing"
             Case 5
@@ -576,12 +579,22 @@ Public Class DepositSchedule
     End Function
     Private Function BuildDepositGridRow(R As DataRow, IncludeRow As Boolean) As String
         If Common.ConvertInteger(R("sendWyreID")) > 0 Then
+            Dim lastRun As String = ""
+            If R("lastRun").ToString <> "" Then
+                lastRun = CDate(R("lastRun")).ToShortDateString
+            Else
+                lastRun = "--"
+            End If
+            If R("lastError").ToString <> "" Then
+                lastRun &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
+            End If
+
             Return _
                 If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
                 "                <td class='nowrap'>" & R("company").ToString & "</td>" &
                 "                <td class='nowrap'>" & R("fromBankName") & "</td>" &
                 "                <td class='nowrap'>" & R("toBankName") & "</td>" &
-                "                <td class=""text-center d-none d-sm-table-cell"">" & If(R("lastRun").ToString <> "", CDate(R("lastRun")).ToShortDateString, "--") & "</td>" &
+                "                <td class=""text-center d-none d-sm-table-cell"">" & lastRun & "</td>" &
                 "                <td class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(R("minBalance")) & "</td>" &
                 "                <td class=""text-center d-none d-lg-table-cell"">" & If(R("transferAmount").ToString <> "", FormatCurrency(R("transferAmount")), "any") & "</td>" &
                 "                <td Class=""text-center d-none d-lg-table-cell"">" & R("frequency") & " days</td>" &
@@ -664,6 +677,21 @@ Public Class DepositSchedule
         Dim errors As String = ""
         Dim html As New StringBuilder
 
+        Dim tempWallet As String
+        Dim wallet As String
+        If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
+            tempWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet
+        Else
+            tempWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
+        End If
+        If String.IsNullOrEmpty(tempWallet) Then
+            tempWallet = "< not available >"
+            wallet = ""
+        Else
+            wallet = Left(tempWallet, 5) & " ... " & Right(tempWallet, 5)
+        End If
+
+
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         Else
@@ -678,8 +706,10 @@ Public Class DepositSchedule
             html.Append("<option value='" & coin.Key & "' " & If(R("fromBankName").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
         Next
         html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To Wallet:</label><div class='col-sm-9'> <div class='d-flex'><div class='input_extrabtn'><a href='https://etherscan.io/address/" & tempWallet & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a><input type='text' id='txtWallet' name='txtWallet' placeholder='Wallet Address...' class='form-control mr-1' value='" & wallet & "' readonly='readonly'/></div></div></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Frow Wallet:</label><div class='col-sm-9'> <input id='txtWalletFrom' name='txtWalletFrom' class='form-control' placeholder='Wallet Address' value='" & R("fromBankID").ToString & "' /> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Key:</label><div class='col-sm-9'><input type='text' id='txtPrivateKey' name='txtPrivateKey' class='form-control' value='' " & If(R("fromSecretKeyID").ToString <> "", " placeholder='<hidden>'", "") & " /></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdraw Threshold:</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input type='number' id='txtMinBalance' name='txtMinBalance' class='form-control' value='" & R("minBalance").ToString & "' placeholder='<optional>' data-tooltip='Minimum Balance to keep in the account'/></div> </div></div>")
 
 
         html.Append("</div>") 'end col-lg-6 col-sm-12

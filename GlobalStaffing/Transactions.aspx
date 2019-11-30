@@ -150,7 +150,7 @@
                         overlayBoxClose();
                         loading ? loading.classList.remove("visible") : void 0;
                         var errorData = JSON.parse(data.responseText);
-                        ajaxErrorSingle(errorData,true);
+                        ajaxErrorMulti(errorData,true);
                     }
                 });
             });
@@ -177,7 +177,7 @@
                         overlayBoxClose();
                         loading ? loading.classList.remove("visible") : void 0;
                         var errorData = JSON.parse(data.responseText);
-                        ajaxErrorSingle(errorData,true);
+                        ajaxErrorMulti(errorData,true);
                     }
                 });
             });

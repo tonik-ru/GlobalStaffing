@@ -239,7 +239,7 @@ Public Class Transfer
                 End If
 
                 If errors.Count = 0 Then
-                    If Profile("type") = 4 Then 'wallet / bitpay
+                    If Profile("withdrawExchangeID") = 4 Then 'wallet / bitpay
                         If T.DestinationWallet.StartsWith("card:") Then
                             Dim Card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = T.DestinationWallet.Replace("card:", ""))
                             If Card.type = "fixed" Then
@@ -275,7 +275,7 @@ Public Class Transfer
                     End If
                 End If
                 If errors.Count = 0 Then
-                    If T.DestinationWallet.StartsWith("card:") = False AndAlso Profile("type") <> 4 Then
+                    If T.DestinationWallet.StartsWith("card:") = False AndAlso Profile("withdrawExchangeID") <> 4 Then 'not bitpay needs valid wallet
                         If Common.isValidCoinAddress(Profile("toCoinCode"), T.DestinationWallet) = False Then
                             errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Wallet Address Is invalid"})
                         End If
@@ -373,7 +373,7 @@ Public Class Transfer
                 ElseIf pRow("destinationWallet").ToString = "123" Then
                     txtCoin.Text = "< dynamic wallet >"
                     walletAddress = "#"
-                    hWalletAddress.Value = ""
+                    hWalletAddress.Value = "123"
                 Else
                     txtCoin.Text = pRow("toCoinCode") & " - " & Microsoft.VisualBasic.Right(pRow("destinationWallet").ToString, 4)
                     walletAddress = If(pRow("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & pRow("destinationWallet").ToString
@@ -450,7 +450,7 @@ Public Class Transfer
                     maxTotalAmountLbl.Visible = False
                 End If
 
-                If Common.ConvertInteger(pRow("withdrawExchangeID")) = 4 Then 'movo
+                If Common.ConvertInteger(pRow("withdrawExchangeID")) = 4 Then 'bitpay
                     divInvoiceID.Visible = True
                     cboFrequency.SelectedIndex = 0
                     cboFrequency.Enabled = False
@@ -570,6 +570,9 @@ Public Class Transfer
             'End If
 
             If errors.Count = 0 Then
+                If T.DestinationWallet = "123" Then
+                    T.DestinationWallet = ""
+                End If
                 params = New List(Of SqlParameter)
                 params.Add(New SqlParameter("@id", 0))
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
@@ -614,6 +617,7 @@ Public Class Transfer
         End If
 
         If errors.Count = 0 Then
+            SessionBasket.PendingTransfer = Nothing
             Response.Clear()
             Return True
         Else
