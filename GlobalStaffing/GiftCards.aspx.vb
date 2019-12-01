@@ -13,10 +13,17 @@ Public Class GiftCards
                 Case "getCard"
                     Response.Clear()
                     Dim card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = Request.Params("hcard"))
-                    Dim js As New Script.Serialization.JavaScriptSerializer()
-                    js.RecursionLimit = 500
-                    Response.Write(js.Serialize(card))
-                    Response.End()
+
+                    Dim defaultProfile As String = "Gift Card " & Request.Params("hcard")
+                    If SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements AndAlso SessionBasket.Profiles.Select("name='" & defaultProfile & "'").Count = 0 Then
+                        Throw New Exception("Please create profile for " & defaultProfile & " and try again")
+                    Else
+                        Dim js As New Script.Serialization.JavaScriptSerializer()
+                        js.RecursionLimit = 500
+                        Response.Write(js.Serialize(card))
+                        Response.End()
+                    End If
+
                 Case "getFees"
                     Response.Clear()
 
@@ -321,6 +328,10 @@ Public Class GiftCards
 
 
         html.Append("<div class='userGiftCards'>")
+
+        If DT.Rows.Count = 0 Then
+            html.Append("<div class='AlignLeft text-left fl cl' style='padding-left:26px;'><b>No Cards Found</b></div>")
+        End If
 
         For Each R As DataRow In DT.Rows
             Dim status As String

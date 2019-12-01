@@ -449,10 +449,12 @@ Public Class DepositSchedule
                     "            <th>Company</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">From</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">To</th>" &
+                    "            <th Class=""text-center d-none d-sm-table-cell"">Last Run</th>" &
+                    "            <th Class=""text-center d-none d-sm-table-cell"">Min Balance</th>" &
+                    "            <th Class=""text-center d-none d-sm-table-cell"">Amount</th>" &
+                    "            <th Class=""text-center d-none d-sm-table-cell"">Frequency</th>" &
                     "            <th Class=""text-center d-none d-sm-table-cell"">Last Check</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Min Balance</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Amount</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Frequency</th>" &
+                    "            <th Class=""text-center d-none d-sm-table-cell"">Last Balance</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")
@@ -580,10 +582,16 @@ Public Class DepositSchedule
     Private Function BuildDepositGridRow(R As DataRow, IncludeRow As Boolean) As String
         If Common.ConvertInteger(R("sendWyreID")) > 0 Then
             Dim lastRun As String = ""
+            Dim lastCheck As String = ""
             If R("lastRun").ToString <> "" Then
                 lastRun = CDate(R("lastRun")).ToShortDateString
             Else
                 lastRun = "--"
+            End If
+            If R("lastCheck").ToString <> "" Then
+                lastCheck = CDate(R("lastCheck")).ToShortDateString
+            Else
+                lastCheck = "--"
             End If
             If R("lastError").ToString <> "" Then
                 lastRun &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
@@ -595,9 +603,11 @@ Public Class DepositSchedule
                 "                <td class='nowrap'>" & R("fromBankName") & "</td>" &
                 "                <td class='nowrap'>" & R("toBankName") & "</td>" &
                 "                <td class=""text-center d-none d-sm-table-cell"">" & lastRun & "</td>" &
-                "                <td class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(R("minBalance")) & "</td>" &
-                "                <td class=""text-center d-none d-lg-table-cell"">" & If(R("transferAmount").ToString <> "", FormatCurrency(R("transferAmount")), "any") & "</td>" &
-                "                <td Class=""text-center d-none d-lg-table-cell"">" & R("frequency") & " days</td>" &
+                "                <td class=""text-center d-none d-sm-table-cell"">" & FormatCurrency(R("minBalance")) & "</td>" &
+                "                <td class=""text-center d-none d-sm-table-cell"">" & If(R("transferAmount").ToString <> "", FormatCurrency(R("transferAmount")), "any") & "</td>" &
+                "                <td Class=""text-center d-none d-sm-table-cell"">" & R("frequency") & " days</td>" &
+                "                <td Class=""text-center d-none d-sm-table-cell"">" & lastCheck & "</td>" &
+                "                <td Class=""text-center d-none d-sm-table-cell"">" & If(R("fromBankBalance") Is DBNull.Value, "--", FormatCurrency(R("fromBankBalance"))) & "</td>" &
                 "                <td Class=""action"">" &
                 "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
                 "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &

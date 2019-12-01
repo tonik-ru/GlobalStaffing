@@ -762,6 +762,7 @@ function traInvoiceAmountCalc(x) {
 
                     /* convert btc */
                     var hBTCPr = document.getElementById("hBTCprice");
+                    var hBTCc = document.getElementById("hBTCcoin");
                     if (hBTCPr) {
                         var bv = hBTCPr.value;
                         if (bv != "") {
@@ -773,7 +774,7 @@ function traInvoiceAmountCalc(x) {
                                 maximumFractionDigits: 5
                             });
                             var result = fmtr.format(itemCalc / parseFloat(bv).toFixed(2));
-                            inner.querySelector(".tra_invoice_fields_right .tra_item_conv").innerHTML = "BTC " + result;
+                            inner.querySelector(".tra_invoice_fields_right .tra_item_conv").innerHTML = hBTCc.value + " " + result;
                         }
                     }
                 });
@@ -820,6 +821,7 @@ function traInvoiceAmountCalc(x) {
 
                 /* convert btc */
                 var hBTCPr = document.getElementById("hBTCprice");
+                var hBTCc = document.getElementById("hBTCcoin");
                 if (hBTCPr) {
                     var bv = hBTCPr.value;
                     if (bv != "") {
@@ -831,7 +833,7 @@ function traInvoiceAmountCalc(x) {
                             maximumFractionDigits: 5
                         });
                         var result = fmtr.format(itemCalc / parseFloat(bv).toFixed(2));
-                        el.querySelector(".tra_invoice_fields_right .tra_item_conv").innerHTML = "BTC " + result;
+                        el.querySelector(".tra_invoice_fields_right .tra_item_conv").innerHTML = hBTCc.value + " " + result;
                     }
                 }
             });

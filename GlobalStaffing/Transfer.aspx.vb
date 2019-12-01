@@ -71,6 +71,10 @@ Public Class Transfer
                     End If
 
                     cboProfile.Items.Add(New ListItem(R("name") & " (" & desc & ")", R("id")))
+                    If Request.Params("pid") <> "" AndAlso R("id").ToString = Request.Params("pid") Then
+                        cboProfile.SelectedIndex = cboProfile.Items.Count - 1
+                        cboProfile_SelectedIndexChanged(sender, e)
+                    End If
                 Next
 
                 For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionTypes.Where(Function(x) SessionBasket.publicTransactionTypeIDs.Contains(x.Key)).ToList
@@ -231,9 +235,9 @@ Public Class Transfer
                 If Profile("fiatLimit7day").ToString <> "" OrElse Profile("fiatLimit30day").ToString <> "" Then
 
                     Dim DT As DataTable = DB.ExecuteDT(CN, "spGetProfileSpent", New SqlParameter() {New SqlParameter("@profileID", T.ProfileID)})
-                    If Profile("fiatLimit7day").ToString <> "" AndAlso Val(Profile("fiatLimit7day").ToString) >= DT.Rows(0).Item("7Day") + T.Amount Then
+                    If Profile("fiatLimit7day").ToString <> "" AndAlso Val(Profile("fiatLimit7day").ToString) < DT.Rows(0).Item("7Day") + T.Amount Then
                         errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit For 7 days"})
-                    ElseIf Profile("fiatLimit30day").ToString <> "" AndAlso Val(Profile("fiatLimit30day").ToString) >= DT.Rows(0).Item("30Day") + T.Amount Then
+                    ElseIf Profile("fiatLimit30day").ToString <> "" AndAlso Val(Profile("fiatLimit30day").ToString) < DT.Rows(0).Item("30Day") + T.Amount Then
                         errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit For 30 days"})
                     End If
                 End If
@@ -386,6 +390,10 @@ Public Class Transfer
 
                 If pRow("toCoinCode") = "BTC" Then
                     hBTCprice.Value = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("BTC", "USD", 1)).GetAwaiter.GetResult())
+                    hBTCcoin.Value = "BTC"
+                ElseIf pRow("toCoinCode") = "ETH" Then
+                    hBTCprice.Value = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USD", 1)).GetAwaiter.GetResult())
+                    hBTCcoin.Value = "ETH"
                 Else
                     hBTCprice.Value = ""
                 End If

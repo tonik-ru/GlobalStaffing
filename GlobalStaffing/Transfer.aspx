@@ -23,6 +23,7 @@
                 <asp:HiddenField ID="hReceipientPrivate" Value="" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hReceipientPublic" Value="" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hBTCprice" Value="" ClientIDMode="Static" runat="server" />
+                <asp:HiddenField ID="hBTCcoin" Value="" ClientIDMode="Static" runat="server" />
 
                 <div class="tra_b2">
 
@@ -293,19 +294,31 @@
         
         var prm = Sys.WebForms.PageRequestManager.getInstance();
         prm.add_endRequest(function (s, e) {   
+            showInvoices(s, e);
+        });
+        <%if request.Params("pid") <> "" Then%>
+            window.setTimeout(showInvoices(), 2000);
+        <%end if%>
+
+        function showInvoices(s, e) {
             loading ? loading.classList.remove("visible") : void 0;
-            if (s && s._activeElement && s._activeElement != undefined && (s._activeElement.classList.contains("cboProfile") || s._activeElement.closest(".cboProfile"))) {
-                var proFileID = 0;
-                if (s._activeElement.classList.contains("cboProfile")) {
-                    proFileID = s._activeElement.value;
-                } else {
-                    proFileID = s._activeElement.closest(".cboProfile").value;
-                }
-                renderInvoices(proFileID);
+
+            if (s == undefined) {
+                renderInvoices(document.body.querySelector('.cboProfile').value);
             }
+            else
+                if (s && s._activeElement && s._activeElement != undefined && (s._activeElement.classList.contains("cboProfile") || s._activeElement.closest(".cboProfile"))) {
+                    var proFileID = 0;
+                    if (s._activeElement.classList.contains("cboProfile")) {
+                        proFileID = s._activeElement.value;
+                    } else {
+                        proFileID = s._activeElement.closest(".cboProfile").value;
+                    }
+                    renderInvoices(proFileID);
+                }
 
            window.setTimeout(freqFields(),300);
-        });
+        }
 
         function profileSet() {
             var hProfilePrivate = document.getElementById("hProfilePrivate");

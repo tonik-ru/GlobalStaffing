@@ -116,12 +116,16 @@ Public Class NewCustomer
                 params.Add(New SqlParameter("@typeID", 3))
                 params.Add(New SqlParameter("@name", "Savings"))
                 params.Add(New SqlParameter("@investAPR", 4.5))
-                params.Add(New SqlParameter("@address", investWallet))
+                params.Add(New SqlParameter("@address", investWallet.address))
                 params.Add(New SqlParameter("@privateKeyID", investWalletKey.EncodedKey))
                 params.Add(New SqlParameter("@updateBy", userID))
                 DT = DB.ExecuteDT(CN, "spSaveCustomerWallet", params.ToArray)
 
-                Master.ShowInfo("Customer was created successfully<br/><br/>Entry Wallet: " & entryWallet.address & "<br/>Entry Wallet Private Key: " & entryWallet.privateKey & "<br/><br/>Refund Wallet: " & refundWallet.address & "<br/>Refund Wallet Private Key: " & refundWallet.privateKey)
+                Master.ShowInfo("Customer was created successfully" &
+                                "<br/><br/>Entry Wallet: " & entryWallet.address & "<br/>Entry Wallet Private Key: " & entryWallet.privateKey &
+                                "<br/><br/>Refund Wallet: " & refundWallet.address & "<br/>Refund Wallet Private Key: " & refundWallet.privateKey &
+                                "<br/><br/>Invest Wallet: " & investWallet.address & "<br/>Invest Wallet Private Key: " & investWallet.privateKey)
+
                 PopulateDefaults()
             Else
                 PopulateDefaults()

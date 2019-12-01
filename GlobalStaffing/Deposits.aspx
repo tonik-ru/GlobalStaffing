@@ -84,7 +84,6 @@
                             </div>
                         </div>
                     </div>
-
                 </div>
 
                 <div id="sw_history" class="switch_tab_box <%=If(hTabActive.Value = "History", "active", "")%>">
