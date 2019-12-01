@@ -202,7 +202,8 @@ input.copied:focus { outline: none !important; }
 .gs_cmw.right {right:auto; left:40px;}
 .gs_cmw.top {top:auto; bottom:40px;}
 .gs_cm_item {display:block; width:100%; padding:10px 15px; font-size:14px; line-height:14px; color:#13171E !important; text-decoration:none !important; background:white;}
-.gs_cm_item:hover {font-weight:600;}
+.gs_cm_item.disabled {opacity:0.3; pointer-events:none; touch-action:none;}
+.gs_cm_item:hover { font-weight: 600; }
 .gs_cm_item > svg {width:18px; height:18px;}
 .gs_cm_ni {display:block; width:100%; padding:8px 15px; font-size:14px; line-height:14px; color:#13171E; cursor:default;}
 .gs_cm_title { display: block; width: 100%; padding: 15px 15px; margin-bottom: 10px; font-size: 14px; line-height: 14px; font-weight: 600; color: #13171E !important; text-decoration: none !important; background: #e9eaec; border-top-left-radius: 5px; border-top-right-radius: 5px; cursor: text; }
