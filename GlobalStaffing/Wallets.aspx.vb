@@ -49,12 +49,11 @@ Public Class Wallets
                 Next
 
                 html.Append("       </div>") 'end row wallets
-                html.Append("        <a href='javascript: Void(0)' id='butAddNew' onclick='walletEdit(this,-1);' data-title='Add Account' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'>Add Account</a>")
+                html.Append("        <a href='javascript: Void(0)' id='butAddNew' onclick='walletEdit(this,-1);' data-title='Add Account' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn round btn-wide'>Add Account</a>")
                 html.Append("   </div>") 'end col-7
 
 
                 html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-5'>")
-                html.Append("       SHOW RECENT TRANSACTIONS")
                 html.Append(RecentTransactions)
                 html.Append("   </div>") 'end col-5
 
@@ -74,13 +73,15 @@ Public Class Wallets
         params.Add(New SqlParameter("@fromDt", Today.AddMonths(-1)))
         params.Add(New SqlParameter("@type", -1))
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
+        html.Append("<span class='h6 t-6 mb-3 db'>Recent Transactions</span>")
+        html.Append("<div class='grid_regular w_recenttbl shadow-normal'>")
         html.Append(
                     "    <Table Class=""cell-valignMiddle"">" &
                     "        <thead>" &
                     "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
-                    "            <th Class=""text-center d-none d-sm-table-cell"">Account</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Recipient</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Amount</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Account</th>" &
+                    "            <th Class=""d-none d-lg-table-cell"">Recipient</th>" &
+                    "            <th Class=""d-none d-lg-table-cell text-right"">Amount</th>" &
                     "        </thead>" &
                     "        <tbody>")
         Dim count As Integer = 0
@@ -93,7 +94,7 @@ Public Class Wallets
             Else
                 W = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.Address = R("toWallet").ToString)
                 If W IsNot Nothing Then
-                    amount = FormatCurrency(R("fromAmountFiat"))
+                    amount = "<span class='text-primary'>" & FormatCurrency(R("fromAmountFiat")) & "</span>"
                 End If
             End If
             If W Is Nothing Then
@@ -103,9 +104,9 @@ Public Class Wallets
             count += 1
             html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
                     "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
-                    "                <td Class=""text-center d-none d-sm-table-cell"">" & W.DisplayName & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & amount & "</td>" &
+                    "                <td Class=""d-none d-sm-table-cell"">" & W.DisplayName & "</td>" &
+                    "                <td Class=""d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
+                    "                <td Class=""d-none d-lg-table-cell nowrap text-right"">" & amount & "</td>" &
                     "           </tr>")
 
             If count > 13 Then
@@ -115,6 +116,7 @@ Public Class Wallets
         html.Append(
                       "        </tbody>" &
                       "    </table>")
+        html.Append("</div>") 'end grid_regular
 
         Return html.ToString
     End Function
@@ -155,7 +157,7 @@ Public Class Wallets
         html.Append("                <div Class='dtc align-vm w_top_right'>")
 
         html.Append("<div class='gsContextMenu fr cn' onclick='gsContextMenu(this,event)'>")
-        html.Append("<div class='gs_cmw animated zoomIn animated-fast'>")
+        html.Append("<div class='gs_cmw animated fadeIn animated-fast'>")
         If W.Type = eWalletType.Income Then
             html.Append("    <a href='/Transfer' class='gs_cm_item " & transferLock & "'>Pay Bills</a>")
             html.Append("    <a href='/Deposits' class='gs_cm_item'>Deposit Funds</a>")
@@ -168,7 +170,7 @@ Public Class Wallets
             html.Append("    <a href='/DepositSchedule' class='gs_cm_item'>Recurring Bank Deposits</a>")
         End If
         html.Append("    <hr>")
-        html.Append("    <a href='https://etherscan.io/address/" & W.Address & "' class='gs_cm_item' target='_blank'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> View Blockchain</a>")
+        html.Append("    <a href='https://etherscan.io/address/" & W.Address & "' class='gs_cm_item' target='_blank'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> View Blockchain</a>")
         html.Append("    <a href='javascript:void(0)' onclick='walletEdit(this, " & W.ID & ")' class='gs_cm_item'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Account</a>")
         If W.Type = eWalletType.Storage Then
             html.Append("    <a href='javascript:void(0)'  onclick='walletRemovePre(this, " & W.ID & ")' class='gs_cm_item text-danger'><svg Class='icon-trash-o text-danger'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg> Remove Account</a>")
@@ -178,7 +180,7 @@ Public Class Wallets
 
         html.Append("                   <a href='/Transactions?w=" & W.Address & "' class='w_tr_lnk db fr cn'><svg class='icon-table'><use xlink:href='/content/icons/icons.svg#icon-table'></use></svg> Activity</a>")
         If W.Type = eWalletType.Income Then
-            html.Append("                   <a href='/Transfer' class='w_tr_lnk db fr cn " & transferLock & "'><svg class='icon-table'><use xlink:href='/content/icons/icons.svg#icon-table'></use></svg> Pay Bills</a>")
+            html.Append("                   <a href='/Transfer' class='w_tr_lnk db fr cn " & transferLock & "'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> Pay Bills</a>")
         End If
 
         html.Append("                </div> ")

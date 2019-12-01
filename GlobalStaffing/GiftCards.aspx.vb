@@ -335,7 +335,7 @@ Public Class GiftCards
 
         For Each R As DataRow In DT.Rows
             Dim status As String
-            Dim markCard As String = "<div class='gsContextMenu hasTitle p-a l-r' onclick='gsContextMenu(this,event)'><div class='gs_cmw animated zoomIn animated-fast'>"
+            Dim markCard As String = "<div class='gsContextMenu hasTitle p-a l-r' onclick='gsContextMenu(this,event)'><div class='gs_cmw animated fadeIn animated-fast'>"
             Dim card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = R("toWallet").ToString.Replace("card:", ""))
 
             If card Is Nothing Then

@@ -846,8 +846,9 @@ function traInvoiceAmountCalc(x) {
             var exFee = parseFloat(document.getElementById("hExchangeFee").value) || 0;
             var netFee = parseFloat(document.getElementById("hNetworkFee").value) || 0;
             var minFee = parseFloat(document.getElementById("hMinFee").value) || 0; 
-            var exFeeValue = (parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee / 100;
-            exFeeValue = Math.round(exFeeValue * 100) / 100;
+            var exFeeValue = Math.floor((parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee) / 100;
+            //exFeeValue = Math.round(exFeeValue * 100) / 100;
+            exFeeValue = Math.floor(exFeeValue * 100) / 100;
 
             if (exFeeValue + netFee < minFee) { //anton needs for fees
                 netFee = minFee;//netFee + minFee - exFeeValue;
@@ -1108,6 +1109,7 @@ function gsContextMenu(x, e) {
         }
         //reset
         context.removeClass("left top bottom right");
+        context.css({"top": ""});
 
         if (cb.hasClass("active")) {
             cb.removeClass("active");
@@ -1116,12 +1118,21 @@ function gsContextMenu(x, e) {
             $(".gsContextMenu.active").removeClass("active");
             cb.addClass("active");
             if (!isMobile) {
-                if (context.offset().left < 0 || context.offset().left <= 150) {
-                    context.addClass("right");
-                }
-                if ((window.innerHeight + window.scrollY) < context.offset().top + context.height()) {
-                    context.addClass("top");
-                }
+                setTimeout(function () {
+                    if (context.offset().left < 0 || context.offset().left <= 150) {
+                        context.addClass("right");
+                    }
+                    if ((window.innerHeight + window.scrollY) < context.offset().top + context.outerHeight()) {
+                        var difference = (window.innerHeight + window.scrollY) - (context.offset().top + context.outerHeight());
+                        console.log(window.innerHeight + window.scrollY)
+                        console.log(context.offset().top + context.outerHeight())
+                        //context.addClass("top");
+                        context.css({ "top": difference + "px"});
+                        if (context.offset().top < 0) {
+                            context.css({ "top": (difference - context.offset().top) + "px" });
+                        }
+                    }
+                }, 0);
             } else {
                 context.prepend("<div id='gs_mob_close'>asd</div>");
             }
