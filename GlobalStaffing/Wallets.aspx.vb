@@ -26,7 +26,7 @@ Public Class Wallets
                     Response.End()
                 Case "initiateTransfer"
                     Response.Clear()
-                    Response.Write(StartTransfer())
+                    StartTransfer()
                     Response.End()
                 Case "removeWallet"
                     Response.Clear()
@@ -49,10 +49,16 @@ Public Class Wallets
                 Next
 
                 html.Append("       </div>") 'end row wallets
+                html.Append("        <a href='javascript: Void(0)' id='butAddNew' onclick='walletEdit(this,-1);' data-title='Add Account' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'>Add Account</a>")
                 html.Append("   </div>") 'end col-7
+
+
                 html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-5'>")
                 html.Append("       SHOW RECENT TRANSACTIONS")
+                html.Append(RecentTransactions)
                 html.Append("   </div>") 'end col-5
+
+
                 html.Append("</div>") 'end wallets_wrp
                 phList.Controls.Add(New LiteralControl(html.ToString))
             End If
@@ -61,10 +67,63 @@ Public Class Wallets
         End Try
     End Sub
 
+    Private Function RecentTransactions() As String
+        Dim html As New StringBuilder
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@fromDt", Today.AddMonths(-1)))
+        params.Add(New SqlParameter("@type", -1))
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
+        html.Append(
+                    "    <Table Class=""cell-valignMiddle"">" &
+                    "        <thead>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
+                    "            <th Class=""text-center d-none d-sm-table-cell"">Account</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Recipient</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Amount</th>" &
+                    "        </thead>" &
+                    "        <tbody>")
+        Dim count As Integer = 0
+        For Each R As DataRow In DT.Rows
+            Dim W As Wallet
+            Dim amount As String
+            W = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.Address = R("fromWallet").ToString)
+            If W IsNot Nothing Then
+                amount = FormatCurrency(R("fromAmountFiat")).Replace("$", "-$")
+            Else
+                W = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.Address = R("toWallet").ToString)
+                If W IsNot Nothing Then
+                    amount = FormatCurrency(R("fromAmountFiat"))
+                End If
+            End If
+            If W Is Nothing Then
+                Continue For
+            End If
+
+            count += 1
+            html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
+                    "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
+                    "                <td Class=""text-center d-none d-sm-table-cell"">" & W.DisplayName & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & amount & "</td>" &
+                    "           </tr>")
+
+            If count > 13 Then
+                Exit For
+            End If
+        Next
+        html.Append(
+                      "        </tbody>" &
+                      "    </table>")
+
+        Return html.ToString
+    End Function
+
     Private Function WalletBox(W As Wallet) As String
         Dim html As New StringBuilder
 
         Dim balance As Decimal = SessionBasket.AvailableFunds(W.Address)
+        Dim transferLock As String = If(balance > 0, "", " disabled")
         Dim interest As String
         Dim earned As String
         Dim walletIcon As String = "<svg class='icon-wallet'><use xlink:href='/content/icons/icons.svg#icon-wallet'></use></svg>"
@@ -83,13 +142,14 @@ Public Class Wallets
             End If
         End If
 
+
         html.Append("    <div Class='col col-12'>")
         html.Append("        <div Class='walletBox " & wIconClass & "'>")
         html.Append("            <div Class='title-bar dt w100'>")
         html.Append("                <div Class='dtc text-left align-vm'>")
         html.Append("                    <div class='w_icon'>" & walletIcon & "</div>")
         html.Append("                    <div Class='fl cn'>")
-        html.Append("                        <span Class='w_currency'>" & W.TypeName & " Account</span><a href='#' class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></span>")
+        html.Append("                        <span Class='w_currency'>" & W.TypeName & " Account</span><a href='/Transactions?w=" & W.Address & "' class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></span>")
         html.Append("                    </div>")
         html.Append("                </div>")
         html.Append("                <div Class='dtc align-vm w_top_right'>")
@@ -97,17 +157,18 @@ Public Class Wallets
         html.Append("<div class='gsContextMenu fr cn' onclick='gsContextMenu(this,event)'>")
         html.Append("<div class='gs_cmw animated zoomIn animated-fast'>")
         If W.Type = eWalletType.Income Then
-            html.Append("    <a href='#' class='gs_cm_item'>Deposit Funds</a>")
-            html.Append("    <a href='#' class='gs_cm_item'>Pay Bills</a>")
-            html.Append("    <a href='#' class='gs_cm_item'>Buy Gift Cards</a>")
+            html.Append("    <a href='/Transfer' class='gs_cm_item " & transferLock & "'>Pay Bills</a>")
+            html.Append("    <a href='/Deposits' class='gs_cm_item'>Deposit Funds</a>")
+            html.Append("    <a href='/GiftCards' class='gs_cm_item'>Buy Gift Cards</a>")
         End If
-        html.Append("    <a href='#' class='gs_cm_item'>Transfer Balance</a>")
-        html.Append("    <a href='#' class='gs_cm_item'>View Transactions</a>")
+        html.Append("    <a href='javascript:void(prepareTransfer(this," & W.ID & "))' class='gs_cm_item" & transferLock & "'>Transfer Balance</a>")
+        html.Append("    <a href='/Transactions?w=" & W.Address & "' class='gs_cm_item'>Account Activity</a>")
         If W.Type = eWalletType.Income Then
-            html.Append("    <a href='#' class='gs_cm_item disabled'>Lend & Earn Interest</a>")
-            html.Append("    <a href='#' class='gs_cm_item'>Schedule Bank Deposit</a>")
+            ' html.Append("    <a href='#' class='gs_cm_item disabled'>Lend & Earn Interest</a>")
+            html.Append("    <a href='/DepositSchedule' class='gs_cm_item'>Recurring Bank Deposits</a>")
         End If
         html.Append("    <hr>")
+        html.Append("    <a href='https://etherscan.io/address/" & W.Address & "' class='gs_cm_item' target='_blank'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> View Blockchain</a>")
         html.Append("    <a href='javascript:void(0)' onclick='walletEdit(this, " & W.ID & ")' class='gs_cm_item'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Account</a>")
         If W.Type = eWalletType.Storage Then
             html.Append("    <a href='javascript:void(0)'  onclick='walletRemovePre(this, " & W.ID & ")' class='gs_cm_item text-danger'><svg Class='icon-trash-o text-danger'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg> Remove Account</a>")
@@ -115,8 +176,10 @@ Public Class Wallets
         html.Append("</div>")
         html.Append("</div>") 'end gsContextMenu
 
-        html.Append("                   <a href='#' class='w_tr_lnk db fr cn'><svg class='icon-table'><use xlink:href='/content/icons/icons.svg#icon-table'></use></svg> Transactions</a>")
-        html.Append("                   <a href='#' class='w_tr_lnk db fr cn'><svg class='icon-exchange'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg> Transfer</a>")
+        html.Append("                   <a href='/Transactions?w=" & W.Address & "' class='w_tr_lnk db fr cn'><svg class='icon-table'><use xlink:href='/content/icons/icons.svg#icon-table'></use></svg> Activity</a>")
+        If W.Type = eWalletType.Income Then
+            html.Append("                   <a href='/Transfer' class='w_tr_lnk db fr cn " & transferLock & "'><svg class='icon-table'><use xlink:href='/content/icons/icons.svg#icon-table'></use></svg> Pay Bills</a>")
+        End If
 
         html.Append("                </div> ")
         html.Append("            </div>")
@@ -172,11 +235,15 @@ Public Class Wallets
     Private Function StartTransfer() As Boolean
         Dim errors As New List(Of DataItem)
         Dim amount As Decimal = Request.Params("txtAmount")
-        Dim WalletFrom As Wallet = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.ID = Request.Params("id"))
-        If SessionBasket.AvailableFunds(WalletFrom.Address) < amount Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not Enough Funds"})
+        Dim WalletFrom As Wallet = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.ID = Request.Params("cboFrom"))
+        Dim WalletTo As Wallet = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.ID = Request.Params("cboTo"))
+
+        If WalletFrom.ID = WalletTo.ID Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "Cannot transfer money to itself"})
+        If errors.Count = 0 Then
+            If SessionBasket.AvailableFunds(WalletFrom.Address) < amount Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not Enough Funds"})
+        End If
 
         If errors.Count = 0 Then
-            Dim WalletTo As Wallet = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.ID = Request.Params("cboTo"))
             Dim Profile As DataRow = SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0)
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", 0))
@@ -205,7 +272,7 @@ Public Class Wallets
             Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
             Dim transactionID As Integer = DT.Rows(0).Item("id")
 
-            SessionBasket.ResetAvailableFunds(Request.Params("txtFrom"))
+            SessionBasket.ResetAvailableFunds(WalletFrom.Address)
             Return False
         Else
             Dim js As New JavaScriptSerializer()
@@ -358,7 +425,7 @@ Public Class Wallets
     End Function
 
     Private Function BuildTransferPopup(ID As Integer) As String
-        Dim W As Wallet = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.ID = ID)
+        'Dim W As Wallet = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.ID = ID)
         Dim errors As String = ""
         Dim html As New StringBuilder
 
@@ -370,16 +437,18 @@ Public Class Wallets
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>From Account:</label><div class='col-sm-9'> <input id='txtFrom' name='txtFrom' class='form-control' placeholder='Wallet Type' value='" & W.DisplayName & "' readonly /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>From Account:</label><div class='col-sm-9'><select id='cboFrom' name='cboFrom' class='form-control'><option value=''>Select One</option>")
+        For Each X As Wallet In SessionBasket.CurrentVisitor.ActiveCustomer.Wallets
+            html.Append("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & ">" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address)) & " }</Option>")
+        Next
+        html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To Account:</label><div class='col-sm-9'><select id='cboTo' name='cboTo' class='form-control'><option value=''>Select One</option>")
         For Each X As Wallet In SessionBasket.CurrentVisitor.ActiveCustomer.Wallets
-            If X.ID <> ID Then
-                html.Append("<option value='" & X.ID & "'>" & X.DisplayName & "</Option>")
-            End If
+            html.Append("<option value='" & X.ID & "'>" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address)) & " }</Option>")
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Amount:</label><div class='col-sm-9'>")
-        html.Append("<div class='input-group mb-2'><div class='input-group-prepend'><div class='input-group-text'>$</div></div><input type='text' id='txtAmount' name='txtAmount' class='form-control' value='10' min='10' step='1' max='" & SessionBasket.AvailableFunds(W.Address) & "'/></div>")
+        html.Append("<div class='input-group mb-2'><div class='input-group-prepend'><div class='input-group-text'>$</div></div><input type='text' id='txtAmount' name='txtAmount' class='form-control' value='10' min='10' step='1'/></div>")
         html.Append("</div></div></div>")
 
 

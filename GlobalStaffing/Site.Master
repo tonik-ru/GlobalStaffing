@@ -177,24 +177,15 @@
                     </div>
                     <nav class="main_nav" id="menu" runat="server" >
                         <div class="nav_item">
-                            <a href="#">Profiles</a>
-                            <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
-                                <a runat="server" class="dropdown-item" href="~/Recipient">Recipients</a>
-                                <a runat="server" class="dropdown-item" href="~/Profile/Vendor">Expense Profiles</a>
-                                <a runat="server" class="dropdown-item" href="~/Profile/Income">Income Profiles</a>
-                                <a runat="server" class="dropdown-item" href="~/DepositSchedule">Recurring Deposits</a>
-                            </div>
+                            <a runat="server" href="/Wallets">Accounts</a>
                         </div>
                         <div class="nav_item">
-                            <a runat="server" href="#">Accounts</a>
-                            <%=WalletList.ToString  %>
-                        </div>
-                        <div class="nav_item">
-                            <a runat="server" href="#">Payment</a>
+                            <a href="#">Manage</a>
                             <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
-                                <a runat="server" class="dropdown-item" href="~/Transfer">Vendor Transfer</a>
-                                <a runat="server" class="dropdown-item" href="~/GiftCards">Gift Card</a>
-                                <a runat="server" class="dropdown-item" href="~/Schedule">Schedules</a>
+                                <a runat="server" class="dropdown-item" href="~/Recipient">Address Book</a>
+                                <a runat="server" class="dropdown-item" href="~/Profile/Vendor">Payees</a>
+                                <a runat="server" class="dropdown-item" href="~/Profile/Income">Customers</a>
+                                <a runat="server" class="dropdown-item" href="~/Schedule">Payment Schedule</a>
                             </div>
                         </div>
                     </nav>

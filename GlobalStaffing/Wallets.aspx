@@ -7,7 +7,7 @@
     </asp:UpdatePanel>
     <div class="content_title wBtn">
         <h2><%: Title %></h2>
-        <a href="javascript:void(0)" id="butAddNew" onclick="walletEdit(this,-1);" data-title="Add Account" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Account</a>
+        Total Accounts Balance $0
     </div>
 
     <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>      
@@ -63,6 +63,28 @@
                         loading ? loading.classList.remove("visible") : void 0;
                         var errorData = JSON.parse(data.responseText);
                         ajaxErrorMulti(errorData, true);
+/*                        var errorBox = document.querySelector(".editModuleBody");
+                        var errorData = JSON.parse(data.responseText);
+
+                        if (errorBox) {
+                            var text = "";
+                            for (let i = 0; i < errorData.length; i++) {
+                                text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+                                var eID = errorData[i].ID;
+                                if (eID != null && eID != "critical") {
+                                    console.log(eID)
+                                    if (document.getElementsByName(eID)[0]) {
+                                        document.getElementsByName(eID)[0].classList.add("error");
+                                    }
+                                }
+                            }
+
+                            if (errorBox.querySelector(".alert")) {
+                            errorBox.querySelector(".alert").remove();
+                            }       
+                            var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+                            $(errorBox).prepend(contentEr)
+                        }*/
                     }
                 });
             });
