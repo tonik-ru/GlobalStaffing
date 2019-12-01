@@ -40,14 +40,20 @@ Public Class Wallets
 
             Dim html As New StringBuilder
             If Page.IsPostBack = False Then
-                html.Append("<div Class='row wallets'>")
+                html.Append("<div class='row wallets_wrp'>")
+                html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-7'>")
+                html.Append("       <div Class='row wallets'>")
 
                 For Each W As Wallet In SessionBasket.CurrentVisitor.ActiveCustomer.Wallets
                     html.Append(WalletBox(W))
                 Next
 
-                html.Append("</div>")
-
+                html.Append("       </div>") 'end row wallets
+                html.Append("   </div>") 'end col-7
+                html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-5'>")
+                html.Append("       SHOW RECENT TRANSACTIONS")
+                html.Append("   </div>") 'end col-5
+                html.Append("</div>") 'end wallets_wrp
                 phList.Controls.Add(New LiteralControl(html.ToString))
             End If
         Catch ex As Exception
@@ -77,48 +83,71 @@ Public Class Wallets
             End If
         End If
 
-        html.Append("    <div Class='col col-12 col-sm-12 col-md-6 col-lg-4'>")
+        html.Append("    <div Class='col col-12'>")
         html.Append("        <div Class='walletBox " & wIconClass & "'>")
         html.Append("            <div Class='title-bar dt w100'>")
         html.Append("                <div Class='dtc text-left align-vm'>")
         html.Append("                    <div class='w_icon'>" & walletIcon & "</div>")
         html.Append("                    <div Class='fl cn'>")
-        html.Append("                        <span Class='w_currency'>" & W.TypeName & " Account</span><span class='w_type'>" & W.DisplayName & "</span>")
+        html.Append("                        <span Class='w_currency'>" & W.TypeName & " Account</span><a href='#' class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></span>")
         html.Append("                    </div>")
         html.Append("                </div>")
-        html.Append("                <div Class='dtc text-right align-vm'>")
-        html.Append("                    <div Class='w_edit'>")
-        html.Append("                        <a href = '#' data-tooltip='Edit Account' onclick='walletEdit(this, " & W.ID & ")'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>")
-        If W.Type = eWalletType.Storage Then
-            html.Append("                        <a href = '#' data-tooltip='Remove Account' onclick='walletRemovePre(this, " & W.ID & ")'><svg Class='icon-trash-o text-danger'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg></a>")
+        html.Append("                <div Class='dtc align-vm w_top_right'>")
+
+        html.Append("<div class='gsContextMenu fr cn' onclick='gsContextMenu(this,event)'>")
+        html.Append("<div class='gs_cmw animated zoomIn animated-fast'>")
+        If W.Type = eWalletType.Income Then
+            html.Append("    <a href='#' class='gs_cm_item'>Deposit Funds</a>")
+            html.Append("    <a href='#' class='gs_cm_item'>Pay Bills</a>")
+            html.Append("    <a href='#' class='gs_cm_item'>Buy Gift Cards</a>")
         End If
-        html.Append("                    </div>")
+        html.Append("    <a href='#' class='gs_cm_item'>Transfer Balance</a>")
+        html.Append("    <a href='#' class='gs_cm_item'>View Transactions</a>")
+        If W.Type = eWalletType.Income Then
+            html.Append("    <a href='#' class='gs_cm_item disabled'>Lend & Earn Interest</a>")
+            html.Append("    <a href='#' class='gs_cm_item'>Schedule Bank Deposit</a>")
+        End If
+        html.Append("    <hr>")
+        html.Append("    <a href='javascript:void(0)' onclick='walletEdit(this, " & W.ID & ")' class='gs_cm_item'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Account</a>")
+        If W.Type = eWalletType.Storage Then
+            html.Append("    <a href='javascript:void(0)'  onclick='walletRemovePre(this, " & W.ID & ")' class='gs_cm_item text-danger'><svg Class='icon-trash-o text-danger'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg> Remove Account</a>")
+        End If
+        html.Append("</div>")
+        html.Append("</div>") 'end gsContextMenu
+
+        html.Append("                   <a href='#' class='w_tr_lnk db fr cn'><svg class='icon-table'><use xlink:href='/content/icons/icons.svg#icon-table'></use></svg> Transactions</a>")
+        html.Append("                   <a href='#' class='w_tr_lnk db fr cn'><svg class='icon-exchange'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg> Transfer</a>")
+
         html.Append("                </div> ")
         html.Append("            </div>")
         html.Append("            <div Class='wallet-content'>")
         Select Case W.Type
             Case eWalletType.Income, eWalletType.Storage
-                html.Append("                <div Class='w_cline dt w100 centerBig'><span class='w_c_blnc muted'>Balance</span><span class='w_c_curr t-6'>" & FormatCurrency(balance) & "</span></div>")
+                html.Append("<div class='w_c_bl'>")
+                html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span><span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
+                html.Append("</div>")
                 'html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Balance</span><span class='fr cn t-6'>" & FormatCurrency(balance) & "</span></div>")
                 'html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Pending Balance</span><span class='fr cn t-6'>$0</span></div>")
-                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Interest Rate</span><span class='fr cn t-6'>" & interest & "</span></div>")
-            Case eWalletType.Interest
-                html.Append("<div class='w_clineDbl'>")
-                html.Append("                <div Class='w_cline dt w100 centerBig'><span class='w_c_blnc muted'>Balance</span><span class='w_c_curr t-6'>" & FormatCurrency(balance) & "</span></div>")
-                html.Append("                <div Class='w_cline dt w100 centerBig'><span class='w_c_blnc muted'>Invested</span><span class='w_c_curr t-6'>$0</span></div>")
+                html.Append("<div class='w_c_br'>")
+                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb '>" & interest & "</span><span class='fl cb muted'>Interest Rate</span></div>")
                 html.Append("</div>")
-                html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Interest Rate</span><span class='fr cn t-6'>" & W.InvestAPR & "%</span></div>")
-                html.Append("                <div Class='w_cline dt w100 ex-h animated slideInDown animated-fast'><span class='fl cn muted'>Total Earned Interests</span><span class='fr cn t-6'>$0</span></div>")
-                html.Append("                <div Class='w_cline dt w100 ex-h animated slideInDown animated-fast'><span class='fl cn muted'>Unpaid Interests</span><span class='fr cn t-6'>$0</span></div>")
-                html.Append("                <div Class='w_cline dt w100 ex-h animated slideInDown animated-fast'><span class='fl cn muted'>Next Interest Payout</span><span class='fr cn t-6'>1/1/2020</span></div>")
+            Case eWalletType.Interest
+                html.Append("<div class='w_c_bl'>")
+                html.Append("                <div Class='w_cline fl cb'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span><span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
+                html.Append("                <div Class='w_cline fl cb'><span class='w_c_blncSml fl cb w_c_curr'>$0</span><span class='fl cb w_c_blnc muted'>Invested</span></div>")
+                html.Append("</div>")
+                html.Append("<div class='w_c_br'>")
+                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>" & W.InvestAPR & "%</span><span class='fl cb muted'>Interest Rate</span></div>")
+                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>$0</span><span class='fl cb muted'>Earned Interests</span></div>")
+                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>$0</span><span class='fl cb muted'>Unpaid Interests</span></div>")
+                html.Append("               <div class='w_cline_wide'><span class='w_c_nextpay'><svg class='icon-cw'><use xlink:href='/content/icons/icons.svg#icon-cw'></use></svg> Next Interest Payout: 1/1/2020</span></div>")
+                html.Append("</div>")
         End Select
         html.Append("            </div>")
-        If W.Type = eWalletType.Interest Then
-            html.Append("<div class='w_clineExpand' onclick='walletExpandCline(this)'><span>Show All</span></div>")
-        End If
-        html.Append("            <div Class='wallet-action dt w100'>")
-        html.Append("                <a href = 'javascript:void(prepareTransfer(this," & W.ID & "))' Class='btn btn-primary AlignCenter btn-glow-soft wire round btn-wider black'>Transfer</a>")
-        html.Append("            </div>")
+
+        'html.Append("            <div Class='wallet-action dt w100'>")
+        'html.Append("                <a href = 'javascript:void(prepareTransfer(this," & W.ID & "))' Class='btn btn-primary AlignCenter btn-glow-soft wire round btn-wider black'>Transfer</a>")
+        'html.Append("            </div>")
         html.Append("        </div>")
         html.Append("    </div>")
 

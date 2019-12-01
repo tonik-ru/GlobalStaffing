@@ -166,21 +166,6 @@
             });
         }
 
-        function walletExpandCline(x) {
-            head.ready(["jquery"], function () {
-                var b = $(x);
-                var box = b.closest(".walletBox");
-                var boxContent = box.find(".wallet-content");
-                if (boxContent.hasClass("expanded")) {
-                    boxContent.removeClass("expanded");
-                    b.find("span").text("Show All");
-                } else {
-                    boxContent.addClass("expanded");
-                    b.find("span").text("Show Less");
-                }
-            });
-        }
-
         function walletAutoEarn(link) {
             var chkInvest = document.getElementById("chkInvest");
             var earnTerms = document.getElementById("hEarnInterestTerms").value;
