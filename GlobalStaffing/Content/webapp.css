@@ -201,7 +201,7 @@ input.copied:focus { outline: none !important; }
 .gsContextMenu.active .gs_cmw {display:block;}
 .gs_cmw.right {right:auto; left:40px;}
 .gs_cmw.top {top:auto; bottom:40px;}
-.gs_cm_item {display:block; width:100%; padding:8px 15px; font-size:14px; line-height:14px; color:#13171E !important; text-decoration:none !important; background:white;}
+.gs_cm_item {display:block; width:100%; padding:10px 15px; font-size:14px; line-height:14px; color:#13171E !important; text-decoration:none !important; background:white;}
 .gs_cm_item:hover {font-weight:600;}
 .gs_cm_item > svg {width:18px; height:18px;}
 .gs_cm_ni {display:block; width:100%; padding:8px 15px; font-size:14px; line-height:14px; color:#13171E; cursor:default;}
