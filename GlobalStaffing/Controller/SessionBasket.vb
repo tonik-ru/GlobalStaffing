@@ -760,7 +760,7 @@ Public Class SessionBasket
     End Function
 
     Public Shared Sub ResetExchangeBalances()
-        ResetExchangeBalances(CurrentVisitor()?.ActiveCustomer?.APIKey)
+        ResetExchangeBalances(CurrentVisitor()?.ActiveCustomer?.ID)
     End Sub
     Public Shared Sub ResetExchangeBalances(CustomerID As String)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)

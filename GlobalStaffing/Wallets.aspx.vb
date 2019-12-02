@@ -5,6 +5,8 @@ Imports VaultClient
 Public Class Wallets
     Inherits PageBase
 
+    Public TotalBalance As String
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
             If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
@@ -44,9 +46,12 @@ Public Class Wallets
                 html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-7'>")
                 html.Append("       <div Class='row wallets'>")
 
+                Dim total As Decimal
                 For Each W As Wallet In SessionBasket.CurrentVisitor.ActiveCustomer.Wallets
                     html.Append(WalletBox(W))
+                    total += SessionBasket.AvailableFunds(W.Address)
                 Next
+                TotalBalance = FormatCurrency(total)
 
                 html.Append("       </div>") 'end row wallets
                 html.Append("        <a href='javascript: Void(0)' id='butAddNew' onclick='walletEdit(this,-1);' data-title='Add Account' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn round btn-wide'>Add Account</a>")
@@ -87,12 +92,12 @@ Public Class Wallets
         Dim count As Integer = 0
         For Each R As DataRow In DT.Rows
             Dim W As Wallet
-            Dim amount As String
-            W = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.Address = R("fromWallet").ToString)
+            Dim amount As String = ""
+            W = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) String.Compare(x.Address, R("fromWallet").ToString, True) = 0)
             If W IsNot Nothing Then
                 amount = FormatCurrency(R("fromAmountFiat")).Replace("$", "-$")
             Else
-                W = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.Address = R("toWallet").ToString)
+                W = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) String.Compare(x.Address, R("toWallet").ToString, True) = 0)
                 If W IsNot Nothing Then
                     amount = "<span class='text-primary'>" & FormatCurrency(R("fromAmountFiat")) & "</span>"
                 End If
@@ -126,6 +131,7 @@ Public Class Wallets
 
         Dim balance As Decimal = SessionBasket.AvailableFunds(W.Address)
         Dim transferLock As String = If(balance > 0, "", " disabled")
+        Dim removeLock As String = If(balance < 1, "", " disabled")
         Dim interest As String
         Dim earned As String
         Dim walletIcon As String = "<svg class='icon-wallet'><use xlink:href='/content/icons/icons.svg#icon-wallet'></use></svg>"
@@ -173,7 +179,7 @@ Public Class Wallets
         html.Append("    <a href='https://etherscan.io/address/" & W.Address & "' class='gs_cm_item' target='_blank'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> View Blockchain</a>")
         html.Append("    <a href='javascript:void(0)' onclick='walletEdit(this, " & W.ID & ")' class='gs_cm_item'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Account</a>")
         If W.Type = eWalletType.Storage Then
-            html.Append("    <a href='javascript:void(0)'  onclick='walletRemovePre(this, " & W.ID & ")' class='gs_cm_item text-danger'><svg Class='icon-trash-o text-danger'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg> Remove Account</a>")
+            html.Append("    <a href='javascript:void(0)'  onclick='walletRemovePre(this, " & W.ID & ")' class='gs_cm_item text-danger" & removeLock & "'><svg Class='icon-trash-o text-danger'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg> Remove Account</a>")
         End If
         html.Append("</div>")
         html.Append("</div>") 'end gsContextMenu
@@ -228,6 +234,16 @@ Public Class Wallets
         params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
         DB.ExecuteDT(CN, "spSaveCustomerWallet", params.ToArray)
         SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.Remove(W)
+
+        Dim vault As New DataManager(Nothing) With {
+                        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+        If String.IsNullOrEmpty(W.PrivateKeyID) = False Then
+            vault.RemoveData(New StorageKey(W.PrivateKeyID))
+        End If
+
         SessionBasket.Visitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor
 
@@ -287,9 +303,12 @@ Public Class Wallets
     End Function
 
     Private Function SaveWallet(ID As Integer, Name As String, Wallet As String, SecretKey As String, AutoInvest As String) As Boolean
+        Dim errors As New List(Of DataItem)
+
         Dim DT As DataTable
         Dim W As Wallet
         Dim newRecord As Boolean = False
+        Dim syncWallet As Boolean = False
 
         If ID > 0 Then
             W = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.ID = ID)
@@ -300,73 +319,117 @@ Public Class Wallets
             newRecord = True
         End If
 
-        If String.IsNullOrEmpty(SecretKey) = False AndAlso SecretKey <> "< NEW >" Then
-            Dim vault As New DataManager(Nothing) With {
-                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+        If newRecord AndAlso Wallet.Trim = "" Then errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Wallet Address is required"})
+        If newRecord AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.Address = Wallet) IsNot Nothing Then errors.Add(New DataItem With {.ID = "txtWallet", .Value = "This wallet already linked"})
+        If newRecord AndAlso SecretKey.Trim = "" Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Secret Key is required"})
 
-            If ID > 0 Then
-                If String.IsNullOrEmpty(W.PrivateKeyID) = False Then
-                    vault.RemoveData(New StorageKey(W.PrivateKeyID))
+        If errors.Count = 0 Then
+            If String.IsNullOrEmpty(SecretKey) = False AndAlso SecretKey <> "< NEW >" Then
+                Dim vault As New DataManager(Nothing) With {
+                        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                If ID > 0 Then
+                    If String.IsNullOrEmpty(W.PrivateKeyID) = False Then
+                        vault.RemoveData(New StorageKey(W.PrivateKeyID))
+                    End If
+                End If
+
+                Dim temp As IStorageKey = vault.AddString(SecretKey)
+                SecretKey = temp.EncodedKey
+            End If
+
+
+            If String.IsNullOrEmpty(Wallet) Then
+                Wallet = ""
+            ElseIf Wallet.Contains("...") Then
+                Wallet = ""
+            ElseIf Wallet = "< NEW >" Then
+                Dim vault As New DataManager(Nothing) With {
+                        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                Dim newWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet
+                Dim entryWalletKey As IStorageKey = vault.AddString(newWallet.privateKey)
+
+                Wallet = newWallet.address
+                SecretKey = entryWalletKey.EncodedKey
+            ElseIf Wallet.Length > 10 AndAlso newRecord = True Then
+                syncWallet = True
+                Wallet = Wallet.Trim
+            End If
+
+
+            Dim params As List(Of SqlParameter)
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", ID))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@typeID", W.Type))
+            params.Add(New SqlParameter("@name", Name))
+            params.Add(New SqlParameter("@investAPR", W.InvestAPR))
+            params.Add(New SqlParameter("@autoInvest", AutoInvest))
+            params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+            If Wallet <> "" Then params.Add(New SqlParameter("@address", Wallet))
+            If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@privateKeyID", SecretKey))
+
+            DT = DB.ExecuteDT(CN, "spSaveCustomerWallet", params.ToArray)
+            ID = DT.Rows(0).Item("id") 'refresh if new record
+
+            W.ID = ID
+            W.Name = Name
+            W.AutoInvest = If(AutoInvest = 1, True, False)
+            If Wallet <> "" Then W.Address = Wallet
+            If String.IsNullOrEmpty(SecretKey) = False Then
+                W.PrivateKeyID = SecretKey
+            End If
+
+            If newRecord Then
+                SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.Add(W)
+
+                If syncWallet Then
+                    SessionBasket.ResetExchangeBalances()
+                    Dim Z As DataItem = SessionBasket.ExchangeBalances.FirstOrDefault(Function(x) x.ID = "usdcWallet" & W.Address)
+                    If Z IsNot Nothing Then
+                        Dim plist = New List(Of SqlParameter)
+                        plist.Add(New SqlParameter("@id", -1))
+                        plist.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                        plist.Add(New SqlParameter("@fromWallet", ""))
+                        plist.Add(New SqlParameter("@toWallet", W.Address))
+                        plist.Add(New SqlParameter("@fromCoinCode", "USDC"))
+                        plist.Add(New SqlParameter("@toCoinCode", "USDC"))
+                        plist.Add(New SqlParameter("@fromAmount", Z.Value))
+                        plist.Add(New SqlParameter("@toAmount", Z.Value))
+                        plist.Add(New SqlParameter("@fromAmountFiat", Z.Value))
+                        plist.Add(New SqlParameter("@toAmountFiat", Z.Value))
+                        plist.Add(New SqlParameter("@txID", "n/a"))
+                        plist.Add(New SqlParameter("@type", 1))
+                        plist.Add(New SqlParameter("@confirmStatus", 2))
+                        plist.Add(New SqlParameter("@confirmDate", Now))
+                        'plist.Add(New SqlParameter("@destinationProfileID", Request.Params(key)))
+                        plist.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                        DB.ExecuteDT(CN, "spSaveTransaction", plist.ToArray())
+
+                        SessionBasket.ResetAvailableFunds(W.Address)
+                    End If
                 End If
             End If
 
-            Dim temp As IStorageKey = vault.AddString(SecretKey)
-            SecretKey = temp.EncodedKey
+            SessionBasket.Visitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.Visitor
+
+            Response.Write(WalletBox(W))
+
+            Return True
+        Else
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(errors))
+            Response.StatusCode = 300
+            Return False
         End If
 
-
-        If String.IsNullOrEmpty(Wallet) Then
-            Wallet = ""
-        ElseIf Wallet.Contains("...") Then
-            Wallet = ""
-        ElseIf Wallet = "< NEW >" Then
-            Dim vault As New DataManager(Nothing) With {
-                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
-            Dim newWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet
-            Dim entryWalletKey As IStorageKey = vault.AddString(newWallet.privateKey)
-
-            Wallet = newWallet.address
-            SecretKey = entryWalletKey.EncodedKey
-        End If
-
-
-        Dim params As List(Of SqlParameter)
-        params = New List(Of SqlParameter)
-        params.Add(New SqlParameter("@id", ID))
-        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-        params.Add(New SqlParameter("@typeID", W.Type))
-        params.Add(New SqlParameter("@name", Name))
-        params.Add(New SqlParameter("@investAPR", W.InvestAPR))
-        params.Add(New SqlParameter("@autoInvest", AutoInvest))
-        params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
-        If Wallet <> "" Then params.Add(New SqlParameter("@address", Wallet))
-        If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@privateKeyID", SecretKey))
-
-        DT = DB.ExecuteDT(CN, "spSaveCustomerWallet", params.ToArray)
-        ID = DT.Rows(0).Item("id") 'refresh if new record
-
-        W.ID = ID
-        W.Name = Name
-        W.AutoInvest = If(AutoInvest = 1, True, False)
-        If Wallet <> "" Then W.Address = Wallet
-        If String.IsNullOrEmpty(SecretKey) = False Then
-            W.PrivateKeyID = SecretKey
-        End If
-
-        If newRecord Then
-            SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.Add(W)
-        End If
-        SessionBasket.Visitor.IsDirty = True
-        SessionBasket.Visitor = SessionBasket.Visitor
-
-        Response.Write(WalletBox(W))
-
-        Return True
     End Function
 
     Private Function BuildEditWalletPopup(ID As String)
