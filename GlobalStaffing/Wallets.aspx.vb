@@ -211,7 +211,7 @@ Public Class Wallets
                 html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>" & W.InvestAPR & "%</span><span class='fl cb muted'>Interest Rate</span></div>")
                 html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>$0</span><span class='fl cb muted'>Earned Interests</span></div>")
                 html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>$0</span><span class='fl cb muted'>Unpaid Interests</span></div>")
-                html.Append("               <div class='w_cline_wide'><span class='w_c_nextpay'><svg class='icon-cw'><use xlink:href='/content/icons/icons.svg#icon-cw'></use></svg> Next Interest Payout: 1/1/2020</span></div>")
+                html.Append("               <div class='w_cline_wide'><span class='w_c_nextpay'><svg class='icon-cw'><use xlink:href='/content/icons/icons.svg#icon-cw'></use></svg> Next Interest Payout: n/a</span></div>")
                 html.Append("</div>")
         End Select
         html.Append("            </div>")

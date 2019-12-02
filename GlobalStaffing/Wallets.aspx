@@ -7,7 +7,7 @@
     </asp:UpdatePanel>
     <div class="content_title wBtn">
         <h2><%: Title %></h2>
-        <div class="w_totalAccBln fr cn"><span class="fr cb"><%=TotalBalance %></span><span class="fr cb muted">Total Available Balance</span></div>
+        <div class="w_totalAccBln fr cn"><span class="fr cb"><%=TotalBalance %></span><span class="fr cb muted">Total Accounts Balance</span></div>
     </div>
 
     <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>      
