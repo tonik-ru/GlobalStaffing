@@ -232,12 +232,12 @@ Public Class Transfer
             End If
             If errors.Count = 0 Then
 
-                If Profile("fiatLimit7day").ToString <> "" OrElse Profile("fiatLimit30day").ToString <> "" Then
+                If Val(Profile("fiatLimit7day").ToString) > 0 OrElse Val(Profile("fiatLimit30day").ToString) > 0 Then
 
                     Dim DT As DataTable = DB.ExecuteDT(CN, "spGetProfileSpent", New SqlParameter() {New SqlParameter("@profileID", T.ProfileID)})
-                    If Profile("fiatLimit7day").ToString <> "" AndAlso Val(Profile("fiatLimit7day").ToString) < DT.Rows(0).Item("7Day") + T.Amount Then
+                    If Val(Profile("fiatLimit7day").ToString) > 0 AndAlso Val(Profile("fiatLimit7day").ToString) < DT.Rows(0).Item("7Day") + T.Amount Then
                         errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit For 7 days"})
-                    ElseIf Profile("fiatLimit30day").ToString <> "" AndAlso Val(Profile("fiatLimit30day").ToString) < DT.Rows(0).Item("30Day") + T.Amount Then
+                    ElseIf Val(Profile("fiatLimit30day").ToString) AndAlso Val(Profile("fiatLimit30day").ToString) < DT.Rows(0).Item("30Day") + T.Amount Then
                         errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit For 30 days"})
                     End If
                 End If

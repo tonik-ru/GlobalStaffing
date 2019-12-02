@@ -657,7 +657,7 @@ Public Class Profiles
 
         If TypeID <> "-1" Then
             If String.IsNullOrEmpty(TypeID) Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Type is required"})
-            If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Profile Name is required"})
+            If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Payee Name is required"})
             If String.IsNullOrEmpty(AddressID) Then errors.Add(New DataItem With {.ID = "cboAddress", .Value = "Recipient is required"})
             If String.IsNullOrEmpty(PublicAddressID) Then errors.Add(New DataItem With {.ID = "cboPublicAddress", .Value = "Public Recipient is required"})
             If String.IsNullOrEmpty(CoinCode) Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "To Coin is required"})
@@ -689,6 +689,8 @@ Public Class Profiles
                 Else
                     Wallet = ""
                 End If
+            ElseIf ExchangeID = ExchangeService.Exchange.SendWyreExternal OrElse ExchangeID = ExchangeService.Exchange.SendWyre Then
+                Wallet = ""
             ElseIf (String.IsNullOrEmpty(Wallet) OrElse Wallet.Contains("...") = False) AndAlso TypeID <> "5" Then
                 If String.IsNullOrEmpty(Wallet) Then
                     errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is required"})

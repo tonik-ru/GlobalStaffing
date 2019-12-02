@@ -28,7 +28,7 @@
                 <div class="tra_b2">
 
                     <div class="form-group row">
-	                    <label for="colFormLabel" class="col-sm-2 col-form-label">Profile:</label>
+	                    <label for="colFormLabel" class="col-sm-2 col-form-label">Payee:</label>
 	                    <div class="col-sm-10">
                             <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control cboProfile" onchange="profileChange(this)" AutoPostBack="false"></asp:DropDownList>
 	                    </div>
