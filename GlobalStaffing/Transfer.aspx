@@ -288,10 +288,12 @@
         });
 
         function profileChange(x) {
+            //var selProfile = x.options[x.selectedIndex].value;
             loading ? loading.classList.add("visible") : void 0;
             __doPostBack('<%= cboProfile.ClientID  %>', '');
+            //history.pushState({payeeid: selProfile}, "title 1", "?payeeid="+ selProfile +"");
         }
-        
+
         var prm = Sys.WebForms.PageRequestManager.getInstance();
         prm.add_endRequest(function (s, e) {   
             showInvoices(s, e);
@@ -513,6 +515,7 @@
                 }
             }
         }
+
 
     </script>
 </asp:Content>

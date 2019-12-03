@@ -247,6 +247,8 @@ function profilesEditXtra(x) {
                     document.getElementById("btnAddBank").setAttribute("disabled", "disabled");
                 else
                     document.getElementById("btnAddBank").removeAttribute("disabled");
+
+                showDescriptor();
             } else {
                 document.getElementById("btnAddBank").classList.add("d-none");
             }
@@ -1197,10 +1199,15 @@ function qTipLoad() {
             },
             style: {
                 classes: 'qtip-bootstrap'
+            },
+            hide: {
+                fixed: true,
+                delay: 300
             }
         });
     });
 }
+
 
 function inputNumCheck(x) {
     var input = x;

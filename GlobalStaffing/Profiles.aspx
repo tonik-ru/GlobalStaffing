@@ -197,9 +197,14 @@
             }
         }
 
-        function showDescriptor(box) {
-            var selected = box.options[box.selectedIndex];
-            this.setAttribute('data-tooltip', selected.getAttribute('data-descriptor'));
+        function showDescriptor() {
+            var cboBank = document.getElementById("cboBank");
+            if (cboBank) {
+                var selected = cboBank.options[cboBank.selectedIndex];
+                var eye = document.querySelector(".bankAccountDetails");
+                eye.setAttribute("data-tooltip", "<div class='qTipSmallText'>" + selected.getAttribute('data-description') + "</div>");
+                qTipLoad();
+            }
         }
     </script>
 </asp:Content>
