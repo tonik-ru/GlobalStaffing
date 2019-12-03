@@ -85,10 +85,10 @@
                                 <div class="dt AlignCenter gcTotalBreakdown">
                                     <div class="fl cn">
                                         <span class="gcTotalTitle">Fee</span>
-                                        <span class="gcTotalReserve">$0.00</span>
+                                        <span class="gcTotalFee">$0.00</span>
                                     </div>
                                     <div class="fl cn ml-4">
-                                        <span class="gcTotalTitle">Reserve <a href="javascript:void(0)" onclick="overlayBoxInnerPopup('Search Results Featured snippet from the web A paragraph is a series of sentences that are organized and coherent, and are all related to a single topic. Almost every piece of writing you do that is longer than a few sentences should be organized into paragraphs.', 'Refundable Reserve');"><svg class="icon-help-circled-1 svg-18"><use xlink:href="/content/icons/icons.svg#icon-help-circled-1"></use></svg></a></span>
+                                        <span class="gcTotalTitle">Reserve <a href="javascript:void(0)" onclick="overlayBoxInnerPopup('Due to volatility of crypto market we might need extra funds in order to cover conversion of crypto coin into fiat currency.  Reserve is used to possibly cover any conversion loss.  Any money not used will be refunded back right away.', 'Refundable Reserve');"><svg class="icon-help-circled-1 svg-18"><use xlink:href="/content/icons/icons.svg#icon-help-circled-1"></use></svg></a></span>
                                         <span class="gcTotalReserve">$0.00</span>
                                     </div>
                                 </div>
