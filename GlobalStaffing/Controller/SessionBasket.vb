@@ -1716,12 +1716,18 @@ Public Class SessionBasket
                 Dim gasPrice As Decimal = Math.Floor(SessionBasket.RecommendedGasPrice * 100) / 100
                 output.Item("NetworkFee") = gasPrice * If(Common.ConvertBoolean(Profile("useIntermediate")), 3, 2)
                 output.Item("MinFee") = 2
+                output.Item("ReserveP") = 0
+                output.Item("ReserveD") = 0
             Case Else
-                Dim addFee As Decimal = If(Profile("type") = 4, 3, 0) 'bitpay needs padding
+                Dim addFeePercent As Decimal = If(Profile("type") = 4, 3, 0) 'bitpay needs padding
+                Dim addFeeDollar As Decimal = If(Profile("type") = 4, 10, 0) 'bitpay needs padding
 
-                output.Item("ExchangeFee") = SessionBasket.CurrentVisitor.ActiveCustomer.ExchangeFee + (speed * 0.5) + addFee
-                output.Item("NetworkFee") = If(Val(Profile("exchangeSplit").ToString) = 0, 2, Val(Profile("exchangeSplit").ToString) * 2) + If(Profile("type") = 4, 10, 0) 'bitpay needs padding
+                output.Item("ExchangeFee") = SessionBasket.CurrentVisitor.ActiveCustomer.ExchangeFee + (speed * 0.5) + addFeePercent
+                output.Item("NetworkFee") = If(Val(Profile("exchangeSplit").ToString) = 0, 2, Val(Profile("exchangeSplit").ToString) * 2) + addFeeDollar
                 output.Item("MinFee") = If(Common.ConvertBoolean(Profile("useIntermediate")), 7, 6)
+
+                output.Item("ReserveP") = addFeePercent
+                output.Item("ReserveD") = addFeeDollar
         End Select
 
         If Profile("withdrawExchangeID").ToString = "3" OrElse Profile("withdrawExchangeID").ToString = "5" Then 'add .5% for sendwyre fees

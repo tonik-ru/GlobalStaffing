@@ -27,6 +27,8 @@
                             <input type="hidden" id="hCard" name="hCard" />
                             <input type="hidden" id="hNetworkFee" name="hNetworkFee" />
                             <input type="hidden" id="hExchangeFee" name="hExchangeFee" />
+                            <input type="hidden" id="hReserveD" name="hReserveD" />
+                            <input type="hidden" id="hReserveP" name="hReserveP" />
                             <input type="hidden" id="hTotal" name="hTotal" />
                         </div>
 
@@ -75,6 +77,21 @@
                                     <label class="col-sm-5 col-form-label pr-0">Fees:</label>
                                     <div class="col-sm-7 pl-0">
                                         <input type="text" readonly class="form-control form-control-sm" id="txtFeesVis" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group row" style="width: 100%; padding-left: 30px; padding-right: 30px; margin-bottom: 0px;">
+                                <div class="col-sm-6">
+                                    <div class="form-group row mb-1">
+                                        <span class="gcTotalTitle">Fee</span>
+                                        <span class="gcTotalFee">$0.00</span>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="form-group row mb-1">
+                                        <span class="gcTotalTitle">Refundable Reserve</span>
+                                        <span class="gcTotalReserve">$0.00</span>
                                     </div>
                                 </div>
                             </div>
@@ -254,6 +271,13 @@
                     var gcTotalNum = document.querySelector(".gcTotalNum");
                     if (gcTotalNum) { gcTotalNum.innerHTML = "$0.00"; }
 
+                    var gcTotalReserve = document.querySelector(".gcTotalReserve");
+                    if (gcTotalReserve) { gcTotalReserve.innerHTML = "$0.00"; }
+
+                    var gcTotalFee = document.querySelector(".gcTotalFee");
+                    if (gcTotalFee) { gcTotalFee.innerHTML = "$0.00"; }
+                    
+                    
                     overlayBox.setup({
                         content: "",
                         width: 460,
@@ -330,6 +354,8 @@
                         loading ? loading.classList.remove("visible") : void 0;
                         var feeData = JSON.parse(data);
 
+                        var txtReserveD = document.getElementById("hReserveD");
+                        var txtReserveP = document.getElementById("hReserveP");
                         var txtNetFee = document.getElementById("hNetworkFee");
                         var txtNetFeeVis = document.getElementById("txtNetFeeVis");
                         var txtExchangeFee = document.getElementById("hExchangeFee");
@@ -337,11 +363,17 @@
                         var txtFeesVis = document.getElementById("txtFeesVis");
                         var txtTotal = document.getElementById("hTotal");
                         var gcTotalNum = document.querySelector(".gcTotalNum");
+                        var gcTotalFee = document.querySelector(".gcTotalFee");
+                        var gcTotalReserve = document.querySelector(".gcTotalReserve");
                         var txtAmount = document.getElementById("txtAmount");
 
-                        var exchangeValue = Math.floor(subTotal * feeData.ExchangeFee) / 100
+                        var exchangeValue = Math.floor(subTotal * feeData.ExchangeFee) / 100;
+                        var reserveValue = Math.floor(subTotal * feeData.ReserveP) / 100 + feeData.ReserveD;
 
                         if (txtAmount.value != "") {
+                            txtReserveD.value = feeData.ReserveD;
+                            txtReserveP.value = feeData.ReserveP;
+
                             txtNetFeeVis.value = formatter.format(feeData.NetworkFee);
                             txtNetFee.value = feeData.NetworkFee;
 
@@ -352,8 +384,12 @@
                             var total = subTotal + feeData.NetworkFee + exchangeValue;
                             txtTotal.value = total;
                             gcTotalNum.innerHTML = formatter.format(total);
+                            gcTotalReserve.innerHTML = formatter.format(reserveValue);
+                            gcTotalFee.innerHTML = formatter.format(total - subTotal - reserveValue);
                         } else {
                             gcTotalNum.innerHTML = "$0.00";
+                            gcTotalReserve.innerHTML = "$0.00";
+                            gcTotalFee.innerHTML = "$0.00";
                         }
 
                     },
