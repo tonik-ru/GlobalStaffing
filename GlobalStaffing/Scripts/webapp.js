@@ -629,6 +629,7 @@ function overlayBoxInnerPopupClose() {
         cardInstBox.removeClass("slideOutLeft");
         cardInstBox.addClass("slideInLeft");
         cardInstBox.removeClass("d-flex");
+        $(".OverlayBoxWrapper").removeClass("inrPop");
     }, 900);
 }
 
