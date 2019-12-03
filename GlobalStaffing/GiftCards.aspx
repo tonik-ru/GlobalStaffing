@@ -81,22 +81,17 @@
                                 </div>
                             </div>
 
-                            <div class="form-group row" style="width: 100%; padding-left: 30px; padding-right: 30px; margin-bottom: 0px;">
-                                <div class="col-sm-6">
-                                    <div class="form-group row mb-1">
+                            <div class="form-group row mb-1">
+                                <div class="dt AlignCenter gcTotalBreakdown">
+                                    <div class="fl cn">
                                         <span class="gcTotalTitle">Fee</span>
-                                        <span class="gcTotalFee">$0.00</span>
+                                        <span class="gcTotalReserve">$0.00</span>
                                     </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <div class="form-group row mb-1">
-                                        <span class="gcTotalTitle">Refundable Reserve</span>
+                                    <div class="fl cn ml-4">
+                                        <span class="gcTotalTitle">Reserve <a href="javascript:void(0)" onclick="overlayBoxInnerPopup('Search Results Featured snippet from the web A paragraph is a series of sentences that are organized and coherent, and are all related to a single topic. Almost every piece of writing you do that is longer than a few sentences should be organized into paragraphs.', 'Refundable Reserve');"><svg class="icon-help-circled-1 svg-18"><use xlink:href="/content/icons/icons.svg#icon-help-circled-1"></use></svg></a></span>
                                         <span class="gcTotalReserve">$0.00</span>
                                     </div>
                                 </div>
-                            </div>
-
-                            <div class="form-group row mb-1">
                                 <span class="gcTotalTitle">Total</span>
                                 <span class="gcTotalNum">$0.00</span>
                             </div>
