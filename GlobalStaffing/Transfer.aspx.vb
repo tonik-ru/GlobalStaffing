@@ -644,7 +644,7 @@ Public Class Transfer
 
     Private Sub Transfer_Init(sender As Object, e As EventArgs) Handles Me.Init
         Try
-            For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = ''", "lastTransaction desc").Take(10)
+            For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card%'", "lastTransaction desc").Take(10)
                 If R("lastTransaction").ToString = "" Then
                     Exit For
                 End If
