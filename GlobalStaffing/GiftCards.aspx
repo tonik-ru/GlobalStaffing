@@ -279,6 +279,7 @@
                         customclass: "gc-popup",
                         onOpen: function () {
                             $(".cardCreateInfo").contents().detach().appendTo(".OverlayBox");
+                            document.getElementById("txtAmount").removeAttribute("checkedValue");
                         },
                         onClose: function () {
                             $(".cardInstructonsBox").html("");
@@ -303,7 +304,7 @@
         var txtAmount = document.getElementById("txtAmount");
         var gcAmountDropdown = document.getElementById("gcAmountDropdown");
         txtAmount.value = gcAmountDropdown.value;
-        calculateTotal();
+        calculateTotal(txtAmount);
     }
 
     var calcTmr;
