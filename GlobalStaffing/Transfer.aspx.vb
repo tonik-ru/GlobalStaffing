@@ -654,13 +654,10 @@ Public Class Transfer
                     desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value
                 End If
 
-                recentVendors.Append("<div class='recentVendors_wrp d-none'>")
-                recentVendors.Append("  <div data-id='" & R("id") & "'>")
+                recentVendors.Append("<a class='gs_cm_item recentVendors_wrp' href='javascript:void(0)' onclick='selectProfile(" & R("id") & ")'>")
                 recentVendors.Append("      <span>" & R("name") & " (" & desc & ")</span>")
-                recentVendors.Append("      <span>" & CDate(R("lastTransaction")).ToShortDateString & "</span>")
-                recentVendors.Append("      <span>" & FormatCurrency(R("lastAmount")) & "</span>")
-                recentVendors.Append("  </div>")
-                recentVendors.Append("</div>") 'end recentVendors_wrp
+                recentVendors.Append("      <small>" & CDate(R("lastTransaction")).ToShortDateString & "  <b>" & FormatCurrency(R("lastAmount")) & "</b></small>")
+                recentVendors.Append("</a>") 'end recentVendors_wrp
             Next
             phRecent.Controls.Add(New LiteralControl(recentVendors.ToString))
         Catch ex As Exception

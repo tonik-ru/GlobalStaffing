@@ -7,7 +7,6 @@
 
     <div id="divTransaction" runat="server" class="w100 dt divTransWrp">
         <div class="tra_top">
-            <asp:PlaceHolder ID="phRecent" runat="server"></asp:PlaceHolder>
             <asp:UpdatePanel runat="server">
             <ContentTemplate >
                 <asp:HiddenField ID="hExchangeFee" Value="" runat="server" ClientIDMode="Static" />
@@ -30,8 +29,18 @@
                     <div class="form-group row">
 	                    <label for="colFormLabel" class="col-sm-2 col-form-label">Payee:</label>
 	                    <div class="col-sm-10">
-                            <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control cboProfile" onchange="profileChange(this)" AutoPostBack="false"></asp:DropDownList>
-	                    </div>
+                            <div class="d-flex">
+                                <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control cboProfile" onchange="profileChange(this)" AutoPostBack="false"></asp:DropDownList>
+                                <div>
+                                    <div class='gsContextMenu profileRecent' onclick='gsContextMenu(this,event)' data-customicon>
+                                        <svg class='icon-clock-o'><use xlink:href='/content/icons/icons.svg#icon-clock-o'></use></svg>
+                                        <div class='gs_cmw animated fadeIn animated-fast'>
+                                            <asp:PlaceHolder ID="phRecent" runat="server"></asp:PlaceHolder>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="form-group row">
 	                    <label for="colFormLabel" class="col-sm-2 col-form-label"></label>
@@ -288,10 +297,19 @@
         });
 
         function profileChange(x) {
-            //var selProfile = x.options[x.selectedIndex].value;
+            var selProfile = x.options[x.selectedIndex].value;
             loading ? loading.classList.add("visible") : void 0;
             __doPostBack('<%= cboProfile.ClientID  %>', '');
-            //history.pushState({payeeid: selProfile}, "title 1", "?payeeid="+ selProfile +"");
+            history.pushState({payeeid: selProfile}, "Transfer / Payee ID: "+ selProfile +"", "?payeeid="+ selProfile +"");
+        }
+
+        function selectProfile(id){
+            var i = id;
+            $('.cboProfile option[value="' + i + '"]').prop('selected', true);
+            setTimeout(function(){
+                $(".cboProfile").change();
+                $(".cboProfile").click();
+            }, 200);
         }
 
         var prm = Sys.WebForms.PageRequestManager.getInstance();

@@ -23,15 +23,6 @@ Partial Public Class Transfer
     Protected WithEvents divTransaction As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
-    '''phRecent control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents phRecent As Global.System.Web.UI.WebControls.PlaceHolder
-    
-    '''<summary>
     '''hExchangeFee control.
     '''</summary>
     '''<remarks>
@@ -147,6 +138,15 @@ Partial Public Class Transfer
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboProfile As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''phRecent control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents phRecent As Global.System.Web.UI.WebControls.PlaceHolder
     
     '''<summary>
     '''lblLastPaidDate control.

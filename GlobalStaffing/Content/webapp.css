@@ -196,7 +196,10 @@ input.copied:focus { outline: none !important; }
 /* context menu */
 .gsContextMenu {position:relative; width:40px; height:40px;border-radius:50%; cursor:pointer; background:#eaebec;}
 .gsContextMenu:before  { content: ""; width: 40px; height: 40px; background: url(/Content/icons/menu-dots.svg) center center no-repeat; background-size: 20px 20px; position: absolute; top: 0px; left: 0; transform: rotate(0); display:block; }
-.gsContextMenu:after { content: ""; width: 40px; height: 40px; background: url(/Content/icons/close.svg) center center no-repeat; background-size: 12px 12px; position: absolute; top: 0px; left: 0; display:none; }
+.gsContextMenu[data-customicon]:before {background:none;}
+.gsContextMenu[data-customicon] > svg { width: 20px; height: 20px; position: absolute; top: calc(50% - 10px); left: calc(50% - 10px); }
+.gsContextMenu[data-customicon]:after {display:none !important;}
+.gsContextMenu:after { content: ""; width: 40px; height: 40px; background: url(/Content/icons/close.svg) center center no-repeat; background-size: 12px 12px; position: absolute; top: 0px; left: 0; display: none; }
 .gsContextMenu:hover, .gsContextMenu.active {background-color:#d3d6e0;}
 .gs_cmw {display:none; position:absolute; z-index:1000; padding:15px 0; right:40px; top:0; width:300px; border-radius:5px; box-shadow:0 5px 36px rgba(7, 17, 51, 0.18); background:white; overflow:visible !important; }
 .gsContextMenu.hasTitle .gs_cmw {padding-top:0;}
@@ -213,6 +216,13 @@ input.copied:focus { outline: none !important; }
 .gs_cm_title { display: block; width: 100%; padding: 15px 15px; margin-bottom: 10px; font-size: 14px; line-height: 14px; font-weight: 600; color: #13171E !important; text-decoration: none !important; background: #e9eaec; border-top-left-radius: 5px; border-top-right-radius: 5px; cursor: text; }
 .gs_cm_title span.usrGCID {font-style:italic; float:right; color:#a9a9a9; white-space:nowrap;}
 
+/* custom context menus */
+.gsContextMenu.profileRecent { width:35px; height:35px; margin-left:10px;}
+.gsContextMenu.profileRecent .gs_cmw { width: 450px; }
+.gsContextMenu.profileRecent .gs_cm_item { font-size: 13px; line-height: 17px; display:block; border-bottom:1px solid #ccc;}
+.gsContextMenu.profileRecent .gs_cm_item:last-of-type { border-bottom:none;}
+.gsContextMenu.profileRecent .gs_cm_item span { display: block; }
+.gsContextMenu.profileRecent .gs_cm_item small { font-size:85%;}
 /* data styles */
 /*grid*/
 .grid_regular { background: white; margin-bottom: 40px; display: table; width: 100%; }

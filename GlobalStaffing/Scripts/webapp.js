@@ -1126,10 +1126,9 @@ function gsContextMenu(x, e) {
                     }
                     if ((window.innerHeight + window.scrollY) < context.offset().top + context.outerHeight()) {
                         var difference = (window.innerHeight + window.scrollY) - (context.offset().top + context.outerHeight());
-                        console.log(window.innerHeight + window.scrollY)
-                        console.log(context.offset().top + context.outerHeight())
                         //context.addClass("top");
-                        context.css({ "top": difference + "px"});
+                        context.css({ "top": difference + "px" });
+                        console.log(context.offset().top)
                         if (context.offset().top < 0) {
                             context.css({ "top": (difference - context.offset().top) + "px" });
                         }
@@ -1159,6 +1158,21 @@ function gsContextMenu(x, e) {
 head.ready(["jquery"], function () {
     $(document).ready(function () {
         qTipLoad();
+
+        /* TRANSFER SCREEN - LOAD A PROFILE IF URL CARRIES ID */
+        if (window.location.pathname === "/Transfer") {
+            var wq = window.location.search;
+            if (wq != null) {
+                if (wq.indexOf("payeeid") > -1) {
+                    var payeeid = wq.split("payeeid=")[1];
+                    $('.cboProfile option[value="' + payeeid + '"]').prop('selected', true);
+                    //profileChange(document.querySelector(".cboProfile"))
+                    $(".cboProfile").change();
+                    $(".cboProfile").click();
+                }
+            }
+        }
+
     });
 
     var headAmountTmr = setInterval(function () {
