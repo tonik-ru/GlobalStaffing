@@ -824,6 +824,7 @@ table.Institution tr:hover { background: #f9f9f9; }
 .btn.big.gcCardCreate { margin-bottom: 30px; }
 
 .gcTotalBreakdown .gcTotalTitle {font-size:75%;}
+.gcTotalBreakdown .gcTotalTitle svg { fill: #868d98;}
 .gcTotalBreakdown .gcTotalReserve { font-size: 13px; line-height: 13px; margin: 0; }
 .gcTotalBreakdown .gcTotalFee { font-size: 13px; line-height: 13px; margin: 0; }
 
