@@ -518,6 +518,7 @@ Public Class PendingTransactionHandler
                         End If
                         If newConfirmStatus = 3 Then
                             'write refunded transaction with confirmstatus=2 
+                            pList.Clear()
                             pList.Add(New SqlParameter("@id", -1))
                             pList.Add(New SqlParameter("@customerID", CustomerID))
                             pList.Add(New SqlParameter("@createBy", DBNull.Value))

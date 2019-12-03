@@ -1,6 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
 Imports System.Web.Http
+Imports PlaidApiClient.Models
 
 Public Class PlaidTokenController
     Inherits ApiController
@@ -53,9 +54,10 @@ Public Class PlaidTokenController
 
     <HttpPost> <ActionName("RetrieveToken")>
     Public Sub RetrieveToken(req As RetrieveTokenRequest)
+        Dim apiClient = New PlaidApiClient.ApiClient(PlaidEnv, client_id, Secret, PLAID_PUBLIC_KEY)
+        Dim res As ExchangeTokenResponse = Nothing
         Try
-            Dim apiClient = New PlaidApiClient.ApiClient(PlaidEnv, client_id, Secret, PLAID_PUBLIC_KEY)
-            Dim res = apiClient.ExchangeToken(req.public_token)
+            res = apiClient.ExchangeToken(req.public_token)
 
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim params As New List(Of SqlParameter)
@@ -86,7 +88,11 @@ Public Class PlaidTokenController
             SessionBasket.DepositSendWyre(req.customerID) = Nothing
 
         Catch ex As Exception
-            IO.File.AppendAllText("c:\log\plaidtokenError.txt", Now.ToString & " - " & ex.ToString & vbCrLf)
+            Dim info As String = "clientID: " & client_id & " / public_token: " & req.public_token
+            If res IsNot Nothing Then
+                info &= " / request_id: " & res.request_id & " / item_id: " & res.item_id & " / access_token:" & res.access_token
+            End If
+            IO.File.AppendAllText("c:\log\plaidtokenError.txt", Now.ToString & " - " & info & vbCrLf & ex.ToString & vbCrLf & "-----" & vbCrLf)
             Throw New HttpResponseException(Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex))
         End Try
 
