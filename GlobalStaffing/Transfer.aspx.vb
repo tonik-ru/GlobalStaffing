@@ -7,6 +7,7 @@ Public Class Transfer
     Public walletAddress As String
     Public recentVendors As New StringBuilder
 
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
             If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
@@ -96,7 +97,6 @@ Public Class Transfer
 
                 SessionBasket.PendingTransfer = Nothing
             End If
-
 
         Catch ex As Exception
             Master.ShowSystemError(ex)

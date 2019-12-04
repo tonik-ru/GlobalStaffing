@@ -25,7 +25,6 @@
                 <asp:HiddenField ID="hBTCcoin" Value="" ClientIDMode="Static" runat="server" />
 
                 <div class="tra_b2">
-
                     <div class="form-group row">
 	                    <label for="colFormLabel" class="col-sm-2 col-form-label">Payee:</label>
 	                    <div class="col-sm-10">

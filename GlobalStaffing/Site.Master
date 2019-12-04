@@ -175,6 +175,10 @@
                         <br />
                         <span id="divAvailableFunds" class="divAvailableFunds" runat="server">Available: $10,000.00</span>
                     </div>
+                </div>
+            </div>
+            <div class="main_nav_wrp">
+                <div class="container">
                     <nav class="main_nav" id="menu" runat="server" >
                         <div class="nav_item">
                             <a runat="server" href="/Wallets">Accounts</a>
@@ -187,6 +191,15 @@
                                 <a runat="server" class="dropdown-item" href="~/Profile/Income">Customers</a>
                                 <a runat="server" class="dropdown-item" href="~/Schedule">Payment Schedule</a>
                             </div>
+                        </div>
+                        <div class="nav_item">
+                            <a runat="server" href="/Deposits">Deposit</a>
+                        </div>
+                        <div class="nav_item">
+                            <a runat="server" href="/Wallets?tb=1">Transfer</a>
+                        </div>
+                        <div class="nav_item">
+                            <a runat="server" href="/Transfer">Pay</a>
                         </div>
                     </nav>
                 </div>

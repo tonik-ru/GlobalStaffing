@@ -5,10 +5,6 @@
                 <asp:HiddenField ID="hEarnInterestTerms" Value="Dummy text replace with real's terms..." runat="server" ClientIDMode="Static" />
             </ContentTemplate>
     </asp:UpdatePanel>
-    <div class="content_title wBtn">
-        <h2><%: Title %></h2>
-        <div class="w_totalAccBln fr cn"><span class="fr cb"><%=TotalBalance %></span><span class="fr cb muted">Total Accounts Balance</span></div>
-    </div>
 
     <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>      
     
@@ -210,6 +206,15 @@
             }
             overlayBoxInnerPopupClose();
         }
+
+        /* ON DOC READY */
+        document.addEventListener('DOMContentLoaded', (event) => {
+            head.ready(["jquery"], function () {
+                if (window.location.search.indexOf("tb=1") > -1) {
+                    prepareTransfer("", 1);
+                }
+            });
+        });
 
     </script>
 </asp:Content>

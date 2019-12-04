@@ -123,6 +123,8 @@ svg.svg-20 { width: 20px; height: 20px; }
 .btn-primary.wire:hover {color:white; background:#1335a2; border:2px solid #1335a2;}
 .btn.btn-wider {padding-left:40px; padding-right:40px;}
 .btn.btn-wide { padding-left: 30px; padding-right: 30px; }
+.btn.white.white { color: white; border: 2px solid white; background: none; }
+.btn.white.wire:hover { background: white; border-color: white; color: black; }
 
 .btn-default {background:#f1f1f1; color:#212529;}
 .btn-default:hover {background:#e2e2e2;}
@@ -347,22 +349,24 @@ a.gclink .gcamount {display:block; color:#13171E; font-size:12px; margin-bottom:
 
 /* HEADER*/
 .main_hdr { background: #323165; display: table; width: 100%; box-shadow: 0 3px 30px rgba(4,38,83,0.2); margin-bottom: 40px; height: 65px; }
-.main_hdrInr { display: table; width: 100%; }
-.hdr_logo { display: block; text-align: left; float: left; clear: none; margin-top: 14px; }
+.main_hdrInr { display: table; width: 100%; padding: 15px 0; }
+.hdr_logo { display: block; text-align: left; float: left; clear: none; }
 .logowrp { position: relative; display: table; width: auto; }
 .hdr_logo a { color: white; display: inline-block; }
 .hdr_logo img { display: block; max-width: 100%; width: 182px; }
 .hdr_logo span { display: inline-block; color: white; position: absolute; bottom: -2px; right: 1px; font-size: 12px; color: #8b91d8; }
-.main_nav { display: table; text-align: center; margin: 0 auto; }
-.nav_item { display: inline-block; height: 65px; position: relative; }
-.nav_item > a { display: block; font-size: 17px; line-height: 25px; color: white; padding: 20px; text-decoration: none !important; }
+.main_nav { float:left; clear:both; }
+.nav_item { display: inline-block; height: 45px; position: relative; }
+.nav_item > a { display: block; font-size: 16px; line-height: 25px; color: white; padding: 10px 20px; text-decoration: none !important; }
 .nav_item:hover > a { background: #214ee2; }
 .nav_itemMega { display: none; position: absolute; background: white;  padding:10px 0;; box-shadow: 0 3px 40px rgba(0,0,0,0.2); z-index: 100; }
-.nav_item:hover .nav_itemMega { display: block; width: 200px; top: 65px; left: calc(-100px + 50%); }
+.nav_item:hover .nav_itemMega { display: block; width: 200px; top: 45px; left: calc(-100px + 50%); }
 .main_nav .nav_itemMega .dropdown-item {padding:6px 10px;}
 .main_nav .nav_itemMega .dropdown-item:hover, .main_nav .nav_itemMega .dropdown-item:focus {font-weight:600;}
 
-.hdr_user { display: block; text-align: right; float: right; clear: none; margin-top: 13px; }
+.main_nav_wrp { display: table; width: 100%; background: #232256; }
+
+.hdr_user { display: block; text-align: right; float: right; clear: none; }
 .hdr_userName { font-size: 15px; line-height: 15px; color: white; float: right; clear: right; }
 .hdr_userName a { color: white; }
 .hdr_userName .badge { position: relative; top: -2px; }
@@ -739,7 +743,7 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 .OverlayBox table.dTable tr td select.form-control { padding: 5px; height: 32px; font-size: 13px; line-height: 13px }
 
 /* depo */
-.form_regular.deposit { max-width: 480px; text-align: center; }
+.form_regular.deposit { max-width: 480px; text-align: center; margin-bottom:0; padding-bottom:0; border-bottom-left-radius:0; border-bottom-right-radius:0; }
 .dep_widget_funds { display: table; width: 100%; max-width: 250px; margin: 40px auto; border: 1px solid #ccc; padding: 5px 10px; border-radius: 5px; }
 .dep_widget_fundsline { display: table; padding: 3px 0; width: 100%; }
 .dep_widget_fundsline.active { background: #eef3f7; }
@@ -757,16 +761,19 @@ input.depositAmount { border-radius: 0px 45px 45px 0; text-align: center; font-w
 .form_regular.deposit p { max-width: 300px; margin: 0 auto; }
 .form_regular.deposit .input-group, .form_regular.deposit button { max-width: 250px; margin-left: auto; margin-right: auto; }
 
-.depoQRPopup { text-align: center; padding: 20px 0; }
+.form_regular.exchangeDeposit { max-width: 480px; text-align: center; margin-bottom:40px; background: rgb(76, 66, 92); padding-bottom:30px; border-top-left-radius:0; border-top-right-radius:0; border-bottom-left-radius:5px; border-bottom-right-radius:5px; }
+
+.depoQRPopup { text-align: center; padding: 20px 0 0; }
 .divQRCode { display: block; margin: 0 0 20px 0; }
 .qrDepoInst { display: block; margin-bottom: 26px; font-size: 16px; line-height: 22px; }
 .qrDepoAddressTtl { display: block; margin-bottom: 10px; position: relative; }
 .qrDepoAddressTtl a { position: absolute; top: 0; right: 0; font-size: 12px; line-height: 22px; }
 .qrDepoAddress { display: block; width: 100%; max-width: 100%; margin-bottom: 15px; overflow: hidden; overflow-y: auto; padding: 13px 15px; background: white; border: 1px solid #ccc; border-radius: 25px; text-align: center; font-weight: 600; }
 
-.dep_wallet_pending { padding: 6px; margin-top: 20px; background: #f5f5f5; border-radius: 25px; }
+.dep_wallet_pending { margin: 20px 0;}
 .dep_wallet_pending span { font-size: 14px; line-height: 20px; }
 
+.OverlayBoxWrapper.changelly .OverlayBox { padding: 15px 0 !important; }
 /* Scheduled Deposit */
 table.Institution { min-width: 300px; margin-bottom: 10px; background: white; box-shadow: 0px 6px 20px -5px rgba(0,0,0,0.11); }
 table.Institution th { padding: 6px 10px; border-bottom: 1px solid #eaeaea; background: #f1f1f1; }
@@ -879,7 +886,7 @@ a.usrGC_stat:before {left:5px;}
 .w_edit { position: relative; }
 .w_edit svg { width: 22px; height: 22px; margin-left: 3px; display: inline-block; fill: #13171e;}
 
-.wallet-content {display:table; width:100%; padding: 25px 20px; }
+.wallet-content { display: table; width: 100%; padding: 25px 20px; }
 .w_cline {float:left; clear:none; }
 .w_cline.cb {clear:both;}
 .w_cline .w_c_curr { font-size: 24px; line-height: 23px; margin-bottom: 5px; }
@@ -912,8 +919,13 @@ a.usrGC_stat:before {left:5px;}
 .grid_regular.w_recenttbl table tr td:last-of-type { padding-right: 13px; font-weight: 600; }
 .grid_regular.w_recenttbl table tr:last-of-type td { border-bottom:none;}
 
-.w_totalAccBln span:first-of-type {font-size:21px; line-height:24px; font-weight:600;}
-.w_totalAccBln span:last-of-type {font-size:12px; line-height:20px;}
+.wallets_topbar { margin-bottom:10px;}
+.btn.walletsAddBtn { padding: 5px 8px 5px 5px; font-size: 13px; line-height: 13px; height: 25px; position: relative; top: -3px; margin-left: 15px; }
+.btn.walletsAddBtn svg {width:15px; height:15px; margin-right:3px;}
+.w_totalAccBln span:first-of-type { font-size: 15px; line-height: 15px; font-weight: 600; }
+.w_totalAccBln span:last-of-type { font-size: 80%; line-height: 14px; }
+
+.w_totalAccBln { position:relative; top:-1px;}
 /* footer */
 footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ccc; display: table; margin-bottom: 40px; }
 .foot-termLinks a { color: #13171E; margin-left: 7px; display: inline-block; }
@@ -1117,7 +1129,6 @@ footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ccc; displa
     #WelcomeName { padding-bottom: 6px; }
     .wnusersspn:hover .userSettingsPopup { display: block; }
 
-    .walletBox {margin-right:20px;}
 }
 /* ==========================================================================
    END DESKTOPS ONLY - NO TABLET

@@ -44,17 +44,27 @@ Public Class Wallets
             If Page.IsPostBack = False Then
                 html.Append("<div class='row wallets_wrp'>")
                 html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-7'>")
-                html.Append("       <div Class='row wallets'>")
-
                 Dim total As Decimal
+                html.Append("<div class='col col-12'>")
+                html.Append("   <div class='dt w100 wallets_topbar'>")
+                html.Append("   <span class='h6 t-6 fl cl'>My Accounts</span>")
+                html.Append("   <a href='javascript: Void(0)' id='butAddNew' onclick='walletEdit(this,-1);' data-title='Add Account' class='walletsAddBtn btn btn-primary btn-glow round btn-sm'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg>Add Account</a>")
                 For Each W As Wallet In SessionBasket.CurrentVisitor.ActiveCustomer.Wallets
-                    html.Append(WalletBox(W))
                     total += SessionBasket.AvailableFunds(W.Address)
                 Next
                 TotalBalance = FormatCurrency(total)
+                html.Append("   <div class='w_totalAccBln fr cr'><span class='fr cb'>" & TotalBalance & "</span><span class='fr cb muted'>Total Accounts Balance</span></div>")
+                html.Append("   </div>")
+                html.Append("</div>")
+                For Each W As Wallet In SessionBasket.CurrentVisitor.ActiveCustomer.Wallets
+                    html.Append(WalletBox(W))
+                Next
+
+
+                html.Append("       <div Class='row wallets'>")
+
 
                 html.Append("       </div>") 'end row wallets
-                html.Append("        <a href='javascript: Void(0)' id='butAddNew' onclick='walletEdit(this,-1);' data-title='Add Account' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn round btn-wide'>Add Account</a>")
                 html.Append("   </div>") 'end col-7
 
 

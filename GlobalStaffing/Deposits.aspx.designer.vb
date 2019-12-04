@@ -50,6 +50,15 @@ Partial Public Class Deposits
     Protected WithEvents hActionValue As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''hChangelly control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hChangelly As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''optCoinbaseD control.
     '''</summary>
     '''<remarks>
