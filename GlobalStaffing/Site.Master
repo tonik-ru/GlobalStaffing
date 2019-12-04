@@ -201,6 +201,9 @@
                         <div class="nav_item">
                             <a runat="server" href="/Transfer">Pay</a>
                         </div>
+                        <div class="nav_item">
+                            <a runat="server" href="/GiftCards">Gift Cards</a>
+                        </div>
                     </nav>
                 </div>
             </div>
