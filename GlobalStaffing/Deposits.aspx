@@ -88,7 +88,7 @@
                     </div>
                     <div class="form_regular deposit exchangeDeposit fl cl borderRadius shadow-normal">
                         <div class="dt w100 text-center">
-                            <a href="javascript:void(0)" onclick="exchangeDeposit()" class="btn btn-sm wire white btn-primary round">Exchange & Deposit with Changelly</a>
+                            <a href="javascript:void(0)" onclick="exchangeDeposit()" class="btn btn-sm wire white btn-primary round">Exchange & Deposit</a>
                         </div>
                     </div>
                 </div>
