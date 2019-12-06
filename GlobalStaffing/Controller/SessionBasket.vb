@@ -5,7 +5,7 @@ Imports Soss.Client
 
 <Serializable()>
 Public Class SessionBasket
-    Const CacheName As String = "globalStaffing"
+    Public Const CacheName As String = "globalStaffing"
     Const visitorCacheHours As Integer = 12
 
     Public Shared ReadOnly Property CN As SqlConnection

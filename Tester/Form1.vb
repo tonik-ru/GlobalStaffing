@@ -42,7 +42,7 @@ Public Class Form1
         '                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},
         '                                      60790000, Nothing).ConfigureAwait(False)
         'result.ToString()
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.DepositScheduleHandler))
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ScheduleHandler))
 
         'Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
         'Dim c As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient
@@ -56,6 +56,7 @@ Public Class Form1
         '}
 
         'Dim B = Await c.GetBalancesAsync(req).ConfigureAwait(False)
+        Dim res = GlobalStaffing.Common.isValidBtcAddress("36pvucbfXRRBE69eBq2cy7oXfcHHhh134o")
     End Sub
 
     Private Sub btnRun_Click(sender As Object, e As EventArgs) Handles btnRun.Click

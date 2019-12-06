@@ -21,7 +21,7 @@ Public Class RefundWalletHandler
             Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
 
             If PendingTransactionHandler.isEthReplenishmentAvailable Then
-                Dim txRepl = Await PendingTransactionHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, RefundWallet, FiatCode, 0).ConfigureAwait(False)
+                Dim txRepl = Await PendingTransactionHandler.ReplenishGasIfNeeded(PendingTransactionHandler.RefundReplenishment, RefundWallet, FiatCode, 0).ConfigureAwait(False)
                 If Not String.IsNullOrEmpty(txRepl) Then
                     Dim status As Integer = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(txRepl, PendingTransactionHandler.ethcoin).ConfigureAwait(False)
                     While status = 4
@@ -52,7 +52,7 @@ Public Class RefundWalletHandler
 
             Dim trans = Await Crypto.GetNewTransactionsAsync(RefundWallet, Coins, StartDate.ToUniversalTime, RefundWalletLastBlock + 1).ConfigureAwait(False)
             If trans IsNot Nothing AndAlso trans.Count > 0 Then
-                Dim ethReplAddr = Eth.GetWalletAddress(PendingTransactionHandler.EthReplenishment.PrivateKey).ToLower
+                Dim ethReplAddr = Eth.GetWalletAddress(PendingTransactionHandler.RefundReplenishment.PrivateKey).ToLower
                 Dim pList As New List(Of SqlParameter)
                 For Each T In trans
 

@@ -156,7 +156,7 @@ Public Class Common
         For Each t In input
             Dim p = Alphabet.IndexOf(t)
             If p = -1 Then Throw New Exception("invalid character found")
-            For j As Integer = Size - 1 To 1 Step -1
+            For j As Integer = Size - 1 To 0 Step -1
                 p += 58 * output(j)
                 output(j) = CByte(p Mod 256)
                 p \= 256

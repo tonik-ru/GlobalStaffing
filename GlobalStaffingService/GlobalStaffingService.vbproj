@@ -99,6 +99,7 @@
     <Import Include="System.Threading.Tasks" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="CommonHandlers\IntermediateBalanceHandler.vb" />
     <Compile Include="CustomerHandlers\AgreementHandler.vb" />
     <Compile Include="CommonHandlers\DailyAgreementHandler.vb" />
     <Compile Include="CommonHandlers\CommonHandlerBase.vb" />

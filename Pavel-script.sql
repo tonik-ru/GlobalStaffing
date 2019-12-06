@@ -56,3 +56,38 @@ as
 			select id from intermediateTransaction where id=@id
 		end
 GO
+ALTER proc [dbo].[spGetIntermediateProfile]
+	@id int
+as
+	select * from intermediateProfile where @id<=0 or id=@id
+GO
+if not exists(select top 1 1 from sys.tables where name='intermediateBalance')
+	CREATE TABLE dbo.intermediateBalance
+	(
+	profileID int NOT NULL,
+	coinCode nvarchar(50) NOT NULL,
+	balance money NOT NULL,
+	CONSTRAINT PK_intermediateBalance PRIMARY KEY CLUSTERED 
+	(
+	profileID,
+	coinCode
+	) WITH( STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+	)  ON [PRIMARY]
+GO
+if exists(select top 1 1 from sys.procedures where name='spSaveIntermediateBalance')
+	drop proc spSaveIntermediateBalance
+GO
+create proc spSaveIntermediateBalance
+	@profileID int,
+	@coinCode nvarchar(50),
+	@balance money
+AS
+	declare @cnt int=0
+	update intermediateBalance
+	set balance=@balance
+	where profileID=@profileID and coinCode=@coinCode
+	select @cnt = @@rowcount
+
+	if @cnt=0
+		insert intermediateBalance(profileID,coinCode,balance) select @profileID,@coinCode,@balance
+GO
