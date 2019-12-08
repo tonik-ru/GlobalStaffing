@@ -199,7 +199,7 @@ Public Class Transfer
                 errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Exchange API key Is required or special transfer must be activated"})
             End If
 
-            If T.DestinationWallet <> "123" AndAlso Common.isValidCoinAddress(Profile("toCoinCode"), T.DestinationWallet) = False Then
+            If T.DestinationWallet <> "123" AndAlso Profile("type") <> 4 AndAlso Common.isValidCoinAddress(Profile("toCoinCode"), T.DestinationWallet) = False Then
                 errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Destination Wallet is not valid"})
             End If
 

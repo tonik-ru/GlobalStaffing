@@ -20,7 +20,7 @@ Public Class Visitor
 
     Public ReadOnly Property IsLoggedIn As Boolean
         Get
-            Return (ActiveCustomer IsNot Nothing)
+            Return (ActiveCustomer IsNot Nothing AndAlso User IsNot Nothing)
         End Get
     End Property
     Public Function Login(Cn As SqlConnection, UserID As Integer)

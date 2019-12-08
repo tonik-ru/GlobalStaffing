@@ -4,10 +4,11 @@
     <div Class="grid_regular borderRadius shadow-normal">
 
         <div class="title-withbtn">
-            <h2><%: Page.RouteData.Values("type") & " " & Title %></h2>
             <%If Page.RouteData.Values("type") IsNot Nothing AndAlso Page.RouteData.Values("type").ToString.ToLower = "vendor" Then %>
+            <h2>Payees</h2>
             <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 980);" data-title="Add Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Payee</a>
             <%ElseIf Page.RouteData.Values("type") IsNot Nothing AndAlso Page.RouteData.Values("type").ToString.ToLower = "income" Then %>
+            <h2>Customers</h2>
             <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 600);" data-title="Add Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Customer</a>
             <%End if %>
         </div>
@@ -201,9 +202,11 @@
             var cboBank = document.getElementById("cboBank");
             if (cboBank) {
                 var selected = cboBank.options[cboBank.selectedIndex];
-                var eye = document.querySelector(".bankAccountDetails");
-                eye.setAttribute("data-tooltip", "<div class='qTipSmallText'>" + selected.getAttribute('data-description') + "</div>");
-                qTipLoad();
+                if (selected) {
+                    var eye = document.querySelector(".bankAccountDetails");
+                    eye.setAttribute("data-tooltip", "<div class='qTipSmallText'>" + selected.getAttribute('data-description') + "</div>");
+                    qTipLoad();
+                }
             }
         }
     </script>

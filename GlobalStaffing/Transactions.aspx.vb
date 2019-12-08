@@ -333,8 +333,13 @@ Public Class Transactions
                 For Each R As DataRow In DT.Rows
                     Dim status As String
 
-                    Dim inputNeeded As Boolean = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
-                    Dim inputResetNeeded As Boolean = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString <> "" AndAlso R("lastError").ToString <> ""
+                    Dim inputNeeded As Boolean = False
+                    Dim inputResetNeeded As Boolean = False
+
+                    If Common.ConvertInteger(R("confirmStatus")) <> 3 Then 'not cancelled
+                        inputNeeded = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
+                        inputResetNeeded = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString <> "" AndAlso R("lastError").ToString <> ""
+                    End If
 
                     If CDate(R("createDate")) > Now Then
                         status = "Scheduled"
