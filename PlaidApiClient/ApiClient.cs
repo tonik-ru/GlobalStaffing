@@ -170,7 +170,12 @@ namespace PlaidApiClient
             //var err = client.Deserialize<ErrorResponse>(res);
             //if (err.Data != null)
             //    throw new ApplicationException($"Error code: {err.Data.error_code}, Message: {err.Data.error_message}");
-            throw new ApplicationException($"Response code: {res.StatusCode} {res.Content}");
+            var listAccount =  res.Data as ListAccountsResponse; 
+            if (listAccount == null)
+                throw new ApplicationException($"Response code: {res.StatusCode} {res.Content}");
+            else
+                throw new ApplicationException($"Response code: {res.StatusCode}  Request ID: {listAccount.request_id} Item ID: {listAccount.item?.item_id}  {res.Content}");
+
         }
     }
 }

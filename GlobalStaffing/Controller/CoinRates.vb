@@ -3,6 +3,7 @@ Imports System.Net
 Imports System.Threading.Tasks
 Imports Soss.Client
 
+<Serializable>
 Public Class CoinRates
 
     Private Shared Property CoinMarketCapApiKey As String

@@ -10,7 +10,7 @@ Public Class DB
                 Case DbType.Date, DbType.DateTime, DbType.DateTime2, DbType.Guid, DbType.String, DbType.StringFixedLength
                     Return X.ParameterName & "= '" & X.Value.ToString() & "'"
                 Case Else
-                    Return X.ParameterName & "= " & X.Value.ToString()
+                    Return X.ParameterName & "= " & Val(X.Value).ToString 
             End Select
         End If
     End Function

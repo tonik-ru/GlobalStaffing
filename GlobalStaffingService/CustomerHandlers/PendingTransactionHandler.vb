@@ -709,6 +709,10 @@ Public Class PendingTransactionHandler
                     'End If
                     If result.Transactions IsNot Nothing Then
                         For Each tr In result.Transactions
+                            If tr.FromAddress = IncomingAddress Then
+                                Continue For
+                            End If
+
                             If trList.FirstOrDefault(Function(x) x = tr.TxId) Is Nothing Then
                                 Dim pl As New List(Of SqlParameter)
                                 pl.Add(New SqlParameter("@id", -1))
@@ -861,7 +865,11 @@ Public Class PendingTransactionHandler
                                 Dim amount As Decimal = T.fromAmount
 
                                 If T.type > 4 Then
-                                    amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
+                                    If P.Type = 5 Then
+                                        amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat - T.inv.NetworkFee).ConfigureAwait(False), 2)
+                                    Else
+                                        amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
+                                    End If
                                 Else
                                     T.fromAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
                                 End If
