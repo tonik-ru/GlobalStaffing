@@ -51,7 +51,7 @@ Public Class Recipient
                 html.Append(
                     "    <Table id='recipientsTable' Class=""cell-valignMiddle"">" &
                     "        <thead>" &
-                    "            <th><a href=""javascript:void(sort('type','" & If(sortColumn <> "type", "asc", If(sortDirection = "asc", "desc", "asc")) & "'))"">Type</a></th>" &
+                    If(SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice, "            <th><a href=""javascript:void(sort('type','" & If(sortColumn <> "type", "asc", If(sortDirection = "asc", "desc", "asc")) & "'))"">Type</a></th>", "") &
                     "            <th><a href=""javascript:void(sort('name','" & If(sortColumn <> "name", "asc", If(sortDirection = "asc", "desc", "asc")) & "'))"">Name</a></th>" &
                     "            <th Class=""d-none d-sm-table-cell""><a href=""javascript:void(sort('company','" & If(sortColumn <> "company", "asc", If(sortDirection = "asc", "desc", "asc")) & "'))"">Company</a></th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Country</th>" &
@@ -226,11 +226,15 @@ Public Class Recipient
 
     Private Function BuildGridRow(R As DataRow, IncludeRow As Boolean) As String
         Dim typeName As String = ""
-        Select Case R("type")
-            Case 1 : typeName = "Private"
-            Case 2 : typeName = "Public"
-            Case 3 : typeName = "Internal"
-        End Select
+        If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
+            Select Case R("type")
+                Case 1 : typeName = "<td>Private</td>"
+                Case 2 : typeName = "<td>Public</td>"
+                Case 3 : typeName = "<td>Internal</td>"
+            End Select
+        End If
+
+
 
         If vendors.ContainsKey(R("type")) = False Then
             Try
@@ -260,7 +264,7 @@ Public Class Recipient
 
         Return _
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
-            "                <td>" & typeName & "</td>" &
+            "                " & typeName &
             "                <td>" & R("name").ToString & "</td>" &
             "                <td>" & R("Company").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("country").ToString & "</td>" &
@@ -337,7 +341,11 @@ Public Class Recipient
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-7 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' onChange='getQBLookup(this)' name='cboType' class='form-control'><option value='1' " & If(R("type").ToString = "1", " selected ", "") & ">Private</option><option value='2' " & If(R("type").ToString = "2", " selected ", "") & ">Public</option><option value='3' " & If(R("type").ToString = "3", " selected ", "") & ">Internal</option></select></div></div>")
+        If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' onChange='getQBLookup(this)' name='cboType' class='form-control'><option value='1' " & If(R("type").ToString = "1", " selected ", "") & ">Private</option><option value='2' " & If(R("type").ToString = "2", " selected ", "") & ">Public</option><option value='3' " & If(R("type").ToString = "3", " selected ", "") & ">Internal</option></select></div></div>")
+        Else
+            html.Append("<input type='hidden' id='cboType' name='cboType' value='1'/>")
+        End If
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Email:</label><div class='col-sm-9'><input type='text' id='txtEmail' name='txtEmail' class='form-control' value='" & R("emailAddress").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label twoline'>Company /<br>Full Name:</label><div class='col-sm-9'><input type='text' id='txtCompany' name='txtCompany' class='form-control' value='" & R("company").ToString & "'/></div></div>")

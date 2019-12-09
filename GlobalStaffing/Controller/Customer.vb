@@ -33,6 +33,7 @@ Public Class Customer
     Public Property PreferedCustomer As Boolean
     Public Property Coins As List(Of KeyValuePair(Of String, DataItem))
     Public Property Wallets As List(Of Wallet)
+    Public Property HasPublicInvoice As Boolean
 
     Public ReadOnly Property IsAgreementNeeded As Boolean
         Get

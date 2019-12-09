@@ -4,6 +4,8 @@ Imports VaultClient
 Public Class Settings
     Inherits PageBase
 
+    Public HasPublicInvoice As Boolean
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
             If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
@@ -15,6 +17,8 @@ Public Class Settings
             End If
 
             If Page.IsPostBack = False Then
+
+                HasPublicInvoice = SessionBasket.CurrentVisitor?.ActiveCustomer?.HasPublicInvoice
 
                 If SessionBasket.CurrentVisitor.User?.SuperUser Then
                     divCustomer.Visible = True

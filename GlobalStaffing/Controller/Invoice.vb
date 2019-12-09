@@ -155,7 +155,11 @@ Public Class Invoice
 
         Select Case InvoiceType
             Case 1
-                invName = "Private Invoice <span class='invoiceToTooltip private'>See Recipient</span>"
+                If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
+                    invName = "Private Invoice <span class='invoiceToTooltip private'>See Recipient</span>"
+                Else
+                    invName = "Invoice <span class='invoiceToTooltip private'>See Recipient</span>"
+                End If
             Case 2
                 invName = "Public Invoice <span class='invoiceToTooltip public private'>See Recipient</span>"
             Case 3 : invName = "Sales Invoice"

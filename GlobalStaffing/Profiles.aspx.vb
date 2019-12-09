@@ -167,7 +167,11 @@ Public Class Profiles
 
         Dim rows As DataRow() = dtAddresses.Select("id=" & R("addressID"))
         If rows.Count > 0 Then
-            address = rows(0)("name").ToString & If(rows(0)("type").ToString = "1", " (Private) ", "") & If(rows(0)("type").ToString = "2", " (Public) ", "") & If(rows(0)("type").ToString = "3", " (Internal) ", "")
+            If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
+                address = rows(0)("name").ToString & If(rows(0)("type").ToString = "1", " (Private) ", "") & If(rows(0)("type").ToString = "2", " (Public) ", "") & If(rows(0)("type").ToString = "3", " (Internal) ", "")
+            Else
+                address = rows(0)("name").ToString
+            End If
         End If
         If R("publicAddressID").ToString <> "" Then
             rows = dtAddresses.Select("id=" & R("publicAddressID"))
@@ -282,11 +286,13 @@ Public Class Profiles
             html.Append("<option value='" & rowA("id") & "' " & If(Request.Params("id") <> "-1" AndAlso R("addressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") '& If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
         Next
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Public Recipient:</label><div class='col-sm-9'><select id='cboPublicAddress' name='cboPublicAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>")
-        For Each rowA As DataRow In dtAddresses.Select("type=2")
-            html.Append("<option value='" & rowA("id") & "' " & If(Request.Params("id") <> "-1" AndAlso R("publicAddressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") ' & If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
-        Next
-        html.Append("</select></div></div>")
+        If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Public Recipient:</label><div class='col-sm-9'><select id='cboPublicAddress' name='cboPublicAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>")
+            For Each rowA As DataRow In dtAddresses.Select("type=2")
+                html.Append("<option value='" & rowA("id") & "' " & If(Request.Params("id") <> "-1" AndAlso R("publicAddressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") ' & If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
+            Next
+            html.Append("</select></div></div>")
+        End If
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' maxlength='255' class='form-control' value='" & R("description").ToString & "'/></div></div>")
 
@@ -385,11 +391,13 @@ Public Class Profiles
             html.Append("<option value='" & rowA("id") & "' " & If(Request.Params("id") <> "-1" AndAlso R("addressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") '& If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
         Next
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Public Recipient:</label><div class='col-sm-9'><select id='cboPublicAddress' name='cboPublicAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>" & If(Request.Params("id") = "-1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements = False, "<option value='new'>< NEW ></option>", ""))
-        For Each rowA As DataRow In dtAddresses.Select("type=2")
-            html.Append("<Option value='" & rowA("id") & "' " & If(Request.Params("id") <> "-1" AndAlso R("publicAddressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") ' & If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
-        Next
-        html.Append("</select></div></div>")
+        If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Public Recipient:</label><div class='col-sm-9'><select id='cboPublicAddress' name='cboPublicAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>" & If(Request.Params("id") = "-1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements = False, "<option value='new'>< NEW ></option>", ""))
+            For Each rowA As DataRow In dtAddresses.Select("type=2")
+                html.Append("<Option value='" & rowA("id") & "' " & If(Request.Params("id") <> "-1" AndAlso R("publicAddressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") ' & If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
+            Next
+            html.Append("</select></div></div>")
+        End If
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' maxlength='255' class='form-control' value='" & R("description").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control' onchange='profilesEditXtra(this)'><option value=''>Select One</option>")
@@ -446,10 +454,11 @@ Public Class Profiles
         html.Append("</div>")
         html.Append("<button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-primary d-none'>Add New</button></div> </div></div>")
 
-
-        html.Append("<div class='form-group row rowSeparatorTitle'><span>QuickBooks</span></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Company:</label><div class='col-sm-9'>   <div class='d-flex'><input type='text' id='txtSalesQB' name='txtSalesQB' class='form-control mr-1' value='" & R("accountingCompanySale").ToString & "' " & If(R("accountingCompanySale").ToString <> "", " readonly='readonly' ", "") & " data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'/><button id='butPrivateToken' type='button' onclick='getQBURL(" & Request.Params("id") & ")' class='btn btn-primary'>" & If(R("accountingCompanySale").ToString <> "", "Refresh", "Get") & " Token</button></div>     </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' onclick='profTestProxy(this,""txtSalesQBproxy"")' data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a> <input type='text' id='txtSalesQBproxy' name='txtSalesQBproxy' class='form-control' value='" & R("accountingCompanySaleProxy").ToString & "'/></div> </div></div>")
+        If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
+            html.Append("<div class='form-group row rowSeparatorTitle'><span>QuickBooks</span></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Company:</label><div class='col-sm-9'>   <div class='d-flex'><input type='text' id='txtSalesQB' name='txtSalesQB' class='form-control mr-1' value='" & R("accountingCompanySale").ToString & "' " & If(R("accountingCompanySale").ToString <> "", " readonly='readonly' ", "") & " data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'/><button id='butPrivateToken' type='button' onclick='getQBURL(" & Request.Params("id") & ")' class='btn btn-primary'>" & If(R("accountingCompanySale").ToString <> "", "Refresh", "Get") & " Token</button></div>     </div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' onclick='profTestProxy(this,""txtSalesQBproxy"")' data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a> <input type='text' id='txtSalesQBproxy' name='txtSalesQBproxy' class='form-control' value='" & R("accountingCompanySaleProxy").ToString & "'/></div> </div></div>")
+        End If
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow
@@ -664,7 +673,9 @@ Public Class Profiles
             If String.IsNullOrEmpty(TypeID) Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Type is required"})
             If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Payee Name is required"})
             If String.IsNullOrEmpty(AddressID) Then errors.Add(New DataItem With {.ID = "cboAddress", .Value = "Recipient is required"})
-            If String.IsNullOrEmpty(PublicAddressID) Then errors.Add(New DataItem With {.ID = "cboPublicAddress", .Value = "Public Recipient is required"})
+            If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
+                If String.IsNullOrEmpty(PublicAddressID) Then errors.Add(New DataItem With {.ID = "cboPublicAddress", .Value = "Public Recipient is required"})
+            End If
             If String.IsNullOrEmpty(CoinCode) Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "To Coin is required"})
             If Val(TypeID) <> 1 Then
                 If Val(ExchangeID) <> 4 Then 'not movo
@@ -694,7 +705,7 @@ Public Class Profiles
                 Else
                     Wallet = ""
                 End If
-            ElseIf ExchangeID = ExchangeService.Exchange.SendWyreExternal OrElse ExchangeID = ExchangeService.Exchange.SendWyre Then
+            ElseIf val(ExchangeID) = ExchangeService.Exchange.SendWyreExternal OrElse val(ExchangeID) = ExchangeService.Exchange.SendWyre Then
                 Wallet = ""
             ElseIf (String.IsNullOrEmpty(Wallet) OrElse Wallet.Contains("...") = False) AndAlso TypeID <> "5" Then
                 If String.IsNullOrEmpty(Wallet) Then
@@ -778,9 +789,9 @@ Public Class Profiles
             params.Add(New SqlParameter("@name", Name))
             params.Add(New SqlParameter("@description", Description))
             params.Add(New SqlParameter("@AddressID", Val(AddressID)))
-            params.Add(New SqlParameter("@PublicAddressID", Val(PublicAddressID)))
+            If Val(PublicAddressID) > 0 Then params.Add(New SqlParameter("@PublicAddressID", Val(PublicAddressID)))
             params.Add(New SqlParameter("@Type", TypeID))
-            params.Add(New SqlParameter("@withdrawExchangeID", ExchangeID))
+            params.Add(New SqlParameter("@withdrawExchangeID", Val(ExchangeID)))
             params.Add(New SqlParameter("@withdrawAPIKey", APIKey))
             If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@withdrawSecretKeyID", SecretKey))
             params.Add(New SqlParameter("@withdrawBankID", withdrawBankID))

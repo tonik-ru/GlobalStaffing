@@ -28,8 +28,10 @@ Public Class NewTransfer
             PublicInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
             PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
 
-            SaleInvoice.Items.Add(New InvoiceItem)
-            PublicInvoice.Items.Add(New InvoiceItem)
+            If SessionBasket.CurrentVisitor?.ActiveCustomer?.HasPublicInvoice Then
+                SaleInvoice.Items.Add(New InvoiceItem)
+                PublicInvoice.Items.Add(New InvoiceItem)
+            End If
             PrivateInvoice.Items.Add(New InvoiceItem)
         End If
     End Sub

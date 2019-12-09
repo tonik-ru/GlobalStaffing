@@ -140,14 +140,26 @@ Public Class Transfer
             pRow = rows(0)
         End If
 
-        For invCount As Integer = 1 To If(pRow IsNot Nothing AndAlso Common.ConvertBoolean(pRow.Item("useIntermediate")) AndAlso pRow("toCoinCode").ToString <> "BTC" AndAlso pRow("accountingCompanySale").ToString <> "", 3, 2)
+        Dim ct As Integer
+        If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice = False Then
+            ct = 1
+        ElseIf Common.ConvertBoolean(pRow.Item("useIntermediate")) AndAlso pRow("toCoinCode").ToString <> "BTC" AndAlso pRow("accountingCompanySale").ToString <> "" Then
+            ct = 3
+        Else
+            ct = 2
+        End If
+        For invCount As Integer = 1 To ct
             Dim invoice As Invoice = Nothing
             Dim html As String = ""
             Dim invName As String = ""
 
             Select Case invCount
                 Case Invoice.eInvoiceType.Private
-                    invName = "Private Invoice"
+                    If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice = False Then
+                        invName = "Invoice"
+                    Else
+                        invName = "Private Invoice"
+                    End If
                     invoice = T.PrivateInvoice
                 Case Invoice.eInvoiceType.Public
                     invName = "Public Invoice"
@@ -205,8 +217,10 @@ Public Class Transfer
 
             If errors.Count = 0 Then
                 PopulateInvoice(1, T)
-                PopulateInvoice(2, T)
-                PopulateInvoice(3, T)
+                If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
+                    PopulateInvoice(2, T)
+                    PopulateInvoice(3, T)
+                End If
 
                 SessionBasket.PendingTransfer = T
 
@@ -226,7 +240,7 @@ Public Class Transfer
                 If T.PrivateInvoice.Total >= SessionBasket.AvailableFunds Then errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds"})
                 If T.Amount <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice1.1"), .Value = $"Private Invoice Amount ({T.PrivateInvoice.Total}) should equal Transfer Amount ({T.Amount})"})
             End If
-            If errors.Count = 0 Then
+            If errors.Count = 0 AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
                 If T.PublicInvoice.Items.Count > 0 AndAlso T.PublicInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice2.1"), .Value = "Public Invoice total must equal Private Invoice total"})
                 If T.SaleInvoice.Items.Count > 0 AndAlso T.SaleInvoice.Total <> T.PrivateInvoice.Total Then errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Sale Invoice total must equal Private Invoice total"})
             End If
@@ -279,7 +293,7 @@ Public Class Transfer
                     End If
                 End If
                 If errors.Count = 0 Then
-                    If T.DestinationWallet.StartsWith("card:") = False AndAlso Val(Profile("type").ToString) <> 4 Then 'not bitpay needs valid wallet
+                    If T.DestinationWallet.StartsWith("card:") = False AndAlso Val(Profile("type").ToString) <> 4 AndAlso Val(Profile("type").ToString) <> 5 Then 'not bitpay and not withdrawal -  needs valid wallet
                         If Common.isValidCoinAddress(Profile("toCoinCode"), T.DestinationWallet) = False Then
                             errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Wallet Address Is invalid"})
                         End If
@@ -374,6 +388,10 @@ Public Class Transfer
                     txtCoin.Text = pRow("destinationWallet").ToString
                     walletAddress = "#"
                     hWalletAddress.Value = pRow("destinationWallet").ToString
+                ElseIf Val(pRow("type").ToString) = 5 Then 'wallet / withdrawal
+                    txtCoin.Text = "not applicable"
+                    walletAddress = "#"
+                    hWalletAddress.Value = "123"
                 ElseIf Val(pRow("type").ToString) = 4 Then 'binance / bitpay
                     txtCoin.Text = "bitpay invoice"
                     walletAddress = "#"
@@ -381,7 +399,7 @@ Public Class Transfer
                 ElseIf pRow("destinationWallet").ToString = "123" Then
                     txtCoin.Text = "< dynamic wallet >"
                     walletAddress = "#"
-                    hWalletAddress.Value = "123"
+                    hWalletAddress.Value = ""
                 Else
                     txtCoin.Text = pRow("toCoinCode") & " - " & Microsoft.VisualBasic.Right(pRow("destinationWallet").ToString, 4)
                     walletAddress = If(pRow("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & pRow("destinationWallet").ToString
@@ -463,7 +481,7 @@ Public Class Transfer
                 End If
 
                 If Common.ConvertInteger(pRow("type")) = 4 Then 'bitpay
-                    divInvoiceID.Visible = True
+                    divInvoiceID.Visible = False 'True
                     cboFrequency.SelectedIndex = 0
                     cboFrequency.Enabled = False
                 Else

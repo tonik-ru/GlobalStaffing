@@ -96,6 +96,7 @@ Public Class Visitor
                         .OutgoingAgreements = Common.ConvertBoolean(R("outgoingAgreements")),
                         .PreferedCustomer = Common.ConvertBoolean(R.Item("PreferedCustomer")),
                         .Coins = New List(Of KeyValuePair(Of String, DataItem)),
+                        .HasPublicInvoice = Common.ConvertBoolean(R("publicInvoice")),
                         .Permission = New UserPermission With {
                             .AllowInvoices = Common.ConvertBoolean(R.Item("AllowInvoices")),
                             .AllowProfiles = Common.ConvertBoolean(R.Item("AllowProfiles")),

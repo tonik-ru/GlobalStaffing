@@ -59,7 +59,8 @@
             <h4>Quickbooks Info</h4>
         </div>
 
-        <div class="form_regular fl cb borderRadius shadow-normal">        
+        <div class="form_regular fl cb borderRadius shadow-normal">     
+            <%If HasPublicInvoice Then %>
             <div class="form-group">
                 <label for="txtCompanyPublic">Accounting Company Public ID:</label>
                 <br />
@@ -73,8 +74,9 @@
                 <%End if %>
             </div>
             <hr>
+            <%End if%>
             <div class="form-group">
-                <label for="txtCompanyPrivate">Accounting Company Private ID:</label>
+                <label for="txtCompanyPrivate">Accounting Company <%if HasPublicInvoice Then %>Private <%end if%>ID:</label>
                 <br />
                 <asp:TextBox ID="txtCompanyPrivate" runat="server" style="width:33%;display:inline;" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
                 <asp:TextBox ID="txtProxyPrivate" runat="server" style="width:66%;display:inline;" CssClass="form-control" placeholder='Proxy'></asp:TextBox> 

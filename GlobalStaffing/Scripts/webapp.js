@@ -171,7 +171,7 @@ function profilesEditXtra(x) {
             document.getElementById("txtExchangeSplit").value = "0";
             cboWdrExchange.setAttribute("disabled", "disabled");
             txtWallet.removeAttribute("disabled");
-            txtWallet.removeAttribute("readonly");
+          //  txtWallet.removeAttribute("readonly");
         }
         else if (selType == "5") {
             document.getElementById("txtExchangeDelay").setAttribute("disabled", "disabled");
@@ -196,7 +196,7 @@ function profilesEditXtra(x) {
             document.getElementById("txtExchangeSplit").removeAttribute("disabled");
             cboWdrExchange.removeAttribute("disabled");
             txtWallet.removeAttribute("disabled");
-            txtWallet.removeAttribute("readonly");
+          //  txtWallet.removeAttribute("readonly");
         }
         /*
         if (selType == "1") {
