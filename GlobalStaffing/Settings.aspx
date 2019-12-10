@@ -45,6 +45,7 @@
     </script>
 
     <div class="content_title wMod">
+        <div style="float:right;clear:none; font-size:12px;">ID: <%= CustomerID %></div>
         <h2><%: Title %></h2>
     </div>
 

@@ -5,6 +5,7 @@ Public Class Settings
     Inherits PageBase
 
     Public HasPublicInvoice As Boolean
+    Public CustomerID As Integer
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
@@ -19,6 +20,7 @@ Public Class Settings
             If Page.IsPostBack = False Then
 
                 HasPublicInvoice = SessionBasket.CurrentVisitor?.ActiveCustomer?.HasPublicInvoice
+                CustomerID = SessionBasket.CurrentVisitor?.ActiveCustomer?.ID
 
                 If SessionBasket.CurrentVisitor.User?.SuperUser Then
                     divCustomer.Visible = True

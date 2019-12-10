@@ -455,19 +455,19 @@ Public Class Transfer
                 If rows.Count > 0 Then
                     Dim aR As DataRow = rows(0)
                     hProfilePublic.Value = aR.Item("name")
-                    hReceipientPrivate.Value = aR.Item("company").ToString & "~" & aR.Item("address1").ToString & "~" & aR.Item("city").ToString
+                    hReceipientPublic.Value = aR.Item("company").ToString & "~" & aR.Item("address1").ToString & "~" & aR.Item("city").ToString
                 Else
                     hProfilePublic.Value = ""
-                    hReceipientPrivate.Value = ""
+                    hReceipientPublic.Value = ""
                 End If
                 rows = SessionBasket.Addresses.Select("id=" & Val(pRow("addressID").ToString))
                 If rows.Count > 0 Then
                     Dim aR As DataRow = rows(0)
                     hProfilePrivate.Value = aR.Item("name")
-                    hReceipientPublic.Value = aR.Item("company").ToString & "~" & aR.Item("address1").ToString & "~" & aR.Item("city").ToString
+                    hReceipientPrivate.Value = aR.Item("company").ToString & "~" & aR.Item("address1").ToString & "~" & aR.Item("city").ToString
                 Else
                     hProfilePrivate.Value = ""
-                    hReceipientPublic.Value = ""
+                    hReceipientPrivate.Value = ""
                 End If
 
                 hProfileSale.Value = pRow("name").ToString

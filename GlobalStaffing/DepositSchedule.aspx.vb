@@ -580,30 +580,30 @@ Public Class DepositSchedule
             If(IncludeRow, "</tr>", "")
     End Function
     Private Function BuildDepositGridRow(R As DataRow, IncludeRow As Boolean) As String
-        If Common.ConvertInteger(R("sendWyreID")) > 0 Then
-            Dim lastRun As String = ""
-            Dim lastCheck As String = ""
-            If R("lastRun").ToString <> "" Then
-                lastRun = CDate(R("lastRun")).ToShortDateString
-            Else
-                lastRun = "--"
-            End If
-            If R("lastCheck").ToString <> "" Then
-                lastCheck = CDate(R("lastCheck")).ToShortDateString
-            Else
-                lastCheck = "--"
-            End If
-            If R("lastError").ToString <> "" Then
-                lastRun &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
-            End If
+        Dim lastRun As String = ""
+        Dim lastCheck As String = ""
+        If R("lastRun").ToString <> "" Then
+            lastRun = CDate(R("lastRun")).ToShortDateString
+        Else
+            lastRun = "--"
+        End If
+        If R("lastCheck").ToString <> "" Then
+            lastCheck = CDate(R("lastCheck")).ToShortDateString
+        Else
+            lastCheck = "--"
+        End If
+        If R("lastError").ToString <> "" Then
+            lastRun &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
+        End If
 
+        If Common.ConvertInteger(R("sendWyreID")) > 0 Then
             Return _
                 If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
                 "                <td class='nowrap'>" & R("company").ToString & "</td>" &
                 "                <td class='nowrap'>" & R("fromBankName") & "</td>" &
                 "                <td class='nowrap'>" & R("toBankName") & "</td>" &
                 "                <td class=""text-center d-none d-sm-table-cell"">" & lastRun & "</td>" &
-                "                <td class=""text-center d-none d-sm-table-cell"">" & FormatCurrency(R("minBalance")) & "</td>" &
+                "                <td class=""text-center d-none d-sm-table-cell"">" & FormatCurrency(Common.ConvertDecimal(R("minBalance"))) & "</td>" &
                 "                <td class=""text-center d-none d-sm-table-cell"">" & If(R("transferAmount").ToString <> "", FormatCurrency(R("transferAmount")), "any") & "</td>" &
                 "                <td Class=""text-center d-none d-sm-table-cell"">" & R("frequency") & " days</td>" &
                 "                <td Class=""text-center d-none d-sm-table-cell"">" & lastCheck & "</td>" &
@@ -627,8 +627,10 @@ Public Class DepositSchedule
                 "                <td class='nowrap'>" & R("fromBankName") & " " & Right(R("fromBankID"), 4) & "</td>" &
                 "                <td class='nowrap'>USDC</td>" &
                 "                <td class=""text-center d-none d-sm-table-cell"">" & If(R("lastRun").ToString <> "", CDate(R("lastRun")).ToShortDateString, "--") & "</td>" &
+                "                <td class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Common.ConvertDecimal(R("minBalance"))) & "</td>" &
                 "                <td class=""text-center d-none d-lg-table-cell"">--</td>" &
-                "                <td class=""text-center d-none d-lg-table-cell"">--</td>" &
+                "                <td Class=""text-center d-none d-lg-table-cell"">--</td>" &
+                "                <td Class=""text-center d-none d-sm-table-cell"">" & lastCheck & "</td>" &
                 "                <td Class=""text-center d-none d-lg-table-cell"">--</td>" &
                 "                <td Class=""action"">" &
                 "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
@@ -717,7 +719,11 @@ Public Class DepositSchedule
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To Wallet:</label><div class='col-sm-9'> <div class='d-flex'><div class='input_extrabtn'><a href='https://etherscan.io/address/" & tempWallet & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a><input type='text' id='txtWallet' name='txtWallet' placeholder='Wallet Address...' class='form-control mr-1' value='" & wallet & "' readonly='readonly'/></div></div></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Frow Wallet:</label><div class='col-sm-9'> <input id='txtWalletFrom' name='txtWalletFrom' class='form-control' placeholder='Wallet Address' value='" & R("fromBankID").ToString & "' /> </div></div>")
+        If Val(ID) > 0 Then
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Frow Wallet:</label><div class='col-sm-9'> <div class='d-flex'><div class='input_extrabtn'><a href='https://etherscan.io/address/" & R("fromBankID").ToString & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a><input type='text' id='txtWallet' name='txtWallet' placeholder='Wallet Address...' class='form-control mr-1' value='" & Left(R("fromBankID").ToString, 5) & " ... " & Right(R("fromBankID").ToString, 5) & "' readonly='readonly'/></div></div></div></div>")
+        Else
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Frow Wallet:</label><div class='col-sm-9'> <input id='txtWalletFrom' name='txtWalletFrom' class='form-control' placeholder='Wallet Address' value='" & R("fromBankID").ToString & "' /> </div></div>")
+        End If
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Key:</label><div class='col-sm-9'><input type='text' id='txtPrivateKey' name='txtPrivateKey' class='form-control' value='' " & If(R("fromSecretKeyID").ToString <> "", " placeholder='<hidden>'", "") & " /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdraw Threshold:</label><div class='col-sm-9'> <div class='input_extrabtn short-1char front'><a>$</a><input type='number' id='txtMinBalance' name='txtMinBalance' class='form-control' value='" & R("minBalance").ToString & "' placeholder='<optional>' data-tooltip='Minimum Balance to keep in the account'/></div> </div></div>")
 
