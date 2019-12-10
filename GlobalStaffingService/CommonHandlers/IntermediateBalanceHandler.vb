@@ -7,14 +7,11 @@ Imports GlobalStaffingCrypto
 Public Class IntermediateBalanceHandler
     Inherits CommonHandlerBase
 
-    Protected CoinList As List(Of CryptoCoin)
     Private Shared sync As New SemaphoreSlim(1, 1)
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-            Dim dt = Await DB.ExecuteDTAsync(CN, "spGetCustomerCoinCode", New SqlParameter() {}).ConfigureAwait(False)
-            CoinList = dt.Select.Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
-            dt = Await DB.ExecuteDTAsync(CN, "spGetIntermediateProfile", New SqlParameter() {New SqlParameter("@id", 0)}).ConfigureAwait(False)
+            Dim dt = Await DB.ExecuteDTAsync(CN, "spGetIntermediateProfile", New SqlParameter() {New SqlParameter("@id", 0)}).ConfigureAwait(False)
             Dim ipList = dt.Select.Select(Function(x) New IntermediateProfile(x))
             Dim tasks = ipList.Where(Function(x) Not String.IsNullOrEmpty(x.entryWallet)).Select(Function(y) GetBalances(y))
             Await Task.WhenAll(tasks).ConfigureAwait(False)

@@ -55,6 +55,9 @@ Public MustInherit Class HandlerBase
             Dim instance As HandlerBase = Activator.CreateInstance(T)
             instance.Init(R)
 
+            Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(instance.CN, "spGetCustomerCoinCode", New SqlParameter() {}).ConfigureAwait(False)
+            instance.CoinList = dt.Select.Select(Function(Row) New GlobalStaffingCrypto.CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
+
             Await instance.RunAsync().ConfigureAwait(False)
         Catch ex As Exception
             Logger.Log(T.Name, ex)
@@ -196,6 +199,7 @@ Public MustInherit Class HandlerBase
     Property SignerName As String
     Property SignerEmail As String
     Property Coins As List(Of CryptoCoin)
+    Property CoinList As List(Of CryptoCoin)
     Property Wallets As List(Of CustomerWallet)
     Property CN As SqlConnection
     Property Proxy As String

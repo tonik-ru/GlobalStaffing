@@ -1,5 +1,6 @@
 ﻿Imports System.Configuration
 Imports System.Data.SqlClient
+Imports GlobalStaffing
 
 Public MustInherit Class CommonHandlerBase
     Public Shared Async Function RunAsync(Of T As {CommonHandlerBase, New})() As Task
@@ -28,6 +29,9 @@ Public MustInherit Class CommonHandlerBase
 
                 Dim instance As CommonHandlerBase = Activator.CreateInstance(T)
 
+                Dim dt = Await DB.ExecuteDTAsync(instance.CN, "spGetCustomerCoinCode", New SqlParameter() {}).ConfigureAwait(False)
+                instance.CoinList = dt.Select.Select(Function(Row) New GlobalStaffingCrypto.CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
+
                 Await instance.RunAsync().ConfigureAwait(False)
 
                 LastRun(type) = Stopwatch.GetTimestamp()
@@ -49,5 +53,7 @@ Public MustInherit Class CommonHandlerBase
     Protected MustOverride Async Function RunAsync() As Task
 
     Property CN As SqlConnection
+
+    Protected CoinList As List(Of GlobalStaffingCrypto.CryptoCoin)
 
 End Class
