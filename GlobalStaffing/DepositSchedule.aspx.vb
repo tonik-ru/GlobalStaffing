@@ -548,6 +548,11 @@ Public Class DepositSchedule
                 status = "cancelled"
             Case 4
                 status = "withdrawing"
+                Dim ec As New ExchangeService.TokensExchangeServiceClient()
+                If Val(R("exchangeTicketid")) > 0 Then
+                    Dim res = ec.GetExchangeTaskStatus(R("exchangeTicketid"))
+                    status &= "<br/><a href='https://dash.sendwyre.com/track/" & res.Withdrawal.TxId & "' target='_blank'>Status</a>"
+                End If
             Case 5
                 status = "processing"
         End Select

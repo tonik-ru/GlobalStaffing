@@ -697,6 +697,7 @@ Public Class Profiles
                 If CoinCode.ToLower <> "btc" AndAlso CoinCode.ToLower <> "eth" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only BTC or ETH allowed with Bitpay"})
             ElseIf Val(TypeID) = 5 Then 'wallet / withdrawal
                 If CoinCode.ToLower <> "usdc" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only USDC allowed with withdrawal"})
+                If useIntermediate = "1" Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Special Transfer is not available for this type"})
             End If
 
             If Val(TypeID) = 4 Then

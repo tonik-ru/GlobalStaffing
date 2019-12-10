@@ -25,7 +25,6 @@ Public Class Transfer
                     invoice.Load(CN, 0, Request.Params("profileID"))
                     Response.Clear()
                     Response.Write(invoice.RenderHTML(Invoice.eInvoiceType.Private, Request.Params(FindKey("hReplenishAmount"))))
-
                     Response.End()
                 Case "save"
                     Save()

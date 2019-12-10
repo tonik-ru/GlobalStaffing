@@ -278,8 +278,8 @@ Public Class DepositScheduleHandler
                     Return
                 End If
                 currentBalance = (Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(S.fromBankID, coin).ConfigureAwait(False)) / Math.Pow(10, coin.Decimals) ' TODO make it working for Bitcoin also
-                If coin.CoinCode.ToLower() = "eth" Then currentBalance -= 1 ' adjust for gas reserve
                 currentBalance = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, FiatCode, currentBalance).ConfigureAwait(False)
+                If coin.CoinCode.ToLower() = "eth" Then currentBalance -= 1 ' adjust for gas reserve
                 bankBalanace = currentBalance
             End If
 

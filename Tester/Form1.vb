@@ -76,16 +76,16 @@ Public Class Form1
     End Sub
 
     Private Async Sub Refund_Click(sender As Object, e As EventArgs) Handles btnRefund.Click
-        Dim keyID = "8kK/CE/NIwR8LTrdOxzoP2F7Iko7sRZu5uYr+4jZEPQCJzZBshT+5+8yOg03J+/egLIOec9V36jksddEZxbowEv7stjN9CV+O2UYHLzVV7+Mfo5dt1zqbh5DGdUcFU+OITteRpISn8Xde1o6TtCcyw=="
-        Dim toAddress = "0xc36B4EF92522601217F30794583484EF1eDDB06D"
-        Dim amount = 100.5D
-        Dim coinAmount = CDec(amount * Math.Pow(10, 6))
-        Dim pK = GlobalStaffingService.Service1.GetVaultString(keyID)
-        Dim from = Eth.GetWalletAddress(pK)
-        Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
-                                              New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},
-                                              coinAmount, Nothing).ConfigureAwait(False)
-        result.ToString()
+        'Dim keyID = "8kK/CE/NIwR8LTrdOxzoP2F7Iko7sRZu5uYr+4jZEPQCJzZBshT+5+8yOg03J+/egLIOec9V36jksddEZxbowEv7stjN9CV+O2UYHLzVV7+Mfo5dt1zqbh5DGdUcFU+OITteRpISn8Xde1o6TtCcyw=="
+        'Dim toAddress = "0xc36B4EF92522601217F30794583484EF1eDDB06D"
+        'Dim amount = 100.5D
+        'Dim coinAmount = CDec(amount * Math.Pow(10, 6))
+        'Dim pK = GlobalStaffingService.Service1.GetVaultString(keyID)
+        'Dim from = Eth.GetWalletAddress(pK)
+        'Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
+        '                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},
+        '                                      coinAmount, Nothing).ConfigureAwait(False)
+        'result.ToString()
     End Sub
 
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click

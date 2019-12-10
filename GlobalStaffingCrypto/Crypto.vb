@@ -137,7 +137,7 @@ Public Class Crypto
             .Amount = amount,
             .OutputAmount = outputAmount,
             .Deadline = deadline,
-            .Exchange = exchangeID, 'ExchangeService.Exchange.Binance,
+            .Exchange = If(exchangeID = ExchangeService.Exchange.SendWyreExternal, ExchangeService.Exchange.SendWyre, exchangeID),
             .ExchangeApiKey = If(useIntermediate, Nothing, BinanceApiKey),
             .ExchangeApiSecret = If(useIntermediate, Nothing, BinanceApiSecret),
             .ExchangeProxy = exchangeProxyAccount,
@@ -145,27 +145,27 @@ Public Class Crypto
             .FromAddress = fromAddress,
             .InputContractAddress = fromCoin.ContractAddress,
             .OutputContractAddress = toCoin.ContractAddress,
-            .ToAddress = If((bankInfo IsNot Nothing OrElse bankExchange = 4) AndAlso withdrawToBank, Nothing, toAddress),
+            .ToAddress = If((bankInfo IsNot Nothing OrElse bankExchange = ExchangeService.Exchange.BitPay) AndAlso withdrawToBank, Nothing, toAddress),
             .Urgency = urgency + 1,
             .WalletPrivateKey = privateKey,
             .BankExchangeInfo = bankInfo,
             .WithdrawToBank = bankInfo IsNot Nothing AndAlso withdrawToBank,
-            .BankAccountId = If(bankExchange <> 5 AndAlso coinBaseAccountID <> "", coinBaseAccountID, Nothing),
+            .BankAccountId = If(bankExchange <> ExchangeService.Exchange.SendWyreExternal AndAlso coinBaseAccountID <> "", coinBaseAccountID, Nothing),
             .ExchangeAccountToUse = accountToUse,
             .InputCoin = ExchangeService.Asset.ERC20Token,
             .OutputCoin = outputCoin,
             .ReplenishmentWallet = ReplenishmentWallet,
             .WithdrawToBankProxy = proxyAccount,
-            .BankExchange = If(bankExchange = 5, 3, bankExchange),
+            .BankExchange = If(bankExchange = ExchangeService.Exchange.SendWyreExternal, ExchangeService.Exchange.SendWyre, bankExchange),
             .EthReplenishmentVolume = replenishAmountFiat,
-            .SendWyreBankPaymentMethod = If(bankExchange = 5, BankSettings, Nothing),
+            .SendWyreBankPaymentMethod = If(bankExchange = ExchangeService.Exchange.SendWyreExternal OrElse exchangeID = ExchangeService.Exchange.SendWyreExternal, BankSettings, Nothing),
             .ClientId = If(ClientID > 0, ClientID, Nothing),
             .IntermediateWallets = intermediateWallets?.ToArray,
             .WithdrawDelay = withdrawDelay,
             .WithdrawalsCount = splitCount,
             .ChangeAddress = RefundWallet
             }
-
+        'Newtonsoft.Json.JsonConvert.SerializeObject(req)
         Dim res = Await ec.CreateExchangeTaskAsync(req).ConfigureAwait(False)
 
         Dim ret As New ExchangeTaskResult
