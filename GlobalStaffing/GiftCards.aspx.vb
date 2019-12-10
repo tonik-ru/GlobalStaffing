@@ -335,7 +335,7 @@ Public Class GiftCards
 
         For Each R As DataRow In DT.Rows
             Dim status As String
-            Dim markCard As String = "<div class='gsContextMenu hasTitle p-a l-r' onclick='gsContextMenu(this,event)'><div class='gs_cmw animated fadeIn animated-fast'>"
+            Dim markCard As String = "<div class='gsContextMenu p-a l-r' onclick='gsContextMenu(this,event)'><div class='gs_cmw animated fadeIn animated-fast'>"
             Dim card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = R("toWallet").ToString.Replace("card:", ""))
 
             If card Is Nothing Then
@@ -344,9 +344,10 @@ Public Class GiftCards
 
             Dim cardStatus As String = "pending"
 
-            markCard &= "<span class='gs_cm_title'>Created on: " & CDate(R("createDate")).ToShortDateString & " <span class='usrGCID'>ID: " & R("id") & "</span></span>"
+            markCard &= "<span class=""gs_cm_item"">Card ID: " & R("id") & "</span><hr>"
             Dim mrk As String = ""
             Dim archived As String = ""
+            Dim createDate As String = "Created on: " & CDate(R("createDate")).ToShortDateString & ""
 
             Dim inputNeeded As Boolean = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
             If CDate(R("createDate")) > Now Then
@@ -391,6 +392,7 @@ Public Class GiftCards
                         If R("archiveDate").ToString <> "" Then
                             archived = "archived"
                             markCard &= "<a href = ""javascript:void(0)"" class=""gs_cm_item"" onclick='markCard(" & R("ID") & ",2, this)'><svg class='icon-checkmark-round text-success'><use xlink:href='/content/icons/icons.svg#icon-checkmark-round'></use></svg> Activate Card</a>"
+                            createDate = "Redeemed on: " & CDate(R("archiveDate")).ToShortDateString & ""
                         Else
                             markCard &= "<a href = ""javascript:void(0)"" class=""gs_cm_item"" onclick='markCard(" & R("ID") & ",1, this)'><svg class='icon-cross-mark text-danger'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg> Mark Used</a>"
                         End If
@@ -451,7 +453,7 @@ Public Class GiftCards
             html.Append("       <img src='" & card.cardImage & "' />")
             html.Append("       <div class='usrGCContent'>")
             html.Append("           <div class='usrGCCol col1'>")
-            html.Append("               <span class='usrGCName'>" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</span>")
+            html.Append("               <span class='muted smaller usrGC_date'>" & createDate & "</span><span class='usrGCName'>" & R("name").ToString & If(R("description").ToString <> "", "<span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</span>")
             html.Append("           </div>")
             html.Append("           <div class='usrGCCol col2'>")
             html.Append("               <span class='usrGCAmount'>" & FormatCurrency(Val(R("subTotal").ToString)) & "</span>")

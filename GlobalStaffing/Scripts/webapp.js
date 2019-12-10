@@ -1,6 +1,6 @@
 ﻿
 
-head.load({ jquery: "https://code.jquery.com/jquery-2.2.4.min.js" }, { bootstrap: "/Scripts/bootstrap.min.js" }, { qtip: "https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.js" }, function () { });
+
 /* use head.js label to wait for script load and execute your functions, example: */
 //head.ready(["jquery", "bootstrap"], function () {
 //    // your code...
@@ -157,12 +157,17 @@ function profilesEditXtra(x) {
     var cboBank = document.getElementById("cboBank");
     var txtProxy = document.getElementById("txtProxy");
     var txtWallet = document.getElementById("txtWallet");
+    var cboCoin = document.getElementById("cboCoin");
     if (cboType) {
         var selType = cboType.options[cboType.selectedIndex].value;
 
         var cRow = document.querySelector(".amznCrdBtn").closest(".row");
         cRow.classList.remove("amazonCard");
         cRow.classList.remove("aCrdActive")
+
+        if (cboCoin) {
+            cboCoin.querySelector("option[value='USDC']").style.display = "";
+        }
 
         if (selType == "1") {
             document.getElementById("txtExchangeDelay").setAttribute("disabled", "disabled");
@@ -182,7 +187,7 @@ function profilesEditXtra(x) {
             txtWallet.value = '< not applicable >';
             txtWallet.setAttribute("disabled", "disabled");
         } else if (selType == "4") {
-            /* wallet/bitplay*/
+            /* Binance / Bitpay */
             cboWdrExchange.setAttribute("disabled", "disabled");
             txtWallet.setAttribute("disabled", "disabled");
             cRow.classList.add("amazonCard");
@@ -190,6 +195,9 @@ function profilesEditXtra(x) {
                 cRow.classList.add("aCrdActive");
             } else {
                 cRow.classList.remove("aCrdActive");
+            }
+            if (cboCoin) {
+                cboCoin.querySelector("option[value='USDC']").style.display = "none";
             }
         } else {
             document.getElementById("txtExchangeDelay").removeAttribute("disabled");
@@ -950,6 +958,7 @@ function invoiceCopyLastPaid(x) {
                         var privateInvoice = document.getElementById("traInvoice1");
                         privateInvoice.classList.add("active");
                         privateInvoice.querySelector(".copyLastPaid").classList.remove("d-none");
+                        traInvoiceAmountCalc("all");
                     }
                 },
                 error: function (data) {
@@ -1164,9 +1173,9 @@ head.ready(["jquery"], function () {
         if (window.location.pathname === "/Transfer") {
             var wq = window.location.search;
             if (wq != null) {
-                if (wq.indexOf("payeeid") > -1) {
-                    var payeeid = wq.split("payeeid=")[1];
-                    $('.cboProfile option[value="' + payeeid + '"]').prop('selected', true);
+                if (wq.indexOf("pid=") > -1) {
+                    var pid = wq.split("pid=")[1];
+                    $('.cboProfile option[value="' + pid + '"]').prop('selected', true);
                     //profileChange(document.querySelector(".cboProfile"))
                     $(".cboProfile").change();
                     $(".cboProfile").click();

@@ -299,7 +299,7 @@
             var selProfile = x.options[x.selectedIndex].value;
             loading ? loading.classList.add("visible") : void 0;
             __doPostBack('<%= cboProfile.ClientID  %>', '');
-            history.pushState({payeeid: selProfile}, "Transfer / Payee ID: "+ selProfile +"", "?payeeid="+ selProfile +"");
+            history.pushState({pid: selProfile}, "Transfer / Payee ID: "+ selProfile +"", "?pid="+ selProfile +"");
         }
 
         function selectProfile(id){
