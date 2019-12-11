@@ -382,6 +382,8 @@ Public Class Transfer
             End If
             If rows?.Count > 0 Then
                 Dim pRow As DataRow = rows(0)
+                Dim ExchangeID As ExchangeService.Exchange = Common.ConvertInteger(pRow("withdrawExchangeID"))
+
 
                 If (pRow("toCoinCode") = "BTC" OrElse pRow("toCoinCode") = "ETH") AndAlso pRow("destinationWallet").ToString.StartsWith("card:") Then
                     txtCoin.Text = pRow("destinationWallet").ToString
@@ -393,6 +395,10 @@ Public Class Transfer
                     hWalletAddress.Value = "123"
                 ElseIf Val(pRow("type").ToString) = 4 Then 'binance / bitpay
                     txtCoin.Text = "bitpay invoice"
+                    walletAddress = "#"
+                    hWalletAddress.Value = "123"
+                ElseIf ExchangeID > ExchangeService.Exchange.None Then
+                    txtCoin.Text = "not applicable"
                     walletAddress = "#"
                     hWalletAddress.Value = "123"
                 ElseIf pRow("destinationWallet").ToString = "123" Then
@@ -416,7 +422,6 @@ Public Class Transfer
                 End If
 
                 If pRow("withdrawExchangeID").ToString <> "" Then
-                    Dim ExchangeID As ExchangeService.Exchange = Common.ConvertInteger(pRow("withdrawExchangeID"))
                     Dim bank As DataItem = Nothing
                     Try
                         bank = SessionBasket.ExchangeBankAccounts(ExchangeID, If(ExchangeID = ExchangeService.Exchange.SendWyreExternal, pRow("id"), pRow("withdrawapiKey").ToString), pRow("withdrawsecretKeyID").ToString, pRow("withdrawProxy").ToString)?.FirstOrDefault(Function(x) x.ID = pRow("withdrawBankID").ToString)
