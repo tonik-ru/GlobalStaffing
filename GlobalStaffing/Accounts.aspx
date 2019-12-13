@@ -49,8 +49,9 @@
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn">
                                 <h2>Accounts</h2>
-                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="walletEdit(this,'accountW-1');" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet</a>
-                                <a href="javascript:void(0)" id="butAddNewAccountC" onclick="gridEditRow(this, 'accountC-1', 0, 600);" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Connector</a>
+                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="Add Account" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Account</a>
+<%--                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="walletEdit(this,'accountW-1');" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet</a>
+                                <a href="javascript:void(0)" id="butAddNewAccountC" onclick="gridEditRow(this, 'accountC-1', 0, 600);" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Connector</a>--%>
                             </div>
                             <div class="recSearchWrp">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
@@ -453,8 +454,8 @@
             head.ready(["jquery"], function () {
                 var accSelect = "<div class='newAccTypeBox'>" +
                     "   <a href='javascript:void(0)' onclick='newAccount(0)'>Bank</a>" +
-                    "   <a href='javascript:void(0)' onclick='newAccount(1)'>App</a>" +
-                    "   <a href='javascript:void(0)' onclick='newAccount(2)'>Wallet</a>" +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 600)">Connector</a>' +
+                    '   <a href="javascript:void(0)" onclick="walletEdit(this,\'accountW-1\')">Wallet</a>' +
                     "</div>";
                 content = "<div class='editModuleBody'>" + accSelect + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
