@@ -120,7 +120,7 @@ Public Class Accounts
                         "    </table>")
             Case 2 'Apps
                 html.Append(
-                        "    <Table id='appsTable' Class=""cell-valignMiddle"">" &
+                        "    <Table id='appsTable' Class=""cell-valignMiddle tlf"">" &
                         "        <thead>" &
                         "            <th Class=""d-none d-sm-table-cell"">Name</th>" &
                         "            <th Class=""d-none d-sm-table-cell"">Type</th>" &
@@ -140,11 +140,11 @@ Public Class Accounts
                         "    </table>")
             Case 3 'Plaid banks
                 html.Append(
-                        "    <Table id='linksTable' Class=""cell-valignMiddle"">" &
+                        "    <Table id='linksTable' Class=""cell-valignMiddle tlf"">" &
                         "        <thead>" &
                         "            <th>Name</th>" &
                         "            <th Class=""d-none d-sm-table-cell"">API Key</th>" &
-                        "            <th Class=""d-none d-sm-table-cell"">Banks</th>" &
+                        "            <th Class=""d-none d-sm-table-cell text-center"" style='width:100px;'>Banks</th>" &
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
@@ -195,7 +195,7 @@ Public Class Accounts
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='nowrap'>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>" & R("institutionName") & "</td>" &
-            "                <td class='nowrap'>" & R.GetChildRows("Account").Count & "</td>" &
+            "                <td class='nowrap text-center'>" & R.GetChildRows("Account").Count & "</td>" &
             "                <td Class=""action"">" &
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
             "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
@@ -213,9 +213,9 @@ Public Class Accounts
 
         Return _
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
-            "                <td class='nowrap'>" & R("name").ToString & "</td>" &
+            "                <td class=''>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>" & ExchangeID.ToString & "</td>" &
-            "                <td class='nowrap'>" & R("apiKey").ToString & "</td>" &
+            "                <td class=''>" & R("apiKey").ToString & "</td>" &
             "                <td class='nowrap'>Profiles: " & R("profileCount").ToString & "<br>Accounts: " & R("accountCount").ToString & "<br>Deposits: " & R("depositCount").ToString & "</td>" &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False,
