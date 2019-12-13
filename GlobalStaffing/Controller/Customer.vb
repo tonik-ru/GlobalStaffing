@@ -32,7 +32,7 @@ Public Class Customer
     Public Property Permission As UserPermission
     Public Property PreferedCustomer As Boolean
     Public Property Coins As List(Of KeyValuePair(Of String, DataItem))
-    Public Property Wallets As List(Of Wallet)
+    Public Property Accounts As List(Of Account)
     Public Property HasPublicInvoice As Boolean
 
     Public ReadOnly Property IsAgreementNeeded As Boolean
@@ -41,9 +41,9 @@ Public Class Customer
         End Get
     End Property
 
-    Public ReadOnly Property EntryWallet As Wallet
+    Public ReadOnly Property EntryWallet As Account
         Get
-            Return Wallets.FirstOrDefault(Function(x) x.Type = 1)
+            Return Accounts.FirstOrDefault(Function(x) x.Type = 1)
         End Get
     End Property
 End Class

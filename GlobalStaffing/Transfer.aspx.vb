@@ -292,7 +292,13 @@ Public Class Transfer
                     End If
                 End If
                 If errors.Count = 0 Then
-                    If T.DestinationWallet.StartsWith("card:") = False AndAlso Val(Profile("type").ToString) <> 4 AndAlso Val(Profile("type").ToString) <> 5 Then 'not bitpay and not withdrawal -  needs valid wallet
+                    Dim ExchangeID As ExchangeService.Exchange = Common.ConvertInteger(Profile("withdrawExchangeID"))
+
+                    If T.DestinationWallet.StartsWith("card:") = False _
+                            AndAlso ExchangeID = ExchangeService.Exchange.None _
+                            AndAlso Val(Profile("type").ToString) <> 4 _
+                            AndAlso Val(Profile("type").ToString) <> 5 Then 'not bitpay and not withdrawal -  needs valid wallet
+
                         If Common.isValidCoinAddress(Profile("toCoinCode"), T.DestinationWallet) = False Then
                             errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Wallet Address Is invalid"})
                         End If

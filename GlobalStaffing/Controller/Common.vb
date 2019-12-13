@@ -51,7 +51,7 @@ Public Class Common
     End Function
 
     Shared Function ConvertString(ByVal DBField As Object) As String
-        If DBField Is Nothing OrElse DBField Is System.DBNull.Value OrElse DBField Is Nothing Then
+        If DBField Is Nothing OrElse DBField Is System.DBNull.Value Then
             Return ""
         Else
             Return System.Convert.ToString(DBField)

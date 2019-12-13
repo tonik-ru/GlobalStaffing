@@ -31,7 +31,7 @@ Public MustInherit Class HandlerBase
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
                 Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0)}).ConfigureAwait(False)
                 ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
-                ds.Relations.Add(New DataRelation("CustomerWallets", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
+                ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
 
                 Dim tasks = ds.Tables(0).Select.Select(Function(x) RunAsync(T, x))
                 Await Task.WhenAll(tasks).ConfigureAwait(False)
@@ -96,7 +96,7 @@ Public MustInherit Class HandlerBase
         refundWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("refundWalletPrivateKeyID"))
         RefundWalletLastBlock = GlobalStaffing.Common.ConvertLong(R("refundWalletLastBlock"))
         Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
-        Wallets = R.GetChildRows("CustomerWallets").Select(Function(Row) New CustomerWallet(Row)).ToList()
+        Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row)).ToList()
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
     End Sub
@@ -200,7 +200,7 @@ Public MustInherit Class HandlerBase
     Property SignerEmail As String
     Property Coins As List(Of CryptoCoin)
     Property CoinList As List(Of CryptoCoin)
-    Property Wallets As List(Of CustomerWallet)
+    Property Wallets As List(Of CustomerAccount)
     Property CN As SqlConnection
     Property Proxy As String
     Property ExchangeApiKey As String
@@ -245,7 +245,7 @@ Public MustInherit Class HandlerBase
 
     Property RefundWalletLastBlock As ULong
 
-    Public ReadOnly Property CheckingWallet As CustomerWallet
+    Public ReadOnly Property CheckingWallet As CustomerAccount
         Get
             Return Wallets?.FirstOrDefault(Function(x) x.typeID = 1)
         End Get

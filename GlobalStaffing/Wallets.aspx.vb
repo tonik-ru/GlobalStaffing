@@ -49,14 +49,14 @@ Public Class Wallets
                 html.Append("   <div class='dt w100 wallets_topbar'>")
                 html.Append("   <span class='h6 t-6 fl cl'>My Accounts</span>")
                 html.Append("   <a href='javascript: Void(0)' id='butAddNew' onclick='walletEdit(this,-1);' data-title='Add Account' class='walletsAddBtn btn btn-primary btn-glow round btn-sm'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg>Add Account</a>")
-                For Each W As Wallet In SessionBasket.CurrentVisitor.ActiveCustomer.Wallets
+                For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
                     total += SessionBasket.AvailableFunds(W.Address)
                 Next
                 TotalBalance = FormatCurrency(total)
                 html.Append("   <div class='w_totalAccBln fr cr'><span class='fr cb'>" & TotalBalance & "</span><span class='fr cb muted'>Total Accounts Balance</span></div>")
                 html.Append("   </div>")
                 html.Append("</div>")
-                For Each W As Wallet In SessionBasket.CurrentVisitor.ActiveCustomer.Wallets
+                For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
                     html.Append(WalletBox(W))
                 Next
 
@@ -101,13 +101,13 @@ Public Class Wallets
                     "        <tbody>")
         Dim count As Integer = 0
         For Each R As DataRow In DT.Rows
-            Dim W As Wallet
+            Dim W As Account
             Dim amount As String = ""
-            W = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) String.Compare(x.Address, R("fromWallet").ToString, True) = 0)
+            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("fromWallet").ToString, True) = 0)
             If W IsNot Nothing Then
                 amount = FormatCurrency(R("fromAmountFiat")).Replace("$", "-$")
             Else
-                W = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) String.Compare(x.Address, R("toWallet").ToString, True) = 0)
+                W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("toWallet").ToString, True) = 0)
                 If W IsNot Nothing Then
                     amount = "<span class='text-primary'>" & FormatCurrency(R("fromAmountFiat")) & "</span>"
                 End If
@@ -136,7 +136,7 @@ Public Class Wallets
         Return html.ToString
     End Function
 
-    Private Function WalletBox(W As Wallet) As String
+    Private Function WalletBox(W As Account) As String
         Dim html As New StringBuilder
 
         Dim balance As Decimal = SessionBasket.AvailableFunds(W.Address)
@@ -146,7 +146,7 @@ Public Class Wallets
         Dim earned As String
         Dim walletIcon As String = "<svg class='icon-wallet'><use xlink:href='/content/icons/icons.svg#icon-wallet'></use></svg>"
         Dim wIconClass As String = "checking"
-        If W.Type = eWalletType.Interest Then
+        If W.Type = eAccountType.InterestWalet Then
             interest = W.InvestAPR & "%"
             earned = "$0"
             walletIcon = "<svg class='icon-invest'><use xlink:href='/content/icons/icons.svg#icon-invest'></use></svg>"
@@ -154,7 +154,7 @@ Public Class Wallets
         Else
             interest = "0%"
             earned = "n/a"
-            If W.Type = eWalletType.Storage Then
+            If W.Type = eAccountType.StorageWallet Then
                 walletIcon = "<svg class='icon-saving'><use xlink:href='/content/icons/icons.svg#icon-saving'></use></svg>"
                 wIconClass = "saving"
             End If
@@ -174,28 +174,28 @@ Public Class Wallets
 
         html.Append("<div class='gsContextMenu fr cn' onclick='gsContextMenu(this,event)'>")
         html.Append("<div class='gs_cmw animated fadeIn animated-fast'>")
-        If W.Type = eWalletType.Income Then
+        If W.Type = eAccountType.IncomeWallet Then
             html.Append("    <a href='/Transfer' class='gs_cm_item " & transferLock & "'>Pay Bills</a>")
             html.Append("    <a href='/Deposits' class='gs_cm_item'>Deposit Funds</a>")
             html.Append("    <a href='/GiftCards' class='gs_cm_item'>Buy Gift Cards</a>")
         End If
         html.Append("    <a href='javascript:void(prepareTransfer(this," & W.ID & "))' class='gs_cm_item" & transferLock & "'>Transfer Balance</a>")
         html.Append("    <a href='/Transactions?w=" & W.Address & "' class='gs_cm_item'>Account Activity</a>")
-        If W.Type = eWalletType.Income Then
+        If W.Type = eAccountType.IncomeWallet Then
             ' html.Append("    <a href='#' class='gs_cm_item disabled'>Lend & Earn Interest</a>")
             html.Append("    <a href='/DepositSchedule' class='gs_cm_item'>Recurring Bank Deposits</a>")
         End If
         html.Append("    <hr>")
         html.Append("    <a href='https://etherscan.io/address/" & W.Address & "' class='gs_cm_item' target='_blank'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> View Blockchain</a>")
         html.Append("    <a href='javascript:void(0)' onclick='walletEdit(this, " & W.ID & ")' class='gs_cm_item'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Account</a>")
-        If W.Type = eWalletType.Storage Then
+        If W.Type = eAccountType.StorageWallet Then
             html.Append("    <a href='javascript:void(0)'  onclick='walletRemovePre(this, " & W.ID & ")' class='gs_cm_item text-danger" & removeLock & "'><svg Class='icon-trash-o text-danger'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg> Remove Account</a>")
         End If
         html.Append("</div>")
         html.Append("</div>") 'end gsContextMenu
 
         html.Append("                   <a href='/Transactions?w=" & W.Address & "' class='w_tr_lnk db fr cn'><svg class='icon-table'><use xlink:href='/content/icons/icons.svg#icon-table'></use></svg> Activity</a>")
-        If W.Type = eWalletType.Income Then
+        If W.Type = eAccountType.IncomeWallet Then
             html.Append("                   <a href='/Transfer' class='w_tr_lnk db fr cn " & transferLock & "'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> Pay Bills</a>")
         End If
 
@@ -203,7 +203,7 @@ Public Class Wallets
         html.Append("            </div>")
         html.Append("            <div Class='wallet-content'>")
         Select Case W.Type
-            Case eWalletType.Income, eWalletType.Storage
+            Case eAccountType.IncomeWallet, eAccountType.StorageWallet
                 html.Append("<div class='w_c_bl'>")
                 html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span><span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
                 html.Append("</div>")
@@ -212,7 +212,7 @@ Public Class Wallets
                 html.Append("<div class='w_c_br'>")
                 html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb '>" & interest & "</span><span class='fl cb muted'>Interest Rate</span></div>")
                 html.Append("</div>")
-            Case eWalletType.Interest
+            Case eAccountType.InterestWalet
                 html.Append("<div class='w_c_bl'>")
                 html.Append("                <div Class='w_cline fl cb'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span><span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
                 html.Append("                <div Class='w_cline fl cb'><span class='w_c_blncSml fl cb w_c_curr'>$0</span><span class='fl cb w_c_blnc muted'>Invested</span></div>")
@@ -236,14 +236,14 @@ Public Class Wallets
     End Function
 
     Private Function RemoveWallet(ID As Integer) As Boolean
-        Dim W = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.ID = ID)
+        Dim W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ID)
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", W.ID))
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         params.Add(New SqlParameter("@typeID", 0))
         params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
-        DB.ExecuteDT(CN, "spSaveCustomerWallet", params.ToArray)
-        SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.Remove(W)
+        DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+        SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Remove(W)
 
         Dim vault As New DataManager(Nothing) With {
                         .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
@@ -263,8 +263,8 @@ Public Class Wallets
     Private Function StartTransfer() As Boolean
         Dim errors As New List(Of DataItem)
         Dim amount As Decimal = Request.Params("txtAmount")
-        Dim WalletFrom As Wallet = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.ID = Request.Params("cboFrom"))
-        Dim WalletTo As Wallet = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.ID = Request.Params("cboTo"))
+        Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Request.Params("cboFrom"))
+        Dim WalletTo As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Request.Params("cboTo"))
 
         If WalletFrom.ID = WalletTo.ID Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "Cannot transfer money to itself"})
         If errors.Count = 0 Then
@@ -316,21 +316,21 @@ Public Class Wallets
         Dim errors As New List(Of DataItem)
 
         Dim DT As DataTable
-        Dim W As Wallet
+        Dim W As Account
         Dim newRecord As Boolean = False
         Dim syncWallet As Boolean = False
 
         If ID > 0 Then
-            W = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.ID = ID)
+            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ID)
         Else
-            W = New Wallet
+            W = New Account
             W.ID = -1
-            W.Type = eWalletType.Storage
+            W.Type = eAccountType.StorageWallet
             newRecord = True
         End If
 
         If newRecord AndAlso Wallet.Trim = "" Then errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Wallet Address is required"})
-        If newRecord AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.Address = Wallet) IsNot Nothing Then errors.Add(New DataItem With {.ID = "txtWallet", .Value = "This wallet already linked"})
+        If newRecord AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.Address = Wallet) IsNot Nothing Then errors.Add(New DataItem With {.ID = "txtWallet", .Value = "This wallet already linked"})
         If newRecord AndAlso SecretKey.Trim = "" Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Secret Key is required"})
 
         If errors.Count = 0 Then
@@ -384,7 +384,7 @@ Public Class Wallets
             If Wallet <> "" Then params.Add(New SqlParameter("@address", Wallet))
             If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@privateKeyID", SecretKey))
 
-            DT = DB.ExecuteDT(CN, "spSaveCustomerWallet", params.ToArray)
+            DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
             ID = DT.Rows(0).Item("id") 'refresh if new record
 
             W.ID = ID
@@ -396,7 +396,7 @@ Public Class Wallets
             End If
 
             If newRecord Then
-                SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.Add(W)
+                SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Add(W)
 
                 If syncWallet Then
                     SessionBasket.ResetExchangeBalances()
@@ -443,18 +443,18 @@ Public Class Wallets
     End Function
 
     Private Function BuildEditWalletPopup(ID As String)
-        Dim W As Wallet
+        Dim W As Account
         Dim readOnlyMark As String = ""
 
         If ID <> "-1" AndAlso ID <> "" Then
-            W = SessionBasket.CurrentVisitor.ActiveCustomer.Wallets.FirstOrDefault(Function(x) x.ID = ID)
+            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ID)
         Else
-            W = New Wallet
+            W = New Account
             W.ID = -1
-            W.Type = eWalletType.Storage
+            W.Type = eAccountType.StorageWallet
         End If
 
-        If W.Type <> eWalletType.Storage Then
+        If W.Type <> eAccountType.StorageWallet Then
             readOnlyMark = " readonly disabled "
         End If
 
@@ -480,7 +480,7 @@ Public Class Wallets
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'> <input id='txtType' name='txtType' class='form-control' placeholder='Wallet Type' value='" & W.TypeName & "' disabled readonly /> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='Wallet Name' value='" & W.Name & "' /> </div></div>")
-        If W.Type = eWalletType.Storage Then
+        If W.Type = eAccountType.StorageWallet Then
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'> <div class='d-flex'><div class='input_extrabtn'>" & If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & W.Address & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' placeholder='Wallet Address...' class='form-control" & If(wallet.Contains("..."), " mr-1", "") & "' value='" & wallet & "' " & If(wallet.Contains("...") OrElse readOnlyMark <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div> </div></div>")
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' " & readOnlyMark & If(W.PrivateKeyID <> "", "placeholder='< hidden >'", "") & " /></div></div>")
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Earn Intrest:</label>")
@@ -513,12 +513,12 @@ Public Class Wallets
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>From Account:</label><div class='col-sm-9'><select id='cboFrom' name='cboFrom' class='form-control'><option value=''>Select One</option>")
-        For Each X As Wallet In SessionBasket.CurrentVisitor.ActiveCustomer.Wallets
+        For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
             html.Append("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & ">" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address)) & " }</Option>")
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To Account:</label><div class='col-sm-9'><select id='cboTo' name='cboTo' class='form-control'><option value=''>Select One</option>")
-        For Each X As Wallet In SessionBasket.CurrentVisitor.ActiveCustomer.Wallets
+        For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
             html.Append("<option value='" & X.ID & "'>" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address)) & " }</Option>")
         Next
         html.Append("</select></div></div>")

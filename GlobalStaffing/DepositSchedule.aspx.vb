@@ -601,7 +601,7 @@ Public Class DepositSchedule
             lastRun &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
         End If
 
-        If Common.ConvertInteger(R("sendWyreID")) > 0 Then
+        If Common.ConvertInteger(R("fromAppID")) > 0 Then
             Return _
                 If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
                 "                <td class='nowrap'>" & R("company").ToString & "</td>" &
@@ -759,7 +759,7 @@ Public Class DepositSchedule
         Dim sendWyres As String = ""
         Dim fromBanks As String = ""
         Dim toBanks As String = ""
-        Dim selectedSendWyreID As Integer = Val(R("sendWyreID").ToString)
+        Dim selectedSendWyreID As Integer = Val(R("fromAppID").ToString)
         Dim selectedSendWyre As DataRow = Nothing
 
         For Each X As DataRow In SessionBasket.DepositSendWyre(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Tables("SendWyre").Rows

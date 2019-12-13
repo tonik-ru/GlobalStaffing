@@ -1,0 +1,254 @@
+﻿<%@ Page Title="Accounts" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Accounts.aspx.vb" Inherits="GlobalStaffing.Accounts" %>
+<asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
+    <script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
+
+    <div class="content_title">
+        <h2><%: Title %></h2>
+    </div>  
+
+    <asp:UpdatePanel ID="updTransaction" runat="server">
+    <ContentTemplate>
+
+        <asp:HiddenField ID="hTabActive" runat="server" />
+
+        <div class="switch_tabs_component">
+            <div class="switch_tabs">
+                <a class="switch_tab <%=If(hTabActive.Value = "Accounts", "active", "")%>" data-id="sw_Account" href="javascript:void(search(1))">Accounts</a>
+                <a class="switch_tab <%=If(hTabActive.Value = "App", "active", "")%>" data-id="sw_App" href="javascript:void(search(2))">Apps</a>
+                <a class="switch_tab <%=If(hTabActive.Value = "Bank", "active", "")%>" data-id="sw_Bank" href="javascript:void(search(3))">Banks</a>
+            </div>
+
+            
+                <div class="switch_tabs_content">
+                    <div id="sw_Bank" class="switch_tab_box <%=If(hTabActive.Value = "Bank", "active", "")%>">
+                        <div class="grid_regular borderRadius shadow-normal">
+                            <div class="title-withbtn">
+                                <h2>Banks</h2>
+                                <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount('','')" data-title="Add Bank" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Bank</a>
+                            </div>
+                            <div id="divResultBanks" class="trans_results wSearch"></div>
+                        </div>
+                    </div>
+
+                    <div id="sw_App" class="switch_tab_box <%=If(hTabActive.Value = "Apps", "active", "")%>">
+                        <div class="grid_regular borderRadius shadow-normal">
+                            <div class="title-withbtn">
+                                <h2>Apps</h2>
+                                <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 600);" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add App</a>
+                            </div>
+                            <div class="recSearchWrp">
+                                <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('appsTable')" onpaste="searchTable('appsTable')" placeholder="Search...">
+                            </div>
+                            <div id="divResultApps" class="trans_results wSearch"></div>
+                        </div>
+                    </div>
+
+                    <div id="sw_Account" class="switch_tab_box <%=If(hTabActive.Value = "Accounts", "active", "")%>">
+                        <div class="grid_regular borderRadius shadow-normal">
+                            <div class="title-withbtn">
+                                <h2>Accounts</h2>
+                                <a href="javascript:void(0)" id="butAddNewAccount" onclick="gridEditRow(this, 'app-1', 0, 600);" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Account</a>
+                            </div>
+                            <div class="recSearchWrp">
+                                <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                                <input type="text" id="recSearchA" class="recSearch form-control" onkeyup="searchTable()" onpaste="searchTable()" placeholder="Search...">
+                            </div>
+                            <div id="divResultAccounts" class="trans_results wSearch"></div>
+                        </div>
+                    </div>
+                </div>
+        </div>
+
+    </ContentTemplate>
+    </asp:UpdatePanel>
+
+
+    <script type="text/javascript">
+        function search(type) {
+            head.ready(["jquery"], function () {
+                loading ? loading.classList.add("visible") : void 0;
+
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=search&type=" + type,
+                    data: $(document.forms[0]).serialize(),
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        if (type == 1) {
+                            document.getElementById("divResultAccounts").innerHTML = data;
+                            document.getElementById("divResultAccounts").scrollIntoView({ behavior: 'smooth' });
+                        } else if (type == 2) {
+                            document.getElementById("divResultApps").innerHTML = data;
+                            document.getElementById("divResultApps").scrollIntoView({ behavior: 'smooth' });
+                        } else if (type == 3) {
+                            document.getElementById("divResultBanks").innerHTML = data;
+                            document.getElementById("divResultBanks").scrollIntoView({ behavior: 'smooth' });
+                        }
+                        qTipLoad();
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var errorData = JSON.parse(data.responseText);
+                        ajaxErrorMulti(errorData, true);
+                    }
+                });
+            });
+        }
+        document.addEventListener("DOMContentLoaded", function (event) {
+            <%Select Case hTabActive.Value
+                Case "Accounts"%>
+                    search(1)
+            <%  Case "App"%>    
+                    search(2)
+            <%  Case "Bank"%>    
+                    search(3)
+            <%End Select%>
+        });
+
+
+        function newPlaidAccount(chainFunctionCall) {
+          var handler = Plaid.create({
+                clientName: 'Plaid Quickstart',
+                env: '<%= GlobalStaffing.PlaidTokenController.PLAID_ENV %>',
+                key: '<%= GlobalStaffing.PlaidTokenController.PLAID_PUBLIC_KEY %>',
+                product: ['auth'],
+                // Optional – use webhooks to get transaction and error updates
+                //webhook: 'https://requestb.in',
+                onLoad: function() {
+                  // Optional, called when Link loads
+                },
+                onSuccess: function(public_token, metadata) {
+                  // Send the public_token to your app server.
+                  // The metadata object contains info about the institution the
+                  // user selected and the account ID or IDs, if the
+                    // Select Account view is enabled.
+
+                    var name = prompt('Enter Name for Selected Bank', metadata["institution"].name);
+                    if (name != null)
+                        $.post(window.location.protocol + "//" + window.location.host + '/api/PlaidToken/RetrieveToken', {
+                              public_token: public_token,
+                              institution_id: metadata["institution"].institution_id,
+                              institution_name: metadata["institution"].name,
+                              accounts: metadata["accounts"],
+                              userID: <%= GlobalStaffing.SessionBasket.CurrentVisitor.User.ID %>,
+                              customerID: <%=GlobalStaffing.SessionBasket.CurrentVisitor.ActiveCustomer.ID %>,
+                              name: name
+                        }).done(function (data) {
+                              if (chainFunctionCall != '')
+                                  eval(chainFunctionCall.replace(/~/g, '"'));
+                              else
+                                  search(3);
+                        });
+                },
+              onExit: function (err, metadata) {
+                  console.log(err);
+                  // The user exited the Link flow.
+                  if (err != null) {
+                    // The user encountered a Plaid API error prior to exiting.
+                  }
+                  // metadata contains information about the institution
+                  // that the user selected and the most recent API request IDs.
+                  // Storing this information can be helpful for support.
+                },
+                onEvent: function(eventName, metadata) {
+                  // Optionally capture Link flow events, streamed through
+                  // this callback as your users connect an Item to Plaid.
+                  // For example:
+                  // eventName = "TRANSITION_VIEW"
+                  // metadata  = {
+                  //   link_session_id: "123-abc",
+                  //   mfa_type:        "questions",
+                  //   timestamp:       "2017-09-14T14:42:19.350Z",
+                  //   view_name:       "MFA",
+                  // }
+                }
+            })
+
+            handler.open();
+        }
+
+
+
+// ---- TODO below copied from profile .. needs to be removed from there
+        function profileAddBank(x,profileID) {
+            var OverlayBox = $(".OverlayBox");
+            $(".OverlayBoxWrapper").addClass("addingBank");
+            $(".overlayBoxTitle").addClass("d-none");
+            OverlayBox.find(".profileAddBankForm").contents().detach().appendTo(".profileBankAccWrp");
+            $(".profileAddBankFormInr").prepend("<h2>New Bank Account</h2>");
+            $(".profileAddBankFormInr").append("<div class='profileNewBankAction'><button id='lnkSave' onclick='profileNewBankSave(" + profileID + ")' class='btn btn-primary'>Save</button> <button class='btn btn-danger' onclick='profileNewBankClose()'>Cancel</button></div>");
+        }
+
+        function profileNewBankSave(profileID) {
+            var frm = document.forms['frmEdit'];
+            if (frm) {
+                var btn = document.getElementById("lnkSave");
+                btn.setAttribute("disabled", "disabled");
+                btn.innerHTML = 'saving...';
+                head.ready(["jquery"], function () {
+                    $.ajax({
+                        type: "POST",
+                        url: window.location.pathname + "?action=wyreBank&id=" + profileID,
+                        data: $(document.forms['frmEdit']).serialize(),
+                        success: function (data) {
+                            profileNewBankClose();
+                            btn.removeAttribute("disabled");
+                            btn.innerHTML = "Save";
+                            getProfileBankAccounts(profileID)
+                        },
+                        error: function (data) {
+                            var errorBox = document.querySelector(".popupError");
+                            var errorData = JSON.parse(data.responseText);
+                            if (errorBox) {
+                                var text = "";
+                                for (let i = 0; i < errorData.length; i++) {
+                                    text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+                                    var eID = errorData[i].ID;
+                                    if (eID != null && eID != "critical") {
+                                        console.log(eID)
+                                        if (document.getElementsByName(eID)[0]) {
+                                            document.getElementsByName(eID)[0].classList.add("error");
+                                        }
+                                    }
+                                }
+
+                                if (errorBox.querySelector(".alert")) {
+                                errorBox.querySelector(".alert").remove();
+                                }       
+                                errorBox.style.display = 'block';
+                                var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+                                $(errorBox).prepend(contentEr)
+                            }
+                            btn.removeAttribute("disabled");
+                            btn.innerHTML = "Save";
+                        }
+                    });
+                });
+            }
+
+
+        }
+
+        function profileNewBankClose() {
+            $(".OverlayBoxWrapper").removeClass("addingBank");
+            $(".overlayBoxTitle").removeClass("d-none");
+            $(".profileAddBankFormInr").detach().appendTo(".profileAddBankForm");
+            $(".profileAddBankFormInr").find("h2").remove();
+            $(".profileAddBankFormInr").find(".profileNewBankAction").remove();
+            //$(".profileBankAccWrp").remove();
+        }
+
+        function showDescriptor() {
+            var cboBank = document.getElementById("cboBank");
+            if (cboBank) {
+                var selected = cboBank.options[cboBank.selectedIndex];
+                if (selected) {
+                    var eye = document.querySelector(".bankAccountDetails");
+                    eye.setAttribute("data-tooltip", "<div class='qTipSmallText'>" + selected.getAttribute('data-description') + "</div>");
+                    qTipLoad();
+                }
+            }
+        }
+    </script>
+</asp:Content>

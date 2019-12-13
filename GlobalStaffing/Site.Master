@@ -192,6 +192,7 @@
                                 <a runat="server" class="dropdown-item" href="~/Recipient">Address Book</a>
                                 <a runat="server" class="dropdown-item" href="~/Profile/Vendor">Payees</a>
                                 <a runat="server" class="dropdown-item" href="~/Profile/Income">Customers</a>
+                                <a runat="server" class="dropdown-item" href="~/Accounts">Accounts</a>
                                 <a runat="server" class="dropdown-item" href="~/Schedule">Payment Schedule</a>
                             </div>
                         </div>

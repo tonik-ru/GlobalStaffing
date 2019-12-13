@@ -19,12 +19,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -182,6 +179,7 @@
     <Import Include="System.Web.UI.HtmlControls" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Accounts.aspx" />
     <Content Include="Connected Services\ExchangeService\GlobalStaffing.TokensExchangeService.GetBalancesResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Content>
@@ -317,6 +315,13 @@
     <Content Include="Bundle.config" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Accounts.aspx.designer.vb">
+      <DependentUpon>Accounts.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Accounts.aspx.vb">
+      <DependentUpon>Accounts.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
     <Compile Include="Connected Services\ExchangeService\Reference.vb">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -339,7 +344,7 @@
     <Compile Include="Controller\NewTransfer.vb" />
     <Compile Include="Controller\PlaidTokenController.vb" />
     <Compile Include="Controller\UserPermission.vb" />
-    <Compile Include="Controller\Wallet.vb" />
+    <Compile Include="Controller\Account.vb" />
     <Compile Include="Deposits.aspx.designer.vb">
       <DependentUpon>Deposits.aspx</DependentUpon>
     </Compile>

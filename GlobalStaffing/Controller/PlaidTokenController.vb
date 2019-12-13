@@ -14,7 +14,8 @@ Public Class PlaidTokenController
         Public Property accounts As List(Of PlaidApiClient.Models.Account)
         Public Property companyName As String
         Public Property customerID As Integer
-        Public Property sendWyreID As String
+        Public Property userID As String
+        Public Property name As String
     End Class
 
     Public Shared PLAID_PUBLIC_KEY As String = ConfigurationManager.AppSettings.Item("plaidPublicKey")
@@ -62,7 +63,9 @@ Public Class PlaidTokenController
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", -1))
-            params.Add(New SqlParameter("@sendWyreID", req.sendWyreID))
+            params.Add(New SqlParameter("@customerID", req.customerID))
+            params.Add(New SqlParameter("@name", req.name))
+            params.Add(New SqlParameter("@updateBy", req.userID))
             params.Add(New SqlParameter("@institutionID", req.institution_id))
             params.Add(New SqlParameter("@institutionName", req.institution_name))
             params.Add(New SqlParameter("@itemID", res.item_id))
@@ -85,7 +88,7 @@ Public Class PlaidTokenController
                 DB.ExecuteDT(CN, "spSavePlaidAccount", params.ToArray)
             Next
 
-            SessionBasket.DepositSendWyre(req.customerID) = Nothing
+            SessionBasket.Plaids(req.customerID) = Nothing
 
         Catch ex As Exception
             Dim info As String = "clientID: " & client_id & " / public_token: " & req.public_token

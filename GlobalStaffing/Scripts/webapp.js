@@ -150,6 +150,8 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall) {
 }
 
 function profilesEditXtra(x) {
+    return // profile popup doesn't have bank info anymore
+
     var cboType = document.getElementById("cboType");
     var cboWdrExchange = document.getElementById("cboWithdrawalExchange");
     var txtAPIkey = document.getElementById("txtAPIkey");

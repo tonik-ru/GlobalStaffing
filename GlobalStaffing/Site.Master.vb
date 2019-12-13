@@ -5,7 +5,6 @@ Public Class SiteMaster
     Inherits MasterPage
 
     Public WelcomeText As String
-    Public WalletList As New StringBuilder
 
     Public isMobile As Boolean = False 'make it work like on sce
 
@@ -122,18 +121,6 @@ Public Class SiteMaster
                 divAvailableFunds.Visible = True
                 menu.Visible = True
 
-                WalletList.Append("<div Class='nav_itemMega borderRadius animated animated-fast fadeIn'>")
-                For Each W In SessionBasket.CurrentVisitor?.ActiveCustomer?.Wallets
-                    If W.Type = eWalletType.Interest Then
-                        Continue For
-                    End If
-                    WalletList.Append("<a Class='dropdown-item' href='/Transactions?w=" & W.Address & "'><span class='walletType'>" & W.TypeName & "</span> <span class='walletName'>" & W.DisplayName & "</span></a>")
-                Next
-                Dim X As Wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.Wallets.FirstOrDefault(Function(z) z.Type = eWalletType.Interest)
-                WalletList.Append("<a Class='dropdown-item' href='/Transactions?w=" & X.Address & "'><span class='walletType'>" & X.TypeName & "</span> <span class='walletName'>" & X.DisplayName & "</span></a>")
-                WalletList.Append("<a Class='dropdown-item' href='/Wallets'>Manage Accounts</a>")
-
-                WalletList.Append("</div>")
             Else
                 WelcomeText = "<a Class='hdr_userName login' style='padding-top:10px;' href='/Login'>Login</a>"
                 divAvailableFunds.Visible = False

@@ -33,7 +33,7 @@ Public Class Profiles
                     Response.Clear()
 
                     SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
-                                , Request.Params("cboPublicAddress"), Request.Params("cboType"), Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank"), Request.Params("txtProxy") _
+                                , Request.Params("cboPublicAddress"), Request.Params("cboType"), Request.Params("cboWithdrawApp") _
                                 , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("chkReplenish"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy"), Request.Params("txtExchangeDelay"), Request.Params("txtExchangeSplit"))
 
                     Response.End()
@@ -41,7 +41,7 @@ Public Class Profiles
                     Response.Clear()
 
                     SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
-                                , Request.Params("cboPublicAddress"), -1, Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank"), Request.Params("txtProxy") _
+                                , Request.Params("cboPublicAddress"), -1, Request.Params("cboWithdrawApp") _
                                 , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("chkReplenish"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy"), Request.Params("txtExchangeDelay"), Request.Params("txtExchangeSplit"))
 
                     Response.End()
@@ -52,7 +52,7 @@ Public Class Profiles
                 Case "qbURL"
                     Response.Clear()
                     If SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
-                                                    , Request.Params("cboPublicAddress"), Request.Params("cboType"), Request.Params("cboWithdrawalExchange"), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("cboBank"), Request.Params("txtProxy") _
+                                                    , Request.Params("cboPublicAddress"), Request.Params("cboType"), Request.Params("cboWithdrawApp") _
                                                     , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("chkReplenish"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy"), Request.Params("txtExchangeDelay"), Request.Params("txtExchangeSplit")) Then
 
                         Response.Clear()
@@ -436,23 +436,11 @@ Public Class Profiles
         html.Append("<div class='col-lg-6 col-sm-12'>")
 
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Bank Account</span></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawalExchange' name='cboWithdrawalExchange' onChange='profilesEditXtra();getProfileBankAccounts(""" & Request.Params("id") & """)' class='form-control'><option value=''>None</option>")
-        html.Append("<option value='2' " & If(R("withdrawExchangeID").ToString = "2", " selected='selected' ", "") & ">Coinbase</Option>")
-        html.Append("<option value='3' " & If(R("withdrawExchangeID").ToString = "3", " selected='selected' ", "") & ">SendWyre</Option>")
-        html.Append("<option value='5' " & If(R("withdrawExchangeID").ToString = "5", " selected='selected' ", "") & ">SendWyre External</Option>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawApp' name='cboWithdrawApp' class='form-control'><option value=''>None</option>")
+        For Each aR As DataRow In SessionBasket.Apps.Select("exchangeID > 0")
+            html.Append("<option value='" & aR("id") & "' " & If(Val(R("withdrawAppID").ToString) = aR("id"), " selected='selected' ", "") & ">" & aR("name") & "</Option>")
+        Next
         html.Append("</select></div></div>")
-        Dim onChange As String = If(R("withdrawExchangeID").ToString = "5", " onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' ", "")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' onclick='profTestProxy(this,""txtProxy"")' " & onChange & " data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a><input type='text' id='txtProxy' name='txtProxy' class='form-control' value='" & R("withdrawProxy").ToString & "' onkeyup='disableCboBank()' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("withdrawapiKey").ToString & "' " & onChange & " onkeyup='disableCboBank()' /></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' onkeyup='disableCboBank()' value='' " & onChange & " " & If(secretKey <> "", "placeholder='< hidden >'", "") & " /></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'>")
-        html.Append("<div class='input_extrabtn short'>")
-        html.Append("   <a href='javascript:void(0)' class='bankAccountDetails mr-2'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg></a>")
-        html.Append("   <select id='cboBank'" & IIf(banks.Contains(">none<") OrElse banks.Contains("couldn't"), " disabled='disabled' ", "") & " name='cboBank' class='form-control mr-1' onChange='showDescriptor()'>")
-        html.Append(banks)
-        html.Append("   </select>")
-        html.Append("</div>")
-        html.Append("<button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-primary d-none'>Add New</button></div> </div></div>")
 
         If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
             html.Append("<div class='form-group row rowSeparatorTitle'><span>QuickBooks</span></div>")
@@ -660,7 +648,7 @@ Public Class Profiles
         End If
 
     End Sub
-    Private Function SaveProfile(Id As Integer, Name As String, Description As String, AddressID As String, PublicAddressID As String, TypeID As String, ExchangeID As String, APIKey As String, SecretKey As String, withdrawBankID As String, withdrawProxy As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String, useIntermediate As String, autoReplinish As String, accountingCompanySale As String, accountingCompanySaleProxy As String, exchangeDelay As String, exchangeSplit As String) As Boolean
+    Private Function SaveProfile(Id As Integer, Name As String, Description As String, AddressID As String, PublicAddressID As String, TypeID As String, withdrawAppID As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String, useIntermediate As String, autoReplinish As String, accountingCompanySale As String, accountingCompanySaleProxy As String, exchangeDelay As String, exchangeSplit As String) As Boolean
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1
 
@@ -677,20 +665,25 @@ Public Class Profiles
                 If String.IsNullOrEmpty(PublicAddressID) Then errors.Add(New DataItem With {.ID = "cboPublicAddress", .Value = "Public Recipient is required"})
             End If
             If String.IsNullOrEmpty(CoinCode) Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "To Coin is required"})
-            If Val(TypeID) <> 1 Then
-                If Val(ExchangeID) <> 4 Then 'not movo
-                    If ExchangeID <> "" Then
-                        If String.IsNullOrEmpty(APIKey) Then errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Withdrawal API Key is required"})
-                        If String.IsNullOrEmpty(SecretKey) AndAlso Id <= 0 Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Withdrawal Secret Key is required"})
-                    Else
-                        If String.IsNullOrEmpty(APIKey) = False Then errors.Add(New DataItem With {.ID = "cboWithdrawalExchange", .Value = "Withdrawal Excahnge required or API Key must be blank"})
-                        If String.IsNullOrEmpty(SecretKey) = False Then errors.Add(New DataItem With {.ID = "cboWithdrawalExchange", .Value = "Withdrawal Excahnge required or Secret Key must be blank"})
-                    End If
-                End If
-            Else
-                If ExchangeID <> "" Then errors.Add(New DataItem With {.ID = "cboWithdrawalExchange", .Value = "Withdrawal Excahnge is not applicable"})
-                If String.IsNullOrEmpty(APIKey) = False Then errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Withdrawal API Key is not applicable"})
-                If String.IsNullOrEmpty(SecretKey) = False Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Withdrawal Secret Key is not applicable"})
+            'If Val(TypeID) <> 1 Then
+            '    If Val(ExchangeID) <> 4 Then 'not movo
+            '        If ExchangeID <> "" Then
+            '            If String.IsNullOrEmpty(APIKey) Then errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Withdrawal API Key is required"})
+            '            If String.IsNullOrEmpty(SecretKey) AndAlso Id <= 0 Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Withdrawal Secret Key is required"})
+            '        Else
+            '            If String.IsNullOrEmpty(APIKey) = False Then errors.Add(New DataItem With {.ID = "cboWithdrawalExchange", .Value = "Withdrawal Excahnge required or API Key must be blank"})
+            '            If String.IsNullOrEmpty(SecretKey) = False Then errors.Add(New DataItem With {.ID = "cboWithdrawalExchange", .Value = "Withdrawal Excahnge required or Secret Key must be blank"})
+            '        End If
+            '    End If
+            'Else
+            '    If ExchangeID <> "" Then errors.Add(New DataItem With {.ID = "cboWithdrawalExchange", .Value = "Withdrawal Excahnge is not applicable"})
+            '    If String.IsNullOrEmpty(APIKey) = False Then errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Withdrawal API Key is not applicable"})
+            '    If String.IsNullOrEmpty(SecretKey) = False Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Withdrawal Secret Key is not applicable"})
+            'End If
+
+            Dim withdrawApp As DataRow = Nothing
+            If Val(withdrawAppID) > 0 Then
+                withdrawApp = SessionBasket.Apps.Select("id = " & withdrawAppID)(0)
             End If
 
             If Val(TypeID) = 4 Then 'wallet / bitpay
@@ -706,7 +699,7 @@ Public Class Profiles
                 Else
                     Wallet = ""
                 End If
-            ElseIf val(ExchangeID) = ExchangeService.Exchange.SendWyreExternal OrElse val(ExchangeID) = ExchangeService.Exchange.SendWyre Then
+            ElseIf withdrawApp IsNot Nothing AndAlso (withdrawApp("exchangeID") = ExchangeService.Exchange.SendWyreExternal OrElse withdrawApp("exchangeID") = ExchangeService.Exchange.SendWyre) Then
                 Wallet = ""
             ElseIf (String.IsNullOrEmpty(Wallet) OrElse Wallet.Contains("...") = False) AndAlso TypeID <> "5" Then
                 If String.IsNullOrEmpty(Wallet) Then
@@ -726,30 +719,30 @@ Public Class Profiles
 
 
         If errors.Count = 0 Then
-            If String.IsNullOrEmpty(SecretKey) = False Then
-                Dim vault As New DataManager(Nothing) With {
-                        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+            'If String.IsNullOrEmpty(SecretKey) = False Then
+            '    Dim vault As New DataManager(Nothing) With {
+            '            .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+            '            .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+            '            .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
-                If Id > 0 Then
-                    Dim R As DataRow = SessionBasket.Profiles.Select("id = " & Id)(0)
-                    Dim extKey As String = R("withdrawSecretKeyID").ToString
-                    If String.IsNullOrEmpty(extKey) = False Then
-                        vault.RemoveData(New StorageKey(extKey))
-                    End If
-                End If
+            '    If Id > 0 Then
+            '        Dim R As DataRow = SessionBasket.Profiles.Select("id = " & Id)(0)
+            '        Dim extKey As String = R("withdrawSecretKeyID").ToString
+            '        If String.IsNullOrEmpty(extKey) = False Then
+            '            vault.RemoveData(New StorageKey(extKey))
+            '        End If
+            '    End If
 
-                Dim temp As IStorageKey = vault.AddString(SecretKey)
-                SecretKey = temp.EncodedKey
-            End If
+            '    Dim temp As IStorageKey = vault.AddString(SecretKey)
+            '    SecretKey = temp.EncodedKey
+            'End If
 
-            Dim withdrawBankName As String = ""
-            If withdrawBankID <> "" AndAlso withdrawBankID.Contains("~") Then
-                Dim parts As String() = Split(withdrawBankID, "~")
-                withdrawBankID = parts(0)
-                withdrawBankName = parts(1)
-            End If
+            'Dim withdrawBankName As String = ""
+            'If withdrawBankID <> "" AndAlso withdrawBankID.Contains("~") Then
+            '    Dim parts As String() = Split(withdrawBankID, "~")
+            '    withdrawBankID = parts(0)
+            '    withdrawBankName = parts(1)
+            'End If
 
             Dim params As List(Of SqlParameter)
             Dim DT As DataTable
@@ -792,12 +785,13 @@ Public Class Profiles
             params.Add(New SqlParameter("@AddressID", Val(AddressID)))
             If Val(PublicAddressID) > 0 Then params.Add(New SqlParameter("@PublicAddressID", Val(PublicAddressID)))
             params.Add(New SqlParameter("@Type", TypeID))
-            params.Add(New SqlParameter("@withdrawExchangeID", Val(ExchangeID)))
-            params.Add(New SqlParameter("@withdrawAPIKey", APIKey))
-            If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@withdrawSecretKeyID", SecretKey))
-            params.Add(New SqlParameter("@withdrawBankID", withdrawBankID))
-            params.Add(New SqlParameter("@withdrawBankName", withdrawBankName))
-            params.Add(New SqlParameter("@withdrawProxy", withdrawProxy))
+            If Val(withdrawAppID) > 0 Then params.Add(New SqlParameter("@withdrawAppID", withdrawAppID))
+            'params.Add(New SqlParameter("@withdrawExchangeID", Val(ExchangeID)))
+            'params.Add(New SqlParameter("@withdrawAPIKey", APIKey))
+            'If String.IsNullOrEmpty(SecretKey) = False Then params.Add(New SqlParameter("@withdrawSecretKeyID", SecretKey))
+            'params.Add(New SqlParameter("@withdrawBankID", withdrawBankID))
+            'params.Add(New SqlParameter("@withdrawBankName", withdrawBankName))
+            'params.Add(New SqlParameter("@withdrawProxy", withdrawProxy))
             If String.IsNullOrEmpty(Wallet) = False Then params.Add(New SqlParameter("@destinationWallet", Wallet))
             If Page.RouteData.Values("type").ToString.ToLower = "income" Then
                 If String.IsNullOrEmpty(Wallet) = False Then params.Add(New SqlParameter("@incomingWallet", Wallet))
@@ -820,7 +814,7 @@ Public Class Profiles
             params.Add(New SqlParameter("@accountingCompanySale", accountingCompanySale))
             params.Add(New SqlParameter("@accountingCompanySaleProxy", accountingCompanySaleProxy))
 
-            dt = SessionBasket.Profiles
+            DT = SessionBasket.Profiles
             Dim rows As DataRow() = DT.Select("id=" & Id)
             If rows.Count > 0 Then
                 params.Add(New SqlParameter("@versionStamp", rows(0).Item("timeStamp")))

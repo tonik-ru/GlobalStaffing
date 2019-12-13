@@ -113,18 +113,23 @@ Public Class Visitor
                         C.Coins.Add(New KeyValuePair(Of String, DataItem)(rr("coinCode").ToString, New DataItem With {.ID = rr("coinCode").ToString, .Value = rr("coinName").ToString, .Value2 = rr("decimals").ToString, .Value3 = rr("contractAddress").ToString}))
                     Next
 
-                    C.Wallets = New List(Of Wallet)
+                    C.Accounts = New List(Of Account)
                     For Each rr As DataRow In DS.Tables("Wallet").Select("customerID=" & C.ID, "id")
-                        C.Wallets.Add(New Wallet With {
+                        C.Accounts.Add(New Account With {
                             .Type = rr("Typeid"),
                             .ID = rr("id"),
                             .Address = rr("Address").ToString,
                             .PrivateKeyID = rr("privateKeyID").ToString,
                             .InvestAPR = Val(rr("investAPR").ToString),
                             .Name = rr("name").ToString,
-                            .AutoInvest = Common.ConvertBoolean(rr("autoInvest"))})
+                            .AutoInvest = Common.ConvertBoolean(rr("autoInvest")),
+                            .AppID = Val(rr("appID").ToString),
+                            .PlaidID = Val(rr("plaidID").ToString),
+                            .Favorite = Common.ConvertBoolean(rr("favorite")),
+                            .CheckBalance = Common.ConvertBoolean(rr("checkBalance"))
+                                       })
                     Next
-                    C.Wallets.Sort()
+                    C.Accounts.Sort()
 
                     Customers.Add(C)
                 Next

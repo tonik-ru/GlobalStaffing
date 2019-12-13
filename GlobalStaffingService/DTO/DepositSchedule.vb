@@ -5,7 +5,7 @@
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
         updateBy = GlobalStaffing.Common.ConvertInteger(R("updateBy"))
         updateDate = GlobalStaffing.Common.ConvertDate(R("updateDate"))
-        sendWyreID = GlobalStaffing.Common.ConvertInteger(R("sendWyreID"))
+        sendWyreID = GlobalStaffing.Common.ConvertInteger(R("fromAppID"))
         fromPlaidTokenID = GlobalStaffing.Common.ConvertInteger(R("fromPlaidTokenID"))
         fromBankID = GlobalStaffing.Common.ConvertString(R("fromBankID"))
         fromBankName = GlobalStaffing.Common.ConvertString(R("fromBankName"))

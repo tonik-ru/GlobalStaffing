@@ -1,4 +1,4 @@
-﻿Public Class CustomerWallet
+﻿Public Class CustomerAccount
     Public Sub New(R As DataRow)
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
         customerID = GlobalStaffing.Common.ConvertInteger(R("customerID"))
@@ -25,10 +25,10 @@
         Get
             If String.IsNullOrEmpty(_PrivateKey) Then
                 Try
-                    _PrivateKey = Service1.GetVaultString(PrivateKeyID)
+                    _PrivateKey = Service1.GetVaultString(privateKeyID)
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
-                        Throw New Exception($"Wrong data in privateKeyID column of customerWallet table for record with customerID={customerID.ToString()} and ID= {ID.ToString()}")
+                        Throw New Exception($"Wrong data in privateKeyID column of customerAccount table for record with customerID={customerID.ToString()} and ID= {ID.ToString()}")
                     End If
                     Throw New Exception("Unexpected error.", ex)
                 End Try

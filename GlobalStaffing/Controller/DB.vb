@@ -8,7 +8,7 @@ Public Class DB
         Else
             Select Case X.DbType
                 Case DbType.Date, DbType.DateTime, DbType.DateTime2, DbType.Guid, DbType.String, DbType.StringFixedLength
-                    Return X.ParameterName & "= '" & X.Value.ToString() & "'"
+                    Return X.ParameterName & "= '" & Common.ConvertString(X.Value) & "'"
                 Case Else
                     Return X.ParameterName & "= " & Val(X.Value).ToString 
             End Select

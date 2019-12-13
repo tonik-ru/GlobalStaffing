@@ -1,0 +1,102 @@
+﻿Imports GlobalStaffing
+
+<Serializable()>
+Public Class Account
+    Implements IComparable(Of Account)
+
+    Public Property ID As Integer
+    Public Property Name As String
+    Public Property Address As String
+    Public Property PrivateKeyID As String
+    Public Property Type As eAccountType
+    Public Property InvestAPR As Decimal
+    Public Property AutoInvest As Boolean
+    Public Property AppID As Integer
+    Public Property PlaidID As Integer
+    Public Property Favorite As Boolean
+    Public Property CheckBalance As Boolean
+
+    Public ReadOnly Property TypeName As String
+        Get
+            Select Case Type
+                Case 1 : Return "Checking"
+                Case 2 : Return "Saving"
+                Case 3 : Return "Money Market"
+                Case 4 : Return "Bank"
+                Case 5 : Return "Exchange/Connector"
+                Case Else : Return "Unknown"
+            End Select
+        End Get
+    End Property
+    Public ReadOnly Property DisplayName As String
+        Get
+            If Type = eAccountType.InterestWalet Then
+                If Name <> "" Then
+                    Return Name
+                Else
+                    Return TypeName
+                End If
+            Else
+                If Name <> "" Then
+                    Return Name & " (" & Right(Address, 4) & ")"
+                Else
+                    Return TypeName & " (" & Right(Address, 4) & ")"
+                End If
+            End If
+        End Get
+    End Property
+
+    Public Overrides Function ToString() As String
+        Return Address
+    End Function
+
+    Public Function CompareTo(other As Account) As Integer Implements IComparable(Of Account).CompareTo
+        If Me.Type = eAccountType.IncomeWallet AndAlso other.Type <> eAccountType.IncomeWallet Then
+            Return -1
+        ElseIf Me.Type <> eAccountType.IncomeWallet AndAlso other.Type = eAccountType.IncomeWallet Then
+            Return 1
+        ElseIf Me.Type = eAccountType.InterestWalet AndAlso other.Type <> eAccountType.InterestWalet Then
+            Return -1
+        ElseIf Me.Type <> eAccountType.InterestWalet AndAlso other.Type = eAccountType.InterestWalet Then
+            Return 1
+        Else
+            Return String.Compare(Me.DisplayName, other.DisplayName)
+        End If
+    End Function
+
+    Public ReadOnly Property IsTransferAllowed As Boolean
+        Get
+            Select Case Type
+                Case eAccountType.Bank, eAccountType.Exchange
+                    Return (AppID > 0)
+                Case eAccountType.IncomeWallet, eAccountType.InterestWalet
+                    Return True
+                Case eAccountType.StorageWallet
+                    Return (PrivateKeyID <> "")
+                Case Else
+                    Return False
+            End Select
+        End Get
+    End Property
+
+    Public ReadOnly Property IsBalanceAllowed As Boolean
+        Get
+            Select Case Type
+                Case eAccountType.Bank
+                    Return (PlaidID > 0)
+                Case Else
+                    Return True
+            End Select
+        End Get
+    End Property
+
+End Class
+
+Public Enum eAccountType
+    None = 0
+    IncomeWallet = 1
+    StorageWallet = 2
+    InterestWalet = 3
+    Bank = 4
+    Exchange = 5
+End Enum

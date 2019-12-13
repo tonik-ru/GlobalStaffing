@@ -249,6 +249,116 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Public Shared Property Apps() As DataTable
+        Get
+            Dim DT As DataTable = CType(Web.HttpContext.Current.Items("_Apps"), DataTable)
+            If DT IsNot Nothing Then
+                Return DT
+            End If
+
+
+            Dim key As String = "Apps" & CurrentVisitor.ActiveCustomer.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            DT = CType(cache.Retrieve(key, False), DataTable)
+
+            If DT Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@customerID", CurrentVisitor.ActiveCustomer.ID))
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            DT = DB.ExecuteDT(CN, "spGetCustomerApps", params.ToArray)
+                        End Using
+
+                        cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    DT = CType(PollForCachedObj(key), DataTable)
+                Catch ex As Exception
+                    Throw New Exception("Error getting Apps", ex)
+                End Try
+            End If
+
+            Web.HttpContext.Current.Items("_Apps") = DT
+            Return DT
+        End Get
+        Set(value As DataTable)
+            Dim key As String = "Apps" & CurrentVisitor.ActiveCustomer.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                Web.HttpContext.Current.Items("_Apps") = Nothing
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
+            End If
+        End Set
+    End Property
+
+    Public Shared Property Plaids(CustomerID As Integer) As DataSet
+        Get
+            Dim DS As DataSet = CType(Web.HttpContext.Current.Items("_Plaids"), DataSet)
+            If DS IsNot Nothing Then
+                Return DS
+            End If
+
+
+            Dim key As String = "Plaids" & CustomerID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            DS = CType(cache.Retrieve(key, False), DataSet)
+
+            If DS Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@customerID", CustomerID))
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            DS = DB.ExecuteDS(CN, "spGetCustomerPlaids", params.ToArray)
+                            DS.Tables(0).TableName = "Plaid"
+                            DS.Tables(1).TableName = "Account"
+                            DS.Relations.Add(New DataRelation("Account", DS.Tables("Plaid").Columns("id"), DS.Tables("Account").Columns("tokenID")))
+                            DS.RemotingFormat = SerializationFormat.Binary
+                        End Using
+
+                        cache.Insert(key, DS, New CreatePolicy(1440, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    DS = CType(PollForCachedObj(key), DataSet)
+                Catch ex As Exception
+                    Throw New Exception("Error getting Plaids", ex)
+                End Try
+            End If
+
+            Web.HttpContext.Current.Items("_Plaids") = DS
+            Return DS
+        End Get
+        Set(value As DataSet)
+            Dim key As String = "Plaids" & CustomerID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                Web.HttpContext.Current.Items("_Plaids") = Nothing
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
+            End If
+        End Set
+    End Property
+
     Private Shared lock As New Threading.SemaphoreSlim(1, 1)
 
     Public Shared Async Function ProfilesForCustomerAsync(CustomerID As Integer) As Threading.Tasks.Task(Of DataSet)
@@ -669,7 +779,7 @@ Public Class SessionBasket
                         Dim CN As SqlConnection = SessionBasket.CN
                         Dim DT As DataTable
                         Using CN
-                            DT = DB.ExecuteDT(CN, "spGetWithdrawBanks", New SqlParameter() {New SqlParameter("@profileID", APIKey)})
+                            DT = DB.ExecuteDT(CN, "spGetWithdrawBanks", New SqlParameter() {New SqlParameter("@appID", APIKey)})
                         End Using
 
                         For Each R As DataRow In DT.Rows
@@ -809,8 +919,8 @@ Public Class SessionBasket
 
                     Dim coin As DataItem = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "USDC").Value
                     Dim C As New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = "USDC", .Decimals = Val(coin.Value2), .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"}
-                    For Each W As Wallet In CurrentVisitor()?.ActiveCustomer?.Wallets
-                        If W.Type = eWalletType.Interest Then
+                    For Each W As Account In CurrentVisitor()?.ActiveCustomer?.Accounts
+                        If W.Type = eAccountType.InterestWalet Then
                             Continue For
                         End If
                         Dim EntryWallet As String = W.Address
