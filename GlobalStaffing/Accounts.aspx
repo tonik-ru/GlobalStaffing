@@ -97,6 +97,7 @@
                 });
             });
         }
+
         document.addEventListener("DOMContentLoaded", function (event) {
             <%Select Case hTabActive.Value
                 Case "Accounts"%>
@@ -108,6 +109,17 @@
             <%End Select%>
         });
 
+        function disableCboBank() {
+            var cboBank = document.getElementById("cboBank");
+            var btnAddBank = document.getElementById("btnAddBank");
+            if (cboBank) {
+                cboBank.setAttribute("disabled", "disabled");
+
+            }
+            if (btnAddBank) {
+                btnAddBank.setAttribute("disabled", "disabled");
+            }
+        }
 
         function newPlaidAccount(chainFunctionCall) {
           var handler = Plaid.create({
@@ -203,11 +215,10 @@
 
         function walletEdit(x, id) {
             loading ? loading.classList.add("visible") : void 0;
-            var el = x;
             var title;
             var content = "";
 
-            if (id <= 0)
+            if (id == "accountW-1")
                 title = "New Account"
             else
                 title = "Edit Account"
@@ -293,9 +304,86 @@
         }
 
 
+        function accountsEditProp() {
+            var txtAPIkey = document.getElementById("txtAPIkey");
+            var txtSecretKey = document.getElementById("txtSecretKey");
+            var cboBank = document.getElementById("cboBank");
+            var txtProxy = document.getElementById("txtProxy");
+        }
+
+        function getProfileBankAccounts(profileID, bankBox, callback) {
+            var frm = document.forms['frmEdit'];
+            var btnAddBank = document.getElementById("btnAddBank");
+            if (btnAddBank) {
+                btnAddBank.innerHTML = "Checking...";
+            }
+            if (bankBox == null || bankBox == undefined || bankBox == '')
+                bankBox = "cboBank";
+
+            if (frm) {
+                head.ready(["jquery"], function () {
+                    $.ajax({
+                        type: "POST",
+                        url: window.location.pathname + "?action=bankAccount&id=" + profileID,
+                        data: $(document.forms['frmEdit']).serialize(),
+                        success: function (data) {
+                            console.log(data)
+                            if (btnAddBank) {
+                                btnAddBank.innerHTML = "Add New";
+                            }
+                            document.getElementById(bankBox).innerHTML = data;
+                            var targetCbo = document.getElementById(bankBox);
+                            var txtAPIkey = document.getElementById("txtAPIkey");
+                            var txtSecretKey = document.getElementById("txtSecretKey");
+
+                            if (txtAPIkey) {
+                                if (txtAPIkey.value != '' && txtSecretKey.value != '') {
+                                    if (btnAddBank) {
+                                        btnAddBank.removeAttribute("disabled");
+                                    }
+                                    if (targetCbo.options.length == 1) {
+                                        if (targetCbo.options[0].value != "") {
+                                            targetCbo.removeAttribute("disabled");
+                                        } else {
+                                            cboBank.setAttribute("disabled", "disabled");
+                                        }
+                                    } else if (targetCbo.options.length > 1) {
+                                        targetCbo.removeAttribute("disabled");
+                                    } else {
+                                        targetCbo.setAttribute("disabled", "disabled");
+                                    }
+                                    if (btnAddBank) {
+                                        btnAddBank.removeAttribute("disabled");
+                                    }
+                                } else {
+                                    if (btnAddBank) {
+                                        btnAddBank.setAttribute("disabled", "disabled");
+                                    }
+                                }
+                            }
+                    
+                            if (callback != null) {
+                                callback();
+                            }
+                        },
+                        error: function (data) {
+                            loading ? loading.classList.remove("visible") : void 0;
+                            var errorData = JSON.parse(data.responseText);
+                            ajaxErrorMulti(errorData, true);
+
+                            var targetCbo = document.getElementById(bankBox);
+                            targetCbo.setAttribute("disabled", "disabled");
+
+                            if (callback != null) {
+                                callback();
+                            }
+                        }
+                    });
+                });
+            }
+        }
 
 
-// ---- TODO below copied from profile .. needs to be removed from there
         function profileAddBank(x,profileID) {
             var OverlayBox = $(".OverlayBox");
             $(".OverlayBoxWrapper").addClass("addingBank");
@@ -323,28 +411,10 @@
                             getProfileBankAccounts(profileID)
                         },
                         error: function (data) {
-                            var errorBox = document.querySelector(".popupError");
+                            loading ? loading.classList.remove("visible") : void 0;
                             var errorData = JSON.parse(data.responseText);
-                            if (errorBox) {
-                                var text = "";
-                                for (let i = 0; i < errorData.length; i++) {
-                                    text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
-                                    var eID = errorData[i].ID;
-                                    if (eID != null && eID != "critical") {
-                                        console.log(eID)
-                                        if (document.getElementsByName(eID)[0]) {
-                                            document.getElementsByName(eID)[0].classList.add("error");
-                                        }
-                                    }
-                                }
+                            ajaxErrorMulti(errorData, true);
 
-                                if (errorBox.querySelector(".alert")) {
-                                errorBox.querySelector(".alert").remove();
-                                }       
-                                errorBox.style.display = 'block';
-                                var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
-                                $(errorBox).prepend(contentEr)
-                            }
                             btn.removeAttribute("disabled");
                             btn.innerHTML = "Save";
                         }
@@ -361,7 +431,6 @@
             $(".profileAddBankFormInr").detach().appendTo(".profileAddBankForm");
             $(".profileAddBankFormInr").find("h2").remove();
             $(".profileAddBankFormInr").find(".profileNewBankAction").remove();
-            //$(".profileBankAccWrp").remove();
         }
 
         function showDescriptor() {
@@ -375,5 +444,48 @@
                 }
             }
         }
+
+        function newAccount(flag) {
+            alert("newAccount code...")
+        }
+
+        function addAccount() {
+            head.ready(["jquery"], function () {
+                var accSelect = "<div class='newAccTypeBox'>" +
+                    "   <a href='javascript:void(0)' onclick='newAccount(0)'>Bank</a>" +
+                    "   <a href='javascript:void(0)' onclick='newAccount(1)'>App</a>" +
+                    "   <a href='javascript:void(0)' onclick='newAccount(2)'>Wallet</a>" +
+                    "</div>";
+                content = "<div class='editModuleBody'>" + accSelect + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                overlayBox.setup({
+                    content: content,
+                    width: 500,
+                    customclass: "editModule text-center",
+                    title: "Select Account Type",
+                    modal: true,
+                    onOpen: function () {
+                        
+                    },
+                    onClose: function () {
+                        
+                    }
+                });
+            });
+        }
+
+
+        head.ready(["jquery"], function () {
+            $(document).ready(function () {
+                if (localStorage.length > 0) {
+                    if (localStorage.nw) {
+                        walletEdit(this,'accountW-1');
+                        localStorage.removeItem("nw");
+                    }
+                }
+            });
+
+        });
+
+
     </script>
 </asp:Content>

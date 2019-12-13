@@ -48,7 +48,7 @@ Public Class Wallets
                 html.Append("<div class='col col-12'>")
                 html.Append("   <div class='dt w100 wallets_topbar'>")
                 html.Append("   <span class='h6 t-6 fl cl'>My Accounts</span>")
-                html.Append("   <a href='javascript: Void(0)' id='butAddNew' onclick='walletEdit(this,-1);' data-title='Add Account' class='walletsAddBtn btn btn-primary btn-glow round btn-sm'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg>Add Account</a>")
+                html.Append("   <a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""nw"", 1)' id='butAddNew' data-title='Add Account' class='walletsAddBtn btn btn-primary btn-glow round btn-sm'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg>Add Account</a>")
                 For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
                     total += SessionBasket.AvailableFunds(W.Address)
                 Next

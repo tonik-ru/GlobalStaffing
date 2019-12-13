@@ -150,14 +150,9 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall) {
 }
 
 function profilesEditXtra(x) {
-    return // profile popup doesn't have bank info anymore
 
     var cboType = document.getElementById("cboType");
-    var cboWdrExchange = document.getElementById("cboWithdrawalExchange");
-    var txtAPIkey = document.getElementById("txtAPIkey");
-    var txtSecretKey = document.getElementById("txtSecretKey");
-    var cboBank = document.getElementById("cboBank");
-    var txtProxy = document.getElementById("txtProxy");
+    //var cboWdrExchange = document.getElementById("cboWithdrawalExchange");
     var txtWallet = document.getElementById("txtWallet");
     var cboCoin = document.getElementById("cboCoin");
     if (cboType) {
@@ -176,21 +171,20 @@ function profilesEditXtra(x) {
             document.getElementById("txtExchangeSplit").setAttribute("disabled", "disabled");
             document.getElementById("txtExchangeDelay").value = "0";
             document.getElementById("txtExchangeSplit").value = "0";
-            cboWdrExchange.setAttribute("disabled", "disabled");
+            //cboWdrExchange.setAttribute("disabled", "disabled");
             txtWallet.removeAttribute("disabled");
-          //  txtWallet.removeAttribute("readonly");
         }
         else if (selType == "5") {
             document.getElementById("txtExchangeDelay").setAttribute("disabled", "disabled");
             document.getElementById("txtExchangeSplit").setAttribute("disabled", "disabled");
             document.getElementById("txtExchangeDelay").value = "0";
             document.getElementById("txtExchangeSplit").value = "0";
-            cboWdrExchange.removeAttribute("disabled");
+            //cboWdrExchange.removeAttribute("disabled");
             txtWallet.value = '< not applicable >';
             txtWallet.setAttribute("disabled", "disabled");
         } else if (selType == "4") {
             /* Binance / Bitpay */
-            cboWdrExchange.setAttribute("disabled", "disabled");
+            //cboWdrExchange.setAttribute("disabled", "disabled");
             txtWallet.setAttribute("disabled", "disabled");
             cRow.classList.add("amazonCard");
             if (txtWallet.value.startsWith("card:")) {
@@ -204,212 +198,49 @@ function profilesEditXtra(x) {
         } else {
             document.getElementById("txtExchangeDelay").removeAttribute("disabled");
             document.getElementById("txtExchangeSplit").removeAttribute("disabled");
-            cboWdrExchange.removeAttribute("disabled");
+            //cboWdrExchange.removeAttribute("disabled");
             txtWallet.removeAttribute("disabled");
-          //  txtWallet.removeAttribute("readonly");
         }
-        /*
-        if (selType == "1") {
-            // 1 = wallet to wallet
-            cboWdrExchange.setAttribute("disabled", "disabled");
-            txtAPIkey.setAttribute("disabled", "disabled");
-            txtAPIkey.value = "";
-            txtSecretKey.setAttribute("disabled", "disabled");
-            txtSecretKey.value = "";
-            cboBank.setAttribute("disabled", "disabled");
-            cboBank.value = "";
-            txtProxy.setAttribute("disabled", "disabled");
-            txtProxy.value = "";
-        } else {
-            cboWdrExchange.removeAttribute("disabled");
-            txtAPIkey.removeAttribute("disabled");
-            txtSecretKey.removeAttribute("disabled");
-            cboBank.removeAttribute("disabled");
-            txtProxy.removeAttribute("disabled");
-        }
-        */
 
-        if (cboWdrExchange) {
-            var selWdrl = cboWdrExchange.options[cboWdrExchange.selectedIndex].value;
-            if (selWdrl == "") {
-                txtAPIkey.setAttribute("disabled", "disabled");
-                txtAPIkey.value = "";
-                txtSecretKey.setAttribute("disabled", "disabled");
-                txtSecretKey.value = "";
-                //cboBank.setAttribute("disabled", "disabled");
-                cboBank.value = "";
-                txtProxy.setAttribute("disabled", "disabled");
-                txtProxy.value = "";
-            } else if (selWdrl == "4") { /*movo*/
-                txtAPIkey.setAttribute("disabled", "disabled");
-                txtAPIkey.value = "";
-                txtSecretKey.setAttribute("disabled", "disabled");
-                txtSecretKey.value = "";
-            } else {
-                txtAPIkey.removeAttribute("disabled");
-                txtSecretKey.removeAttribute("disabled");
-                //cboBank.removeAttribute("disabled");
-                txtProxy.removeAttribute("disabled");
-            }
-            if (selWdrl == "3" || selWdrl == "5") { //sendWyre, sendWyre external
-                document.getElementById("btnAddBank").classList.remove("d-none");
-                if (txtAPIkey.value == '' && txtSecretKey.value == '')
-                    document.getElementById("btnAddBank").setAttribute("disabled", "disabled");
-                else
-                    document.getElementById("btnAddBank").removeAttribute("disabled");
+        //if (cboWdrExchange) {
+        //    var selWdrl = cboWdrExchange.options[cboWdrExchange.selectedIndex].value;
+        //    if (selWdrl == "") {
+        //        txtAPIkey.setAttribute("disabled", "disabled");
+        //        txtAPIkey.value = "";
+        //        txtSecretKey.setAttribute("disabled", "disabled");
+        //        txtSecretKey.value = "";
+        //        cboBank.setAttribute("disabled", "disabled");
+        //        cboBank.value = "";
+        //        txtProxy.setAttribute("disabled", "disabled");
+        //        txtProxy.value = "";
+        //    } else if (selWdrl == "4") { /*movo*/
+        //        txtAPIkey.setAttribute("disabled", "disabled");
+        //        txtAPIkey.value = "";
+        //        txtSecretKey.setAttribute("disabled", "disabled");
+        //        txtSecretKey.value = "";
+        //    } else {
+        //        txtAPIkey.removeAttribute("disabled");
+        //        txtSecretKey.removeAttribute("disabled");
+        //        cboBank.removeAttribute("disabled");
+        //        txtProxy.removeAttribute("disabled");
+        //    }
+        //    if (selWdrl == "3" || selWdrl == "5") { //sendWyre, sendWyre external
+        //        document.getElementById("btnAddBank").classList.remove("d-none");
+        //        if (txtAPIkey.value == '' && txtSecretKey.value == '')
+        //            document.getElementById("btnAddBank").setAttribute("disabled", "disabled");
+        //        else
+        //            document.getElementById("btnAddBank").removeAttribute("disabled");
 
-                showDescriptor();
-            } else {
-                document.getElementById("btnAddBank").classList.add("d-none");
-            }
-        }
+        //        showDescriptor();
+        //    } else {
+        //        document.getElementById("btnAddBank").classList.add("d-none");
+        //    }
+        //}
     }
 }
 
 
-function disableCboBank() {
-    var cboBank = document.getElementById("cboBank");
-    var btnAddBank = document.getElementById("btnAddBank");
-    if (cboBank) {
-        cboBank.setAttribute("disabled", "disabled");
 
-    }
-    if (btnAddBank) {
-        btnAddBank.setAttribute("disabled", "disabled");
-    }
-}
-
-function getProfileBankAccounts(profileID, bankBox, callback) {
-    var frm = document.forms['frmEdit'];
-    var btnAddBank = document.getElementById("btnAddBank");
-    if (btnAddBank) {
-        btnAddBank.innerHTML = "Checking...";
-    }
-    if (bankBox == null || bankBox == undefined || bankBox == '')
-        bankBox = "cboBank";
-
-    if (frm) {
-        head.ready(["jquery"], function () {
-            $.ajax({
-                type: "POST",
-                url: window.location.pathname + "?action=bankAccount&id=" + profileID,
-                data: $(document.forms['frmEdit']).serialize(),
-                success: function (data) {
-                    if (btnAddBank) {
-                        btnAddBank.innerHTML = "Add New";
-                    }
-                    document.getElementById(bankBox).innerHTML = data;
-                    var targetCbo = document.getElementById(bankBox);
-
-                    var txtAPIkey = document.getElementById("txtAPIkey");
-                    var txtSecretKey = document.getElementById("txtSecretKey");
-
-                    if (txtAPIkey) { // txtapikey is only on profiles screen
-                        if (txtAPIkey.value != '' && txtSecretKey.value != '') {
-                            if (btnAddBank) {
-                                btnAddBank.removeAttribute("disabled");
-                            }
-                            if (targetCbo.options.length == 1) {
-                                if (targetCbo.options[0].value != "") {
-                                    targetCbo.removeAttribute("disabled");
-                                } else {
-                                    cboBank.setAttribute("disabled", "disabled");
-                                }
-                            } else if (targetCbo.options.length > 1) {
-                                targetCbo.removeAttribute("disabled");
-                            } else {
-                                targetCbo.setAttribute("disabled", "disabled");
-                            }
-                            if (btnAddBank) {
-                                btnAddBank.removeAttribute("disabled");
-                            }
-                        } else {
-                            if (btnAddBank) {
-                                btnAddBank.setAttribute("disabled", "disabled");
-                            }
-                        }
-                    } else if (bankBox == "cboTo") {
-                        var cboTo = document.getElementById("cboTo");
-                        var txtWallet = document.getElementById("txtWallet");
-                        var radioChoice = document.querySelector(".depo_to_choice:checked").value;
-                        if (radioChoice == "sendwyre") {
-                            cboTo.setAttribute("disabled", "disabled");
-                            cboTo.style.display = "";
-                            txtWallet.style.display = "none";
-                            txtWallet.setAttribute("disabled", "disabled");
-                        } else if (radioChoice == "wallet") {
-                            cboTo.setAttribute("disabled", "disabled");
-                            cboTo.style.display = "none";
-                            txtWallet.style.display = "";
-                            txtWallet.removeAttribute("disabled");
-                        } else if (radioChoice == "bank") {
-                            cboTo.removeAttribute("disabled");
-                            cboTo.style.display = "";
-                            txtWallet.style.display = "none";
-                            txtWallet.setAttribute("disabled", "disabled");
-
-                            /* reload bank select dropdown */
-                            //var dynamicLoad = document.querySelector(".dynamicLoad");
-                            //var dyLoader = document.querySelector(".dynamicContentLoader");
-                            //if (dynamicLoad && dyLoader) { dynamicLoad.style.display = "none"; dyLoader.style.display = "table"; }
-                            //var id = document.getElementById("cboSendWyre").options[document.getElementById("cboSendWyre").selectedIndex].value;
-                            //getProfileBankAccounts(id, 'cboTo', function () {
-                            //    if (dynamicLoad && dyLoader) { dynamicLoad.style.display = "block"; dyLoader.style.display = "none"; }
-                            //});
-                        }
-                    } else {
-                        if (targetCbo.options.length == 1) {
-                            if (targetCbo.options[0].value != "") {
-                                targetCbo.removeAttribute("disabled");
-                            } else {
-                                targetCbo.setAttribute("disabled", "disabled");
-                            }
-                        } else if (targetCbo.options.length > 1) {
-                            targetCbo.removeAttribute("disabled");
-                        } else {
-                            targetCbo.setAttribute("disabled", "disabled");
-                        }
-
-                    }
-                    
-                    if (callback != null) {
-                        callback();
-                    }
-                },
-                error: function (data) {
-                    var errorBox = document.getElementById("popupProfileEditError");
-                    var errorData = JSON.parse(data.responseText);
-                    var targetCbo = document.getElementById(bankBox);
-                    if (errorBox) {
-                        var text = "";
-                        for (let i = 0; i < errorData.length; i++) {
-                            text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
-                            var eID = errorData[i].ID;
-                            if (eID != null && eID != "critical") {
-                                if (document.getElementsByName(eID)[0]) {
-                                    document.getElementsByName(eID)[0].classList.add("error");
-                                }
-                            }
-                        }
-
-                        if (errorBox.querySelector(".alert")) {
-                            errorBox.querySelector(".alert").remove();
-                        }
-                        errorBox.style.display = 'block';
-                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
-                        $(errorBox).prepend(contentEr);
-                        targetCbo.setAttribute("disabled", "disabled");
-                    }
-
-                    if (callback != null) {
-                        callback();
-                    }
-                }
-            });
-        });
-    }
-
-}
 
 function depositsTo(x) {
     var cboTo = document.getElementById("cboTo");
@@ -1166,6 +997,10 @@ function gsContextMenu(x, e) {
 
 }
 
+function redirectStorage(url, key, val) {
+    localStorage.setItem(key, val);
+    window.location.replace(url);
+}
 
 head.ready(["jquery"], function () {
     $(document).ready(function () {

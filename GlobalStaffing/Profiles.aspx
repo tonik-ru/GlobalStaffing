@@ -6,10 +6,10 @@
         <div class="title-withbtn">
             <%If Page.RouteData.Values("type") IsNot Nothing AndAlso Page.RouteData.Values("type").ToString.ToLower = "vendor" Then %>
             <h2>Payees</h2>
-            <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 980);" data-title="Add Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Payee</a>
+            <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 980);" data-title="Add a Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Payee</a>
             <%ElseIf Page.RouteData.Values("type") IsNot Nothing AndAlso Page.RouteData.Values("type").ToString.ToLower = "income" Then %>
             <h2>Customers</h2>
-            <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 600);" data-title="Add Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Customer</a>
+            <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 600);" data-title="Add a Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Customer</a>
             <%End if %>
         </div>
 
@@ -78,74 +78,73 @@
             }
         }
 
-        function profileAddBank(x,profileID) {
-            var OverlayBox = $(".OverlayBox");
-            $(".OverlayBoxWrapper").addClass("addingBank");
-            $(".overlayBoxTitle").addClass("d-none");
-            //OverlayBox.prepend("<div class='profileBankAccWrp'></div>");
-            OverlayBox.find(".profileAddBankForm").contents().detach().appendTo(".profileBankAccWrp");
-            $(".profileAddBankFormInr").prepend("<h2>New Bank Account</h2>");
-            $(".profileAddBankFormInr").append("<div class='profileNewBankAction'><button id='lnkSave' onclick='profileNewBankSave(" + profileID + ")' class='btn btn-primary'>Save</button> <button class='btn btn-danger' onclick='profileNewBankClose()'>Cancel</button></div>");
-        }
+        //function profileAddBank(x,profileID) {
+        //    var OverlayBox = $(".OverlayBox");
+        //    $(".OverlayBoxWrapper").addClass("addingBank");
+        //    $(".overlayBoxTitle").addClass("d-none");
+        //    OverlayBox.find(".profileAddBankForm").contents().detach().appendTo(".profileBankAccWrp");
+        //    $(".profileAddBankFormInr").prepend("<h2>New Bank Account</h2>");
+        //    $(".profileAddBankFormInr").append("<div class='profileNewBankAction'><button id='lnkSave' onclick='profileNewBankSave(" + profileID + ")' class='btn btn-primary'>Save</button> <button class='btn btn-danger' onclick='profileNewBankClose()'>Cancel</button></div>");
+        //}
 
-        function profileNewBankSave(profileID) {
-            var frm = document.forms['frmEdit'];
-            if (frm) {
-                var btn = document.getElementById("lnkSave");
-                btn.setAttribute("disabled", "disabled");
-                btn.innerHTML = 'saving...';
-                head.ready(["jquery"], function () {
-                    $.ajax({
-                        type: "POST",
-                        url: window.location.pathname + "?action=wyreBank&id=" + profileID,
-                        data: $(document.forms['frmEdit']).serialize(),
-                        success: function (data) {
-                            profileNewBankClose();
-                            btn.removeAttribute("disabled");
-                            btn.innerHTML = "Save";
-                            getProfileBankAccounts(profileID)
-                        },
-                        error: function (data) {
-                            var errorBox = document.querySelector(".popupError");
-                            var errorData = JSON.parse(data.responseText);
-                            if (errorBox) {
-                                var text = "";
-                                for (let i = 0; i < errorData.length; i++) {
-                                    text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
-                                    var eID = errorData[i].ID;
-                                    if (eID != null && eID != "critical") {
-                                        console.log(eID)
-                                        if (document.getElementsByName(eID)[0]) {
-                                            document.getElementsByName(eID)[0].classList.add("error");
-                                        }
-                                    }
-                                }
+        //function profileNewBankSave(profileID) {
+        //    var frm = document.forms['frmEdit'];
+        //    if (frm) {
+        //        var btn = document.getElementById("lnkSave");
+        //        btn.setAttribute("disabled", "disabled");
+        //        btn.innerHTML = 'saving...';
+        //        head.ready(["jquery"], function () {
+        //            $.ajax({
+        //                type: "POST",
+        //                url: window.location.pathname + "?action=wyreBank&id=" + profileID,
+        //                data: $(document.forms['frmEdit']).serialize(),
+        //                success: function (data) {
+        //                    profileNewBankClose();
+        //                    btn.removeAttribute("disabled");
+        //                    btn.innerHTML = "Save";
+        //                    getProfileBankAccounts(profileID)
+        //                },
+        //                error: function (data) {
+        //                    var errorBox = document.querySelector(".popupError");
+        //                    var errorData = JSON.parse(data.responseText);
+        //                    if (errorBox) {
+        //                        var text = "";
+        //                        for (let i = 0; i < errorData.length; i++) {
+        //                            text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+        //                            var eID = errorData[i].ID;
+        //                            if (eID != null && eID != "critical") {
+        //                                console.log(eID)
+        //                                if (document.getElementsByName(eID)[0]) {
+        //                                    document.getElementsByName(eID)[0].classList.add("error");
+        //                                }
+        //                            }
+        //                        }
 
-                                if (errorBox.querySelector(".alert")) {
-                                errorBox.querySelector(".alert").remove();
-                                }       
-                                errorBox.style.display = 'block';
-                                var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
-                                $(errorBox).prepend(contentEr)
-                            }
-                            btn.removeAttribute("disabled");
-                            btn.innerHTML = "Save";
-                        }
-                    });
-                });
-            }
+        //                        if (errorBox.querySelector(".alert")) {
+        //                        errorBox.querySelector(".alert").remove();
+        //                        }       
+        //                        errorBox.style.display = 'block';
+        //                        var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+        //                        $(errorBox).prepend(contentEr)
+        //                    }
+        //                    btn.removeAttribute("disabled");
+        //                    btn.innerHTML = "Save";
+        //                }
+        //            });
+        //        });
+        //    }
 
 
-        }
+        //}
 
-        function profileNewBankClose() {
-            $(".OverlayBoxWrapper").removeClass("addingBank");
-            $(".overlayBoxTitle").removeClass("d-none");
-            $(".profileAddBankFormInr").detach().appendTo(".profileAddBankForm");
-            $(".profileAddBankFormInr").find("h2").remove();
-            $(".profileAddBankFormInr").find(".profileNewBankAction").remove();
-            //$(".profileBankAccWrp").remove();
-        }
+        //function profileNewBankClose() {
+        //    $(".OverlayBoxWrapper").removeClass("addingBank");
+        //    $(".overlayBoxTitle").removeClass("d-none");
+        //    $(".profileAddBankFormInr").detach().appendTo(".profileAddBankForm");
+        //    $(".profileAddBankFormInr").find("h2").remove();
+        //    $(".profileAddBankFormInr").find(".profileNewBankAction").remove();
+        //    //$(".profileBankAccWrp").remove();
+        //}
 
         function walletToAmazonCard(x) {
             var cRow = x.closest(".form-group.row");

@@ -89,7 +89,6 @@ Public Class Profiles
                     "            <th Class=""text-center d-none d-lg-table-cell"">To Coin</th>" &
                     "            <th>Limit</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Bank</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Special</th>" &
                     "            <th style='display:none'>Wallet</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
@@ -200,22 +199,25 @@ Public Class Profiles
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>" &
             "                <td class='nowrap'>" & limit & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & bank.ToString & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & If(Common.ConvertBoolean(R("useIntermediate")), "yes", "--") & "</td>" &
             "                <td style='display:none'>" & R("destinationWallet").ToString & "</td>" &
             If(Common.ConvertBoolean(R("locked")) = False,
-            "                <td Class=""action"">" &
-            "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
-            "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
-            "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
+            "                <td Class=""action wBtn"">" &
+            "                   <div class='d-flex'>" &
+            If(Common.ConvertBoolean(R("useIntermediate")), "<svg class='icon-flag prof_Special svg-16 mr-2 text-success' data-tooltip='Special'><use xlink:href='/content/icons/icons.svg#icon-flag'></use></svg>", "") &
+            "                   <a href = ""/Transfer?pid=" & R("id") & """ class='btn btn-xs btn-primary wire profile_PayBill' data-tooltip='Pay a Bill'>Pay</a>" &
+            "                       <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
+            "                           <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
+            "                           <div class=""tbl_actMega borderRadius shadow-popup"">" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ", 0, 980)"" data-load=""profilesEditXtra()"">Edit</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), -1," & R("id") & ", 980)"" data-load=""profilesEditXtra()"">Clone</a>" &
-            "                            <a href = ""/Transfer?pid=" & R("id") & """>Pay Bill</a>" &
+            "                            <a href = ""/Transfer?pid=" & R("id") & """>Pay a Bill</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>" &
             "                            <hr/>" &
             "                            <a>ID: " & R("id") & "</a>" &
-            "                        </div>" &
-            "                    </div>" &
+            "                           </div>" &
+            "                       </div>" &
+             "                  </div>" &
             "                </td>", "<td></td>") &
             If(IncludeRow, "</tr>", "")
 

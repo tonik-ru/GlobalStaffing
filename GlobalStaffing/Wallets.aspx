@@ -38,6 +38,12 @@
 
         }
 
+        document.addEventListener("DOMContentLoaded", function(event) { 
+            var scrollpos = localStorage.getItem('scrollpos');
+            if (scrollpos) window.scrollTo(0, scrollpos);
+            localStorage.removeItem("scrollpos");
+        });
+
         function initiateTransfer(id) {
             loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {
@@ -47,8 +53,21 @@
                     data: $(document.forms['frmEdit']).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-
-                        qTipLoad();
+                        //window.location.reload();
+                        //qTipLoad();
+                        overlayBox.setup({
+                            content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>Transfer Complete</h4><a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary round mt-2'>Close</a></div>",
+                            width: 500,
+                            customclass: "editModule gridEdit text-center",
+                            modal: true,
+                            onOpen: function () {
+                                //qTipLoad();
+                            },
+                            onClose: function () {
+                                localStorage.setItem('scrollpos', window.scrollY);
+                                window.location.reload();
+                            }
+                        });
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
