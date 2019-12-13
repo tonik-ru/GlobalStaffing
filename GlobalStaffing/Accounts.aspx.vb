@@ -53,6 +53,10 @@ Public Class Accounts
                             Response.Write(BuildEditLink(id.Replace("link", "")))
                         ElseIf id.StartsWith("app") Then
                             Response.Write(BuildEditApp(id.Replace("app", "")))
+                        ElseIf id.StartsWith("accountW") Then
+                            Response.Write(BuildEditWalletPopup(id.Replace("accountW", "")))
+                        ElseIf id.StartsWith("accountC") Then
+                            Response.Write(BuildEditConnectorPopup(id.Replace("accountC", "")))
                         End If
                         Response.End()
                     Case "save"
@@ -121,6 +125,7 @@ Public Class Accounts
                         "            <th Class=""d-none d-sm-table-cell"">Name</th>" &
                         "            <th Class=""d-none d-sm-table-cell"">Type</th>" &
                         "            <th Class=""d-none d-sm-table-cell"">API Key</th>" &
+                        "            <th Class=""d-none d-sm-table-cell"">Usage</th>" &
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
@@ -158,6 +163,14 @@ Public Class Accounts
     End Function
 
     Private Function BuildAccountGridRow(A As Account, IncludeRow As Boolean) As String
+        Dim aID As String = ""
+        Select Case A.Type
+            Case eAccountType.IncomeWallet, eAccountType.InterestWalet, eAccountType.StorageWallet
+                aID = "accountW" & A.ID
+            Case eAccountType.Exchange, eAccountType.Bank
+                aID = "accountC" & A.ID
+        End Select
+
         Return _
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='nowrap'>" & A.DisplayName & "</td>" &
@@ -169,8 +182,8 @@ Public Class Accounts
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
             "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
             "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-            "                            <a id='lnkAccountEdit" & A.ID & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'account" & A.ID & "', 0, 980)"">Edit</a>" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'account" & A.ID & "')"" Class=""remove"">Remove</a>" &
+            "                            <a id='lnkAccountEdit" & A.ID & "' href = ""javascript:void(0)"" onclick=""walletEdit(this, '" & aID & "')"">Edit</a>" &
+            If(A.Type <> eAccountType.IncomeWallet AndAlso A.Type <> eAccountType.InterestWalet, "                            <a href = ""javascript:void(0)"" onclick=""walletRemovePre(this, '" & aID & "')"" Class=""remove"">Remove</a>", "") &
             "                        </div>" &
             "                    </div>" &
             "                </td>" &
@@ -203,6 +216,7 @@ Public Class Accounts
             "                <td class='nowrap'>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>" & ExchangeID.ToString & "</td>" &
             "                <td class='nowrap'>" & R("apiKey").ToString & "</td>" &
+            "                <td class='nowrap'>Profiles: " & R("profileCount").ToString & "<br>Accounts: " & R("accountCount").ToString & "<br>Deposits: " & R("depositCount").ToString & "</td>" &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False,
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
@@ -215,6 +229,120 @@ Public Class Accounts
             "                </td>" &
             If(IncludeRow, "</tr>", "")
     End Function
+
+    Private Function BuildEditWalletPopup(ID As String)
+        Dim W As Account
+        Dim readOnlyMark As String = ""
+
+        If ID <> "-1" AndAlso ID <> "" Then
+            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ID)
+        Else
+            W = New Account
+            W.ID = -1
+            W.Type = eAccountType.StorageWallet
+        End If
+
+        If W.Type <> eAccountType.StorageWallet Then
+            readOnlyMark = " readonly disabled "
+        End If
+
+        Dim wallet As String = ""
+        Dim walletButton As String = ""
+        If Len(W.Address) > 10 Then
+            wallet = Left(W.Address, 5) & " ... " & Right(W.Address, 5)
+            walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & W.Address & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
+        ElseIf W.Address = "" Then
+            walletButton = "<button id='butPrivateToken' data-tooltip='Create' type='button' onclick='markNewWallet(this)' class='btn btn-primary ml-1'>NEW</button>"
+        End If
+
+        Dim errors As String = ""
+        Dim html As New StringBuilder
+
+        If errors = "" Then
+            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
+        Else
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+        End If
+        html.Append("<div class='row gEditPopMainRow'>")
+        html.Append("<div class='col-lg-12 col-sm-12'>")
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'> <input id='txtType' name='txtType' class='form-control' placeholder='Wallet Type' value='" & W.TypeName & "' disabled readonly /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='Wallet Name' value='" & W.Name & "' /> </div></div>")
+        If W.Type = eAccountType.StorageWallet Then
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'> <div class='d-flex'><div class='input_extrabtn'>" & If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & W.Address & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' placeholder='Wallet Address...' class='form-control" & If(wallet.Contains("..."), " mr-1", "") & "' value='" & wallet & "' " & If(wallet.Contains("...") OrElse readOnlyMark <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div> </div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' " & readOnlyMark & If(W.PrivateKeyID <> "", "placeholder='< hidden >'", "") & " /></div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Earn Intrest:</label>")
+            html.Append("<div class='col-sm-9'>")
+            html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkInvest' onChange='walletAutoEarn()' name='chkInvest' value='1'" & If(W.AutoInvest, " checked='checked' ", "") & "/><label for='chkInvest'></label></div>")
+            html.Append("   <span class='w_editAutoInvest infoEditRowTxt fl cn'>* In Accordance With <a href='javascript:void(0)' onclick='walletAutoEarn(true)'>Terms Of Contract</a></span>")
+            html.Append("</div></div>")
+        End If
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Pinned on Dashbard:</label>")
+        html.Append("<div class='col-sm-9'>")
+        html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkPinned' name='chkPinned' value='1'" & If(W.Favorite, " checked='checked' ", "") & "/><label for='chkPinned'></label></div>")
+        html.Append("</div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Track Balances:</label>")
+        html.Append("<div class='col-sm-9'>")
+        html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkBalance' name='chkBalance' value='1'" & If(W.CheckBalance, " checked='checked' ", "") & "/><label for='chkBalance'></label></div>")
+        html.Append("</div></div>")
+
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        'html.Append("<div class='col-lg-6 col-sm-12'>")
+        'html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("</div>") 'end gEditPopMainRow
+
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
+    End Function
+    Private Function BuildEditConnectorPopup(ID As String)
+        Dim W As Account
+
+        If ID <> "-1" AndAlso ID <> "" Then
+            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ID)
+        Else
+            W = New Account
+            W.ID = -1
+            W.Type = eAccountType.Exchange
+        End If
+
+        Dim errors As String = ""
+        Dim html As New StringBuilder
+
+        If errors = "" Then
+            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
+        Else
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+        End If
+        html.Append("<div class='row gEditPopMainRow'>")
+        html.Append("<div class='col-lg-12 col-sm-12'>")
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'> <input id='txtType' name='txtType' class='form-control' placeholder='Wallet Type' value='" & W.TypeName & "' disabled readonly /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='Wallet Name' value='" & W.Name & "' /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>App:</label><div class='col-sm-9'><select id='cboApp' name='cboApp' class='form-control'><option value=''>None</option>")
+        For Each aR In SessionBasket.Apps.Rows
+            html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & ">" & aR("name") & "</Option>")
+        Next
+        html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank:</label><div class='col-sm-9'><select id='cboBank' name='cboBank' class='form-control'><option value=''>None</option>")
+        For Each aR In SessionBasket.Plaids(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Tables("Plaid").Rows
+            html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.PlaidID, " selected='selected' ", "") & ">" & aR("name") & "</Option>")
+        Next
+        html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Pinned on Dashbard:</label>")
+        html.Append("<div class='col-sm-9'>")
+        html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkPinned' name='chkPinned' value='1'" & If(W.Favorite, " checked='checked' ", "") & "/><label for='chkPinned'></label></div>")
+        html.Append("</div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Track Balances:</label>")
+        html.Append("<div class='col-sm-9'>")
+        html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkBalance' name='chkBalance' value='1'" & If(W.CheckBalance, " checked='checked' ", "") & "/><label for='chkBalance'></label></div>")
+        html.Append("</div></div>")
+
+
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("</div>") 'end gEditPopMainRow
+
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
+    End Function
+
 
     Private Function BuildEditApp(ID As String) As String
         Dim secretKey As String = ""

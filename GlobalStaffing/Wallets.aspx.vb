@@ -16,7 +16,7 @@ Public Class Wallets
             Select Case Request.Params("action")
                 Case "edit"
                     Response.Clear()
-                    Response.Write(BuildEditWalletPopup(Request.Params("id")))
+                    'Response.Write(BuildEditWalletPopup(Request.Params("id")))
                     Response.End()
                 Case "saveWallet"
                     Response.Clear()
@@ -440,63 +440,6 @@ Public Class Wallets
             Return False
         End If
 
-    End Function
-
-    Private Function BuildEditWalletPopup(ID As String)
-        Dim W As Account
-        Dim readOnlyMark As String = ""
-
-        If ID <> "-1" AndAlso ID <> "" Then
-            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ID)
-        Else
-            W = New Account
-            W.ID = -1
-            W.Type = eAccountType.StorageWallet
-        End If
-
-        If W.Type <> eAccountType.StorageWallet Then
-            readOnlyMark = " readonly disabled "
-        End If
-
-        Dim wallet As String = ""
-        Dim walletButton As String = ""
-        If Len(W.Address) > 10 Then
-            wallet = Left(W.Address, 5) & " ... " & Right(W.Address, 5)
-            walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & W.Address & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
-        ElseIf W.Address = "" Then
-            walletButton = "<button id='butPrivateToken' data-tooltip='Create' type='button' onclick='markNewWallet(this)' class='btn btn-primary ml-1'>NEW</button>"
-        End If
-
-        Dim errors As String = ""
-        Dim html As New StringBuilder
-
-        If errors = "" Then
-            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
-        Else
-            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
-        End If
-        html.Append("<div class='row gEditPopMainRow'>")
-        html.Append("<div class='col-lg-12 col-sm-12'>")
-
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'> <input id='txtType' name='txtType' class='form-control' placeholder='Wallet Type' value='" & W.TypeName & "' disabled readonly /> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='Wallet Name' value='" & W.Name & "' /> </div></div>")
-        If W.Type = eAccountType.StorageWallet Then
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'> <div class='d-flex'><div class='input_extrabtn'>" & If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & W.Address & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' placeholder='Wallet Address...' class='form-control" & If(wallet.Contains("..."), " mr-1", "") & "' value='" & wallet & "' " & If(wallet.Contains("...") OrElse readOnlyMark <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div> </div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' " & readOnlyMark & If(W.PrivateKeyID <> "", "placeholder='< hidden >'", "") & " /></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Earn Intrest:</label>")
-            html.Append("<div class='col-sm-9'>")
-            html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkInvest' onChange='walletAutoEarn()' name='chkInvest' value='0'/><label for='chkInvest'></label></div>")
-            html.Append("   <span class='w_editAutoInvest infoEditRowTxt fl cn'>* In Accordance With <a href='javascript:void(0)' onclick='walletAutoEarn(true)'>Terms Of Contract</a></span>")
-            'html.Append("<div class='form-group row'><div class='col-sm-12 modCheckBoxesWrp' style='padding-top:0;'>")
-            html.Append("</div></div>")
-        End If
-
-        html.Append("</div>") 'end col-lg-6 col-sm-12
-        'html.Append("<div class='col-lg-6 col-sm-12'>")
-        'html.Append("</div>") 'end col-lg-6 col-sm-12
-        html.Append("</div>") 'end gEditPopMainRow
-
-        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
     End Function
 
     Private Function BuildTransferPopup(ID As Integer) As String

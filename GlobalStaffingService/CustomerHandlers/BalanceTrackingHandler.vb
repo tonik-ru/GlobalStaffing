@@ -11,6 +11,8 @@ Public Class BalanceTrackingHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
+            Return
+
             Dim dsDeposits = Await GlobalStaffing.SessionBasket.DepositSendWyreAsync(CustomerID).ConfigureAwait(False)
             PlaidAccounts = dsDeposits.Tables(2).Select.Select(Function(x) New PlaidAccount(x))
             PlaidTokens = dsDeposits.Tables(1).Select.Select(Function(x) New PlaidToken(x, PlaidAccounts))

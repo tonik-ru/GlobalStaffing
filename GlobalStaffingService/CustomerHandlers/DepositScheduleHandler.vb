@@ -16,6 +16,9 @@ Public Class DepositScheduleHandler
     Private Shared SessionBasketSync As New Threading.SemaphoreSlim(1, 1)
     Protected Overrides Async Function RunAsync() As Task
         Try
+            Return
+
+
             Await SessionBasketSync.WaitAsync()
             Dim dsDeposits As DataSet
             Dim dtSchedules As DataTable
