@@ -29,6 +29,7 @@ namespace QbOnline.DataItems
         public SyncCustomer Customer { get; set; }
         public DateTime? OrderDate { get; set; }
         public int coinId { get; set; }
+        public DataRow SourceRow { get; set; }
 
         #endregion
 
@@ -41,6 +42,7 @@ namespace QbOnline.DataItems
             {
                 var syncOrder = new SyncOrder
                 {
+                    SourceRow = dataRow,
                     OrderId = dataRow.Field<int>("id"),
                     OrderDate = dataRow.Field<DateTime?>("invoiceDate"),
                     Discount = dataRow.Field<decimal>("discount"),

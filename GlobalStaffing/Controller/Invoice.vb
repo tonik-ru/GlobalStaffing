@@ -214,76 +214,81 @@ Public Class Invoice
 
     End Function
 
-    Public Function RenderPDF(WebFolder As String) As String
+    Public Function RenderPDF(R As DataRow, WebFolder As String) As String
         Dim InvoiceRaw As String
         Dim ItemRaw As String
-
-        If Web.HttpContext.Current IsNot Nothing Then
-            InvoiceRaw = SessionBasket.InvoiceHTML(0)
-            ItemRaw = SessionBasket.InvoiceHTML(1)
-        Else
-            InvoiceRaw = IO.File.ReadAllText(WebFolder & "\invoicetemplate.html")
-            ItemRaw = IO.File.ReadAllText(WebFolder & "\invoiceitemtemplate.html")
-        End If
-
-        Dim output As New StringBuilder
-        output.Append("<html>" & vbCrLf &
-                    "<head>" & vbCrLf &
-                    "	<title>Invoice</title>" & vbCrLf &
-                    "   <meta charset='utf-8'>" & vbCrLf &
-                    "   <link href='file:///" & WebFolder.Replace("\", "/") & "/Content/bootstrap.css' rel='stylesheet'/>" &
-                    "   <link href='file:///" & WebFolder.Replace("\", "/") & "/Content/Site.css' rel='stylesheet'/>" &
-                    "   <link href='file:///" & WebFolder.Replace("\", "/") & "/Content/webapp.css' rel='stylesheet'/>" &
-                    "</head>" & vbCrLf &
-                    "<body id='Body' class='rd-d'>")
-
-
         Dim html As String = ""
-        Dim invName As String = "Invoice"
-        html = InvoiceRaw
 
-        html = html.Replace("~invoiceID~", Me.ID)
-        html = html.Replace("~id~", 1)
-        html = html.Replace("~invoiceName~", invName)
-        html = html.Replace("~memo~", Me.Memo)
-        html = html.Replace("~subTotal~", FormatCurrency(Me.SubTotal))
-        html = html.Replace("~exchange~", Math.Floor(Me.ExchangeFee * 100) / 100)
-        html = html.Replace("~network~", Math.Floor(Me.NetworkFee * 100) / 100)
-        html = html.Replace("~discount~", Math.Floor(Me.Discount * 100) / 100)
-        html = html.Replace("~shipping~", Math.Floor(Me.Shipping * 100) / 100)
-        html = html.Replace("~tax~", Math.Floor(Me.Tax * 100) / 100)
-        html = html.Replace("~total~", FormatCurrency(Me.Total))
-        html = html.Replace("~networkControl~", " readonly ")
-        html = html.Replace("~exchangeControl~", " readonly ")
+        Dim profileR As DataRow = R.GetParentRow("Profiles")
+        Dim profileAddR As DataRow = profileR.GetParentRow("Addresses")
+        Dim customerR As DataRow = R.GetParentRow("Customers")
+
+
+        Me.ExchangeFee = R("exchangeFee")
+        Me.NetworkFee = R("networkFee")
+        Me.Discount = R("discount")
+        Me.Shipping = R("shipping")
+        Me.Tax = R("tax")
+        Me.Items = New List(Of InvoiceItem)
+
+        For Each rItem As DataRow In R.GetChildRows("Items")
+            Dim item As New InvoiceItem
+            item.ID = rItem("id")
+            item.Item = rItem("description")
+            item.Qty = rItem("qty")
+            item.Description = rItem("note")
+            item.Price = rItem("amountFiat")
+
+            Me.Items.Add(item)
+        Next
+
+
+
+        InvoiceRaw = IO.File.ReadAllText(WebFolder & "\invoicePDFtemplate.html")
+        ItemRaw = IO.File.ReadAllText(WebFolder & "\invoicePDFitemtemplate.html")
+
+        Dim billerAddress As String = profileAddR("adderss1").ToString & " " & profileAddR("adderss2").ToString &
+            "<br/>" & profileAddR("city").ToString & ", " & profileAddR("state").ToString & " " & profileAddR("zip").ToString &
+            "<br/>" & profileAddR("country").ToString &
+            "<br/>" & profileAddR("email").ToString
+
+
         Dim fields As String = ""
         For itemCount As Integer = 1 To Me.Items.Count
             Dim item As InvoiceItem = Me.Items(itemCount - 1)
-            Dim field As String = ItemRaw
-            field = field.Replace("~id~", 0 & "." & itemCount)
-            field = field.Replace("~itemName~", item.Item)
-            field = field.Replace("~itemPrice~", If(item.Price > 0, Math.Floor(item.Price * 100) / 100, ""))
-            field = field.Replace("~itemQty~", If(item.Qty > 0, item.Qty, "1"))
-            field = field.Replace("~itemNote~", item.Description)
-            field = field.Replace("~itemTotal~", FormatCurrency(item.Price * item.Qty))
-            field = field.Replace("~itemRemove~", If(itemCount = 1, "", "<a href='javascript:void(0)' class='tra_invoiceRemoveItem' onclick='invoiceRemoveItem(this)'>Remove</a>"))
+            Dim field As String = ItemRaw.Replace("~itemName~", item.Item) _
+                .Replace("~itemPrice~", If(item.Price > 0, Math.Floor(item.Price * 100) / 100, "")) _
+                .Replace("~itemQty~", If(item.Qty > 0, item.Qty, "1")) _
+                .Replace("~itemTotal~", FormatCurrency(item.Price * item.Qty))
 
             fields &= field
         Next
-        html = html.Replace("~hrows~", Me.Items.Count)
 
 
-        output.Append(html.Replace("~fields~", fields))
-        output.Append("</body>" & vbCrLf &
-                    "</html>")
+        html = InvoiceRaw.Replace("~billerName~", profileAddR("company").ToString) _
+            .Replace("~billerAddress~", billerAddress) _
+            .Replace("~invoiceNum~", R("id").ToString) _
+            .Replace("~invoiceDate~", CDate(R("invoiceDate")).ToShortDateString) _
+            .Replace("~dueDate~", CDate(R("invoiceDate")).ToShortDateString) _
+            .Replace("~paidDate~", CDate(R("invoiceDate")).ToShortDateString) _
+            .Replace("~billTo~", customerR("billToHTML").ToString) _
+            .Replace("~total~", FormatCurrency(Me.Total)) _
+            .Replace("~subtotal~", FormatCurrency(Me.SubTotal)) _
+            .Replace("~tax~", FormatCurrency(Me.Tax)) _
+            .Replace("~fee~", FormatCurrency(Me.TotalFees)) _
+            .Replace("~items~", fields) _
+            .Replace("~disclaimer~", "")
 
 
-
+        If IO.Directory.Exists(WebFolder & "\Temp\") = False Then
+            IO.Directory.CreateDirectory(WebFolder & "\Temp\")
+        End If
         Dim OutputFilename As String = WebFolder & "\Temp\" & Guid.NewGuid.ToString & ".pdf"
 
         Dim obj As ExpertPdf.HtmlToPdf.PdfConverter = New ExpertPdf.HtmlToPdf.PdfConverter
         obj.AvoidTextBreak = True
         obj.NavigationTimeout = 120
-        obj.SavePdfFromHtmlStringToFile(output.ToString, OutputFilename)
+        obj.SavePdfFromHtmlStringToFile(html, OutputFilename)
         'obj.SavePdfFromUrlToFile(GlobalSettings.GeneralSettings.TempPath & filename, GlobalSettings.GeneralSettings.TempPath & pdfFile)
         Return OutputFilename
 

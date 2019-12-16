@@ -13,7 +13,16 @@ Public Class QbTransactionHandler
                 Return
             End If
 
-            ds.Relations.Add(New DataRelation("Items", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("invoiceID")))
+            ds.Tables(0).TableName = "Order"
+            ds.Tables(1).TableName = "Item"
+            ds.Tables(2).TableName = "Profile"
+            ds.Tables(3).TableName = "Address"
+            ds.Tables(4).TableName = "Customer"
+
+            ds.Relations.Add(New DataRelation("Items", ds.Tables("Order").Columns("id"), ds.Tables("Item").Columns("invoiceID")))
+            ds.Relations.Add(New DataRelation("Profiles", ds.Tables("Profile").Columns("id"), ds.Tables("Order").Columns("profileID")))
+            ds.Relations.Add(New DataRelation("Addresses", ds.Tables("Address").Columns("id"), ds.Tables("Profile").Columns("publicAddressID")))
+            ds.Relations.Add(New DataRelation("Customers", ds.Tables("Customer").Columns("id"), ds.Tables("Order").Columns("customerID")))
 
             Dim qbOnline As Global.QbOnline.QbMain = New Global.QbOnline.QbMain()
             Dim orders = qbOnline.ConvertDsToSyncOrders(ds)

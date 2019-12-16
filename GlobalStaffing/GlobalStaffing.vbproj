@@ -229,7 +229,9 @@
     <Content Include="GiftCards.aspx" />
     <Content Include="gs-logo.png" />
     <Content Include="heartBeat.aspx" />
+    <Content Include="invoicePDFitemtemplate.html" />
     <Content Include="invoiceitemtemplate.html" />
+    <Content Include="invoicePDFtemplate.html" />
     <Content Include="invoicetemplate.html" />
     <Content Include="logo.png" />
     <Content Include="NewCustomer.aspx" />
