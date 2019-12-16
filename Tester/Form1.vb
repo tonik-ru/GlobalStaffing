@@ -93,4 +93,12 @@ Public Class Form1
         txtWallet.Text = wallet.address
         txtPrivateKey.Text = wallet.privateKey
     End Sub
+
+    Private Sub Button2_Click(sender As Object, e As EventArgs) Handles Button2.Click
+
+        Dim X As New GlobalStaffing.Invoice
+        X.Items = New List(Of GlobalStaffing.InvoiceItem)
+        X.Items.Add(New GlobalStaffing.InvoiceItem With {.Item = "test item", .Description = "some desc", .Price = "10", .Qty = 1})
+        X.RenderPDF("D:\Projects\GlobalStaffing\GlobalStaffing")
+    End Sub
 End Class

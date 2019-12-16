@@ -154,6 +154,8 @@ Public Class Invoice
         Dim invName As String = ""
 
         Select Case InvoiceType
+            Case eInvoiceType.None
+                invName = "Invoice"
             Case 1
                 If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
                     invName = "Private Invoice <span class='invoiceToTooltip private'>See Recipient</span>"
@@ -209,6 +211,81 @@ Public Class Invoice
         html = html.Replace("~hrows~", Me.Items.Count)
 
         Return html.Replace("~fields~", fields)
+
+    End Function
+
+    Public Function RenderPDF(WebFolder As String) As String
+        Dim InvoiceRaw As String
+        Dim ItemRaw As String
+
+        If Web.HttpContext.Current IsNot Nothing Then
+            InvoiceRaw = SessionBasket.InvoiceHTML(0)
+            ItemRaw = SessionBasket.InvoiceHTML(1)
+        Else
+            InvoiceRaw = IO.File.ReadAllText(WebFolder & "\invoicetemplate.html")
+            ItemRaw = IO.File.ReadAllText(WebFolder & "\invoiceitemtemplate.html")
+        End If
+
+        Dim output As New StringBuilder
+        output.Append("<html>" & vbCrLf &
+                    "<head>" & vbCrLf &
+                    "	<title>Invoice</title>" & vbCrLf &
+                    "   <meta charset='utf-8'>" & vbCrLf &
+                    "   <link href='file:///" & WebFolder.Replace("\", "/") & "/Content/bootstrap.css' rel='stylesheet'/>" &
+                    "   <link href='file:///" & WebFolder.Replace("\", "/") & "/Content/Site.css' rel='stylesheet'/>" &
+                    "   <link href='file:///" & WebFolder.Replace("\", "/") & "/Content/webapp.css' rel='stylesheet'/>" &
+                    "</head>" & vbCrLf &
+                    "<body id='Body' class='rd-d'>")
+
+
+        Dim html As String = ""
+        Dim invName As String = "Invoice"
+        html = InvoiceRaw
+
+        html = html.Replace("~invoiceID~", Me.ID)
+        html = html.Replace("~id~", 1)
+        html = html.Replace("~invoiceName~", invName)
+        html = html.Replace("~memo~", Me.Memo)
+        html = html.Replace("~subTotal~", FormatCurrency(Me.SubTotal))
+        html = html.Replace("~exchange~", Math.Floor(Me.ExchangeFee * 100) / 100)
+        html = html.Replace("~network~", Math.Floor(Me.NetworkFee * 100) / 100)
+        html = html.Replace("~discount~", Math.Floor(Me.Discount * 100) / 100)
+        html = html.Replace("~shipping~", Math.Floor(Me.Shipping * 100) / 100)
+        html = html.Replace("~tax~", Math.Floor(Me.Tax * 100) / 100)
+        html = html.Replace("~total~", FormatCurrency(Me.Total))
+        html = html.Replace("~networkControl~", " readonly ")
+        html = html.Replace("~exchangeControl~", " readonly ")
+        Dim fields As String = ""
+        For itemCount As Integer = 1 To Me.Items.Count
+            Dim item As InvoiceItem = Me.Items(itemCount - 1)
+            Dim field As String = ItemRaw
+            field = field.Replace("~id~", 0 & "." & itemCount)
+            field = field.Replace("~itemName~", item.Item)
+            field = field.Replace("~itemPrice~", If(item.Price > 0, Math.Floor(item.Price * 100) / 100, ""))
+            field = field.Replace("~itemQty~", If(item.Qty > 0, item.Qty, "1"))
+            field = field.Replace("~itemNote~", item.Description)
+            field = field.Replace("~itemTotal~", FormatCurrency(item.Price * item.Qty))
+            field = field.Replace("~itemRemove~", If(itemCount = 1, "", "<a href='javascript:void(0)' class='tra_invoiceRemoveItem' onclick='invoiceRemoveItem(this)'>Remove</a>"))
+
+            fields &= field
+        Next
+        html = html.Replace("~hrows~", Me.Items.Count)
+
+
+        output.Append(html.Replace("~fields~", fields))
+        output.Append("</body>" & vbCrLf &
+                    "</html>")
+
+
+
+        Dim OutputFilename As String = WebFolder & "\Temp\" & Guid.NewGuid.ToString & ".pdf"
+
+        Dim obj As ExpertPdf.HtmlToPdf.PdfConverter = New ExpertPdf.HtmlToPdf.PdfConverter
+        obj.AvoidTextBreak = True
+        obj.NavigationTimeout = 120
+        obj.SavePdfFromHtmlStringToFile(output.ToString, OutputFilename)
+        'obj.SavePdfFromUrlToFile(GlobalSettings.GeneralSettings.TempPath & filename, GlobalSettings.GeneralSettings.TempPath & pdfFile)
+        Return OutputFilename
 
     End Function
 

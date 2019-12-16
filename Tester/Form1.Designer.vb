@@ -35,6 +35,7 @@ Partial Class Form1
         Me.Button1 = New System.Windows.Forms.Button()
         Me.txtPrivateKey = New System.Windows.Forms.TextBox()
         Me.txtWallet = New System.Windows.Forms.TextBox()
+        Me.Button2 = New System.Windows.Forms.Button()
         Me.SuspendLayout()
         '
         'btnTest
@@ -147,11 +148,21 @@ Partial Class Form1
         Me.txtWallet.Size = New System.Drawing.Size(205, 20)
         Me.txtWallet.TabIndex = 7
         '
+        'Button2
+        '
+        Me.Button2.Location = New System.Drawing.Point(12, 177)
+        Me.Button2.Name = "Button2"
+        Me.Button2.Size = New System.Drawing.Size(111, 23)
+        Me.Button2.TabIndex = 8
+        Me.Button2.Text = "PDF Invoice"
+        Me.Button2.UseVisualStyleBackColor = True
+        '
         'Form1
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.ClientSize = New System.Drawing.Size(542, 206)
+        Me.Controls.Add(Me.Button2)
         Me.Controls.Add(Me.txtWallet)
         Me.Controls.Add(Me.txtPrivateKey)
         Me.Controls.Add(Me.Button1)
@@ -185,4 +196,5 @@ Partial Class Form1
     Friend WithEvents Button1 As Button
     Friend WithEvents txtPrivateKey As TextBox
     Friend WithEvents txtWallet As TextBox
+    Friend WithEvents Button2 As Button
 End Class
