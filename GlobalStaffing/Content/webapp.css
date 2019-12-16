@@ -90,6 +90,12 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .t-4 {font-weight:400;}
 .t-6 { font-weight: 600; }
 
+svg.svg-10 { width: 10px; height: 10px; }
+svg.svg-11 { width: 11px; height: 11px; }
+svg.svg-12 { width: 12px; height: 12px; }
+svg.svg-13 { width: 13px; height: 13px; }
+svg.svg-14 { width: 14px; height: 14px; }
+svg.svg-15 { width: 15px; height: 15px; }
 svg.svg-16 {width:16px; height:16px;}
 svg.svg-17 { width: 17px; height: 17px; }
 svg.svg-18 { width: 18px; height: 18px; }
@@ -351,7 +357,7 @@ a.gclink .gcamount {display:block; color:#13171E; font-size:12px; margin-bottom:
 .cardsAvlb span { background: #dae4f3; width: 100%; display: block; padding: 10px; text-align: center; font-size: 17px; border-radius: 5px; margin-bottom: 10px; font-weight: 600; color: #556680; }
 
 /* HEADER*/
-.main_hdr { background: #323165; display: table; width: 100%; box-shadow: 0 3px 30px rgba(4,38,83,0.2); margin-bottom: 40px; height: 65px; }
+.main_hdr { background: #110D42; display: table; width: 100%; box-shadow: 0 3px 30px rgba(4,38,83,0.2); margin-bottom: 40px; height: 65px; }
 .main_hdrInr { display: table; width: 100%; padding: 15px 0; }
 .hdr_logo { display: block; text-align: left; float: left; clear: none; }
 .logowrp { position: relative; display: table; width: auto; }
@@ -359,28 +365,30 @@ a.gclink .gcamount {display:block; color:#13171E; font-size:12px; margin-bottom:
 .hdr_logo img { display: block; max-width: 100%; width: 182px; }
 .hdr_logo span { display: inline-block; color: white; position: absolute; bottom: -2px; right: 1px; font-size: 12px; color: #8b91d8; }
 .main_nav { float:left; clear:both; }
-.nav_item { display: inline-block; height: 45px; position: relative; }
-.nav_item > a { display: block; font-size: 16px; line-height: 25px; color: white; padding: 10px 20px; text-decoration: none !important; }
+.nav_item { display: inline-block; height: 49px; position: relative; }
+.nav_item > a { display: block; font-size: 16px; line-height: 25px; color: white; padding: 12px 20px; text-decoration: none !important; }
+.nav_item > a > svg {margin-top:-3px;}
 .nav_item:hover > a { background: #214ee2; }
-.nav_itemMega { display: none; position: absolute; background: white;  padding:10px 0;; box-shadow: 0 3px 40px rgba(0,0,0,0.2); z-index: 100; }
-.nav_item:hover .nav_itemMega { display: block; width: 200px; top: 45px; left: calc(-100px + 50%); }
-.main_nav .nav_itemMega .dropdown-item {padding:6px 10px;}
-.main_nav .nav_itemMega .dropdown-item:hover, .main_nav .nav_itemMega .dropdown-item:focus {font-weight:600;}
+.nav_itemMega { display: none; position: absolute; background: white;  padding:10px 0;; box-shadow: 0 3px 40px rgba(0,0,0,0.25); z-index: 100; }
+.nav_item:hover .nav_itemMega { display: block; width: 280px; top: 49px; left: 0; border-top-left-radius:0; border-top-right-radius:0;}
+.main_nav .nav_itemMega .dropdown-item { padding: 7px 20px; }
+.main_nav .nav_itemMega .dropdown-item:hover, .main_nav .nav_itemMega .dropdown-item:focus { font-weight: 600; color: #214ee2;}
+.main_nav .nav_itemMega .dropdown-item:focus { color: white; background: #214ee2;}
 
-.main_nav_wrp { display: table; width: 100%; background: #232256; }
+.main_nav_wrp { display: table; width: 100%; background: #323165; }
 
 .hdr_user { display: block; text-align: right; float: right; clear: none; }
-.hdr_userName { font-size: 15px; line-height: 15px; color: white; float: right; clear: right; }
+.hdr_userName { font-size: 15px; line-height: 15px; color: white; float: right; clear: right; position: relative; top: -3px; }
 .hdr_userName a { color: white; }
 .hdr_userName .badge { position: relative; top: -2px; }
 .hdr_userName .badge svg { width: 14px; height: 14px; }
-.divAvailableFunds { float: right; clear: left; font-size: 13px; line-height: 13px; color: white; margin-top: 4px; position: relative; }
+.divAvailableFunds { float: right; clear: both; font-size: 12px; line-height: 13px; color: white; margin-top: 3px; position: relative; }
 .divAvailableFunds a { color: white; }
-.divAvailableFunds a.badge.badge-default { border: 1px solid white; background: white; color: black; position: relative; top: -1px; margin-left: 5px; }
-.divAvailableFunds a.badge.badge-default:hover { background: #214ee2; color: white; border-color: #007bff; }
+.divAvailableFunds a.hdr_depo_icn { background: none; color: white; border: 1px solid white; border-radius: 50%; width: 18px; height: 18px; margin-left: 5px; display: inline-block; text-align: center; position: relative; top: -1px; }
+.divAvailableFunds a.hdr_depo_icn:hover { background: #214ee2; border-color: #214ee2; color: white; }
 
-a.wnuserslnk { font-style: italic; background: #3756c7; padding: 2px 5px; border-radius: 4px; font-size: 13px; line-height: 12px; text-decoration: none !important; }
-a.wnuserslnk:hover { background: #6174b7; }
+a.wnuserslnk { background: #3B3992; padding: 3px 10px; border-radius: 50px; font-size: 13px; line-height: 19px; text-decoration: none !important; display: inline-block; margin-left: 3px; }
+a.wnuserslnk:hover { background: #3B3992; }
 
 [class^="icon-"], [class*=" icon-"] { height: 24px; width: 24px; display: inline-block; fill: currentColor; }
 
@@ -1132,7 +1140,6 @@ footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ccc; displa
     .userSettingsPopup a { display: block; font-size: 13px; line-height: 13px; color: #13171E; text-align: center; padding: 7px 0; text-decoration:none !important; }
     .userSettingsPopup a:hover {font-weight:600;}
     .userSettingsPopup a.logoff { color: #c74949; }
-    #WelcomeName { padding-bottom: 6px; }
     .wnusersspn:hover .userSettingsPopup { display: block; }
 
 }

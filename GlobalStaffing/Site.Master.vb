@@ -117,7 +117,7 @@ Public Class SiteMaster
                 WelcomeText = "<div id='WelcomeName'><span class='wnusersspn'>Welcome <a href='/Users' class='wnuserslnk'>" & WelcomeText & "</a>" & userPopup & "</span></div>" '<a href='/?logoff=1' class='badge badge-primary' data-tooltip='Logoff' ><svg class='icon-power-off'><use xlink:href='/Content/icons/icons.svg#icon-power-off'></use></svg></a>
                 phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>"))
                 divAvailableFunds.InnerHtml = "Available: <a class='hdr_funds' href='/Transactions'>" & FormatCurrency(SessionBasket.AvailableFunds) & "</a>" &
-                "<a href='/Deposits' class='badge badge-default'>Deposit</a>"
+                "<a href='/Deposits' class='hdr_depo_icn' title='Deposit'><svg class='icon-plus svg-14'><use xlink:href='/content/icons/icons.svg#icon-plus'></use></svg></a>"
                 divAvailableFunds.Visible = True
                 menu.Visible = True
 

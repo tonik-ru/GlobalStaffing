@@ -175,7 +175,6 @@
                         <span class='hdr_userName' >
                         <%=WelcomeText %>  
                         </span>
-                        <br />
                         <span id="divAvailableFunds" class="divAvailableFunds" runat="server">Available: $10,000.00</span>
                     </div>
                 </div>
@@ -187,7 +186,7 @@
                             <a runat="server" href="/Wallets">Accounts</a>
                         </div>
                         <div class="nav_item">
-                            <a href="#">Manage</a>
+                            <a href="javascript:void(0)">Manage <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                             <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
                                 <a runat="server" class="dropdown-item" href="~/Recipient">Address Book</a>
                                 <a runat="server" class="dropdown-item" href="~/Profile/Vendor">Payees</a>
