@@ -36,6 +36,8 @@ Partial Class Form1
         Me.txtPrivateKey = New System.Windows.Forms.TextBox()
         Me.txtWallet = New System.Windows.Forms.TextBox()
         Me.Button2 = New System.Windows.Forms.Button()
+        Me.Button3 = New System.Windows.Forms.Button()
+        Me.txtSecretKeyID = New System.Windows.Forms.TextBox()
         Me.SuspendLayout()
         '
         'btnTest
@@ -157,11 +159,29 @@ Partial Class Form1
         Me.Button2.Text = "PDF Invoice"
         Me.Button2.UseVisualStyleBackColor = True
         '
+        'Button3
+        '
+        Me.Button3.Location = New System.Drawing.Point(325, 150)
+        Me.Button3.Name = "Button3"
+        Me.Button3.Size = New System.Drawing.Size(111, 23)
+        Me.Button3.TabIndex = 9
+        Me.Button3.Text = "Get Private Key"
+        Me.Button3.UseVisualStyleBackColor = True
+        '
+        'txtSecretKeyID
+        '
+        Me.txtSecretKeyID.Location = New System.Drawing.Point(325, 179)
+        Me.txtSecretKeyID.Name = "txtSecretKeyID"
+        Me.txtSecretKeyID.Size = New System.Drawing.Size(205, 20)
+        Me.txtSecretKeyID.TabIndex = 10
+        '
         'Form1
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.ClientSize = New System.Drawing.Size(542, 206)
+        Me.Controls.Add(Me.txtSecretKeyID)
+        Me.Controls.Add(Me.Button3)
         Me.Controls.Add(Me.Button2)
         Me.Controls.Add(Me.txtWallet)
         Me.Controls.Add(Me.txtPrivateKey)
@@ -197,4 +217,6 @@ Partial Class Form1
     Friend WithEvents txtPrivateKey As TextBox
     Friend WithEvents txtWallet As TextBox
     Friend WithEvents Button2 As Button
+    Friend WithEvents Button3 As Button
+    Friend WithEvents txtSecretKeyID As TextBox
 End Class

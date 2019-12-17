@@ -356,6 +356,7 @@ Public Class Accounts
         End If
         If R Is Nothing Then
             R = DT.NewRow
+            R("id") = -1
         End If
         Dim html As New StringBuilder
 

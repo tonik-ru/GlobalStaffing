@@ -95,10 +95,34 @@ Public Class Form1
     End Sub
 
     Private Sub Button2_Click(sender As Object, e As EventArgs) Handles Button2.Click
+        Dim CN As New SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim ds As DataSet = GlobalStaffing.DB.ExecuteDS(CN, "spGetInvoiceToSync", New SqlParameter() {New SqlParameter("@customerID", 2)})
+        If ds.Tables(0).Rows.Count = 0 Then
+            Return
+        End If
+
+        ds.Tables(0).TableName = "Order"
+        ds.Tables(1).TableName = "Item"
+        ds.Tables(2).TableName = "Profile"
+        ds.Tables(3).TableName = "Address"
+        ds.Tables(4).TableName = "Customer"
+
+        ds.Relations.Add(New DataRelation("Items", ds.Tables("Order").Columns("id"), ds.Tables("Item").Columns("invoiceID")))
+        ds.Relations.Add(New DataRelation("Profiles", ds.Tables("Profile").Columns("id"), ds.Tables("Order").Columns("profileID")))
+        ds.Relations.Add(New DataRelation("Addresses", ds.Tables("Address").Columns("id"), ds.Tables("Profile").Columns("publicAddressID")))
+        ds.Relations.Add(New DataRelation("Customers", ds.Tables("Customer").Columns("id"), ds.Tables("Order").Columns("customerID")))
+
+        Dim R As DataRow = ds.Tables("Order")(0)
 
         Dim X As New GlobalStaffing.Invoice
         X.Items = New List(Of GlobalStaffing.InvoiceItem)
         X.Items.Add(New GlobalStaffing.InvoiceItem With {.Item = "test item", .Description = "some desc", .Price = "10", .Qty = 1})
-        X.RenderPDF("D:\Projects\GlobalStaffing\GlobalStaffing")
+        Dim filename As String = X.RenderPDF(R, "D:\Projects\GlobalStaffing\GlobalStaffing")
+    End Sub
+
+    Private Sub Button3_Click(sender As Object, e As EventArgs) Handles Button3.Click
+        Dim keyID As String = InputBox("Key ID")
+        Dim pK = GlobalStaffingService.Service1.GetVaultString(keyID)
+        txtSecretKeyID.Text = pK
     End Sub
 End Class
