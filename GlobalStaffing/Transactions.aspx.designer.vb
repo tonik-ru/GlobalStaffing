@@ -14,15 +14,6 @@ Option Explicit On
 Partial Public Class Transactions
     
     '''<summary>
-    '''lnkMissingRecords control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lnkMissingRecords As Global.System.Web.UI.HtmlControls.HtmlAnchor
-    
-    '''<summary>
     '''updTransaction control.
     '''</summary>
     '''<remarks>
@@ -84,6 +75,15 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hInvoiceType As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''lnkMissingRecords control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents lnkMissingRecords As Global.System.Web.UI.HtmlControls.HtmlAnchor
     
     '''<summary>
     '''txtScheduleFromDate control.

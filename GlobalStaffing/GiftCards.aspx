@@ -1,17 +1,21 @@
 ﻿<%@ Page Title="Gift Cards" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="GiftCards.aspx.vb" Inherits="GlobalStaffing.GiftCards" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="content_title">
-        <h2><%: Title %></h2>
-    </div>
-
-    <div class="switch_tabs_component">
+    <div class="page_top_wTabs">
+        <div class="container">
+            <div class="content_title">
+                <h2><%: Title %></h2>
+            </div>
             <div class="switch_tabs">
                 <a class="switch_tab active" data-id="new">Create a Card</a>
                 <a class="switch_tab" data-id="sw_active" onclick="searchCards(1)">Active Cards</a>
                 <a class="switch_tab" data-id="sw_used" onclick="searchCards(2)">Used Cards</a>
             </div>
+        </div>
+    </div>
 
+    <div class="container page_main">
+    <div class="switch_tabs_component">
             <div class="switch_tabs_content">
                 <div id="new" class="switch_tab_box active">
                     <div class="gcListBoxWrp">
@@ -100,7 +104,6 @@
                         </div>
 
                     </div>
-
                 </div>
                 <div id="sw_active" class="switch_tab_box">
                     <div id="divActiveResult" class="trans_results"></div>
@@ -109,8 +112,8 @@
                     <div id="divUsedResult" class="trans_results"></div>
                 </div>
             </div>
-
-
+        </div>
+    </div>
 <script>
 
     /*head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {

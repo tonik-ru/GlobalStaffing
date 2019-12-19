@@ -2,10 +2,6 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="content_title wBtn">
-        <h2><%: Title %></h2>
-        <a href="/DepositSchedule" class="btn btn-primary btn-sm wire round">Recurring Deposit</a>
-    </div>
 
     <asp:UpdatePanel ID="updTransaction" runat="server">
     <ContentTemplate>
@@ -15,12 +11,22 @@
         <asp:HiddenField ID="hAction" runat="server" EnableViewState="False" />
         <asp:HiddenField ID="hActionValue" runat="server" EnableViewState="False" />
         <asp:HiddenField ID="hChangelly" runat="server" ClientIDMode="Static" EnableViewState="false" Value='<script src="https://widget.changelly.com/affiliate.js"></script> <iframe src="https://widget.changelly.com?currencies=gusd,usdt,tusd,dash,bch,bcd,xrp,eos,etc,dai,bnb,usdc,btc,eth&from=eth&to=usdc&amount=1&address=<%=tempWallet %>&fiat=true&fixedTo=true&theme=deep-purple&merchant_id=yhi3rluo2x2lfdyy&payment_id=" width="100%" height="600" class="changelly" scrolling="no" onLoad="function ce(e){var t=e.target,n=t.parentNode,r=t.contentWindow,o=function(){return r.postMessage({width:n.offsetWidth},V.url)};window.addEventListener(""resize"",o),o()};ce.apply(this, arguments);" style="min-width: 100%; width: 100px; overflow-y: hidden; border: none">Cannot load widget</iframe>' />
-        
-        <div class="switch_tabs_component">
-            <div class="switch_tabs">
-                <a class="switch_tab <%=If(hTabActive.Value = "DepositC", "active", "")%>" <%=If(coinbaseAPI = "", "disabled='disabled'", "") %> data-id="sw_depositc">Coinbase Deposit</a>
-                <a class="switch_tab <%=If(hTabActive.Value = "DepositW", "active", "")%>" data-id="sw_depositw">Wallet Deposit</a>
+    
+        <div class="page_top_wTabs">
+            <div class="container">
+                <div class="content_title wBtn">
+                    <h2><%: Title %></h2>
+                    <a href="/DepositSchedule" class="btn btn-primary btn-sm wire round">Recurring Deposit</a>
+                </div>
+                <div class="switch_tabs">
+                    <a class="switch_tab <%=If(hTabActive.Value = "DepositC", "active", "")%>" <%=If(coinbaseAPI = "", "disabled='disabled'", "") %> data-id="sw_depositc">Coinbase Deposit</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "DepositW", "active", "")%>" data-id="sw_depositw">Wallet Deposit</a>
+                </div>
             </div>
+        </div>
+
+        <div class="container page_main">
+            <div class="switch_tabs_component">
 
             <div class="switch_tabs_content">
                 <div id="sw_depositc" class="switch_tab_box <%=If(hTabActive.Value = "DepositC", "active", "")%>">
@@ -121,7 +127,7 @@
                 </div>
             </div>
         </div>
-
+        </div>
     </ContentTemplate>
     </asp:UpdatePanel>
 

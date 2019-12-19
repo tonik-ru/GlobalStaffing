@@ -437,13 +437,26 @@ function gridToggleRow(x) {
     }
 }
 
-function overlayBoxInnerPopup(text, title, hideClose) {
+function overlayBoxInnerPopup(text, title, hideClose, minHeight) {
     var o = $(".OverlayBox");
     var boxC = o.find(".innerPopup").length;
     var box = "";
     var noTitle = "noTitle";
+
+
+    if (minHeight != undefined && minHeight != "" && minHeight > 0) {
+        o.addClass("animHeight");
+        setTimeout(function () {
+            o.css({ "minHeight": minHeight + "px" });
+        }, 50);
+    }
+
+    setTimeout(function () {
+        overlayBox.setsize();
+    }, 300);
+
     if (boxC <= 0) {
-        o.prepend("<div class='innerPopup animated slideInLeft'></div>");
+        o.prepend("<div class='innerPopup animated animated-medium slideInLeft'></div>");
     }
     o.closest(".OverlayBoxWrapper").addClass("inrPop");
     box = o.find(".innerPopup");
@@ -452,6 +465,8 @@ function overlayBoxInnerPopup(text, title, hideClose) {
         box.append("<div class='inr_pop_title'>" + title + "</div>");
         noTitle = "";
     }
+
+    box.append("<div id='innerPopupErrorBox' class='innerPopupErrorBox'></div>");
 
     if (hideClose == undefined || hideClose == false) {
         box.prepend("<a href='javascript:void(0)' class='gc-info-close " + noTitle +"' onclick='overlayBoxInnerPopupClose()'><svg class='icon-angle-down r90'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg> Close</a>")
@@ -463,9 +478,18 @@ function overlayBoxInnerPopup(text, title, hideClose) {
 }
 
 function overlayBoxInnerPopupClose() {
+    var o = $(".OverlayBox");
     var cardInstBox = $(".innerPopup");
     cardInstBox.removeClass("slideInLeft");
     cardInstBox.addClass("slideOutLeft");
+
+    o.css({ "minHeight": "" });
+
+    setTimeout(function () {
+        o.addClass("animHeight");
+        overlayBox.setsize();
+    }, 250);
+
     setTimeout(function () {
         cardInstBox.removeClass("slideOutLeft");
         cardInstBox.addClass("slideInLeft");
@@ -488,14 +512,19 @@ function ajaxErrorSingle(data, scroll) {
 function ajaxErrorMulti(data, scroll) {
     var errorData = data;
     var overlaybox = document.querySelector(".OverlayBox");
+    var innerPopup = document.querySelector(".innerPopup");
     var isPopup = false;
     if (overlaybox && overlaybox.offsetWidth > 0 && overlaybox.offsetHeight > 0) {
         isPopup = true;
         var errorBox = document.getElementById("popupProfileEditError");
         var prevErFields = overlaybox.querySelectorAll(".error");
+        if (innerPopup && innerPopup.offsetWidth > 0 && innerPopup.offsetHeight > 0) {
+            var errorBox = document.getElementById("innerPopupErrorBox");
+            var prevErFields = overlaybox.querySelectorAll(".error");
+        }
     } else {
         var errorBox = document.querySelector(".divError");
-        var prevErFields = document.querySelectorAll(".error");
+        var prevErFields = document.querySelectorAll(".error");4
     }
     prevErFields.forEach((el) => {
         el.classList.remove("error");
@@ -948,10 +977,16 @@ function gsContextMenu(x, e) {
         var t = $(e.target);
         var cb = $(x);
         var context = cb.find(".gs_cmw");
+        var isDropDown = false;
 
-        if (t.hasClass("gs_cmw") || t.hasClass("gs_cm_ni") || t.closest(".gs_cm_ni").length > 0 || t.hasClass("gs_cm_title") || t.closest(".gs_cm_title").length > 0) {
+        if (t.hasClass("gs_cmw") || t.hasClass("gs_cm_ni") || t.closest(".gs_cm_ni").length > 0 || t.hasClass("gs_cm_title") || t.closest(".gs_cm_title").length > 0 || t.closest(".gs_cmw").length > 0) {
             return false;
         }
+
+        if (typeof cb.attr("data-dropdown") != "undefined") {
+            isDropDown = true;
+        }
+
         //reset
         context.removeClass("left top bottom right");
         context.css({"top": ""});
@@ -962,7 +997,7 @@ function gsContextMenu(x, e) {
         } else {
             $(".gsContextMenu.active").removeClass("active");
             cb.addClass("active");
-            if (!isMobile) {
+            if (!isMobile && !isDropDown) {
                 setTimeout(function () {
                     if (context.offset().left < 0 || context.offset().left <= 150) {
                         context.addClass("right");
@@ -978,7 +1013,17 @@ function gsContextMenu(x, e) {
                     }
                 }, 0);
             } else {
-                context.prepend("<div id='gs_mob_close'>asd</div>");
+                if (isMobile) {
+                    context.prepend("<div id='gs_mob_close'>asd</div>");
+                } else {
+
+                    if (typeof cb.attr("data-scrollto") != "undefined") {
+                        $('html, body').animate({
+                            scrollTop: cb.offset().top - 30
+                        }, 200);
+                    }
+
+                }
             }
         }
 
@@ -1102,6 +1147,10 @@ function switchTabsClick(a) {
         var tabBox = a.getAttribute("data-id");
         var tabs = a.closest(".switch_tabs");
         var component = a.closest(".switch_tabs_component");
+        if (!component) {
+            var tbc = document.getElementById(tabBox);
+            component = tbc.closest(".switch_tabs_content");
+        }
         tab = a;
         if (tab.getAttribute("disabled")) {
             return false;
@@ -1111,13 +1160,17 @@ function switchTabsClick(a) {
         tab = document.querySelector("[data-id='" + a + "']");
         var tabs = tab.closest(".switch_tabs");
         var component = tabs.closest(".switch_tabs_component");
+        if (!component) {
+            var tbc = document.getElementById(a);
+            component = tbc.closest(".switch_tabs_content");
+        }
     }
     tabs.querySelectorAll(".switch_tab").forEach((el) => { el.classList.remove("active") });
     tab.classList.add("active");
     component.querySelectorAll(".switch_tab_box").forEach((el) => { el.classList.remove("active") });
     component.querySelector("#" + tabBox).classList.add("active");
 
-    /* resize overlaybox if tabs are clicked within a popup */
+/* resize overlaybox if tabs are clicked within a popup */
     var overlaybox = document.querySelector(".OverlayBox");
     if (overlaybox && overlaybox.offsetWidth > 0 && overlaybox.offsetHeight > 0) {
         overlayBox.setsize();

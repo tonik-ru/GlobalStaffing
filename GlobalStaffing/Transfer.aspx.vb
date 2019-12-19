@@ -672,19 +672,45 @@ Public Class Transfer
 
     Private Sub Transfer_Init(sender As Object, e As EventArgs) Handles Me.Init
         Try
-            For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card%'", "lastTransaction desc").Take(10)
-                If R("lastTransaction").ToString = "" Then
-                    Exit For
-                End If
+
+            'For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%'")
+            '    Dim desc As String = Left(R("description").ToString, 25)
+            '    If desc = "" Then
+            '        desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value
+            '    End If
+
+            '    cboProfile.Items.Add(New ListItem(R("name") & " (" & desc & ")", R("id")))
+            '    If Request.Params("pid") <> "" AndAlso R("id").ToString = Request.Params("pid") Then
+            '        cboProfile.SelectedIndex = cboProfile.Items.Count - 1
+            '        cboProfile_SelectedIndexChanged(sender, e)
+            '    End If
+            'Next
+
+            recentVendors.Append("<div class='payee_toggle'><a href='javascript:void(0)' id='payeeTogAll' class='active' onclick='payeeToggle(0)'>All</a><a id='payeeTogRec' href='javascript:void(0)' onclick='payeeToggle(1)'>Recent</a><a id='payeeTogSrch' href='javascript:void(0)' onclick='payeeToggle(2)'>Search</a></div>")
+
+            For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%'")
+                'For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card%'", "lastTransaction desc").Take(10)
+                'If R("lastTransaction").ToString = "" Then
+                '    Exit For
+                'End If
 
                 Dim desc As String = Left(R("description").ToString, 25)
+                Dim recent As String = ""
                 If desc = "" Then
                     desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value
                 End If
 
-                recentVendors.Append("<a class='gs_cm_item recentVendors_wrp' href='javascript:void(0)' onclick='selectProfile(" & R("id") & ")'>")
+                If R("lastTransaction").ToString <> "" Then
+                    recent = "recent"
+                End If
+
+                recentVendors.Append("<a class='gs_cm_item recentVendors_wrp " & recent & "' href='javascript:void(0)' onclick='selectProfile(" & R("id") & ")'>")
                 recentVendors.Append("      <span>" & R("name") & " (" & desc & ")</span>")
-                recentVendors.Append("      <small>" & CDate(R("lastTransaction")).ToShortDateString & "  <b>" & FormatCurrency(R("lastAmount")) & "</b></small>")
+                If R("lastTransaction").ToString = "" Then
+                    recentVendors.Append("      <small>Last paid on: --</small>")
+                Else
+                    recentVendors.Append("      <small>Last paid on: " & CDate(R("lastTransaction")).ToShortDateString & "   <b>" & FormatCurrency(R("lastAmount")) & "</b></small>")
+                End If
                 recentVendors.Append("</a>") 'end recentVendors_wrp
             Next
             phRecent.Controls.Add(New LiteralControl(recentVendors.ToString))

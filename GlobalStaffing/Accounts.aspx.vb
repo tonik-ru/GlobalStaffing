@@ -79,6 +79,10 @@ Public Class Accounts
                         Response.Clear()
                         Response.Write(GetBankAccountsString(Val(Request.Params("cboExchange")), Request.Params("txtAPIkey"), Request.Params("txtSecretKey"), Request.Params("txtProxy"), Request.Params("id").Replace("app", ""), ""))
                         Response.End()
+                    Case "wyreBank"
+                        Response.Clear()
+                        CreateNewWireBank()
+                        Response.End()
                     Case "checkProxy"
                         Dim ret As Boolean = SessionBasket.ProxyCheck(Request.Params("value"))
                         Response.Clear()
@@ -222,7 +226,7 @@ Public Class Accounts
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
             "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
             "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-            "                            <a id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app" & R("id") & "', 0, 600)"" data-load='accountsEditProp()'>Edit</a>" &
+            "                            <a id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'app" & R("id") & "')"" Class=""remove"">Remove</a>" &
             "                        </div>" &
             "                    </div>", "") &
@@ -369,6 +373,68 @@ Public Class Accounts
             errors = ex.Message
         End Try
 
+        Dim html2 As New StringBuilder
+        html2.Append("<div class='d-none profileAddBankForm'>")
+        html2.Append("<div class='profileAddBankFormInr'>")
+
+        'html2.Append("<div class='row gEditPopMainRow'>")
+        'html2.Append("<div class='col-lg-6 col-sm-12'>")
+
+        html2.Append("<div id='popupError' class='popupError' style='display:none'></div>")
+
+        html2.Append("<div class='row'>")
+
+        html2.Append("<div class='col col-lg-6'>")
+        html2.Append("<h4>Beneficiary</h4>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Name:</label><div class='col-sm-8'><input type='text' id='txtWireName' name='txtWireName' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Company:</label><div class='col-sm-8'><input type='text' id='txtWireCompany' name='txtWireCompany' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Country:</label><div class='col-sm-8'><select id='cboWireCountry' name='cboWireCountry' class='form-control'>")
+        html2.Append("<option value='US'>US</Option>")
+        html2.Append("<option value='UA'>UA</Option>")
+        html2.Append("<option value='EE'>EE</Option>")
+        html2.Append("</select></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Address:</label><div class='col-sm-8'><input type='text' id='txtWireAddress' name='txtWireAddress' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Address 2:</label><div class='col-sm-8'><input type='text' id='txtWireAddress2' name='txtWireAddress2' class='form-control' value='' /></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>City:</label><div class='col-sm-8'><input type='text' id='txtWireCity' name='txtWireCity' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>EIN / TIN:</label><div class='col-sm-8'><input type='text' id='txtWireEIN' name='txtWireEIN' class='form-control' value='' data-tooltip='Look it up at eintaxid.com'/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Phone:</label><div class='col-sm-8'><input type='text' id='txtWirePhone' name='txtWirePhone' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Landline Phone:</label><div class='col-sm-8'><input type='text' id='txtWireLandPhone' name='txtWireLandPhone' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Email:</label><div class='col-sm-8'><input type='text' id='txtWireEmail' name='txtWireEmail' class='form-control' value=''/></div></div>")
+        html2.Append("</div>") 'end lg-6
+
+        'html.Append("</div>") 'end col-lg-6 col-sm-12
+        'html.Append("<div class='col-lg-6 col-sm-12'>")
+
+        html2.Append("<div class='col col-lg-6'>")
+        html2.Append("<h4>Account</h4>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Type:</label><div class='col-sm-8'><select id='cboWireType' name='cboWireType' class='form-control'>")
+        html2.Append("<option value='0'>Individual</Option>")
+        html2.Append("<option value='1'>Corporate</Option>")
+        html2.Append("</select></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Currency:</label><div class='col-sm-8'><select id='cboWireCurrency' name='cboWireCurrency' class='form-control'>")
+        html2.Append("<option value=''>Choose one</Option>")
+        html2.Append("<option value='EUR'>EUR</Option>")
+        html2.Append("<option value='USD'>USD</Option>")
+        html2.Append("</select></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtWireFirst' name='txtWireFirst' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtWireLast' name='txtWireLast' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Account #:</label><div class='col-sm-8'><input type='text' id='txtWireAccount' name='txtWireAccount' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Routing #:</label><div class='col-sm-8'><input type='text' id='txtWireRouting' name='txtWireRouting' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Swift #:</label><div class='col-sm-8'><input type='text' id='txtWireSwift' name='txtWireSwift' class='form-control' value=''/></div></div>")
+        html2.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Account Type:</label><div class='col-sm-8'><select id='cboWireAccount' name='cboWireAccount' class='form-control'>")
+        html2.Append("<option value='0'>Checking</Option>")
+        html2.Append("<option value='1'>Saving</Option>")
+        html2.Append("</select></div></div>")
+        html2.Append("</div>") 'end lg-6
+
+        html2.Append("</div>") 'end row
+
+        'html2.Append("</div>") 'end col-lg-6 col-sm-12
+        'html2.Append("</div>") 'end gEditPopMainRow
+
+        html2.Append("</div>") 'end profileAddBankFormInr
+        html2.Append("</div>") 'end profileAddBankForm
+
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         Else
@@ -394,14 +460,111 @@ Public Class Accounts
         html.Append(banks)
         html.Append("   </select>")
         html.Append("</div>")
-        html.Append("<button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-primary d-none'>Add New</button></div> </div></div>")
+        html.Append("<button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-primary d-none ml-1'>Add New</button></div> </div></div>")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow
 
-
-        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & html2.ToString & "<div class='profileBankAccWrp'></div></form>"
     End Function
+
+    Private Sub CreateNewWireBank()
+        Dim errors As New List(Of DataItem)
+
+        If Request.Params("cboWireType") = "0" Then 'individual
+            If String.IsNullOrEmpty(Request.Params("txtWireFirst")) Then errors.Add(New DataItem With {.ID = "txtWireFirst", .Value = "First Name is required"})
+            If String.IsNullOrEmpty(Request.Params("txtWireLast")) Then errors.Add(New DataItem With {.ID = "txtWireLast", .Value = "Last Name is required"})
+            If String.IsNullOrEmpty(Request.Params("txtWirePhone")) Then errors.Add(New DataItem With {.ID = "txtWirePhone", .Value = "Phone is required"})
+        Else ' corporate
+            If String.IsNullOrEmpty(Request.Params("txtWireCompany")) Then errors.Add(New DataItem With {.ID = "txtWireCompany", .Value = "Company is required"})
+            If String.IsNullOrEmpty(Request.Params("txtWireEIN")) Then errors.Add(New DataItem With {.ID = "txtWireEIN", .Value = "EIN is required"})
+            If String.IsNullOrEmpty(Request.Params("txtWireLandPhone")) Then errors.Add(New DataItem With {.ID = "txtWireLandPhone", .Value = "Landline is required"})
+            If String.IsNullOrEmpty(Request.Params("txtWireEmail")) Then errors.Add(New DataItem With {.ID = "txtWireEmail", .Value = "Email is required"})
+        End If
+
+        If String.IsNullOrEmpty(Request.Params("txtWireAccount")) Then errors.Add(New DataItem With {.ID = "txtWireAccount", .Value = "Account # is required"})
+        If String.IsNullOrEmpty(Request.Params("txtWireRouting")) Then errors.Add(New DataItem With {.ID = "txtWireRouting", .Value = "Routing # is required"})
+
+        If errors.Count = 0 Then
+            If Val(Request.Params("cboWithdrawalExchange")) = ExchangeService.Exchange.SendWyreExternal Then
+                Dim list As New List(Of SqlParameter)
+
+                list.Add(New SqlParameter("@profileID", Request.Params("id")))
+                list.Add(New SqlParameter("@BeneficiaryType", Request.Params("cboWireType")))
+                list.Add(New SqlParameter("@FirstNameOnAccount", Request.Params("txtWireFirst")))
+                list.Add(New SqlParameter("@LastNameOnAccount", Request.Params("txtWireLast")))
+                list.Add(New SqlParameter("@BeneficiaryCompanyName", Request.Params("txtWireCompany")))
+                list.Add(New SqlParameter("@Country", Request.Params("cboWireCountry")))
+                list.Add(New SqlParameter("@BeneficiaryName", Request.Params("txtWireName")))
+                list.Add(New SqlParameter("@BeneficiaryAddress", Request.Params("txtWireAddress")))
+                list.Add(New SqlParameter("@BeneficiaryAddress2", Request.Params("txtWireAddress2")))
+                list.Add(New SqlParameter("@BeneficiaryCity", Request.Params("txtWireCity")))
+                list.Add(New SqlParameter("@BeneficiaryEinTin", Request.Params("txtWireEIN")))
+                list.Add(New SqlParameter("@BeneficiaryPhoneNumber", Request.Params("txtWirePhone")))
+                list.Add(New SqlParameter("@BeneficiaryLandlineNumber", Request.Params("txtWireLandPhone")))
+                list.Add(New SqlParameter("@BeneficiaryEmailAddress", Request.Params("txtWireEmail")))
+                list.Add(New SqlParameter("@Currency", Request.Params("cboWireCurrency")))
+                list.Add(New SqlParameter("@AccountNumber", Request.Params("txtWireAccount")))
+                list.Add(New SqlParameter("@RoutingNumber", Request.Params("txtWireRouting")))
+                list.Add(New SqlParameter("@AccountType", Request.Params("cboWireAccount")))
+                list.Add(New SqlParameter("@SwiftBic", Request.Params("txtWireSwift")))
+
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveWithdrawBank", list.ToArray)
+                SessionBasket.ResetExchangeBankAccounts(Request.Params("id"))
+            Else 'sendwyre internal
+                Dim secretKey As String
+                If Request.Params("txtSecretKey") <> "" Then
+                    secretKey = Request.Params("txtSecretKey")
+                Else
+                    Dim vault As New VaultClient.DataManager(Nothing) With {
+                                .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                                .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                                .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                    Dim rows As DataRow() = SessionBasket.Profiles.Select("id = " & Request.Params("id"))
+                    secretKey = vault.GetString(0, New VaultClient.StorageKey(rows(0)("withdrawSecretKeyID")))
+                End If
+
+                Dim client As New ExchangeService.TokensExchangeServiceClient
+                Dim req As New ExchangeService.CreatePaymentMethodRequest
+                Dim p As New ExchangeService.BankPaymentMethodInfo
+                req.PaymentMethod = p
+                p.BeneficiaryType = Request.Params("cboWireType")
+                p.FirstNameOnAccount = Request.Params("txtWireFirst")
+                p.LastNameOnAccount = Request.Params("txtWireLast")
+                p.BeneficiaryCompanyName = Request.Params("txtWireCompany")
+                p.Country = Request.Params("cboWireCountry")
+                p.BeneficiaryName = Request.Params("txtWireName")
+                p.BeneficiaryAddress = Request.Params("txtWireAddress")
+                p.BeneficiaryAddress2 = Request.Params("txtWireAddress2")
+                p.BeneficiaryCity = Request.Params("txtWireCity")
+
+                p.BeneficiaryEinTin = Request.Params("txtWireEIN")
+                p.BeneficiaryPhoneNumber = Request.Params("txtWirePhone")
+                p.BeneficiaryLandlineNumber = Request.Params("txtWireLandPhone")
+                p.BeneficiaryEmailAddress = Request.Params("txtWireEmail")
+                p.Currency = Request.Params("cboWireCurrency")
+                p.AccountNumber = Request.Params("txtWireAccount")
+                p.RoutingNumber = Request.Params("txtWireRouting")
+                p.AccountType = Request.Params("cboWireAccount")
+                p.SwiftBic = Request.Params("txtWireSwift")
+
+                req.Proxy = New ExchangeService.ProxyAccount With {.RawData = Request.Params("txtProxy")}
+                req.ExchangeAccount = New ExchangeService.ExchangeApi With {.ApiKey = Request.Params("txtAPIkey"), .ApiSecret = secretKey}
+
+                client.CreateSendWyrePaymentMethod(req)
+                SessionBasket.ResetExchangeBankAccounts(Request.Params("txtAPIkey"))
+            End If
+        Else
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(errors))
+            Response.StatusCode = 300
+        End If
+
+    End Sub
+
+
     Private Function SaveApp(Delete As Boolean, ID As String) As String
         Dim ExchangeID As ExchangeService.Exchange = Request.Params("cboExchange")
         Dim txtAPIkey = Common.ConvertString(Request.Params("txtAPIkey"))

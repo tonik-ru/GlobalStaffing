@@ -1,7 +1,9 @@
 ﻿<%@ Page Title="Accounts" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Wallets.aspx.vb" Inherits="GlobalStaffing.Wallets" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>      
+    <div class="container page_main">
+        <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>      
+    </div>
     
     <script>
         function prepareTransfer(x, id) {

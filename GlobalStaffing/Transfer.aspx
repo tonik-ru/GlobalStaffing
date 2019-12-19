@@ -1,237 +1,236 @@
 ﻿<%@ Page Title="Transfer" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Transfer.aspx.vb" Inherits="GlobalStaffing.Transfer" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="content_title">
-        <h2><%: Title %></h2>
-    </div>
+    <div class="container page_main">
+        <div class="content_title m2">
+            <h2><%: Title %></h2>
+        </div>
 
-    <div id="divTransaction" runat="server" class="w100 dt divTransWrp">
-        <div class="tra_top">
-            <asp:UpdatePanel runat="server">
-            <ContentTemplate >
-                <asp:HiddenField ID="hExchangeFee" Value="" runat="server" ClientIDMode="Static" />
-                <asp:HiddenField ID="hNetworkFee" Value="" runat="server"  ClientIDMode="Static" />
-                <asp:HiddenField ID="hMinFee" Value="" runat="server"  ClientIDMode="Static" />
-                <asp:HiddenField ID="hReplenishAmount" Value="" runat="server" ClientIDMode="Static" />
-                <asp:HiddenField ID="hWalletAddress" Value="" ClientIDMode="Static" runat="server" />
+        <div id="divTransaction" runat="server" class="w100 dt divTransWrp">
+            <div class="tra_top">
+                <asp:UpdatePanel runat="server">
+                <ContentTemplate >
+                    <asp:HiddenField ID="hExchangeFee" Value="" runat="server" ClientIDMode="Static" />
+                    <asp:HiddenField ID="hNetworkFee" Value="" runat="server"  ClientIDMode="Static" />
+                    <asp:HiddenField ID="hMinFee" Value="" runat="server"  ClientIDMode="Static" />
+                    <asp:HiddenField ID="hReplenishAmount" Value="" runat="server" ClientIDMode="Static" />
+                    <asp:HiddenField ID="hWalletAddress" Value="" ClientIDMode="Static" runat="server" />
 
-                <asp:HiddenField ID="hProfilePublic" Value="" runat="server" ClientIDMode="Static" />
-                <asp:HiddenField ID="hProfilePrivate" Value="" runat="server"  ClientIDMode="Static" />
-                <asp:HiddenField ID="hProfileSale" Value="" runat="server"  ClientIDMode="Static" />
+                    <asp:HiddenField ID="hProfilePublic" Value="" runat="server" ClientIDMode="Static" />
+                    <asp:HiddenField ID="hProfilePrivate" Value="" runat="server"  ClientIDMode="Static" />
+                    <asp:HiddenField ID="hProfileSale" Value="" runat="server"  ClientIDMode="Static" />
 
-                <asp:HiddenField ID="hReceipientPrivate" Value="" runat="server" ClientIDMode="Static" />
-                <asp:HiddenField ID="hReceipientPublic" Value="" runat="server" ClientIDMode="Static" />
-                <asp:HiddenField ID="hBTCprice" Value="" ClientIDMode="Static" runat="server" />
-                <asp:HiddenField ID="hBTCcoin" Value="" ClientIDMode="Static" runat="server" />
+                    <asp:HiddenField ID="hReceipientPrivate" Value="" runat="server" ClientIDMode="Static" />
+                    <asp:HiddenField ID="hReceipientPublic" Value="" runat="server" ClientIDMode="Static" />
+                    <asp:HiddenField ID="hBTCprice" Value="" ClientIDMode="Static" runat="server" />
+                    <asp:HiddenField ID="hBTCcoin" Value="" ClientIDMode="Static" runat="server" />
 
-                <div class="tra_b2">
-                    <div class="form-group row">
-	                    <label for="colFormLabel" class="col-sm-2 col-form-label">Payee:</label>
-	                    <div class="col-sm-10">
-                            <div class="d-flex">
-                                <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control cboProfile" onchange="profileChange(this)" AutoPostBack="false"></asp:DropDownList>
-                                <div>
-                                    <div class='gsContextMenu profileRecent' onclick='gsContextMenu(this,event)' data-customicon>
-                                        <svg class='icon-clock-o'><use xlink:href='/content/icons/icons.svg#icon-clock-o'></use></svg>
+                    <div class="tra_b2">
+                        <div class="form-group row">
+	                        <label for="colFormLabel" class="col-sm-2 col-form-label">Payee:</label>
+	                        <div class="col-sm-10">
+                                <div id="cboProfileDiv">
+                                    <div class='gsContextMenu profileRecent' onclick='gsContextMenu(this,event)' data-dropdown data-scrollto>
+                                        <span>Choose a Payee</span>
                                         <div class='gs_cmw animated fadeIn animated-fast'>
                                             <asp:PlaceHolder ID="phRecent" runat="server"></asp:PlaceHolder>
                                         </div>
                                     </div>
                                 </div>
+                                <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control cboProfile" onchange="profileChange(this)" AutoPostBack="false"></asp:DropDownList>
                             </div>
                         </div>
-                    </div>
-                    <div class="form-group row">
-	                    <label for="colFormLabel" class="col-sm-2 col-form-label"></label>
-	                    <div class="col-sm-10 lastPaidInfo">
-                            <div class="lpiWrp">
-                                <span><span class="mute">Last Paid Date: </span><asp:Label ID="lblLastPaidDate" runat="server" Text="n/a" CssClass="lblLastPaidDate lpiamt"></asp:Label></span>
-                                <span><span class="mute">Last Paid Amount: </span><asp:Label ID="lblLastPaidAmount" runat="server" CssClass="lpiamt" Text="n/a"></asp:Label></span>
-                            </div>
-	                    </div>
-                    </div>
-                    <div class="form-group row">
-	                    <label for="colFormLabel" class="col-sm-2 col-form-label"></label>
-	                    <div class="col-sm-10 lastPaidInfo">
-                            <div class="lpiWrp scnd">
-                                <span><span class="mute">Transfer Type: </span><asp:Label ID="lblProfileType" runat="server" Text="n/a" CssClass="lpiamt"></asp:Label></span>
-                                <span><span class="mute">Special Transfer: </span><asp:Label ID="lblIntermediate" runat="server" CssClass="lpiamt" Text="n/a"></asp:Label></span>
-                            </div>
-	                    </div>
-                    </div>
+                        <div class="form-group row">
+	                        <label for="colFormLabel" class="col-sm-2 col-form-label"></label>
+	                        <div class="col-sm-10 lastPaidInfo">
+                                <div class="lpiWrp">
+                                    <span><span class="mute">Last Paid Date: </span><asp:Label ID="lblLastPaidDate" runat="server" Text="n/a" CssClass="lblLastPaidDate lpiamt"></asp:Label></span>
+                                    <span><span class="mute">Last Paid Amount: </span><asp:Label ID="lblLastPaidAmount" runat="server" CssClass="lpiamt" Text="n/a"></asp:Label></span>
+                                </div>
+	                        </div>
+                        </div>
+                        <div class="form-group row">
+	                        <label for="colFormLabel" class="col-sm-2 col-form-label"></label>
+	                        <div class="col-sm-10 lastPaidInfo">
+                                <div class="lpiWrp scnd">
+                                    <span><span class="mute">Transfer Type: </span><asp:Label ID="lblProfileType" runat="server" Text="n/a" CssClass="lpiamt"></asp:Label></span>
+                                    <span><span class="mute">Special Transfer: </span><asp:Label ID="lblIntermediate" runat="server" CssClass="lpiamt" Text="n/a"></asp:Label></span>
+                                </div>
+	                        </div>
+                        </div>
 
-                    <div class="form-group row d-none">
-	                    <label for="colFormLabel" class="col-sm-2 col-form-label">From:</label>
-	                    <div class="col-sm-10">
-                            <asp:DropDownList ID="cboFromCoin" runat="server" CssClass="form-control"></asp:DropDownList>
-	                    </div>
-                    </div>
+                        <div class="form-group row d-none">
+	                        <label for="colFormLabel" class="col-sm-2 col-form-label">From:</label>
+	                        <div class="col-sm-10">
+                                <asp:DropDownList ID="cboFromCoin" runat="server" CssClass="form-control"></asp:DropDownList>
+	                        </div>
+                        </div>
 
-                    <div class="form-group row">
-	                    <label for="colFormLabel" class="col-sm-2 col-form-label">To:</label>
-	                    <div class="col-sm-10">
-                            <div class="input_extrabtn">
-                                <%if walletAddress <> "#" Then %>
-                                <a href="<%=walletAddress%>" target="_blank"><svg class="icon-eye"><use xlink:href="/content/icons/icons.svg#icon-eye"></use></svg>View</a>
-                                <%End If%>
-                                <asp:TextBox ID="txtCoin" runat="server" CssClass="form-control" Enabled="False"></asp:TextBox> 
-                            </div>
-	                    </div>
-                    </div>
+                        <div class="form-group row">
+	                        <label for="colFormLabel" class="col-sm-2 col-form-label">To:</label>
+	                        <div class="col-sm-10">
+                                <div class="input_extrabtn">
+                                    <%if walletAddress <> "#" Then %>
+                                    <a href="<%=walletAddress%>" target="_blank"><svg class="icon-eye"><use xlink:href="/content/icons/icons.svg#icon-eye"></use></svg>View</a>
+                                    <%End If%>
+                                    <asp:TextBox ID="txtCoin" runat="server" CssClass="form-control" Enabled="False"></asp:TextBox> 
+                                </div>
+	                        </div>
+                        </div>
 
-                    <div class="form-group row">
-	                    <label for="colFormLabel" class="col-sm-2 col-form-label">Type:</label>
-	                    <div class="col-sm-10">
-                            <asp:DropDownList ID="cboType" runat="server" CssClass="form-control" Enabled="False"></asp:DropDownList>
-	                    </div>
-                    </div>
+                        <div class="form-group row">
+	                        <label for="colFormLabel" class="col-sm-2 col-form-label">Type:</label>
+	                        <div class="col-sm-10">
+                                <asp:DropDownList ID="cboType" runat="server" CssClass="form-control" Enabled="False"></asp:DropDownList>
+	                        </div>
+                        </div>
 
-                    <div class="form-group row">
-	                    <label for="colFormLabel" class="col-sm-2 col-form-label">Completion:</label>
-	                    <div class="col-sm-10">
-                            <asp:DropDownList ID="cboSpeed" runat="server" CssClass="form-control" Enabled="False" AutoPostBack="True" ClientIDMode="Static">
-                                <asp:ListItem Value="0">Normal</asp:ListItem>
-                                <asp:ListItem Value="1">Fast</asp:ListItem>
-                                <asp:ListItem Value="2">Very Fast</asp:ListItem>
-                                <asp:ListItem Value="3">Urgent</asp:ListItem>
-                            </asp:DropDownList>
-	                    </div>
-                    </div>
-                </div>
-            </ContentTemplate>
-            </asp:UpdatePanel>
-            <div class="tra_b1">
-                <div class="form-group row">
-	                <label for="colFormLabel" class="col-sm-5 col-form-label">Frequency:</label>
-	                <div class="col-sm-7">
-                        <asp:UpdatePanel runat="server">
-                        <ContentTemplate >
-                            <asp:DropDownList ID="cboFrequency" cssClass="form-control" runat="server" onchange="freqFields()">
-                                <asp:ListItem Value="0">Single Transfer</asp:ListItem>
-                                <asp:ListItem Value="1">Daily</asp:ListItem>
-                                <asp:ListItem Value="2">Weekly</asp:ListItem>
-                                <asp:ListItem Value="3">Monthly</asp:ListItem>
-                            </asp:DropDownList>
-                        </ContentTemplate>
-                        </asp:UpdatePanel>
-	                </div>
-                </div>
-
-                <div class="form-group row">
-	                <label for="colFormLabel" class="col-sm-5 col-form-label">Payment date:</label>
-	                <div class="col-sm-7 tra_payDateWrp">
-                        <asp:TextBox ID="cboPayDate" CssClass="tinydatepicker-init form-control" runat="server" placeholder="Today" ></asp:TextBox>
-                        <asp:DropDownList ID="cboPayTime" CssClass="form-control" runat="server" placeholder="Time" >
-                            <asp:ListItem Value="" class="d-none">Anytime</asp:ListItem>
-                            <asp:ListItem Value="">Anytime</asp:ListItem>
-                            <asp:ListItem Value="12:00 am">12:00 am</asp:ListItem>
-                            <asp:ListItem Value="12:30 am">12:30 am</asp:ListItem>
-                            <asp:ListItem Value="1:00 am">1:00 am</asp:ListItem>
-                            <asp:ListItem Value="1:30 am">1:30 am</asp:ListItem>
-                            <asp:ListItem Value="2:00 am">2:00 am</asp:ListItem>
-                            <asp:ListItem Value="2:30 am">2:30 am</asp:ListItem>
-                            <asp:ListItem Value="3:00 am">3:00 am</asp:ListItem>
-                            <asp:ListItem Value="3:30 am">3:30 am</asp:ListItem>
-                            <asp:ListItem Value="4:00 am">4:00 am</asp:ListItem>
-                            <asp:ListItem Value="4:30 am">4:30 am</asp:ListItem>
-                            <asp:ListItem Value="5:00 am">5:00 am</asp:ListItem>
-                            <asp:ListItem Value="5:30 am">5:30 am</asp:ListItem>
-                            <asp:ListItem Value="6:00 am">6:00 am</asp:ListItem>
-                            <asp:ListItem Value="6:30 am">6:30 am</asp:ListItem>
-                            <asp:ListItem Value="7:00 am">7:00 am</asp:ListItem>
-                            <asp:ListItem Value="7:30 am">7:30 am</asp:ListItem>
-                            <asp:ListItem Value="8:00 am">8:00 am</asp:ListItem>
-                            <asp:ListItem Value="8:30 am">8:30 am</asp:ListItem>
-                            <asp:ListItem Value="9:00 am">9:00 am</asp:ListItem>
-                            <asp:ListItem Value="9:30 am">9:30 am</asp:ListItem>
-                            <asp:ListItem Value="10:00 am">10:00 am</asp:ListItem>
-                            <asp:ListItem Value="10:30 am">10:30 am</asp:ListItem>
-                            <asp:ListItem Value="11:00 am">11:00 am</asp:ListItem>
-                            <asp:ListItem Value="11:30 am">11:30 am</asp:ListItem>
-                            <asp:ListItem Value="12:00 pm">12:00 pm</asp:ListItem>
-                            <asp:ListItem Value="12:30 pm">12:30 pm</asp:ListItem>
-                            <asp:ListItem Value="1:00 pm">1:00 pm</asp:ListItem>
-                            <asp:ListItem Value="1:30 pm">1:30 pm</asp:ListItem>
-                            <asp:ListItem Value="2:00 pm">2:00 pm</asp:ListItem>
-                            <asp:ListItem Value="2:30 pm">2:30 pm</asp:ListItem>
-                            <asp:ListItem Value="3:00 pm">3:00 pm</asp:ListItem>
-                            <asp:ListItem Value="3:30 pm">3:30 pm</asp:ListItem>
-                            <asp:ListItem Value="4:00 pm">4:00 pm</asp:ListItem>
-                            <asp:ListItem Value="4:30 pm">4:30 pm</asp:ListItem>
-                            <asp:ListItem Value="5:00 pm">5:00 pm</asp:ListItem>
-                            <asp:ListItem Value="5:30 pm">5:30 pm</asp:ListItem>
-                            <asp:ListItem Value="6:00 pm">6:00 pm</asp:ListItem>
-                            <asp:ListItem Value="6:30 pm">6:30 pm</asp:ListItem>
-                            <asp:ListItem Value="7:00 pm">7:00 pm</asp:ListItem>
-                            <asp:ListItem Value="7:30 pm">7:30 pm</asp:ListItem>
-                            <asp:ListItem Value="8:00 pm">8:00 pm</asp:ListItem>
-                            <asp:ListItem Value="8:30 pm">8:30 pm</asp:ListItem>
-                            <asp:ListItem Value="9:00 pm">9:00 pm</asp:ListItem>
-                            <asp:ListItem Value="9:30 pm">9:30 pm</asp:ListItem>
-                            <asp:ListItem Value="10:00 pm">10:00 pm</asp:ListItem>
-                            <asp:ListItem Value="10:30 pm">10:30 pm</asp:ListItem>
-                            <asp:ListItem Value="11:00 pm">11:00 pm</asp:ListItem>
-                            <asp:ListItem Value="11:30 pm">11:30 pm</asp:ListItem>
-                        </asp:DropDownList>
-	                </div>
-                </div>
-
-                <div class="form-group row">
-	                <label for="colFormLabel" class="col-sm-5 col-form-label">Invoice Number:</label>
-	                <div class="col-sm-7">
-                        <asp:TextBox ID="txtInvoice" CssClass="form-control" runat="server" placeholder="(optional)" ></asp:TextBox>
-	                </div>
-                </div>
-
-                <div class="form-group row">
-	                <label for="colFormLabel" class="col-sm-5 col-form-label">Invoice Date:</label>
-	                <div class="col-sm-7">
-                        <asp:TextBox ID="txtDate" CssClass="tinydatepicker-init form-control" runat="server" placeholder="(optional)" ></asp:TextBox>
-	                </div>
-                </div>
-
-                <div class="form-group row">
-	                <label for="colFormLabel" class="col-sm-5 col-form-label">Reference:</label>
-	                <div class="col-sm-7">
-                        <asp:TextBox ID="txtReference" CssClass="form-control" runat="server" placeholder="(optional)" ></asp:TextBox>
-	                </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="tra_mid">
-            
-        </div>
-
-        <div class="tra_bottom">
-            <div class="tra_bottom_action">
-                <asp:UpdatePanel runat="server">
-                <ContentTemplate>
-                    <div id="divInvoiceID" runat="server" class="txtBankInvoiceBox">
-                        <span class="tra_btm_totalLbl">Bank Invoice ID:</span>
-                        <div class="input-group">
-                            <asp:TextBox ID="txtBankInvoiceID" runat="server" CssClass="form-control txtBankInvoiceID" placeholder="Invoice ID"></asp:TextBox> 
+                        <div class="form-group row">
+	                        <label for="colFormLabel" class="col-sm-2 col-form-label">Completion:</label>
+	                        <div class="col-sm-10">
+                                <asp:DropDownList ID="cboSpeed" runat="server" CssClass="form-control" Enabled="False" AutoPostBack="True" ClientIDMode="Static">
+                                    <asp:ListItem Value="0">Normal</asp:ListItem>
+                                    <asp:ListItem Value="1">Fast</asp:ListItem>
+                                    <asp:ListItem Value="2">Very Fast</asp:ListItem>
+                                    <asp:ListItem Value="3">Urgent</asp:ListItem>
+                                </asp:DropDownList>
+	                        </div>
                         </div>
                     </div>
-
-                    <span class="tra_btm_totalLbl">Total Amount:</span>
-                    <div class="input-group">
-                        <div class="input-group-prepend">
-                            <div class="input-group-text">$</div>
-                        </div>
-                        <asp:TextBox ID="txtAmount" type="number" runat="server" CssClass="form-control txtAmount" onkeyup="enterTotalAmount(this)" onchange="enterTotalAmount(this)" Enabled="False" placeholder="Amount"></asp:TextBox> 
-                    </div>
-                    <span id="maxTotalAmountLbl" runat="server" class="d-block text-center" style="position: relative; top: -11px; font-size: 12px; font-style: italic;">Maximum allowed total amount = <strong>2BTC</strong></span>
                 </ContentTemplate>
                 </asp:UpdatePanel>
+                <div class="tra_b1">
+                    <div class="form-group row">
+	                    <label for="colFormLabel" class="col-sm-5 col-form-label">Frequency:</label>
+	                    <div class="col-sm-7">
+                            <asp:UpdatePanel runat="server">
+                            <ContentTemplate >
+                                <asp:DropDownList ID="cboFrequency" cssClass="form-control" runat="server" onchange="freqFields()">
+                                    <asp:ListItem Value="0">Single Transfer</asp:ListItem>
+                                    <asp:ListItem Value="1">Daily</asp:ListItem>
+                                    <asp:ListItem Value="2">Weekly</asp:ListItem>
+                                    <asp:ListItem Value="3">Monthly</asp:ListItem>
+                                </asp:DropDownList>
+                            </ContentTemplate>
+                            </asp:UpdatePanel>
+	                    </div>
+                    </div>
 
-                <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow" onclick="saveTransfer()">Initiate Transfer</button>
-                <span class="tra_btm_estTransComp">Estimated Transfer Completion: <asp:Label ID="lblTransferComplete" runat="server" Text="n/a" CssClass="lblTransferComplete badge badge-secondary"></asp:Label></span>
+                    <div class="form-group row">
+	                    <label for="colFormLabel" class="col-sm-5 col-form-label">Payment date:</label>
+	                    <div class="col-sm-7 tra_payDateWrp">
+                            <asp:TextBox ID="cboPayDate" CssClass="tinydatepicker-init form-control" runat="server" placeholder="Today" ></asp:TextBox>
+                            <asp:DropDownList ID="cboPayTime" CssClass="form-control" runat="server" placeholder="Time" >
+                                <asp:ListItem Value="" class="d-none">Anytime</asp:ListItem>
+                                <asp:ListItem Value="">Anytime</asp:ListItem>
+                                <asp:ListItem Value="12:00 am">12:00 am</asp:ListItem>
+                                <asp:ListItem Value="12:30 am">12:30 am</asp:ListItem>
+                                <asp:ListItem Value="1:00 am">1:00 am</asp:ListItem>
+                                <asp:ListItem Value="1:30 am">1:30 am</asp:ListItem>
+                                <asp:ListItem Value="2:00 am">2:00 am</asp:ListItem>
+                                <asp:ListItem Value="2:30 am">2:30 am</asp:ListItem>
+                                <asp:ListItem Value="3:00 am">3:00 am</asp:ListItem>
+                                <asp:ListItem Value="3:30 am">3:30 am</asp:ListItem>
+                                <asp:ListItem Value="4:00 am">4:00 am</asp:ListItem>
+                                <asp:ListItem Value="4:30 am">4:30 am</asp:ListItem>
+                                <asp:ListItem Value="5:00 am">5:00 am</asp:ListItem>
+                                <asp:ListItem Value="5:30 am">5:30 am</asp:ListItem>
+                                <asp:ListItem Value="6:00 am">6:00 am</asp:ListItem>
+                                <asp:ListItem Value="6:30 am">6:30 am</asp:ListItem>
+                                <asp:ListItem Value="7:00 am">7:00 am</asp:ListItem>
+                                <asp:ListItem Value="7:30 am">7:30 am</asp:ListItem>
+                                <asp:ListItem Value="8:00 am">8:00 am</asp:ListItem>
+                                <asp:ListItem Value="8:30 am">8:30 am</asp:ListItem>
+                                <asp:ListItem Value="9:00 am">9:00 am</asp:ListItem>
+                                <asp:ListItem Value="9:30 am">9:30 am</asp:ListItem>
+                                <asp:ListItem Value="10:00 am">10:00 am</asp:ListItem>
+                                <asp:ListItem Value="10:30 am">10:30 am</asp:ListItem>
+                                <asp:ListItem Value="11:00 am">11:00 am</asp:ListItem>
+                                <asp:ListItem Value="11:30 am">11:30 am</asp:ListItem>
+                                <asp:ListItem Value="12:00 pm">12:00 pm</asp:ListItem>
+                                <asp:ListItem Value="12:30 pm">12:30 pm</asp:ListItem>
+                                <asp:ListItem Value="1:00 pm">1:00 pm</asp:ListItem>
+                                <asp:ListItem Value="1:30 pm">1:30 pm</asp:ListItem>
+                                <asp:ListItem Value="2:00 pm">2:00 pm</asp:ListItem>
+                                <asp:ListItem Value="2:30 pm">2:30 pm</asp:ListItem>
+                                <asp:ListItem Value="3:00 pm">3:00 pm</asp:ListItem>
+                                <asp:ListItem Value="3:30 pm">3:30 pm</asp:ListItem>
+                                <asp:ListItem Value="4:00 pm">4:00 pm</asp:ListItem>
+                                <asp:ListItem Value="4:30 pm">4:30 pm</asp:ListItem>
+                                <asp:ListItem Value="5:00 pm">5:00 pm</asp:ListItem>
+                                <asp:ListItem Value="5:30 pm">5:30 pm</asp:ListItem>
+                                <asp:ListItem Value="6:00 pm">6:00 pm</asp:ListItem>
+                                <asp:ListItem Value="6:30 pm">6:30 pm</asp:ListItem>
+                                <asp:ListItem Value="7:00 pm">7:00 pm</asp:ListItem>
+                                <asp:ListItem Value="7:30 pm">7:30 pm</asp:ListItem>
+                                <asp:ListItem Value="8:00 pm">8:00 pm</asp:ListItem>
+                                <asp:ListItem Value="8:30 pm">8:30 pm</asp:ListItem>
+                                <asp:ListItem Value="9:00 pm">9:00 pm</asp:ListItem>
+                                <asp:ListItem Value="9:30 pm">9:30 pm</asp:ListItem>
+                                <asp:ListItem Value="10:00 pm">10:00 pm</asp:ListItem>
+                                <asp:ListItem Value="10:30 pm">10:30 pm</asp:ListItem>
+                                <asp:ListItem Value="11:00 pm">11:00 pm</asp:ListItem>
+                                <asp:ListItem Value="11:30 pm">11:30 pm</asp:ListItem>
+                            </asp:DropDownList>
+	                    </div>
+                    </div>
+
+                    <div class="form-group row">
+	                    <label for="colFormLabel" class="col-sm-5 col-form-label">Invoice Number:</label>
+	                    <div class="col-sm-7">
+                            <asp:TextBox ID="txtInvoice" CssClass="form-control" runat="server" placeholder="(optional)" ></asp:TextBox>
+	                    </div>
+                    </div>
+
+                    <div class="form-group row">
+	                    <label for="colFormLabel" class="col-sm-5 col-form-label">Invoice Date:</label>
+	                    <div class="col-sm-7">
+                            <asp:TextBox ID="txtDate" CssClass="tinydatepicker-init form-control" runat="server" placeholder="(optional)" ></asp:TextBox>
+	                    </div>
+                    </div>
+
+                    <div class="form-group row">
+	                    <label for="colFormLabel" class="col-sm-5 col-form-label">Reference:</label>
+	                    <div class="col-sm-7">
+                            <asp:TextBox ID="txtReference" CssClass="form-control" runat="server" placeholder="(optional)" ></asp:TextBox>
+	                    </div>
+                    </div>
+                </div>
             </div>
+
+            <div class="tra_mid">
+            
+            </div>
+
+            <div class="tra_bottom">
+                <div class="tra_bottom_action">
+                    <asp:UpdatePanel runat="server">
+                    <ContentTemplate>
+                        <div id="divInvoiceID" runat="server" class="txtBankInvoiceBox">
+                            <span class="tra_btm_totalLbl">Bank Invoice ID:</span>
+                            <div class="input-group">
+                                <asp:TextBox ID="txtBankInvoiceID" runat="server" CssClass="form-control txtBankInvoiceID" placeholder="Invoice ID"></asp:TextBox> 
+                            </div>
+                        </div>
+
+                        <span class="tra_btm_totalLbl">Total Amount:</span>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <div class="input-group-text">$</div>
+                            </div>
+                            <asp:TextBox ID="txtAmount" type="number" runat="server" CssClass="form-control txtAmount" onkeyup="enterTotalAmount(this)" onchange="enterTotalAmount(this)" Enabled="False" placeholder="Amount"></asp:TextBox> 
+                        </div>
+                        <span id="maxTotalAmountLbl" runat="server" class="d-block text-center" style="position: relative; top: -11px; font-size: 12px; font-style: italic;">Maximum allowed total amount = <strong>2BTC</strong></span>
+                    </ContentTemplate>
+                    </asp:UpdatePanel>
+
+                    <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow" onclick="saveTransfer()">Initiate Transfer</button>
+                    <span class="tra_btm_estTransComp">Estimated Transfer Completion: <asp:Label ID="lblTransferComplete" runat="server" Text="n/a" CssClass="lblTransferComplete badge badge-secondary"></asp:Label></span>
+                </div>
+            </div>
+
         </div>
-
     </div>
-
     <script>
         var loading = document.querySelector(".loadingAnimation");
 
@@ -533,6 +532,20 @@
             }
         }
 
+        function payeeToggle(f) {
+            head.ready(["jquery"], function () {
+                $(".payee_toggle a").removeClass("active");
+                if (f == 0) {
+                    $(".recentVendors_wrp").show();
+                    $("#payeeTogAll").addClass("active");
+                } else if (f == 1) {
+                    $(".recentVendors_wrp").hide();
+                    $(".recentVendors_wrp.recent").show();
+                    $("#payeeTogRec").addClass("active");
+                } else {
+                }
+            });
+        }
 
     </script>
 </asp:Content>

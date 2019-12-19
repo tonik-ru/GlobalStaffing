@@ -1,27 +1,28 @@
 ﻿<%@ Page Title="Payees" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Profiles.aspx.vb" Inherits="GlobalStaffing.Profiles" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-    <div Class="grid_regular borderRadius shadow-normal">
+    <div class="container page_main">
+        <div Class="grid_regular borderRadius shadow-normal">
 
-        <div class="title-withbtn">
-            <%If Page.RouteData.Values("type") IsNot Nothing AndAlso Page.RouteData.Values("type").ToString.ToLower = "vendor" Then %>
-            <h2>Payees</h2>
-            <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 980);" data-title="Add a Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Payee</a>
-            <%ElseIf Page.RouteData.Values("type") IsNot Nothing AndAlso Page.RouteData.Values("type").ToString.ToLower = "income" Then %>
-            <h2>Customers</h2>
-            <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 600);" data-title="Add a Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Customer</a>
-            <%End if %>
+            <div class="title-withbtn">
+                <%If Page.RouteData.Values("type") IsNot Nothing AndAlso Page.RouteData.Values("type").ToString.ToLower = "vendor" Then %>
+                <h2>Payees</h2>
+                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 980);" data-title="Add a Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Payee</a>
+                <%ElseIf Page.RouteData.Values("type") IsNot Nothing AndAlso Page.RouteData.Values("type").ToString.ToLower = "income" Then %>
+                <h2>Customers</h2>
+                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 600);" data-title="Add a Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Customer</a>
+                <%End if %>
+            </div>
+
+            <div class="recSearchWrp">
+                <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('profilesTable')" onpaste="searchTable('profilesTable')" placeholder="Search...">
+            </div>
+
+            <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
+
         </div>
-
-        <div class="recSearchWrp">
-            <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-            <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('profilesTable')" onpaste="searchTable('profilesTable')" placeholder="Search...">
-        </div>
-
-        <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
-
     </div>
-
     <script>
         function prefillName(cbo) {
             if (document.getElementById("txtName").value == '' && cbo.options[cbo.selectedIndex].value != 'new')

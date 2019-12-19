@@ -2,10 +2,6 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="content_title wMod">
-        <h2><%: Title %></h2>
-        <span class="wModWrp"><span class="addTtl">Available:</span><b><%=availableFunds.ToString.Replace("(", "").Replace(")", "") %></b> (<%=walletFunds %>) <a id="lnkMissingRecords" runat="server" href="javascript:void(0)" class="badge small" onclick="missingTransactions()">Missing Records</a></span>
-    </div>
 
     <asp:UpdatePanel ID="updTransaction" runat="server">
     <ContentTemplate>
@@ -20,88 +16,99 @@
         <asp:HiddenField ID="hTransactionID" runat="server" EnableViewState="False" />
         <asp:HiddenField ID="hInvoiceType" runat="server" EnableViewState="False" />
         
-        <div class="switch_tabs_component">
-            <div class="switch_tabs">
-                <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_debit">Credit/Debits</a>
-                <a class="switch_tab <%=If(hTabActive.Value = "Schedule", "active", "")%>" data-id="sw_schedule">Scheduled</a>
-            </div>
-
-            <div class="switch_tabs_content">
-                <div id="sw_schedule" class="switch_tab_box <%=If(hTabActive.Value = "Schedule", "active", "")%>">
-                    <div class="row tight scheduleBoxWrp">
-                        <div class="col col-sm-4">
-                            <div class="form-group">
-                                <label for="exampleInputEmail1">From:</label>
-                                <asp:TextBox ID="txtScheduleFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox>
-                            </div>
-                        </div>
-                        <div class="col col-sm-4">
-                            <div class="form-group">
-                                <label for="exampleInputEmail1">To:</label>
-                                <asp:TextBox ID="txtScheduleToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox>
-                            </div>
-                        </div>
-                        <div class="col col-sm-4">
-                            <div class="form-group">
-                                <label for="exampleInputEmail1">Recipient:</label>
-                                <asp:DropDownList ID="choScheduleProfile" runat="server" class="form-control"></asp:DropDownList>
-                            </div>
-                        </div>
-                    </div>
-
-                    <button type="button" value="Search" onclick="search(1);" class="btn btn-primary round btn-lg btn-glow trans_acBtn">Search</button>
-                    <div id="divResultScheduled" class="trans_results"></div>
+        <div class="page_top_wTabs">
+            <div class="container">
+                <div class="content_title wMod">
+                    <h2><%: Title %></h2>
+                    <span class="wModWrp"><span class="addTtl">Available:</span><b><%=availableFunds.ToString.Replace("(", "").Replace(")", "") %></b> (<%=walletFunds %>) <a id="lnkMissingRecords" runat="server" href="javascript:void(0)" class="badge small" onclick="missingTransactions()">Missing Records</a></span>
                 </div>
+                <div class="switch_tabs">
+                    <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_debit">Credit/Debits</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "Schedule", "active", "")%>" data-id="sw_schedule">Scheduled</a>
+                </div>
+            </div>
+        </div>
 
-                <div id="sw_debit" class="switch_tab_box <%=If(hTabActive.Value = "Debit", "active", "")%>">
-                    <div class="row tight scheduleBoxWrp">
-                        <div class="col col-sm-3">
-                            <div class="form-group">
-                                <label for="exampleInputEmail1">Type:</label>
-                                <asp:DropDownList ID="cboType" runat="server" CssClass="form-control" ></asp:DropDownList>
+        <div class="container page_main">
+            <div class="switch_tabs_component">
+
+                <div class="switch_tabs_content">
+                    <div id="sw_schedule" class="switch_tab_box <%=If(hTabActive.Value = "Schedule", "active", "")%>">
+                        <div class="row tight scheduleBoxWrp">
+                            <div class="col col-sm-4">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">From:</label>
+                                    <asp:TextBox ID="txtScheduleFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox>
+                                </div>
+                            </div>
+                            <div class="col col-sm-4">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">To:</label>
+                                    <asp:TextBox ID="txtScheduleToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox>
+                                </div>
+                            </div>
+                            <div class="col col-sm-4">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">Recipient:</label>
+                                    <asp:DropDownList ID="choScheduleProfile" runat="server" class="form-control"></asp:DropDownList>
+                                </div>
                             </div>
                         </div>
-                        <div class="col col-sm-3">
-                            <div class="form-group">
-                                <label for="exampleInputEmail1">From:</label>
-                                <asp:TextBox ID="txtFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox>
-                            </div>
-                        </div>
-                        <div class="col col-sm-3">
-                            <div class="form-group">
-                                <label for="exampleInputEmail1">To:</label>
-                                <asp:TextBox ID="txtToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox>
-                            </div>
-                        </div>
-                        <div class="col col-sm-3">
-                            <div class="form-group">
-                                <label for="exampleInputEmail1">ID:</label>
-                                <asp:TextBox ID="txtID" runat="server" CssClass="form-control" placeholder="Transaction ID" autocomplete="off" TextMode="Number"></asp:TextBox>
-                            </div>
-                        </div>
+
+                        <button type="button" value="Search" onclick="search(1);" class="btn btn-primary round btn-lg btn-glow trans_acBtn">Search</button>
+                        <div id="divResultScheduled" class="trans_results"></div>
                     </div>
-                    <div class="row tight scheduleBoxWrp">
-                        <div class="col col-sm-3">
-                            <div class="form-group">
-                                <label for="exampleInputEmail1">Vendor:</label>
-                                <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control" ></asp:DropDownList>
+
+                    <div id="sw_debit" class="switch_tab_box <%=If(hTabActive.Value = "Debit", "active", "")%>">
+                        <div class="row tight scheduleBoxWrp">
+                            <div class="col col-sm-3">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">Type:</label>
+                                    <asp:DropDownList ID="cboType" runat="server" CssClass="form-control" ></asp:DropDownList>
+                                </div>
+                            </div>
+                            <div class="col col-sm-3">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">From:</label>
+                                    <asp:TextBox ID="txtFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox>
+                                </div>
+                            </div>
+                            <div class="col col-sm-3">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">To:</label>
+                                    <asp:TextBox ID="txtToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox>
+                                </div>
+                            </div>
+                            <div class="col col-sm-3">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">ID:</label>
+                                    <asp:TextBox ID="txtID" runat="server" CssClass="form-control" placeholder="Transaction ID" autocomplete="off" TextMode="Number"></asp:TextBox>
+                                </div>
                             </div>
                         </div>
-                        <div class="col col-sm-3">
-                            <div class="form-group">
-                                <label for="exampleInputEmail1">Status:</label>
-                                <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control" ></asp:DropDownList>
+                        <div class="row tight scheduleBoxWrp">
+                            <div class="col col-sm-3">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">Vendor:</label>
+                                    <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control" ></asp:DropDownList>
+                                </div>
+                            </div>
+                            <div class="col col-sm-3">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">Status:</label>
+                                    <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control" ></asp:DropDownList>
+                                </div>
+                            </div>
+                            <div class="col col-sm-3">
+                                <div class="form-group">
+                                    <label for="exampleInputEmail1">Invoice:</label>
+                                    <asp:DropDownList ID="cboInvoice" runat="server" CssClass="form-control" ></asp:DropDownList>
+                                </div>
                             </div>
                         </div>
-                        <div class="col col-sm-3">
-                            <div class="form-group">
-                                <label for="exampleInputEmail1">Invoice:</label>
-                                <asp:DropDownList ID="cboInvoice" runat="server" CssClass="form-control" ></asp:DropDownList>
-                            </div>
-                        </div>
+                        <button type="button" value="Search" onclick="search(2);" class="btn btn-primary round btn-lg btn-glow trans_acBtn">Search</button>
+                        <div id="divResultDebit" class="trans_results"></div>    
                     </div>
-                    <button type="button" value="Search" onclick="search(2);" class="btn btn-primary round btn-lg btn-glow trans_acBtn">Search</button>
-                    <div id="divResultDebit" class="trans_results"></div>    
                 </div>
             </div>
         </div>

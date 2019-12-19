@@ -44,10 +44,6 @@
 
     </script>
 
-    <div class="content_title wMod">
-        <div style="float:right;clear:none; font-size:12px;">ID: <%= CustomerID %></div>
-        <h2><%: Title %></h2>
-    </div>
 
     <asp:UpdatePanel ID="updUsers" runat="server">
     <ContentTemplate>
@@ -56,135 +52,151 @@
         <asp:HiddenField ID="hActionValue2" runat="server" />
         <asp:HiddenField ID="hRedirect" runat="server" />
 
-        <div class="content_title">
-            <h4>Quickbooks Info</h4>
+        <div class="page_top_wTabs">
+            <div class="container">
+                <div class="content_title wMod">
+                    <div style="float:right;clear:none; font-size:12px;">ID: <%= CustomerID %></div>
+                    <h2><%: Title %></h2>
+                </div>
+                <div class="switch_tabs">
+                    <a class="switch_tab active" data-id="qb">QuickBooks</a>
+                    <a class="switch_tab" data-id="cus">Customer</a>
+                </div>
+            </div>
         </div>
 
-        <div class="form_regular fl cb borderRadius shadow-normal">     
-            <%If HasPublicInvoice Then %>
-            <div class="form-group">
-                <label for="txtCompanyPublic">Accounting Company Public ID:</label>
-                <br />
-                <asp:TextBox ID="txtCompanyPublic" runat="server" style="width:33%;display:inline;" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
-                <asp:TextBox ID="txtProxyPublic" runat="server" style="width:66%;display:inline;" CssClass="form-control" placeholder='Proxy'></asp:TextBox> 
-                <%If txtCompanyPublic.Text = "" Then  %>
-                <button id="butPublicToken" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
-                <%else %>
-                <button id="butPublicToken2" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">Refresh Token</button>
-                <button id="butPublicIncome" type="button" onclick="newIncomeCategory(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">New Income Category</button>
-                <%End if %>
-            </div>
-            <hr>
-            <%End if%>
-            <div class="form-group">
-                <label for="txtCompanyPrivate">Accounting Company <%if HasPublicInvoice Then %>Private <%end if%>ID:</label>
-                <br />
-                <asp:TextBox ID="txtCompanyPrivate" runat="server" style="width:33%;display:inline;" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
-                <asp:TextBox ID="txtProxyPrivate" runat="server" style="width:66%;display:inline;" CssClass="form-control" placeholder='Proxy'></asp:TextBox> 
-                <%If txtCompanyPrivate.Text = "" Then  %>
-                <button id="butPrivateToken" type="button" onclick="getQBURL(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
-                <%else %>
-                <button id="butPrivateToken2" type="button" onclick="getQBURL(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">Refresh Token</button>
-                <button id="butPrivateIncome" type="button" onclick="newIncomeCategory(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">New Income Category</button>
-                <%End if %>
-            </div>
-            <hr>
-            <a href="javascript:void(qbReset())" class="btn btn-primary black wire">Reset QuickBooks Cache</a>
-        </div>
+        <div class="container page_main">
+            <div class="switch_tabs_component">
+                <div class="switch_tabs_content">
+                    <div id="qb" class="switch_tab_box active">
+                        <div class="form_regular fl cb borderRadius shadow-normal">     
+                            <h5 class="mb-4">Quickbooks Info</h5>
+                            <%If HasPublicInvoice Then %>
+                            <div class="form-group">
+                                <label for="txtCompanyPublic">Accounting Company Public ID:</label>
+                                <br />
+                                <asp:TextBox ID="txtCompanyPublic" runat="server" style="width:33%;display:inline;" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
+                                <asp:TextBox ID="txtProxyPublic" runat="server" style="width:66%;display:inline;" CssClass="form-control" placeholder='Proxy'></asp:TextBox> 
+                                <%If txtCompanyPublic.Text = "" Then  %>
+                                <button id="butPublicToken" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
+                                <%else %>
+                                <button id="butPublicToken2" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">Refresh Token</button>
+                                <button id="butPublicIncome" type="button" onclick="newIncomeCategory(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">New Income Category</button>
+                                <%End if %>
+                            </div>
+                            <hr>
+                            <%End if%>
+                            <div class="form-group">
+                                <label for="txtCompanyPrivate">Accounting Company <%if HasPublicInvoice Then %>Private <%end if%>ID:</label>
+                                <br />
+                                <asp:TextBox ID="txtCompanyPrivate" runat="server" style="width:33%;display:inline;" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
+                                <asp:TextBox ID="txtProxyPrivate" runat="server" style="width:66%;display:inline;" CssClass="form-control" placeholder='Proxy'></asp:TextBox> 
+                                <%If txtCompanyPrivate.Text = "" Then  %>
+                                <button id="butPrivateToken" type="button" onclick="getQBURL(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
+                                <%else %>
+                                <button id="butPrivateToken2" type="button" onclick="getQBURL(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">Refresh Token</button>
+                                <button id="butPrivateIncome" type="button" onclick="newIncomeCategory(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">New Income Category</button>
+                                <%End if %>
+                            </div>
+                            <hr>
+                            <a href="javascript:void(qbReset())" class="btn btn-primary black wire">Reset QuickBooks Cache</a>
+                        </div>
+                    </div>
+                    <div id="cus" class="switch_tab_box">
+                        <div id="divCustomer" runat="server" class="w100">
 
-        <br><br>        
+                            <div class="form_regular fl cb borderRadius shadow-normal">        
+                                <h5 class="mb-4">Customer Info</h5>
+                                <div class="form-group">
+                                    <label for="txtTempWallet">Temporary Wallet:</label>
+                                    <asp:TextBox ID="txtTempWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <div class="form-group">
+                                    <label for="txtTempWalletPrivateKey">Temporary Wallet Private Key:</label>
+                                    <asp:TextBox ID="txtTempWalletPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <hr /><br />
+                                <div class="form-group">
+                                    <label for="txtWallet">Balance Wallet:</label>
+                                    <asp:TextBox ID="txtWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <div class="form-group">
+                                    <label for="txtPrivateKey">Balance Wallet Private Key:</label>
+                                    <asp:TextBox ID="txtPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <hr /><br />
+                                <div class="form-group">
+                                    <label for="txtRefundWallet">Refund Wallet:</label>
+                                    <asp:TextBox ID="txtRefundWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <div class="form-group">
+                                    <label for="txtRefundWalletPrivateKey">Refund Wallet Private Key:</label>
+                                    <asp:TextBox ID="txtRefundWalletPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <hr /><br />
+                                <div class="form-group">
+                                    <label for="txtServiceWallet">Service Wallet:</label>
+                                    <asp:TextBox ID="txtServiceWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <div class="form-group">
+                                    <label for="txtServiceFee">Service Fee %:</label>
+                                    <asp:TextBox ID="txtServiceFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <div class="form-group">
+                                    <label for="txtTaxFee">Tax Fee %:</label>
+                                    <asp:TextBox ID="txtTaxFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <div class="form-group">
+                                    <label for="txtExchangeFee">Exchange Fee %:</label>
+                                    <asp:TextBox ID="txtExchangeFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <hr /><br />
+                                <div class="form-group">
+                                    <label for="txtSignerName">Signer Name:</label>
+                                    <asp:TextBox ID="txtSignerName" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <div class="form-group">
+                                    <label for="txtSignerEmail">Signer Email:</label>
+                                    <asp:TextBox ID="txtSignerEmail" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <div class="form-group">
+                                    <asp:CheckBox runat="server" id="chkOutgoinAgreement" Text ="&nbsp;Outgoing Agreements" />
+
+                                </div>
+                                <hr /><br />
+                                <div class="form-group">
+                                    <label for="txtAPIkey">Coinbase API key:</label>
+                                    <asp:TextBox ID="txtAPIkey" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <div class="form-group">
+                                    <label for="txtSecret">Coinbase Secret key:</label>
+                                    <asp:TextBox ID="txtSecret" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <div class="form-group">
+                                    <label for="txtProxy">Coinbase Proxy:</label>
+                                    <asp:TextBox ID="txtProxy" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <hr /><br />
+                                <div class="form-group">
+                                    <label for="txtExhangeAPIKey">Binance API key:</label>
+                                    <asp:TextBox ID="txtExchangeAPIKey" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <div class="form-group">
+                                    <label for="txtExchangeSecret">Binance Secret key:</label>
+                                    <asp:TextBox ID="txtExchangeSecret" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <div class="form-group">
+                                    <label for="txtExchangeProxy">Binance Proxy:</label>
+                                    <asp:TextBox ID="txtExchangeProxy" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
         
-        <div id="divCustomer" runat="server" class="w100">
-            <div class="content_title">
-                <h4>Customer Info</h4>
-            </div>
-
-            <div class="form_regular fl cb borderRadius shadow-normal">        
-                <div class="form-group">
-                    <label for="txtTempWallet">Temporary Wallet:</label>
-                    <asp:TextBox ID="txtTempWallet" runat="server" CssClass="form-control"></asp:TextBox>
-                </div>
-                <div class="form-group">
-                    <label for="txtTempWalletPrivateKey">Temporary Wallet Private Key:</label>
-                    <asp:TextBox ID="txtTempWalletPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
-                </div>
-                <hr /><br />
-                <div class="form-group">
-                    <label for="txtWallet">Balance Wallet:</label>
-                    <asp:TextBox ID="txtWallet" runat="server" CssClass="form-control"></asp:TextBox>
-                </div>
-                <div class="form-group">
-                    <label for="txtPrivateKey">Balance Wallet Private Key:</label>
-                    <asp:TextBox ID="txtPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
-                </div>
-                <hr /><br />
-                <div class="form-group">
-                    <label for="txtRefundWallet">Refund Wallet:</label>
-                    <asp:TextBox ID="txtRefundWallet" runat="server" CssClass="form-control"></asp:TextBox>
-                </div>
-                <div class="form-group">
-                    <label for="txtRefundWalletPrivateKey">Refund Wallet Private Key:</label>
-                    <asp:TextBox ID="txtRefundWalletPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
-                </div>
-                <hr /><br />
-                <div class="form-group">
-                    <label for="txtServiceWallet">Service Wallet:</label>
-                    <asp:TextBox ID="txtServiceWallet" runat="server" CssClass="form-control"></asp:TextBox>
-                </div>
-                <div class="form-group">
-                    <label for="txtServiceFee">Service Fee %:</label>
-                    <asp:TextBox ID="txtServiceFee" runat="server" CssClass="form-control"></asp:TextBox>
-                </div>
-                <div class="form-group">
-                    <label for="txtTaxFee">Tax Fee %:</label>
-                    <asp:TextBox ID="txtTaxFee" runat="server" CssClass="form-control"></asp:TextBox>
-                </div>
-                <div class="form-group">
-                    <label for="txtExchangeFee">Exchange Fee %:</label>
-                    <asp:TextBox ID="txtExchangeFee" runat="server" CssClass="form-control"></asp:TextBox>
-                </div>
-                <hr /><br />
-                <div class="form-group">
-                    <label for="txtSignerName">Signer Name:</label>
-                    <asp:TextBox ID="txtSignerName" runat="server" CssClass="form-control"></asp:TextBox>
-                </div>
-                <div class="form-group">
-                    <label for="txtSignerEmail">Signer Email:</label>
-                    <asp:TextBox ID="txtSignerEmail" runat="server" CssClass="form-control"></asp:TextBox>
-                </div>
-                <div class="form-group">
-                    <asp:CheckBox runat="server" id="chkOutgoinAgreement" Text ="&nbsp;Outgoing Agreements" />
-
-                </div>
-                <hr /><br />
-                <div class="form-group">
-                    <label for="txtAPIkey">Coinbase API key:</label>
-                    <asp:TextBox ID="txtAPIkey" runat="server" CssClass="form-control"></asp:TextBox>
-                </div>
-                <div class="form-group">
-                    <label for="txtSecret">Coinbase Secret key:</label>
-                    <asp:TextBox ID="txtSecret" runat="server" CssClass="form-control"></asp:TextBox>
-                </div>
-                <div class="form-group">
-                    <label for="txtProxy">Coinbase Proxy:</label>
-                    <asp:TextBox ID="txtProxy" runat="server" CssClass="form-control"></asp:TextBox>
-                </div>
-                <hr /><br />
-                <div class="form-group">
-                    <label for="txtExhangeAPIKey">Binance API key:</label>
-                    <asp:TextBox ID="txtExchangeAPIKey" runat="server" CssClass="form-control"></asp:TextBox>
-                </div>
-                <div class="form-group">
-                    <label for="txtExchangeSecret">Binance Secret key:</label>
-                    <asp:TextBox ID="txtExchangeSecret" runat="server" CssClass="form-control"></asp:TextBox>
-                </div>
-                <div class="form-group">
-                    <label for="txtExchangeProxy">Binance Proxy:</label>
-                    <asp:TextBox ID="txtExchangeProxy" runat="server" CssClass="form-control"></asp:TextBox>
-                </div>
-                <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary" />
-            </div>
-        </div>
 
 
 

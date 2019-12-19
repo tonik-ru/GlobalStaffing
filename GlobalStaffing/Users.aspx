@@ -45,30 +45,31 @@
 
     </script>
 
-    <div Class="grid_regular borderRadius shadow-normal">
-        <div class="title-withbtn">
-            <h2><%: Title %></h2>
-            <a href="javascript:void(0)" onclick="gridEditRow(this, -1, 0)" data-title="Add User" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add User</a>
+    <div class="container page_main">
+        <div Class="grid_regular borderRadius shadow-normal">
+            <div class="title-withbtn">
+                <h2><%: Title %></h2>
+                <a href="javascript:void(0)" onclick="gridEditRow(this, -1, 0)" data-title="Add User" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add User</a>
+            </div>
+
+            <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
+
         </div>
 
-        <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
-
-    </div>
 
 
-
-    <asp:UpdatePanel ID="updUsers" runat="server">
-    <ContentTemplate>
+        <asp:UpdatePanel ID="updUsers" runat="server">
+        <ContentTemplate>
         
-        <asp:HiddenField ID="hAction" runat="server" />
-        <asp:HiddenField ID="hActionValue" runat="server" />
-        <asp:HiddenField ID="hActionValue2" runat="server" />
+            <asp:HiddenField ID="hAction" runat="server" />
+            <asp:HiddenField ID="hActionValue" runat="server" />
+            <asp:HiddenField ID="hActionValue2" runat="server" />
 
-        <div id="divUsers" runat="server">
-        </div>
+            <div id="divUsers" runat="server">
+            </div>
 
-    </ContentTemplate>
-    </asp:UpdatePanel>
-
+        </ContentTemplate>
+        </asp:UpdatePanel>
+    </div>
 
 </asp:Content>

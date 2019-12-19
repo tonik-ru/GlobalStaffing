@@ -2,9 +2,6 @@
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
 
-    <div class="content_title">
-        <h2><%: Title %></h2>
-    </div>  
     <asp:HiddenField ID="hEarnInterestTerms" Value="Dummy text replace with real's terms..." runat="server" ClientIDMode="Static" />
 
     <asp:UpdatePanel ID="updTransaction" runat="server">
@@ -12,13 +9,22 @@
 
         <asp:HiddenField ID="hTabActive" runat="server" />
 
-        <div class="switch_tabs_component">
-            <div class="switch_tabs">
-                <a class="switch_tab <%=If(hTabActive.Value = "Accounts", "active", "")%>" data-id="sw_Account" href="javascript:void(search(1))">Accounts</a>
-                <a class="switch_tab <%=If(hTabActive.Value = "App", "active", "")%>" data-id="sw_App" href="javascript:void(search(2))">Apps</a>
-                <a class="switch_tab <%=If(hTabActive.Value = "Bank", "active", "")%>" data-id="sw_Bank" href="javascript:void(search(3))">Banks</a>
-            </div>
 
+        <div class="page_top_wTabs">
+            <div class="container">
+                <div class="content_title">
+                    <h2><%: Title %></h2>
+                </div>  
+                <div class="switch_tabs">
+                    <a class="switch_tab <%=If(hTabActive.Value = "Accounts", "active", "")%>" data-id="sw_Account" href="javascript:void(search(1))">Accounts</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "App", "active", "")%>" data-id="sw_App" href="javascript:void(search(2))">Apps</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "Bank", "active", "")%>" data-id="sw_Bank" href="javascript:void(search(3))">Banks</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="container page_main">
+            <div class="switch_tabs_component">
             
                 <div class="switch_tabs_content">
                     <div id="sw_Bank" class="switch_tab_box <%=If(hTabActive.Value = "Bank", "active", "")%>">
@@ -50,7 +56,7 @@
                             <div class="title-withbtn">
                                 <h2>Accounts</h2>
                                 <a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="Add Account" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Account</a>
-<%--                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="walletEdit(this,'accountW-1');" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet</a>
+    <%--                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="walletEdit(this,'accountW-1');" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet</a>
                                 <a href="javascript:void(0)" id="butAddNewAccountC" onclick="gridEditRow(this, 'accountC-1', 0, 600);" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Connector</a>--%>
                             </div>
                             <div class="recSearchWrp">
@@ -61,6 +67,7 @@
                         </div>
                     </div>
                 </div>
+            </div>
         </div>
 
     </ContentTemplate>
@@ -80,13 +87,13 @@
                         loading ? loading.classList.remove("visible") : void 0;
                         if (type == 1) {
                             document.getElementById("divResultAccounts").innerHTML = data;
-                            document.getElementById("divResultAccounts").scrollIntoView({ behavior: 'smooth' });
+                            document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
                         } else if (type == 2) {
                             document.getElementById("divResultApps").innerHTML = data;
-                            document.getElementById("divResultApps").scrollIntoView({ behavior: 'smooth' });
+                            document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
                         } else if (type == 3) {
                             document.getElementById("divResultBanks").innerHTML = data;
-                            document.getElementById("divResultBanks").scrollIntoView({ behavior: 'smooth' });
+                            document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
                         }
                         qTipLoad();
                     },
@@ -306,10 +313,14 @@
 
 
         function accountsEditProp() {
-            var txtAPIkey = document.getElementById("txtAPIkey");
-            var txtSecretKey = document.getElementById("txtSecretKey");
-            var cboBank = document.getElementById("cboBank");
-            var txtProxy = document.getElementById("txtProxy");
+            var cboExchange = document.getElementById("cboExchange");
+            if (cboExchange) {
+                if (cboExchange.value == "5") {
+                    document.getElementById("btnAddBank").classList.remove("d-none");
+                } else {
+                    document.getElementById("btnAddBank").classList.add("d-none");
+                }
+            }
         }
 
         function getProfileBankAccounts(profileID, bankBox, callback) {
@@ -320,6 +331,15 @@
             }
             if (bankBox == null || bankBox == undefined || bankBox == '')
                 bankBox = "cboBank";
+
+            var cboExchange = document.getElementById("cboExchange");
+            if (cboExchange) {
+                if (cboExchange.value == "5") {
+                    document.getElementById("btnAddBank").classList.remove("d-none");
+                } else {
+                    document.getElementById("btnAddBank").classList.add("d-none");
+                }
+            }
 
             if (frm) {
                 head.ready(["jquery"], function () {
@@ -387,16 +407,28 @@
 
         function profileAddBank(x,profileID) {
             var OverlayBox = $(".OverlayBox");
-            $(".OverlayBoxWrapper").addClass("addingBank");
-            $(".overlayBoxTitle").addClass("d-none");
-            OverlayBox.find(".profileAddBankForm").contents().detach().appendTo(".profileBankAccWrp");
-            $(".profileAddBankFormInr").prepend("<h2>New Bank Account</h2>");
-            $(".profileAddBankFormInr").append("<div class='profileNewBankAction'><button id='lnkSave' onclick='profileNewBankSave(" + profileID + ")' class='btn btn-primary'>Save</button> <button class='btn btn-danger' onclick='profileNewBankClose()'>Cancel</button></div>");
+            var frmHTML = OverlayBox.find(".profileAddBankForm").html();
+            //$(".OverlayBoxWrapper").addClass("addingBank");
+            //$(".overlayBoxTitle").addClass("d-none");
+            //OverlayBox.find(".profileAddBankForm").contents().detach().appendTo(".profileBankAccWrp");
+            //$(".profileAddBankFormInr").prepend("<h2>New Bank Account</h2>");
+            //$(".profileAddBankFormInr").append("<div class='profileNewBankAction'><button id='lnkSave' onclick='profileNewBankSave(" + profileID + ")' class='btn btn-primary'>Save</button> <button class='btn btn-danger' onclick='profileNewBankClose()'>Cancel</button></div>");
+
+            overlayBoxInnerPopup(frmHTML + "<div class='profileNewBankAction'><button id='lnkSave' onclick='profileNewBankSave(" + profileID + ")' class='btn btn-primary round btn-wide'>Save</button></div>", "New Bank Account", false, 540 );
+
         }
 
         function profileNewBankSave(profileID) {
             var frm = document.forms['frmEdit'];
             if (frm) {
+
+                /* take form and move it back into frm element */
+                var popupLoading = "<div class='loadingAnimation no-trans popup d-block'></div>";
+                var popup = document.querySelector(".OverlayBoxWrapper");
+                $(popup).append(popupLoading);
+                $("#frmEdit .profileAddBankFormInr").remove();
+                $(".inr_pop_content .profileAddBankFormInr").detach().appendTo("#frmEdit .profileAddBankForm");
+
                 var btn = document.getElementById("lnkSave");
                 btn.setAttribute("disabled", "disabled");
                 btn.innerHTML = 'saving...';
@@ -406,13 +438,15 @@
                         url: window.location.pathname + "?action=wyreBank&id=" + profileID,
                         data: $(document.forms['frmEdit']).serialize(),
                         success: function (data) {
-                            profileNewBankClose();
                             btn.removeAttribute("disabled");
                             btn.innerHTML = "Save";
                             getProfileBankAccounts(profileID)
                         },
                         error: function (data) {
-                            loading ? loading.classList.remove("visible") : void 0;
+                            var form = $("#frmEdit .profileAddBankForm").html();
+                            $(".inr_pop_content").prepend(form);
+                            //$(".inr_pop_content .profileAddBankFormInr").detach().appendTo("#frmEdit .profileAddBankForm");
+                            popup.querySelector(".loadingAnimation").remove();
                             var errorData = JSON.parse(data.responseText);
                             ajaxErrorMulti(errorData, true);
 
@@ -424,14 +458,6 @@
             }
 
 
-        }
-
-        function profileNewBankClose() {
-            $(".OverlayBoxWrapper").removeClass("addingBank");
-            $(".overlayBoxTitle").removeClass("d-none");
-            $(".profileAddBankFormInr").detach().appendTo(".profileAddBankForm");
-            $(".profileAddBankFormInr").find("h2").remove();
-            $(".profileAddBankFormInr").find(".profileNewBankAction").remove();
         }
 
         function showDescriptor() {

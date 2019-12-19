@@ -8,41 +8,42 @@
         <p id="hpLogin" runat="server"><a href="/Login" class="btn btn-primary btn-lg">Login &raquo;</a></p>
     </div>--%>
 
-    <div class="row homeInfoBoxes animated fadeIn">
-        <div class="col-md-4 col">
-            <div class="homeInfoBox">
-                <h2>Getting Started</h2>
-                <p>
-                    Maange Segments
-                </p>
-                <div class="homeInfoBoxBtns">
-                    <a class="btn btn-primary" href="/Recipient">Recipients &raquo;</a>
-                    <a class="btn btn-primary" href="/Profiles">Profiles &raquo;</a>
+    <div class="container page_main">
+        <div class="row homeInfoBoxes animated fadeIn">
+            <div class="col-md-4 col">
+                <div class="homeInfoBox">
+                    <h2>Getting Started</h2>
+                    <p>
+                        Maange Segments
+                    </p>
+                    <div class="homeInfoBoxBtns">
+                        <a class="btn btn-primary" href="/Recipient">Recipients &raquo;</a>
+                        <a class="btn btn-primary" href="/Profiles">Profiles &raquo;</a>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="col-md-4 col">
-            <div class="homeInfoBox">
-                <h2>Projects</h2>
-                <p>
-                    Allocate Budgets
-                </p>
-                <div class="homeInfoBoxBtns">
-                    <a class="btn btn-primary" href="/Transfer">Allocate &raquo;</a>
+            <div class="col-md-4 col">
+                <div class="homeInfoBox">
+                    <h2>Projects</h2>
+                    <p>
+                        Allocate Budgets
+                    </p>
+                    <div class="homeInfoBoxBtns">
+                        <a class="btn btn-primary" href="/Transfer">Allocate &raquo;</a>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="col-md-4 col">
-            <div class="homeInfoBox">
-                <h2>Manage Team</h2>
-                <p>
-                    Assign granual permissions for contractors you work with.
-                </p>
-                <div class="homeInfoBoxBtns">
-                    <a class="btn btn-primary" href="/Users">Users &raquo;</a>
+            <div class="col-md-4 col">
+                <div class="homeInfoBox">
+                    <h2>Manage Team</h2>
+                    <p>
+                        Assign granual permissions for contractors you work with.
+                    </p>
+                    <div class="homeInfoBoxBtns">
+                        <a class="btn btn-primary" href="/Users">Users &raquo;</a>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-
 </asp:Content>

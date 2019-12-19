@@ -1,14 +1,16 @@
 ﻿<%@ Page Title="Proxies" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Proxies.aspx.vb" Inherits="GlobalStaffing.Proxies" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div Class="grid_regular borderRadius shadow-normal">
-        <div class="title-withbtn">
-                <h2><%: Title %></h2>
-                <asp:Button ID="butRefreshList" runat="server" CssClass="btn btn-primary" Text="Refresh List" />
-            </div>
+    <div class="container page_main">
+        <div Class="grid_regular borderRadius shadow-normal">
+            <div class="title-withbtn">
+                    <h2><%: Title %></h2>
+                    <asp:Button ID="butRefreshList" runat="server" CssClass="btn btn-primary" Text="Refresh List" />
+                </div>
 
-        <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
+            <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
 
+        </div>
     </div>
     <script>
         function saveProxy(obj, id, exid, type) {
