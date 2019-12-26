@@ -434,11 +434,11 @@ Public Class GiftCards
                             Dim d As DateTime = CDate(R("createDate")).Add(span)
                             span = d.Subtract(Now)
                             If span.TotalDays >= 1 Then
-                                status &= "<span class='usrGC_time'>ETA:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hours</span>"
+                                status &= "<span class='usrGC_time'>ETA: " & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hours</span>"
                             ElseIf span.TotalHours >= 1 Then
-                                status &= "<span class='usrGC_time'>ETA:" & Math.Floor(span.TotalHours) & " hours " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " minutes</span>"
+                                status &= "<span class='usrGC_time'>ETA: " & Math.Floor(span.TotalHours) & " hours " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " minutes</span>"
                             ElseIf span.TotalMinutes >= 0 Then
-                                status &= "<span class='usrGC_time'>ETA:" & Math.Floor(span.TotalMinutes) & " minutes</span>"
+                                status &= "<span class='usrGC_time'>ETA: " & Math.Floor(span.TotalMinutes) & " minutes</span>"
                             Else
                                 status &= "<span class='usrGC_time'>ETA: EXPIRED</span>"
                             End If

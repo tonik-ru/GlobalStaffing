@@ -1921,31 +1921,31 @@ Public Class SessionBasket
     Public Shared Function ProcessingState(State As GlobalStaffingCrypto.ExchangeTaskState) As String
         Select Case State
             Case GlobalStaffingCrypto.ExchangeTaskState.New
-                Return "<div class='progress'><div Class='progress-bar' style='width:5%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Transfer Started</span>"
+                Return "<div class='progress thin'><div Class='progress-bar' style='width:5%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Transfer Started</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.PreparingIntermediate
-                Return "<div class='progress'><div Class='progress-bar' style='width:10%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Preparing Wallet</span>"
+                Return "<div class='progress thin'><div Class='progress-bar' style='width:10%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Preparing Wallet</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.PreparingDone
-                Return "<div class='progress'><div Class='progress-bar' style='width:15%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Preparing Transfer</span>"
+                Return "<div class='progress thin'><div Class='progress-bar' style='width:15%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Preparing Transfer</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.ReadyForWalletTransfer
-                Return "<div class='progress'><div Class='progress-bar' style='width:20%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Transferring to Wallet</span>"
+                Return "<div class='progress thin'><div Class='progress-bar' style='width:20%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Transferring to Wallet</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWallet
-                Return "<div class='progress'><div Class='progress-bar' style='width:30%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Confirming Transfer</span>"
+                Return "<div class='progress thin'><div Class='progress-bar' style='width:30%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Confirming Transfer</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.MoneySentFromWalletNetConfirmed
-                Return "<div class='progress'><div Class='progress-bar' style='width:40%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Transferring to Exchange</span>"
+                Return "<div class='progress thin'><div Class='progress-bar' style='width:40%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Transferring to Exchange</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToExchange
-                Return "<div class='progress'><div Class='progress-bar' style='width:50%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Exchanging</span>"
+                Return "<div class='progress thin'><div Class='progress-bar' style='width:50%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Exchanging</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDone
-                Return "<div class='progress'><div Class='progress-bar' style='width:60%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Withdrawing from Exchange</span>"
+                Return "<div class='progress thin'><div Class='progress-bar' style='width:60%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Withdrawing from Exchange</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.WitdrawnFromExchange, GlobalStaffingCrypto.ExchangeTaskState.AwaitingConsolidation, GlobalStaffingCrypto.ExchangeTaskState.AwaitingMoneyAtBankWithdrawalExchange
-                Return "<div class='progress'><div Class='progress-bar' style='width:70%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Withdrawing from Exchange</span>"
+                Return "<div class='progress thin'><div Class='progress-bar' style='width:70%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Withdrawing from Exchange</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
-                Return "<div class='progress'><div Class='progress-bar' style='width:80%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Waiting to Withdraw to Bank</span>"
+                Return "<div class='progress thin'><div Class='progress-bar' style='width:80%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Waiting to Withdraw to Bank</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.ExchangeDoneOnBankWithdrawalExchange, GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated
-                Return "<div class='progress'><div Class='progress-bar' style='width:90%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Withdrawing to Bank</span>"
+                Return "<div class='progress thin'><div Class='progress-bar' style='width:90%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Withdrawing to Bank</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.Complete
-                Return "<div class='progress'><div Class='progress-bar' style='width:95%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Completing Transfer</span>"
+                Return "<div class='progress thin'><div Class='progress-bar' style='width:95%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Completing Transfer</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.FinalSendingFromImmediate
-                Return "<div class='progress'><div Class='progress-bar' style='width:95%;'>&nbsp;</div></div> <span style='height: 1rem; font-size: 0.75rem;'>Completing Transfer</span>"
+                Return "<div class='progress thin'><div Class='progress-bar' style='width:95%;'>&nbsp;</div></div> <span class='stat_prog_txt' style='font-size: 11px;display: block;line-height: 12px;'>Completing Transfer</span>"
             Case GlobalStaffingCrypto.ExchangeTaskState.Cancelled
                 Return "Cancelled"
             Case Else
