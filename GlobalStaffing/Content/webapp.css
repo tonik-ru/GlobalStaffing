@@ -641,7 +641,7 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .login_box_wrp.wide { max-width:900px;}
 .login_fields { box-shadow: 0 4px 6px rgba(7, 17, 51, 0.18); }
 .login_fields input.form-control { background: white; padding: 10px; height: 44px; line-height: 44px; font-size: 16px; border: none; margin:0; }
-.login_fields input.form-control.un { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: 1px solid #a0a0a0; }
+.login_fields input.form-control.un { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom:none; margin-bottom:2px; }
 .login_fields input.form-control.pass { border-top-left-radius:0; border-top-right-radius:0; position:relative; top:-1px;}
 .login_pass_note { display: block; color: white; text-align: center; padding: 10px 0; font-size: 13px; font-weight: 600; text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.37); }
 
