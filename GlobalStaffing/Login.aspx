@@ -5,7 +5,7 @@
     <div id="altStylePage_wrp" runat="server">
         <a id="gsLogo" runat="server" href="~/" class="gs-logo-login db text-center"><img src="/gs-logo-black.png" /></a>
 
-        <div runat="server" id="divError">
+        <div runat="server" id="divError" class="divError">
         </div>
 
         <asp:MultiView ID="mvLogin" runat="server">

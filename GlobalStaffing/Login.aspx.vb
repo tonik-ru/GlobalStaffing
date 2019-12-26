@@ -20,26 +20,34 @@ Public Class Login
                 If Request.QueryString("authonticate") = "1" Then
                     RenderCode(SessionBasket.CurrentVisitor)
                     mvLogin.ActiveViewIndex = 2
-                    Master.ShowError("Additional Authentication Required")
+                    LoginShowError("Additional Authentication Required")
                 ElseIf Request.QueryString("passreset") = "1" Then
                     mvLogin.ActiveViewIndex = 1
-                    Master.ShowError("Password Reset Required")
+                    LoginShowError("Password Reset Required")
                 ElseIf SessionBasket.CurrentVisitor?.User IsNot Nothing AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer Is Nothing Then
                     CheckCompany()
                 Else
                     If Request.QueryString("permission") = "0" Then
-                        Master.ShowError("You don't have required permission.")
+                        LoginShowError("You don't have required permission.")
                     ElseIf Request.QueryString("timeout") = "1" Then
-                        Master.ShowError("Session Expired.")
+                        LoginShowError("Session Expired.")
                     End If
                     mvLogin.ActiveViewIndex = 0
+                    altStylePage_wrp.Attributes("class") &= " login"
+                    gsLogo.Attributes("class") &= " lg"
+                End If
+            Else
+                If Request.QueryString("authonticate") = "1" Then
+                ElseIf Request.QueryString("passreset") = "1" Then
+                ElseIf SessionBasket.CurrentVisitor?.User IsNot Nothing AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer Is Nothing Then
+                Else
                     altStylePage_wrp.Attributes("class") &= " login"
                     gsLogo.Attributes("class") &= " lg"
                 End If
             End If
 
         Catch ex As Exception
-            Master.ShowSystemError(ex)
+            LoginShowError(ex.ToString)
         End Try
     End Sub
 
@@ -62,7 +70,7 @@ Public Class Login
                 divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & errors & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
             End If
         Catch ex As Exception
-            Master.ShowSystemError(ex)
+            LoginShowError(ex.ToString)
         End Try
     End Sub
 
@@ -103,7 +111,7 @@ Public Class Login
                 divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & errors & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
             End If
         Catch ex As Exception
-            Master.ShowSystemError(ex)
+            LoginShowError(ex.ToString)
         End Try
     End Sub
 
@@ -175,7 +183,7 @@ Public Class Login
             Dim authenticator As New TwoFactorAuthenticator
             Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.User.TwoFactorKeyID, txtToken.Text, New TimeSpan(0, 0, 60))
             If IsValid = False Then
-                Master.ShowError("Invalid Code")
+                LoginShowError("Invalid Code")
             Else
                 If chkRememberCode.Checked Then
                     Dim C As New Web.HttpCookie("authorizedDevice")
@@ -193,7 +201,7 @@ Public Class Login
 
             End If
         Catch ex As Exception
-            Master.ShowSystemError(ex)
+            LoginShowError(ex.ToString)
         End Try
     End Sub
 
@@ -241,7 +249,10 @@ Public Class Login
                 CheckCompany()
             End If
         Catch ex As Exception
-            Master.ShowSystemError(ex)
+            LoginShowError(ex.ToString)
         End Try
+    End Sub
+    Public Sub LoginShowError(text As String)
+        divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
     End Sub
 End Class

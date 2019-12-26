@@ -643,6 +643,11 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .login_fields input.form-control.pass { border-top-left-radius:0; border-top-right-radius:0; position:relative; top:-1px;}
 .login_pass_note { display:block; color:white; text-align:center; padding:10px 0; font-size:13px; font-weight:600;}
 
+.altStylePage_wrp .divError { display: table; width: 100%; max-width: 900px; margin: 0 auto 20px auto; }
+.altStylePage_wrp.login .divError { display: table; width: 100%; max-width: 400px; margin: 0 auto 20px auto; }
+.altStylePage_wrp .divError > .alert:first-of-type { margin-top:0;}
+
+
 .loginBox2FAWrp { width: 100%; margin: 0 auto; background: white; display: block; float: left; clear: both; padding: 0px; border-radius: 5px; }
 .loginBox2FAWrp h5 { text-align: center; margin-bottom: 0px; display: block; font-size: 20px; line-height: 20px; font-weight: 600; border-bottom: 1px solid #e4e4e4; padding: 30px 0px; }
 
