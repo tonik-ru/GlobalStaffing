@@ -239,7 +239,7 @@
             <asp:ContentPlaceHolder ID="MainContent" runat="server">
             </asp:ContentPlaceHolder>
 
-            <div class="container">
+            <div class="container cont_footer">
                 <footer class="w100">
                     <span class="AlignLeft text-left fl cl">&copy; <%: DateTime.Now.Year %> - Global Staffing</span>
                     <span class="AlignRight text-right fr cr foot-termLinks"><a href="/terms" class="text-default">Terms Of Use</a> <a href="/privacy" class="text-default">Privacy Policy</a> <a href="/contact" class="text-default">Contact Us</a></span>

@@ -2,24 +2,21 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div runat="server" id="divError">
-    </div>
+    <div id="altStylePage_wrp" runat="server">
+        <a id="gsLogo" runat="server" href="~/" class="gs-logo-login db text-center"><img src="/gs-logo-black.png" /></a>
 
-    <div class="container page_main">
+        <div runat="server" id="divError">
+        </div>
+
         <asp:MultiView ID="mvLogin" runat="server">
             <asp:View ID="viewLogin" runat="server">
-                <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
-                    <h5 class="mb-4"><%: Title %></h5>
-                    <div class="form-group">
-                        <label for="exampleInputEmail1">Username</label>
-                        <asp:TextBox ID="txtUsername" runat="server" CssClass="form-control"  aria-describedby="emailHelp" placeholder="Enter Username"></asp:TextBox>
-                        <small id="emailHelp" class="form-text text-muted">Never share your username with anyone else</small>
+                <div class="login_box_wrp">
+                    <div class="login_fields">
+                        <asp:TextBox ID="txtUsername" runat="server" CssClass="form-control un" aria-describedby="emailHelp" placeholder="Username"></asp:TextBox>
+                        <asp:TextBox ID="txtPassword" runat="server" CssClass="form-control pass" aria-describedby="emailHelp" placeholder="Password" TextMode="Password"></asp:TextBox>
                     </div>
-                    <div class="form-group">
-                        <label for="exampleInputPassword1">Password</label>
-                        <asp:TextBox ID="txtPassword" runat="server" CssClass="form-control"  aria-describedby="emailHelp" placeholder="Password" TextMode="Password"></asp:TextBox>
-                    </div>
-                    <asp:Button ID="butLogin" runat="server" Text="Login" CssClass="btn btn-primary" />
+                    <small id="emailHelp" class="login_pass_note">Never share your login credentials with anyone else.</small>
+                    <asp:Button ID="butLogin" runat="server" Text="Login" CssClass="btn btn-primary btn-lg btn-block login_btn" />
                 </div>
             </asp:View>
 
@@ -40,26 +37,35 @@
             </asp:View>
 
             <asp:View ID="viewAuthonticate" runat="server">
-                <div class="grid_regular p30 borderRadius shadow-normal loginBox2FAWrp <%=If(qrNeeded = False, "qrNotNeeded", "") %>">
-                    <h5 class="mb-4">Two-Factor Authentication</h5>
-                    <div class="login2FAQRImg">
-                        <span class="h4">Scan the QR Code</span>
-                        <asp:Image runat="server" ID="imgQR" />
-                    </div>
-                    <div class="login2FAManual">
-                        <h5>Manual Setup Up</h5>
-                        <p>Use the following code in your Google Authenticator App to generate your token.</p>
-                        <input type="text" readonly value="" runat="server" id="lblManualSecret" class="lblManualSecret form-control" onclick="clipBoard(this)" />
-                    </div>
-                    <div class="login2FAAction">
-                        <p>Enter Your Token:</p>
-                        <div class="fa2AuthAct">
-                            <asp:TextBox runat="server" ID="txtToken" CssClass="form-control"  placeholder="Token"></asp:TextBox>
-                            <asp:Button ID="butAuthonticate" runat="server" Text="Submit" CssClass="btn btn-primary butAuthonticate" />
+                <div class="login_box_wrp wide">
+                    <div class="loginBox2FAWrp <%=If(qrNeeded = False, "qrNotNeeded", "") %>">
+                        <h5>Two-Factor Authentication</h5>
+                        <div class="login2FA_left">
+                            <div class="login2FAQRImg">
+                                <span class="h4">Scan the QR Code</span>
+                                <asp:Image runat="server" ID="imgQR" />
+                            </div>
+                            <a href="javascript:void(0)" onclick="twofaManualSet(0)" id="2faManual" class="btn btn-xs btn-primary black round wire AlignCenter">Manual Setup</a>
+                            <div class="login2FAManual d-none">
+                                <span class="h4">Copy the Code</span>
+                                <p>Use this code in your Google Authenticator App to generate a token.</p>
+                                <input type="text" readonly value="" runat="server" id="lblManualSecret" class="lblManualSecret form-control" onclick="clipBoard(this)" />
+                            </div>
+                            <a href="javascript:void(0)" onclick="twofaManualSet(1)" id="2faQR" class="btn btn-xs btn-primary black round wire d-none AlignCenter">Scan QR Code</a>
                         </div>
-                        <asp:HyperLink ID="lnkRetry" runat="server" NavigateUrl="~/Login?authonticate=1" Text="Retry" CssClass="lnkRetry"></asp:HyperLink>
-                        <div style="display:block;padding-top:10px;">
-                            <asp:CheckBox runat="server" ID="chkRememberCode" Text="Remember This Device" ClientIDMode="Static" />
+                        <div class="login2FA_right">
+                            <div class="login2FAAction">
+                                <span class="h4">Enter Your Token</span>
+                                <p>Enter a token generated by your Google Authenticator App.</p>
+                                <div class="fa2AuthAct">
+                                    <asp:TextBox runat="server" ID="txtToken" CssClass="form-control"  placeholder="Token"></asp:TextBox>
+                                    <asp:Button ID="butAuthonticate" runat="server" Text="Login" CssClass="btn btn-primary butAuthonticate" />
+                                </div>
+                                <asp:HyperLink ID="lnkRetry" runat="server" NavigateUrl="~/Login?authonticate=1" Text="Retry" CssClass="lnkRetry"></asp:HyperLink>
+                                <div class="db mt-3">
+                                    <asp:CheckBox runat="server" ID="chkRememberCode" Text="Remember This Device" CssClass="custom-checkbox" ClientIDMode="Static" />
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -72,12 +78,13 @@
                         <asp:RadioButtonList runat="server" ID="optCompnay" RepeatLayout="OrderedList" CssClass="loginCompanyList">
                         </asp:RadioButtonList> 
                     </div>
-                    <asp:Button ID="lnkCompany" runat="server" Text="Proceed" CssClass="btn btn-primary btn-sm btn-wide" />
-                    <a href='/?logoff=1' class='logoff btn btn-default fr' style='font-size:12px; line-height:24px;'>Logoff</a>
+                    <asp:Button ID="lnkCompany" runat="server" Text="Proceed" CssClass="btn btn-primary btn-sm btn-wide ch_comp_proc" />
+                    <a href='/?logoff=1' class='logoff btn btn-default AlignCenter btn-sm btn-widi' style='font-size:12px; line-height:24px;'>Logoff</a>
                 </div>
             </asp:View>
         </asp:MultiView>
     </div>
+
 
 <script>
     var companySelect = document.querySelector(".loginCompanyList");
@@ -90,6 +97,24 @@
 			}, 250);
         }
     });
+    }
+
+    function twofaManualSet(f) {
+        var qr = document.querySelector(".login2FAQRImg");
+        var qrb = document.getElementById("2faQR");
+        var man = document.querySelector(".login2FAManual");
+        var manb = document.getElementById("2faManual");
+        if (f == 0) {
+            qr.classList.add("d-none");
+            qrb.classList.remove("d-none");
+            man.classList.remove("d-none");
+            manb.classList.add("d-none");
+        } else {
+            qr.classList.remove("d-none");
+            qrb.classList.add("d-none");
+            man.classList.add("d-none");
+            manb.classList.remove("d-none");
+        }
     }
 </script>
 

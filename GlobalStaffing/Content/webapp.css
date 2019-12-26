@@ -131,6 +131,7 @@ svg.svg-20 { width: 20px; height: 20px; }
 .btn-primary.wire:hover {color:white; background:#1335a2; border:2px solid #1335a2;}
 .btn.btn-wider {padding-left:40px; padding-right:40px;}
 .btn.btn-wide { padding-left: 30px; padding-right: 30px; }
+.btn.btn-widi { padding-left: 20px; padding-right: 20px; }
 .btn.white.white { color: white; border: 2px solid white; background: none; }
 .btn.white.wire:hover { background: white; border-color: white; color: black; }
 
@@ -193,8 +194,17 @@ option.dataUnusable { color: #a7a7a7; font-style: italic; }
 .modCheckBox > input[type="checkbox"]:checked + label:before { background: #71C462; }
 .modCheckBox > input[type="checkbox"]:checked + label:after { right: 2px; }
 
-@-webkit-keyframes load8 {
-    0% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
+.custom-checkbox { position: relative; margin-bottom: 0; vertical-align: top;  cursor:pointer;}
+.custom-checkbox input { position: absolute; pointer-events: none; opacity: 0; }
+.custom-checkbox label { position: relative; margin-bottom: 0; vertical-align: top; }
+.custom-checkbox label::before { position: absolute; top: 0.25rem; left: -1.5rem; display: block; width: 1rem; border-radius: 0.25rem; height: 1rem; pointer-events: none; content: ""; background-color: #fff; border: #adb5bd solid 1px; }
+.custom-checkbox label::after { position: absolute; top: 0.25rem; left: -1.5rem; display: block; width: 1rem; height: 1rem; content: ""; background: no-repeat 50% / 50% 50%; }
+.custom-checkbox input:checked + label::before { color: #fff; border-color: #214ee2; background-color: #214ee2; }
+.custom-checkbox input:checked + label::after { background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23fff' d='M6.564.75l-3.59 3.612-1.538-1.55L0 4.26 2.974 7.25 8 2.193z'/%3e%3c/svg%3e"); }
+
+
+
+@-webkit-keyframes load8 { 0% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
     100% { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
 }
 
@@ -210,8 +220,9 @@ input.copied:focus { outline: none !important; }
 
 .container.page_main {margin-top:40px;}
 
+
 /* context menu */
-.gsContextMenu {position:relative; width:40px; height:40px;border-radius:50%; cursor:pointer; background:#eaebec;}
+.gsContextMenu { position: relative; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; background: #eaebec; }
 .gsContextMenu:before  { content: ""; width: 40px; height: 40px; background: url(/Content/icons/menu-dots.svg) center center no-repeat; background-size: 20px 20px; position: absolute; top: 0px; left: 0; transform: rotate(0); display:block; }
 .gsContextMenu[data-customicon]:before {background:none;}
 .gsContextMenu[data-customicon] > svg { width: 20px; height: 20px; position: absolute; top: calc(50% - 10px); left: calc(50% - 10px); }
@@ -490,6 +501,8 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 .invoiceToolbar a { color: black; text-decoration: none; display:inline-block; font-size: 12px; background: #e8e8e8; padding: 1px 7px; margin: 0 3px; border-radius: 5px; }
 .invoiceToolbar a:hover { background: #ccc; }
 
+.gsContextMenu.profileRecent { display:none; }
+
 .tra_payDateWrp input { width: 49%; float: left; clear: left; font-size: 12px; padding-left: 10px; padding-right: 5px; }
 .tra_payDateWrp select { width: 50%; float: right; clear: right; font-size: 12px; padding-left: 5px; padding-right: 5px; color: #6c7b92; }
 
@@ -622,38 +635,56 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .OverlayBox .switch_tabs {text-align:center;}
 
 /* login */
-.loginBox2FAWrp { max-width: 550px; margin: 0 auto; padding: 0; }
-.loginBoxWrp { width: 100%; max-width: 550px; margin: 0 auto; padding: 30px; }
-.login2FAQRImg { float: left; clear: both; width: 100%; max-width: 550px; text-align: center; padding: 30px 30px 20px 30px; }
-.login2FAQRImg .h4 { display: block; text-align: center; position: relative; }
-.login2FAQRImg .h4:before { content: "Step 1"; color: black; font-size: 13px; font-weight: 600; text-align: center; display: block; width: 100%; padding: 4px 0; }
-.login2FAQRImg img { text-align: center; max-width: 100%; }
-.login2FAManual { float: left; clear: both; width: 100%; max-width: 550px; padding: 30px; border-top: 1px solid #eaeaea; border-bottom: 1px solid #eaeaea; text-align: center; position: relative; }
-.login2FAManual:before { content: "OR"; width: 25px; height: 25px; background: white; border: 1px solid #eaeaea; border-radius: 50%; position: absolute; top: -13px; left: calc(50% - 12px); font-size: 12px; line-height: 23px; font-weight: 600; }
+.login_box_wrp { display: table; width: 100%; max-width: 400px; margin: 0 auto; }
+.login_box_wrp.wide { max-width:900px;}
+.login_fields { box-shadow: 0 4px 6px rgba(7, 17, 51, 0.18); }
+.login_fields input.form-control { background: white; padding: 10px; height: 44px; line-height: 44px; font-size: 16px; border: none; margin:0; }
+.login_fields input.form-control.un { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: 1px solid #a0a0a0; }
+.login_fields input.form-control.pass { border-top-left-radius:0; border-top-right-radius:0; position:relative; top:-1px;}
+.login_pass_note { display:block; color:white; text-align:center; padding:10px 0; font-size:13px; font-weight:600;}
+
+.loginBox2FAWrp { width: 100%; margin: 0 auto; background: white; display: block; float: left; clear: both; padding: 0px; border-radius: 5px; }
+.loginBox2FAWrp h5 { text-align: center; margin-bottom: 0px; display: block; font-size: 20px; line-height: 20px; font-weight: 600; border-bottom: 1px solid #e4e4e4; padding: 30px 0px; }
+
+.login2FA_left { float: left; clear: none; width: 50%; border-right: 1px solid #e4e4e4; padding: 20px 30px 30px 30px; }
+.login2FA_right { float: left; clear: none; width: 50%; padding: 20px 30px 30px 30px; }
+.loginBoxWrp { width: 100%; text-align:center;}
+.loginBoxWrp h5 { font-size: 16px;}
+.login2FAQRImg { text-align: center; padding-bottom: 10px; }
+.login2FA_left .h4 { display: block; font-size: 17px; font-weight: 600; line-height: 18px; margin: 0; padding: 0; }
+.login2FA_left .h4:before { content: "Step 1"; color: black; font-size: 13px; font-weight: 600; text-align: center; display: block; width: 100%; padding: 4px 0; }
+.login2FAQRImg img { text-align: center; width:210px; }
+
+.login2FAManual { text-align: center; padding-bottom: 20px; min-height: 220px; }
 .login2FAManual input.form-control[readonly] { padding: 22px; font-size: 12px; background: whitesmoke; }
-.login2FAManual h5 { font-size: 16px; }
-.login2FAManual p { font-size: 12px; }
-.login2FAAction { display: table; width: 100%; padding: 30px; background: #f9f9f9; text-align: center; }
-.login2FAAction p { font-size: 20px; }
-.login2FAAction p:before { content: "Step 2"; color: black; font-size: 13px; font-weight: 600; text-align: center; display: block; width: 100%; padding: 4px 0; }
-.fa2AuthAct { display: table; margin: 0 auto; width: 220px; }
+.login2FAManual p { font-size: 12px; margin-top:30px; }
+
+.login2FAAction { display: table; width: 100%; text-align: center; }
+.login2FAAction p { margin: 20px 0 0 0; font-size: 12px;}
+.login2FAAction span.h4 { display: block; font-size: 17px; font-weight: 600; line-height: 18px; margin: 0; padding: 0; }
+.login2FAAction span.h4:before { content: "Step 2"; color: black; font-size: 13px; font-weight: 600; text-align: center; display: block; width: 100%; padding: 4px 0; }
+.fa2AuthAct { display: table; margin: 20px auto 10px auto; width: 260px; }
 .fa2AuthAct input { float: left; clear: none; width: 60%; margin: 0; text-align: center; padding: 10px; height: 50px; line-height: 28px; font-size: 15px; }
 .fa2AuthAct input:nth-child(1) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .fa2AuthAct input:nth-child(2) { border-top-left-radius: 0; border-bottom-left-radius: 0; width: 40%; }
-.lnkRetry { display: inline-block; margin: 20px auto 0; color: black; }
+.lnkRetry { display: inline-block; margin: 20px auto 0; padding: 5px; color: black; border: 1px solid black; text-decoration:none !important; border-radius: 50px; width: 65px; font-size: 13px; line-height: 16px; text-align: center; }
+.lnkRetry:hover { background: black; color:white;}
+
 .loginBox2FAWrp.qrNotNeeded .login2FAQRImg { display: none; }
 .loginBox2FAWrp.qrNotNeeded .login2FAManual { display: none; }
 .loginBox2FAWrp.qrNotNeeded .login2FAAction { background: white; }
-.loginBox2FAWrp.qrNotNeeded .login2FAAction p:before { content: ""; display: none; }
+.loginBox2FAWrp.qrNotNeeded .login2FAAction span:before { content: ""; display: none; }
 .loginBox2FAWrp.qrNotNeeded .lnkRetry { display: none; }
 
 /* company select */
-.loginCompanyList { margin: 0; padding: 0; list-style: none; margin-bottom: 20px; }
+.loginCompanySelect { max-height: 45vh; overflow: auto; overflow-x: visible;margin-bottom:20px; }
+.loginCompanyList { margin: 0; padding: 0; list-style: none; }
 .loginCompanyList li { margin: 0; padding: 0; }
-.loginCompanyList li label { display: block; text-align: center; padding: 8px; background: white; border: 1px solid #eaeaea; border-radius: 5px; cursor: pointer; margin: 0 0 5px 0; box-shadow: 0 2px 6px -3px rgbA(0,0,0,0.15); }
-.loginCompanyList li label:hover { background: #f2f2f2; }
+.loginCompanyList li label { display: block; text-align: center; padding: 8px; background: white; border:2px solid #eaeaea; border-radius: 5px; cursor: pointer; margin: 0 0 5px 0; }
+.loginCompanyList li label:hover { border-color: #91b99a; font-weight:600; }
 .loginCompanyList li input { display: none; }
-.loginCompanyList li input[type="radio"]:checked + label { background: #214ee2; color: white; }
+.loginCompanyList li input[type="radio"]:checked + label {  border-color: #91b99a; font-weight: 600; }
+.ch_comp_proc { display:none;}
 /* proxies */
 .proxies_actions, .proxies_actions.mb-3 { margin-bottom: 0px !important; }
 .proxies_actions > input.form-control { padding-right: 35px; font-size: 13px; line-height: 13px; height: 38px; }
@@ -1017,6 +1048,26 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
    MOBILE ONLY
    ========================================================================== */
 @media (max-width: 767px) {
+
+    body.altStyle { background: url(/content/images/altStyle-1.jpg) center center no-repeat; background-size: auto; }
+    body.altStyle .main_hdr { display: none; }
+    body.altStyle div.body-content { }
+
+    .altStylePage_wrp { height: 100%; width: 100%; padding:0 30px;}
+    .altStylePage_wrp.login { padding-top: calc(50vh - 200px); }
+
+    body.altStyle footer { color: white; font-weight: 600; margin: 30px auto; padding: 0; }
+    body.altStyle footer > span { display: block; width: 100%; max-width: 400px; text-align: center !important; float: none; clear: both; margin: 5px auto; }
+    body.altStyle .foot-termLinks a { color: white; }
+
+    /* login */
+    .gs-logo-login img { width: 130px; margin:30px 0; }
+    .gs-logo-login.lg img { width:180px;}
+    .login2FA_left { width: 100%; clear: both; border-right: none; border-bottom: 1px solid #e4e4e4; }
+    .login2FA_right { width: 100%; clear: both; }
+    .login_pass_note { font-size: 11px; text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.37); }
+    .login_fields input.form-control { font-size:14px;}
+
     /* OVERLAYBOX MOBILE SPECIAL */
     .OverlayBoxWrapper { width: 100% !important; height: 100% !important; top: 0 !important; left: 0 !important; padding: 60px 20px 20px 20px; border-radius: 0; }
     .OverlayBoxWrapper.iZoom { padding: 0 !important; }
@@ -1106,6 +1157,21 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
    DESKTOP AND TABLETS ONLY
    ========================================================================== */
 @media (min-width: 768px) {
+    body.altStyle { background: url(/content/images/altStyle-1.jpg) center center no-repeat; background-size: cover; }
+    body.altStyle .main_hdr { display: none; }
+    body.altStyle .body-content { position: relative; top: 50%; transform: translate(0, -50%); }
+    .altStylePage_wrp { display: table; margin: 0 auto; width: 100%; }
+    body.altStyle footer { color: white; font-weight: 600; margin-top: 10px; margin-bottom: 0px; }
+    body.altStyle footer > span { display: block; width: 100%; max-width: 400px; text-align: center !important; float: none; clear: both; margin: 5px auto; }
+    body.altStyle .foot-termLinks a { color: white; }
+
+    .gs-logo-login { margin-bottom: 30px; }
+    .gs-logo-login img { width: 200px; }
+
+    /* login */
+    .loginBoxWrp { max-width:500px; margin:0 auto;}
+
+
     /* EDIT MODULE GENERAL OVERLAYBOX POPUP - REUSING */
     .editModule .overlayBoxTitle { padding: 20px 40px !important; }
     .editModuleBody { display: table; width: 100%; padding: 0 40px 20px 40px; margin-bottom: 20px; }

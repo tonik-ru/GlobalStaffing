@@ -14,6 +14,8 @@ Public Class Login
                 Exit Sub
             End If
 
+            altStylePage_wrp.Attributes("class") = "altStylePage_wrp"
+            gsLogo.Attributes("class") = "gs-logo-login db text-center"
             If IsPostBack = False Then
                 If Request.QueryString("authonticate") = "1" Then
                     RenderCode(SessionBasket.CurrentVisitor)
@@ -31,6 +33,8 @@ Public Class Login
                         Master.ShowError("Session Expired.")
                     End If
                     mvLogin.ActiveViewIndex = 0
+                    altStylePage_wrp.Attributes("class") &= " login"
+                    gsLogo.Attributes("class") &= " lg"
                 End If
             End If
 

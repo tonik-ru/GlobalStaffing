@@ -14,6 +14,24 @@ Option Explicit On
 Partial Public Class Login
     
     '''<summary>
+    '''altStylePage_wrp control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents altStylePage_wrp As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
+    '''gsLogo control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents gsLogo As Global.System.Web.UI.HtmlControls.HtmlAnchor
+    
+    '''<summary>
     '''divError control.
     '''</summary>
     '''<remarks>

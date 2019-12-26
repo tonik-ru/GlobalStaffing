@@ -136,6 +136,10 @@ Public Class SiteMaster
                 Body.Attributes("class") &= " rd-d"
             End If
 
+            If Page.Title = "Login" Then
+                Body.Attributes("class") &= " altStyle"
+            End If
+
         Catch ex As Exception
             ShowSystemError(ex)
         End Try
