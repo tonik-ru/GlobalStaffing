@@ -643,7 +643,7 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .login_fields input.form-control { background: white; padding: 10px; height: 44px; line-height: 44px; font-size: 16px; border: none; margin:0; }
 .login_fields input.form-control.un { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom:none; margin-bottom:2px; }
 .login_fields input.form-control.pass { border-top-left-radius:0; border-top-right-radius:0; position:relative; top:-1px;}
-.login_pass_note { display: block; color: white; text-align: center; padding: 10px 0; font-size: 13px; font-weight: 600; text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.37); }
+.login_pass_note { display: block; color: white; text-align: center; padding: 10px 0; font-size: 13px; font-weight: 600; text-shadow: 1px 2px 5px rgba(0, 0, 0, 0.6); }
 
 .altStylePage_wrp .divError { display: table; width: 100%; max-width: 900px; margin: 0 auto 20px auto; }
 .altStylePage_wrp.login .divError { display: table; width: 100%; max-width: 400px; margin: 0 auto; }
@@ -1068,7 +1068,7 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
     .altStylePage_wrp.login { padding-top: calc(50vh - 200px); }
 
     body.altStyle footer { color: white; font-weight: 600; margin: 30px auto; padding: 0; }
-    body.altStyle footer > span { display: block; width: 100%; max-width: 400px; text-align: center !important; float: none; clear: both; margin: 5px auto; }
+    body.altStyle footer > span { display: block; width: 100%; max-width: 400px; text-align: center !important; float: none; clear: both; margin: 5px auto; font-size:11px; }
     body.altStyle .foot-termLinks a { color: white; }
 
     /* login */
@@ -1170,10 +1170,10 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
 @media (min-width: 768px) {
     body.altStyle { background: url(/content/images/altStyle-1.jpg) center center no-repeat; background-size: cover; }
     body.altStyle .main_hdr { display: none; }
-    body.altStyle .body-content { position: relative; top: 50%; transform: translate(0, -50%); }
+    body.altStyle .body-content { position: relative; top: 50%; transform: translate(0, -44%); }
     .altStylePage_wrp { display: table; margin: 0 auto; width: 100%; }
-    body.altStyle footer { color: white; font-weight: 600; margin-top: 10px; margin-bottom: 0px; }
-    body.altStyle footer > span { display: block; width: 100%; max-width: 400px; text-align: center !important; float: none; clear: both; margin: 5px auto; }
+    body.altStyle footer { color: white; font-weight: 600; margin-top: 30px; margin-bottom: 0px; }
+    body.altStyle footer > span { display: block; width: 100%; max-width: 400px; text-align: center !important; float: none; clear: both; margin: 5px auto; font-size: 11px; }
     body.altStyle .foot-termLinks a { color: white; }
 
     .gs-logo-login { margin-bottom: 30px; }
