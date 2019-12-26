@@ -92,14 +92,15 @@
                                 <asp:TextBox ID="txtCompanyPrivate" runat="server" style="width:33%;display:inline;" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
                                 <asp:TextBox ID="txtProxyPrivate" runat="server" style="width:66%;display:inline;" CssClass="form-control" placeholder='Proxy'></asp:TextBox> 
                                 <%If txtCompanyPrivate.Text = "" Then  %>
-                                <button id="butPrivateToken" type="button" onclick="getQBURL(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
+                                <button id="butPrivateToken" type="button" onclick="getQBURL(2)" class="btn btn-secondary btn-sm" style="margin-top:10px;">Get Token</button>
                                 <%else %>
-                                <button id="butPrivateToken2" type="button" onclick="getQBURL(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">Refresh Token</button>
-                                <button id="butPrivateIncome" type="button" onclick="newIncomeCategory(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">New Income Category</button>
+                                <button id="butPrivateToken2" type="button" onclick="getQBURL(2)" class="btn btn-secondary btn-sm" style="margin-top:10px;">Refresh Token</button>
+                                <button id="butPrivateIncome" type="button" onclick="newIncomeCategory(1)" class="btn btn-secondary btn-sm" style="margin-top:10px;">New Income Category</button>
                                 <%End if %>
                             </div>
                             <hr>
-                            <a href="javascript:void(qbReset())" class="btn btn-primary black wire">Reset QuickBooks Cache</a>
+                            <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary btn-wide btn-glow fl cl" />
+                            <a href="javascript:void(qbReset())" class="btn btn-default fr cr">Reset QuickBooks Cache</a>
                         </div>
                     </div>
                     <div id="cus" class="switch_tab_box">
@@ -189,7 +190,7 @@
                                     <label for="txtExchangeProxy">Binance Proxy:</label>
                                     <asp:TextBox ID="txtExchangeProxy" runat="server" CssClass="form-control"></asp:TextBox>
                                 </div>
-                                <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary" />
+                                <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary btn-wide btn-glow" />
                             </div>
                         </div>
                     </div>
