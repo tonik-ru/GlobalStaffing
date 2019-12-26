@@ -72,6 +72,7 @@
     <xs:restriction base="xs:string">
       <xs:enumeration value="UseSpecified" />
       <xs:enumeration value="UseCarousel" />
+      <xs:enumeration value="UseMultiCarousel" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="ExchangeAccountUseType" nillable="true" type="tns:ExchangeAccountUseType" />
@@ -137,6 +138,8 @@
       <xs:element minOccurs="0" name="FirstNameOnAccount" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="LastNameOnAccount" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="NameOnAccount" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="PaymentMethodType" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="PaymentType" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="RoutingNumber" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="SwiftBic" nillable="true" type="xs:string" />
     </xs:sequence>
@@ -227,6 +230,13 @@
   <xs:simpleType name="ExchangeTaskState">
     <xs:restriction base="xs:string">
       <xs:enumeration value="New" />
+      <xs:enumeration value="AwaitingChildTasks">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">5</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="ReadyForWalletTransfer">
         <xs:annotation>
           <xs:appinfo>

@@ -20,17 +20,6 @@ Public Class RefundWalletHandler
             Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
             Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
 
-            If PendingTransactionHandler.isEthReplenishmentAvailable Then
-                Dim txRepl = Await PendingTransactionHandler.ReplenishGasIfNeeded(PendingTransactionHandler.RefundReplenishment, RefundWallet, FiatCode, 0).ConfigureAwait(False)
-                If Not String.IsNullOrEmpty(txRepl) Then
-                    Dim status As Integer = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(txRepl, PendingTransactionHandler.ethcoin).ConfigureAwait(False)
-                    While status = 4
-                        Await Task.Delay(10000).ConfigureAwait(False)
-                        status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(txRepl, PendingTransactionHandler.ethcoin).ConfigureAwait(False)
-                    End While
-                End If
-            End If
-
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 8), New SqlParameter("@status", 4)}).ConfigureAwait(False)
             Dim txList = DT.Select().Select(Function(x) New Transaction(CN, x))
             For Each tx In txList
@@ -141,6 +130,16 @@ Public Class RefundWalletHandler
 
     Private Async Function RefundStep1(tx As Transaction) As Task
         Dim Coin = Coins.FirstOrDefault(Function(x) x.CoinCode = tx.fromCoinCode)
+        If PendingTransactionHandler.isEthReplenishmentAvailable Then
+            Dim txRepl = Await PendingTransactionHandler.ReplenishGasIfNeeded(PendingTransactionHandler.RefundReplenishment, RefundWallet, FiatCode, 0).ConfigureAwait(False)
+            If Not String.IsNullOrEmpty(txRepl) Then
+                Dim status As Integer = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(txRepl, PendingTransactionHandler.ethcoin).ConfigureAwait(False)
+                While status = 4
+                    Await Task.Delay(10000).ConfigureAwait(False)
+                    status = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(txRepl, PendingTransactionHandler.ethcoin).ConfigureAwait(False)
+                End While
+            End If
+        End If
         Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(RefundWallet, RefundWalletPrivateKey, IncomingAddress, Coin, tx.fromAmount * CDec(Math.Pow(10, Coin.Decimals)), Nothing).ConfigureAwait(False)
         If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on Refund Step 1 in SendAsync", te?.LastError)
         If Not String.IsNullOrEmpty(te.TxID) Then

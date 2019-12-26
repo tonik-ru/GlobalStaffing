@@ -126,6 +126,10 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\CoinLoanApi\CoinLoanApi.csproj">
+      <Project>{a1d43a70-83ef-463e-8a7e-79407e2ed415}</Project>
+      <Name>CoinLoanApi</Name>
+    </ProjectReference>
     <ProjectReference Include="..\GlobalStaffingCrypto\GlobalStaffingCrypto.vbproj">
       <Project>{fe0c44e2-d944-4a6f-8e8a-d63759cdf301}</Project>
       <Name>GlobalStaffingCrypto</Name>

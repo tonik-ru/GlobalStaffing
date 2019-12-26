@@ -197,6 +197,61 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Public Shared Property CustomerApps(CustomerID As Integer) As DataSet
+        Get
+            Dim DS As DataSet = CType(Web.HttpContext.Current.Items("_CustomerApps"), DataSet)
+            If DS IsNot Nothing Then
+                Return DS
+            End If
+
+
+            Dim key As String = "CustomerApps" & CustomerID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            DS = CType(cache.Retrieve(key, False), DataSet)
+
+            If DS Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@customerID", CustomerID))
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            DS = DB.ExecuteDS(CN, "spGetCustomerApps", params.ToArray)
+                            DS.Tables(0).TableName = "App"
+                            DS.RemotingFormat = SerializationFormat.Binary
+                        End Using
+
+                        cache.Insert(key, DS, New CreatePolicy(1440, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    DS = CType(PollForCachedObj(key), DataSet)
+                Catch ex As Exception
+                    Throw New Exception("Error getting customer apps", ex)
+                End Try
+            End If
+
+            Web.HttpContext.Current.Items("_CustomerApps") = DS
+            Return DS
+        End Get
+        Set(value As DataSet)
+            Dim key As String = "CustomerApps" & CustomerID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                Web.HttpContext.Current.Items("_CustomerApps") = Nothing
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
+            End If
+        End Set
+    End Property
+
     Public Shared Property Addresses() As DataTable
         Get
             Dim DT As DataTable = CType(Web.HttpContext.Current.Items("_Addresses"), DataTable)

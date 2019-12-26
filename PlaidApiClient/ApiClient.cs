@@ -158,6 +158,8 @@ namespace PlaidApiClient
             //var err = client.Deserialize<ErrorResponse>(res);
             //if (err.Data != null)
             //    throw new ApplicationException($"Error code: {err.Data.error_code}, Message: {err.Data.error_message}");
+            if (!string.IsNullOrEmpty(res.Content ))
+                throw new ApplicationException ($"Response code: {res.StatusCode} {res.Content}");
             throw new ApplicationException($"Response code: {res.StatusCode} {res.Content}");
         }
 

@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QbOnline", "QbOnline\QbOnli
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PlaidApiClient", "PlaidApiClient\PlaidApiClient.csproj", "{E92EBA7A-BD45-4F44-BECD-0589178922D5}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CoinLoanApi", "CoinLoanApi\CoinLoanApi.csproj", "{A1D43A70-83EF-463E-8A7E-79407E2ED415}"
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "dependancy", "dependancy", "{FE4D84FD-2357-44E2-BBC3-34573B8DB36E}"
 	ProjectSection(SolutionItems) = preProject
 		dependancy\ephtmltopdf.dll = dependancy\ephtmltopdf.dll
@@ -88,6 +90,14 @@ Global
 		{E92EBA7A-BD45-4F44-BECD-0589178922D5}.Release|Any CPU.Build.0 = Release|Any CPU
 		{E92EBA7A-BD45-4F44-BECD-0589178922D5}.Release|x86.ActiveCfg = Release|Any CPU
 		{E92EBA7A-BD45-4F44-BECD-0589178922D5}.Release|x86.Build.0 = Release|Any CPU
+		{A1D43A70-83EF-463E-8A7E-79407E2ED415}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1D43A70-83EF-463E-8A7E-79407E2ED415}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1D43A70-83EF-463E-8A7E-79407E2ED415}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{A1D43A70-83EF-463E-8A7E-79407E2ED415}.Debug|x86.Build.0 = Debug|Any CPU
+		{A1D43A70-83EF-463E-8A7E-79407E2ED415}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1D43A70-83EF-463E-8A7E-79407E2ED415}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1D43A70-83EF-463E-8A7E-79407E2ED415}.Release|x86.ActiveCfg = Release|Any CPU
+		{A1D43A70-83EF-463E-8A7E-79407E2ED415}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

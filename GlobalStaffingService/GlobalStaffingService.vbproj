@@ -111,6 +111,7 @@
     <Compile Include="DTO\BalanceTracker.vb" />
     <Compile Include="DTO\BalanceTrackerEntry.vb" />
     <Compile Include="DTO\CustomerAccount.vb" />
+    <Compile Include="DTO\CustomerApp.vb" />
     <Compile Include="DTO\DepositSchedule.vb" />
     <Compile Include="DTO\DepositTransaction.vb" />
     <Compile Include="DTO\DestinationProfile.vb" />

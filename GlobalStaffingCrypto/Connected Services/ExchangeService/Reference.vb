@@ -922,6 +922,12 @@ Namespace ExchangeService
         Private NameOnAccountField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private PaymentMethodTypeField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private PaymentTypeField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private RoutingNumberField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -1159,6 +1165,32 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property PaymentMethodType() As String
+            Get
+                Return Me.PaymentMethodTypeField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.PaymentMethodTypeField, value) <> true) Then
+                    Me.PaymentMethodTypeField = value
+                    Me.RaisePropertyChanged("PaymentMethodType")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property PaymentType() As String
+            Get
+                Return Me.PaymentTypeField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.PaymentTypeField, value) <> true) Then
+                    Me.PaymentTypeField = value
+                    Me.RaisePropertyChanged("PaymentType")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property RoutingNumber() As String
             Get
                 Return Me.RoutingNumberField
@@ -1289,6 +1321,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         UseCarousel = 1
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        UseMultiCarousel = 2
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -1898,6 +1933,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         [New] = 0
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        AwaitingChildTasks = 5
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         ReadyForWalletTransfer = 10

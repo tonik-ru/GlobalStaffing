@@ -7,9 +7,9 @@ Imports GlobalStaffingService
 Public Class DepositScheduleHandler
     Inherits HandlerBase
     Protected Transactions As IEnumerable(Of DepositTransaction)
-    Protected PlaidAccounts As IEnumerable(Of PlaidAccount)
-    Protected PlaidTokens As IEnumerable(Of PlaidToken)
-    Protected Deposits As IEnumerable(Of SendWyreDeposit)
+    'Protected PlaidAccounts As IEnumerable(Of PlaidAccount)
+    'Protected PlaidTokens As IEnumerable(Of PlaidToken)
+    'Protected Deposits As IEnumerable(Of SendWyreDeposit)
     Protected Schedules As IEnumerable(Of DepositSchedule)
     Private Shared LastSchedulingTime As New Dictionary(Of Integer, Date)
     Private AccountsCache As Dictionary(Of String, PlaidApiClient.Models.ListAccountsResponse)
@@ -32,10 +32,10 @@ Public Class DepositScheduleHandler
             End Try
 
             Transactions = dtTransactions.Select.Select(Function(x) New DepositTransaction(x))
-            PlaidAccounts = dsDeposits.Tables(2).Select.Select(Function(x) New PlaidAccount(x))
-            PlaidTokens = dsDeposits.Tables(1).Select.Select(Function(x) New PlaidToken(x, PlaidAccounts))
-            Deposits = dsDeposits.Tables(0).Select.Select(Function(x) New SendWyreDeposit(x, PlaidTokens))
-            Schedules = dtSchedules.Select.Select(Function(x) New DepositSchedule(x, Deposits))
+            'PlaidAccounts = dsDeposits.Tables(2).Select.Select(Function(x) New PlaidAccount(x))
+            'PlaidTokens = dsDeposits.Tables(1).Select.Select(Function(x) New PlaidToken(x, PlaidAccounts))
+            'Deposits = dsDeposits.Tables(0).Select.Select(Function(x) New SendWyreDeposit(x, PlaidTokens))
+            Schedules = dtSchedules.Select.Select(Function(x) New DepositSchedule(x, Apps, PlaidTokens))
             AccountsCache = New Dictionary(Of String, PlaidApiClient.Models.ListAccountsResponse)
 
             'In Progress
@@ -66,16 +66,16 @@ Public Class DepositScheduleHandler
     End Function
 
     Private Function isWalletSource(s As DepositSchedule) As Boolean
-        Dim fromCoin = CoinList.FirstOrDefault(Function(x) x.CoinCode = s.fromBankName)
+        Dim fromCoin = CoinList.FirstOrDefault(Function(x) x.CoinCode = s.fromApp.bankName)
         If fromCoin Is Nothing Then Return False
-        Dim toCoin = CoinList.FirstOrDefault(Function(x) x.CoinCode = s.toBankName)
+        Dim toCoin = CoinList.FirstOrDefault(Function(x) x.CoinCode = s.toApp.bankName)
         If toCoin Is Nothing Then Return False
-        If Not GlobalStaffing.Common.isValidCoinAddress(fromCoin.CoinCode, s.fromBankID) OrElse Not GlobalStaffing.Common.isValidCoinAddress(toCoin.CoinCode, s.toBankID) Then Return False
-        Return Not String.IsNullOrEmpty(s.fromSecretKeyID)
+        If Not GlobalStaffing.Common.isValidCoinAddress(fromCoin.CoinCode, s.fromApp.bankID) OrElse Not GlobalStaffing.Common.isValidCoinAddress(toCoin.CoinCode, s.toApp.bankID) Then Return False
+        Return Not String.IsNullOrEmpty(s.fromApp.secretKeyID)
     End Function
 
     Private Function isBankSource(s As DepositSchedule) As Boolean
-        Return s.Deposit IsNot Nothing AndAlso s.PlaidToken IsNot Nothing AndAlso Not String.IsNullOrEmpty(s.PlaidToken.accessToken)
+        Return s.fromApp IsNot Nothing AndAlso s.fromPlaid IsNot Nothing AndAlso Not String.IsNullOrEmpty(s.fromPlaid.accessToken)
     End Function
 
     Private Async Function ProcessPending(T As DepositTransaction) As Task
@@ -92,22 +92,22 @@ Public Class DepositScheduleHandler
             pList.Add(New SqlParameter("@confirmDate", Now))
             pList.Add(New SqlParameter("@confirmStatus", 4))
             If isBankSource(S) Then
-                Dim sendWyre = Deposits.FirstOrDefault(Function(x) x.ID = S.sendWyreID)
+                'Dim sendWyre = Deposits.FirstOrDefault(Function(x) x.ID = S.sendWyreID)
 
-                Dim res = Await Crypto.SendWyre(sendWyre.sendWyreApiKey, sendWyre.sendWyreSecretKey, S.fromBankID, S.toBankID, Coins(0), T.transferAmount, sendWyre.sendWyreProxy).ConfigureAwait(False)
+                Dim res = Await Crypto.SendWyre(S.fromApp.apiKey, S.fromApp.SecretKey, S.fromApp.bankID, S.toApp.bankID, Coins(0), T.transferAmount, S.fromApp.proxy).ConfigureAwait(False)
                 If Not String.IsNullOrEmpty(res.LastError) Then
                     Throw New Exception(res.LastError)
                 End If
                 pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
                 pList.Add(New SqlParameter("@exchangeState", res.State))
             ElseIf isWalletSource(S) Then
-                Dim fromCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.fromBankName)
+                Dim fromCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.fromApp.bankName)
                 If fromCoin Is Nothing Then Return
-                Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.toBankName)
-                Dim privateKey = Service1.GetVaultString(S.fromSecretKeyID)
+                Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.toApp.bankName)
+                'Dim privateKey = Service1.GetVaultString(S.fromSecretKeyID)
                 Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin.CoinCode, FiatCode, T.transferAmount).ConfigureAwait(False)
                 If fromCoin.CoinCode <> toCoin.CoinCode OrElse fromCoin.CoinCode.ToLower = "btc" Then
-                    Dim res = Await Crypto.Exchange(S.fromBankID, privateKey, S.toBankID, fromCoin, toCoin, Now.AddHours(4), 0, amount, 0, Nothing, Nothing, False, "", False, PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.EthReplenishment.PrivateKey, "", 0, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, 1D, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", 1).ConfigureAwait(False)
+                    Dim res = Await Crypto.Exchange(S.fromApp.bankID, S.fromApp.SecretKey, S.toApp.bankID, fromCoin, toCoin, Now.AddHours(4), 0, amount, 0, Nothing, Nothing, False, "", False, PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.EthReplenishment.PrivateKey, "", 0, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, 1D, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", 1).ConfigureAwait(False)
                     If res IsNot Nothing Then
                         If Not String.IsNullOrEmpty(res.LastError) Then
                             Throw New Exception(res.LastError)
@@ -127,9 +127,9 @@ Public Class DepositScheduleHandler
                         If fromCoin.CoinCode.ToLower = "eth" Then
                             reserve = amount
                         End If
-                        Await PendingTransactionHandler.ReplenishGasIfNeeded(repl, S.fromBankID, FiatCode, reserve).ConfigureAwait(False)
+                        Await PendingTransactionHandler.ReplenishGasIfNeeded(repl, S.fromApp.bankID, FiatCode, reserve).ConfigureAwait(False)
                     End If
-                    Dim res = Await Crypto.SendAsync(S.fromBankID, privateKey, S.toBankID, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
+                    Dim res = Await Crypto.SendAsync(S.fromApp.bankID, PrivateKey, S.toApp.bankID, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
                     If res IsNot Nothing Then
                         If res.LastError Is Nothing AndAlso Not String.IsNullOrEmpty(res.TxID) Then
                             pList.Add(New SqlParameter("@fromTransactionID", res.TxID))
@@ -188,9 +188,9 @@ Public Class DepositScheduleHandler
                     Logger.Log("DepositScheduleHandler.ProcessPending", $"Schedule (ID={T.scheduleID.ToString()}) not found for transaction {T.ID.ToString()}")
                     Return
                 End If
-                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.fromBankName)
+                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.fromApp.bankName)
                 If coin Is Nothing Then
-                    Logger.Log("DepositScheduleHandler.ProcessPending", $"Coin ({S.fromBankName}) not found for deposit schedule {S.ID.ToString()}")
+                    Logger.Log("DepositScheduleHandler.ProcessPending", $"Coin ({S.fromApp.bankName}) not found for deposit schedule {S.ID.ToString()}")
                     Return
                 End If
                 newConfirmStatus = Await Crypto.GetTransactionStatusAsync(T.fromTransactionID, coin).ConfigureAwait(False)
@@ -222,19 +222,19 @@ Public Class DepositScheduleHandler
         Try
             Dim currentBalance As Decimal = 0
             Dim bankBalanace As Decimal = 0
-            If S.sendWyreID <> 0 AndAlso S.fromPlaidTokenID <> 0 Then
+            If isBankSource(S) Then
                 Dim client As New PlaidApiClient.ApiClient(GlobalStaffing.PlaidTokenController.PlaidEnv, GlobalStaffing.PlaidTokenController.client_id, GlobalStaffing.PlaidTokenController.Secret, GlobalStaffing.PlaidTokenController.PLAID_PUBLIC_KEY)
                 Dim accounts As PlaidApiClient.Models.ListAccountsResponse = Nothing
-                If Not AccountsCache.TryGetValue(S.PlaidToken.accessToken, accounts) Then
-                    accounts = Await client.ListAccountsAsync(S.PlaidToken.accessToken).ConfigureAwait(False)
-                    AccountsCache(S.PlaidToken.accessToken) = accounts
+                If Not AccountsCache.TryGetValue(S.fromPlaid.accessToken, accounts) Then
+                    accounts = Await client.ListAccountsAsync(S.fromPlaid.accessToken).ConfigureAwait(False)
+                    AccountsCache(S.fromPlaid.accessToken) = accounts
                 End If
                 If accounts IsNot Nothing Then
-                    Dim match = System.Text.RegularExpressions.Regex.Match(S.fromBankName, "^(.*)(?'mask'\d\d\d\d)$")
+                    Dim match = System.Text.RegularExpressions.Regex.Match(S.fromApp.bankName, "^(.*)(?'mask'\d\d\d\d)$")
                     If match.Success Then
                         Dim mask = match.Groups("mask").Value
 
-                        Dim acc = S.PlaidToken.Accounts.FirstOrDefault(Function(x) If(x.maskCustom = "", x.mask, x.maskCustom) = mask)
+                        Dim acc = S.fromPlaid.Accounts.FirstOrDefault(Function(x) If(x.maskCustom = "", x.mask, x.maskCustom) = mask)
                         Dim tList = Transactions.Where(Function(x) x.scheduleID = S.ID)
                         Dim account = accounts.accounts.FirstOrDefault(Function(x) x.mask = acc.mask)
                         If account IsNot Nothing AndAlso account.balances IsNot Nothing Then
@@ -250,7 +250,7 @@ Public Class DepositScheduleHandler
                                 Dim sd As Date = tList.Min(Function(y) y.createDate)
                                 Dim al As New List(Of String)
                                 al.Add(account.account_id)
-                                Dim trResp = client.ListTransactions(S.PlaidToken.accessToken, sd, Today.AddDays(1), al, 500, 0)
+                                Dim trResp = client.ListTransactions(S.fromPlaid.accessToken, sd, Today.AddDays(1), al, 500, 0)
                                 If trResp IsNot Nothing AndAlso trResp.Transactions IsNot Nothing Then
                                     For Each T In trResp.Transactions
                                         Dim amount As Decimal = T.Amount
@@ -275,12 +275,12 @@ Public Class DepositScheduleHandler
                     End If
                 End If
             Else
-                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.fromBankName)
+                Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.fromApp.bankName)
                 If coin Is Nothing Then
-                    Logger.Log("DepositScheduleHandler.ProcessPending", $"Coin ({S.fromBankName}) not found for deposit schedule {S.ID.ToString()}")
+                    Logger.Log("DepositScheduleHandler.ProcessPending", $"Coin ({S.fromApp.bankName}) not found for deposit schedule {S.ID.ToString()}")
                     Return
                 End If
-                currentBalance = (Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(S.fromBankID, coin).ConfigureAwait(False)) / Math.Pow(10, coin.Decimals) ' TODO make it working for Bitcoin also
+                currentBalance = (Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(S.fromApp.bankID, coin).ConfigureAwait(False)) / Math.Pow(10, coin.Decimals) ' TODO make it working for Bitcoin also
                 currentBalance = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, FiatCode, currentBalance).ConfigureAwait(False)
                 If coin.CoinCode.ToLower() = "eth" Then currentBalance -= 1 ' adjust for gas reserve
                 bankBalanace = currentBalance

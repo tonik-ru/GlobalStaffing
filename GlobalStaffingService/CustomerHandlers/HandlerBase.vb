@@ -1,6 +1,7 @@
 ﻿Imports System.Configuration
 Imports System.Data.SqlClient
 Imports GlobalStaffingCrypto
+Imports GlobalStaffingService
 
 Public MustInherit Class HandlerBase
 
@@ -95,14 +96,22 @@ Public MustInherit Class HandlerBase
         RefundWallet = GlobalStaffing.Common.ConvertString(R("refundWallet"))
         refundWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("refundWalletPrivateKeyID"))
         RefundWalletLastBlock = GlobalStaffing.Common.ConvertLong(R("refundWalletLastBlock"))
+
+        Dim ds = GlobalStaffing.SessionBasket.Plaids(CustomerID)
+        Plaids = ds.Tables(0).Select.Select(Function(x) New PlaidAccount(x)).ToList()
+        PlaidTokens = ds.Tables(1).Select.Select(Function(x) New PlaidToken(x, Plaids)).ToList()
+        ds = GlobalStaffing.SessionBasket.CustomerApps(CustomerID)
+        Apps = ds.Tables(0).Select.Select(Function(x) New CustomerApp(x)).ToList()
         Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
-        Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row)).ToList()
+        Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, Plaids)).ToList()
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
     End Sub
 
     Protected MustOverride Async Function RunAsync() As Task
 
+    Property Plaids As List(Of PlaidAccount)
+    Property PlaidTokens As List(Of PlaidToken)
     Property CustomerID As Integer
     Property IntermediateSegmentID As Integer
     'Property Name As String
@@ -198,6 +207,7 @@ Public MustInherit Class HandlerBase
 
     Property SignerName As String
     Property SignerEmail As String
+    Public Property Apps As List(Of CustomerApp)
     Property Coins As List(Of CryptoCoin)
     Property CoinList As List(Of CryptoCoin)
     Property Wallets As List(Of CustomerAccount)

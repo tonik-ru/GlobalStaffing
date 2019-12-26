@@ -19,6 +19,7 @@ Public Class Form1
     End Sub
 
     Private Async Sub btnTest2_Click(sender As Object, e As EventArgs) Handles btnTest2.Click
+        Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
         System.Net.ServicePointManager.ServerCertificateValidationCallback = Function(s As Object, certificate As System.Security.Cryptography.X509Certificates.X509Certificate, chain As System.Security.Cryptography.X509Certificates.X509Chain, sslPolicyErrors As System.Net.Security.SslPolicyErrors)
                                                                                  If certificate.Issuer = "CN=TokensExchange.Service" Then Return True
                                                                                  If sslPolicyErrors = Net.Security.SslPolicyErrors.None Then Return True
@@ -42,9 +43,8 @@ Public Class Form1
         '                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},
         '                                      60790000, Nothing).ConfigureAwait(False)
         'result.ToString()
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler))
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler))
 
-        'Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
         'Dim c As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient
         'Dim req As New GlobalStaffingCrypto.ExchangeService.GetBalancesRequest With {
         '    .Exchange = GlobalStaffingCrypto.ExchangeService.Exchange.SendWyre,
@@ -56,7 +56,19 @@ Public Class Form1
         '}
 
         'Dim B = Await c.GetBalancesAsync(req).ConfigureAwait(False)
-        Dim res = GlobalStaffing.Common.isValidBtcAddress("36pvucbfXRRBE69eBq2cy7oXfcHHhh134o")
+        Try
+            Dim client As New CoinLoanApi.ApiClient("25ccadf387c0a0f47af56905f271b262", "623f37e4827f79ccece6abd9acf6915315041f048c664387197ac4b1ad111cda", "coinloan", "fH33avstOkRzhp8Qc8")
+            'client.credential = New Net.NetworkCredential("coinloan", "fH33avstOkRzhp8Qc8")
+
+            Dim list = Await client.GetAccountList().ConfigureAwait(False)
+            list.ToString()
+            'Dim res = Await client.CreateAccount("123", "usdc").ConfigureAwait(False)
+            'res.ToString()
+            '    list = Await client.GetAccountList().ConfigureAwait(False)
+            '    list.ToString()
+        Catch ex As Exception
+            ex.ToString()
+        End Try
     End Sub
 
     Private Sub btnRun_Click(sender As Object, e As EventArgs) Handles btnRun.Click
