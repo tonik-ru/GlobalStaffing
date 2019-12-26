@@ -7,8 +7,13 @@ Public Class QbTransactionHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
+            Dim ds As DataSet = Nothing
+            Try
+                ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetInvoiceToSync", New SqlParameter() {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
+            Catch ex As Exception
+                Throw New Exception("Error Executing spGetInvoiceToSync " & CustomerID, ex)
+            End Try
 
-            Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetInvoiceToSync", New SqlParameter() {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
             If ds.Tables(0).Rows.Count = 0 Then
                 Return
             End If
@@ -45,7 +50,7 @@ Public Class QbTransactionHandler
             End If
 
         Catch ex As Exception
-            Logger.Log("QbTransactionHandler.CreateServiceFeeTransaction", ex)
+            Logger.Log("QbTransactionHandler.CreateServiceFeeTransaction CustomerID: " & CustomerID, ex)
         End Try
     End Function
 

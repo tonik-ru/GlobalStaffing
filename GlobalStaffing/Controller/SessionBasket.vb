@@ -1829,9 +1829,12 @@ Public Class SessionBasket
                 output.Item("ReserveP") = 0
                 output.Item("ReserveD") = 0
             Case Else
-                Dim addFeePercent As Decimal = If(Profile("type") = 4, 3, 0) 'bitpay needs padding
-                Dim addFeeDollar As Decimal = If(Profile("type") = 4, 10, 0) 'bitpay needs padding
-
+                Dim addFeePercent As Decimal = 0
+                Dim addFeeDollar As Decimal = 0
+                If Profile("type") = 4 AndAlso Profile("toCoinCode") <> "USDC" Then 'bitpay needs padding
+                    addFeePercent = 3
+                    addFeeDollar = 10
+                End If
                 output.Item("ExchangeFee") = SessionBasket.CurrentVisitor.ActiveCustomer.ExchangeFee + (speed * 0.5) + addFeePercent
                 output.Item("NetworkFee") = If(Val(Profile("exchangeSplit").ToString) = 0, 2, Val(Profile("exchangeSplit").ToString) * 2) + addFeeDollar
                 output.Item("MinFee") = If(Common.ConvertBoolean(Profile("useIntermediate")), 7, 6)

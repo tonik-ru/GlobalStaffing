@@ -281,7 +281,7 @@ Public Class PendingTransactionHandler
                         ExchangeApiKeyLocal = P.withdrawApiKey
                         exchangeSecret = P.withdrawSecretKey
                         ExchangeProxyLocal = P.withdrawProxy
-                    ElseIf P.Type = 4 AndAlso toCoin.CoinCode.ToLower = "eth" Then
+                    ElseIf P.Type = 4 AndAlso (toCoin.CoinCode.ToLower = "eth" OrElse toCoin.CoinCode.ToLower = "usdc") Then
                         interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
                         Await PrepareIntermediateForExchangeAsync(interWallets, 1, toCoin.CoinCode, Nothing).ConfigureAwait(False)
                     End If
@@ -898,7 +898,7 @@ Public Class PendingTransactionHandler
                                     ExchangeApiKey = P.withdrawApiKey
                                     exchangeSecret = P.withdrawSecretKey
                                     ExchangeProxy = P.withdrawProxy
-                                ElseIf P.Type = 4 AndAlso toCoin.CoinCode.ToLower = "eth" Then
+                                ElseIf P.Type = 4 AndAlso (toCoin.CoinCode.ToLower = "eth" OrElse toCoin.CoinCode.ToLower = "usdc") Then
                                     interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
                                     Await PrepareIntermediateForExchangeAsync(interWallets, 1, toCoin.CoinCode, Nothing).ConfigureAwait(False)
                                 End If
