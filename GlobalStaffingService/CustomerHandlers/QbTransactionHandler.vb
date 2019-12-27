@@ -85,7 +85,7 @@ Public Class QbTransactionHandler
                 End If
 
                 updateParams.Add(New SqlParameter("@accountingID", qbOrderId))
-                updateParams.Add(New SqlParameter("@attachmentID ", attachmentId))
+                If Not String.IsNullOrEmpty(attachmentId) Then updateParams.Add(New SqlParameter("@attachmentID ", attachmentId))
                 updateParams.Add(New SqlParameter("@accountingError", ""))
             Catch ex As Exception
                 errorMsg = ex.Message
@@ -131,7 +131,7 @@ Public Class QbTransactionHandler
                 End If
 
                 updateParams.Add(New SqlParameter("@accountingID", qbOrderId))
-                updateParams.Add(New SqlParameter("@attachmentID ", attachmentId))
+                If Not String.IsNullOrEmpty(attachmentId) Then updateParams.Add(New SqlParameter("@attachmentID ", attachmentId))
                 updateParams.Add(New SqlParameter("@accountingError", ""))
             Catch ex As Exception
                 errorMsg = ex.Message

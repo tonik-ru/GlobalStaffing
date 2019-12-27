@@ -1316,8 +1316,8 @@ namespace QbOnline
                     {
                         attachment.ContentType = "application/pdf";
                         attachment.FileName = file.Name;
-                        Attachable attachableUploaded = qbService.Upload(attachment, fs); //   /v3/company/193514662293019/download/5000000000000388788
-                        return attachableUploaded.Id;
+                        Attachable attachableUploaded = qbService.Upload(attachment, fs); 
+                        return attachableUploaded?.Id ?? null;
                     }
                 }
             }
