@@ -153,7 +153,7 @@ Public Class Accounts
                         "        </thead>" &
                         "        <tbody>")
 
-                Dim DS As DataSet = SessionBasket.Plaids(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+                Dim DS As DataSet = SessionBasket.Plaids
                 For Each R As DataRow In DS.Tables("Plaid").Rows
                     html.Append(BuildPlaidGridRow(R, True))
                 Next
@@ -327,7 +327,7 @@ Public Class Accounts
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank:</label><div class='col-sm-9'><select id='cboBank' name='cboBank' class='form-control'><option value=''>None</option>")
-        For Each aR In SessionBasket.Plaids(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Tables("Plaid").Rows
+        For Each aR In SessionBasket.Plaids.Tables("Plaid").Rows
             html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.PlaidID, " selected='selected' ", "") & ">" & aR("name") & "</Option>")
         Next
         html.Append("</select></div></div>")
@@ -649,7 +649,7 @@ Public Class Accounts
 
 
     Private Function BuildEditLink(ID As String) As String
-        Dim DT As DataTable = SessionBasket.Plaids(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Tables("Plaid")
+        Dim DT As DataTable = SessionBasket.Plaids.Tables("Plaid")
         Dim R As DataRow = Nothing
         If ID <> "-1" AndAlso ID <> "" Then
             R = DT.Select("id=" & ID)(0)
@@ -696,7 +696,7 @@ Public Class Accounts
 
         If errors.Count = 0 Then
             Dim R As DataRow = Nothing
-            Dim DT As DataTable = SessionBasket.Plaids(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Tables("Plaid")
+            Dim DT As DataTable = SessionBasket.Plaids.Tables("Plaid")
 
             R = DT.Select("id=" & ID)(0)
 
@@ -726,10 +726,10 @@ Public Class Accounts
 
             ID = dtNew.Rows(0).Item("id") 'refresh if new record
 
-            SessionBasket.Plaids(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
+            SessionBasket.Plaids = Nothing
 
             If Delete = False Then 'not delete
-                DT = SessionBasket.Plaids(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Tables("Plaid")
+                DT = SessionBasket.Plaids.Tables("Plaid")
                 Dim rows = DT.Select("id=" & ID)
                 If rows.Count > 0 Then
                     Response.Write(BuildPlaidGridRow(rows(0), newRow))

@@ -20,11 +20,11 @@ Public Class DepositScheduleHandler
 
 
             Await SessionBasketSync.WaitAsync()
-            Dim dsDeposits As DataSet
+            'Dim dsDeposits As DataSet
             Dim dtSchedules As DataTable
             Dim dtTransactions As DataTable
             Try
-                dsDeposits = Await GlobalStaffing.SessionBasket.DepositSendWyreAsync(CustomerID).ConfigureAwait(False)
+                'dsDeposits = Await GlobalStaffing.SessionBasket.DepositSendWyreAsync(CustomerID).ConfigureAwait(False)
                 dtSchedules = Await GlobalStaffing.SessionBasket.DepositScheduleAsync(CustomerID).ConfigureAwait(False)
                 dtTransactions = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetPendingDepositTransactions", {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
             Finally

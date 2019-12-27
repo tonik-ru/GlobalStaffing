@@ -183,7 +183,7 @@ Public Class Wallets
         html.Append("    <a href='/Transactions?w=" & W.Address & "' class='gs_cm_item'>Account Activity</a>")
         If W.Type = eAccountType.IncomeWallet Then
             ' html.Append("    <a href='#' class='gs_cm_item disabled'>Lend & Earn Interest</a>")
-            html.Append("    <a href='/DepositSchedule' class='gs_cm_item'>Recurring Bank Deposits</a>")
+            html.Append("    <a href='/DepositSchedule' class='gs_cm_item'>Recurring Deposits</a>")
         End If
         html.Append("    <hr>")
         html.Append("    <a href='https://etherscan.io/address/" & W.Address & "' class='gs_cm_item' target='_blank'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> View Blockchain</a>")

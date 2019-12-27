@@ -162,9 +162,9 @@ function profilesEditXtra(x) {
         cRow.classList.remove("amazonCard");
         cRow.classList.remove("aCrdActive")
 
-        if (cboCoin) {
-            cboCoin.querySelector("option[value='USDC']").style.display = "";
-        }
+//        if (cboCoin) {
+//            cboCoin.querySelector("option[value='USDC']").style.display = "";
+//        }
 
         if (selType == "1") {
             document.getElementById("txtExchangeDelay").setAttribute("disabled", "disabled");
@@ -192,9 +192,9 @@ function profilesEditXtra(x) {
             } else {
                 cRow.classList.remove("aCrdActive");
             }
-            if (cboCoin) {
-                cboCoin.querySelector("option[value='USDC']").style.display = "none";
-            }
+ //           if (cboCoin) {
+ //               cboCoin.querySelector("option[value='USDC']").style.display = "none";
+ //           }
         } else {
             document.getElementById("txtExchangeDelay").removeAttribute("disabled");
             document.getElementById("txtExchangeSplit").removeAttribute("disabled");

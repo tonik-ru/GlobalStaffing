@@ -109,7 +109,7 @@
     "                       <a href=""javascript:void(0)"" onclick=""testProxy(this, " & R("id") & ")"" class='proxies_check' data-tooltip='Test check proxy' data-icon=""<svg class='icon-exchange'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><svg class='icon-exchange'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg></a>" &
     "                       <input type='text' class='form-control'  value='" & R("proxy").ToString & "' id='txtProxy" & R("id") & "' oninput='resetProxyTest(this)'/>" &
     "                       <div class='input-group-append'>" &
-    "                           <a class='btn btn-default btn-icon proxy_save' href=""javascript:void(0)"" onclick=""saveProxy(this, " & R("id") & ", '" & R("externalID").ToString & "', " & R("type").ToString & ")"" data-load=""profilesEditXtra()""><span>Save</span></a>" &
+    "                           <a class='btn btn-default btn-icon proxy_save' href=""javascript:void(0)"" onclick=""saveProxy(this, " & R("id") & ", '" & R("externalID").ToString & "', " & R("type").ToString & ")""><span>Save</span></a>" &
     "                       </div>" &
     "                   </div>" &
     "               </td>" &

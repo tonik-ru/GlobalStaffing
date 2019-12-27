@@ -479,9 +479,9 @@
         function addAccount() {
             head.ready(["jquery"], function () {
                 var accSelect = "<div class='newAccTypeBox'>" +
-                    "   <a href='javascript:void(0)' onclick='newAccount(0)'>Bank</a>" +
                     '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 600)">Connector</a>' +
                     '   <a href="javascript:void(0)" onclick="walletEdit(this,\'accountW-1\')">Wallet</a>' +
+                    '   <a href="javascript:void(0)" onclick="newAccount(0)">Bank</a>' +
                     "</div>";
                 content = "<div class='editModuleBody'>" + accSelect + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
