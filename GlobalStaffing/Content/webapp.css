@@ -660,7 +660,7 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .login_fields input.form-control.pass { border-top-left-radius:0; border-top-right-radius:0; position:relative; top:-1px;}
 .login_pass_note { display: block; color: white; text-align: center; padding: 10px 0; font-size: 13px; font-weight: 600; text-shadow: 1px 2px 5px rgba(0, 0, 0, 0.6); }
 
-.altStylePage_wrp .divError { display: table; width: 100%; max-width: 900px; margin: 0 auto 20px auto; }
+.altStylePage_wrp .divError { display: table; width: 100%; max-width: 900px; margin: 0 auto; }
 .altStylePage_wrp.login .divError { display: table; width: 100%; max-width: 400px; margin: 0 auto; }
 .altStylePage_wrp .divError > .alert { margin-bottom:20px;}
 .altStylePage_wrp .divError > .alert:first-of-type { margin-top: 0; }
@@ -855,11 +855,11 @@ input.depositAmount { border-radius: 0px 45px 45px 0; text-align: center; font-w
 .form_regular.deposit p { max-width: 300px; margin: 0 auto; }
 .form_regular.deposit .input-group, .form_regular.deposit button { max-width: 250px; margin-left: auto; margin-right: auto; }
 
-.form_regular.exchangeDeposit { max-width: 480px; text-align: center; margin-bottom:40px; background: rgb(76, 66, 92); padding-bottom:30px; border-top-left-radius:0; border-top-right-radius:0; border-bottom-left-radius:5px; border-bottom-right-radius:5px; }
+.form_regular.exchangeDeposit { max-width: 480px; text-align: center; margin-bottom: 40px; background: #f5f5f5; padding-bottom: 30px; border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-left-radius: 5px; border-bottom-right-radius: 5px; }
 
-.depoQRPopup { text-align: center; padding: 20px 0 0; }
+.depoQRPopup { text-align: center; padding: 0; }
 .divQRCode { display: block; margin: 0 0 20px 0; }
-.qrDepoInst { display: block; margin-bottom: 26px; font-size: 16px; line-height: 22px; }
+.qrDepoInst { display: block; margin-bottom: 26px; font-size: 14px; line-height: 22px; }
 .qrDepoAddressTtl { display: block; margin-bottom: 10px; position: relative; }
 .qrDepoAddressTtl a { position: absolute; top: 0; right: 0; font-size: 12px; line-height: 22px; }
 .qrDepoAddress { display: block; width: 100%; max-width: 100%; margin-bottom: 15px; overflow: hidden; overflow-y: auto; padding: 13px 15px; background: white; border: 1px solid #ccc; border-radius: 25px; text-align: center; font-weight: 600; }

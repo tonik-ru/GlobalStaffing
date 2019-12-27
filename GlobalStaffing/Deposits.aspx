@@ -78,9 +78,11 @@
 
                     <div class="form_regular deposit fl cl borderRadius shadow-normal">
                         <div class="depoQRPopup">
+                            <span class="h6 t-6 mb-1 db">Deposit USDC only!</span>
+                            <span class="qrDepoInst">Use <a href="javascript:void(0)" class="t-6" onclick="exchangeDeposit()">Exchange & Depost</a> to deposit any other currency.</span>
                             <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="/?action=qrimg" width="205" height="205"/></div>
                             <div class="qrDepoInfo">
-                                <span class="qrDepoInst">Scan the QR-code to deposit the funds or<br>use the address below.</span>
+                                <span class="qrDepoInst">Scan the QR-code or use manual payment address.</span>
                                 <span class="qrDepoAddressTtl">
                                     <b id="pAddLbl" data-text="Payment Address">Payment Address</b>
                                     <a href="https://etherscan.io/address/<%=tempWallet %>" class="link-icon" target="_blank"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Open Wallet</a>
@@ -94,7 +96,7 @@
                     </div>
                     <div class="form_regular deposit exchangeDeposit fl cl borderRadius shadow-normal">
                         <div class="dt w100 text-center">
-                            <a href="javascript:void(0)" onclick="exchangeDeposit()" class="btn btn-sm wire white btn-primary round">Exchange & Deposit</a>
+                            <a href="javascript:void(0)" onclick="exchangeDeposit()" class="btn btn-sm wire black btn-primary round">Exchange & Deposit</a>
                         </div>
                     </div>
                 </div>
