@@ -31,13 +31,13 @@
 	                        <div class="col-sm-10">
                                 <div id="cboProfileDiv">
                                     <div class='gsContextMenu profileRecent' onclick='gsContextMenu(this,event)' data-dropdown data-scrollto>
-                                        <span>Choose a Payee</span>
+                                        <span id="profileDDCustomLabel" runat="server"></span>
                                         <div class='gs_cmw animated fadeIn animated-fast'>
                                             <asp:PlaceHolder ID="phRecent" runat="server"></asp:PlaceHolder>
                                         </div>
                                     </div>
                                 </div>
-                                <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control cboProfile" onchange="profileChange(this)" AutoPostBack="false"></asp:DropDownList>
+                                <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control cboProfile d-none" onchange="profileChange(this)" AutoPostBack="false"></asp:DropDownList>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -298,7 +298,7 @@
             var selProfile = x.options[x.selectedIndex].value;
             loading ? loading.classList.add("visible") : void 0;
             __doPostBack('<%= cboProfile.ClientID  %>', '');
-            history.pushState({pid: selProfile}, "Transfer / Payee ID: "+ selProfile +"", "?pid="+ selProfile +"");
+            history.pushState({ pid: selProfile }, "Transfer / Payee ID: " + selProfile + "", "?pid=" + selProfile + "");
         }
 
         function selectProfile(id){
@@ -535,6 +535,7 @@
         function payeeToggle(f) {
             head.ready(["jquery"], function () {
                 $(".payee_toggle a").removeClass("active");
+                $(".payee_srchBox").hide();
                 if (f == 0) {
                     $(".recentVendors_wrp").show();
                     $("#payeeTogAll").addClass("active");
@@ -542,10 +543,70 @@
                     $(".recentVendors_wrp").hide();
                     $(".recentVendors_wrp.recent").show();
                     $("#payeeTogRec").addClass("active");
-                } else {
+                } else if (f == 2) {
+                    /* search */
+                    $(".recentVendors_wrp").show();
+                    $(".payee_srchBox").show();
+                    $(".payee_srchBox input").focus();
+                    $("#payeeSearch").val("");
+                    $("#payeeSearch").unbind("keyup").bind("keyup", function (e) {
+                        searchPayees();
+                    });
+                } else if (f == 3) {
+                    /* search */
+                    $(".payee_srchBox").hide();
+                    $(".payee_srchBox input").blur();
+                    $(".recentVendors_wrp").show();
+                    $("#payeeTogAll").addClass("active");
+                    $("#payeeSearch").unbind("keyup");
                 }
             });
         }
+
+
+        var srchPayees;
+        function searchPayees() {
+            clearTimeout(srchPayees);
+            srchPayees = setTimeout(function () {
+                var icon = $(".payee_srchBox a");
+                icon.append("<div class='inlineLoader-small'></div>");
+                var input, filter, table, tr, td, i, txtValue;
+                input = $("#payeeSearch");
+                filter = input[0].value.toUpperCase();
+                tr = document.querySelectorAll(".recentVendors_wrp");
+
+                // Loop through all table rows, and hide those who don't match the search query
+                for (i = 0; i < tr.length; i++) {
+                    td = tr[i].querySelectorAll("span");
+                    var found = false;
+                    tdsearch: for (a = 0; a < td.length; a++) {
+                        if (td[a]) {
+                            txtValue = td[a].textContent || td[a].innerText;
+                            if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                                //tr[i].style.display = "";
+                                found = true;
+                                break tdsearch;
+                            } else {
+                                //tr[i].style.display = "none";
+                                found = false;
+                            }
+                        }
+                    }
+                    if (found) {
+                        tr[i].style.display = "";
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+                setTimeout(function () {
+                    icon.find("div").remove();
+                }, 100);
+            }, 250);
+        }
+
+        head.ready(["jquery"], function () {
+            $(document).bind('gsContextMenuClose', function () { payeeToggle(0); });
+        });
 
     </script>
 </asp:Content>

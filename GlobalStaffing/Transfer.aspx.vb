@@ -97,6 +97,12 @@ Public Class Transfer
                 SessionBasket.PendingTransfer = Nothing
             End If
 
+            If cboProfile.SelectedIndex > 0 Then
+                profileDDCustomLabel.InnerHtml = cboProfile.SelectedItem.Text
+            Else
+                profileDDCustomLabel.InnerHtml = "Choose a Payee"
+            End If
+
         Catch ex As Exception
             Master.ShowSystemError(ex)
         End Try
@@ -686,8 +692,12 @@ Public Class Transfer
             '    End If
             'Next
 
-            recentVendors.Append("<div class='payee_toggle'><a href='javascript:void(0)' id='payeeTogAll' class='active' onclick='payeeToggle(0)'>All</a><a id='payeeTogRec' href='javascript:void(0)' onclick='payeeToggle(1)'>Recent</a><a id='payeeTogSrch' href='javascript:void(0)' onclick='payeeToggle(2)'>Search</a></div>")
+            recentVendors.Append("<div class='payee_toggleWrp'><div class='payee_toggle'>" &
+                "<div class='payee_srchBox animated animated-fast fadeIn'> <svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg> <input id='payeeSearch' placeholder='Search Payees' /> <a href='javascript:void(0)' onclick='payeeToggle(3)'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a> </div>" &
+                "<a href ='javascript:void(0)' id='payeeTogAll' class='active' onclick='payeeToggle(0)'>All</a><a id='payeeTogRec' href='javascript:void(0)' onclick='payeeToggle(1)'>Recent</a><a id='payeeTogSrch' href='javascript:void(0)' onclick='payeeToggle(2)'>Search</a>" &
+                "</div></div>")
 
+            recentVendors.Append("<div class='gs_addcont'>")
             For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%'")
                 'For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card%'", "lastTransaction desc").Take(10)
                 'If R("lastTransaction").ToString = "" Then
@@ -709,10 +719,11 @@ Public Class Transfer
                 If R("lastTransaction").ToString = "" Then
                     recentVendors.Append("      <small>Last paid on: --</small>")
                 Else
-                    recentVendors.Append("      <small>Last paid on: " & CDate(R("lastTransaction")).ToShortDateString & "   <b>" & FormatCurrency(R("lastAmount")) & "</b></small>")
+                    recentVendors.Append("      <small>Last paid on: " & CDate(R("lastTransaction")).ToShortDateString & "&nbsp;&nbsp;-&nbsp;&nbsp;<b>" & FormatCurrency(R("lastAmount")) & "</b></small>")
                 End If
                 recentVendors.Append("</a>") 'end recentVendors_wrp
             Next
+            recentVendors.Append("</div>") 'end gs_addcont
             phRecent.Controls.Add(New LiteralControl(recentVendors.ToString))
         Catch ex As Exception
             Master.ShowSystemError(ex)

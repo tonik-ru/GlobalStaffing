@@ -994,6 +994,7 @@ function gsContextMenu(x, e) {
         if (cb.hasClass("active")) {
             cb.removeClass("active");
             $("#gs_mob_close").remove();
+            jQuery.event.trigger('gsContextMenuClose');
         } else {
             $(".gsContextMenu.active").removeClass("active");
             cb.addClass("active");
@@ -1025,6 +1026,7 @@ function gsContextMenu(x, e) {
 
                 }
             }
+            jQuery.event.trigger('gsContextMenuOpen');
         }
 
         setTimeout(function () {
@@ -1034,6 +1036,7 @@ function gsContextMenu(x, e) {
                     cb.removeClass("active");
                     $("#gs_mob_close").remove();
                     $("body").unbind("click.toggleActiveFunction");
+                    jQuery.event.trigger('gsContextMenuClose');
                 }
                 
             });
