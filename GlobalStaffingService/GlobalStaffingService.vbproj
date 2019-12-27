@@ -122,7 +122,6 @@
     <Compile Include="DTO\IntermediateTransaction.vb" />
     <Compile Include="DTO\PlaidAccount.vb" />
     <Compile Include="DTO\PlaidToken.vb" />
-    <Compile Include="DTO\SendWyreDeposit.vb" />
     <Compile Include="Logger.vb" />
     <Compile Include="My Project\Application.Designer.vb">
       <AutoGen>True</AutoGen>
