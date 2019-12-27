@@ -215,6 +215,7 @@ Public Class Invoice
     End Function
 
     Public Function RenderPDF(R As DataRow, WebFolder As String) As String
+
         Dim InvoiceRaw As String
         Dim ItemRaw As String
         Dim html As String = ""
@@ -233,10 +234,10 @@ Public Class Invoice
 
         For Each rItem As DataRow In R.GetChildRows("Items")
             Dim item As New InvoiceItem
-            item.ID = rItem("id")
+            item.ID = rItem("invoiceId")
             item.Item = rItem("description")
             item.Qty = rItem("qty")
-            item.Description = rItem("note")
+            'item.Description = rItem("note")
             item.Price = rItem("amountFiat")
 
             Me.Items.Add(item)
@@ -247,10 +248,10 @@ Public Class Invoice
         InvoiceRaw = IO.File.ReadAllText(WebFolder & "\invoicePDFtemplate.html")
         ItemRaw = IO.File.ReadAllText(WebFolder & "\invoicePDFitemtemplate.html")
 
-        Dim billerAddress As String = profileAddR("adderss1").ToString & " " & profileAddR("adderss2").ToString &
+        Dim billerAddress As String = profileAddR("address1").ToString & " " & profileAddR("address2").ToString &
             "<br/>" & profileAddR("city").ToString & ", " & profileAddR("state").ToString & " " & profileAddR("zip").ToString &
             "<br/>" & profileAddR("country").ToString &
-            "<br/>" & profileAddR("email").ToString
+            "<br/>" & profileAddR("emailAddress").ToString
 
 
         Dim fields As String = ""

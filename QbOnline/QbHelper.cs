@@ -1291,6 +1291,80 @@ namespace QbOnline
 
         #endregion
 
+        #region Attachment
+
+        public string UploadAttachment(ServiceContext context, QbMain.eReferenceType referenceType, string referenceId, string filePath)
+        {
+            try
+            {
+                if (File.Exists(filePath))
+                {
+                    DataService qbService = new DataService(context);
+                    Intuit.Ipp.Data.Attachable attachment = new Intuit.Ipp.Data.Attachable
+                    {
+                        AttachableRef = new AttachableRef[]
+                        {
+                            new AttachableRef
+                            {
+                                EntityRef = new ReferenceType() {type = referenceType.ToString(), Value = referenceId}
+                            }
+                        }
+                    };
+
+                    FileInfo file = new System.IO.FileInfo(filePath);
+                    using (System.IO.FileStream fs = file.OpenRead())
+                    {
+                        attachment.ContentType = "application/pdf";
+                        attachment.FileName = file.Name;
+                        Attachable attachableUploaded = qbService.Upload(attachment, fs); //   /v3/company/193514662293019/download/5000000000000388788
+                        return attachableUploaded.Id;
+                    }
+                }
+            }
+            catch (Intuit.Ipp.Exception.ValidationException ex)
+            {
+                throw new Exception(ex.Message, ex);
+            }
+            catch (Exception ex)
+            {
+                string errorMsg = string.Empty;
+                if (ex.InnerException != null)
+                    errorMsg += $"{ex.InnerException.Message} ";
+                else
+                    errorMsg += ex.Message;
+
+                throw new Exception(errorMsg, ex);
+            }
+
+            return null;
+        }
+
+        public string GetAttachmentUrl(ServiceContext context, string attachmentId)
+        {
+            try
+            {
+                QueryService<Attachable> entityQuery = new QueryService<Attachable>(context);
+                List<Attachable> attachable = entityQuery.ExecuteIdsQuery("SELECT * FROM Attachable where Id='" + attachmentId + "'").ToList<Attachable>();
+                return attachable.First().TempDownloadUri;
+            }
+            catch (Intuit.Ipp.Exception.ValidationException ex)
+            {
+                throw new Exception(ex.Message, ex);
+            }
+            catch (Exception ex)
+            {
+                string errorMsg = string.Empty;
+                if (ex.InnerException != null)
+                    errorMsg += $"{ex.InnerException.Message} ";
+                else
+                    errorMsg += ex.Message;
+
+                throw new Exception(errorMsg, ex);
+            }
+        }
+
+        #endregion
+
         #region Help Methods
 
         private static int GetCountIteration<T>(ServiceContext context, string table)
@@ -1338,7 +1412,7 @@ namespace QbOnline
             }
         }
 
-        public void TestMethod(ServiceContext context)
+        public void TestMethod(ServiceContext context, string filePath)
         {
             try
             {
@@ -1361,5 +1435,6 @@ namespace QbOnline
         }
 
         #endregion
+
     }
 }

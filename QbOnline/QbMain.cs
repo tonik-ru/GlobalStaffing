@@ -136,6 +136,20 @@ namespace QbOnline
             return provider.InsertAccount(context, t, name, c, accountSubType);
         }
 
+        public string UploadAttachment(QBOnlineClient qbOnlineClient, eReferenceType referenceType, string referenceId, string filePath)
+        {
+            var provider = new QbHelper();
+            var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
+            return provider.UploadAttachment(context, referenceType, referenceId, filePath);
+        }
+
+        public string GetAttachmentUrl(QBOnlineClient qbOnlineClient, string attachmentId)
+        {
+            var provider = new QbHelper();
+            var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
+            return provider.GetAttachmentUrl(context,attachmentId);
+        }
+
         #endregion
 
         #region Auth Methods
@@ -161,12 +175,13 @@ namespace QbOnline
             return SyncOrder.ConvertDtToSyncOrders(ds);
         }
 
-        public void TestMethod(QBOnlineClient qbOnlineClient)
+        public void TestMethod(QBOnlineClient qbOnlineClient, string filePath = "")
         {
             var provider = new QbHelper();
             var context = provider.InitializeQBOServiceContextUsingOAuth(qbOnlineClient);
-            provider.TestMethod(context);
+            provider.TestMethod(context, filePath);
         }
+
         #endregion
 
         #region enums 
@@ -182,6 +197,13 @@ namespace QbOnline
             Expense = 2,
             Revenue = 4
         }
+
+        public enum eReferenceType
+        {
+            SalesReceipt,
+            Purchase
+        }
+
         #endregion
     }
 }

@@ -25,6 +25,7 @@ namespace QbOnline.DataItems
         public string Coin { get; set; }
         public int TransactionType { get; set; }
         public int? AccountingId { get; set; }
+        public string AttachmentId { get; set; }
         public List<SyncOrderItem> OrderItems { get; set; }
         public SyncCustomer Customer { get; set; }
         public DateTime? OrderDate { get; set; }
@@ -44,6 +45,7 @@ namespace QbOnline.DataItems
                 {
                     SourceRow = dataRow,
                     OrderId = dataRow.Field<int>("id"),
+                    AttachmentId = dataRow.Field<string>("attachmentID"),
                     OrderDate = dataRow.Field<DateTime?>("invoiceDate"),
                     Discount = dataRow.Field<decimal>("discount"),
                     Shipping = dataRow.Field<decimal>("shipping"),

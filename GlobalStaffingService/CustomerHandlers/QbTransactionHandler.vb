@@ -57,9 +57,11 @@ Public Class QbTransactionHandler
     Private Async Function ProcessDepositOrders(depositOrders As List(Of Global.QbOnline.DataItems.SyncOrder)) As Task
 
         Dim qbOnline As Global.QbOnline.QbMain = New Global.QbOnline.QbMain()
+        Dim inv As Global.GlobalStaffing.Invoice = New Global.GlobalStaffing.Invoice()
 
         For Each syncOrder As Global.QbOnline.DataItems.SyncOrder In depositOrders
             Dim errorMsg As String = String.Empty
+            Dim filePath As String = String.Empty
             Dim updateParams As New List(Of SqlParameter)
             updateParams.Add(New SqlParameter("@id", syncOrder.OrderId))
             updateParams.Add(New SqlParameter("@customerID", syncOrder.Customer.CustomerId))
@@ -68,18 +70,31 @@ Public Class QbTransactionHandler
             Try
                 Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token _
                                                                                , syncOrder.Customer.AccountingProxy)
-                Dim id = qbOnline.InsertSalesReceipt(qbClient, syncOrder)
 
-                If syncOrder.Customer.AccountingCustomerUpdated Then
-                    Await UpdateAccountingCustomer(syncOrder.Customer.Type, syncOrder.coinId, syncOrder.Customer.AccountingCustomer).ConfigureAwait(False)
+                filePath = inv.RenderPDF(syncOrder.SourceRow, GetWebFolderPath())
+                Dim attachmentId As String = String.Empty
+                Dim qbOrderId As String = syncOrder.AccountingId
+                If (qbOrderId > 0) Then
+                    attachmentId = qbOnline.UploadAttachment(qbClient, Global.QbOnline.QbMain.eReferenceType.SalesReceipt, qbOrderId, filePath)
+                Else
+                    qbOrderId = qbOnline.InsertSalesReceipt(qbClient, syncOrder)
+                    If syncOrder.Customer.AccountingCustomerUpdated Then
+                        Await UpdateAccountingCustomer(syncOrder.Customer.Type, syncOrder.coinId, syncOrder.Customer.AccountingCustomer).ConfigureAwait(False)
+                    End If
+                    attachmentId = qbOnline.UploadAttachment(qbClient, Global.QbOnline.QbMain.eReferenceType.SalesReceipt, qbOrderId, filePath)
                 End If
 
-                updateParams.Add(New SqlParameter("@accountingID", id))
+                updateParams.Add(New SqlParameter("@accountingID", qbOrderId))
+                updateParams.Add(New SqlParameter("@attachmentID ", attachmentId))
                 updateParams.Add(New SqlParameter("@accountingError", ""))
             Catch ex As Exception
                 errorMsg = ex.Message
                 If Not Unauthorized(ex.Message) Then
                     updateParams.Add(New SqlParameter("@accountingError", errorMsg))
+                End If
+            Finally
+                If System.IO.File.Exists(filePath) Then
+                    System.IO.File.Delete(filePath)
                 End If
             End Try
 
@@ -91,9 +106,11 @@ Public Class QbTransactionHandler
     Private Async Function ProcessExpenseOrders(expenseOrders As List(Of Global.QbOnline.DataItems.SyncOrder)) As Task
 
         Dim qbOnline As Global.QbOnline.QbMain = New Global.QbOnline.QbMain()
+        Dim inv As Global.GlobalStaffing.Invoice = New Global.GlobalStaffing.Invoice()
 
         For Each syncOrder As Global.QbOnline.DataItems.SyncOrder In expenseOrders
             Dim errorMsg As String = String.Empty
+            Dim filePath As String = String.Empty
             Dim updateParams As New List(Of SqlParameter)
             updateParams.Add(New SqlParameter("@id", syncOrder.OrderId))
             updateParams.Add(New SqlParameter("@customerID", syncOrder.Customer.CustomerId))
@@ -102,14 +119,28 @@ Public Class QbTransactionHandler
             Try
                 Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token _
                                                                                , syncOrder.Customer.AccountingProxy)
-                Dim id = qbOnline.InsertPurchaseOrder(qbClient, syncOrder)
 
-                updateParams.Add(New SqlParameter("@accountingID", id))
+                filePath = inv.RenderPDF(syncOrder.SourceRow, GetWebFolderPath())
+                Dim attachmentId As String = String.Empty
+                Dim qbOrderId As String = syncOrder.AccountingId
+                If (qbOrderId > 0) Then
+                    attachmentId = qbOnline.UploadAttachment(qbClient, Global.QbOnline.QbMain.eReferenceType.Purchase, qbOrderId, filePath)
+                Else
+                    qbOrderId = qbOnline.InsertPurchaseOrder(qbClient, syncOrder)
+                    attachmentId = qbOnline.UploadAttachment(qbClient, Global.QbOnline.QbMain.eReferenceType.Purchase, qbOrderId, filePath)
+                End If
+
+                updateParams.Add(New SqlParameter("@accountingID", qbOrderId))
+                updateParams.Add(New SqlParameter("@attachmentID ", attachmentId))
                 updateParams.Add(New SqlParameter("@accountingError", ""))
             Catch ex As Exception
                 errorMsg = ex.Message
                 If Not Unauthorized(ex.Message) Then
                     updateParams.Add(New SqlParameter("@accountingError", errorMsg))
+                End If
+            Finally
+                If System.IO.File.Exists(filePath) Then
+                    System.IO.File.Delete(filePath)
                 End If
             End Try
 
@@ -184,6 +215,11 @@ Public Class QbTransactionHandler
         End If
 
         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCoinCode", updateParams.ToArray()).ConfigureAwait(False)
+    End Function
+
+    Public Function GetWebFolderPath(Optional sandbox As Boolean = False) As String
+        Dim reader = New System.Configuration.AppSettingsReader()
+        Return If(sandbox, reader.GetValue("WebFolderPathTest", GetType(String)), reader.GetValue("WebFolderPath", GetType(String)))
     End Function
 
 End Class
