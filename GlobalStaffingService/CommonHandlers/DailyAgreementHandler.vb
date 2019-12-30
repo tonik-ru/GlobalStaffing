@@ -10,7 +10,7 @@ Public Class DailyAgreementHandler
         Try
             Dim ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetTransactionsForAgreement", New SqlClient.SqlParameter() {}).ConfigureAwait(False)
             Dim Transactions = Enumerable.Repeat(New With {.T = New Transaction, .customerID = 0, .dt = Now, .agreementTriggerID = 0, .url = "", .signerName = "", .SignerEmail = "", .agreementAmount = 0D, .Ratio = 0D}, 0).ToList()
-            Dim Agreements = Enumerable.Repeat(New With {.customerID = 0, .agreementID = 0, .Sum = 0D, .Amount = 0D}, 0).ToList()
+            Dim Agreements = Enumerable.Repeat(New With {.triggerID = 0, .agreementID = 0, .Sum = 0D, .Amount = 0D}, 0).ToList()
             For Each R As DataRow In ds.Tables(1).Rows
                 Transactions.Add(New With {.T = New Transaction(CN, R),
                                  .customerID = GlobalStaffing.Common.ConvertInteger(R("customerID")),
@@ -23,7 +23,7 @@ Public Class DailyAgreementHandler
                                  .Ratio = GlobalStaffing.Common.ConvertDecimal(R("ratio"))})
             Next
             For Each R As DataRow In ds.Tables(2).Rows
-                Agreements.Add(New With {.customerID = GlobalStaffing.Common.ConvertInteger(R("customerID")),
+                Agreements.Add(New With {.triggerID = GlobalStaffing.Common.ConvertInteger(R("triggerID")),
                             .agreementID = GlobalStaffing.Common.ConvertInteger(R("agreementID")),
                             .Sum = GlobalStaffing.Common.ConvertDecimal(R("s")),
                             .Amount = GlobalStaffing.Common.ConvertDecimal(R("a"))})
@@ -32,7 +32,7 @@ Public Class DailyAgreementHandler
             For Each Transaction In Transactions
                 Dim unassignedAmount As Decimal = Transaction.T.fromAmountFiat - Transaction.agreementAmount
                 If unassignedAmount > 0 Then
-                    For Each A In Agreements.Where(Function(x) x.customerID = Transaction.customerID)
+                    For Each A In Agreements.Where(Function(x) x.triggerID = Transaction.agreementTriggerID)
                         Dim availableAmount As Decimal = A.Amount - A.Sum
                         If availableAmount > 0 Then
                             If unassignedAmount <= availableAmount Then 'whole transaction fits into signed agreement
@@ -61,7 +61,7 @@ Public Class DailyAgreementHandler
                 End If
             Next
 
-            Dim groupped = Transactions.Where(Function(x) x.T.fromAmountFiat > x.agreementAmount).GroupBy(Function(x) New With {Key .createDate = x.T.createDate.Date, Key .customerID = x.customerID, Key .triggerID = x.agreementTriggerID, Key .url = x.url, Key .signerName = x.signerName, Key .SignerEmail = x.SignerEmail})
+            Dim groupped = Transactions.Where(Function(x) x.T.fromAmountFiat > x.agreementAmount).GroupBy(Function(x) New With {Key .createDate = x.T.createDate.Date, Key .triggerID = x.agreementTriggerID, Key .url = x.url, Key .signerName = x.signerName, Key .SignerEmail = x.SignerEmail})
             For Each g In groupped
                 Dim amount = g.Sum(Function(x) x.T.fromAmountFiat - x.agreementAmount)
                 If amount > 0 Then
@@ -76,7 +76,7 @@ Public Class DailyAgreementHandler
                     pList.Add(New SqlParameter("@amount", CoinAmount))
                     pList.Add(New SqlParameter("@source", 1))
                     pList.Add(New SqlParameter("@type", 3))
-                    pList.Add(New SqlParameter("@customerID", g.Key.customerID))
+                    pList.Add(New SqlParameter("@customerID", DBNull.Value))
                     pList.Add(New SqlParameter("@agreementTriggerID", g.Key.triggerID))
                     Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spCreateAgreement", pList.ToArray()).ConfigureAwait(False)
                     Dim agreementID = dt.Rows(0).Item("id")
