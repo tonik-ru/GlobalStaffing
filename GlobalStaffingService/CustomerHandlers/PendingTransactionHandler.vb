@@ -768,6 +768,7 @@ Public Class PendingTransactionHandler
     End Function
 
     Private Async Function ProcessIntermediateStep(T As Transaction) As Task
+        Dim externalException As Exception = Nothing
         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
         Dim pList As New List(Of SqlParameter)
         Dim newConfirmStatus As Integer = Await Crypto.GetTransactionStatusAsync(T.txID, coin).ConfigureAwait(False)
@@ -902,31 +903,17 @@ Public Class PendingTransactionHandler
                                     interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
                                     Await PrepareIntermediateForExchangeAsync(interWallets, 1, toCoin.CoinCode, Nothing).ConfigureAwait(False)
                                 End If
-                                Dim result = Await Crypto.Exchange(ip.entryWallet, ip.privateKey, destAddress, coin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKey, exchangeSecret, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, IntermediateSegmentID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID, "T" + T.id.ToString()).ConfigureAwait(False)
+                                Dim result As ExchangeTaskResult = Nothing
+                                Try
+                                    result = Await Crypto.Exchange(ip.entryWallet, ip.privateKey, destAddress, coin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKey, exchangeSecret, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, IntermediateSegmentID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID, "T" + T.id.ToString()).ConfigureAwait(False)
+                                Catch ex As Exception
+                                    externalException = ex
+                                End Try
                                 pList.Add(New SqlParameter("@fromAmount", amount))
-                                pList.Add(New SqlParameter("@exchangeTicketID", result.TaskID))
+                                If externalException Is Nothing Then
+                                    pList.Add(New SqlParameter("@exchangeTicketID", result.TaskID))
+                                End If
                             End If
-                        End If
-                    Else
-                        Throw New Exception(" This code should be unreachable")
-                        it.confirmStatus = Await Crypto.GetTransactionStatusAsync(it.txID, toCoin).ConfigureAwait(False)
-                        If it.confirmStatus = 3 Then
-                            newConfirmStatus = 3
-                        ElseIf it.confirmStatus = 2 Then
-                            newConfirmStatus = 2
-                            pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.Complete))
-                            pList.Add(New SqlParameter("@toAmount", it.amount))
-                            T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, it.amount).ConfigureAwait(False)
-                            pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
-                            If T.agreementID <> 0 Then
-                                pLst.Add(New SqlParameter("@id", T.agreementID))
-                                pLst.Add(New SqlParameter("@entryWalletTxID", T.txID))
-                                pLst.Add(New SqlParameter("@status", 4))
-                                Dim DTa = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pLst.ToArray).ConfigureAwait(False)
-                            End If
-
-                            GlobalStaffing.SessionBasket.ResetAvailableFunds(IncomingAddress)
-                            GlobalStaffing.SessionBasket.ResetExchangeBalances(CustomerID)
                         End If
                     End If
                 End If
@@ -946,6 +933,7 @@ Public Class PendingTransactionHandler
         pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
         pList.Add(New SqlParameter("@confirmDate", Now))
         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+        If externalException IsNot Nothing Then Throw New Exception("Error on Exchange", externalException)
     End Function
 
     Private Async Function SendNetworkFee(fromAddress As String, privateKey As String, serviceAddress As String, coin As CryptoCoin, networkFee As Decimal, transactionID As Integer, interTransactionID As Integer, amount As Decimal, type As Integer, ReplenishAmountFiat As Decimal, destAddress As String) As Task
