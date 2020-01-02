@@ -250,8 +250,8 @@ input.copied:focus { outline: none !important; }
 .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15px rgba(7, 17, 51, 0.10); }
 .gsContextMenu[data-dropdown]:before { background: none; width: 0; height: 0; border-style: solid; border-width: 6px 4px 0 4px; border-color: #000000 transparent transparent transparent; right: 10px; left: auto; top: calc(50% - 2px); }
 .gsContextMenu[data-dropdown]:after { right: 7px; left: auto; width: 16px; height: 16px; top: calc(50% - 7px); }
-.gsContextMenu[data-dropdown] .gs_cmw { right: 0; left: 0; top: calc(100% + 2px); width: 100%; min-width: 100%; box-shadow: 0 9px 26px rgba(7, 17, 51, 0.12); user-select:none; max-height:84vh; overflow-y:auto !important;}
-
+.gsContextMenu[data-dropdown] .gs_cmw { right: 0; left: 0; top: calc(100% + 2px); width: 100%; min-width: 100%; box-shadow: 0 9px 26px rgba(7, 17, 51, 0.12); user-select:none; max-height:65vh; overflow-y:auto !important;}
+.gsContextMenu[data-dropdown] .scrollbar-track { opacity:1;}
 /* custom context menus */
 /*.gsContextMenu.profileRecent { width: 35px; height: 35px; margin-left: 10px; }
 .gsContextMenu.profileRecent .gs_cmw { width: 450px; }
@@ -484,13 +484,13 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 
 /* TRANSFER SCREEN PAY invoice editor */
 .tra_top { display: table; width: 100%; }
-.tra_b1 { float: right; clear: none; width: 340px; }
-.tra_b2 { float: left; clear: none; width: 50%; }
+.tra_b1 { float: right; clear: none; width: 38%; max-width:350px; }
+.tra_b2 { float: left; clear: none; width: 60%; }
 .tra_top .col-form-label { font-size: 14px; }
 .tra_b1 .col-form-label { text-align: right; }
 .tra_top .form-group { margin-bottom: 5px; }
 .tra_top .form-control { font-size: 14px; }
-.tra_mid { margin: 20px 0; display: table; width: 100%; min-height: 50px; }
+.tra_mid { margin: 20px 0; display: table; width: 100%; min-height: 250px; }
 .tra_invoice { background: white; margin: 20px 0; padding: 0; }
 .tra_invoice span.h4 { padding: 20px; margin: 0; display: block; cursor: pointer; font-size: 22px; line-height: 22px; position: relative; }
 .tra_invoice span.h4:hover { background: #f9f9f9; }
@@ -554,11 +554,10 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 #traInvoice1 .invTlbr.copyLastPaid {display:inline-block !important;}
 .lpiWrp { display: block; margin: 1px 0 5px; }
 .lpiWrp.scnd { margin-top: -6px; }
-.lastPaidInfo span { font-size: 14px; line-height: 14px; margin-left: 10px; }
+.lastPaidInfo span { font-size: 12px; line-height: 12px; margin-left: 10px; }
 .lastPaidInfo span:first-of-type { margin-left: 0; }
 .lastPaidInfo span span { margin-left: 0px; }
 .lastPaidInfo span.mute { color: #a0a5ab; }
-.lastPaidInfo span.lpiamt { font-weight: 600; }
 
 .tra_bottom_action { display: table; width: 100%; max-width: 400px; margin: 0 auto; margin-bottom: 90px; }
 .tra_btm_totalLbl { display: table; width: auto; clear: both; margin: 0 auto 5px auto; font-size: 13px; font-weight: 600; }
@@ -589,7 +588,7 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 .gsContextMenu.profileRecent .recentVendors_wrp { border-top: 1px solid #eaeaea; display:table; width:100%; padding:15px;}
 .gsContextMenu.profileRecent .recentVendors_wrp:hover { background: #f9f9f9; }
 .gsContextMenu.profileRecent .recentVendors_wrp:first-of-type { border-top: none; }
-.gsContextMenu.profileRecent .recentVendors_wrp > span { display: block; line-height: 16px; text-align: left; }
+.gsContextMenu.profileRecent .recentVendors_wrp > span { display: block; line-height: 16px; text-align: left; color:black; }
 .gsContextMenu.profileRecent .recentVendors_wrp.recent > span { display:table-cell; width:100%;}
 .gsContextMenu.profileRecent .recentVendors_wrp.recent > small { display: table-cell; width: 100%; font-size: 12px; color: #818596; white-space:nowrap; text-align:right; }
 .gsContextMenu.profileRecent .gs_cmw { overflow-y:hidden !important;}

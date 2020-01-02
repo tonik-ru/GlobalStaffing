@@ -1017,12 +1017,17 @@ function gsContextMenu(x, e) {
                 if (isMobile) {
                     context.prepend("<div id='gs_mob_close'>asd</div>");
                 } else {
-
                     if (typeof cb.attr("data-scrollto") != "undefined") {
                         $('html, body').animate({
                             scrollTop: cb.offset().top - 30
                         }, 200);
                     }
+                head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
+                    var Scrollbar = window.Scrollbar;
+                    var gsCont = cb[0].querySelector('.gs_addcont');
+                    Scrollbar.init(gsCont);
+
+                });
 
                 }
             }

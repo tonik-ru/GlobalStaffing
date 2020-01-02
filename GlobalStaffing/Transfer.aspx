@@ -40,7 +40,7 @@
                                 <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control cboProfile d-none" onchange="profileChange(this)" AutoPostBack="false"></asp:DropDownList>
                             </div>
                         </div>
-                        <div class="form-group row">
+                        <div class="form-group row lastp_am_row d-none">
 	                        <label for="colFormLabel" class="col-sm-2 col-form-label"></label>
 	                        <div class="col-sm-10 lastPaidInfo">
                                 <div class="lpiWrp">
@@ -49,7 +49,7 @@
                                 </div>
 	                        </div>
                         </div>
-                        <div class="form-group row">
+                        <div class="form-group row lastp_am_row d-none">
 	                        <label for="colFormLabel" class="col-sm-2 col-form-label"></label>
 	                        <div class="col-sm-10 lastPaidInfo">
                                 <div class="lpiWrp scnd">
@@ -105,7 +105,7 @@
 	                    <div class="col-sm-7">
                             <asp:UpdatePanel runat="server">
                             <ContentTemplate >
-                                <asp:DropDownList ID="cboFrequency" cssClass="form-control" runat="server" onchange="freqFields()">
+                                <asp:DropDownList ID="cboFrequency" cssClass="form-control" runat="server" onchange="freqFields()" disabled>
                                     <asp:ListItem Value="0">Single Transfer</asp:ListItem>
                                     <asp:ListItem Value="1">Daily</asp:ListItem>
                                     <asp:ListItem Value="2">Weekly</asp:ListItem>
@@ -119,8 +119,8 @@
                     <div class="form-group row">
 	                    <label for="colFormLabel" class="col-sm-5 col-form-label">Payment date:</label>
 	                    <div class="col-sm-7 tra_payDateWrp">
-                            <asp:TextBox ID="cboPayDate" CssClass="tinydatepicker-init form-control" runat="server" placeholder="Today" ></asp:TextBox>
-                            <asp:DropDownList ID="cboPayTime" CssClass="form-control" runat="server" placeholder="Time" >
+                            <asp:TextBox ID="cboPayDate" CssClass="tinydatepicker-init form-control" disabled runat="server" placeholder="Today" ></asp:TextBox>
+                            <asp:DropDownList ID="cboPayTime" CssClass="form-control" runat="server" disabled placeholder="Time" >
                                 <asp:ListItem Value="" class="d-none">Anytime</asp:ListItem>
                                 <asp:ListItem Value="">Anytime</asp:ListItem>
                                 <asp:ListItem Value="12:00 am">12:00 am</asp:ListItem>
@@ -178,21 +178,21 @@
                     <div class="form-group row">
 	                    <label for="colFormLabel" class="col-sm-5 col-form-label">Invoice Number:</label>
 	                    <div class="col-sm-7">
-                            <asp:TextBox ID="txtInvoice" CssClass="form-control" runat="server" placeholder="(optional)" ></asp:TextBox>
+                            <asp:TextBox ID="txtInvoice" CssClass="form-control" runat="server" disabled placeholder="(optional)" ></asp:TextBox>
 	                    </div>
                     </div>
 
                     <div class="form-group row">
 	                    <label for="colFormLabel" class="col-sm-5 col-form-label">Invoice Date:</label>
 	                    <div class="col-sm-7">
-                            <asp:TextBox ID="txtDate" CssClass="tinydatepicker-init form-control" runat="server" placeholder="(optional)" ></asp:TextBox>
+                            <asp:TextBox ID="txtDate" CssClass="tinydatepicker-init form-control" runat="server" disabled placeholder="(optional)" ></asp:TextBox>
 	                    </div>
                     </div>
 
                     <div class="form-group row">
 	                    <label for="colFormLabel" class="col-sm-5 col-form-label">Reference:</label>
 	                    <div class="col-sm-7">
-                            <asp:TextBox ID="txtReference" CssClass="form-control" runat="server" placeholder="(optional)" ></asp:TextBox>
+                            <asp:TextBox ID="txtReference" CssClass="form-control" runat="server" placeholder="(optional)" disabled></asp:TextBox>
 	                    </div>
                     </div>
                 </div>
@@ -202,7 +202,7 @@
             
             </div>
 
-            <div class="tra_bottom">
+            <div class="tra_bottom d-none">
                 <div class="tra_bottom_action">
                     <asp:UpdatePanel runat="server">
                     <ContentTemplate>
@@ -335,7 +335,7 @@
                     renderInvoices(proFileID);
                 }
 
-           window.setTimeout(freqFields(),300);
+            window.setTimeout(freqFields(), 300);
         }
 
         function profileSet() {
@@ -499,18 +499,34 @@
 
         function freqFields() {
             var freq = document.getElementById("MainContent_cboFrequency").value;
-            if (freq != 0) {
-                document.getElementById("MainContent_cboPayDate").setAttribute("disabled", "disabled");
-                document.getElementById("MainContent_cboPayTime").setAttribute("disabled", "disabled");
-                document.getElementById("MainContent_txtInvoice").setAttribute("disabled", "disabled");
-                document.getElementById("MainContent_txtDate").setAttribute("disabled", "disabled");
-                document.getElementById("MainContent_txtReference").setAttribute("disabled", "disabled");
+            var profile = document.querySelector(".cboProfile").value;
+            var traBottom = document.querySelector(".tra_bottom");
+            var lastPaidRow = document.querySelectorAll(".lastp_am_row");
+            if (profile != "") {
+                document.getElementById("MainContent_cboFrequency").removeAttribute("disabled");
+                traBottom.classList.remove("d-none");
+                lastPaidRow.forEach((el) => {
+                    el.classList.remove("d-none");
+                });
+                if (freq != 0) {
+                    document.getElementById("MainContent_cboPayDate").setAttribute("disabled", "disabled");
+                    document.getElementById("MainContent_cboPayTime").setAttribute("disabled", "disabled");
+                    document.getElementById("MainContent_txtInvoice").setAttribute("disabled", "disabled");
+                    document.getElementById("MainContent_txtDate").setAttribute("disabled", "disabled");
+                    document.getElementById("MainContent_txtReference").setAttribute("disabled", "disabled");
+                } else {
+                    document.getElementById("MainContent_cboPayDate").removeAttribute("disabled");
+                    document.getElementById("MainContent_cboPayTime").removeAttribute("disabled");
+                    document.getElementById("MainContent_txtInvoice").removeAttribute("disabled");
+                    document.getElementById("MainContent_txtDate").removeAttribute("disabled");
+                    document.getElementById("MainContent_txtReference").removeAttribute("disabled");
+                }
             } else {
-                document.getElementById("MainContent_cboPayDate").removeAttribute("disabled");
-                document.getElementById("MainContent_cboPayTime").removeAttribute("disabled");
-                document.getElementById("MainContent_txtInvoice").removeAttribute("disabled");
-                document.getElementById("MainContent_txtDate").removeAttribute("disabled");
-                document.getElementById("MainContent_txtReference").removeAttribute("disabled");
+                document.getElementById("MainContent_cboFrequency").setAttribute("disabled", "disabled");
+                traBottom.classList.add("d-none");
+                lastPaidRow.forEach((el) => {
+                    el.classList.add("d-none");
+                });
             }
         }
 
