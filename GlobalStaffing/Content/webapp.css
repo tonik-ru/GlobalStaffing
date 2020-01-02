@@ -589,8 +589,9 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 .gsContextMenu.profileRecent .recentVendors_wrp { border-top: 1px solid #eaeaea; display:table; width:100%; padding:15px;}
 .gsContextMenu.profileRecent .recentVendors_wrp:hover { background: #f9f9f9; }
 .gsContextMenu.profileRecent .recentVendors_wrp:first-of-type { border-top: none; }
-.gsContextMenu.profileRecent .recentVendors_wrp > span { display: block; float:left; clear:left;}
-.gsContextMenu.profileRecent .recentVendors_wrp > small { display: block; font-size: 12px; float: right; clear: right; color: #818596; }
+.gsContextMenu.profileRecent .recentVendors_wrp > span { display: block; line-height: 16px; text-align: left; }
+.gsContextMenu.profileRecent .recentVendors_wrp.recent > span { display:table-cell; width:100%;}
+.gsContextMenu.profileRecent .recentVendors_wrp.recent > small { display: table-cell; width: 100%; font-size: 12px; color: #818596; white-space:nowrap; text-align:right; }
 .gsContextMenu.profileRecent .gs_cmw { overflow-y:hidden !important;}
 .gsContextMenu.profileRecent.active .gs_cmw { display:flex; flex:1; flex-direction:column; padding:0;}
 .gsContextMenu.profileRecent .gs_addcont { height: 100%; max-height: 100%; overflow-y: auto; }
