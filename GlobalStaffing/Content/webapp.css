@@ -250,7 +250,7 @@ input.copied:focus { outline: none !important; }
 .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15px rgba(7, 17, 51, 0.10); }
 .gsContextMenu[data-dropdown]:before { background: none; width: 0; height: 0; border-style: solid; border-width: 6px 4px 0 4px; border-color: #000000 transparent transparent transparent; right: 10px; left: auto; top: calc(50% - 2px); }
 .gsContextMenu[data-dropdown]:after { right: 7px; left: auto; width: 16px; height: 16px; top: calc(50% - 7px); }
-.gsContextMenu[data-dropdown] .gs_cmw { right: 0; left: 0; top: calc(100% + 2px); width: 100%; min-width: 625px; box-shadow: 0 9px 26px rgba(7, 17, 51, 0.12); user-select:none; max-height:84vh; overflow-y:auto !important;}
+.gsContextMenu[data-dropdown] .gs_cmw { right: 0; left: 0; top: calc(100% + 2px); width: 100%; min-width: 100%; box-shadow: 0 9px 26px rgba(7, 17, 51, 0.12); user-select:none; max-height:84vh; overflow-y:auto !important;}
 
 /* custom context menus */
 /*.gsContextMenu.profileRecent { width: 35px; height: 35px; margin-left: 10px; }
@@ -586,28 +586,31 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 .input_extrabtn.front.short-1char > input { padding-left: 20px; }
 
 .gsContextMenu.profileRecent { margin-bottom:0;}
-.gsContextMenu.profileRecent .recentVendors_wrp { border-top: 1px solid #eaeaea; }
+.gsContextMenu.profileRecent .recentVendors_wrp { border-top: 1px solid #eaeaea; display:table; width:100%; padding:15px;}
 .gsContextMenu.profileRecent .recentVendors_wrp:hover { background: #f9f9f9; }
 .gsContextMenu.profileRecent .recentVendors_wrp:first-of-type { border-top: none; }
-.gsContextMenu.profileRecent .recentVendors_wrp > span { display: block; margin-top:2px; }
-.gsContextMenu.profileRecent .recentVendors_wrp > small { display: block; margin-top:7px; font-size:12px;}
+.gsContextMenu.profileRecent .recentVendors_wrp > span { display: block; float:left; clear:left;}
+.gsContextMenu.profileRecent .recentVendors_wrp > small { display: block; font-size: 12px; float: right; clear: right; color: #818596; }
 .gsContextMenu.profileRecent .gs_cmw { overflow-y:hidden !important;}
 .gsContextMenu.profileRecent.active .gs_cmw { display:flex; flex:1; flex-direction:column; padding:0;}
 .gsContextMenu.profileRecent .gs_addcont { height: 100%; max-height: 100%; overflow-y: auto; }
 
-.payee_toggleWrp { width: 100%; background: white; box-shadow: 0 7px 13px rgba(7, 17, 51, 0.08); position: relative; padding-top: 15px; }
-.payee_toggle { display: table; width: auto; margin: 0 auto 15px auto; position: relative; }
-.payee_toggle > a { display: block; float: left; clear: none; width: 100px; text-align: center; border: 2px solid #488cff; padding:5px; text-decoration:none !important; }
+.payee_toggleWrp { width: 100%; background: white; box-shadow: 0 3px 5px rgba(7, 17, 51, 0.05); position: relative; padding: 15px 0; }
+.payee_toggle { display: table; width: auto; margin: 0 auto; position: relative; }
+.payee_toggle > a { display: block; float: left; clear: none; width: 100px; text-align: center; border:1px solid #488cff; padding:1px; text-decoration:none !important; }
 .payee_toggle > a:hover, .payee_toggle > a.active { background: #488cff; color: white; }
 .payee_toggle > a:first-of-type { border-top-left-radius: 5px; border-bottom-left-radius: 5px; border-right: none; }
 .payee_toggle > a:last-of-type { border-top-right-radius: 5px; border-bottom-right-radius: 5px; border-left: none; }
-.payee_srchBox { display: block; position: absolute; background: white; width: 100%; height: 100%;  z-index:5; display:none;}
-.payee_srchBox input { position: absolute; width: 100%; top: 0; left: 0; border: 2px solid #488cff; padding: 5px 30px; border-radius: 5px; z-index:10; }
+.payee_srchBox { display: block; position: absolute; background: white; display: block; width: calc(100% - 20px); left: 10px; top: 10px; z-index: 5; display: none; }
+.payee_srchBox input { position: absolute; width: 100%; top: 0; left: 0; border: none; padding: 7px 30px; border-radius: 5px; z-index: 10; background: #f1f1f1; }
 .payee_srchBox input:focus { outline:none !important;}
-.payee_srchBox > svg { position: absolute; top: 8px; left: 10px; z-index: 11; width: 17px; height: 17px; fill: #498cff; }
-.payee_srchBox > a { position: absolute; top: 0; right: 0; width: 30px; height: 100%; text-align: center; padding: 6px 0; z-index:12;}
-.payee_srchBox > a svg { width: 16px; height: 16px; fill: #5c84e0; }
-.payee_srchBox > a > div { background:white; z-index:15;}
+.payee_srchBox > svg { position: absolute; top: 8px; left: 10px; z-index: 11; width: 17px; height: 17px; fill: #9c9c9c; }
+.payee_srchBox > a { position: absolute; top: 0; right: 0; width: 30px; height: 30px; text-align: center; padding: 6px 0; z-index:12;}
+.payee_srchBox > a svg { width: 16px; height: 16px; fill: #485267; }
+.payee_srchBox > a > div { background: white; z-index: 15; margin-top: 2px; }
+.payeeTogSrch { position: absolute; top: 13px; right: 15px; display: block; background: #efefef; padding: 2px 3px; border-radius: 50%; width: 30px; text-align: center; height: 30px; }
+.payeeTogSrch:hover { background: #dedede; }
+.payeeTogSrch svg { width: 17px; height: 17px; fill: #4c5158; }
 /* transactions*/
 .scheduleBoxWrp { max-width: 700px; }
 .trans_results { margin: 20px 0; }

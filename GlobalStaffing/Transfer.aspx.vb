@@ -692,10 +692,13 @@ Public Class Transfer
             '    End If
             'Next
 
-            recentVendors.Append("<div class='payee_toggleWrp'><div class='payee_toggle'>" &
+            recentVendors.Append("<div class='payee_toggleWrp'>" &
                 "<div class='payee_srchBox animated animated-fast fadeIn'> <svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg> <input id='payeeSearch' placeholder='Search Payees' /> <a href='javascript:void(0)' onclick='payeeToggle(3)'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a> </div>" &
-                "<a href ='javascript:void(0)' id='payeeTogAll' class='active' onclick='payeeToggle(0)'>All</a><a id='payeeTogRec' href='javascript:void(0)' onclick='payeeToggle(1)'>Recent</a><a id='payeeTogSrch' href='javascript:void(0)' onclick='payeeToggle(2)'>Search</a>" &
-                "</div></div>")
+                "<div class='payee_toggle'>" &
+                "<a href ='javascript:void(0)' id='payeeTogAll' class='active' onclick='payeeToggle(0)'>All</a><a id='payeeTogRec' href='javascript:void(0)' onclick='payeeToggle(1)'>Recent</a>" &
+                "</div>" &
+                "<a id='payeeTogSrch' class='payeeTogSrch' href='javascript:void(0)' onclick='payeeToggle(2)'><svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg></a>" &
+                "</div>")
 
             recentVendors.Append("<div class='gs_addcont'>")
             For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%'")
@@ -715,11 +718,12 @@ Public Class Transfer
                 End If
 
                 recentVendors.Append("<a class='gs_cm_item recentVendors_wrp " & recent & "' href='javascript:void(0)' onclick='selectProfile(" & R("id") & ")'>")
-                recentVendors.Append("      <span>" & R("name") & " (" & desc & ")</span>")
+                'recentVendors.Append("      <span>" & R("name") & " (" & desc & ")</span>")
+                recentVendors.Append("      <span>" & R("name") & "</span>")
                 If R("lastTransaction").ToString = "" Then
-                    recentVendors.Append("      <small>Last paid on: --</small>")
+                    'recentVendors.Append("      <small></small>")
                 Else
-                    recentVendors.Append("      <small>Last paid on: " & CDate(R("lastTransaction")).ToShortDateString & "&nbsp;&nbsp;-&nbsp;&nbsp;<b>" & FormatCurrency(R("lastAmount")) & "</b></small>")
+                    recentVendors.Append("      <small>Paid: " & FormatCurrency(R("lastAmount")) & " on " & CDate(R("lastTransaction")).ToShortDateString & "</small>")
                 End If
                 recentVendors.Append("</a>") 'end recentVendors_wrp
             Next
