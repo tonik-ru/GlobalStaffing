@@ -695,6 +695,9 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .lnkRetry { display: inline-block; margin: 20px auto 0; padding: 5px; color: black; border: 1px solid black; text-decoration:none !important; border-radius: 50px; width: 65px; font-size: 13px; line-height: 16px; text-align: center; }
 .lnkRetry:hover { background: black; color:white;}
 
+.loginBox2FAWrp.qrNotNeeded { max-width:500px; display:table; float:none; margin:0 auto;}
+.loginBox2FAWrp.qrNotNeeded .login2FA_left { display: none; }
+.loginBox2FAWrp.qrNotNeeded .login2FA_right { width:100%;}
 .loginBox2FAWrp.qrNotNeeded .login2FAQRImg { display: none; }
 .loginBox2FAWrp.qrNotNeeded .login2FAManual { display: none; }
 .loginBox2FAWrp.qrNotNeeded .login2FAAction { background: white; }
