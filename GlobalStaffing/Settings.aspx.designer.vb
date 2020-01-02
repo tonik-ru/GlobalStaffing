@@ -194,6 +194,15 @@ Partial Public Class Settings
     Protected WithEvents txtExchangeFee As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''txtBillToHTML control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtBillToHTML As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''txtSignerName control.
     '''</summary>
     '''<remarks>

@@ -153,6 +153,10 @@
                                 </div>
                                 <hr /><br />
                                 <div class="form-group">
+                                    <label for="txtBillToHTML">Bill To HTML:</label>
+                                    <asp:TextBox ID="txtBillToHTML" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="3" Columns="40"></asp:TextBox>
+                                </div>
+                                <div class="form-group">
                                     <label for="txtSignerName">Signer Name:</label>
                                     <asp:TextBox ID="txtSignerName" runat="server" CssClass="form-control"></asp:TextBox>
                                 </div>

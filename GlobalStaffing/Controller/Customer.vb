@@ -19,6 +19,7 @@ Public Class Customer
     Public Property Proxy As String
     Public Property SignerName As String
     Public Property SignerEmail As String
+    Public Property BillToHTML As String
     Public Property TempWallet As String
     Public Property TempWalletPrivateKeyID As String
     Public Property RefundWallet As String
