@@ -1170,7 +1170,13 @@ function switchTabsClick(a) {
     }
     tabs.querySelectorAll(".switch_tab").forEach((el) => { el.classList.remove("active") });
     tab.classList.add("active");
-    component.querySelectorAll(".switch_tab_box").forEach((el) => { el.classList.remove("active") });
+    head.ready(["jquery"], function () {
+        component.querySelectorAll(".switch_tab_box").forEach((el) => {
+            if ($(el).parents(".switch_tab_box").length <= 0) {
+                el.classList.remove("active")
+            }
+        });
+    });
     component.querySelector("#" + tabBox).classList.add("active");
 
 /* resize overlaybox if tabs are clicked within a popup */
