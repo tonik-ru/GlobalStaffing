@@ -143,30 +143,20 @@ Public Class Login
                 End If
             Next
 
-            Dim vault As New DataManager(Nothing) With {
-              .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-              .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-              .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
-            Dim temp As IStorageKey = vault.AddString(pharse)
-            pharse = temp.EncodedKey
-
-
-            Dim params As New List(Of SqlParameter)
-            params.Add(New SqlParameter("@operatorUserID", V.User.ID))
-            params.Add(New SqlParameter("@customerID", 0))
-            params.Add(New SqlParameter("@id", V.User.ID))
-            params.Add(New SqlParameter("@twoFactorKeyID", pharse))
-
-            DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
-
-            V.User.TwoFactorKeyID = pharse
+            V.User.TwoFactorKey = pharse
             V.IsDirty = True
             SessionBasket.Visitor = V
+        Else
+            Dim vault As New DataManager(Nothing) With {
+                  .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                  .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                  .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+            V.User.TwoFactorKey = vault.GetString(0, New VaultClient.StorageKey(V.User.TwoFactorKeyID))
         End If
 
         Dim authenticator As New TwoFactorAuthenticator
-        Dim result As SetupCode = authenticator.GenerateSetupCode("GlobalStaffing", "GlobalStaffing", V.User.TwoFactorKeyID, 300, 300)
+        Dim result As SetupCode = authenticator.GenerateSetupCode("GlobalStaffing", "GlobalStaffing", V.User.TwoFactorKey, 300, 300)
 
         If qrNeeded Then
             imgQR.ImageUrl = result.QrCodeSetupImageUrl
@@ -181,7 +171,7 @@ Public Class Login
     Private Sub butAuthonticate_Click(sender As Object, e As EventArgs) Handles butAuthonticate.Click
         Try
             Dim authenticator As New TwoFactorAuthenticator
-            Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.User.TwoFactorKeyID, txtToken.Text, New TimeSpan(0, 0, 60))
+            Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.User.TwoFactorKey, txtToken.Text, New TimeSpan(0, 0, 60))
             If IsValid = False Then
                 LoginShowError("Invalid Code")
             Else
@@ -194,6 +184,23 @@ Public Class Login
 
                 Dim V As Visitor = SessionBasket.CurrentVisitor
                 V.DeviceAuthorized = True
+
+                Dim vault As New DataManager(Nothing) With {
+                  .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                  .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                  .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                Dim temp As IStorageKey = vault.AddString(V.User.TwoFactorKey)
+                V.User.TwoFactorKeyID = temp.EncodedKey
+
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@operatorUserID", V.User.ID))
+                params.Add(New SqlParameter("@customerID", 0))
+                params.Add(New SqlParameter("@id", V.User.ID))
+                params.Add(New SqlParameter("@twoFactorKeyID", V.User.TwoFactorKeyID))
+
+                DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
                 V.IsDirty = True
                 SessionBasket.Visitor = V
 
