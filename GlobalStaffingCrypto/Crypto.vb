@@ -93,7 +93,7 @@ Public Class Crypto
                                           withdrawProxy As String, bankExchange As Integer, BinanceApiKey As String, BinanceApiSecret As String,
                                           exchangeProxy As String, replenishAmountFiat As Decimal, BankSettings As BankSettings,
                                           ClientID As Integer, interWallets As IEnumerable(Of WalletAccount), withdrawDelay As TimeSpan,
-                                          splitCount As Integer, RefundWallet As String, exchangeID As Integer) As Task(Of ExchangeTaskResult)
+                                          splitCount As Integer, RefundWallet As String, exchangeID As Integer, taskID As String) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim bankInfo As ExchangeService.ExchangeApi = Nothing
         If withdrawToBank AndAlso Not String.IsNullOrEmpty(coinBaseApi) Then
@@ -163,7 +163,8 @@ Public Class Crypto
             .IntermediateWallets = intermediateWallets?.ToArray,
             .WithdrawDelay = withdrawDelay,
             .WithdrawalsCount = splitCount,
-            .ChangeAddress = RefundWallet
+            .ChangeAddress = RefundWallet,
+            .ExternalTaskId = taskID
             }
         'Newtonsoft.Json.JsonConvert.SerializeObject(req)
         Dim res = Await ec.CreateExchangeTaskAsync(req).ConfigureAwait(False)
@@ -327,7 +328,7 @@ Public Class Crypto
         Return wallet
     End Function
 
-    Public Shared Async Function SendWyre(apiKey As String, apiSecret As String, fromAddress As String, toAddress As String, coin As CryptoCoin, outputAmount As Decimal, exchangeProxy As String) As Task(Of ExchangeTaskResult)
+    Public Shared Async Function SendWyre(apiKey As String, apiSecret As String, fromAddress As String, toAddress As String, coin As CryptoCoin, outputAmount As Decimal, exchangeProxy As String, taskID As String) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
 
         Dim outputCoin As ExchangeService.Asset
@@ -357,7 +358,8 @@ Public Class Crypto
             .OutputAmount = outputAmount,
             .OutputCoin = outputCoin,
             .Deadline = DateTime.Now.AddDays(5),
-            .Urgency = ExchangeService.ExchangeUrgency.Level1
+            .Urgency = ExchangeService.ExchangeUrgency.Level1,
+            .ExternalTaskId = taskID
         }
         If Not String.IsNullOrEmpty(contractAddress) Then t.OutputContractAddress = contractAddress
         If Not String.IsNullOrEmpty(exchangeProxy) Then t.ExchangeProxy = New ExchangeService.ProxyAccount With {.RawData = exchangeProxy}

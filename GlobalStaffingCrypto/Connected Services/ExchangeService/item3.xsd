@@ -18,6 +18,7 @@
       <xs:element minOccurs="0" name="ExchangeApiSecret" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ExchangeProxy" nillable="true" type="tns:ProxyAccount" />
       <xs:element minOccurs="0" name="ExchangeRule" nillable="true" type="tns:ExchangeRule" />
+      <xs:element minOccurs="0" name="ExternalTaskId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="FromAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="InputCoin" type="tns:Asset" />
       <xs:element minOccurs="0" name="InputContractAddress" nillable="true" type="xs:string" />
@@ -209,6 +210,7 @@
       <xs:element minOccurs="0" name="LeftAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="LockedAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="ProcessedAmount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="PurchasedGiftCard" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ResumeWaitFor" type="tns:ResumeWaitFor" />
       <xs:element minOccurs="0" name="SentAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="State" type="tns:ExchangeTaskState" />
@@ -230,6 +232,13 @@
   <xs:simpleType name="ExchangeTaskState">
     <xs:restriction base="xs:string">
       <xs:enumeration value="New" />
+      <xs:enumeration value="DirectNew">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">2</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="AwaitingChildTasks">
         <xs:annotation>
           <xs:appinfo>
@@ -241,6 +250,13 @@
         <xs:annotation>
           <xs:appinfo>
             <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">10</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="SendingToExchange">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">15</EnumerationValue>
           </xs:appinfo>
         </xs:annotation>
       </xs:enumeration>

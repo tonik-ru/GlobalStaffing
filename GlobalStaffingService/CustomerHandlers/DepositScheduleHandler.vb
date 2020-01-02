@@ -94,7 +94,7 @@ Public Class DepositScheduleHandler
             If isBankSource(S) Then
                 'Dim sendWyre = Deposits.FirstOrDefault(Function(x) x.ID = S.sendWyreID)
 
-                Dim res = Await Crypto.SendWyre(S.fromApp.apiKey, S.fromApp.SecretKey, S.fromApp.bankID, S.toApp.bankID, Coins(0), T.transferAmount, S.fromApp.proxy).ConfigureAwait(False)
+                Dim res = Await Crypto.SendWyre(S.fromApp.apiKey, S.fromApp.SecretKey, S.fromApp.bankID, S.toApp.bankID, Coins(0), T.transferAmount, S.fromApp.proxy, "D" + T.ID.ToString()).ConfigureAwait(False)
                 If Not String.IsNullOrEmpty(res.LastError) Then
                     Throw New Exception(res.LastError)
                 End If
@@ -107,7 +107,7 @@ Public Class DepositScheduleHandler
                 'Dim privateKey = Service1.GetVaultString(S.fromSecretKeyID)
                 Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin.CoinCode, FiatCode, T.transferAmount).ConfigureAwait(False)
                 If fromCoin.CoinCode <> toCoin.CoinCode OrElse fromCoin.CoinCode.ToLower = "btc" Then
-                    Dim res = Await Crypto.Exchange(S.fromApp.bankID, S.fromApp.SecretKey, S.toApp.bankID, fromCoin, toCoin, Now.AddHours(4), 0, amount, 0, Nothing, Nothing, False, "", False, PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.EthReplenishment.PrivateKey, "", 0, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, 1D, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", 1).ConfigureAwait(False)
+                    Dim res = Await Crypto.Exchange(S.fromApp.bankID, S.fromApp.SecretKey, S.toApp.bankID, fromCoin, toCoin, Now.AddHours(4), 0, amount, 0, Nothing, Nothing, False, "", False, PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.EthReplenishment.PrivateKey, "", 0, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, 1D, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", 1, "D" + T.ID.ToString()).ConfigureAwait(False)
                     If res IsNot Nothing Then
                         If Not String.IsNullOrEmpty(res.LastError) Then
                             Throw New Exception(res.LastError)

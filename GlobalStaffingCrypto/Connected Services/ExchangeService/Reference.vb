@@ -73,6 +73,9 @@ Namespace ExchangeService
         Private ExchangeRuleField As ExchangeService.ExchangeRule
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ExternalTaskIdField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private FromAddressField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -321,6 +324,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.ExchangeRuleField, value) <> true) Then
                     Me.ExchangeRuleField = value
                     Me.RaisePropertyChanged("ExchangeRule")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ExternalTaskId() As String
+            Get
+                Return Me.ExternalTaskIdField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.ExternalTaskIdField, value) <> true) Then
+                    Me.ExternalTaskIdField = value
+                    Me.RaisePropertyChanged("ExternalTaskId")
                 End If
             End Set
         End Property
@@ -1490,6 +1506,9 @@ Namespace ExchangeService
         Private ProcessedAmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private PurchasedGiftCardField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ResumeWaitForField As ExchangeService.ResumeWaitFor
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -1623,6 +1642,19 @@ Namespace ExchangeService
                 If (Me.ProcessedAmountField.Equals(value) <> true) Then
                     Me.ProcessedAmountField = value
                     Me.RaisePropertyChanged("ProcessedAmount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property PurchasedGiftCard() As String
+            Get
+                Return Me.PurchasedGiftCardField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.PurchasedGiftCardField, value) <> true) Then
+                    Me.PurchasedGiftCardField = value
+                    Me.RaisePropertyChanged("PurchasedGiftCard")
                 End If
             End Set
         End Property
@@ -1935,10 +1967,16 @@ Namespace ExchangeService
         [New] = 0
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        DirectNew = 2
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
         AwaitingChildTasks = 5
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         ReadyForWalletTransfer = 10
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        SendingToExchange = 15
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         MoneySentFromWallet = 20
