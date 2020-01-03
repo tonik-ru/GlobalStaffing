@@ -146,13 +146,7 @@ Public Class Login
             V.User.TwoFactorKey = pharse
             V.IsDirty = True
             SessionBasket.Visitor = V
-        Else
-            Dim vault As New DataManager(Nothing) With {
-                  .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                  .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                  .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
-            V.User.TwoFactorKey = vault.GetString(0, New VaultClient.StorageKey(V.User.TwoFactorKeyID))
         End If
 
         Dim authenticator As New TwoFactorAuthenticator

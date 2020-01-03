@@ -119,7 +119,7 @@
             html.Append("   <tr>")
             html.Append("     <td>" & B.Asset & "</td>")
             html.Append("     <td><span>" & B.Balance & "<span> (" & FormatCurrency(B.BalanceUSD) & ")</span></span></td>")
-            html.Append(If(B.BalanceUSD < 100, "<td></td>", "<td style='text-align:right;'><div class='exchangeWithdrawControl'><input class='exWnum form-control' data-cur='" & B.Asset & "' type='number' placeholder='Amount' onchange='exchangeWithdraw(this)' onkeyup='exchangeWithdraw(this)' id='txt-" & chkID & "' name='txt-" & chkID & "'/></div> </td>"))
+            html.Append(If(B.BalanceUSD < 10, "<td></td>", "<td style='text-align:right;'><div class='exchangeWithdrawControl'><input class='exWnum form-control' data-cur='" & B.Asset & "' type='number' placeholder='Amount' onchange='exchangeWithdraw(this)' onkeyup='exchangeWithdraw(this)' id='txt-" & chkID & "' name='txt-" & chkID & "'/></div> </td>"))
             '<input type='checkbox' class='exWChk' id='chkWithdraw' name='chkWithdraw' value='" & chkID & "'/>
             html.Append("   </tr>")
         Next

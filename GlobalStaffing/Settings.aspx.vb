@@ -153,6 +153,7 @@ Public Class Settings
         txtExchangeFee.Text = C.ExchangeFee
         txtSignerEmail.Text = C.SignerEmail
         txtSignerName.Text = C.SignerName
+        txtBillToHTML.Text = C.BillToHTML.Replace("<br/>", vbCrLf)
         txtAPIkey.Text = C.APIKey
         If C.SecretKeyID <> "" Then
             txtSecret.Attributes("placeholder") = "<hidden>"
@@ -271,7 +272,7 @@ Public Class Settings
         params.Add(New SqlParameter("@serviceFee", Val(txtServiceFee.Text)))
         params.Add(New SqlParameter("@taxFee", Val(txtTaxFee.Text)))
         params.Add(New SqlParameter("@exchangeFee", Val(txtExchangeFee.Text)))
-        params.Add(New SqlParameter("@billToHTML", txtBillToHTML.Text.Trim))
+        params.Add(New SqlParameter("@billToHTML", txtBillToHTML.Text.Trim.Replace(vbCrLf, "<br/>")))
         params.Add(New SqlParameter("@signerName", txtSignerName.Text.Trim))
         params.Add(New SqlParameter("@signerEmail", txtSignerEmail.Text.Trim))
         params.Add(New SqlParameter("@accountingCompanyPublic", txtCompanyPublic.Text.Replace(" ", "")))
@@ -305,7 +306,7 @@ Public Class Settings
         C.ServiceFee = Val(txtServiceFee.Text)
         C.TaxFee = Val(txtTaxFee.Text)
         C.ExchangeFee = Val(txtExchangeFee.Text)
-        C.BillToHTML = txtBillToHTML.Text
+        C.BillToHTML = txtBillToHTML.Text.Replace(vbCrLf, "<br/>")
         C.SignerName = txtSignerName.Text
         C.SignerEmail = txtSignerEmail.Text
         C.Proxy = txtProxy.Text
