@@ -634,6 +634,16 @@ Public Class Accounts
                 Dim rows = DT.Select("id=" & ID)
                 If rows.Count > 0 Then
                     Response.Write(BuildAppRow(rows(0), newRow))
+
+                    If CInt(rows(0)("profileCount").ToString) > 0 Then
+                        SessionBasket.Profiles = Nothing
+                    End If
+                    If CInt(rows(0)("accountCount").ToString) > 0 Then
+
+                    End If
+                    If CInt(rows(0)("depositCount").ToString) > 0 Then
+                        SessionBasket.DepositSchedule = Nothing
+                    End If
                 End If
             End If
 

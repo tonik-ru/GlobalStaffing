@@ -13,10 +13,23 @@ Public Class Visitor
     Public Property CameFrom As String
     Public Property CameTo As String
     Public Property IPAddress As String
-    Public Property DeviceAuthorized As Boolean
 
     Public Property User As User
     Public Property ActiveCustomer As Customer
+
+    Public authorizedDevice As Boolean
+
+    Public ReadOnly Property DeviceAuthorized As Boolean
+        Get
+            If User IsNot Nothing AndAlso User.TwoFactorKeyID = "" Then
+                Return False
+            ElseIf authorizedDevice Then
+                Return True
+            Else
+                Return False
+            End If
+        End Get
+    End Property
 
     Public ReadOnly Property IsLoggedIn As Boolean
         Get
@@ -90,6 +103,7 @@ Public Class Visitor
                         .Proxy = R.Item("proxy").ToString,
                         .SignerEmail = R.Item("SignerEmail").ToString,
                         .SignerName = R.Item("SignerName").ToString,
+                        .BillToHTML = R.Item("billToHTML").ToString,
                         .ExchangeApiKey = R.Item("exchangeApiKey").ToString,
                         .ExchangeSecretKeyID = R.Item("exchangeSecretKeyID").ToString,
                         .ExchangeProxy = R.Item("exchangeProxy").ToString,
@@ -145,9 +159,6 @@ Public Class Visitor
                     .SuperUser = Common.ConvertBoolean(uR.Item("SuperUser"))
                 }
 
-                If User.TwoFactorKeyID = "" Then
-                    DeviceAuthorized = False
-                End If
         End Select
 
         If errorOut = "" Then

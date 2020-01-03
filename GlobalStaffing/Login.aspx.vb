@@ -28,7 +28,7 @@ Public Class Login
                     CheckCompany()
                 Else
                     If Request.QueryString("permission") = "0" Then
-                        LoginShowError("You don't have required permission.")
+                        LoginShowError("You don't have required permission to access this page.")
                     ElseIf Request.QueryString("timeout") = "1" Then
                         LoginShowError("Session Expired.")
                     End If
@@ -177,7 +177,7 @@ Public Class Login
                 End If
 
                 Dim V As Visitor = SessionBasket.CurrentVisitor
-                V.DeviceAuthorized = True
+                V.authorizedDevice = True
 
                 Dim vault As New DataManager(Nothing) With {
                   .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),

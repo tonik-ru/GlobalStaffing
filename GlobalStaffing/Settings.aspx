@@ -60,7 +60,7 @@
                 </div>
                 <div class="switch_tabs">
                     <a class="switch_tab active" data-id="qb">QuickBooks</a>
-                    <a class="switch_tab" data-id="cus">Customer</a>
+                    <a class="switch_tab" data-id="cus" id="lnkCustomer" runat="server">Customer</a>
                 </div>
             </div>
         </div>
@@ -71,7 +71,11 @@
                     <div id="qb" class="switch_tab_box active">
                         <div class="form_regular fl cb borderRadius shadow-normal">     
                             <h5 class="mb-4">Quickbooks Info</h5>
-                            <%If HasPublicInvoice Then %>
+                            <div class="form-group">
+                                <label for="txtBillToHTML">Invoice Bill To Block (<small>Name / Address</small>):</label>
+                                <asp:TextBox ID="txtBillToHTML" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="3" Columns="40"></asp:TextBox>
+                            </div>
+                           <%If HasPublicInvoice Then %>
                             <div class="form-group">
                                 <label for="txtCompanyPublic">Accounting Company Public ID:</label>
                                 <br />
@@ -152,10 +156,6 @@
                                     <asp:TextBox ID="txtExchangeFee" runat="server" CssClass="form-control"></asp:TextBox>
                                 </div>
                                 <hr /><br />
-                                <div class="form-group">
-                                    <label for="txtBillToHTML">Bill To HTML:</label>
-                                    <asp:TextBox ID="txtBillToHTML" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="3" Columns="40"></asp:TextBox>
-                                </div>
                                 <div class="form-group">
                                     <label for="txtSignerName">Signer Name:</label>
                                     <asp:TextBox ID="txtSignerName" runat="server" CssClass="form-control"></asp:TextBox>

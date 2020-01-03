@@ -131,7 +131,7 @@ Public Class SessionBasket
 
             Dim C2 As Web.HttpCookie = Context.Request.Cookies("authorizedDevice")
             If C2 IsNot Nothing Then
-                V.DeviceAuthorized = True
+                V.authorizedDevice = True
             End If
 
 
