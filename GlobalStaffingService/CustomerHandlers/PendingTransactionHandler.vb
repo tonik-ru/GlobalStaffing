@@ -589,7 +589,7 @@ Public Class PendingTransactionHandler
             Dim newConfirmStatus As Integer = 4
             Dim pList As New List(Of SqlParameter)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
-            If P.useIntermediate AndAlso T.toCoinCode.ToLower <> "btc" AndAlso Not String.IsNullOrEmpty(result.txID) Then
+            If P.useIntermediate AndAlso T.toCoinCode.ToLower <> "btc" Then
                 Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", T.id)}).ConfigureAwait(False)
                 Dim it As IntermediateTransaction = Nothing
                 Dim dtip As DataTable = Nothing
@@ -845,6 +845,8 @@ Public Class PendingTransactionHandler
                     If String.IsNullOrEmpty(it.txID) Then
                         newConfirmStatus = 5
                         If it.dt < Now Then
+                            it.confirmStatus = 2
+                            it.txID = T.txID
                             newConfirmStatus = 4
                             If T.fromCoinCode = T.toCoinCode AndAlso T.ProfileType = 1 Then
                                 'TODO Перед отправкой денег проверить статус была ли попытка отправки. Если была, то сначала поискать транзакцию на блокчейне и если найдена - вписать в TxID и пустить дальше, если не найдена - то послать заново
