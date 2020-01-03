@@ -642,7 +642,7 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Sub ResetAvailableFunds(WalletAddress)
+    Public Shared Sub ResetAvailableFunds(WalletAddress As String)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         cache.Remove("AvailableFunds" & WalletAddress)
     End Sub
