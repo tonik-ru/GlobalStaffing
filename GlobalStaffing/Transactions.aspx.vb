@@ -14,6 +14,15 @@ Public Class Transactions
                 Exit Sub
             End If
 
+            Dim html As New StringBuilder
+            For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
+                Select Case X.Type
+                    Case eAccountType.StorageWallet, eAccountType.IncomeWallet
+                        html.Append("<option " & If(targetWallet = X.Address, " selected ", "") & " value='" & X.Address & "'>" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & X.TypeName & " }</Option>")
+                End Select
+            Next
+            divAccounts.InnerHtml = "<select id='cboAccounts'>" & html.ToString & "</select>"
+
             availableFunds = FormatCurrency(SessionBasket.AvailableFunds(targetWallet))
             Dim inWallet As String = FormatCurrency(SessionBasket.ExchangeBalances().FirstOrDefault(Function(x) x.ID = "usdcWallet" & targetWallet)?.Value)
             walletFunds = "<a href='https://etherscan.io/address/" & targetWallet & "' target='_blank'><span style='color:#767c8c' >" & inWallet & "</span></a>"

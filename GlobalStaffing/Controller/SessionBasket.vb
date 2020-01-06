@@ -1610,6 +1610,27 @@ Public Class SessionBasket
         Return output
     End Function
 
+    Public Shared Function IsVisitorBlocked() As Boolean
+        Dim V As Visitor = CurrentVisitor()
+
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        Dim key As String = "block" & V.IPAddress
+
+        Dim blocked As String = CType(cache.Retrieve(key, False), String)
+        If String.IsNullOrEmpty(blocked) = False Then
+            Return True
+        End If
+
+        Dim attempts As Integer = Val(Web.HttpContext.Current.Session("loginAttempts"))
+
+        If attempts > 10 Then
+            cache.Insert(key, Now.ToString, New CreatePolicy(240, True), True, False)
+            Return True
+        End If
+
+        Return False
+    End Function
+
     Public Shared Function RefreshProxyList() As Boolean
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim res As ExchangeService.ListCarouselAccountsResult = ec.ListCarouselAccounts

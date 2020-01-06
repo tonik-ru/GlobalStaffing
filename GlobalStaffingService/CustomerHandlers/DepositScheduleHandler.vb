@@ -223,7 +223,8 @@ Public Class DepositScheduleHandler
                 Dim client As New PlaidApiClient.ApiClient(GlobalStaffing.PlaidTokenController.PlaidEnv, GlobalStaffing.PlaidTokenController.client_id, GlobalStaffing.PlaidTokenController.Secret, GlobalStaffing.PlaidTokenController.PLAID_PUBLIC_KEY)
                 Dim accounts As PlaidApiClient.Models.ListAccountsResponse = Nothing
                 If Not AccountsCache.TryGetValue(S.fromPlaid.accessToken, accounts) Then
-                    accounts = Await client.ListAccountsAsync(S.fromPlaid.accessToken).ConfigureAwait(False)
+                    'accounts = Await client.ListAccountsAsync(S.fromPlaid.accessToken).ConfigureAwait(False)
+                    accounts = client.GetBalances(S.fromPlaid.accessToken)
                     AccountsCache(S.fromPlaid.accessToken) = accounts
                 End If
                 If accounts IsNot Nothing Then
@@ -235,6 +236,7 @@ Public Class DepositScheduleHandler
                         If acc IsNot Nothing Then
                             Dim tList = Transactions.Where(Function(x) x.scheduleID = S.ID)
                             Dim account = accounts.accounts.FirstOrDefault(Function(x) x.mask = acc.mask)
+
                             If account IsNot Nothing AndAlso account.balances IsNot Nothing Then
                                 If account.balances.available > 0 Then
                                     currentBalance = account.balances.available

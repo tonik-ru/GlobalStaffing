@@ -281,7 +281,7 @@ Public Class Transfer
                 End If
                 If errors.Count = 0 Then
                     If Common.ConvertBoolean(Profile("useIntermediate")) = True AndAlso T.Amount > 11000 Then
-                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds $11, 0 for selected Profile"})
+                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds $11,000 for selected Profile"})
                     End If
                 End If
                 If errors.Count = 0 Then

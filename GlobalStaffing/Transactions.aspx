@@ -21,6 +21,8 @@
                 <div class="content_title wMod">
                     <h2><%: Title %></h2>
                     <span class="wModWrp"><span class="addTtl">Available:</span><b><%=availableFunds.ToString.Replace("(", "").Replace(")", "") %></b> (<%=walletFunds %>) <a id="lnkMissingRecords" runat="server" href="javascript:void(0)" class="badge small" onclick="missingTransactions()">Missing Records</a></span>
+                    <div id="divAccounts" runat="server"></div>
+
                 </div>
                 <div class="switch_tabs">
                     <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_debit">Credit/Debits</a>

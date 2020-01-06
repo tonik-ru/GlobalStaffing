@@ -33,6 +33,11 @@ Public Class Global_asax
                     Context.Session.Item("hit") = Now
                 End If
 
+                If Request.Url.AbsolutePath.ToLower <> "/login" AndAlso SessionBasket.IsVisitorBlocked Then
+                    Response.Redirect("~/Login", True)
+                    Exit Sub
+                End If
+
                 Select Case Request.Url.AbsolutePath.ToLower
                     Case "/transfer", "/profiles", "/profile/vendor", "/profile/income", "/recipient", "/schedule", "/transactions", "/users", "/deposits", "/settings", "/exchanges", "/proxies", "/depositschedule", "/giftcards", "/wallets", "/accounts"
 
