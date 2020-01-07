@@ -461,14 +461,18 @@ a.hamTgl_v2:hover { background: #214ee2; }
 
 .hm_mAdd { margin-top: 20px; }
 .hm_mP .hm_mAdd a { border-bottom: none; font-size: 13px; padding: 8px 20px; color: #dadbe2; }
+.hm_mP .hm_mAdd a:hover { background:none; color:white; font-weight:600;}
 
 .quickAccess { display: table; width: 100%; padding: 20px; }
-.quickAccess .h5 { display:block; color:white; font-size:16px; font-weight:600;}
+.quickAccess .h5 { display:block; color:white; font-size:14px; line-height:14px; font-weight:600;}
 .quickAccess a { display:block; width:33%; float:left; clear:none; color:white; padding:5px; text-decoration:none !important; user-select:none;}
 .quickAccess a span { display: block; border: 2px solid white; border-radius: 5px; padding: 10px 5px; text-align: center; transition: all 0.2s ease; font-size:13px; line-height:15px; }
 .quickAccess a:hover span{ background:white; color:black;}
 .quickAccess a span svg { display: table; max-height: 21px; height: 21px; width: 21px; margin:5px auto 10px auto;}
 .qacinr { margin-left:-5px; margin-right:-5px; position:relative;}
+
+.hamM .scrollbar-track-y { background:none;}
+.hamM .scrollbar-thumb { background: rgba(255, 255, 255, 0.8); }
 /* content */
 .content_title { display: table; width: 100%; padding: 0; margin-bottom: 15px; }
 .content_title.m2 { margin-bottom:40px; }
@@ -1297,6 +1301,7 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
 
     /* content*/
     .pageWrap { padding-top: 55px; }
+    body.altStyle .pageWrap { padding-top:0;}
 
     .altStylePage_wrp { height: 100%; width: 100%; padding: 0 30px; }
     .altStylePage_wrp.login { padding-top: calc(50vh - 200px); }

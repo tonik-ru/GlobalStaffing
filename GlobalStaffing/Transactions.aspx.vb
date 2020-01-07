@@ -21,7 +21,7 @@ Public Class Transactions
                         html.Append("<option " & If(targetWallet = X.Address, " selected ", "") & " value='" & X.Address & "'>" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & X.TypeName & " }</Option>")
                 End Select
             Next
-            divAccounts.InnerHtml = "<select id='cboAccounts'>" & html.ToString & "</select>"
+            divAccounts.Controls.Add(New LiteralControl(html.ToString))
 
             availableFunds = FormatCurrency(SessionBasket.AvailableFunds(targetWallet))
             Dim inWallet As String = FormatCurrency(SessionBasket.ExchangeBalances().FirstOrDefault(Function(x) x.ID = "usdcWallet" & targetWallet)?.Value)

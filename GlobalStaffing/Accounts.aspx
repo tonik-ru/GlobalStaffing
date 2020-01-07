@@ -78,7 +78,7 @@
         function search(type) {
             head.ready(["jquery"], function () {
                 loading ? loading.classList.add("visible") : void 0;
-
+               
                 $.ajax({
                     type: "POST",
                     url: window.location.pathname + "?action=search&type=" + type,
@@ -507,6 +507,16 @@
                     if (localStorage.nw) {
                         walletEdit(this,'accountW-1');
                         localStorage.removeItem("nw");
+                    }
+                    if (localStorage.search) {
+                        if (localStorage.search == "2") {
+                            switchTabsClick("sw_App");
+                            search(2);
+                        } else if (localStorage.search == "3") {
+                            switchTabsClick("sw_Bank");
+                            search(3);
+                        }
+                        localStorage.removeItem("search");
                     }
                 }
             });

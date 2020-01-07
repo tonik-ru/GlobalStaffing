@@ -1124,6 +1124,13 @@ head.ready(["jquery"], function () {
             }
         }
 
+        if (!head.touch && isDesktop ) {
+            head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
+                var Scrollbar = window.Scrollbar;
+                Scrollbar.init(document.querySelector('.hamMid'));
+            });
+        }
+
     });
 
     var headAmountTmr = setInterval(function () {
