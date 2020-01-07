@@ -566,7 +566,7 @@ Public Class Accounts
 
 
     Private Function SaveApp(Delete As Boolean, ID As String) As String
-        Dim ExchangeID As ExchangeService.Exchange = Request.Params("cboExchange")
+        Dim ExchangeID As ExchangeService.Exchange = Val(Request.Params("cboExchange"))
         Dim txtAPIkey = Common.ConvertString(Request.Params("txtAPIkey"))
         Dim txtSecretKey = Common.ConvertString(Request.Params("txtSecretKey"))
         Dim cboBank = Common.ConvertString(Request.Params("cboBank"))

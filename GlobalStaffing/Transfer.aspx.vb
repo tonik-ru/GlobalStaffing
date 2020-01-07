@@ -279,11 +279,11 @@ Public Class Transfer
                         End If
                     End If
                 End If
-                If errors.Count = 0 Then
-                    If Common.ConvertBoolean(Profile("useIntermediate")) = True AndAlso T.Amount > 11000 Then
-                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds $11,000 for selected Profile"})
-                    End If
-                End If
+                'If errors.Count = 0 Then
+                '    If Common.ConvertBoolean(Profile("useIntermediate")) = True AndAlso T.Amount > 11000 AndAlso Profile("type") <> 1 Then
+                '        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds $11,000 for selected Profile"})
+                '    End If
+                'End If
                 If errors.Count = 0 Then
                     If Profile("accountingCompanySale").ToString = "" AndAlso T.SaleInvoice.Items.Count > 0 Then
                         errors.Add(New DataItem With {.ID = FindKey("txtItemPrice3.1"), .Value = "Profile Is Not linked to Quickbooks. Sales Receipt cannot be synced"})
@@ -488,13 +488,13 @@ Public Class Transfer
 
                 hProfileSale.Value = pRow("name").ToString
 
-                If Common.ConvertBoolean(pRow("useIntermediate")) Then
-                    txtAmount.Attributes.Add("max", "11000")
-                    maxTotalAmountLbl.InnerHtml = "Maximum allowed total amount = <strong>$11,000</strong>"
-                    maxTotalAmountLbl.Visible = True
-                Else
-                    maxTotalAmountLbl.Visible = False
-                End If
+                'If Common.ConvertBoolean(pRow("useIntermediate")) Then
+                '    txtAmount.Attributes.Add("max", "11000")
+                '    maxTotalAmountLbl.InnerHtml = "Maximum allowed total amount = <strong>$11,000</strong>"
+                '    maxTotalAmountLbl.Visible = True
+                'Else
+                maxTotalAmountLbl.Visible = False
+                'End If
 
                 If Common.ConvertInteger(pRow("type")) = 4 Then 'bitpay
                     divInvoiceID.Visible = False 'True

@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Accounts" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Accounts.aspx.vb" Inherits="GlobalStaffing.Accounts" %>
+﻿<%@ Page Title="Manage Accounts" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Accounts.aspx.vb" Inherits="GlobalStaffing.Accounts" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
 
@@ -55,7 +55,7 @@
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn">
                                 <h2>Accounts</h2>
-                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="Add Account" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Account</a>
+                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="Add Account" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add</a>
     <%--                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="walletEdit(this,'accountW-1');" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet</a>
                                 <a href="javascript:void(0)" id="butAddNewAccountC" onclick="gridEditRow(this, 'accountC-1', 0, 600);" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Connector</a>--%>
                             </div>
@@ -235,7 +235,7 @@
 
             postAjax(window.location.pathname, { action: 'edit', id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletSave(" + id + ")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletSave(\"" + id + "\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
                     content: content,
                     width: popSize,
