@@ -230,7 +230,7 @@
                     </div>
                 </div>
             </div>
-            <%End if %>
+            <%End If %>
             <div class="w100 body-content">
                 <asp:UpdatePanel runat="server" >
                     <ContentTemplate>
@@ -295,7 +295,14 @@
                         <div class="hm_mP">
                             <a href="/GiftCards">Gift Cards</a>
                         </div>
+
+                        <div class="hm_mP">
+                            <div class="hm_mAdd">
+                                <asp:PlaceHolder ID="hamAddMenus" runat="server"></asp:PlaceHolder>
+                            </div>
+                        </div>
                     </div>
+
                     <div class="hamBtm">
                         <div class="quickAccess">
                             <span class="h5">Quick Access</span>

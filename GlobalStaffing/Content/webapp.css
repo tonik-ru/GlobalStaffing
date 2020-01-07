@@ -288,7 +288,7 @@ input.copied:focus { outline: none !important; }
 .grid_tbl_actions > svg { width: 18px; height: 18px; margin: 0 auto; text-align: center; display: table; transition: all 0.3s ease; }
 .grid_tbl_actions:hover svg, .grid_tbl_actions.active svg { position: relative; z-index: 11; }
 .grid_tbl_actions:hover, .grid_tbl_actions.active { background: #e8e8e8; }
-.grid_tbl_actions .tbl_actMega { display: none; position: absolute; top: -3px; right: -5px; background: white; padding: 20px 15px 15px 15px; text-align: left; min-width: 100px; z-index: 10; box-shadow: 0 3px 30px -4px rgba(0,0,0,0.1); }
+.grid_tbl_actions .tbl_actMega { display: none; position: absolute; top: -3px; right: -5px; background: white; padding: 20px 15px 15px 15px; text-align: left; min-width: 140px; z-index: 10; box-shadow: 0 3px 30px -4px rgba(0,0,0,0.1); }
 .grid_tbl_actions:hover .tbl_actMega { display: block; }
 .grid_tbl_actions .tbl_actMega a { color: black; font-size: 14px; line-height: 14px; display: block; padding: 5px 0; white-space: nowrap; }
 .grid_tbl_actions .tbl_actMega a.remove { color: #e23131; }
@@ -432,7 +432,7 @@ a.hamTgl { width: 49px; height: 49px; padding: 0; position: relative; background
 .hamM { display: block; width: 100%; max-width: 400px; position: fixed; top: 0; left: 0; height: 100vh; background: #323165; z-index: 1000; box-shadow: 0 10px 60px rgba(12, 12, 43, 0.58); display:none;}
 .hamM_in { display: flex; flex-direction: column; width: 100%; height: 100%; }
 .hamTop { flex-direction: column; justify-content: center; overflow: visible; background: #262552; }
-.hamMid { flex-direction: column; justify-content: center; flex: 1; overflow-y: auto; background: rgb(50,49,101); background: linear-gradient(142deg, rgb(37, 36, 82) 0%, rgb(74, 75, 125) 100%); }
+.hamMid { flex-direction: column; justify-content: center; flex: 1; overflow-y: auto; background: rgb(50,49,101); background: linear-gradient(142deg, rgb(37, 36, 82) 0%, rgb(74, 75, 125) 100%); -webkit-overflow-scrolling:auto; }
 .hamBtm { flex-direction: column; justify-content: center;  overflow:visible;}
 .hamTgl_v2 { width: 70px; height: 76px; padding: 20px; position: relative; display: block; float: right; clear: none; }
 a.hamTgl_v2:hover { background: #214ee2; }
@@ -459,7 +459,10 @@ a.hamTgl_v2:hover { background: #214ee2; }
 .hm_mC a { padding-left: 40px; }
 .hm_mP.active .hm_mC {display:block;}
 
-.quickAccess { display:table; width:100%; padding:20px;}
+.hm_mAdd { margin-top: 20px; }
+.hm_mP .hm_mAdd a { border-bottom: none; font-size: 13px; padding: 8px 20px; color: #dadbe2; }
+
+.quickAccess { display: table; width: 100%; padding: 20px; }
 .quickAccess .h5 { display:block; color:white; font-size:16px; font-weight:600;}
 .quickAccess a { display:block; width:33%; float:left; clear:none; color:white; padding:5px; text-decoration:none !important; user-select:none;}
 .quickAccess a span { display: block; border: 2px solid white; border-radius: 5px; padding: 10px 5px; text-align: center; transition: all 0.2s ease; font-size:13px; line-height:15px; }
@@ -1132,42 +1135,6 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
    ========================================================================== */
 @media (max-width: 767px) {
 
-    header.main_hdr { height:auto; padding:10px 0; position:fixed; top:0; left:0; z-index:1000;}
-    header .main_hdrInr { padding: 0; }
-    header .hdr_logo { float: none; display: table;; margin: 0 auto; }
-    header .hdr_user { display: none; }
-    header .hdr_logo img { width:152px;}
-    header .nav_item { display:none;}
-    header .nav_item.hamNavItm { display: block; height:55px;}
-    header .main_nav_wrp { display: block; width: auto; background: none; position: absolute; top: 0; left: 0; width: 70px; height: 100%; z-index: 10; }
-    header .main_nav_wrp .container { padding: 0; margin: 0; width: 100%; position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; }
-
-    body.altStyle { background: url(/content/images/altStyle-1.jpg) center center no-repeat; background-size: cover; }
-    body.altStyle .main_hdr { display: none; }
-
-    /* hamburger */
-    a.hamTgl { background: none; height:55px; width:70px;}
-    .hamM { width:85%;}
-    .quickAccess a span { font-size:11px;}
-    .quickAccess a span svg { max-height: 19px; height: 19px; width: 19px; margin: 2px auto 6px auto; }
-    /* content*/
-    .pageWrap { padding-top: 55px; }
-
-    .altStylePage_wrp { height: 100%; width: 100%; padding:0 30px;}
-    .altStylePage_wrp.login { padding-top: calc(50vh - 200px); }
-
-
-    body.altStyle footer { color: white; font-weight: 600; margin: 30px auto; padding: 0; }
-    body.altStyle footer > span { display: block; width: 100%; max-width: 400px; text-align: center !important; float: none; clear: both; margin: 5px auto; font-size:11px; }
-    body.altStyle .foot-termLinks a { color: white; }
-
-    /* login */
-    .gs-logo-login img { width: 130px; margin:30px 0; }
-    .gs-logo-login.lg img { width:180px;}
-    .login2FA_left { width: 100%; clear: both; border-right: none; border-bottom: 1px solid #e4e4e4; }
-    .login2FA_right { width: 100%; clear: both; }
-    .login_pass_note { font-size: 11px;  }
-    .login_fields input.form-control { font-size:14px;}
 
     /* OVERLAYBOX MOBILE SPECIAL */
     .OverlayBoxWrapper { width: 100% !important; height: 100% !important; top: 0 !important; left: 0 !important; padding: 60px 20px 20px 20px; border-radius: 0; }
@@ -1305,6 +1272,49 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
    MOBILE AND TABLET ONLY
    ========================================================================== */
 @media (max-width:991px) {
+
+    header.main_hdr { height: auto; padding: 10px 0; position: fixed; top: 0; left: 0; z-index: 1000; }
+    header .main_hdrInr { padding: 0; }
+    header .hdr_logo { float: none; display: table;; margin: 0 auto; }
+    header .hdr_user { display: none; }
+    header .hdr_logo img { width: 152px; }
+    header .nav_item { display: none; }
+    header .nav_item.hamNavItm { display: block; height: 55px; }
+    header .main_nav_wrp { display: block; width: auto; background: none; position: absolute; top: 0; left: 0; width: 70px; height: 100%; z-index: 10; }
+    header .main_nav_wrp .container { padding: 0; margin: 0; width: 100%; position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; }
+
+    body.altStyle { background: url(/content/images/altStyle-1.jpg) center center no-repeat; background-size: cover; }
+    body.altStyle .main_hdr { display: none; }
+
+    /* hamburger */
+    a.hamTgl { background: none; height: 55px; width: 70px; }
+    .hamM .hdr_user { margin: 15px 20px; }
+    .hamM .divAvailableFunds a.hdr_depo_icn { display: none; }
+    .hamM { width: 85%; }
+    .quickAccess a span { font-size: 11px; }
+    .quickAccess a span svg { max-height: 19px; height: 19px; width: 19px; margin: 2px auto 6px auto; }
+
+
+    /* content*/
+    .pageWrap { padding-top: 55px; }
+
+    .altStylePage_wrp { height: 100%; width: 100%; padding: 0 30px; }
+    .altStylePage_wrp.login { padding-top: calc(50vh - 200px); }
+
+
+    body.altStyle footer { color: white; font-weight: 600; margin: 30px auto; padding: 0; }
+    body.altStyle footer > span { display: block; width: 100%; max-width: 400px; text-align: center !important; float: none; clear: both; margin: 5px auto; font-size: 11px; }
+    body.altStyle .foot-termLinks a { color: white; }
+
+    /* login */
+    .gs-logo-login img { width: 130px; margin: 30px 0; }
+    .gs-logo-login.lg img { width: 180px; }
+    .login2FA_left { width: 100%; clear: both; border-right: none; border-bottom: 1px solid #e4e4e4; }
+    .login2FA_right { width: 100%; clear: both; }
+    .login_pass_note { font-size: 11px; }
+    .login_fields input.form-control { font-size: 14px; }
+
+
     table tr.gridRow { cursor: pointer; }
     table tr.gridRow.gridRowToggled td { border-bottom: 1px solid transparent; }
 

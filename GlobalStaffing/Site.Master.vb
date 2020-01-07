@@ -103,6 +103,7 @@ Public Class SiteMaster
 
             Dim myBrowserCaps As System.Web.HttpBrowserCapabilities = Request.Browser
             isMobile = myBrowserCaps.IsMobileDevice
+            Dim hamAdditional As String = ""
 
             WelcomeText = SessionBasket.CurrentVisitor?.User?.Fname
             If WelcomeText <> "" AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer IsNot Nothing Then
@@ -122,6 +123,17 @@ Public Class SiteMaster
                 divAvailableFundsHam.Visible = True
                 menu.Visible = True
 
+                If SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser Then
+                    hamAdditional &= "<a href='/Users'>Edit Users</a><a href='/NewCustomer'>New Customer</a>"
+                End If
+                If SessionBasket.CurrentVisitor?.User?.SuperUser Then
+                    hamAdditional &= "<a href='/Exchanges'>Exchanges</a><a href='/Proxies'>Proxies</a>"
+                End If
+                If SessionBasket.CurrentVisitor?.Customers.Count > 1 Then
+                    hamAdditional &= "<a href='/?switchcompany=1' class='logoff'>Switch Company</a>"
+                End If
+                hamAdditional &= "<a href='/?logoff=1' class='logoff'>Logoff</a>"
+                hamAddMenus.Controls.Add(New LiteralControl(hamAdditional.ToString))
             Else
                 WelcomeText = "<a Class='hdr_userName login' style='padding-top:10px;' href='/Login'>Login</a>"
                 divAvailableFunds.Visible = False
