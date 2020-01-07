@@ -189,13 +189,10 @@
                                 <a href="/Wallets">Accounts</a>
                             </div>
                             <div class="nav_item">
-                                <a href="javascript:void(0)">Manage <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
+                                <a href="javascript:void(0)">Pay & Transfer <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
-                                    <a class="dropdown-item" href="~/Recipient">Address Book</a>
-                                    <a class="dropdown-item" href="~/Profile/Vendor">Payees</a>
-                                    <a class="dropdown-item" href="~/Profile/Income">Customers</a>
-                                    <a class="dropdown-item" href="~/Accounts">Accounts</a>
-                                    <a class="dropdown-item" href="~/Schedule">Payment Schedule</a>
+                                    <a class="dropdown-item" href="/Transfer">Pay Bills</a>
+                                    <a class="dropdown-item" href="/Wallets?tb=1">Transfer Funds</a>
                                 </div>
                             </div>
                             <div class="nav_item">
@@ -206,16 +203,18 @@
                                 </div>
                             </div>
                             <div class="nav_item">
-                                <a href="/Wallets?tb=1">Transfer</a>
-                            </div>
-                            <div class="nav_item">
-                                <a href="/Transfer">Pay</a>
+                                <a href="javascript:void(0)">Account Management <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
+                                <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
+                                    <a class="dropdown-item" href="/Recipient">Address Book</a>
+                                    <a class="dropdown-item" href="/Profile/Vendor">Payees</a>
+                                    <a class="dropdown-item" href="/Profile/Income">Customers</a>
+                                    <a class="dropdown-item" href="/Accounts">Accounts</a>
+                                    <a class="dropdown-item" href="/Schedule">Payment Schedule</a>
+                                    <a class="dropdown-item" href="/settings">Profile & Settings</a>
+                                </div>
                             </div>
                             <div class="nav_item">
                                 <a href="/GiftCards">Gift Cards</a>
-                            </div>
-                            <div class="nav_item">
-                                <a href="/settings">Settings</a>
                             </div>
                         </nav>
                     </div>
