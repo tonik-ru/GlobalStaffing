@@ -17,6 +17,7 @@
                 </div>  
                 <div class="switch_tabs">
                     <a class="switch_tab <%=If(hTabActive.Value = "Accounts", "active", "")%>" data-id="sw_Account" href="javascript:void(search(1))">Accounts</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "Wallets", "active", "")%>" data-id="sw_Wallet" href="javascript:void(search(4))">Wallet</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "App", "active", "")%>" data-id="sw_App" href="javascript:void(search(2))">Apps</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "Bank", "active", "")%>" data-id="sw_Bank" href="javascript:void(search(3))">Banks</a>
                 </div>
@@ -34,6 +35,20 @@
                                 <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount('','')" data-title="Add Bank" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Bank</a>
                             </div>
                             <div id="divResultBanks" class="trans_results wSearch"></div>
+                        </div>
+                    </div>
+
+                    <div id="sw_Wallet" class="switch_tab_box <%=If(hTabActive.Value = "Wallets", "active", "")%>">
+                        <div class="grid_regular borderRadius shadow-normal">
+                            <div class="title-withbtn">
+                                <h2>Wallets</h2>
+                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 600);" data-title="Add Wallet" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet</a>
+                            </div>
+                            <div class="recSearchWrp">
+                                <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                                <input type="text" id="recSearchW" class="recSearch form-control" onkeyup="searchTable('walletsTable')" onpaste="searchTable('walletsTable')" placeholder="Search...">
+                            </div>
+                            <div id="divResultWallets" class="trans_results wSearch"></div>
                         </div>
                     </div>
 
@@ -94,6 +109,9 @@
                         } else if (type == 3) {
                             document.getElementById("divResultBanks").innerHTML = data;
                             document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
+                        } else if (type == 4) {
+                            document.getElementById("divResultWallets").innerHTML = data;
+                            document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
                         }
                         qTipLoad();
                     },
@@ -114,6 +132,8 @@
                     search(2)
             <%  Case "Bank"%>    
                     search(3)
+            <%  Case "Wallets"%>    
+                    search(4)
             <%End Select%>
         });
 
@@ -283,7 +303,7 @@
         }
                 
         function walletRemovePre(x, id) {
-            var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to remove your account?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletRemove(" + id + ")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+            var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to remove your account?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletRemove(\"" + id + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
             overlayBox.setup({
                 content: content,
                 width: 500,

@@ -53,10 +53,12 @@ Public Class Accounts
                             Response.Write(BuildEditLink(id.Replace("link", "")))
                         ElseIf id.StartsWith("app") Then
                             Response.Write(BuildEditApp(id.Replace("app", "")))
+                        ElseIf id.StartsWith("wallet") Then
+                            Response.Write(BuildEditWalletPopup(id.Replace("wallet", "")))
                         ElseIf id.StartsWith("accountW") Then
-                            Response.Write(BuildEditWalletPopup(id.Replace("accountW", "")))
+                            Response.Write(BuildEditConnectorPopup(id))
                         ElseIf id.StartsWith("accountC") Then
-                            Response.Write(BuildEditConnectorPopup(id.Replace("accountC", "")))
+                            Response.Write(BuildEditConnectorPopup(id))
                         End If
                         Response.End()
                     Case "save"
@@ -65,7 +67,13 @@ Public Class Accounts
                         If id.StartsWith("link") Then
                             SaveLinkName(False, id.Replace("link", ""))
                         ElseIf id.StartsWith("app") Then
-                            SaveApp(False, id.Replace("app", ""))
+                            SaveApp(False, id)
+                        ElseIf id.StartsWith("wallet") Then
+                            SaveApp(False, id)
+                        ElseIf id.StartsWith("accountW") Then
+                            SaveAccount(False, id)
+                        ElseIf id.StartsWith("accountC") Then
+                            SaveAccount(False, id)
                         End If
                         Response.End()
                     Case "remove"
@@ -73,6 +81,12 @@ Public Class Accounts
                         Dim id As String = Request.Params("id")
                         If id.StartsWith("link") Then
                             SaveLinkName(True, id.Replace("link", ""))
+                        ElseIf id.StartsWith("wallet") Then
+                            SaveApp(True, id)
+                        ElseIf id.StartsWith("accountW") Then
+                            SaveAccount(True, id)
+                        ElseIf id.StartsWith("accountC") Then
+                            SaveAccount(True, id)
                         End If
                         Response.End()
                     Case "bankAccount"
@@ -122,6 +136,25 @@ Public Class Accounts
                 html.Append(
                         "        </tbody>" &
                         "    </table>")
+            Case 4 'Wallets
+                html.Append(
+                        "    <Table id='walletsTable' Class=""cell-valignMiddle tlf"">" &
+                        "        <thead>" &
+                        "            <th Class=""d-none d-sm-table-cell"">Name</th>" &
+                        "            <th Class=""d-none d-sm-table-cell"">Address</th>" &
+                        "            <th Class=""d-none d-sm-table-cell"">Usage</th>" &
+                        "            <th Class=""action""></th>" &
+                        "        </thead>" &
+                        "        <tbody>")
+
+                Dim DT As DataTable = SessionBasket.Apps
+                For Each R As DataRow In DT.Select("isnull(exchangeID,0)=0")
+                    html.Append(BuildWalletRow(R, True))
+                Next
+
+                html.Append(
+                        "        </tbody>" &
+                        "    </table>")
             Case 2 'Apps
                 html.Append(
                         "    <Table id='appsTable' Class=""cell-valignMiddle tlf"">" &
@@ -135,7 +168,7 @@ Public Class Accounts
                         "        <tbody>")
 
                 Dim DT As DataTable = SessionBasket.Apps
-                For Each R As DataRow In DT.Rows
+                For Each R As DataRow In DT.Select("isnull(exchangeID,0)>0")
                     html.Append(BuildAppRow(R, True))
                 Next
 
@@ -188,6 +221,7 @@ Public Class Accounts
             "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
             "                            <a id='lnkAccountEdit" & A.ID & "' href = ""javascript:void(0)"" onclick=""walletEdit(this, '" & aID & "')"">Edit</a>" &
             If(A.Type <> eAccountType.IncomeWallet AndAlso A.Type <> eAccountType.InterestWalet, "                            <a href = ""javascript:void(0)"" onclick=""walletRemovePre(this, '" & aID & "')"" Class=""remove"">Remove</a>", "") &
+            "                            <hr/>ID: " & A.ID &
             "                        </div>" &
             "                    </div>" &
             "                </td>" &
@@ -206,6 +240,7 @@ Public Class Accounts
             "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
             "                            <a id='lnkLinkEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'link" & R("id") & "', 0, 600)"">Edit</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'link" & R("id") & "')"" Class=""remove"">Remove</a>" &
+            "                           <hr/>ID: " & R("id") &
             "                        </div>" &
             "                    </div>" &
             "                </td>" &
@@ -228,34 +263,58 @@ Public Class Accounts
             "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
             "                            <a id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'app" & R("id") & "')"" Class=""remove"">Remove</a>" &
+            "                            <hr/>ID: " & R("id") &
             "                        </div>" &
             "                    </div>", "") &
             "                </td>" &
             If(IncludeRow, "</tr>", "")
     End Function
 
+    Private Function BuildWalletRow(R As DataRow, IncludeRow As Boolean) As String
+        Dim ExchangeID As ExchangeService.Exchange = Val(R("exchangeID").ToString)
+
+        Return _
+            If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
+            "                <td class=''>" & R("name").ToString & "</td>" &
+            "                <td class='nowrap'>" & R("bankID") & "</td>" &
+            "                <td class='nowrap'>Profiles: " & R("profileCount").ToString & "<br>Accounts: " & R("accountCount").ToString & "<br>Deposits: " & R("depositCount").ToString & "</td>" &
+            "                <td Class=""action"">" &
+            If(Common.ConvertBoolean(R("locked")) = False,
+            "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
+            "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
+            "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
+            "                            <a id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'wallet" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'wallet" & R("id") & "')"" Class=""remove"">Remove</a>" &
+            "                            <hr/>ID: " & R("id") &
+            "                        </div>" &
+            "                    </div>", "") &
+            "                </td>" &
+            If(IncludeRow, "</tr>", "")
+    End Function
+
+
     Private Function BuildEditWalletPopup(ID As String)
-        Dim W As Account
-        Dim readOnlyMark As String = ""
+        Dim secretKey As String = ""
 
+        Dim DT As DataTable = SessionBasket.Apps
+        Dim R As DataRow = Nothing
         If ID <> "-1" AndAlso ID <> "" Then
-            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ID)
-        Else
-            W = New Account
-            W.ID = -1
-            W.Type = eAccountType.StorageWallet
+            R = DT.Select("id=" & ID)(0)
+            secretKey = R("secretKeyID").ToString
+        ElseIf Val(Request.Params("clonefromid")) > 0 Then
+            R = DT.Select("id=" & Request.Params("clonefromid"))(0)
         End If
-
-        If W.Type <> eAccountType.StorageWallet Then
-            readOnlyMark = " readonly disabled "
+        If R Is Nothing Then
+            R = DT.NewRow
+            R("id") = -1
         End If
 
         Dim wallet As String = ""
         Dim walletButton As String = ""
-        If Len(W.Address) > 10 Then
-            wallet = Left(W.Address, 5) & " ... " & Right(W.Address, 5)
-            walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & W.Address & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
-        ElseIf W.Address = "" Then
+        If Len(R("bankID").ToString) > 10 Then
+            wallet = Left(R("bankID"), 5) & " ... " & Right(R("bankID"), 5)
+            walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & R("bankID") & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
+        ElseIf R("bankID").ToString = "" Then
             walletButton = "<button id='butPrivateToken' data-tooltip='Create' type='button' onclick='markNewWallet(this)' class='btn btn-primary ml-1'>NEW</button>"
         End If
 
@@ -270,25 +329,9 @@ Public Class Accounts
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'> <input id='txtType' name='txtType' class='form-control' placeholder='Wallet Type' value='" & W.TypeName & "' disabled readonly /> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='Wallet Name' value='" & W.Name & "' /> </div></div>")
-        If W.Type = eAccountType.StorageWallet Then
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'> <div class='d-flex'><div class='input_extrabtn'>" & If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & W.Address & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='txtWallet' name='txtWallet' placeholder='Wallet Address...' class='form-control" & If(wallet.Contains("..."), " mr-1", "") & "' value='" & wallet & "' " & If(wallet.Contains("...") OrElse readOnlyMark <> "", " readonly='readonly' ", "") & "/></div>" & walletButton & "</div> </div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' " & readOnlyMark & If(W.PrivateKeyID <> "", "placeholder='< hidden >'", "") & " /></div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Earn Intrest:</label>")
-            html.Append("<div class='col-sm-9'>")
-            html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkInvest' onChange='walletAutoEarn()' name='chkInvest' value='1'" & If(W.AutoInvest, " checked='checked' ", "") & "/><label for='chkInvest'></label></div>")
-            html.Append("   <span class='w_editAutoInvest infoEditRowTxt fl cn'>* In Accordance With <a href='javascript:void(0)' onclick='walletAutoEarn(true)'>Terms Of Contract</a></span>")
-            html.Append("</div></div>")
-        End If
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Pinned on Dashbard:</label>")
-        html.Append("<div class='col-sm-9'>")
-        html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkPinned' name='chkPinned' value='1'" & If(W.Favorite, " checked='checked' ", "") & "/><label for='chkPinned'></label></div>")
-        html.Append("</div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Track Balances:</label>")
-        html.Append("<div class='col-sm-9'>")
-        html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkBalance' name='chkBalance' value='1'" & If(W.CheckBalance, " checked='checked' ", "") & "/><label for='chkBalance'></label></div>")
-        html.Append("</div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='Wallet Name' value='" & R("Name").ToString & "' /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'> <div class='d-flex'><div class='input_extrabtn'>" & If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & R("bankID") & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='cboBank' name='cboBank' placeholder='Wallet Address...' class='form-control" & If(wallet.Contains("..."), " mr-1", "") & "' value='" & wallet & "' " & If(wallet.Contains("..."), " readonly='readonly' ", "") & "/></div>" & walletButton & "</div> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' " & If(R("secretKeyID").ToString <> "", "placeholder='< hidden >'", "") & " /></div></div>")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         'html.Append("<div class='col-lg-6 col-sm-12'>")
@@ -297,16 +340,36 @@ Public Class Accounts
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
     End Function
+
     Private Function BuildEditConnectorPopup(ID As String)
         Dim W As Account
+        Dim mode As String = ""
+        Dim readOnlyMode As String = ""
+
+        If ID.StartsWith("accountW") Then
+            mode = "accountW"
+            ID = ID.Replace("accountW", "")
+        ElseIf ID.StartsWith("accountC") Then
+            mode = "accountC"
+            ID = ID.Replace("accountC", "")
+        End If
 
         If ID <> "-1" AndAlso ID <> "" Then
             W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ID)
         Else
             W = New Account
             W.ID = -1
-            W.Type = eAccountType.Exchange
+            If mode = "accountW" Then
+                W.Type = eAccountType.StorageWallet
+            Else
+                W.Type = eAccountType.Exchange
+            End If
         End If
+
+        Select Case W.Type
+            Case eAccountType.IncomeWallet, eAccountType.InterestWalet
+                readOnlyMode = " disabled readonly "
+        End Select
 
         Dim errors As String = ""
         Dim html As New StringBuilder
@@ -319,26 +382,37 @@ Public Class Accounts
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'> <input id='txtType' name='txtType' class='form-control' placeholder='Wallet Type' value='" & W.TypeName & "' disabled readonly /> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='Wallet Name' value='" & W.Name & "' /> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>App:</label><div class='col-sm-9'><select id='cboApp' name='cboApp' class='form-control'><option value=''>None</option>")
-        For Each aR In SessionBasket.Apps.Rows
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'> <input id='txtType' name='txtType' class='form-control' placeholder='Account Type' value='" & W.TypeName & "' disabled readonly /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='Account Name' value='" & W.Name & "' /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>App:</label><div class='col-sm-9'><select id='cboApp' name='cboApp' class='form-control' " & readOnlyMode & "><option value=''>None</option>")
+        For Each aR In SessionBasket.Apps.Select(If(mode = "accountW", "exchangeID is null", "exchangeID is not null"))
             html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & ">" & aR("name") & "</Option>")
         Next
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank:</label><div class='col-sm-9'><select id='cboBank' name='cboBank' class='form-control'><option value=''>None</option>")
-        For Each aR In SessionBasket.Plaids.Tables("Plaid").Rows
-            html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.PlaidID, " selected='selected' ", "") & ">" & aR("name") & "</Option>")
-        Next
-        html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Pinned on Dashbard:</label>")
-        html.Append("<div class='col-sm-9'>")
-        html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkPinned' name='chkPinned' value='1'" & If(W.Favorite, " checked='checked' ", "") & "/><label for='chkPinned'></label></div>")
-        html.Append("</div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Track Balances:</label>")
-        html.Append("<div class='col-sm-9'>")
-        html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkBalance' name='chkBalance' value='1'" & If(W.CheckBalance, " checked='checked' ", "") & "/><label for='chkBalance'></label></div>")
-        html.Append("</div></div>")
+        If W.Type = eAccountType.Exchange Then
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank:</label><div class='col-sm-9'><select id='cboBank' name='cboBank' class='form-control' " & readOnlyMode & "><option value=''>None</option>")
+            For Each aR In SessionBasket.Plaids.Tables("Plaid").Rows
+                html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.PlaidID, " selected='selected' ", "") & ">" & aR("name") & "</Option>")
+            Next
+            html.Append("</select></div></div>")
+        ElseIf W.Type = eAccountType.StorageWallet Then
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Earn Interest:</label>")
+            html.Append("<div class='col-sm-9'>")
+            html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkInvest' onChange='walletAutoEarn()' name='chkInvest' value='1'" & If(W.AutoInvest, " checked='checked' ", "") & "/><label for='chkInvest'></label></div>")
+            html.Append("   <span class='w_editAutoInvest infoEditRowTxt fl cn'>* In Accordance With <a href='javascript:void(0)' onclick='walletAutoEarn(true)'>Terms Of Contract</a></span>")
+            html.Append("</div></div>")
+        End If
+
+        If W.Type <> eAccountType.IncomeWallet AndAlso W.Type <> eAccountType.InterestWalet Then
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Pinned on Dashbard:</label>")
+            html.Append("<div class='col-sm-9'>")
+            html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkPinned' name='chkPinned' value='1'" & If(W.Favorite, " checked='checked' ", "") & "/><label for='chkPinned'></label></div>")
+            html.Append("</div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Track Balances:</label>")
+            html.Append("<div class='col-sm-9'>")
+            html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkBalance' name='chkBalance' value='1'" & If(W.CheckBalance, " checked='checked' ", "") & "/><label for='chkBalance'></label></div>")
+            html.Append("</div></div>")
+        End If
 
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -566,6 +640,16 @@ Public Class Accounts
 
 
     Private Function SaveApp(Delete As Boolean, ID As String) As String
+        Dim mode As String = ""
+        If ID.StartsWith("app") Then
+            mode = "app"
+            ID = ID.Replace("app", "")
+        ElseIf ID.StartsWith("wallet") Then
+            mode = "wallet"
+            ID = ID.Replace("wallet", "")
+        End If
+
+
         Dim ExchangeID As ExchangeService.Exchange = Val(Request.Params("cboExchange"))
         Dim txtAPIkey = Common.ConvertString(Request.Params("txtAPIkey"))
         Dim txtSecretKey = Common.ConvertString(Request.Params("txtSecretKey"))
@@ -577,15 +661,45 @@ Public Class Accounts
         Dim newRow As Boolean = ID = -1
 
         If Not Delete Then
-            If SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and apiKey = '" & txtAPIkey & "'").Count > 0 Then
-                errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Another App with this API key already exists"})
+            If String.IsNullOrEmpty(txtAppName) Then errors.Add(New DataItem With {.ID = "txtAppName", .Value = "App Name is required"})
+            
+            If mode = "wallet" Then
+                If newRow AndAlso cboBank.Trim = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Wallet Address is required"})
+                If newRow AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank.Trim & "' and id <> " & ID).Count > 0 Then
+                    errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "This Wallet already exists"})
+                End If
+                If newRow AndAlso txtSecretKey.Trim = "" Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Secret Key is required"})
+
+                If errors.Count = 0 Then
+                    If String.IsNullOrEmpty(cboBank) Then
+                        cboBank = ""
+                    ElseIf cboBank.Contains("...") Then
+                        cboBank = ""
+                    ElseIf cboBank = "< NEW >" Then
+                        Dim vault As New DataManager(Nothing) With {
+                            .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                            .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                            .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                        Dim newWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet
+                        Dim entryWalletKey As IStorageKey = vault.AddString(newWallet.privateKey)
+
+                        cboBank = newWallet.address
+                        txtSecretKey = entryWalletKey.EncodedKey
+                    ElseIf cboBank.Length > 10 AndAlso newRow = True Then
+                        cboBank = cboBank.Trim
+                    End If
+                End If
+            ElseIf mode = "app" Then
+                If SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and apiKey = '" & txtAPIkey & "'").Count > 0 Then
+                    errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Another App with this API key already exists"})
+                End If
             End If
 
-            If String.IsNullOrEmpty(txtAppName) Then errors.Add(New DataItem With {.ID = "txtAppName", .Value = "App Name is required"})
         End If
 
         If errors.Count = 0 Then
-            If String.IsNullOrEmpty(txtSecretKey) = False Then
+            If Delete = False AndAlso String.IsNullOrEmpty(txtSecretKey) = False Then
                 Dim vault As New DataManager(Nothing) With {
                         .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                         .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
@@ -593,7 +707,7 @@ Public Class Accounts
 
                 If ID > 0 Then
                     Dim R As DataRow = SessionBasket.Profiles.Select("id = " & ID)(0)
-                    Dim extKey As String = R("withdrawSecretKeyID").ToString
+                    Dim extKey As String = R("SecretKeyID").ToString
                     If String.IsNullOrEmpty(extKey) = False Then
                         vault.RemoveData(New StorageKey(extKey))
                     End If
@@ -601,6 +715,19 @@ Public Class Accounts
 
                 Dim temp As IStorageKey = vault.AddString(txtSecretKey)
                 txtSecretKey = temp.EncodedKey
+            ElseIf Delete Then
+                Dim vault As New DataManager(Nothing) With {
+                        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                If ID > 0 Then
+                    Dim R As DataRow = SessionBasket.Apps.Select("id = " & ID)(0)
+                    Dim extKey As String = R("SecretKeyID").ToString
+                    If String.IsNullOrEmpty(extKey) = False Then
+                        vault.RemoveData(New StorageKey(extKey))
+                    End If
+                End If
             End If
 
             Dim BankName As String = ""
@@ -616,10 +743,10 @@ Public Class Accounts
             params.Add(New SqlParameter("@customerID", If(Delete, 0, SessionBasket.CurrentVisitor.ActiveCustomer.ID)))
             params.Add(New SqlParameter("@name", txtAppName))
             params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
-            params.Add(New SqlParameter("@ExchangeID", Val(ExchangeID)))
-            params.Add(New SqlParameter("@APIKey", txtAPIkey))
+            If ExchangeID > 0 Then params.Add(New SqlParameter("@ExchangeID", Val(ExchangeID)))
+            If txtAPIkey <> "" Then params.Add(New SqlParameter("@APIKey", txtAPIkey))
             If String.IsNullOrEmpty(txtSecretKey) = False Then params.Add(New SqlParameter("@SecretKeyID", txtSecretKey))
-            params.Add(New SqlParameter("@BankID", cboBank))
+            If cboBank <> "" Then params.Add(New SqlParameter("@BankID", cboBank))
             params.Add(New SqlParameter("@BankName", BankName))
             params.Add(New SqlParameter("@Proxy", txtProxy))
 
@@ -633,7 +760,11 @@ Public Class Accounts
                 DT = SessionBasket.Apps
                 Dim rows = DT.Select("id=" & ID)
                 If rows.Count > 0 Then
-                    Response.Write(BuildAppRow(rows(0), newRow))
+                    If mode = "app" Then
+                        Response.Write(BuildAppRow(rows(0), newRow))
+                    Else
+                        Response.Write(BuildWalletRow(rows(0), newRow))
+                    End If
 
                     If CInt(rows(0)("profileCount").ToString) > 0 Then
                         SessionBasket.Profiles = Nothing
@@ -755,6 +886,129 @@ Public Class Accounts
             Return False
         End If
     End Function
+
+    Private Function SaveAccount(Delete As Boolean, ID As String) As Boolean
+        Dim mode As String = ""
+        If ID.StartsWith("accountW") Then
+            mode = "accountW"
+            ID = ID.Replace("accountW", "")
+        ElseIf ID.StartsWith("accountC") Then
+            mode = "accountC"
+            ID = ID.Replace("accountC", "")
+        End If
+
+        Dim errors As New List(Of DataItem)
+
+        Dim DT As DataTable
+        Dim W As Account
+        Dim newRecord As Boolean = False
+        Dim syncWallet As Boolean = False
+
+        If ID > 0 Then
+            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ID)
+        Else
+            W = New Account
+            W.ID = -1
+            If mode = "accountW" Then
+                W.Type = eAccountType.StorageWallet
+                syncWallet = True
+            Else
+                W.Type = eAccountType.Exchange
+            End If
+            newRecord = True
+        End If
+
+        Dim txtWalletName = Common.ConvertString(Request.Params("txtWalletName"))
+        Dim cboApp = Common.ConvertString(Request.Params("cboApp"))
+        Dim cboBank = Common.ConvertString(Request.Params("cboBank"))
+        Dim chkInvest = Common.ConvertString(Request.Params("chkInvest"))
+        Dim chkPinned = Common.ConvertString(Request.Params("chkPinned"))
+        Dim chkBalance = Common.ConvertString(Request.Params("chkBalance"))
+
+        If Delete = False Then
+            If txtWalletName.Trim = "" Then errors.Add(New DataItem With {.ID = "txtWalletName", .Value = "Account Name is required"})
+            If cboApp = "" Then errors.Add(New DataItem With {.ID = "cboApp", .Value = "App is required"})
+            If W.Type = eAccountType.Exchange AndAlso cboBank = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Bank is required"})
+        End If
+
+        If errors.Count = 0 Then
+            Dim params As List(Of SqlParameter)
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", ID))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            If Delete = False Then params.Add(New SqlParameter("@typeID", W.Type)) Else params.Add(New SqlParameter("@typeID", 0))
+            params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@name", txtWalletName))
+            If cboApp <> "" Then params.Add(New SqlParameter("@appID", cboApp))
+            If cboBank <> "" Then params.Add(New SqlParameter("@plaidID", cboBank))
+            params.Add(New SqlParameter("@autoInvest", chkInvest))
+            If W.Type <> eAccountType.InterestWalet AndAlso W.Type <> eAccountType.IncomeWallet Then params.Add(New SqlParameter("@favorite", chkPinned))
+            If W.Type <> eAccountType.InterestWalet AndAlso W.Type <> eAccountType.IncomeWallet Then params.Add(New SqlParameter("@checkBalance", chkBalance))
+
+
+            DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+            ID = DT.Rows(0).Item("id") 'refresh if new record
+
+            If Delete = False Then
+                W.ID = ID
+                W.Name = txtWalletName
+                W.AutoInvest = If(chkInvest = "1", True, False)
+                W.AppID = cboApp
+                If cboBank <> "" Then W.PlaidID = cboBank
+                W.Favorite = chkPinned = "1"
+                W.CheckBalance = chkBalance = "1"
+
+                If newRecord Then
+                    SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Add(W)
+
+                    If syncWallet Then
+                        SessionBasket.ResetExchangeBalances()
+                        Dim Z As DataItem = SessionBasket.ExchangeBalances.FirstOrDefault(Function(x) x.ID = "usdcWallet" & W.Address)
+                        If Z IsNot Nothing Then
+                            Dim plist = New List(Of SqlParameter)
+                            plist.Add(New SqlParameter("@id", -1))
+                            plist.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                            plist.Add(New SqlParameter("@fromWallet", ""))
+                            plist.Add(New SqlParameter("@toWallet", W.Address))
+                            plist.Add(New SqlParameter("@fromCoinCode", "USDC"))
+                            plist.Add(New SqlParameter("@toCoinCode", "USDC"))
+                            plist.Add(New SqlParameter("@fromAmount", Z.Value))
+                            plist.Add(New SqlParameter("@toAmount", Z.Value))
+                            plist.Add(New SqlParameter("@fromAmountFiat", Z.Value))
+                            plist.Add(New SqlParameter("@toAmountFiat", Z.Value))
+                            plist.Add(New SqlParameter("@txID", "n/a"))
+                            plist.Add(New SqlParameter("@type", 1))
+                            plist.Add(New SqlParameter("@confirmStatus", 2))
+                            plist.Add(New SqlParameter("@confirmDate", Now))
+                            'plist.Add(New SqlParameter("@destinationProfileID", Request.Params(key)))
+                            plist.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                            DB.ExecuteDT(CN, "spSaveTransaction", plist.ToArray())
+
+                            SessionBasket.ResetAvailableFunds(W.Address)
+                        End If
+                    End If
+                End If
+            End If
+
+
+            SessionBasket.Visitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.Visitor
+
+            If Not Delete Then
+                Response.Write(BuildAccountGridRow(W, False))
+            End If
+
+            Return True
+        Else
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(errors))
+            Response.StatusCode = 300
+            Return False
+        End If
+
+    End Function
+
 
     Private Function GetBankAccountsString(ExchangeID As ExchangeService.Exchange, apiK As String, secretK As String, Proxy As String, ID As String, SelectedValue As String) As String
         Dim output As String = ""

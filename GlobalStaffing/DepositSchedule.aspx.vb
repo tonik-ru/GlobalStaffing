@@ -507,7 +507,7 @@ Public Class DepositSchedule
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>From:</label><div class='col-sm-9'>")
         html.Append("<select id='cboFrom' name='cboFrom' class='form-control mr-1'><option value=''>Select One</option>")
         For Each X As DataRow In SessionBasket.Apps.Rows
-            Dim exchange As String = ""
+            Dim exchange As String = "0"
             Select Case Val(X("exchangeID").ToString)
                 Case ExchangeService.Exchange.SendWyre, ExchangeService.Exchange.SendWyreExternal
                     exchange = 3

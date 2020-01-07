@@ -57,7 +57,9 @@ Public Class Wallets
                 html.Append("   </div>")
                 html.Append("</div>")
                 For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
-                    html.Append(WalletBox(W))
+                    If W.Type = eAccountType.IncomeWallet OrElse W.Type = eAccountType.InterestWalet OrElse W.Favorite Then
+                        html.Append(WalletBox(W))
+                    End If
                 Next
 
 
@@ -189,7 +191,7 @@ Public Class Wallets
         html.Append("    <a href='https://etherscan.io/address/" & W.Address & "' class='gs_cm_item' target='_blank'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> View Blockchain</a>")
         html.Append("    <a href='/Accounts' class='gs_cm_item'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Account</a>")
         If W.Type = eAccountType.StorageWallet Then
-            html.Append("    <a href='javascript:void(0)'  onclick='walletRemovePre(this, " & W.ID & ")' class='gs_cm_item text-danger" & removeLock & "'><svg Class='icon-trash-o text-danger'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg> Remove Account</a>")
+            html.Append("    <a href='javascript:void(0)'  onclick='walletRemovePre(this, """ & W.ID & """)' class='gs_cm_item text-danger" & removeLock & "'><svg Class='icon-trash-o text-danger'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg> Remove Account</a>")
         End If
         html.Append("</div>")
         html.Append("</div>") 'end gsContextMenu
