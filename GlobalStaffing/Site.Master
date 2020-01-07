@@ -5,7 +5,7 @@
 <html lang="en">
 <head runat="server">
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
     <title><%: Page.Title %> - Global Staffing</title>
 
     <asp:PlaceHolder runat="server">
@@ -161,94 +161,158 @@
             </Scripts>
         </asp:ScriptManager>
 
-
-        <header class="main_hdr">
-            <div class="container">
-                <div class="main_hdrInr">
-                    <div class="hdr_logo">
-                        <div class="logowrp">
-                            <a runat="server" href="~/"><img src="/gs-logo.png" /></a>
-                            <asp:PlaceHolder ID="phCompany" runat="server"></asp:PlaceHolder>
-                        </div>
-                    </div>
-                    <div class="hdr_user">
-                        <span class='hdr_userName' >
-                        <%=WelcomeText %>  
-                        </span>
-                        <span id="divAvailableFunds" class="divAvailableFunds" runat="server">Available: $10,000.00</span>
-                    </div>
-                </div>
-            </div>
-            <div class="main_nav_wrp">
+        <div class="pageWrap">
+            <header class="main_hdr">
                 <div class="container">
-                    <nav class="main_nav" id="menu" runat="server" >
-                        <div class="nav_item">
-                            <a runat="server" href="/Wallets">Accounts</a>
-                        </div>
-                        <div class="nav_item">
-                            <a href="javascript:void(0)">Manage <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
-                            <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
-                                <a runat="server" class="dropdown-item" href="~/Recipient">Address Book</a>
-                                <a runat="server" class="dropdown-item" href="~/Profile/Vendor">Payees</a>
-                                <a runat="server" class="dropdown-item" href="~/Profile/Income">Customers</a>
-                                <a runat="server" class="dropdown-item" href="~/Accounts">Accounts</a>
-                                <a runat="server" class="dropdown-item" href="~/Schedule">Payment Schedule</a>
+                    <div class="main_hdrInr">
+                        <div class="hdr_logo">
+                            <div class="logowrp">
+                                <a runat="server" href="~/"><img src="/gs-logo.png" /></a>
+                                <asp:PlaceHolder ID="phCompany" runat="server"></asp:PlaceHolder>
                             </div>
                         </div>
-                        <div class="nav_item">
-                            <a href="javascript:void(0)">Deposit <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
-                            <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
-                                <a runat="server" class="dropdown-item" href="/Deposits">Onetime Deposit</a>
-                                <a runat="server" class="dropdown-item" href="/DepositSchedule">Recurring Deposits</a>
+                        <div class="hdr_user">
+                            <span class='hdr_userName' >
+                            <%=WelcomeText %>  
+                            </span>
+                            <span id="divAvailableFunds" class="divAvailableFunds" runat="server">Available: $10,000.00</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="main_nav_wrp">
+                    <div class="container">
+                        <nav class="main_nav" id="menu" runat="server" >
+                            <div class="nav_item hamNavItm">
+                                <a href="javascript:void(0)" class="hamTgl" onclick="ham()"><span></span><span></span><span></span></a>
                             </div>
-                        </div>
-                        <div class="nav_item">
-                            <a runat="server" href="/Wallets?tb=1">Transfer</a>
-                        </div>
-                        <div class="nav_item">
-                            <a runat="server" href="/Transfer">Pay</a>
-                        </div>
-                        <div class="nav_item">
-                            <a runat="server" href="/GiftCards">Gift Cards</a>
-                        </div>
-                        <div class="nav_item">
-                            <a runat="server" href="/settings">Settings</a>
-                        </div>
-                    </nav>
+                            <div class="nav_item">
+                                <a href="/Wallets">Accounts</a>
+                            </div>
+                            <div class="nav_item">
+                                <a href="javascript:void(0)">Manage <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
+                                <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
+                                    <a class="dropdown-item" href="~/Recipient">Address Book</a>
+                                    <a class="dropdown-item" href="~/Profile/Vendor">Payees</a>
+                                    <a class="dropdown-item" href="~/Profile/Income">Customers</a>
+                                    <a class="dropdown-item" href="~/Accounts">Accounts</a>
+                                    <a class="dropdown-item" href="~/Schedule">Payment Schedule</a>
+                                </div>
+                            </div>
+                            <div class="nav_item">
+                                <a href="javascript:void(0)">Deposit <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
+                                <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
+                                    <a class="dropdown-item" href="/Deposits">Onetime Deposit</a>
+                                    <a class="dropdown-item" href="/DepositSchedule">Recurring Deposits</a>
+                                </div>
+                            </div>
+                            <div class="nav_item">
+                                <a href="/Wallets?tb=1">Transfer</a>
+                            </div>
+                            <div class="nav_item">
+                                <a href="/Transfer">Pay</a>
+                            </div>
+                            <div class="nav_item">
+                                <a href="/GiftCards">Gift Cards</a>
+                            </div>
+                            <div class="nav_item">
+                                <a href="/settings">Settings</a>
+                            </div>
+                        </nav>
+                    </div>
+                </div>
+            </header>
+            <% If Page.Title = "Home Page" Then%>
+            <div class="row homepageBanner">
+                <div class="container-fluid">
+                    <div class="jumbotron homeBnr">
+                        <h1>Global Staffing</h1>
+                        <p class="lead">Management made easy.</p>
+                        <p id="hpLogin" runat="server" visible="false"><a href="/Login" class="btn btn-primary btn-lg">Login &raquo;</a></p>
+                    </div>
                 </div>
             </div>
-        </header>
+            <%End if %>
+            <div class="w100 body-content">
+                <asp:UpdatePanel runat="server" >
+                    <ContentTemplate>
+                        <div class="container">
+                            <div runat="server" id="divError" class="divError"></div>
+                        </div>
+                    </ContentTemplate> 
+                </asp:UpdatePanel>
 
-        <% If Page.Title = "Home Page" Then%>
-        <div class="row homepageBanner">
-            <div class="container-fluid">
-                <div class="jumbotron homeBnr">
-                    <h1>Global Staffing</h1>
-                    <p class="lead">Management made easy.</p>
-                    <p id="hpLogin" runat="server" visible="false"><a href="/Login" class="btn btn-primary btn-lg">Login &raquo;</a></p>
+
+                <asp:ContentPlaceHolder ID="MainContent" runat="server">
+                </asp:ContentPlaceHolder>
+
+                <div class="container cont_footer">
+                    <footer class="w100">
+                        <span class="AlignLeft text-left fl cl">&copy; <%: DateTime.Now.Year %> - Global Staffing</span>
+                        <span class="AlignRight text-right fr cr foot-termLinks"><a href="/terms" class="text-default">Terms Of Use</a> <a href="/privacy" class="text-default">Privacy Policy</a> <a href="/contact" class="text-default">Contact Us</a></span>
+                    </footer>
                 </div>
             </div>
         </div>
-        <%End if %>
-        <div class="w100 body-content">
-            <asp:UpdatePanel runat="server" >
-                <ContentTemplate>
-                    <div class="container">
-                        <div runat="server" id="divError" class="divError"></div>
+        <div class="hamburgerMenu">
+            <div class="hamM animated slideInLeft animated-fast">
+                <div class="hamM_in">
+                    <div class="hamTop">
+                        <div class="hdr_user">
+                            <span class='hdr_userName' >
+                            <%=WelcomeText %>  
+                            </span>
+                            <span id="divAvailableFundsHam" class="divAvailableFunds" runat="server">Available: $10,000.00</span>
+                        </div>
+                        <a href="javascript:void(0)" class="hamTgl_v2" onclick="ham()"><span></span><span></span><span></span></a>
                     </div>
-                </ContentTemplate> 
-            </asp:UpdatePanel>
-
-
-            <asp:ContentPlaceHolder ID="MainContent" runat="server">
-            </asp:ContentPlaceHolder>
-
-            <div class="container cont_footer">
-                <footer class="w100">
-                    <span class="AlignLeft text-left fl cl">&copy; <%: DateTime.Now.Year %> - Global Staffing</span>
-                    <span class="AlignRight text-right fr cr foot-termLinks"><a href="/terms" class="text-default">Terms Of Use</a> <a href="/privacy" class="text-default">Privacy Policy</a> <a href="/contact" class="text-default">Contact Us</a></span>
-                </footer>
+                    <div class="hamMid">
+                        <div class="hm_mP">
+                            <a href="/Wallets">Accounts</a>
+                        </div>
+                        <div class="hm_mP">
+                            <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)">Pay & Transfer</a>
+                            <div class="hm_mC animated animated-fast slideInDown">
+                                <a href="/Transfer">Pay Bills</a>
+                                <a href="/Wallets?tb=1">Transfer Funds</a>
+                            </div>
+                        </div>
+                        <div class="hm_mP">
+                            <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)">Deposit</a>
+                            <div class="hm_mC animated animated-fast slideInDown">
+                                <a href="/Deposits">Onetime Deposit</a>
+                                <a href="/DepositSchedule">Recurring Deposits</a>
+                            </div>
+                        </div>
+                        <div class="hm_mP">
+                            <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)">Account Management</a>
+                            <div class="hm_mC animated animated-fast slideInDown">
+                                <a href="/Recipient">Address Book</a>
+                                <a href="/Profile/Vendor">Payees</a>
+                                <a href="/Profile/Income">Customers</a>
+                                <a href="/Accounts">Accounts</a>
+                                <a href="/settings">Profile & Settings</a>
+                            </div>
+                        </div>
+                        <div class="hm_mP">
+                            <a href="/GiftCards">Gift Cards</a>
+                        </div>
+                    </div>
+                    <div class="hamBtm">
+                        <div class="quickAccess">
+                            <span class="h5">Quick Access</span>
+                            <div class="qacinr">
+                                <a href="javascript:void(0)"><span><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg>Add<br>Wallet</span></a>
+                                <a href="javascript:void(0)"><span><svg class="icon-payees"><use xlink:href="/content/icons/icons.svg#icon-payees"></use></svg>Payees<br>Manager</span></a>
+                                <a href="javascript:void(0)"><span><svg class="icon-transfer"><use xlink:href="/content/icons/icons.svg#icon-transfer"></use></svg>Internal<br>Transfer</span></a>
+                                <a href="javascript:void(0)"><span><svg class="icon-giftcards" style="transform: scale(1.4);"><use xlink:href="/content/icons/icons.svg#icon-giftcards"></use></svg>Gift<br>Cards</span></a>
+                                <a href="javascript:void(0)"><span><svg class="icon-withdrawal"><use xlink:href="/content/icons/icons.svg#icon-withdrawal"></use></svg>Withdrawal<br>Money</span></a>
+                                <a href="javascript:void(0)"><span><svg class="icon-settings"><use xlink:href="/content/icons/icons.svg#icon-settings"></use></svg>Profile<br>Settings</span></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
+            <div class="hamOverlay animated fadeIn animated-fast"></div>
         </div>
     </form>
 

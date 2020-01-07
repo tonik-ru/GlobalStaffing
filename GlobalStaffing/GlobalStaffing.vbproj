@@ -219,12 +219,15 @@
     <None Include="Connected Services\ExchangeService\item1.disco" />
     <Content Include="Contact.aspx" />
     <Content Include="Content\animate.css" />
+    <Content Include="Content\icons\arrow-down-white.svg" />
+    <Content Include="Content\icons\arrow-down.svg" />
     <Content Include="Content\icons\close-white.svg" />
     <Content Include="Content\icons\close.svg" />
     <Content Include="Content\icons\menu-dots.svg" />
     <Content Include="Content\icons\sort-down.svg" />
     <Content Include="Content\icons\time-left.svg" />
     <Content Include="Content\images\altStyle-1.jpg" />
+    <Content Include="Content\images\gs-logo-white.png" />
     <Content Include="Content\images\home-banner-bg.png" />
     <Content Include="Content\images\home-bannerbg.png" />
     <Content Include="Deposits.aspx" />

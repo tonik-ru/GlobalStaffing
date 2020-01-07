@@ -89,7 +89,7 @@
 
 <script>
   function redirect(){
-    document.forms[0].submit();
+    //document.forms[0].submit();
   }
 
     var companySelect = document.querySelector(".loginCompanyList");

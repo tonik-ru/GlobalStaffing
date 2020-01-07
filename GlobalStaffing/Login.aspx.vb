@@ -56,6 +56,10 @@ Public Class Login
                 End If
             End If
 
+            If qrNeeded = False Then
+                divError.Attributes("class") &= " qrNotNeededError"
+            End If
+
         Catch ex As Exception
             LoginShowError(ex.ToString)
         End Try
@@ -238,6 +242,8 @@ Public Class Login
 
     Private Sub CheckCompany()
         Dim V As Visitor = SessionBasket.CurrentVisitor
+        optCompnay.Items.Clear()
+
         If V.DeviceAuthorized = False Then
             RenderCode(V)
             mvLogin.ActiveViewIndex = 2
