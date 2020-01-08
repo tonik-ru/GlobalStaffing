@@ -950,8 +950,10 @@ Public Class Accounts
             ID = DT.Rows(0).Item("id") 'refresh if new record
 
             If Delete = False Then
+                Dim rows As DataRow() = SessionBasket.Apps.Select("id = " & cboApp)
                 W.ID = ID
                 W.Name = txtWalletName
+                W.Address = rows(0)("bankID")
                 W.AutoInvest = If(chkInvest = "1", True, False)
                 W.AppID = cboApp
                 If cboBank <> "" Then W.PlaidID = cboBank
@@ -988,6 +990,8 @@ Public Class Accounts
                         End If
                     End If
                 End If
+            Else
+                SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Remove(W)
             End If
 
 
