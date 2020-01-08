@@ -799,8 +799,10 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .homeInfoBoxBtns a.btn { margin: 5px; border-radius: 30px; padding-left: 30px; padding-right: 20px; text-align: center; min-width: 120px; }
 
 /* accounts */
-.newAccTypeBox a { display: block; padding: 15px; border-radius: 5px; color: black; box-shadow: 0px 7px 20px -5px rgba(0, 0, 0, 0.16); float: left; clear: none; width: calc(33% - 12px); margin: 6px; }
-
+.newAccTypeBox a { display: block; padding: 15px; font-size: 16px; line-height: 16px; text-decoration: none !important; border-radius: 5px; color: black; border: 3px solid #efefef; float: left; clear: none; width: calc(33% - 12px); margin: 6px; }
+.newAccTypeBox a:hover { border-color: #91b99a; font-weight:600; }
+.newAccTypeBox a svg { display: table; margin: 5px auto 15px; fill: #9da1ca; width: 30px; height: 30px; }
+.newAccTypeBox { margin-top:10px; display:table; width:100%;}
 /* exchange */
 .exchangeModWrp { position: relative; display: flex; width: 100%; }
 .row.scheduleBoxWrp.exchange { margin-bottom: 70px; }
@@ -1257,7 +1259,7 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
     .editModuleBody .input-group .form-control {width:auto;}
     .editModuleBody .input-group-prepend { height: 36px; position: relative; left: 4px; }
     .editModuleBody .input-group-text {background:white;}
-    .editModuleFooter { background: #f3f3f3; padding: 20px 40px; display: block; float: left; clear: both; width: 100%; }
+    .editModuleFooter { background: #f3f3f3; padding: 20px 40px; display: block; float: left; clear: both; width: 100%; border-bottom-left-radius:5px; border-bottom-right-radius:5px; }
 }
 /* ==========================================================================
    END DESKTOP AND TABLETS ONLY
@@ -1356,6 +1358,8 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
     header .userSettingsPopup a.logoff { color: #c74949; }
     header .wnusersspn:hover .userSettingsPopup { display: block; }
 
+    /* accounts */
+    .newAccountType span.h2 { margin: 20px auto 10px !important; font-size: 23px; }
 }
 /* ==========================================================================
    END DESKTOPS ONLY - NO TABLET

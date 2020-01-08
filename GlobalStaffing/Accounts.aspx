@@ -247,14 +247,16 @@
             var content = "";
             var el = x;
 
-            if (id != null) {
+            if (id != null && id.indexOf("-1") <= -1) {
                 if (el.closest(".gridRow")) {
                     el.closest(".gridRow").classList.add("editing");
                 } else if (el.closest(".tempTR")) {
                     el.closest(".tempTR").previousSibling.classList.add("editing");
                 }
             } else {
-                el.closest(".grid_regular").querySelector("table").classList.add("editing");
+                head.ready(["jquery"], function () {
+                    $(".grid_regular:visible").find("table").addClass("editing");
+                });
             }
 
             if (id == "accountW-1")
@@ -299,6 +301,8 @@
 
         function walletSave(id) {
             loading ? loading.classList.add("visible") : void 0;
+            var pos = document.querySelector("table.editing tbody");
+
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
@@ -307,11 +311,35 @@
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
 
-                        var trOrig = document.querySelector(".gridRow.editing");
-                        if (trOrig) {
-                            trOrig.innerHTML = data;
-                            flashRow(trOrig);
+                        /* accounts id */
+                        if (id.indexOf("account") > -1 && id.indexOf("-1") > -1) {
+                            id = "-1";
                         }
+                        /* wallets id */
+                        if (id.indexOf("wallet") > -1 && id.indexOf("-1") > -1) {
+                            id = "-1";
+                        }
+                        /* apps id */
+                        if (id.indexOf("app") > -1 && id.indexOf("-1") > -1) {
+                            id = "-1";
+                        }
+                        /* links id */
+                        if (id.indexOf("link") > -1 && id.indexOf("-1") > -1) {
+                            id = "-1";
+                        }
+
+                        if (id != null && id != -1 && id != "-1") {
+                            var trOrig = document.querySelector(".gridRow.editing");
+                            if (trOrig) {
+                                trOrig.innerHTML = data;
+                                flashRow(trOrig);
+                            }
+                        } else {
+                            if (pos) {
+                                pos.innerHTML += data;
+                            }
+                        }
+
                         overlayBoxClose();
                         qTipLoad();
                     },
@@ -341,7 +369,7 @@
             postAjax(window.location.pathname, { action: 'remove', id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 overlayBoxClose();
-                console.log(data)
+                window.location.reload();
             }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 var errorData = "";
@@ -522,15 +550,15 @@
         function addAccount() {
             head.ready(["jquery"], function () {
                 var accSelect = "<div class='newAccTypeBox'>" +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 600)">Connector</a>' +
-                    '   <a href="javascript:void(0)" onclick="walletEdit(this,\'accountW-1\')">Wallet</a>' +
-                    '   <a href="javascript:void(0)" onclick="newAccount(0)">Bank</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 600)"><svg class="icon-plug"><use xlink:href="/content/icons/icons.svg#icon-plug"></use></svg>Connector</a>' +
+                    '   <a href="javascript:void(0)" onclick="walletEdit(this,\'accountW-1\')"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Wallet</a>' +
+                    '   <a href="javascript:void(0)" onclick="newAccount(0)"><svg class="icon-university"><use xlink:href="/content/icons/icons.svg#icon-university"></use></svg>Bank</a>' +
                     "</div>";
                 content = "<div class='editModuleBody'>" + accSelect + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
                     content: content,
-                    width: 500,
-                    customclass: "editModule text-center",
+                    width: 700,
+                    customclass: "editModule text-center newAccountType",
                     title: "Select Account Type",
                     modal: true,
                     onOpen: function () {
