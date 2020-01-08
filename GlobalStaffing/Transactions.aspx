@@ -21,7 +21,7 @@
                 <div class="content_title wMod">
                     <h2><%: Title %></h2>
                     <span class="wModWrp"><span class="addTtl">Available:</span><b><%=availableFunds.ToString.Replace("(", "").Replace(")", "") %></b> (<%=walletFunds %>) <a id="lnkMissingRecords" runat="server" href="javascript:void(0)" class="badge small" onclick="missingTransactions()">Missing Records</a></span>
-                    <div class='gsContextMenu transAccount' onclick='gsContextMenu(this,event)' data-dropdown>
+                    <div class='gsContextMenu transAccount' style="display:none;" onclick='gsContextMenu(this,event)' data-dropdown>
                         <span id="transAccountLabel" runat="server"></span>
                         <div class='gs_cmw animated fadeIn animated-fast'>
                             <asp:PlaceHolder ID="divAccounts" runat="server"></asp:PlaceHolder>

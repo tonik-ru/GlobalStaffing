@@ -96,14 +96,20 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall) {
     if (size != undefined && size != null) {
         popSize = size;
     }
-    if (id != null && id != -1) {
+    if (id != null && id != -1 && id.indexOf("-1") <= -1) {
         if (el.closest(".gridRow")) {
             el.closest(".gridRow").classList.add("editing");
         } else if (el.closest(".tempTR")) {
             el.closest(".tempTR").previousSibling.classList.add("editing");
         }
     } else {
-        el.closest(".grid_regular").querySelector("table").classList.add("editing");
+        if (el.closest(".grid_regular")) {
+            el.closest(".grid_regular").querySelector("table").classList.add("editing");
+        } else {
+            head.ready(["jquery"], function () {
+                $(".grid_regular:visible").find("table").addClass("editing");
+            });
+        }
     }
     title = "Edit";
     if (id == -1) {

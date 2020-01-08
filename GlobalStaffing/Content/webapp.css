@@ -115,6 +115,8 @@ svg.svg-20 { width: 20px; height: 20px; }
 .arrow10B-up { border-bottom: 10px solid black; border-left: 10px solid transparent; border-right: 10px solid transparent; height: 0; width: 0; }
 .arrow10B-down { border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 10px solid black; height: 0; width: 0; }
 
+a.disabled { user-select: none; touch-action: none; pointer-events: none; filter: grayscale(1); opacity: 0.6; }
+
 /* BTN BOOTSTRAP ALTER*/
 .btn-xs, .btn-group-xs > .btn { padding: 0.15rem 0.4rem; font-size: 0.8rem; line-height: 1.4; }
 /*.btn {border-radius:25px;}*/
