@@ -291,8 +291,8 @@
                                 <a href="/Profile/Vendor">Payees</a>
                                 <a href="/Profile/Income">Customers</a>
                                 <a href="/Accounts">Accounts</a>
-                                <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '2')">Apps</a>
-                                <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '3')">Banks</a>
+                                <a href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '2')">Apps</a>
+                                <a href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '3')">Banks</a>
                                 <a href="/settings">Profile & Settings</a>
                             </div>
                         </div>
