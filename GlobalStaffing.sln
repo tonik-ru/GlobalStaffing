@@ -27,6 +27,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "dependancy", "dependancy", 
 	ProjectSection(SolutionItems) = preProject
 		dependancy\ephtmltopdf.dll = dependancy\ephtmltopdf.dll
 		dependancy\ephtmltopdf.xml = dependancy\ephtmltopdf.xml
+		dependancy\MaxMindParser.dll = dependancy\MaxMindParser.dll
 		dependancy\VaultClient.dll = dependancy\VaultClient.dll
 	EndProjectSection
 EndProject

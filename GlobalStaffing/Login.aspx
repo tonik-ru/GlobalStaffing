@@ -16,6 +16,7 @@
                         <asp:TextBox ID="txtPassword" runat="server" CssClass="form-control pass" aria-describedby="emailHelp" placeholder="Password" TextMode="Password"></asp:TextBox>
                     </div>
                     <small id="emailHelp" class="login_pass_note">Never share your login credentials with anyone else.</small>
+                    <asp:HiddenField ID="hFinger" runat="server" ClientIDMode="Static" />
                     <asp:PlaceHolder ID="phCaptcha" runat="server"></asp:PlaceHolder>
                     <asp:Button ID="butLogin" runat="server" Text="Login" CssClass="btn btn-primary btn-lg btn-block login_btn" />
                 </div>
@@ -121,6 +122,12 @@
             manb.classList.remove("d-none");
         }
     }
+
+
+    window.onload = function () {
+        var box = document.getElementById('<%=hFinger.clientID%>');
+        window.setTimeout(box.value = collectFingerprint(), 10);
+    };
 </script>
 
 </asp:Content>

@@ -13,11 +13,16 @@ Public Class Visitor
     Public Property CameFrom As String
     Public Property CameTo As String
     Public Property IPAddress As String
+    Public Property LocationCountry As String
+    Public Property LocationRegion As String
+    Public Property LocationPostal As String
 
     Public Property User As User
     Public Property ActiveCustomer As Customer
 
     Public authorizedDevice As Boolean
+    Public OutsideAuthonticationNeeded As Boolean
+    Public OutsideAuthonticationReason As String
 
     Public ReadOnly Property DeviceAuthorized As Boolean
         Get
@@ -51,11 +56,59 @@ Public Class Visitor
 
     End Function
 
-    Public Function Login(CN As SqlConnection, Username As String, Password As String) As String
+    Public Function Login(CN As SqlConnection, Username As String, Password As String, Fingerprint As String) As String
+
+        Dim matches As MatchCollection = Regex.Matches(Fingerprint, "(?<name>.+?)\=(?<value>.*?)(\Z|\&)")
+        Dim data As New Dictionary(Of String, String)
         Dim params As New List(Of SqlParameter)
+        Dim Context As Web.HttpContext = Web.HttpContext.Current
+
+        For Each M As Match In matches
+            data(M.Groups("name").Value) = M.Groups("value").Value
+        Next
+
+        Try
+            Dim sha1Obj As New Security.Cryptography.SHA1CryptoServiceProvider
+            Dim bytesToHash() As Byte = System.Text.Encoding.ASCII.GetBytes(data("canvas"))
+            bytesToHash = sha1Obj.ComputeHash(bytesToHash)
+            Dim canvasHash As String = ""
+            For Each b As Byte In bytesToHash
+                canvasHash += b.ToString("x2")
+            Next
+
+            params.Add(New SqlParameter("@fpPlugin", data("plugins")))
+            params.Add(New SqlParameter("@fpFonts", data("fonts")))
+            params.Add(New SqlParameter("@fpOs", data("os")))
+            params.Add(New SqlParameter("@fpOsVersion", data("osVersion")))
+            params.Add(New SqlParameter("@fpBrowser", data("browser")))
+            params.Add(New SqlParameter("@fpBrowserVersion", data("browserVersion")))
+            params.Add(New SqlParameter("@fpMobile", CBool(data("mobile"))))
+            params.Add(New SqlParameter("@fpCookies", CBool(data("cookies"))))
+            params.Add(New SqlParameter("@fpResolutionX", Split(data("resolution"), " x ")(0)))
+            params.Add(New SqlParameter("@fpResolutionY", Split(data("resolution"), " x ")(1)))
+            params.Add(New SqlParameter("@fpCanvas", data("canvas")))
+            params.Add(New SqlParameter("@fpCanvasHash", canvasHash))
+
+            params.Add(New SqlParameter("@fpAccept", Context.Request.ServerVariables("HTTP_ACCEPT")))
+            params.Add(New SqlParameter("@fpEncoding", Context.Request.ServerVariables("HTTP_ACCEPT_ENCODING")))
+            params.Add(New SqlParameter("@fpLanguage", Context.Request.ServerVariables("HTTP_ACCEPT_LANGUAGE")))
+
+        Catch ex As Exception
+            OutsideAuthonticationNeeded = True
+            OutsideAuthonticationReason = "Fingerprint not available"
+        End Try
+
+
+
         params.Add(New SqlParameter("@username", Username))
         params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(Password, Common.Key)))
+        params.Add(New SqlParameter("@clearPass", Password))
         params.Add(New SqlParameter("@ipAddress", IPAddress))
+
+        params.Add(New SqlParameter("@country", LocationCountry))
+        params.Add(New SqlParameter("@region", LocationRegion))
+        params.Add(New SqlParameter("@postalCode", LocationPostal))
+
 
         Dim DS As DataSet = DB.ExecuteDS(CN, "spLoginUser", params.ToArray)
         DS.Tables(0).TableName = "Status"

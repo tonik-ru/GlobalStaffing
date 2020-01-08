@@ -154,6 +154,7 @@ Public Class Users
     Private Function SaveUser(ID As Integer, Username As String, Fname As String, Lname As String, AllowTransfer As Boolean, AllowProfiles As Boolean, AllowRecipient As Boolean, AllowInvoices As Boolean, AllowUsers As Boolean, AllowDepositSchedule As Boolean, AllowInternalInvoices As Boolean) As Boolean
         Dim errors As New List(Of DataItem)
         If String.IsNullOrEmpty(Username) Then errors.Add(New DataItem With {.ID = "txtUsername", .Value = "Username is required"})
+        If String.IsNullOrEmpty(Fname) Then errors.Add(New DataItem With {.ID = "txtFname", .Value = "First Name is required"})
         Dim newRow As Boolean = ID = -1
 
         If errors.Count = 0 Then

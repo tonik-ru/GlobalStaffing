@@ -77,6 +77,15 @@ Partial Public Class Login
     Protected WithEvents txtPassword As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''hFinger control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hFinger As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''phCaptcha control.
     '''</summary>
     '''<remarks>

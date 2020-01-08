@@ -141,6 +141,7 @@ Public Class Accounts
                         "    <Table id='walletsTable' Class=""cell-valignMiddle"">" &
                         "        <thead>" &
                         "            <th Class=""d-none d-sm-table-cell"">Name</th>" &
+                        "            <th Class=""d-none d-sm-table-cell"">Coin</th>" &
                         "            <th Class=""d-none d-sm-table-cell"">Address</th>" &
                         "            <th Class=""d-none d-sm-table-cell"" style='width:130px;'>Usage</th>" &
                         "            <th Class=""action""></th>" &
@@ -276,7 +277,8 @@ Public Class Accounts
         Return _
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class=''>" & R("name").ToString & "</td>" &
-            "                <td class=''>" & R("bankID") & "</td>" &
+            "                <td class='nowrap'>" & If(R("bankName").ToString <> "", R("bankName"), "USDC") & "</td>" &
+            "                <td class='nowrap'>" & R("bankID") & "</td>" &
             "                <td class='nowrap'>Profiles: " & R("profileCount").ToString & "<br>Accounts: " & R("accountCount").ToString & "<br>Deposits: " & R("depositCount").ToString & "</td>" &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False,
@@ -307,6 +309,7 @@ Public Class Accounts
         If R Is Nothing Then
             R = DT.NewRow
             R("id") = -1
+            R("bankName") = "USDC"
         End If
 
         Dim wallet As String = ""
@@ -332,7 +335,11 @@ Public Class Accounts
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='Wallet Name' value='" & R("Name").ToString & "' /> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'> <div class='d-flex'><div class='input_extrabtn'>" & If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & R("bankID") & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='cboBank' name='cboBank' placeholder='Wallet Address...' class='form-control" & If(wallet.Contains("..."), " mr-1", "") & "' value='" & wallet & "' " & If(wallet.Contains("..."), " readonly='readonly' ", "") & "/></div>" & walletButton & "</div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' " & If(R("secretKeyID").ToString <> "", "placeholder='< hidden >'", "") & " /></div></div>")
-
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' class='form-control'><option value=''>Select One</option>")
+        For Each coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
+            html.Append("<option value='" & coin.Key & "' " & If(R("bankName").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
+        Next
+        html.Append("</select></div></div>")
         html.Append("</div>") 'end col-lg-6 col-sm-12
         'html.Append("<div class='col-lg-6 col-sm-12'>")
         'html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -654,6 +661,7 @@ Public Class Accounts
         Dim txtAPIkey = Common.ConvertString(Request.Params("txtAPIkey"))
         Dim txtSecretKey = Common.ConvertString(Request.Params("txtSecretKey"))
         Dim cboBank = Common.ConvertString(Request.Params("cboBank"))
+        Dim cboCoin = Common.ConvertString(Request.Params("cboCoin"))
         Dim txtProxy = Common.ConvertString(Request.Params("txtProxy"))
         Dim txtAppName = Common.ConvertString(Request.Params("txtAppName"))
 
@@ -662,13 +670,14 @@ Public Class Accounts
 
         If Not Delete Then
             If String.IsNullOrEmpty(txtAppName) Then errors.Add(New DataItem With {.ID = "txtAppName", .Value = "App Name is required"})
-            
+
             If mode = "wallet" Then
                 If newRow AndAlso cboBank.Trim = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Wallet Address is required"})
                 If newRow AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank.Trim & "' and id <> " & ID).Count > 0 Then
                     errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "This Wallet already exists"})
                 End If
                 If newRow AndAlso txtSecretKey.Trim = "" Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Secret Key is required"})
+                If cboCoin.Trim = "" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Coin is required"})
 
                 If errors.Count = 0 Then
                     If String.IsNullOrEmpty(cboBank) Then
@@ -735,6 +744,8 @@ Public Class Accounts
                 Dim parts As String() = Split(cboBank, "~")
                 cboBank = parts(0)
                 BankName = parts(1)
+            Else
+                BankName = cboBank
             End If
 
 
@@ -813,7 +824,7 @@ Public Class Accounts
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-5 col-form-label'>Name</label><div class='col-sm-7'> <input id='txtPlaidName' name='txtPlaidName' class='form-control' placeholder='SendWyre Mask' value='" & R("name").ToString & "' /> </div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-5 col-form-label'>Name</label><div class='col-sm-7'> <input id='txtPlaidName' name='txtPlaidName' class='form-control' placeholder='Name' value='" & R("name").ToString & "' /> </div></div>")
         html.Append("<hr/>")
         For Each aR In R.GetChildRows("Account")
             html.Append("<div class='form-group row'><Label Class='col-sm-5 col-form-label'>" & aR("name").ToString & " " & aR("mask").ToString & "</label><div class='col-sm-7'> <input id='txtPlaidAccount" & aR("id") & "' name='txtPlaidAccount" & aR("id") & "' class='form-control' placeholder='SendWyre Mask' value='" & aR("maskCustom").ToString & "' /> </div></div>")

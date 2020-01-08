@@ -492,6 +492,7 @@ Public Class DepositSchedule
         End If
         If R Is Nothing Then
             R = DT.NewRow
+            R("frequency") = 1
         End If
 
         Dim errors As String = ""

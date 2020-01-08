@@ -127,6 +127,11 @@ Public Class SessionBasket
                     End If
                 End If
                 V.IPAddress = ip
+
+                Dim loc As String() = GetLocation(V.IPAddress)
+                V.LocationCountry = Context.Request.ServerVariables("HTTP_CF_IPCOUNTRY")
+                V.LocationRegion = loc(0)
+                V.LocationPostal = loc(1)
             End If
 
             Dim C2 As Web.HttpCookie = Context.Request.Cookies("authorizedDevice")
@@ -196,6 +201,34 @@ Public Class SessionBasket
             Context.Items("vistor" & sessionID) = value
         End Set
     End Property
+
+    Public Shared Function GetLocation(ByVal IP As String) As String()
+        If String.IsNullOrEmpty(IP) Then
+            Return New String() {"", ""}
+        End If
+
+        Dim helper As LookupService = Web.HttpContext.Current.Application.Item("ipLookup")
+
+        If helper Is Nothing Then
+            helper = New LookupService("C:\GeoIP\GeoIPCity.dat", LookupService.GEOIP_MEMORY_CACHE)
+            Web.HttpContext.Current.Application.Item("ipLookup") = helper
+        End If
+        Dim Loc As Location = helper.getLocation(IP)
+        If Loc IsNot Nothing Then
+            Dim region As String = ""
+            Dim postal As String = ""
+            If Loc.region IsNot Nothing Then
+                region = Loc.region.ToLower()
+            End If
+            If String.IsNullOrEmpty(Loc.postalCode) = False Then
+                postal = Loc.postalCode.ToLower
+            End If
+            Return New String() {region, postal}
+        Else
+            Return New String() {"", ""}
+        End If
+        Return New String() {"", ""}
+    End Function
 
     Public Shared Property Addresses() As DataTable
         Get

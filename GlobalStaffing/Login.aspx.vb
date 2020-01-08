@@ -78,7 +78,7 @@ Public Class Login
                 End If
             End If
             If errors = "" Then
-                errors = V.Login(CN, txtUsername.Text, txtPassword.Text)
+                errors = V.Login(CN, txtUsername.Text, txtPassword.Text, hFinger.Value)
             End If
 
 

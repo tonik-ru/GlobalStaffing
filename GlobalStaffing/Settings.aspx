@@ -61,6 +61,7 @@
                 <div class="switch_tabs">
                     <a class="switch_tab active" data-id="qb">QuickBooks</a>
                     <a class="switch_tab" data-id="cus" id="lnkCustomer" runat="server">Customer</a>
+                    <a class="switch_tab" data-id="sec" id="lnkSecurity" runat="server">Security</a>
                 </div>
             </div>
         </div>
@@ -105,6 +106,28 @@
                             <hr>
                             <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary btn-wide btn-glow fl cl" />
                             <a href="javascript:void(qbReset())" class="btn btn-default fr cr">Reset QuickBooks Cache</a>
+                        </div>
+                    </div>
+                    <div id="sec" class="switch_tab_box">
+                        <div id="divSecurity" runat="server" class="w100">
+                            <div class="form_regular fl cb borderRadius shadow-normal">        
+                                <h5 class="mb-4">Security</h5>
+                                <p>Below information will be used for security alerts and verification</p>
+                                <div class="form-group">
+                                    <label for="txtEmailSecretCode">Email Secret Code:</label>
+                                    <asp:TextBox ID="txtEmailSecretCode" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <div class="form-group">
+                                    <label for="txtEmail">Email Address:</label>
+                                    <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <div class="form-group">
+                                    <label for="txtMobile">Mobile:</label>
+                                    <asp:TextBox ID="txtMobile" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+
+                                <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary btn-wide btn-glow" />
+                            </div>
                         </div>
                     </div>
                     <div id="cus" class="switch_tab_box">

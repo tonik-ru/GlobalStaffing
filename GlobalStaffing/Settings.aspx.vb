@@ -28,6 +28,14 @@ Public Class Settings
                 lnkCustomer.Visible = False
             End If
 
+            If SessionBasket.CurrentVisitor.User?.SuperUser OrElse SessionBasket.CurrentVisitor.ActiveCustomer?.Permission.AllowUsers Then
+                divSecurity.Visible = True
+                lnkSecurity.Visible = True
+            Else
+                divSecurity.Visible = False
+                lnkSecurity.Visible = False
+            End If
+
             If Page.IsPostBack = False Then
                 BuildCustomer()
             Else
@@ -167,6 +175,11 @@ Public Class Settings
         txtExchangeProxy.Text = C.ExchangeProxy
         chkOutgoinAgreement.Checked = C.OutgoingAgreements
 
+
+        txtEmail.Text = C.emailAddress
+        txtEmailSecretCode.Text = C.emailSecurityCode
+        txtMobile.Text = C.phoneMobile
+
         PopulateQBO()
     End Sub
 
@@ -279,7 +292,9 @@ Public Class Settings
         params.Add(New SqlParameter("@accountingCompanyPrivate", txtCompanyPrivate.Text.Replace(" ", "")))
         params.Add(New SqlParameter("@accountingProxyPrivate", txtProxyPrivate.Text.Replace(" ", "")))
         params.Add(New SqlParameter("@accountingProxyPublic", txtProxyPublic.Text.Replace(" ", "")))
-
+        params.Add(New SqlParameter("@emailSecurityCode", txtEmailSecretCode.Text.Trim))
+        params.Add(New SqlParameter("@emailAddress", txtEmail.Text.Trim))
+        params.Add(New SqlParameter("@phoneMobile", txtMobile.Text.Trim))
 
         params.Add(New SqlParameter("@apiKey", txtAPIkey.Text))
         params.Add(New SqlParameter("@proxy", txtProxy.Text))
