@@ -310,8 +310,25 @@ function gridEditSave(x, id, formID, action, chainFunctionCall) {
                         r = true;
                     }
 
+                    /* accounts id */
+                    if (id.indexOf("account") > -1 && id.indexOf("-1") > -1) {
+                        id = "-1";
+                    }
+                    /* wallets id */
+                    if (id.indexOf("wallet") > -1 && id.indexOf("-1") > -1) {
+                        id = "-1";
+                    }
+                    /* apps id */
+                    if (id.indexOf("app") > -1 && id.indexOf("-1") > -1) {
+                        id = "-1";
+                    }
+                    /* links id */
+                    if (id.indexOf("link") > -1 && id.indexOf("-1") > -1) {
+                        id = "-1";
+                    }
+
                     if (isGrid && !r) {
-                        if (id != null && id != -1) {
+                        if (id != null && id != -1 && id != "-1") {
                             var trOrig = document.querySelector(".gridRow.editing");
                             if (trOrig) {
                                 trOrig.innerHTML = data;

@@ -245,6 +245,17 @@
             loading ? loading.classList.add("visible") : void 0;
             var title;
             var content = "";
+            var el = x;
+
+            if (id != null) {
+                if (el.closest(".gridRow")) {
+                    el.closest(".gridRow").classList.add("editing");
+                } else if (el.closest(".tempTR")) {
+                    el.closest(".tempTR").previousSibling.classList.add("editing");
+                }
+            } else {
+                el.closest(".grid_regular").querySelector("table").classList.add("editing");
+            }
 
             if (id == "accountW-1")
                 title = "New Account"
@@ -266,7 +277,12 @@
                         //qTipLoad();
                     },
                     onClose: function () {
-                
+                        if (document.querySelector(".gridRow.editing")) {
+                            document.querySelector(".gridRow.editing").classList.remove("editing");
+                        }
+                        if (document.querySelector("table.editing")) {
+                            document.querySelector("table.editing").classList.remove("editing");
+                        }
                     }
                 });
             }, function (data) {
@@ -291,6 +307,12 @@
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
 
+                        var trOrig = document.querySelector(".gridRow.editing");
+                        if (trOrig) {
+                            trOrig.innerHTML = data;
+                            flashRow(trOrig);
+                        }
+                        overlayBoxClose();
                         qTipLoad();
                     },
                     error: function (data) {
@@ -318,7 +340,8 @@
 
             postAjax(window.location.pathname, { action: 'remove', id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-
+                overlayBoxClose();
+                console.log(data)
             }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 var errorData = "";
