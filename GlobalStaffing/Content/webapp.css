@@ -455,6 +455,7 @@ a.hamTgl_v2:hover { background: #214ee2; }
 .hm_mP { display:block; overflow:hidden;}
 .hm_mP a { display: block; font-size: 16px; line-height: 18px; color: white; padding: 14px 20px; text-decoration: none !important; user-select: none !important; border-bottom: 1px solid #1f1f44; position: relative; z-index: 5; }
 .hm_mP a[onclick]:after {content:""; display:block; width:16px; height:16px; position:absolute; top:calc(50% - 8px); right:25px; background:url("/Content/icons/arrow-down-white.svg") center center no-repeat; background-size:cover; transition:all 0.2s ease;}
+.hm_mP a.force_nosub:after { display:none !important;}
 .hm_mP a:hover, .hm_mP.active > a { background: #110D42; }
 .hm_mP.active a[onclick]:after { transform: rotate(180deg); }
 .hm_mC { display: none; background: #201C4E;}
