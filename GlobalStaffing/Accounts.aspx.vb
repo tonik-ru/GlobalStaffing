@@ -138,11 +138,11 @@ Public Class Accounts
                         "    </table>")
             Case 4 'Wallets
                 html.Append(
-                        "    <Table id='walletsTable' Class=""cell-valignMiddle tlf"">" &
+                        "    <Table id='walletsTable' Class=""cell-valignMiddle"">" &
                         "        <thead>" &
                         "            <th Class=""d-none d-sm-table-cell"">Name</th>" &
                         "            <th Class=""d-none d-sm-table-cell"">Address</th>" &
-                        "            <th Class=""d-none d-sm-table-cell"">Usage</th>" &
+                        "            <th Class=""d-none d-sm-table-cell"" style='width:130px;'>Usage</th>" &
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
@@ -276,7 +276,7 @@ Public Class Accounts
         Return _
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class=''>" & R("name").ToString & "</td>" &
-            "                <td class='nowrap'>" & R("bankID") & "</td>" &
+            "                <td class=''>" & R("bankID") & "</td>" &
             "                <td class='nowrap'>Profiles: " & R("profileCount").ToString & "<br>Accounts: " & R("accountCount").ToString & "<br>Deposits: " & R("depositCount").ToString & "</td>" &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False,
