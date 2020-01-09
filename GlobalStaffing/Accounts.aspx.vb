@@ -390,12 +390,12 @@ Public Class Accounts
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'> <input id='txtType' name='txtType' class='form-control' placeholder='Account Type' value='" & W.TypeName & "' disabled readonly /> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='Account Name' value='" & W.Name & "' /> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>App:</label><div class='col-sm-9'><select id='cboApp' name='cboApp' class='form-control' " & readOnlyMode & "><option value=''>None</option>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & If(W.Type = eAccountType.StorageWallet, "Wallet", "App") & ":</label><div class='col-sm-9'><select id='cboApp' name='cboApp' class='form-control' " & readOnlyMode & "><option value=''>None</option>")
         For Each aR In SessionBasket.Apps.Select(If(mode = "accountW", "exchangeID is null", "exchangeID is not null"))
             html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & ">" & aR("name") & "</Option>")
         Next
         html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='Account Name' value='" & W.Name & "' /> </div></div>")
         If W.Type = eAccountType.Exchange Then
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank:</label><div class='col-sm-9'><select id='cboBank' name='cboBank' class='form-control' " & readOnlyMode & "><option value=''>None</option>")
             For Each aR In SessionBasket.Plaids.Tables("Plaid").Rows
@@ -744,8 +744,8 @@ Public Class Accounts
                 Dim parts As String() = Split(cboBank, "~")
                 cboBank = parts(0)
                 BankName = parts(1)
-            Else
-                BankName = cboBank
+            ElseIf mode = "wallet" Then
+                BankName = cboCoin
             End If
 
 
@@ -977,7 +977,7 @@ Public Class Accounts
                     If syncWallet Then
                         SessionBasket.ResetExchangeBalances()
                         Dim Z As DataItem = SessionBasket.ExchangeBalances.FirstOrDefault(Function(x) x.ID = "usdcWallet" & W.Address)
-                        If Z IsNot Nothing Then
+                        If Z IsNot Nothing AndAlso Z.Value > 0 Then
                             Dim plist = New List(Of SqlParameter)
                             plist.Add(New SqlParameter("@id", -1))
                             plist.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))

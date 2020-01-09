@@ -96,7 +96,7 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall) {
     if (size != undefined && size != null) {
         popSize = size;
     }
-    if (id != null && id != -1 && id.indexOf("-1") <= -1) {
+    if (id != null && id != -1 && id.toString().indexOf("-1") <= -1) {
         if (el.closest(".gridRow")) {
             el.closest(".gridRow").classList.add("editing");
         } else if (el.closest(".tempTR")) {

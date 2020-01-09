@@ -160,7 +160,8 @@ Public Class DepositSchedule
         If fromAppID <> "0" Then
             If String.IsNullOrEmpty(fromAppID) Then errors.Add(New DataItem With {.ID = "cboFrom", .Value = "From is required"})
             'If String.IsNullOrEmpty(toAppID) AndAlso toType <> "1" Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "To Bank is required"})  'not kept in sendwyre
-            If String.IsNullOrEmpty(frequency) Then errors.Add(New DataItem With {.ID = "txtFrequency", .Value = "Frequency is required"})
+            If Val(frequency) < 1 Then errors.Add(New DataItem With {.ID = "txtFrequency", .Value = "Frequency is required"})
+            If Val(minBalance) < 1 AndAlso Val(transferAmount < 10) Then errors.Add(New DataItem With {.ID = "txtTransferAmount", .Value = "Transfer Amount must be equal or greater than 10 or Minimum Balance must be defined"})
 
             Dim app As DataRow = Nothing
             If errors.Count = 0 Then
@@ -176,14 +177,15 @@ Public Class DepositSchedule
 
                 Dim banks As List(Of DataItem) = Nothing
                 banks = SessionBasket.ExchangeBankAccounts(ExchangeService.Exchange.SendWyre, app("apiKey").ToString, app("secretKeyID").ToString, app("proxy").ToString)
-
                 Dim foundPlaid As DataRow = Nothing
-                For Each item As DataItem In banks
-                    foundPlaid = plaid.GetChildRows("Account").FirstOrDefault(Function(x) (x("mask").ToString <> "" AndAlso item.Value.Contains(x("mask").ToString)) OrElse (x("maskCustom").ToString <> "" AndAlso item.Value.Contains(x("maskCustom").ToString)))
-                    If foundPlaid IsNot Nothing Then
-                        Exit For
-                    End If
-                Next
+                If banks IsNot Nothing Then
+                    For Each item As DataItem In banks
+                        foundPlaid = plaid.GetChildRows("Account").FirstOrDefault(Function(x) (x("mask").ToString <> "" AndAlso item.Value.Contains(x("mask").ToString)) OrElse (x("maskCustom").ToString <> "" AndAlso item.Value.Contains(x("maskCustom").ToString)))
+                        If foundPlaid IsNot Nothing Then
+                            Exit For
+                        End If
+                    Next
+                End If
                 If foundPlaid Is Nothing Then
                     errors.Add(New DataItem With {.ID = "cboPlaid", .Value = "Bank Acount wasn't found"})
                 End If
@@ -395,7 +397,7 @@ Public Class DepositSchedule
             Case 4
                 status = "withdrawing"
                 Dim ec As New ExchangeService.TokensExchangeServiceClient()
-                If Val(R("exchangeTicketid")) > 0 Then
+                If Val(R("exchangeTicketid").ToString) > 0 Then
                     Dim res = ec.GetExchangeTaskStatus(R("exchangeTicketid"))
                     status &= "<br/><a href='https://dash.sendwyre.com/track/" & res.Withdrawal.TxId & "' target='_blank'>Status</a>"
                 End If
@@ -463,8 +465,8 @@ Public Class DepositSchedule
                 "                <td class='nowrap'>USDC</td>" &
                 "                <td class=""text-center d-none d-sm-table-cell"">" & If(R("lastRun").ToString <> "", CDate(R("lastRun")).ToShortDateString, "--") & "</td>" &
                 "                <td class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Common.ConvertDecimal(R("minBalance"))) & "</td>" &
-                "                <td class=""text-center d-none d-lg-table-cell"">--</td>" &
-                "                <td Class=""text-center d-none d-lg-table-cell"">--</td>" &
+                "                <td class=""text-center d-none d-lg-table-cell"">" & If(R("transferAmount").ToString <> "", FormatCurrency(R("transferAmount")), "any") & "</td>" &
+                "                <td Class=""text-center d-none d-lg-table-cell"">" & R("frequency") & " days</td>" &
                 "                <td Class=""text-center d-none d-sm-table-cell"">" & lastCheck & "</td>" &
                 "                <td Class=""text-center d-none d-lg-table-cell"">--</td>" &
                 "                <td Class=""action"">" &

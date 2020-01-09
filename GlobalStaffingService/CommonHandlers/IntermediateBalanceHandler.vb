@@ -22,7 +22,7 @@ Public Class IntermediateBalanceHandler
 
     Private Async Function GetBalances(ip As IntermediateProfile) As Task
         For Each coin In CoinList.SkipWhile(Function(x) x.CoinCode.ToLower = "btc")
-            Dim bal = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(ip.entryWallet, coin).ConfigureAwait(False)
+            Dim bal As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(ip.entryWallet, coin).ConfigureAwait(False))
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@profileID", ip.ID))
             pList.Add(New SqlParameter("@coinCode", coin.CoinCode))

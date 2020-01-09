@@ -112,6 +112,15 @@ Public Class Crypto
             Case Else
                 outputCoin = ExchangeService.Asset.ERC20Token
         End Select
+        Dim inputCoin As ExchangeService.Asset
+        Select Case (fromCoin.CoinCode.ToLower)
+            Case "btc"
+                inputCoin = ExchangeService.Asset.BTC
+            Case "eth"
+                inputCoin = ExchangeService.Asset.ETH
+            Case Else
+                inputCoin = ExchangeService.Asset.ERC20Token
+        End Select
 
         Dim ReplenishmentWallet As New ExchangeService.WalletAccount With {
             .PrivateKey = replenishmentPrivateKey,
@@ -152,7 +161,7 @@ Public Class Crypto
             .WithdrawToBank = bankInfo IsNot Nothing AndAlso withdrawToBank,
             .BankAccountId = If(bankExchange <> ExchangeService.Exchange.SendWyreExternal AndAlso coinBaseAccountID <> "", coinBaseAccountID, Nothing),
             .ExchangeAccountToUse = accountToUse,
-            .InputCoin = ExchangeService.Asset.ERC20Token,
+            .InputCoin = inputCoin,
             .OutputCoin = outputCoin,
             .ReplenishmentWallet = ReplenishmentWallet,
             .WithdrawToBankProxy = proxyAccount,

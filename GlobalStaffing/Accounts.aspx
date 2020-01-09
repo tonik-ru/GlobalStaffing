@@ -235,8 +235,8 @@
 
 
         function markNewWallet(x) {
-            document.getElementById("txtWallet").setAttribute("readonly", "readonly");
-            document.getElementById("txtWallet").value = '< NEW >';
+            document.getElementById("cboBank").setAttribute("readonly", "readonly");
+            document.getElementById("cboBank").value = '< NEW >';
             document.getElementById("txtSecretKey").setAttribute("readonly", "readonly");
             document.getElementById("txtSecretKey").value = '< NEW >';
         }
@@ -550,9 +550,9 @@
         function addAccount() {
             head.ready(["jquery"], function () {
                 var accSelect = "<div class='newAccTypeBox'>" +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 600)"><svg class="icon-plug"><use xlink:href="/content/icons/icons.svg#icon-plug"></use></svg>Connector</a>' +
                     '   <a href="javascript:void(0)" onclick="walletEdit(this,\'accountW-1\')"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Wallet</a>' +
                     '   <a href="javascript:void(0)" onclick="newAccount(0)" class="disabled"><svg class="icon-university"><use xlink:href="/content/icons/icons.svg#icon-university"></use></svg>Bank</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 600)"><svg class="icon-plug"><use xlink:href="/content/icons/icons.svg#icon-plug"></use></svg>Connect</a>' +
                     "</div>";
                 content = "<div class='editModuleBody'>" + accSelect + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
@@ -586,6 +586,9 @@
                         } else if (localStorage.search == "3") {
                             switchTabsClick("sw_Bank");
                             search(3);
+                        } else if (localStorage.search == "4") {
+                            switchTabsClick("sw_Wallet");
+                            search(4);
                         }
                         localStorage.removeItem("search");
                     }

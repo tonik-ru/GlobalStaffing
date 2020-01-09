@@ -101,7 +101,7 @@ Public Class DepositScheduleHandler
                 Dim fromCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.fromApp.bankName)
                 If fromCoin Is Nothing Then Return
                 Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.toApp.bankName)
-                'Dim privateKey = Service1.GetVaultString(S.fromSecretKeyID)
+                'Dim privateKey = Service1.GetVaultString(S.fromApp.SecretKey)
                 Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin.CoinCode, FiatCode, T.transferAmount).ConfigureAwait(False)
                 If fromCoin.CoinCode <> toCoin.CoinCode OrElse fromCoin.CoinCode.ToLower = "btc" Then
                     Dim res = Await Crypto.Exchange(S.fromApp.bankID, S.fromApp.SecretKey, S.toApp.bankID, fromCoin, toCoin, Now.AddHours(4), 0, amount, 0, Nothing, Nothing, False, "", False, PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.EthReplenishment.PrivateKey, "", 0, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, 1D, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", 1, "D" + T.ID.ToString()).ConfigureAwait(False)
@@ -126,7 +126,7 @@ Public Class DepositScheduleHandler
                         End If
                         Await PendingTransactionHandler.ReplenishGasIfNeeded(repl, S.fromApp.bankID, FiatCode, reserve).ConfigureAwait(False)
                     End If
-                    Dim res = Await Crypto.SendAsync(S.fromApp.bankID, PrivateKey, S.toApp.bankID, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
+                    Dim res = Await Crypto.SendAsync(S.fromApp.bankID, S.fromApp.SecretKey, S.toApp.bankID, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
                     If res IsNot Nothing Then
                         If res.LastError Is Nothing AndAlso Not String.IsNullOrEmpty(res.TxID) Then
                             pList.Add(New SqlParameter("@fromTransactionID", res.TxID))
@@ -281,7 +281,7 @@ Public Class DepositScheduleHandler
                     Logger.Log("DepositScheduleHandler.ProcessPending", $"Coin ({S.fromApp.bankName}) not found for deposit schedule {S.ID.ToString()}")
                     Return
                 End If
-                currentBalance = (Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(S.fromApp.bankID, coin).ConfigureAwait(False)) / Math.Pow(10, coin.Decimals) ' TODO make it working for Bitcoin also
+                currentBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(S.fromApp.bankID, coin).ConfigureAwait(False)) / Math.Pow(10, coin.Decimals) ' TODO make it working for Bitcoin also
                 currentBalance = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, FiatCode, currentBalance).ConfigureAwait(False)
                 If coin.CoinCode.ToLower() = "eth" Then currentBalance -= 1 ' adjust for gas reserve
                 bankBalanace = currentBalance

@@ -7,6 +7,7 @@ Public Class Recipient
     Dim sortColumn As String
     Dim sortDirection As String
 
+    Dim qboExists As Boolean
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
@@ -15,6 +16,7 @@ Public Class Recipient
             End If
 
             Dim html As New StringBuilder
+            qboExists = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPrivate <> "" OrElse SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPublic
 
             Select Case Request.Params("action")
                 Case "edit"
@@ -56,8 +58,8 @@ Public Class Recipient
                     "            <th Class=""d-none d-sm-table-cell""><a href=""javascript:void(sort('company','" & If(sortColumn <> "company", "asc", If(sortDirection = "asc", "desc", "asc")) & "'))"">Company</a></th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Country</th>" &
                     "            <th Class=""d-none d-lg-table-cell"">Address</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Vendor</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Category</th>" &
+                    If(qboExists, "            <th Class=""text-center d-none d-lg-table-cell"">Vendor</th>", "") &
+                    If(qboExists, "            <th Class=""text-center d-none d-lg-table-cell"">Category</th>", "") &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")
@@ -235,32 +237,37 @@ Public Class Recipient
         End If
 
 
+        Dim vendor As String = ""
+        Dim category As String = ""
 
-        If vendors.ContainsKey(R("type")) = False Then
-            Try
-                vendors.Add(R("type"), SessionBasket.QBvendors(R("type")))
-            Catch ex As Exception
-                Master.ShowError(ex.Message)
-                vendors.Add(R("type"), Nothing)
-            End Try
+        If qboExists Then
+            If vendors.ContainsKey(R("type")) = False Then
+                Try
+                    vendors.Add(R("type"), SessionBasket.QBvendors(R("type")))
+                Catch ex As Exception
+                    Master.ShowError(ex.Message)
+                    vendors.Add(R("type"), Nothing)
+                End Try
 
-            Try
-                categories.Add(R("type"), SessionBasket.QBcategories(R("type")))
-            Catch ex As Exception
-                Master.ShowError(ex.Message)
-                categories.Add(R("type"), Nothing)
-            End Try
+                Try
+                    categories.Add(R("type"), SessionBasket.QBcategories(R("type")))
+                Catch ex As Exception
+                    Master.ShowError(ex.Message)
+                    categories.Add(R("type"), Nothing)
+                End Try
+            End If
+
+            vendor = vendors(R("type"))?.FirstOrDefault(Function(x) x.ID = R("accountingVendor").ToString)?.Value
+            category = categories(R("type"))?.FirstOrDefault(Function(x) x.ID = R("accountingCategory").ToString)?.Value
+
+            If String.IsNullOrEmpty(vendor) AndAlso R("accountingVendor").ToString <> "" Then
+                vendor = "- missing -"
+            End If
+            If String.IsNullOrEmpty(category) AndAlso R("accountingCategory").ToString <> "" Then
+                category = "- missing -"
+            End If
         End If
 
-        Dim vendor As String = vendors(R("type"))?.FirstOrDefault(Function(x) x.ID = R("accountingVendor").ToString)?.Value
-        Dim category As String = categories(R("type"))?.FirstOrDefault(Function(x) x.ID = R("accountingCategory").ToString)?.Value
-
-        If String.IsNullOrEmpty(vendor) AndAlso R("accountingVendor").ToString <> "" Then
-            vendor = "- missing -"
-        End If
-        If String.IsNullOrEmpty(category) AndAlso R("accountingCategory").ToString <> "" Then
-            category = "- missing -"
-        End If
 
         Return _
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
@@ -269,10 +276,10 @@ Public Class Recipient
             "                <td>" & R("Company").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("country").ToString & "</td>" &
             "                <td Class=""multiline d-none d-sm-table-cell"">" &
-        R("address1").ToString & " " & R("address2").ToString & "<br/>" & R("city").ToString & If(R("address1").ToString <> "", ", ", "") & R("state").ToString & " " & R("zip").ToString & "<br/>" & R("phone").ToString &
+                                R("address1").ToString & " " & R("address2").ToString & "<br/>" & R("city").ToString & If(R("address1").ToString <> "", ", ", "") & R("state").ToString & " " & R("zip").ToString & "<br/>" & R("phone").ToString &
             "                </td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & vendor & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & category & "</td>" &
+            If(qboExists, "                <td Class=""text-center d-none d-lg-table-cell"">" & vendor & "</td>", "") &
+            If(qboExists, "                <td Class=""text-center d-none d-lg-table-cell"">" & category & "</td>", "") &
             "                <td Class=""action"">" &
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
             "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &

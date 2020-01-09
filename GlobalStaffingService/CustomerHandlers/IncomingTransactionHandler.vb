@@ -24,6 +24,8 @@ Public Class IncomingTransactionHandler
                 For Each T In trans
                     If T.Amount = 0 Then
                         Continue For
+                    ElseIf T.From.ToLower = T.To.ToLower Then
+                        Continue For
                     End If
 
                     If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
