@@ -145,6 +145,8 @@ Public Class SiteMaster
                 hpLogin.Visible = True
             End If
 
+            Body.Attributes("class") &= " notReady"
+
             If isMobile Then
                 Body.Attributes("class") &= " rd-m"
             Else

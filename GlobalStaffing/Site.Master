@@ -193,6 +193,7 @@
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
                                     <a class="dropdown-item" href="/Transfer">Pay Bills</a>
                                     <a class="dropdown-item" href="/Wallets?tb=1">Transfer Funds</a>
+                                    <a class="dropdown-item" href="/Schedule">Payment Schedule</a>
                                 </div>
                             </div>
                             <div class="nav_item">
@@ -212,8 +213,9 @@
                                     <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '4')">Wallets</a>
                                     <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '2')">Apps</a>
                                     <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '3')">Banks</a>
-                                    <a class="dropdown-item" href="/Schedule">Payment Schedule</a>
-                                    <a class="dropdown-item" href="/settings">Profile & Settings</a>
+                                    <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Profile</a>
+                                    <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'sec')">Security</a>
+                                    <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'qb')">QuickBooks</a>
                                 </div>
                             </div>
                             <div class="nav_item">
@@ -276,6 +278,7 @@
                             <div class="hm_mC animated animated-fast slideInDown">
                                 <a href="/Transfer">Pay Bills</a>
                                 <a href="/Wallets?tb=1">Transfer Funds</a>
+                                <a href="/Schedule">Payment Schedule</a>
                             </div>
                         </div>
                         <div class="hm_mP">
@@ -295,7 +298,9 @@
                                 <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '4')">Wallets</a>
                                 <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '2')">Apps</a>
                                 <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '3')">Banks</a>
-                                <a href="/settings">Profile & Settings</a>
+                                <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Profile</a>
+                                <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'sec')">Security</a>
+                                <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'qb')">QuickBooks</a>
                             </div>
                         </div>
                         <div class="hm_mP">

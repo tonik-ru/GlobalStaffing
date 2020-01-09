@@ -1088,39 +1088,6 @@ function redirectStorage(url, key, val) {
     window.location.replace(url);
 }
 
-head.ready(["jquery"], function () {
-    $(document).ready(function () {
-        qTipLoad();
-
-        /* TRANSFER SCREEN - LOAD A PROFILE IF URL CARRIES ID */
-        if (window.location.pathname === "/Transfer") {
-            var wq = window.location.search;
-            if (wq != null) {
-                if (wq.indexOf("pid=") > -1) {
-                    var pid = wq.split("pid=")[1];
-                    $('.cboProfile option[value="' + pid + '"]').prop('selected', true);
-                    //profileChange(document.querySelector(".cboProfile"))
-                    $(".cboProfile").change();
-                    $(".cboProfile").click();
-                }
-            }
-        }
-
-        if (!head.touch && isDesktop ) {
-            head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
-                var Scrollbar = window.Scrollbar;
-                Scrollbar.init(document.querySelector('.hamMid'));
-            });
-        }
-
-    });
-
-    var headAmountTmr = setInterval(function () {
-        refreshHeadAmount();
-    }, 30 * 1000); 
-
-});
-
 function refreshHeadAmount() {
     if (document.getElementById("WelcomeName")) {
         $.ajax({
@@ -1191,6 +1158,7 @@ document.addEventListener('click', function (e) {
 
 function switchTabsClick(a) {
     var tab = "";
+    localStorage.removeItem("switchTabsClick");
     if (typeof a != "string") {
         var tabBox = a.getAttribute("data-id");
         var tabs = a.closest(".switch_tabs");
@@ -1200,19 +1168,28 @@ function switchTabsClick(a) {
             component = tbc.closest(".switch_tabs_content");
         }
         tab = a;
+        if (tab == null) {
+            return false;
+        }
         if (tab.getAttribute("disabled")) {
             return false;
         }
+        localStorage.setItem("switchTabsClick", tabBox);
     } else {
         var tabBox = a;
         tab = document.querySelector("[data-id='" + a + "']");
+        if (tab == null) {
+            return false;
+        }
         var tabs = tab.closest(".switch_tabs");
         var component = tabs.closest(".switch_tabs_component");
         if (!component) {
             var tbc = document.getElementById(a);
             component = tbc.closest(".switch_tabs_content");
         }
+        localStorage.setItem("switchTabsClick", a);
     }
+    
     tabs.querySelectorAll(".switch_tab").forEach((el) => { el.classList.remove("active") });
     tab.classList.add("active");
     head.ready(["jquery"], function () {
@@ -1682,3 +1659,50 @@ function client() {
 
     return cl;
 }
+
+/* DOCUMENT READY */
+head.ready(["jquery"], function () {
+    $(document).ready(function () {
+        qTipLoad();
+
+        /* TRANSFER SCREEN - LOAD A PROFILE IF URL CARRIES ID */
+        if (window.location.pathname === "/Transfer") {
+            var wq = window.location.search;
+            if (wq != null) {
+                if (wq.indexOf("pid=") > -1) {
+                    var pid = wq.split("pid=")[1];
+                    $('.cboProfile option[value="' + pid + '"]').prop('selected', true);
+                    //profileChange(document.querySelector(".cboProfile"))
+                    $(".cboProfile").change();
+                    $(".cboProfile").click();
+                }
+            }
+        }
+
+        /* REDIRECT LOCAL STORAGE TAB SWITCH */
+        if (localStorage.length > 0) {
+            if (localStorage.switchTabsClick) {
+                switchTabsClick(localStorage.switchTabsClick)
+                //localStorage.removeItem("switchTabsClick");
+                window.onbeforeunload = function () {
+                    //localStorage.removeItem("switchTabsClick");
+                };
+            }
+        }
+
+        if (!head.touch && isDesktop) {
+            head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
+                var Scrollbar = window.Scrollbar;
+                Scrollbar.init(document.querySelector('.hamMid'));
+            });
+        }
+
+        document.body.classList.remove("notReady");
+
+    });
+
+    var headAmountTmr = setInterval(function () {
+        refreshHeadAmount();
+    }, 30 * 1000);
+
+});
