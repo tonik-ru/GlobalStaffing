@@ -77,22 +77,8 @@
                 <div id="sw_depositw" class="switch_tab_box <%=If(hTabActive.Value = "DepositW", "active", "")%>">
 
                     <div class="form_regular deposit fl cl borderRadius shadow-normal">
-                        <div class="depoQRPopup">
-                            <span class="h6 t-6 mb-1 db">Deposit USDC only!</span>
-                            <span class="qrDepoInst">Use <a href="javascript:void(0)" class="t-6" onclick="exchangeDeposit()">Exchange & Depost</a> to deposit any other currency.</span>
-                            <div id="divQRCode" class="divQRCode"><img id="cQi" src="/?action=qrimg" width="205" height="205"/></div>
-                            <div class="qrDepoInfo">
-                                <span class="qrDepoInst">Scan the QR-code or use the payment address.</span>
-                                <span class="qrDepoAddressTtl">
-                                    <b id="pAddLbl" data-text="Payment Address">Payment Address</b>
-                                    <a href="https://etherscan.io/address/<%=tempWallet %>" class="link-icon" target="_blank"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Open Wallet</a>
-                                </span>
-                                <input id="divAddress" class="qrDepoAddress" value="<%=tempWallet %>" readonly onclick="clipBoard(this)" />
-                            </div>
-                            <div class="dep_wallet_pending d-block w100">
-                                <span><%=walletPendingCoin %></span>
-                            </div>
-                        </div>
+                        <asp:PlaceHolder ID='phQR' runat='server'></asp:PlaceHolder>
+
                     </div>
                 </div>
 

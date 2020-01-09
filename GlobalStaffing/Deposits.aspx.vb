@@ -49,16 +49,6 @@ Public Class Deposits
                     coinbaseAPI = ""
                 End If
 
-
-                If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
-                    tempWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet
-                Else
-                    tempWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
-                End If
-                If String.IsNullOrEmpty(tempWallet) Then
-                    tempWallet = "< not available >"
-                End If
-
                 txtHistoryFromDate.Text = Now.AddMonths(-1).ToShortDateString
                 hChangelly.Value = "<script src=""https://widget.changelly.com/affiliate.js""></script> <iframe src=""https://widget.changelly.com?currencies=gusd,usdt,tusd,dash,bch,bcd,xrp,eos,etc,dai,bnb,usdc,btc,eth&from=eth&to=usdc&amount=1&address=" & tempWallet & "&fiat=true&fixedTo=true&theme=deep-purple&merchant_id=yhi3rluo2x2lfdyy&payment_id="" width=""100%"" height=""600"" class=""changelly"" scrolling=""no"" onLoad=""function ce(e){var t=e.target,n=t.parentNode,r=t.contentWindow,o=function(){return r.postMessage({width:n.offsetWidth},V.url)};window.addEventListener(""""resize"""",o),o()};ce.apply(this, arguments);"" style=""min-width: 100%; width: 100px; overflow-y: hidden; border: none"">Cannot load widget</iframe>"
             Else
@@ -153,17 +143,60 @@ Public Class Deposits
             pendingCoin = 0
         End If
 
-        If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
-            item = balances?.FirstOrDefault(Function(x) x.ID = "wallet")
-            walletPendingCoin = "Coin Pending: <strong>" & Math.Floor(Val(item?.Value2)) & "</strong>"
-        End If
+        phQR.Controls.Add(New LiteralControl(QRhtml))
     End Sub
+
+    Private Function QRhtml() As String
+        Dim html As String =
+        "<div Class='depoQRPopup'>" &
+        "    <span Class='h6 t-6 mb-1 db'>Deposit USDC only!</span>" &
+        "    <span Class='qrDepoInst'>Use <a href='javascript:void(0)' class='t-6' onclick='exchangeDeposit()'>Exchange & Depost</a> to deposit any other currency.</span>" &
+        "    <div id ='divQRCode' class='divQRCode'><img id='cQi' src='/?action=qrimg' width='205' height='205'/></div>" &
+        "    <div class='qrDepoInfo'>" &
+        "        <span class='qrDepoInst'>Scan the QR-code or use the payment address.</span>" &
+        "        <span class='qrDepoAddressTtl'>" &
+        "            <b id='pAddLbl' data-text='Payment Address'>Payment Address</b>" &
+        "            <a href='https://etherscan.io/address/" & tempWallet & "' class='link-icon' target='_blank'><svg class='icon-wallet-money'><use xlink:href='/content/icons/icons.svg#icon-wallet-money'></use></svg>Open Wallet</a>" &
+        "        </span>" &
+        "        <input id='divAddress' class='qrDepoAddress' value='" & tempWallet & "' readonly onclick='clipBoard(this)'/>" &
+        "    </div>" &
+        "    <div Class='dep_wallet_pending d-block w100'>" &
+        "        <span> " & walletPendingCoin & "/span>" &
+        "    </div>" &
+        "</div>"
+
+        Return html
+    End Function
 
     Private Sub Transactions_Init(sender As Object, e As EventArgs) Handles Me.Init
         Try
             If Context.Session.Item("sessionExpire") = 1 Then
                 Throw New Exception("Session Expired")
             End If
+
+            Dim W As Account
+            If Request.Params("wallet") <> "" Then
+                W = SessionBasket.CurrentVisitor?.ActiveCustomer?.Accounts.FirstOrDefault(Function(x) x.Address.ToLower = Request.Params("wallet").ToLower)
+            Else
+                If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
+                    W = New Account With {.Address = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet}
+
+                    If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
+                        Dim balances As List(Of DataItem) = SessionBasket.ExchangeBalances
+                        Dim item As DataItem = balances?.FirstOrDefault(Function(x) x.ID = "wallet")
+                        walletPendingCoin = "Coin Pending: <strong>" & Math.Floor(Val(item?.Value2)) & "</strong>"
+                    End If
+                Else
+                    W = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet
+                End If
+            End If
+            If W IsNot Nothing AndAlso W.Address <> "" Then
+                tempWallet = W.Address
+            Else
+                tempWallet = "< not available >"
+            End If
+
+
 
             If Request.Params("action") <> "" Then
                 'ajax logic
@@ -174,6 +207,11 @@ Public Class Deposits
                         Controls.Clear()
                         Response.Clear()
                         Response.Write(html)
+                    Case "renderhtml"
+                        Controls.Clear()
+                        Response.Clear()
+                        Response.Write(QRhtml)
+                        Response.End()
                 End Select
 
                 Context.Items("ajaxProcessed") = 1
