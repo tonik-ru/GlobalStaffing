@@ -161,16 +161,13 @@ function profilesEditXtra(x) {
     //var cboWdrExchange = document.getElementById("cboWithdrawalExchange");
     var txtWallet = document.getElementById("txtWallet");
     var cboCoin = document.getElementById("cboCoin");
+
     if (cboType) {
         var selType = cboType.options[cboType.selectedIndex].value;
 
         var cRow = document.querySelector(".amznCrdBtn").closest(".row");
         cRow.classList.remove("amazonCard");
         cRow.classList.remove("aCrdActive")
-
-//        if (cboCoin) {
-//            cboCoin.querySelector("option[value='USDC']").style.display = "";
-//        }
 
         if (selType == "1") {
             document.getElementById("txtExchangeDelay").setAttribute("disabled", "disabled");
@@ -198,50 +195,12 @@ function profilesEditXtra(x) {
             } else {
                 cRow.classList.remove("aCrdActive");
             }
- //           if (cboCoin) {
- //               cboCoin.querySelector("option[value='USDC']").style.display = "none";
- //           }
         } else {
             document.getElementById("txtExchangeDelay").removeAttribute("disabled");
             document.getElementById("txtExchangeSplit").removeAttribute("disabled");
             //cboWdrExchange.removeAttribute("disabled");
             txtWallet.removeAttribute("disabled");
         }
-
-        //if (cboWdrExchange) {
-        //    var selWdrl = cboWdrExchange.options[cboWdrExchange.selectedIndex].value;
-        //    if (selWdrl == "") {
-        //        txtAPIkey.setAttribute("disabled", "disabled");
-        //        txtAPIkey.value = "";
-        //        txtSecretKey.setAttribute("disabled", "disabled");
-        //        txtSecretKey.value = "";
-        //        cboBank.setAttribute("disabled", "disabled");
-        //        cboBank.value = "";
-        //        txtProxy.setAttribute("disabled", "disabled");
-        //        txtProxy.value = "";
-        //    } else if (selWdrl == "4") { /*movo*/
-        //        txtAPIkey.setAttribute("disabled", "disabled");
-        //        txtAPIkey.value = "";
-        //        txtSecretKey.setAttribute("disabled", "disabled");
-        //        txtSecretKey.value = "";
-        //    } else {
-        //        txtAPIkey.removeAttribute("disabled");
-        //        txtSecretKey.removeAttribute("disabled");
-        //        cboBank.removeAttribute("disabled");
-        //        txtProxy.removeAttribute("disabled");
-        //    }
-        //    if (selWdrl == "3" || selWdrl == "5") { //sendWyre, sendWyre external
-        //        document.getElementById("btnAddBank").classList.remove("d-none");
-        //        if (txtAPIkey.value == '' && txtSecretKey.value == '')
-        //            document.getElementById("btnAddBank").setAttribute("disabled", "disabled");
-        //        else
-        //            document.getElementById("btnAddBank").removeAttribute("disabled");
-
-        //        showDescriptor();
-        //    } else {
-        //        document.getElementById("btnAddBank").classList.add("d-none");
-        //    }
-        //}
     }
 }
 

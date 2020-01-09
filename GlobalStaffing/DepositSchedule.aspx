@@ -130,6 +130,21 @@
             window.open('/DepositSchedule?action=download');
         }
 
+        function scheduleDepSet() {
+            var cboFrom = document.getElementById("cboFrom");
+            var cboPlaid = document.getElementById("cboPlaid");
+
+            if (cboFrom.selectedOptions[0]) {
+                var aID = cboFrom.selectedOptions[0].getAttribute("data-id");
+                if (aID === "3") {
+                    cboPlaid.setAttribute("disabled", "disabled");
+                } else {
+                    cboPlaid.removeAttribute("disabled");
+                }
+            }
+
+        }
+
         head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
             assignDateFields();
 

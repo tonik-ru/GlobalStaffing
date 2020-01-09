@@ -447,7 +447,7 @@ Public Class DepositSchedule
                 "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
                 "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
                 "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, '" & R("id") & "', 0, 600)"">Edit</a>" &
+                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, '" & R("id") & "', 0, 600)"" data-load=""scheduleDepSet()"">Edit</a>" &
                 "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), '-1'," & R("id") & ", 600)"">Clone</a>" &
                 "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, '" & R("id") & "')"" Class=""remove"">Remove</a>" &
                 "                            <a href = ""javascript:void(0)"" onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>" &
@@ -471,7 +471,7 @@ Public Class DepositSchedule
                 "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
                 "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
                 "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, '" & R("id") & "', 0, 600)"">Edit</a>" &
+                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, '" & R("id") & "', 0, 600)"" data-load=""scheduleDepSet()"">Edit</a>" &
                 "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), '-1'," & R("id") & ", 600)"">Clone</a>" &
                 "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, '" & R("id") & "')"" Class=""remove"">Remove</a>" &
                 "                            <a href = ""javascript:void(0)"" onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>" &
@@ -506,7 +506,7 @@ Public Class DepositSchedule
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>From:</label><div class='col-sm-9'>")
-        html.Append("<select id='cboFrom' name='cboFrom' class='form-control mr-1'><option value=''>Select One</option>")
+        html.Append("<select id='cboFrom' name='cboFrom' class='form-control mr-1' onchange='scheduleDepSet()'><option value=''>Select One</option>")
         For Each X As DataRow In SessionBasket.Apps.Rows
             Dim exchange As String = "0"
             Select Case Val(X("exchangeID").ToString)
