@@ -43,6 +43,23 @@ namespace CoinLoanApi
             throw new ApplicationException($"Response code: {res.StatusCode} {res.Content}");
         }
 
+        protected async Task<string> ExecuteRequestAsync(IRestRequest req)
+        {
+            if (credential != null) req.Credentials = credential;
+            var res = await client.ExecuteTaskAsync(req).ConfigureAwait(false);
+            if (res.IsSuccessful)
+                return res.Content;
+            if (res.ErrorException != null)
+            {
+                throw new Exception("Error on calling CoinLoan Api", res.ErrorException);
+            }
+            var errRes = client.Deserialize<ErrorResponse>(res);
+            if (errRes?.Data?.error?.code != null)
+                throw new Exception("Error on CoinLoan API call: " + errRes.Data.error.code);
+
+            throw new ApplicationException($"Response code: {res.StatusCode} {res.Content}");
+        }
+
         public async Task<AccountList> GetAccountList(string currency=null, string sub_id=null, int pageNum = 0, int pageSize = 0)
         {
             var req = new RestRequest("/api/interest-account/accounts", Method.GET, DataFormat.Json);
@@ -77,10 +94,10 @@ namespace CoinLoanApi
             return res;
         }
 
-        public async Task<Account> GetTransaction(string transaction_id)
+        public async Task<Transaction> GetTransaction(string transaction_id)
         {
             var req = new RestRequest("/api/interest-account/transaction/" + transaction_id, Method.GET, DataFormat.Json);
-            var res = await ExecuteRequestAsync<Account>(req).ConfigureAwait(false);
+            var res = await ExecuteRequestAsync<Transaction>(req).ConfigureAwait(false);
             return res;
         }
 
@@ -115,6 +132,36 @@ namespace CoinLoanApi
             req.AddJsonBody(new { account_id, amount });
             var res = await ExecuteRequestAsync<NewTransactionResponse>(req).ConfigureAwait(false);
             return res.transaction_id;
+        }
+
+        public async Task<List<PaymentHistory>> PaymentList()
+        {
+            var req = new RestRequest("/api/payments-history", Method.GET, DataFormat.Json);
+            var res = await ExecuteRequestAsync<PaymentHistoryResponse>(req).ConfigureAwait(false);
+            return res.records;
+        }
+
+        public async Task<string> DepositAddress(string currency)
+        {
+            var req = new RestRequest("/api/crypto-deposit/" + currency, Method.GET, DataFormat.Json);
+            var res = await ExecuteRequestAsync<DepositAddressResponse>(req).ConfigureAwait(false);
+            return res.deposit_address;
+        }
+
+        public async Task<string> PaymentWithdrawal(string wallet_address, decimal amount, string currency)
+        {
+            var req = new RestRequest("/api/crypto-withdrawal", Method.POST, DataFormat.Json);
+            req.AddJsonBody(new { amount, currency, wallet_address });
+            var res = await ExecuteRequestAsync<PaymentWithdrawalResponse>(req).ConfigureAwait(false);
+            return res.payment_id;
+        }
+
+        public async Task<Dictionary<string, decimal>> Balances()
+        {
+            var req = new RestRequest("/api/balances ", Method.GET, DataFormat.Json);
+            var res = await ExecuteRequestAsync(req).ConfigureAwait(false);
+            var ro = Newtonsoft.Json.JsonConvert.DeserializeObject(res);
+            return null;
         }
     }
 }

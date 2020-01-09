@@ -38,7 +38,8 @@ Public Class Crypto
     End Function
 
     Public Shared Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin) As Task(Of BigInteger)
-        If True Then 'replace with check for ethereum blockchain
+        If coin.CoinCode.ToLower = "btc" Then
+        ElseIf coin.CoinCode.ToLower = "eth" OrElse Not String.IsNullOrEmpty(coin.ContractAddress) Then
             Return Await Eth.GetBalanceAsync(incomingAddress, coin).ConfigureAwait(False)
         End If
         Return Nothing

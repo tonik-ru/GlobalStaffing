@@ -11,7 +11,13 @@ Public Class BalanceTrackingHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-            Return
+
+            For Each W In Wallets
+                If W.balanceLastCheckDt.Date < Today OrElse Not String.IsNullOrEmpty(W.balanceLastError) Then
+                    Await ProcessWallet(W).ConfigureAwait(False)
+                End If
+            Next
+
 
             'Dim dsDeposits = Await GlobalStaffing.SessionBasket.DepositSendWyreAsync(CustomerID).ConfigureAwait(False)
             'PlaidAccounts = dsDeposits.Tables(2).Select.Select(Function(x) New PlaidAccount(x))
@@ -31,6 +37,36 @@ Public Class BalanceTrackingHandler
         Catch ex As Exception
             Logger.Log("BalanceTrackingHandler.RunAsync", ex)
         End Try
+    End Function
+
+    Private Async Function ProcessWallet(W As CustomerAccount) As Task
+        Dim errText As String = Nothing
+        Try
+            If W.typeID >= 1 AndAlso W.typeID <= 3 Then
+                For Each coin In Coins
+                    Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.App.bankID, coin).ConfigureAwait(False)
+                    Dim entry As New BalanceTrackerEntry With {
+                    .ID = -1,
+                    .createDate = Today,
+                    .currency = coin.CoinCode,
+                    .accountID = W.ID,
+                    .amount = CDec(B) / CDec(Math.Pow(10, coin.Decimals)),
+                    .pending = False
+                    }
+                    Await SaveEntry(entry).ConfigureAwait(False)
+                Next
+            End If
+        Catch ex As Exception
+            errText = ex.ToString()
+        End Try
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@id", W.ID))
+        pList.Add(New SqlParameter("@lastCheckDt", Now))
+        If Not String.IsNullOrEmpty(errText) Then
+            pList.Add(New SqlParameter("@lastError", errText))
+        End If
+        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBalanceResult", pList.ToArray()).ConfigureAwait(False)
+
     End Function
 
     Private Async Function ProcessTracker(T As BalanceTracker) As Task
@@ -98,11 +134,11 @@ Public Class BalanceTrackingHandler
     Private Async Function SaveEntry(entry As BalanceTrackerEntry) As Task(Of DataTable)
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@id", entry.ID))
-        pList.Add(New SqlParameter("@trackerID", entry.trackerID))
+        pList.Add(New SqlParameter("@accountID", entry.accountID))
         pList.Add(New SqlParameter("@createDate", entry.createDate))
         pList.Add(New SqlParameter("@currency", entry.currency))
         pList.Add(New SqlParameter("@amount", entry.amount))
         pList.Add(New SqlParameter("@pending", entry.pending))
-        Return Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBalanceTrakerEntry", pList.ToArray()).ConfigureAwait(False)
+        Return Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBankBalance", pList.ToArray()).ConfigureAwait(False)
     End Function
 End Class

@@ -194,6 +194,10 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\CoinLoanApi\CoinLoanApi.csproj">
+      <Project>{a1d43a70-83ef-463e-8a7e-79407e2ed415}</Project>
+      <Name>CoinLoanApi</Name>
+    </ProjectReference>
     <ProjectReference Include="..\GlobalStaffingCrypto\GlobalStaffingCrypto.vbproj">
       <Project>{FE0C44E2-D944-4A6F-8E8A-D63759CDF301}</Project>
       <Name>GlobalStaffingCrypto</Name>
