@@ -30,6 +30,7 @@ Public Class NewCustomer
                 Dim privateAddressID As Integer
                 Dim publicAddressID As Integer
                 Dim userID As Integer = SessionBasket.CurrentVisitor.User.ID
+                Dim appID As Integer
 
                 Dim entryWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet
                 Dim entryWalletKey As IStorageKey = vault.AddString(entryWallet.privateKey)
@@ -110,16 +111,28 @@ Public Class NewCustomer
                 params.Add(New SqlParameter("@autoReplinish", 0))
                 DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
 
+
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", customerID))
+                params.Add(New SqlParameter("@name", "Savings Wallet " & Right(investWallet.address, 5)))
+                params.Add(New SqlParameter("@updateBy", userID))
+                params.Add(New SqlParameter("@SecretKeyID", investWalletKey.EncodedKey))
+                params.Add(New SqlParameter("@BankID", investWallet.address))
+                params.Add(New SqlParameter("@locked", 1))
+                DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+                appID = DT.Rows(0).Item("id")
+
                 params = New List(Of SqlParameter)
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", customerID))
                 params.Add(New SqlParameter("@typeID", 3))
+                params.Add(New SqlParameter("@updateBy", userID))
                 params.Add(New SqlParameter("@name", "Savings"))
                 params.Add(New SqlParameter("@investAPR", 4.5))
-                params.Add(New SqlParameter("@address", investWallet.address))
-                params.Add(New SqlParameter("@privateKeyID", investWalletKey.EncodedKey))
-                params.Add(New SqlParameter("@updateBy", userID))
+                params.Add(New SqlParameter("@appID", appID))
                 DT = DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+
 
                 Master.ShowInfo("Customer was created successfully" &
                                 "<br/><br/>Entry Wallet: " & entryWallet.address & "<br/>Entry Wallet Private Key: " & entryWallet.privateKey &
