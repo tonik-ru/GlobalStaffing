@@ -209,12 +209,19 @@ Public Class Accounts
                 aID = "accountC" & A.ID
         End Select
 
+        Dim balances = ""
+        Select Case A.Type
+            Case eAccountType.Exchange, eAccountType.Bank
+                balances = If(A.CheckBalance, "activated", "disabled")
+            Case eAccountType.IncomeWallet, eAccountType.InterestWalet, eAccountType.StorageWallet
+                balances = "activated"
+        End Select
         Return _
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='nowrap'>" & A.DisplayName & "</td>" &
             "                <td class='nowrap'>" & A.TypeName & "</td>" &
             "                <td class='nowrap'>" & If(A.IsTransferAllowed, "allowed", "restricted") & "</td>" &
-            "                <td class='nowrap'>" & If(A.CheckBalance, "activated", "disabled") & "</td>" &
+            "                <td class='nowrap'>" & balances & "</td>" &
             "                <td class='nowrap text-center'>" & If(A.Favorite OrElse A.Type = eAccountType.IncomeWallet OrElse A.Type = eAccountType.InterestWalet, "<b>X</b>", "") & "</td>" &
             "                <td Class=""action"">" &
             "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
@@ -368,6 +375,7 @@ Public Class Accounts
             W.ID = -1
             If mode = "accountW" Then
                 W.Type = eAccountType.StorageWallet
+                W.Favorite = True
             Else
                 W.Type = eAccountType.Exchange
             End If
@@ -395,14 +403,28 @@ Public Class Accounts
             html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & ">" & aR("name") & "</Option>")
         Next
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='Account Name' value='" & W.Name & "' /> </div></div>")
         If W.Type = eAccountType.Exchange Then
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank:</label><div class='col-sm-9'><select id='cboBank' name='cboBank' class='form-control' " & readOnlyMode & "><option value=''>None</option>")
             For Each aR In SessionBasket.Plaids.Tables("Plaid").Rows
                 html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.PlaidID, " selected='selected' ", "") & ">" & aR("name") & "</Option>")
             Next
             html.Append("</select></div></div>")
-        ElseIf W.Type = eAccountType.StorageWallet Then
+        End If
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='Account Name' value='" & W.Name & "' /> </div></div>")
+        If W.Type <> eAccountType.IncomeWallet AndAlso W.Type <> eAccountType.InterestWalet Then
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Pin on Dashbard:</label>")
+            html.Append("<div class='col-sm-9'>")
+            html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkPinned' name='chkPinned' value='1'" & If(W.Favorite, " checked='checked' ", "") & "/><label for='chkPinned'></label></div>")
+            html.Append("</div></div>")
+        End If
+        If W.Type = eAccountType.Exchange OrElse W.Type = eAccountType.Bank Then
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Track Balances:</label>")
+            html.Append("<div class='col-sm-9'>")
+            html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkBalance' name='chkBalance' value='1'" & If(W.CheckBalance, " checked='checked' ", "") & "/><label for='chkBalance'></label></div>")
+            html.Append("</div></div>")
+        End If
+        If W.Type = eAccountType.StorageWallet Then
+            html.Append("<input type='hidden' id='chkBalance' name='chkBalance' value='1'/>")
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Earn Interest:</label>")
             html.Append("<div class='col-sm-9'>")
             html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkInvest' onChange='walletAutoEarn()' name='chkInvest' value='1'" & If(W.AutoInvest, " checked='checked' ", "") & "/><label for='chkInvest'></label></div>")
@@ -410,16 +432,7 @@ Public Class Accounts
             html.Append("</div></div>")
         End If
 
-        If W.Type <> eAccountType.IncomeWallet AndAlso W.Type <> eAccountType.InterestWalet Then
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Pin on Dashbard:</label>")
-            html.Append("<div class='col-sm-9'>")
-            html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkPinned' name='chkPinned' value='1'" & If(W.Favorite, " checked='checked' ", "") & "/><label for='chkPinned'></label></div>")
-            html.Append("</div></div>")
-            'html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Track Balances:</label>")
-            html.Append("<div class='col-sm-9'>")
-            html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkBalance' name='chkBalance' value='1'" & If(W.CheckBalance, " checked='checked' ", "") & "/><label for='chkBalance'></label></div>")
-            html.Append("</div></div>")
-        End If
+
 
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -698,6 +711,10 @@ Public Class Accounts
                     ElseIf cboBank.Length > 10 AndAlso newRow = True Then
                         cboBank = cboBank.Trim
                     End If
+                End If
+
+                If newRow Then
+                    txtAppName &= " " & Right(cboBank, 5)
                 End If
             ElseIf mode = "app" Then
                 If SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and apiKey = '" & txtAPIkey & "'").Count > 0 Then

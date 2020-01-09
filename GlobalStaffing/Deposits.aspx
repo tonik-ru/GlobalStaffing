@@ -80,7 +80,7 @@
                         <div class="depoQRPopup">
                             <span class="h6 t-6 mb-1 db">Deposit USDC only!</span>
                             <span class="qrDepoInst">Use <a href="javascript:void(0)" class="t-6" onclick="exchangeDeposit()">Exchange & Depost</a> to deposit any other currency.</span>
-                            <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="/?action=qrimg" width="205" height="205"/></div>
+                            <div id="divQRCode" class="divQRCode"><img id="cQi" src="/?action=qrimg" width="205" height="205"/></div>
                             <div class="qrDepoInfo">
                                 <span class="qrDepoInst">Scan the QR-code or use the payment address.</span>
                                 <span class="qrDepoAddressTtl">
@@ -92,11 +92,6 @@
                             <div class="dep_wallet_pending d-block w100">
                                 <span><%=walletPendingCoin %></span>
                             </div>
-                        </div>
-                    </div>
-                    <div class="form_regular deposit exchangeDeposit fl cl borderRadius shadow-normal">
-                        <div class="dt w100 text-center">
-                            <a href="javascript:void(0)" onclick="exchangeDeposit()" class="btn btn-sm wire black btn-primary round">Exchange & Deposit</a>
                         </div>
                     </div>
                 </div>
