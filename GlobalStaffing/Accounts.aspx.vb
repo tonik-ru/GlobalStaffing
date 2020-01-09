@@ -389,7 +389,7 @@ Public Class Accounts
         html.Append("<div class='row gEditPopMainRow'>")
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'> <input id='txtType' name='txtType' class='form-control' placeholder='Account Type' value='" & W.TypeName & "' disabled readonly /> </div></div>")
+        'html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'> <input id='txtType' name='txtType' class='form-control' placeholder='Account Type' value='" & W.TypeName & "' disabled readonly /> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & If(W.Type = eAccountType.StorageWallet, "Wallet", "App") & ":</label><div class='col-sm-9'><select id='cboApp' name='cboApp' class='form-control' " & readOnlyMode & "><option value=''>None</option>")
         For Each aR In SessionBasket.Apps.Select(If(mode = "accountW", "exchangeID is null", "exchangeID is not null"))
             html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & ">" & aR("name") & "</Option>")
@@ -411,11 +411,11 @@ Public Class Accounts
         End If
 
         If W.Type <> eAccountType.IncomeWallet AndAlso W.Type <> eAccountType.InterestWalet Then
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Pinned on Dashbard:</label>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Pin on Dashbard:</label>")
             html.Append("<div class='col-sm-9'>")
             html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkPinned' name='chkPinned' value='1'" & If(W.Favorite, " checked='checked' ", "") & "/><label for='chkPinned'></label></div>")
             html.Append("</div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Track Balances:</label>")
+            'html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Track Balances:</label>")
             html.Append("<div class='col-sm-9'>")
             html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkBalance' name='chkBalance' value='1'" & If(W.CheckBalance, " checked='checked' ", "") & "/><label for='chkBalance'></label></div>")
             html.Append("</div></div>")
