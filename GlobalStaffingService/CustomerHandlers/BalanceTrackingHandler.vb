@@ -1,7 +1,8 @@
 ﻿Imports System.Data.SqlClient
 Imports GlobalStaffingService
 
-<DailyStartTime("2 am")>
+'<DailyStartTime("2 am")>
+<WorkingPeriod(300)>
 Public Class BalanceTrackingHandler
     Inherits HandlerBase
 
@@ -13,9 +14,9 @@ Public Class BalanceTrackingHandler
         Try
 
             For Each W In Wallets
-                If W.balanceLastCheckDt.Date < Today OrElse Not String.IsNullOrEmpty(W.balanceLastError) Then
-                    Await ProcessWallet(W).ConfigureAwait(False)
-                End If
+                'If W.balanceLastCheckDt.Date < Today OrElse Not String.IsNullOrEmpty(W.balanceLastError) Then
+                Await ProcessWallet(W).ConfigureAwait(False)
+                'End If
             Next
 
 
@@ -41,20 +42,25 @@ Public Class BalanceTrackingHandler
 
     Private Async Function ProcessWallet(W As CustomerAccount) As Task
         Dim errText As String = Nothing
+        Dim resetCache As Boolean = False
         Try
             If W.typeID >= 1 AndAlso W.typeID <= 3 Then
                 For Each coin In Coins
                     Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.App.bankID, coin).ConfigureAwait(False)
                     Dim entry As New BalanceTrackerEntry With {
                     .ID = -1,
-                    .createDate = Today,
+                    .createDate = Now,
                     .currency = coin.CoinCode,
                     .accountID = W.ID,
                     .amount = CDec(B) / CDec(Math.Pow(10, coin.Decimals)),
                     .pending = False
                     }
-                    Await SaveEntry(entry).ConfigureAwait(False)
+                    Dim DT As DataTable = Await SaveEntry(entry).ConfigureAwait(False)
+                    If DT.Rows(0).Item("changed") = 1 Then
+                        resetCache = True
+                    End If
                 Next
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(W.App.bankID)
             End If
         Catch ex As Exception
             errText = ex.ToString()

@@ -143,6 +143,27 @@ Public Class Deposits
             pendingCoin = 0
         End If
 
+        phQR.Controls.Clear()
+
+        Dim html As New StringBuilder
+        html.Append("<select onChange='showWallet()'>")
+        For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
+            Select Case W.Type
+                Case eAccountType.IncomeWallet
+                    Dim temp As String
+                    If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
+                        temp = tempWallet
+                    Else
+                        temp = SessionBasket.CurrentVisitor?.ActiveCustomer.EntryWallet.Address
+                    End If
+                    html.Append("<option value='" & W.Address & "' " & If(W.Address.ToLower = temp, " selected ", "") & ">" & W.DisplayName & "</option>")
+                Case eAccountType.StorageWallet
+                    html.Append("<option value='" & W.Address & "' " & If(W.Address.ToLower = tempWallet, " selected ", "") & ">" & W.DisplayName & "</option>")
+            End Select
+        Next
+        html.Append("</select>")
+
+        phQR.Controls.Add(New LiteralControl(html.ToString))
         phQR.Controls.Add(New LiteralControl(QRhtml))
     End Sub
 
@@ -161,7 +182,7 @@ Public Class Deposits
         "        <input id='divAddress' class='qrDepoAddress' value='" & tempWallet & "' readonly onclick='clipBoard(this)'/>" &
         "    </div>" &
         "    <div Class='dep_wallet_pending d-block w100'>" &
-        "        <span> " & walletPendingCoin & "/span>" &
+        "        <span> " & walletPendingCoin & "</span>" &
         "    </div>" &
         "</div>"
 
@@ -191,7 +212,7 @@ Public Class Deposits
                 End If
             End If
             If W IsNot Nothing AndAlso W.Address <> "" Then
-                tempWallet = W.Address
+                tempWallet = W.Address.ToLower
             Else
                 tempWallet = "< not available >"
             End If
