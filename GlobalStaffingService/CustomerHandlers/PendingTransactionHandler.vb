@@ -152,28 +152,34 @@ Public Class PendingTransactionHandler
             If T.type = 9 Then
                 Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
                 If coin IsNot Nothing Then
-                    Dim amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
-                    If isEthReplenishmentAvailable Then
-                        Dim ethamount As Decimal = If(coin.CoinCode.ToLower = "eth", amount, 0)
-                        Await ReplenishGasIfNeeded(EthReplenishment, IncomingAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals)))).ConfigureAwait(False)
-                    End If
-                    Dim te = Await Crypto.SendAsync(T.fromAddress, PrivateKey, T.toAddress, coin, amount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
-                    If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process internal transaction in SendAsync", te?.LastError)
-                    T.txID = te.TxID
-                    T.fromAmount = amount
-                    T.toAmount = T.fromAmount
-                    T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                     Dim pList As New List(Of SqlParameter)
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                    pList.Add(New SqlParameter("@txID", T.txID))
-                    pList.Add(New SqlParameter("@confirmStatus", 4))
-                    pList.Add(New SqlParameter("@confirmDate", Now))
-                    pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-                    pList.Add(New SqlParameter("@toAmount", T.toAmount))
-                    pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
-                    pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
+                    Dim W = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.fromAddress.ToLower)
+                    If W Is Nothing Then
+                        pList.Add(New SqlParameter("@lastError", "Source wallet is unknown. Need private key to complete transaction."))
+                        pList.Add(New SqlParameter("@confirmDate", Now))
+                    Else
+                        Dim amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
+                        If isEthReplenishmentAvailable Then
+                            Dim ethamount As Decimal = If(coin.CoinCode.ToLower = "eth", amount, 0)
+                            Await ReplenishGasIfNeeded(EthReplenishment, IncomingAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals)))).ConfigureAwait(False)
+                        End If
+                        Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, T.toAddress, coin, amount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
+                        If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process internal transaction in SendAsync", te?.LastError)
+                        T.txID = te.TxID
+                        T.fromAmount = amount
+                        T.toAmount = T.fromAmount
+                        T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
+                        pList.Add(New SqlParameter("@txID", T.txID))
+                        pList.Add(New SqlParameter("@confirmStatus", 4))
+                        pList.Add(New SqlParameter("@confirmDate", Now))
+                        pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                        pList.Add(New SqlParameter("@toAmount", T.toAmount))
+                        pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
+                        pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
+                    End If
                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                 End If
             ElseIf T.fromCoinCode = T.toCoinCode AndAlso T.ProfileType = 1 Then 'Wallet to wallet
