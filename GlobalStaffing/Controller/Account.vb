@@ -8,6 +8,7 @@ Public Class Account
     Public Property Name As String
     Public Property Address As String
     Public Property PrivateKeyID As String
+    Public Property CoinCode As String
     Public Property Type As eAccountType
     Public Property InvestAPR As Decimal
     Public Property AutoInvest As Boolean

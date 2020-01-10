@@ -178,6 +178,10 @@
             }
             ddinput.focus();
         }
+
+        function showWallet(box) {
+            window.location.href = '/Deposits?wallet=' + box.options[box.selectedIndex].value;
+        }
        
     </script>
 </asp:Content>

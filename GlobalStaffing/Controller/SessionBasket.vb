@@ -692,29 +692,38 @@ Public Class SessionBasket
             Return 0
         End If
 
-        Dim DT As DataTable = CType(Web.HttpContext.Current.Items(key), DataTable)
-        If DT IsNot Nothing Then
-            Return DT.Rows(0)("availableFiat")
+        Dim Item As DataItem = CType(Web.HttpContext.Current.Items(key), DataItem)
+        If Item IsNot Nothing Then
+            Return Item.Value
         End If
 
 
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        DT = CType(cache.Retrieve(key, False), DataTable)
+        Item = CType(cache.Retrieve(key, False), DataItem)
 
-        If DT Is Nothing Then
+        If Item Is Nothing Then
             Try
                 cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                 Try
                     Dim params As New List(Of SqlParameter)
                     params.Add(New SqlParameter("@customerID", id))
-                    params.Add(New SqlParameter("@walletAddress", walletAddress))
+                    params.Add(New SqlParameter("@walletAddress", WalletAddress))
                     Dim CN As SqlConnection = SessionBasket.CN
                     Using CN
-                        DT = DB.ExecuteDT(CN, "spGetAvailable", params.ToArray)
+                        Dim DT = DB.ExecuteDT(CN, "spGetAvailable", params.ToArray)
+                        Item = New DataItem() With {.Value = DT.Rows(0)("availableFiat")}
                     End Using
 
-                    cache.Insert(key, DT, New CreatePolicy(3, True), True, False)
+                    Dim W As Account = CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.Address.ToLower = WalletAddress.ToLower)
+                    If W.CoinCode = "ETH" Then
+                        Dim usdAmount As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USD", CDec(Item.Value))).GetAwaiter.GetResult())
+                        Item.Value = usdAmount
+                    ElseIf W.CoinCode = "BTC" Then
+                    ElseIf W.CoinCode = "USDC" Then
+                    End If
+
+                    cache.Insert(key, Item, New CreatePolicy(3, True), True, False)
 
                 Catch ex As Exception
                     Throw New Exception("Populate Cache Error", ex)
@@ -722,14 +731,14 @@ Public Class SessionBasket
                     cache.Remove("lock-" & key)
                 End Try
             Catch ex As Soss.Client.ObjectExistsException
-                DT = CType(PollForCachedObj(key), DataTable)
+                Item = CType(PollForCachedObj(key), DataItem)
             Catch ex As Exception
                 Throw New Exception("Error getting AvailableFunds", ex)
             End Try
         End If
 
-        Web.HttpContext.Current.Items(key) = DT
-        Return DT.Rows(0)("availableFiat")
+        Web.HttpContext.Current.Items(key) = Item
+        Return Item.Value
 
     End Function
 

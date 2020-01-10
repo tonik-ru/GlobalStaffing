@@ -187,6 +187,7 @@ Public Class Visitor
                             .ID = rr("id"),
                             .Address = rr("Address").ToString,
                             .PrivateKeyID = rr("privateKeyID").ToString,
+                            .CoinCode = rr("coinCode").ToString.ToUpper,
                             .InvestAPR = Val(rr("investAPR").ToString),
                             .Name = rr("name").ToString,
                             .AutoInvest = Common.ConvertBoolean(rr("autoInvest")),

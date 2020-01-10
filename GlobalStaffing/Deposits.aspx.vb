@@ -146,7 +146,7 @@ Public Class Deposits
         phQR.Controls.Clear()
 
         Dim html As New StringBuilder
-        html.Append("<select onChange='showWallet()'>")
+        html.Append("<select onChange='showWallet(this)'>")
         For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
             Select Case W.Type
                 Case eAccountType.IncomeWallet
@@ -156,7 +156,7 @@ Public Class Deposits
                     Else
                         temp = SessionBasket.CurrentVisitor?.ActiveCustomer.EntryWallet.Address
                     End If
-                    html.Append("<option value='" & W.Address & "' " & If(W.Address.ToLower = temp, " selected ", "") & ">" & W.DisplayName & "</option>")
+                    html.Append("<option value='' " & If(W.Address.ToLower = temp, " selected ", "") & ">" & W.DisplayName & "</option>")
                 Case eAccountType.StorageWallet
                     html.Append("<option value='" & W.Address & "' " & If(W.Address.ToLower = tempWallet, " selected ", "") & ">" & W.DisplayName & "</option>")
             End Select

@@ -56,9 +56,9 @@ Public Class Accounts
                         ElseIf id.StartsWith("wallet") Then
                             Response.Write(BuildEditWalletPopup(id.Replace("wallet", "")))
                         ElseIf id.StartsWith("accountW") Then
-                            Response.Write(BuildEditConnectorPopup(id))
+                            Response.Write(BuildEditAccountPopup(id))
                         ElseIf id.StartsWith("accountC") Then
-                            Response.Write(BuildEditConnectorPopup(id))
+                            Response.Write(BuildEditAccountPopup(id))
                         End If
                         Response.End()
                     Case "save"
@@ -355,7 +355,7 @@ Public Class Accounts
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
     End Function
 
-    Private Function BuildEditConnectorPopup(ID As String)
+    Private Function BuildEditAccountPopup(ID As String)
         Dim W As Account
         Dim mode As String = ""
         Dim readOnlyMode As String = ""
@@ -984,39 +984,41 @@ Public Class Accounts
                 W.Address = rows(0)("bankID")
                 W.AutoInvest = If(chkInvest = "1", True, False)
                 W.AppID = cboApp
+                W.CoinCode = rows(0)("bankName").ToString
                 If cboBank <> "" Then W.PlaidID = cboBank
                 W.Favorite = chkPinned = "1"
                 W.CheckBalance = chkBalance = "1"
+                If W.CoinCode = "" Then W.CoinCode = "USDC"
 
                 If newRecord Then
                     SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Add(W)
 
-                    If syncWallet Then
-                        SessionBasket.ResetExchangeBalances()
-                        Dim Z As DataItem = SessionBasket.ExchangeBalances.FirstOrDefault(Function(x) x.ID = "usdcWallet" & W.Address)
-                        If Z IsNot Nothing AndAlso Z.Value > 0 Then
-                            Dim plist = New List(Of SqlParameter)
-                            plist.Add(New SqlParameter("@id", -1))
-                            plist.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-                            plist.Add(New SqlParameter("@fromWallet", ""))
-                            plist.Add(New SqlParameter("@toWallet", W.Address))
-                            plist.Add(New SqlParameter("@fromCoinCode", "USDC"))
-                            plist.Add(New SqlParameter("@toCoinCode", "USDC"))
-                            plist.Add(New SqlParameter("@fromAmount", Z.Value))
-                            plist.Add(New SqlParameter("@toAmount", Z.Value))
-                            plist.Add(New SqlParameter("@fromAmountFiat", Z.Value))
-                            plist.Add(New SqlParameter("@toAmountFiat", Z.Value))
-                            plist.Add(New SqlParameter("@txID", "n/a"))
-                            plist.Add(New SqlParameter("@type", 1))
-                            plist.Add(New SqlParameter("@confirmStatus", 2))
-                            plist.Add(New SqlParameter("@confirmDate", Now))
-                            'plist.Add(New SqlParameter("@destinationProfileID", Request.Params(key)))
-                            plist.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
-                            DB.ExecuteDT(CN, "spSaveTransaction", plist.ToArray())
+                    'If syncWallet AndAlso W.CoinCode = "USDC" Then
+                    '    SessionBasket.ResetExchangeBalances()
+                    '    Dim Z As DataItem = SessionBasket.ExchangeBalances.FirstOrDefault(Function(x) x.ID = "usdcWallet" & W.Address)
+                    '    If Z IsNot Nothing AndAlso Z.Value > 0 Then
+                    '        Dim plist = New List(Of SqlParameter)
+                    '        plist.Add(New SqlParameter("@id", -1))
+                    '        plist.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                    '        plist.Add(New SqlParameter("@fromWallet", ""))
+                    '        plist.Add(New SqlParameter("@toWallet", W.Address))
+                    '        plist.Add(New SqlParameter("@fromCoinCode", "USDC"))
+                    '        plist.Add(New SqlParameter("@toCoinCode", "USDC"))
+                    '        plist.Add(New SqlParameter("@fromAmount", Z.Value))
+                    '        plist.Add(New SqlParameter("@toAmount", Z.Value))
+                    '        plist.Add(New SqlParameter("@fromAmountFiat", Z.Value))
+                    '        plist.Add(New SqlParameter("@toAmountFiat", Z.Value))
+                    '        plist.Add(New SqlParameter("@txID", "n/a"))
+                    '        plist.Add(New SqlParameter("@type", 1))
+                    '        plist.Add(New SqlParameter("@confirmStatus", 2))
+                    '        plist.Add(New SqlParameter("@confirmDate", Now))
+                    '        'plist.Add(New SqlParameter("@destinationProfileID", Request.Params(key)))
+                    '        plist.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                    '        DB.ExecuteDT(CN, "spSaveTransaction", plist.ToArray())
 
-                            SessionBasket.ResetAvailableFunds(W.Address)
-                        End If
-                    End If
+                    '        SessionBasket.ResetAvailableFunds(W.Address)
+                    '    End If
+                    'End If
                 End If
             Else
                 SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Remove(W)
