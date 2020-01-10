@@ -109,7 +109,7 @@ Public Class SiteMaster
             End If
 
             Dim U As User = SessionBasket.CurrentVisitor.User
-            If U IsNot Nothing Then
+            If U IsNot Nothing AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
                 Dim UP As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
                 AllowInvoices = U.SuperUser OrElse UP.AllowInvoices
                 AllowTransfer = U.SuperUser OrElse UP.AllowTransfer

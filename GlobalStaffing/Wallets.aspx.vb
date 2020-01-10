@@ -102,6 +102,8 @@ Public Class Wallets
                     "        </thead>" &
                     "        <tbody>")
         Dim count As Integer = 0
+        Dim pending As Boolean = False
+
         For Each R As DataRow In DT.Rows
             Dim W As Account
             Dim amount As String = ""
@@ -117,7 +119,17 @@ Public Class Wallets
             If W Is Nothing Then
                 Continue For
             End If
-
+            Select Case R("confirmStatus")
+                Case 1, 4, 5
+                    pending = True
+                Case Else
+                    If pending Then
+                        pending = False
+                        html.Append("<tr>" &
+                                "                <td colspan='4'><hr style='border-top: 4px solid rgba(0, 0, 0, 0.1); margin-top:0px; margin-bottom:0px;'/></td>" &
+                                "           </tr>")
+                    End If
+            End Select
             count += 1
             html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
                     "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
