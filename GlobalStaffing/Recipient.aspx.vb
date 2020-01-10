@@ -16,7 +16,7 @@ Public Class Recipient
             End If
 
             Dim html As New StringBuilder
-            qboExists = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPrivate <> "" OrElse SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPublic
+            qboExists = SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPrivate <> "" OrElse SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPublic <> ""
 
             Select Case Request.Params("action")
                 Case "edit"
