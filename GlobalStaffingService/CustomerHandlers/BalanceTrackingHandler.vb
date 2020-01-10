@@ -15,7 +15,7 @@ Public Class BalanceTrackingHandler
 
             For Each W In Wallets
                 'If W.balanceLastCheckDt.Date < Today OrElse Not String.IsNullOrEmpty(W.balanceLastError) Then
-                Await ProcessWallet(W).ConfigureAwait(False)
+                Await ProcessWallet(W, Coins, CN).ConfigureAwait(False)
                 'End If
             Next
 
@@ -40,7 +40,7 @@ Public Class BalanceTrackingHandler
         End Try
     End Function
 
-    Private Async Function ProcessWallet(W As CustomerAccount) As Task
+    Friend Shared Async Function ProcessWallet(W As CustomerAccount, Coins As List(Of GlobalStaffingCrypto.CryptoCoin), CN As SqlConnection) As Task
         Dim errText As String = Nothing
         Dim resetCache As Boolean = False
         Try
@@ -55,7 +55,7 @@ Public Class BalanceTrackingHandler
                     .amount = CDec(B) / CDec(Math.Pow(10, coin.Decimals)),
                     .pending = False
                     }
-                    Dim DT As DataTable = Await SaveEntry(entry).ConfigureAwait(False)
+                    Dim DT As DataTable = Await SaveEntry(entry, CN).ConfigureAwait(False)
                     If DT.Rows(0).Item("changed") = 1 Then
                         resetCache = True
                     End If
@@ -137,7 +137,7 @@ Public Class BalanceTrackingHandler
         'Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBalanceTracker", pList.ToArray()).ConfigureAwait(False)
     End Function
 
-    Private Async Function SaveEntry(entry As BalanceTrackerEntry) As Task(Of DataTable)
+    Private Shared Async Function SaveEntry(entry As BalanceTrackerEntry, CN As SqlConnection) As Task(Of DataTable)
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@id", entry.ID))
         pList.Add(New SqlParameter("@accountID", entry.accountID))

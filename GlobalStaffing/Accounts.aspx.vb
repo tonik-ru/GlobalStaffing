@@ -698,16 +698,10 @@ Public Class Accounts
                     ElseIf cboBank.Contains("...") Then
                         cboBank = ""
                     ElseIf cboBank = "< NEW >" Then
-                        Dim vault As New DataManager(Nothing) With {
-                            .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                            .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                            .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
                         Dim newWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet
-                        Dim entryWalletKey As IStorageKey = vault.AddString(newWallet.privateKey)
 
                         cboBank = newWallet.address
-                        txtSecretKey = entryWalletKey.EncodedKey
+                        txtSecretKey = newWallet.privateKey
                     ElseIf cboBank.Length > 10 AndAlso newRow = True Then
                         cboBank = cboBank.Trim
                     End If
@@ -732,7 +726,7 @@ Public Class Accounts
                         .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
                 If ID > 0 Then
-                    Dim R As DataRow = SessionBasket.Profiles.Select("id = " & ID)(0)
+                    Dim R As DataRow = SessionBasket.Apps.Select("id = " & ID)(0)
                     Dim extKey As String = R("SecretKeyID").ToString
                     If String.IsNullOrEmpty(extKey) = False Then
                         vault.RemoveData(New StorageKey(extKey))

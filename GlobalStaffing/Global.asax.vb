@@ -72,9 +72,10 @@ Public Class Global_asax
                             Exit Sub
                         End If
 
-                        Dim U As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
+                        Dim U As User = SessionBasket.CurrentVisitor.User
+                        Dim UP As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
 
-                        If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso U.AllowProfiles = False Then
+                        If U.SuperUser = False AndAlso UP.AllowProfiles = False Then
                             Select Case Request.Url.AbsolutePath.ToLower
                                 Case "/profiles", "/profile/vendor", "/profile/income"
                                     If Request.Params("action") <> "" Then
@@ -87,7 +88,7 @@ Public Class Global_asax
                             End Select
                         End If
 
-                        If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso U.AllowRecipient = False Then
+                        If U.SuperUser = False AndAlso UP.AllowRecipient = False Then
                             Select Case Request.Url.AbsolutePath.ToLower
                                 Case "/recipient"
                                     If Request.Params("action") <> "" Then
@@ -100,9 +101,9 @@ Public Class Global_asax
                             End Select
                         End If
 
-                        If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso U.AllowTransfer = False Then
+                        If U.SuperUser = False AndAlso UP.AllowTransfer = False Then
                             Select Case Request.Url.AbsolutePath.ToLower
-                                Case "/transfer", "/schedule", "/deposits", "/wallets", "/accounts"
+                                Case "/transfer", "/schedule", "/deposits", "/accounts"
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
@@ -113,7 +114,7 @@ Public Class Global_asax
                             End Select
                         End If
 
-                        If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso U.AllowDepositSchedule = False Then
+                        If U.SuperUser = False AndAlso UP.AllowDepositSchedule = False Then
                             Select Case Request.Url.AbsolutePath.ToLower
                                 Case "/depositschedule"
                                     If Request.Params("action") <> "" Then
@@ -126,7 +127,7 @@ Public Class Global_asax
                             End Select
                         End If
 
-                        If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso U.AllowUsers = False Then
+                        If U.SuperUser = False AndAlso UP.AllowUsers = False Then
                             Select Case Request.Url.AbsolutePath.ToLower
                                 Case "/users"
                                     If Request.Params("action") <> "" Then
@@ -139,9 +140,9 @@ Public Class Global_asax
                             End Select
                         End If
 
-                        If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso U.AllowInvoices = False AndAlso U.AllowInternalInvoices = False Then
+                        If U.SuperUser = False AndAlso UP.AllowInvoices = False AndAlso UP.AllowInternalInvoices = False Then
                             Select Case Request.Url.AbsolutePath.ToLower
-                                Case "/transactions"
+                                Case "/transactions", "/wallets"
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
@@ -152,7 +153,7 @@ Public Class Global_asax
                             End Select
                         End If
 
-                        If SessionBasket.CurrentVisitor.User.SuperUser = False AndAlso (U.AllowProfiles = False OrElse U.AllowTransfer = False) Then
+                        If U.SuperUser = False AndAlso (UP.AllowProfiles = False OrElse UP.AllowTransfer = False) Then
                             Select Case Request.Url.AbsolutePath.ToLower
                                 Case "/giftcards"
                                     If Request.Params("action") <> "" Then
@@ -165,7 +166,7 @@ Public Class Global_asax
                             End Select
                         End If
 
-                        If SessionBasket.CurrentVisitor.User.SuperUser = False Then
+                        If U.SuperUser = False Then
                             Select Case Request.Url.AbsolutePath.ToLower
                                 Case "/exchanges", "/proxies"
                                     If Request.Params("action") <> "" Then

@@ -7,6 +7,8 @@ Public Class SiteMaster
     Public WelcomeText As String
 
     Public isMobile As Boolean = False 'make it work like on sce
+    Public U As User
+    Public UP As UserPermission
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
@@ -100,6 +102,9 @@ Public Class SiteMaster
                 Response.End()
                 Exit Sub
             End If
+
+            U = SessionBasket.CurrentVisitor.User
+            UP = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
 
             Dim myBrowserCaps As System.Web.HttpBrowserCapabilities = Request.Browser
             isMobile = myBrowserCaps.IsMobileDevice

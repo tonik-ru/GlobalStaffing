@@ -7,6 +7,7 @@ Public Class Profiles
 
     Dim types As List(Of KeyValuePair(Of Integer, String))
     Dim dtAddresses As DataTable
+    Dim screenMode As String
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
@@ -18,11 +19,17 @@ Public Class Profiles
 
             types = SessionBasket.ProfileTypes
             dtAddresses = SessionBasket.Addresses
+            Try
+                screenMode = Page.RouteData.Values("type").ToString.ToLower
+            Catch
+                screenMode = ""
+            End Try
+
 
             Select Case Request.Params("action")
                 Case "edit"
                     Response.Clear()
-                    Select Case Page.RouteData.Values("type").ToString.ToLower
+                    Select Case screenMode
                         Case "vendor"
                             Response.Write(BuildEditPopupVendor)
                         Case "income"
@@ -81,10 +88,10 @@ Public Class Profiles
                     "            <th>Name</th>" &
                     "            <th>Recipient</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">Description</th>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Type</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">To Coin</th>" &
-                    "            <th>Limit</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Bank</th>" &
+                    If(screenMode = "vendor", "            <th Class=""d-none d-sm-table-cell"">Type</th>", "") &
+                    If(screenMode = "vendor", "            <th Class=""text-center d-none d-lg-table-cell"">To Coin</th>", "") &
+                    If(screenMode = "vendor", "            <th>Limit</th>", "") &
+                    If(screenMode = "vendor", "            <th Class=""text-center d-none d-lg-table-cell"">Bank</th>", "") &
                     "            <th style='display:none'>Wallet</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
@@ -92,9 +99,9 @@ Public Class Profiles
                 Dim DT As DataTable = SessionBasket.Profiles
                 Dim rows As DataRow() = Nothing
                 If String.IsNullOrEmpty(Page.RouteData.Values("type")) = False Then
-                    If Page.RouteData.Values("type").ToString.ToLower = "vendor" Then
+                    If screenMode = "vendor" Then
                         rows = DT.Select("isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = ''", "active desc,  name")
-                    ElseIf Page.RouteData.Values("type").ToString.ToLower = "income" Then
+                    ElseIf screenMode = "income" Then
                         rows = DT.Select("isnull(incomingTransfer,0) <> 0 or isnull(incomingWallet,'') <> ''", "active desc,  name")
                     End If
                 End If
@@ -191,10 +198,10 @@ Public Class Profiles
             "                <td>" & R("name").ToString & "</td>" &
             "                <td>" & address & "</td>" &
             "                <td>" & Left(R("description").ToString, 20) & If(Len(R("description").ToString) > 20, "...", "") & "</td>" &
-            "                <td>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value.Replace("/", "<br/>") & If(R("destinationWallet").ToString.StartsWith("card:"), "<br/>" & R("destinationWallet").ToString, "") & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>" &
-            "                <td class='nowrap'>" & limit & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & bank.ToString & "</td>" &
+            If(screenMode = "vendor", "                <td>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value.Replace("/", "<br/>") & If(R("destinationWallet").ToString.StartsWith("card:"), "<br/>" & R("destinationWallet").ToString, "") & "</td>", "") &
+            If(screenMode = "vendor", "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>", "") &
+            If(screenMode = "vendor", "                <td class='nowrap'>" & limit & "</td>", "") &
+            If(screenMode = "vendor", "                <td Class=""text-center d-none d-lg-table-cell"">" & bank.ToString & "</td>", "") &
             "                <td style='display:none'>" & R("destinationWallet").ToString & "</td>" &
             If(Common.ConvertBoolean(R("locked")) = False,
             "                <td Class=""action wBtn"">" &
@@ -210,6 +217,7 @@ Public Class Profiles
             "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>" &
             "                            <hr/>" &
+            If(R("destinationWallet").ToString <> "" AndAlso R("destinationWallet").ToString.StartsWith("card") = False, "<a href = 'https://etherscan.io/address/" & R("destinationWallet").ToString & "' target='_blank'>Source Wallet</a>", "") &
             "                            <a>ID: " & R("id") & "</a>" &
             "                           </div>" &
             "                       </div>" &
@@ -315,6 +323,7 @@ Public Class Profiles
         Dim secretKey As String = ""
         Dim DT As DataTable = SessionBasket.Profiles
         Dim R As DataRow = Nothing
+        Dim newRow As Boolean = False
         If Request.Params("id") <> "-1" AndAlso Request.Params("id") <> "" Then
             R = DT.Select("id=" & Request.Params("id"))(0)
             secretKey = R("withdrawsecretKeyID").ToString
@@ -335,6 +344,7 @@ Public Class Profiles
         End If
         If R Is Nothing Then
             R = DT.NewRow
+            newRow = True
         End If
         Dim html As New StringBuilder
 
@@ -398,7 +408,7 @@ Public Class Profiles
         End If
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' maxlength='255' class='form-control' value='" & R("description").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control' onchange='profilesEditXtra(this)'><option value=''>Select One</option>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control' onchange='profilesEditXtra(this)' " & If(newRow = False, " disabled readonly", "") & "><option value=''>Select One</option>")
         For Each type As KeyValuePair(Of Integer, String) In types
             html.Append("<option value='" & type.Key & "' " & If(R("type").ToString = type.Key.ToString, " selected='selected' ", "") & ">" & type.Value & "</Option>")
         Next
@@ -495,7 +505,7 @@ Public Class Profiles
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1
 
-        If TypeID <> "-1" AndAlso Page.RouteData.Values("type").ToString.ToLower = "income" Then
+        If TypeID <> "-1" AndAlso screenMode = "income" Then
             TypeID = 1
             CoinCode = "USDC"
         End If
@@ -545,13 +555,9 @@ Public Class Profiles
                 End If
             ElseIf withdrawApp IsNot Nothing AndAlso (withdrawApp("exchangeID") = ExchangeService.Exchange.SendWyreExternal OrElse withdrawApp("exchangeID") = ExchangeService.Exchange.SendWyre) Then
                 Wallet = ""
-            ElseIf (String.IsNullOrEmpty(Wallet) OrElse Wallet.Contains("...") = False) AndAlso TypeID <> "5" Then
-                If String.IsNullOrEmpty(Wallet) Then
-                    errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is required"})
-                Else
-                    If Wallet <> "123" AndAlso Common.isValidCoinAddress(CoinCode, Wallet) = False Then
-                        errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is not valid"})
-                    End If
+            ElseIf String.IsNullOrEmpty(Wallet) = False AndAlso Wallet.Contains("...") = False AndAlso TypeID <> "5" Then
+                If Wallet <> "" AndAlso Common.isValidCoinAddress(CoinCode, Wallet) = False Then
+                    errors.Add(New DataItem With {.ID = "txtWallet", .Value = "Destination Wallet is not valid"})
                 End If
             Else
                 Wallet = ""
@@ -637,7 +643,7 @@ Public Class Profiles
             'params.Add(New SqlParameter("@withdrawBankName", withdrawBankName))
             'params.Add(New SqlParameter("@withdrawProxy", withdrawProxy))
             If String.IsNullOrEmpty(Wallet) = False Then params.Add(New SqlParameter("@destinationWallet", Wallet))
-            If Page.RouteData.Values("type").ToString.ToLower = "income" Then
+            If screenMode = "income" Then
                 If String.IsNullOrEmpty(Wallet) = False Then params.Add(New SqlParameter("@incomingWallet", Wallet))
             End If
             params.Add(New SqlParameter("@toCoinCode", CoinCode))

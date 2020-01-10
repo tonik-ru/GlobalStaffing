@@ -164,7 +164,7 @@ Public Class PendingTransactionHandler
                         Dim amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
                         If isEthReplenishmentAvailable Then
                             Dim ethamount As Decimal = If(coin.CoinCode.ToLower = "eth", amount, 0)
-                            Await ReplenishGasIfNeeded(EthReplenishment, IncomingAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals)))).ConfigureAwait(False)
+                            Await ReplenishGasIfNeeded(If(W.address = IncomingAddress, EthReplenishment, IntermediateReplenishment), W.address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals)))).ConfigureAwait(False)
                         End If
                         Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, T.toAddress, coin, amount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
                         If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process internal transaction in SendAsync", te?.LastError)
@@ -181,6 +181,19 @@ Public Class PendingTransactionHandler
                         pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                     End If
                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                    If String.IsNullOrEmpty(T.txID) = False Then
+                        If T.fromAddress <> IncomingAddress Then
+                            Await BalanceTrackingHandler.ProcessWallet(W, Coins, CN)
+                            GlobalStaffing.SessionBasket.ResetAvailableFunds(T.toAddress)
+                        End If
+                        If T.toAddress <> IncomingAddress Then
+                            W = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.toAddress.ToLower)
+                            If W IsNot Nothing Then
+                                Await BalanceTrackingHandler.ProcessWallet(W, Coins, CN)
+                            End If
+                            GlobalStaffing.SessionBasket.ResetAvailableFunds(T.fromAddress)
+                        End If
+                    End If
                 End If
             ElseIf T.fromCoinCode = T.toCoinCode AndAlso T.ProfileType = 1 Then 'Wallet to wallet
                 Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)

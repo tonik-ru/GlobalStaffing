@@ -55,20 +55,21 @@ Public Class IncomingTransactionHandler
                     If Not dt.Rows(0).IsNull("id") Then
                         If oldID = -1 Then
                             Dim newInvoice As New GlobalStaffing.Invoice() With {
-                        .ID = -1,
-                        .Items = New List(Of GlobalStaffing.InvoiceItem),
-                        .Discount = 0,
-                        .ExchangeFee = 0,
-                        .NetworkFee = 0,
-                        .Tax = 0,
-                        .Shipping = 0,
-                        .Memo = ""}
+                                .ID = -1,
+                                .Items = New List(Of GlobalStaffing.InvoiceItem),
+                                .Discount = 0,
+                                .ExchangeFee = 0,
+                                .NetworkFee = 0,
+                                .Tax = 0,
+                                .Shipping = 0,
+                                .Memo = ""}
                             newInvoice.Items.Add(New GlobalStaffing.InvoiceItem() With {
-                        .ID = -1,
-                        .Item = "Deposit USD to " + T.Coin.CoinCode,
-                        .Description = "",
-                        .Price = fromAmountFiat,
-                        .Qty = 1})
+                                .ID = -1,
+                                .Item = "Deposit USD to " + T.Coin.CoinCode,
+                                .Description = "",
+                                .Price = fromAmountFiat,
+                                .Qty = 1})
+
                             Await newInvoice.SaveAsync(CN, CustomerID, 1, newID).ConfigureAwait(False)
                             newInvoice.ID = -1
                             newInvoice.Items(0).ID = -1

@@ -185,9 +185,12 @@
                             <div class="nav_item hamNavItm">
                                 <a href="javascript:void(0)" class="hamTgl" onclick="ham()"><span></span><span></span><span></span></a>
                             </div>
+                            <%If U.SuperUser OrElse UP.AllowInvoices Then %>
                             <div class="nav_item">
                                 <a href="/Wallets">Accounts</a>
                             </div>
+                            <%End if%>
+                            <%If U.SuperUser OrElse UP.AllowTransfer Then %>
                             <div class="nav_item">
                                 <a href="javascript:void(0)">Pay & Transfer <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
@@ -196,31 +199,36 @@
                                     <a class="dropdown-item" href="/Schedule">Payment Schedule</a>
                                 </div>
                             </div>
+                            <%End if%>
+                            <%If U.SuperUser OrElse UP.AllowTransfer OrElse UP.AllowDepositSchedule Then %>
                             <div class="nav_item">
                                 <a href="javascript:void(0)">Deposit <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
-                                    <a class="dropdown-item" href="/Deposits">Onetime Deposit</a>
-                                    <a class="dropdown-item" href="/DepositSchedule">Recurring Deposits</a>
+                                    <%If U.SuperUser OrElse UP.AllowTransfer Then %><a class="dropdown-item" href="/Deposits">Onetime Deposit</a><%end if%>
+                                    <%If U.SuperUser OrElse UP.AllowDepositSchedule Then %><a class="dropdown-item" href="/DepositSchedule">Recurring Deposits</a><%End if%>
                                 </div>
                             </div>
+                            <%End if%>
                             <div class="nav_item">
                                 <a href="javascript:void(0)">Account Management <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
-                                    <a class="dropdown-item" href="/Recipient">Address Book</a>
-                                    <a class="dropdown-item" href="/Profile/Vendor">Payees</a>
-                                    <a class="dropdown-item" href="/Profile/Income">Customers</a>
-                                    <a class="dropdown-item" href="/Accounts">Accounts</a>
-                                    <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '4')">Wallets</a>
-                                    <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '2')">Apps</a>
-                                    <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '3')">Banks</a>
+                                    <%If U.SuperUser OrElse UP.AllowRecipient Then %><a class="dropdown-item" href="/Recipient">Address Book</a><%End if%>
+                                    <%If U.SuperUser OrElse UP.AllowProfiles Then %><a class="dropdown-item" href="/Profile/Vendor">Payees</a><%End if%>
+                                    <%If U.SuperUser OrElse UP.AllowProfiles Then %><a class="dropdown-item" href="/Profile/Income">Customers</a><%End if%>
+                                    <%If U.SuperUser OrElse UP.AllowTransfer Then %><a class="dropdown-item" href="/Accounts">Accounts</a><%End if%>
+                                    <%If U.SuperUser OrElse UP.AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '4')">Wallets</a><%End if%>
+                                    <%If U.SuperUser OrElse UP.AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '2')">Apps</a><%End if%>
+                                    <%If U.SuperUser OrElse UP.AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '3')">Banks</a><%End if%>
                                     <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Profile</a>
                                     <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'sec')">Security</a>
                                     <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'qb')">QuickBooks</a>
                                 </div>
                             </div>
+                            <%If U.SuperUser OrElse (UP.AllowProfiles AndAlso UP.AllowTransfer) Then %>
                             <div class="nav_item">
                                 <a href="/GiftCards">Gift Cards</a>
                             </div>
+                            <%End if%>
                         </nav>
                     </div>
                 </div>
@@ -270,9 +278,12 @@
                         <a href="javascript:void(0)" class="hamTgl_v2" onclick="ham()"><span></span><span></span><span></span></a>
                     </div>
                     <div class="hamMid">
+                        <%If U.SuperUser OrElse UP.AllowInvoices Then %>
                         <div class="hm_mP">
                             <a href="/Wallets">Accounts</a>
                         </div>
+                        <% End if%>
+                        <%If U.SuperUser OrElse UP.AllowTransfer Then %>
                         <div class="hm_mP">
                             <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)">Pay & Transfer</a>
                             <div class="hm_mC animated animated-fast slideInDown">
@@ -281,23 +292,26 @@
                                 <a href="/Schedule">Payment Schedule</a>
                             </div>
                         </div>
+                        <% End if%>
+                        <%If U.SuperUser OrElse UP.AllowTransfer OrElse UP.AllowDepositSchedule Then %>
                         <div class="hm_mP">
                             <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)">Deposit</a>
                             <div class="hm_mC animated animated-fast slideInDown">
-                                <a href="/Deposits">Onetime Deposit</a>
-                                <a href="/DepositSchedule">Recurring Deposits</a>
+                                <%If U.SuperUser OrElse UP.AllowTransfer Then %><a href="/Deposits">Onetime Deposit</a><%End if%>
+                                <%If U.SuperUser OrElse UP.AllowDepositSchedule Then %><a href="/DepositSchedule">Recurring Deposits</a><%End if%>
                             </div>
                         </div>
+                        <%End if%>
                         <div class="hm_mP">
                             <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)">Account Management</a>
                             <div class="hm_mC animated animated-fast slideInDown">
-                                <a href="/Recipient">Address Book</a>
-                                <a href="/Profile/Vendor">Payees</a>
-                                <a href="/Profile/Income">Customers</a>
-                                <a href="/Accounts">Accounts</a>
-                                <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '4')">Wallets</a>
-                                <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '2')">Apps</a>
-                                <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '3')">Banks</a>
+                                <%If U.SuperUser OrElse UP.AllowRecipient Then %><<a href="/Recipient">Address Book</a><%End if%>
+                                <%If U.SuperUser OrElse UP.AllowProfiles Then %><a href="/Profile/Vendor">Payees</a><%End if%>
+                                <%If U.SuperUser OrElse UP.AllowProfiles Then %><a href="/Profile/Income">Customers</a><%End if%>
+                                <%If U.SuperUser OrElse UP.AllowTransfer Then %><a href="/Accounts">Accounts</a><%End if%>
+                                <%If U.SuperUser OrElse UP.AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '4')">Wallets</a><%End if%>
+                                <%If U.SuperUser OrElse UP.AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '2')">Apps</a><%End if%>
+                                <%If U.SuperUser OrElse UP.AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '3')">Banks</a><%End if%>
                                 <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Profile</a>
                                 <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'sec')">Security</a>
                                 <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'qb')">QuickBooks</a>
@@ -306,12 +320,13 @@
                         <div class="hm_mP">
                             <a href="/GiftCards">Gift Cards</a>
                         </div>
-
+                        <%If U.SuperUser OrElse (UP.AllowProfiles AndAlso UP.AllowTransfer) Then %>
                         <div class="hm_mP">
                             <div class="hm_mAdd">
                                 <asp:PlaceHolder ID="hamAddMenus" runat="server"></asp:PlaceHolder>
                             </div>
                         </div>
+                        <%End if%>
                     </div>
 
                     <div class="hamBtm">

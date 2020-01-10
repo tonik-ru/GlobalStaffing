@@ -139,6 +139,7 @@ Public Class Wallets
     End Function
 
     Private Function WalletBox(W As Account) As String
+        Dim U As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
         Dim html As New StringBuilder
 
         Dim balance As Decimal = SessionBasket.AvailableFunds(W.Address)
@@ -178,28 +179,36 @@ Public Class Wallets
         html.Append("<div class='gsContextMenu fr cn' onclick='gsContextMenu(this,event)'>")
         html.Append("<div class='gs_cmw animated fadeIn animated-fast'>")
         If W.Type = eAccountType.IncomeWallet Then
-            html.Append("    <a href='/Transfer' class='gs_cm_item " & transferLock & "'>Pay Bills</a>")
-            html.Append("    <a href='/Deposits' class='gs_cm_item'>Deposit Funds</a>")
-            html.Append("    <a href='/GiftCards' class='gs_cm_item'>Buy Gift Cards</a>")
+            If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
+                html.Append("    <a href='/Transfer' class='gs_cm_item " & transferLock & "'>Pay Bills</a>")
+                html.Append("    <a href='/Deposits' class='gs_cm_item'>Deposit Funds</a>")
+            End If
+            If SessionBasket.CurrentVisitor.User.SuperUser OrElse (U.AllowProfiles AndAlso U.AllowTransfer) Then
+                html.Append("    <a href='/GiftCards' class='gs_cm_item'>Buy Gift Cards</a>")
+            End If
         End If
-        html.Append("    <a href='javascript:void(prepareTransfer(this," & W.ID & "))' class='gs_cm_item" & transferLock & "'>Transfer Balance</a>")
+        If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
+            html.Append("    <a href='javascript:void(prepareTransfer(this," & W.ID & "))' class='gs_cm_item" & transferLock & "'>Transfer Balance</a>")
+        End If
         html.Append("    <a href='/Transactions?w=" & W.Address & "' class='gs_cm_item'>Account Activity</a>")
         If W.Type = eAccountType.IncomeWallet Then
-            ' html.Append("    <a href='#' class='gs_cm_item disabled'>Lend & Earn Interest</a>")
-            html.Append("    <a href='/DepositSchedule' class='gs_cm_item'>Recurring Deposits</a>")
+            If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowDepositSchedule Then
+                html.Append("    <a href='/DepositSchedule' class='gs_cm_item'>Recurring Deposits</a>")
+            End If
         End If
         html.Append("    <hr>")
         html.Append("    <a href='https://etherscan.io/address/" & W.Address & "' class='gs_cm_item' target='_blank'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> View Blockchain</a>")
-        html.Append("    <a href='/Accounts' class='gs_cm_item'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Account</a>")
-        If W.Type = eAccountType.StorageWallet Then
-            html.Append("    <a href='javascript:void(0)'  onclick='walletRemovePre(this, """ & W.ID & """)' class='gs_cm_item text-danger" & removeLock & "'><svg Class='icon-trash-o text-danger'><use xlink:href='/content/icons/icons.svg#icon-trash-o'></use></svg> Remove Account</a>")
+        If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
+            html.Append("    <a href='/Accounts' class='gs_cm_item'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Account</a>")
         End If
         html.Append("</div>")
         html.Append("</div>") 'end gsContextMenu
 
         html.Append("                   <a href='/Transactions?w=" & W.Address & "' class='w_tr_lnk db fr cn'><svg class='icon-table'><use xlink:href='/content/icons/icons.svg#icon-table'></use></svg> Activity</a>")
         If W.Type = eAccountType.IncomeWallet Then
-            html.Append("                   <a href='/Transfer' class='w_tr_lnk db fr cn " & transferLock & "'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> Pay Bills</a>")
+            If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
+                html.Append("                   <a href='/Transfer' class='w_tr_lnk db fr cn " & transferLock & "'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> Pay Bills</a>")
+            End If
         End If
 
         html.Append("                </div> ")

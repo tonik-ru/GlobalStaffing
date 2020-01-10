@@ -677,7 +677,7 @@ Public Class SessionBasket
 
     Public Shared Sub ResetAvailableFunds(WalletAddress As String)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        cache.Remove("AvailableFunds" & WalletAddress)
+        cache.Remove("AvailableFunds" & WalletAddress.ToLower)
     End Sub
 
     Public Shared Function AvailableFunds() As Decimal
@@ -686,7 +686,7 @@ Public Class SessionBasket
     End Function
     Public Shared Function AvailableFunds(WalletAddress As String) As Decimal
         Dim id As Integer = CurrentVisitor()?.ActiveCustomer?.ID
-        Dim key As String = "AvailableFunds" & WalletAddress
+        Dim key As String = "AvailableFunds" & WalletAddress.ToLower
 
         If id <= 0 Then
             Return 0
