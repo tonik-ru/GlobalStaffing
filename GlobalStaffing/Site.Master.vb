@@ -7,8 +7,13 @@ Public Class SiteMaster
     Public WelcomeText As String
 
     Public isMobile As Boolean = False 'make it work like on sce
-    Public U As User
-    Public UP As UserPermission
+
+    Public AllowInvoices As Boolean = False
+    Public AllowTransfer As Boolean = False
+    Public AllowDepositSchedule As Boolean = False
+    Public AllowRecipient As Boolean = False
+    Public AllowProfiles As Boolean = False
+
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
@@ -103,8 +108,16 @@ Public Class SiteMaster
                 Exit Sub
             End If
 
-            U = SessionBasket.CurrentVisitor.User
-            UP = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
+            Dim U As User = SessionBasket.CurrentVisitor.User
+            If U IsNot Nothing Then
+                Dim UP As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
+                AllowInvoices = U.SuperUser OrElse UP.AllowInvoices
+                AllowTransfer = U.SuperUser OrElse UP.AllowTransfer
+                AllowDepositSchedule = U.SuperUser OrElse UP.AllowDepositSchedule
+                AllowRecipient = U.SuperUser OrElse UP.AllowRecipient
+                AllowProfiles = U.SuperUser OrElse UP.AllowProfiles
+            End If
+
 
             Dim myBrowserCaps As System.Web.HttpBrowserCapabilities = Request.Browser
             isMobile = myBrowserCaps.IsMobileDevice
