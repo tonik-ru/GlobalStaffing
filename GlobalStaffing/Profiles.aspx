@@ -5,12 +5,15 @@
         <div Class="grid_regular borderRadius shadow-normal">
 
             <div class="title-withbtn">
-                <%If Page.RouteData.Values("type") IsNot Nothing AndAlso Page.RouteData.Values("type").ToString.ToLower = "vendor" Then %>
+                <%If screenMode = "vendor" Then %>
                 <h2>Payees</h2>
-                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 980);" data-title="Add a Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Payee</a>
-                <%ElseIf Page.RouteData.Values("type") IsNot Nothing AndAlso Page.RouteData.Values("type").ToString.ToLower = "income" Then %>
+                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 600);" data-title="Add a Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Payee</a>
+                <%ElseIf screenMode = "income" Then %>
                 <h2>Customers</h2>
                 <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 600);" data-title="Add a Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Customer</a>
+                <%ElseIf screenMode = "bank" Then %>
+                <h2>Bank Withdrawal</h2>
+                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 980);" data-title="Add a Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Withdrawal</a>
                 <%End if %>
             </div>
 

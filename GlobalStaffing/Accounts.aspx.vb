@@ -689,7 +689,7 @@ Public Class Accounts
                 If newRow AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank.Trim & "' and id <> " & ID).Count > 0 Then
                     errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "This Wallet already exists"})
                 End If
-                If newRow AndAlso txtSecretKey.Trim = "" Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Secret Key is required"})
+                'If newRow AndAlso txtSecretKey.Trim = "" Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Secret Key is required"})
                 If cboCoin.Trim = "" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Coin is required"})
 
                 If errors.Count = 0 Then

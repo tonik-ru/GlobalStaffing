@@ -286,13 +286,13 @@ Public Class Wallets
 
     Private Function StartTransfer() As Boolean
         Dim errors As New List(Of DataItem)
-        Dim amount As Decimal = Request.Params("txtAmount")
+        Dim amount As Decimal = Val(Request.Params("txtAmount"))
         Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Request.Params("cboFrom"))
         Dim WalletTo As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Request.Params("cboTo"))
 
         If WalletFrom.ID = WalletTo.ID Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "Cannot transfer money to itself"})
         If errors.Count = 0 Then
-            If SessionBasket.AvailableFunds(WalletFrom.Address) < amount Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not Enough Funds"})
+            If SessionBasket.AvailableFunds(WalletFrom.Address) < amount Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount is required"})
         End If
 
         If errors.Count = 0 Then
@@ -304,8 +304,8 @@ Public Class Wallets
             params.Add(New SqlParameter("@destinationProfileID", Profile("id")))
             params.Add(New SqlParameter("@fromWallet", WalletFrom.Address))
             params.Add(New SqlParameter("@toWallet", WalletTo.Address))
-            params.Add(New SqlParameter("@fromCoinCode", "USDC"))
-            params.Add(New SqlParameter("@toCoinCode", "USDC"))
+            params.Add(New SqlParameter("@fromCoinCode", WalletFrom.CoinCode))
+            params.Add(New SqlParameter("@toCoinCode", WalletTo.CoinCode))
             params.Add(New SqlParameter("@fromAmountFiat", amount))
             params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
             params.Add(New SqlParameter("@confirmStatus", 1))

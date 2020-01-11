@@ -150,28 +150,41 @@ Public Class PendingTransactionHandler
 
         If String.IsNullOrEmpty(T.txID) AndAlso T.createDate < Now Then
             If T.type = 9 Then
-                Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
-                If coin IsNot Nothing Then
+                Dim fromCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
+                Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.toCoinCode)
+                If fromCoin IsNot Nothing Then
                     Dim pList As New List(Of SqlParameter)
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                    Dim W = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.fromAddress.ToLower)
-                    If W Is Nothing Then
+                    Dim Wfrom = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.fromAddress.ToLower)
+                    Dim Wto = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.toAddress.ToLower)
+                    If Wfrom Is Nothing Then
                         pList.Add(New SqlParameter("@lastError", "Source wallet is unknown. Need private key to complete transaction."))
                         pList.Add(New SqlParameter("@confirmDate", Now))
                     Else
                         Dim amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
-                        If isEthReplenishmentAvailable Then
-                            Dim ethamount As Decimal = If(coin.CoinCode.ToLower = "eth", amount, 0)
-                            Await ReplenishGasIfNeeded(If(W.address = IncomingAddress, EthReplenishment, IntermediateReplenishment), W.address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals)))).ConfigureAwait(False)
+                        If fromCoin.CoinCode <> toCoin.CoinCode OrElse fromCoin.CoinCode.ToLower = "btc" Then
+                            Dim res = Await Crypto.Exchange(Wfrom.address, Wfrom.PrivateKey, Wto.address, fromCoin, toCoin, Now.AddHours(4), 0, amount, -1, Nothing, Nothing, False, "", False, PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.EthReplenishment.PrivateKey, "", 0, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, 1D, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", 1, "D" + T.id.ToString()).ConfigureAwait(False)
+                            If res IsNot Nothing Then
+                                If Not String.IsNullOrEmpty(res.LastError) Then
+                                    Throw New Exception(res.LastError)
+                                End If
+                                pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
+                                pList.Add(New SqlParameter("@exchangeState", res.State))
+                            End If
+                        Else
+                            If isEthReplenishmentAvailable Then
+                                Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", amount, 0)
+                                Await ReplenishGasIfNeeded(If(Wfrom.address = IncomingAddress, EthReplenishment, IntermediateReplenishment), Wfrom.address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals)))).ConfigureAwait(False)
+                            End If
+                            Dim te = Await Crypto.SendAsync(Wfrom.address, Wfrom.PrivateKey, T.toAddress, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
+                            If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process internal transaction in SendAsync", te?.LastError)
+                            T.txID = te.TxID
+                            T.fromAmount = amount
+                            T.toAmount = T.fromAmount
+                            T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                         End If
-                        Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, T.toAddress, coin, amount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
-                        If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process internal transaction in SendAsync", te?.LastError)
-                        T.txID = te.TxID
-                        T.fromAmount = amount
-                        T.toAmount = T.fromAmount
-                        T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                         pList.Add(New SqlParameter("@txID", T.txID))
                         pList.Add(New SqlParameter("@confirmStatus", 4))
                         pList.Add(New SqlParameter("@confirmDate", Now))
@@ -183,13 +196,12 @@ Public Class PendingTransactionHandler
                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                     If String.IsNullOrEmpty(T.txID) = False Then
                         If T.fromAddress <> IncomingAddress Then
-                            Await BalanceTrackingHandler.ProcessWallet(W, Coins, CN)
+                            Await BalanceTrackingHandler.ProcessWallet(Wfrom, Coins, CN)
                             GlobalStaffing.SessionBasket.ResetAvailableFunds(T.toAddress)
                         End If
                         If T.toAddress <> IncomingAddress Then
-                            W = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.toAddress.ToLower)
-                            If W IsNot Nothing Then
-                                Await BalanceTrackingHandler.ProcessWallet(W, Coins, CN)
+                            If Wto IsNot Nothing Then
+                                Await BalanceTrackingHandler.ProcessWallet(Wto, Coins, CN)
                             End If
                             GlobalStaffing.SessionBasket.ResetAvailableFunds(T.fromAddress)
                         End If

@@ -7,7 +7,7 @@ Public Class Profiles
 
     Dim types As List(Of KeyValuePair(Of Integer, String))
     Dim dtAddresses As DataTable
-    Dim screenMode As String
+    Public screenMode As String
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
@@ -34,6 +34,8 @@ Public Class Profiles
                             Response.Write(BuildEditPopupVendor)
                         Case "income"
                             Response.Write(BuildEditPopupIncome)
+                        Case "bank"
+                            Response.Write(BuildEditPopupBank)
                     End Select
                     Response.End()
                 Case "save"
@@ -91,7 +93,7 @@ Public Class Profiles
                     If(screenMode = "vendor", "            <th Class=""d-none d-sm-table-cell"">Type</th>", "") &
                     If(screenMode = "vendor", "            <th Class=""text-center d-none d-lg-table-cell"">To Coin</th>", "") &
                     If(screenMode = "vendor", "            <th>Limit</th>", "") &
-                    If(screenMode = "vendor", "            <th Class=""text-center d-none d-lg-table-cell"">Bank</th>", "") &
+                    If(screenMode = "bank", "            <th Class=""text-center d-none d-lg-table-cell"">Bank</th>", "") &
                     "            <th style='display:none'>Wallet</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
@@ -100,9 +102,11 @@ Public Class Profiles
                 Dim rows As DataRow() = Nothing
                 If String.IsNullOrEmpty(Page.RouteData.Values("type")) = False Then
                     If screenMode = "vendor" Then
-                        rows = DT.Select("isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = ''", "active desc,  name")
+                        rows = DT.Select("isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(withdrawExchangeID,0) = 0", "active desc,  name")
                     ElseIf screenMode = "income" Then
-                        rows = DT.Select("isnull(incomingTransfer,0) <> 0 or isnull(incomingWallet,'') <> ''", "active desc,  name")
+                        rows = DT.Select("isnull(incomingTransfer,0) <> 0 or isnull(incomingWallet,'') <> '' and isnull(withdrawExchangeID,0) = 0", "active desc,  name")
+                    ElseIf screenMode = "bank" Then
+                        rows = DT.Select("isnull(withdrawExchangeID,0) > 0", "active desc, name")
                     End If
                 End If
                 If rows IsNot Nothing Then
@@ -193,6 +197,14 @@ Public Class Profiles
         If bank <> "" Then
             bank &= "<br/>" & R("withdrawBankName").ToString
         End If
+        Dim edithWidth As String = ""
+        If screenMode = "vendor" Then
+            edithWidth = 600
+        ElseIf screenMode = "income" Then
+            edithWidth = 600
+        ElseIf screenMode = "bank" Then
+            edithWidth = 980
+        End If
         Return _
             If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
             "                <td>" & R("name").ToString & "</td>" &
@@ -201,7 +213,7 @@ Public Class Profiles
             If(screenMode = "vendor", "                <td>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value.Replace("/", "<br/>") & If(R("destinationWallet").ToString.StartsWith("card:"), "<br/>" & R("destinationWallet").ToString, "") & "</td>", "") &
             If(screenMode = "vendor", "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>", "") &
             If(screenMode = "vendor", "                <td class='nowrap'>" & limit & "</td>", "") &
-            If(screenMode = "vendor", "                <td Class=""text-center d-none d-lg-table-cell"">" & bank.ToString & "</td>", "") &
+            If(screenMode = "bank", "                <td Class=""text-center d-none d-lg-table-cell"">" & bank.ToString & "</td>", "") &
             "                <td style='display:none'>" & R("destinationWallet").ToString & "</td>" &
             If(Common.ConvertBoolean(R("locked")) = False,
             "                <td Class=""action wBtn"">" &
@@ -211,8 +223,8 @@ Public Class Profiles
             "                       <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
             "                           <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
             "                           <div class=""tbl_actMega borderRadius shadow-popup"">" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ", 0, 980)"" data-load=""profilesEditXtra()"">Edit</a>" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), -1," & R("id") & ", 980)"" data-load=""profilesEditXtra()"">Clone</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ", 0, " & edithWidth & ")"" data-load=""profilesEditXtra()"">Edit</a>" &
+            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), -1," & R("id") & ", " & edithWidth & ")"" data-load=""profilesEditXtra()"">Clone</a>" &
             "                            <a href = ""/Transfer?pid=" & R("id") & """>Pay a Bill</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
             "                            <a href = ""javascript:void(0)"" onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>" &
@@ -225,6 +237,158 @@ Public Class Profiles
             "                </td>", "<td></td>") &
             If(IncludeRow, "</tr>", "")
 
+    End Function
+
+    Private Function BuildEditPopupBank() As String
+        Dim secretKey As String = ""
+        Dim DT As DataTable = SessionBasket.Profiles
+        Dim R As DataRow = Nothing
+        Dim newRow As Boolean = False
+        If Request.Params("id") <> "-1" AndAlso Request.Params("id") <> "" Then
+            R = DT.Select("id=" & Request.Params("id"))(0)
+            secretKey = R("withdrawsecretKeyID").ToString
+        ElseIf Val(Request.Params("clonefromid")) > 0 Then
+            R = DT.Select("id=" & Request.Params("clonefromid"))(0)
+        End If
+        If R Is Nothing Then
+            R = DT.NewRow
+            newRow = True
+        End If
+        Dim html As New StringBuilder
+
+        Dim wallet As String = ""
+        Dim walletButton As String = ""
+        Dim banks As String = ""
+        Dim errors As String = ""
+        Dim amazonCardCls As String = ""
+
+        If Val(Request.Params("clonefromid")) > 0 AndAlso Len(R("destinationWallet").ToString) > 10 Then
+            wallet = R("destinationWallet").ToString
+        ElseIf R("type").ToString = "5" Then  'wallet / withdraw
+            wallet = "< not applicable >"
+            walletButton = " "
+        ElseIf R("type").ToString = "4" Then 'type 4 = wallet / bitpay
+            amazonCardCls = "amazonCard"
+            If R("destinationWallet").ToString.StartsWith("card:") Then
+                walletButton = ""
+                amazonCardCls = "amazonCard aCrdActive"
+            Else
+                wallet = "< not applicable >"
+                walletButton = " "
+            End If
+        ElseIf Len(R("destinationWallet").ToString) > 10 Then
+            wallet = Left(R("destinationWallet").ToString, 5) & " ... " & Right(R("destinationWallet").ToString, 5)
+            walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & R("destinationWallet").ToString & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
+        End If
+
+        Try
+            banks = GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, secretKey, R("withdrawProxy").ToString, R("id").ToString, If(Val(Request.Params("clonefromid")) > 0, "", R("withdrawBankID").ToString))
+        Catch ex As Exception
+            errors = ex.Message
+        End Try
+
+        Dim cardOptions As New StringBuilder
+        cardOptions.Append("<option>Select Gift Card</option>")
+        For Each Card As BitPayCard In SessionBasket.BitPayGiftCards
+            cardOptions.Append("<option value='card:" & Card.name & "' " & If(R("destinationWallet").ToString = "card:" & Card.name, "selected", "") & ">" & Card.name & "</option>")
+        Next
+
+        If errors = "" Then
+            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
+        Else
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+        End If
+        html.Append("<div class='row gEditPopMainRow'>")
+        html.Append("<div class='col-lg-6 col-sm-12'>")
+
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Wallet</span></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & If(SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice, "Private ", "") & "Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>" & If(Request.Params("id") = "-1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements = False, "<option value='new'>< NEW ></option>", ""))
+        For Each rowA As DataRow In dtAddresses.Select("type=1")
+            html.Append("<option value='" & rowA("id") & "' " & If(Request.Params("id") <> "-1" AndAlso R("addressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") '& If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
+        Next
+        html.Append("</select></div></div>")
+        If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Public Recipient:</label><div class='col-sm-9'><select id='cboPublicAddress' name='cboPublicAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>" & If(Request.Params("id") = "-1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements = False, "<option value='new'>< NEW ></option>", ""))
+            For Each rowA As DataRow In dtAddresses.Select("type=2")
+                html.Append("<Option value='" & rowA("id") & "' " & If(Request.Params("id") <> "-1" AndAlso R("publicAddressID").ToString = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") ' & If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
+            Next
+            html.Append("</select></div></div>")
+        End If
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' maxlength='255' class='form-control' value='" & R("description").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control' " & If(newRow = False, " disabled readonly", "") & ">")
+        Dim type As KeyValuePair(Of Integer, String) = types.FirstOrDefault(Function(x) x.Key = 5)
+        html.Append("<option value='" & type.Key & "' selected='selected'>" & type.Value & "</Option>")
+        html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' class='form-control'><option value=''>Select One</option>")
+        For Each coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
+            html.Append("<option value='" & coin.Key & "' " & If(R("toCoinCode").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
+        Next
+        html.Append("</select></div></div>")
+
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Settings</span></div>")
+        html.Append("<div class='form-group row'><div class='col-sm-12 modCheckBoxesWrp' style='padding-top:0;'>")
+        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1' " & If(Common.ConvertBoolean(R("useIntermediate")), " checked='checked' ", "") & "/><label for='chkIntermediate'>Special Transfer:</label></div>")
+        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "/><label for='chkReplenish'>Auto Replenish:</label></div>")
+        html.Append("</div></div>")
+
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("<div class='col-lg-6 col-sm-12'>")
+
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Bank Account</span></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawApp' name='cboWithdrawApp' class='form-control'><option value=''>None</option>")
+        For Each aR As DataRow In SessionBasket.Apps.Select("exchangeID > 0")
+            html.Append("<option value='" & aR("id") & "' " & If(Val(R("withdrawAppID").ToString) = aR("id"), " selected='selected' ", "") & ">" & aR("name") & "</Option>")
+        Next
+        html.Append("</select></div></div>")
+
+        If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
+            html.Append("<div class='form-group row rowSeparatorTitle'><span>QuickBooks</span></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Company:</label><div class='col-sm-9'>   <div class='d-flex'><input type='text' id='txtSalesQB' name='txtSalesQB' class='form-control mr-1' value='" & R("accountingCompanySale").ToString & "' " & If(R("accountingCompanySale").ToString <> "", " readonly='readonly' ", "") & " data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'/><button id='butPrivateToken' type='button' onclick='getQBURL(" & Request.Params("id") & ")' class='btn btn-primary'>" & If(R("accountingCompanySale").ToString <> "", "Refresh", "Get") & " Token</button></div>     </div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' onclick='profTestProxy(this,""txtSalesQBproxy"")' data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a> <input type='text' id='txtSalesQBproxy' name='txtSalesQBproxy' class='form-control' value='" & R("accountingCompanySaleProxy").ToString & "'/></div> </div></div>")
+        End If
+
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("</div>") 'end gEditPopMainRow
+
+
+
+
+
+
+
+        Dim html3 As New StringBuilder
+        html3.Append("<div class='d-none profileGiftCards'>")
+
+        html3.Append("<div class='profileGiftCardsInr'>")
+        html3.Append("<div class='cardsAvlb'><span>" & SessionBasket.BitPayGiftCards.Count & " Gift Cards Available</span></div>")
+
+        html3.Append("<div class='row'>")
+        For Each Card As BitPayCard In SessionBasket.BitPayGiftCards
+            html3.Append("<div class='col col-12 col-sm-12 col-md-6'>")
+            html3.Append("<div class='gcBox'>")
+            html3.Append("<a href='http://" & Card.website & "' class='gclink' target='_blank'><img src='" & Card.icon & "' alt='" & Card.name & "'/>")
+            html3.Append("  <span>")
+            html3.Append("      <span class='gcname'>" & Card.name & "</span>")
+            If Card.type = "fixed" Then
+                html3.Append("  <span class='gcamount'>" & Join(Card.amount.Select(Function(x) "$" & x).ToArray, ", ") & "</span>")
+            Else
+                html3.Append("  <span class='gcamount'> $" & Card.minAmount & " - $" & Card.maxAmount & "</span>")
+            End If
+            html3.Append("</span>")
+            html3.Append("</a>")
+            html3.Append("<a class='gcmoreinfo' href='javascript:void(0)' onclick='gcMoreTgl(this)'>More Info</a>")
+            html3.Append("</div>") 'end gcBox
+            html3.Append("<span class='gcInstructions'>" & If(Card.redeemUrl <> "", "Redeem at: " & Card.redeemUrl, Card.redeemInstructions) & "</span>")
+            html3.Append("</div>")
+        Next
+        html3.Append("</div>") 'end row
+
+        html3.Append("</div>") 'end profileGiftCardsInr
+        html3.Append("<div class='gcbackBg'><a href='javascript:void(0)' onclick='closeGiftCardsPopup()' class='btn btn-primary round btn-sm'>Close</a></div>")
+        html3.Append("</div>") 'end profileGiftCards
+
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & html3.ToString & "<div class='profileBankAccWrp'></div></form>"
     End Function
 
     Private Function BuildEditPopupIncome() As String
@@ -391,7 +555,7 @@ Public Class Profiles
             html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
         End If
         html.Append("<div class='row gEditPopMainRow'>")
-        html.Append("<div class='col-lg-6 col-sm-12'>")
+        html.Append("<div class='col-lg-12 col-sm-12'>")
 
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Wallet</span></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & If(SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice, "Private ", "") & "Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>" & If(Request.Params("id") = "-1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements = False, "<option value='new'>< NEW ></option>", ""))
@@ -439,22 +603,6 @@ Public Class Profiles
         html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>Exchange Delay:</label><div class='col-sm-6'><input type='number' id='txtExchangeDelay' name='txtExchangeDelay' class='form-control' value='" & Val(R("exchangeDelay").ToString) & "'/></div></div></div>")
         html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>Exchange Splits:</label><div class='col-sm-6'><input type='number' id='txtExchangeSplit' name='txtExchangeSplit' class='form-control' value='" & Val(R("exchangeSplit").ToString) & "'/></div></div></div>")
         html.Append("</div>")
-
-        html.Append("</div>") 'end col-lg-6 col-sm-12
-        html.Append("<div class='col-lg-6 col-sm-12'>")
-
-        html.Append("<div class='form-group row rowSeparatorTitle'><span>Bank Account</span></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawApp' name='cboWithdrawApp' class='form-control'><option value=''>None</option>")
-        For Each aR As DataRow In SessionBasket.Apps.Select("exchangeID > 0")
-            html.Append("<option value='" & aR("id") & "' " & If(Val(R("withdrawAppID").ToString) = aR("id"), " selected='selected' ", "") & ">" & aR("name") & "</Option>")
-        Next
-        html.Append("</select></div></div>")
-
-        If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
-            html.Append("<div class='form-group row rowSeparatorTitle'><span>QuickBooks</span></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Company:</label><div class='col-sm-9'>   <div class='d-flex'><input type='text' id='txtSalesQB' name='txtSalesQB' class='form-control mr-1' value='" & R("accountingCompanySale").ToString & "' " & If(R("accountingCompanySale").ToString <> "", " readonly='readonly' ", "") & " data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'/><button id='butPrivateToken' type='button' onclick='getQBURL(" & Request.Params("id") & ")' class='btn btn-primary'>" & If(R("accountingCompanySale").ToString <> "", "Refresh", "Get") & " Token</button></div>     </div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' onclick='profTestProxy(this,""txtSalesQBproxy"")' data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a> <input type='text' id='txtSalesQBproxy' name='txtSalesQBproxy' class='form-control' value='" & R("accountingCompanySaleProxy").ToString & "'/></div> </div></div>")
-        End If
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow
