@@ -158,12 +158,12 @@ Public Class Invoice
                 invName = "Invoice"
             Case 1
                 If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
-                    invName = "Private Invoice <span class='invoiceToTooltip private'>See Recipient</span>"
+                    invName = "Private Receipt <span class='invoiceToTooltip private'>See Recipient</span>"
                 Else
-                    invName = "Invoice <span class='invoiceToTooltip private'>See Recipient</span>"
+                    invName = "Receipt <span class='invoiceToTooltip private'>See Recipient</span>"
                 End If
             Case 2
-                invName = "Public Invoice <span class='invoiceToTooltip public private'>See Recipient</span>"
+                invName = "Public Receipt <span class='invoiceToTooltip public private'>See Recipient</span>"
             Case 3 : invName = "Sales Invoice"
             Case 4 : invName = "Internal Invoice"
                 If SessionBasket.CurrentVisitor.ActiveCustomer.Permission.AllowInternalInvoices = False Then

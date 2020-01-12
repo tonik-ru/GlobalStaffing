@@ -102,7 +102,19 @@ Public Class Accounts
                         Response.Clear()
                         Response.Write(ret.ToString)
                         Response.End()
-
+                    Case "getWallet"
+                        Dim key As String = Request.Params("key")
+                        Response.Clear()
+                        Dim address As String = ""
+                        Try
+                            address = GlobalStaffingCrypto.Eth.GetWalletAddress(key)
+                        Catch
+                        End Try
+                        If address = "" Then
+                            Response.StatusCode = 300
+                        End If
+                        Response.Write(address)
+                        Response.End()
                 End Select
 
                 Context.Items("ajaxProcessed") = 1
@@ -325,7 +337,8 @@ Public Class Accounts
             wallet = Left(R("bankID"), 5) & " ... " & Right(R("bankID"), 5)
             walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & R("bankID") & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
         ElseIf R("bankID").ToString = "" Then
-            walletButton = "<button id='butPrivateToken' data-tooltip='Create' type='button' onclick='markNewWallet(this)' class='btn btn-primary ml-1'>NEW</button>"
+            walletButton = "<button id='butPrivateToken' data-tooltip='Create New Wallet' type='button' onclick='markNewWallet(this)' class='btn btn-primary ml-1'>NEW</button>" &
+                "<button id='butPrivateToken' data-tooltip='Import Existing Wallet' type='button' onclick='markExistingWallet(this)' class='btn btn-primary ml-1'>EXISTING</button>"
         End If
 
         Dim errors As String = ""
@@ -686,7 +699,9 @@ Public Class Accounts
 
             If mode = "wallet" Then
                 If newRow AndAlso cboBank.Trim = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Wallet Address is required"})
-                If newRow AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank.Trim & "' and id <> " & ID).Count > 0 Then
+                If newRow AndAlso txtSecretKey <> "" AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank.Trim & "' and id <> " & ID).Count > 0 Then
+                    errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "This Wallet already exists"})
+                ElseIf newRow AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank.Trim & "' and id <> " & ID & " and bankname <> '" & cboCoin & "'").Count > 0 Then
                     errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "This Wallet already exists"})
                 End If
                 'If newRow AndAlso txtSecretKey.Trim = "" Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Secret Key is required"})

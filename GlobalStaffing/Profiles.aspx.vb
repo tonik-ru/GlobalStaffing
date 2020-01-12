@@ -249,6 +249,7 @@ Public Class Profiles
             secretKey = R("withdrawsecretKeyID").ToString
         ElseIf Val(Request.Params("clonefromid")) > 0 Then
             R = DT.Select("id=" & Request.Params("clonefromid"))(0)
+            newRow = True
         End If
         If R Is Nothing Then
             R = DT.NewRow
@@ -316,7 +317,7 @@ Public Class Profiles
         End If
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' maxlength='255' class='form-control' value='" & R("description").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control' " & If(newRow = False, " disabled readonly", "") & ">")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control' " & If(newRow = False, "  readonly", "") & ">")
         Dim type As KeyValuePair(Of Integer, String) = types.FirstOrDefault(Function(x) x.Key = 5)
         html.Append("<option value='" & type.Key & "' selected='selected'>" & type.Value & "</Option>")
         html.Append("</select></div></div>")
@@ -492,6 +493,7 @@ Public Class Profiles
             R = DT.Select("id=" & Request.Params("id"))(0)
             secretKey = R("withdrawsecretKeyID").ToString
         ElseIf Val(Request.Params("clonefromid")) > 0 Then
+            newRow = True
             R = DT.Select("id=" & Request.Params("clonefromid"))(0)
             'If R("withdrawsecretKeyID").ToString <> "" Then
             '    Dim vault As New VaultClient.DataManager(Nothing) With {
@@ -572,8 +574,11 @@ Public Class Profiles
         End If
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' maxlength='255' class='form-control' value='" & R("description").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control' onchange='profilesEditXtra(this)' " & If(newRow = False, " disabled readonly", "") & "><option value=''>Select One</option>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' name='cboType' class='form-control' onchange='profilesEditXtra(this)' " & If(newRow = False, "  readonly", "") & "><option value=''>Select One</option>")
         For Each type As KeyValuePair(Of Integer, String) In types
+            If type.Key = 5 Then
+                Continue For
+            End If
             html.Append("<option value='" & type.Key & "' " & If(R("type").ToString = type.Key.ToString, " selected='selected' ", "") & ">" & type.Value & "</Option>")
         Next
         html.Append("</select></div></div>")

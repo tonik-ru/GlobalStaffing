@@ -319,7 +319,7 @@ Public Class DepositSchedule
                     "            <th Class=""text-center d-none d-sm-table-cell"">Min Balance</th>" &
                     "            <th Class=""text-center d-none d-sm-table-cell"">Amount</th>" &
                     "            <th Class=""text-center d-none d-sm-table-cell"">Frequency</th>" &
-                    "            <th Class=""text-center d-none d-sm-table-cell"">Last Check</th>" &
+                    "            <th Class=""text-center d-none d-sm-table-cell"">Balance Check</th>" &
                     "            <th Class=""text-center d-none d-sm-table-cell"">Last Balance</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &

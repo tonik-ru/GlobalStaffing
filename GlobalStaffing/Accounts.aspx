@@ -240,6 +240,30 @@
             document.getElementById("txtSecretKey").setAttribute("readonly", "readonly");
             document.getElementById("txtSecretKey").value = '< NEW >';
         }
+        function markExistingWallet(box) {
+            var val = prompt("Enter Private Key");
+            if (val == null || val == '')
+                return false
+
+
+            head.ready(["jquery"], function () {
+                if (val != "") {
+                    $.ajax({
+                        type: "POST",
+                        url: window.location.pathname + "?action=getWallet&key=" + val,
+                        data: null,
+                        success: function (data) {
+                            document.getElementById("cboBank").value = data;
+                            document.getElementById("txtSecretKey").value = val;
+                        }, error: function (data) {
+                            alert('Error retrieving wallet address');
+                        }
+                    });
+                }
+            });
+            document.getElementById("cboBank").setAttribute("readonly", "readonly");
+            document.getElementById("txtSecretKey").setAttribute("readonly", "readonly");
+        }
 
         function walletEdit(x, id) {
             loading ? loading.classList.add("visible") : void 0;
