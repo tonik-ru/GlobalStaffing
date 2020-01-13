@@ -699,6 +699,7 @@ Public Class Accounts
 
             If mode = "wallet" Then
                 If newRow AndAlso cboBank.Trim = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Wallet Address is required"})
+                If newRow AndAlso cboBank.Trim <> "< NEW >" AndAlso Common.isValidCoinAddress(cboCoin, cboBank) = False Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Wallet Address is not valid"})
                 If newRow AndAlso txtSecretKey <> "" AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank.Trim & "' and id <> " & ID).Count > 0 Then
                     errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "This Wallet already exists"})
                 ElseIf newRow AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank.Trim & "' and id <> " & ID & " and bankname <> '" & cboCoin & "'").Count > 0 Then

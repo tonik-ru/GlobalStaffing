@@ -198,12 +198,20 @@ Public Class Profiles
             bank &= "<br/>" & R("withdrawBankName").ToString
         End If
         Dim edithWidth As String = ""
+        Dim payButtonText As String = ""
+        Dim payButtonTip As String = ""
         If screenMode = "vendor" Then
             edithWidth = 600
+            payButtonText = "Pay"
+            payButtonTip = "Pay a Bill"
         ElseIf screenMode = "income" Then
             edithWidth = 600
+            payButtonText = ""
+            payButtonTip = ""
         ElseIf screenMode = "bank" Then
             edithWidth = 980
+            payButtonText = "Withdraw"
+            payButtonTip = "Withdra To Bank"
         End If
         Return _
             If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
@@ -219,7 +227,7 @@ Public Class Profiles
             "                <td Class=""action wBtn"">" &
             "                   <div class='d-flex'>" &
             If(Common.ConvertBoolean(R("useIntermediate")), "<svg class='icon-flag prof_Special svg-16 mr-2 text-success' data-tooltip='Special'><use xlink:href='/content/icons/icons.svg#icon-flag'></use></svg>", "") &
-            "                   <a href = ""/Transfer?pid=" & R("id") & """ class='btn btn-xs btn-primary wire profile_PayBill' data-tooltip='Pay a Bill'>Pay</a>" &
+            "                   <a href = ""/Transfer?pid=" & R("id") & """ class='btn btn-xs btn-primary wire profile_PayBill' data-tooltip='" & payButtonTip & "'>" & payButtonText & "</a>" &
             "                       <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
             "                           <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
             "                           <div class=""tbl_actMega borderRadius shadow-popup"">" &

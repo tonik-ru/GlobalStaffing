@@ -158,6 +158,7 @@ Public Class Wallets
         Dim coin As String = If(W.CoinCode = "USDC", "", " <span style='padding-left:10px'>(" & W.CoinCode & ")</span>")
         Dim transferLock As String = If(balance > 0, "", " disabled")
         Dim removeLock As String = If(balance < 1, "", " disabled")
+        Dim activityURL As String
         Dim interest As String
         Dim earned As String
         Dim walletIcon As String = "<svg class='icon-wallet'><use xlink:href='/content/icons/icons.svg#icon-wallet'></use></svg>"
@@ -175,7 +176,11 @@ Public Class Wallets
                 wIconClass = "saving"
             End If
         End If
-
+        If W.PrivateKeyID <> "" Then
+            activityURL = "/Transactions?w=" & W.Address
+        Else
+            activityURL = "https://etherscan.io/address/" & W.Address
+        End If
 
         html.Append("    <div Class='col col-12'>")
         html.Append("        <div Class='walletBox " & wIconClass & "'>")
@@ -183,7 +188,7 @@ Public Class Wallets
         html.Append("                <div Class='dtc text-left align-vm'>")
         html.Append("                    <div class='w_icon'>" & walletIcon & "</div>")
         html.Append("                    <div Class='fl cn'>")
-        html.Append("                        <span Class='w_currency'>" & W.TypeName & " Account</span><a href='/Transactions?w=" & W.Address & "' class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></span>")
+        html.Append("                        <span Class='w_currency'>" & W.TypeName & " Account</span><a href='" & activityURL & "' class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></span>")
         html.Append("                    </div>")
         html.Append("                </div>")
         html.Append("                <div Class='dtc align-vm w_top_right'>")
@@ -202,7 +207,9 @@ Public Class Wallets
         If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
             html.Append("    <a href='javascript:void(prepareTransfer(this," & W.ID & "))' class='gs_cm_item" & transferLock & "'>Transfer Balance</a>")
         End If
-        html.Append("    <a href='/Transactions?w=" & W.Address & "' class='gs_cm_item'>Account Activity</a>")
+        If W.PrivateKeyID <> "" Then
+            html.Append("    <a href='/Transactions?w=" & W.Address & "' class='gs_cm_item'>Account Activity</a>")
+        End If
         If W.Type = eAccountType.IncomeWallet Then
             If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowDepositSchedule Then
                 html.Append("    <a href='/DepositSchedule' class='gs_cm_item'>Recurring Deposits</a>")
@@ -215,8 +222,9 @@ Public Class Wallets
         End If
         html.Append("</div>")
         html.Append("</div>") 'end gsContextMenu
-
-        html.Append("                   <a href='/Transactions?w=" & W.Address & "' class='w_tr_lnk db fr cn'><svg class='icon-table'><use xlink:href='/content/icons/icons.svg#icon-table'></use></svg> Activity</a>")
+        If W.PrivateKeyID <> "" Then
+            html.Append("                   <a href='/Transactions?w=" & W.Address & "' class='w_tr_lnk db fr cn'><svg class='icon-table'><use xlink:href='/content/icons/icons.svg#icon-table'></use></svg> Activity</a>")
+        End If
         If W.Type = eAccountType.IncomeWallet Then
             If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
                 html.Append("                   <a href='/Transfer' class='w_tr_lnk db fr cn " & transferLock & "'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> Pay Bills</a>")
