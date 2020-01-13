@@ -967,6 +967,9 @@ Public Class Accounts
             If txtWalletName.Trim = "" Then errors.Add(New DataItem With {.ID = "txtWalletName", .Value = "Account Name is required"})
             If cboApp = "" Then errors.Add(New DataItem With {.ID = "cboApp", .Value = "App is required"})
             If W.Type = eAccountType.Exchange AndAlso cboBank = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Bank is required"})
+            If mode = "accountW" AndAlso cboApp <> "" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID <> ID AndAlso x.AppID = cboApp) IsNot Nothing Then
+                errors.Add(New DataItem With {.ID = "cboApp", .Value = "Another Account already mapped to this wallet"})
+            End If
         End If
 
         If errors.Count = 0 Then

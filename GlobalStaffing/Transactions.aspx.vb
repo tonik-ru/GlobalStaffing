@@ -454,6 +454,7 @@ Public Class Transactions
                     If(openSendWyre <> "", "     <a href = ""javascript:void(0)"" onclick='transferStatus(""" & openSendWyre & """, " & R("ID") & ", this)'>SendWyre Status</a>", "") &
                     "                            <hr/>" &
                     "                            <a>ID: " & R("id") & "</a>" &
+                    If(R("exchangeTicketID").ToString <> "", "<a>Exchange ID: " & R("exchangeTicketID") & "</a>", "") &
                     "                        </div>" &
                     "                    </div>" &
                     "                </td>" &

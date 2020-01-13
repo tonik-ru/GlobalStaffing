@@ -15,7 +15,7 @@ Public Class BalanceTrackingHandler
 
             For Each W In Wallets
                 'If W.balanceLastCheckDt.Date < Today OrElse Not String.IsNullOrEmpty(W.balanceLastError) Then
-                Await ProcessWallet(W, Coins, CN).ConfigureAwait(False)
+                Await ProcessWallet(W, Coins.FirstOrDefault(Function(x) x.CoinCode = W.CoinCode), CN).ConfigureAwait(False)
                 'End If
             Next
 
@@ -40,26 +40,26 @@ Public Class BalanceTrackingHandler
         End Try
     End Function
 
-    Friend Shared Async Function ProcessWallet(W As CustomerAccount, Coins As List(Of GlobalStaffingCrypto.CryptoCoin), CN As SqlConnection) As Task
+    Friend Shared Async Function ProcessWallet(W As CustomerAccount, Coin As GlobalStaffingCrypto.CryptoCoin, CN As SqlConnection) As Task
         Dim errText As String = Nothing
         Dim resetCache As Boolean = False
         Try
             If W.typeID >= 1 AndAlso W.typeID <= 3 Then
-                For Each coin In Coins
-                    Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.App.bankID, coin).ConfigureAwait(False)
-                    Dim entry As New BalanceTrackerEntry With {
+                Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.App.bankID, Coin).ConfigureAwait(False)
+                Dim entry As New BalanceTrackerEntry With {
                     .ID = -1,
                     .createDate = Now,
-                    .currency = coin.CoinCode,
+                    .currency = Coin.CoinCode,
                     .accountID = W.ID,
-                    .amount = CDec(B) / CDec(Math.Pow(10, coin.Decimals)),
+                    .amount = CDec(B) / CDec(Math.Pow(10, Coin.Decimals)),
                     .pending = False
                     }
-                    Dim DT As DataTable = Await SaveEntry(entry, CN).ConfigureAwait(False)
-                    If DT.Rows(0).Item("changed") = 1 Then
-                        resetCache = True
-                    End If
-                Next
+
+                Dim DT As DataTable = Await SaveEntry(entry, CN).ConfigureAwait(False)
+                If DT.Rows(0).Item("changed") = 1 Then
+                    resetCache = True
+                End If
+
                 GlobalStaffing.SessionBasket.ResetAvailableFunds(W.App.bankID)
             End If
         Catch ex As Exception
