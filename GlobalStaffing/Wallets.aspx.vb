@@ -168,6 +168,8 @@ Public Class Wallets
             earned = "$0"
             walletIcon = "<svg class='icon-invest'><use xlink:href='/content/icons/icons.svg#icon-invest'></use></svg>"
             wIconClass = "invest"
+        ElseIf W.PrivateKeyID = "" Then
+            interest = "n/a"
         Else
             interest = "0%"
             earned = "n/a"
@@ -204,7 +206,7 @@ Public Class Wallets
                 html.Append("    <a href='/GiftCards' class='gs_cm_item'>Buy Gift Cards</a>")
             End If
         End If
-        If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
+        If (SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer) AndAlso W.PrivateKeyID <> "" Then
             html.Append("    <a href='javascript:void(prepareTransfer(this," & W.ID & "))' class='gs_cm_item" & transferLock & "'>Transfer Balance</a>")
         End If
         If W.PrivateKeyID <> "" Then

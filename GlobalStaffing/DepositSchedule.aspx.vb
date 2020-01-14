@@ -161,7 +161,7 @@ Public Class DepositSchedule
             If String.IsNullOrEmpty(fromAppID) Then errors.Add(New DataItem With {.ID = "cboFrom", .Value = "From is required"})
             'If String.IsNullOrEmpty(toAppID) AndAlso toType <> "1" Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "To Bank is required"})  'not kept in sendwyre
             If Val(frequency) < 1 Then errors.Add(New DataItem With {.ID = "txtFrequency", .Value = "Frequency is required"})
-            If Val(minBalance) < 1 AndAlso Val(transferAmount < 10) Then errors.Add(New DataItem With {.ID = "txtTransferAmount", .Value = "Transfer Amount must be equal or greater than 10 or Minimum Balance must be defined"})
+            If Val(minBalance) < 1 AndAlso Val(transferAmount) < 11 Then errors.Add(New DataItem With {.ID = "txtTransferAmount", .Value = "Transfer Amount must be greater than 10 or Minimum Balance must be defined"})
 
             Dim app As DataRow = Nothing
             If errors.Count = 0 Then
