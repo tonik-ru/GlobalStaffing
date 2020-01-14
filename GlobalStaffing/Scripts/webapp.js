@@ -162,7 +162,7 @@ function profilesEditXtra(x) {
     var txtWallet = document.getElementById("txtWallet");
     var cboCoin = document.getElementById("cboCoin");
 
-    if (cboType) {
+    if (cboType && document.querySelector(".amznCrdBtn")) {
         var selType = cboType.options[cboType.selectedIndex].value;
 
         var cRow = document.querySelector(".amznCrdBtn").closest(".row");
