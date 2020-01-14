@@ -50,7 +50,7 @@ Public Class Wallets
                 html.Append("   <span class='h6 t-6 fl cl'>My Accounts</span>")
                 html.Append("   <a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""nw"", 1)' id='butAddNew' data-title='Add Account' class='walletsAddBtn btn btn-primary btn-glow round btn-sm'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg>Add Account</a>")
                 For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
-                    total += SessionBasket.AvailableFunds(W.Address)
+                    total += SessionBasket.AvailableFunds(W.Address, W.CoinCode)
                 Next
                 TotalBalance = FormatCurrency(total)
                 html.Append("   <div class='w_totalAccBln fr cr'><span class='fr cb'>" & TotalBalance & "</span><span class='fr cb muted'>Total Accounts Balance</span></div>")
@@ -154,7 +154,7 @@ Public Class Wallets
         Dim U As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
         Dim html As New StringBuilder
 
-        Dim balance As Decimal = SessionBasket.AvailableFunds(W.Address)
+        Dim balance As Decimal = SessionBasket.AvailableFunds(W.Address, W.CoinCode)
         Dim coin As String = If(W.CoinCode = "USDC", "", " <span style='padding-left:10px'>(" & W.CoinCode & ")</span>")
         Dim transferLock As String = If(balance > 0, "", " disabled")
         Dim removeLock As String = If(balance < 1, "", " disabled")
@@ -300,7 +300,8 @@ Public Class Wallets
 
         If WalletFrom.ID = WalletTo.ID Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "Cannot transfer money to itself"})
         If errors.Count = 0 Then
-            If SessionBasket.AvailableFunds(WalletFrom.Address) < amount Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount is required"})
+            If SessionBasket.AvailableFunds(WalletFrom.Address, WalletFrom.CoinCode) < amount Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount is required"})
+            If amount < 11 Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount must be greater than $10"})
         End If
 
         If errors.Count = 0 Then
@@ -332,7 +333,7 @@ Public Class Wallets
             Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
             Dim transactionID As Integer = DT.Rows(0).Item("id")
 
-            SessionBasket.ResetAvailableFunds(WalletFrom.Address)
+            SessionBasket.ResetAvailableFunds(WalletFrom.Address, WalletFrom.CoinCode)
             Return False
         Else
             Dim js As New JavaScriptSerializer()
@@ -359,12 +360,12 @@ Public Class Wallets
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>From Account:</label><div class='col-sm-9'><select id='cboFrom' name='cboFrom' class='form-control'><option value=''>Select One</option>")
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
-            html.Append("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & ">" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address)) & " }</Option>")
+            html.Append("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & ">" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & " }</Option>")
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To Account:</label><div class='col-sm-9'><select id='cboTo' name='cboTo' class='form-control'><option value=''>Select One</option>")
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
-            html.Append("<option value='" & X.ID & "'>" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address)) & " }</Option>")
+            html.Append("<option value='" & X.ID & "'>" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & " }</Option>")
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Amount:</label><div class='col-sm-9'>")

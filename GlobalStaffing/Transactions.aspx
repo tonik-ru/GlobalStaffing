@@ -490,7 +490,7 @@
                     },
                     error: function (data) {
                         var errorData = JSON.parse(data.responseText);
-                        ajaxErrorSingle(errorData, true)
+                        ajaxErrorMulti(errorData, true)
                     }
                 });
             });

@@ -664,7 +664,7 @@ Public Class Transfer
 
         If errors.Count = 0 Then
             SessionBasket.PendingTransfer = Nothing
-            SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address)
+            SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, "USDC")
             Response.Clear()
             Return True
         Else

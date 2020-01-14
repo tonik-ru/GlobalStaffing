@@ -93,7 +93,7 @@ Public Class IncomingTransactionHandler
                 pList.Add(New SqlParameter("@id", CustomerID))
                 pList.Add(New SqlParameter("@lastBlock", CLng(LastBlock)))
                 Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)
-                If trans.Count > 0 Then GlobalStaffing.SessionBasket.ResetAvailableFunds(IncomingAddress)
+                If trans.Count > 0 Then GlobalStaffing.SessionBasket.ResetAvailableFunds(IncomingAddress, "USDC")
             End If
 
         Catch ex As Exception

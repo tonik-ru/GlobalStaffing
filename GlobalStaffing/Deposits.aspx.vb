@@ -93,7 +93,7 @@ Public Class Deposits
                                 DB.ExecuteDT(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)})
 
                                 SessionBasket.ResetExchangeBalances()
-                                SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address)
+                                SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address, "USDC")
                                 PopulateVariables()
 
                                 Master.ShowInfo("Deposit was initiated successfully")

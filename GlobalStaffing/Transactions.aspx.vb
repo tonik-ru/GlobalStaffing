@@ -6,7 +6,9 @@ Public Class Transactions
 
     Public availableFunds As String = ""
     Public walletFunds As String = ""
-    Public targetWallet As String = ""
+    Public targetWalletAddress As String = ""
+    Public targetWallet As Account
+
 
     Private Sub Transactions_Load(sender As Object, e As EventArgs) Handles Me.Load
         Try
@@ -18,17 +20,22 @@ Public Class Transactions
             For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
                 Select Case X.Type
                     Case eAccountType.StorageWallet, eAccountType.IncomeWallet
-                        html.Append("<option " & If(targetWallet = X.Address, " selected ", "") & " value='" & X.Address & "'>" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & X.TypeName & " }</Option>")
+                        html.Append("<option " & If(targetWalletAddress = X.Address, " selected ", "") & " value='" & X.Address & "'>" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & X.TypeName & " }</Option>")
                 End Select
             Next
             divAccounts.Controls.Add(New LiteralControl(html.ToString))
 
-            availableFunds = FormatCurrency(SessionBasket.AvailableFunds(targetWallet))
-            Dim inWallet As String = FormatCurrency(SessionBasket.ExchangeBalances().FirstOrDefault(Function(x) x.ID = "usdcWallet" & targetWallet)?.Value)
-            walletFunds = "<a href='https://etherscan.io/address/" & targetWallet & "' target='_blank'><span style='color:#767c8c' >" & inWallet & "</span></a>"
+            availableFunds = FormatCurrency(SessionBasket.AvailableFunds(targetWalletAddress, targetWallet.CoinCode))
+
+            If targetWallet.Type = eAccountType.IncomeWallet Then
+                Dim inWallet As String = FormatCurrency(SessionBasket.ExchangeBalances().FirstOrDefault(Function(x) x.ID = "usdcWallet" & targetWalletAddress)?.Value)
+                walletFunds = "<a href='https://etherscan.io/address/" & targetWalletAddress & "' target='_blank'><span style='color:#767c8c' >" & inWallet & "</span></a>"
+                lnkMissingRecords.Visible = availableFunds <> inWallet
+            Else
+                lnkMissingRecords.Visible = False
+            End If
             Master.ClearErrors()
 
-            lnkMissingRecords.Visible = availableFunds <> inWallet
 
             Dim DT As DataTable = Nothing
 
@@ -62,7 +69,7 @@ Public Class Transactions
                 txtFromDate.Text = Today.AddDays(-3)
 
                 hTabActive.Value = "Debit"
-                hWallet.Value = targetWallet
+                hWallet.Value = targetWalletAddress
             End If
 
             hAction.Value = ""
@@ -158,7 +165,7 @@ Public Class Transactions
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 params.Add(New SqlParameter("@type", If(cboType.SelectedValue <> "", cboType.SelectedValue, -1)))
-                params.Add(New SqlParameter("@walletAddress", targetWallet))
+                params.Add(New SqlParameter("@walletAddress", targetWalletAddress))
                 If txtFromDate.Text <> "" Then params.Add(New SqlParameter("@fromDt", txtFromDate.Text))
                 If txtToDate.Text <> "" Then params.Add(New SqlParameter("@toDt", txtToDate.Text))
                 If cboProfile.SelectedValue <> "" Then params.Add(New SqlParameter("@profileID", cboProfile.SelectedValue))
@@ -308,7 +315,7 @@ Public Class Transactions
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 params.Add(New SqlParameter("@type", If(Request.Params(FindKey("cboType")) <> "", Request.Params(FindKey("cboType")), -1)))
-                params.Add(New SqlParameter("@walletAddress", targetWallet))
+                params.Add(New SqlParameter("@walletAddress", targetWalletAddress))
                 If Request.Params(FindKey("txtFromDate")) <> "" Then params.Add(New SqlParameter("@fromDt", Request.Params(FindKey("txtFromDate"))))
                 If Request.Params(FindKey("txtToDate")) <> "" Then params.Add(New SqlParameter("@toDt", Request.Params(FindKey("txtToDate"))))
                 If Request.Params(FindKey("cboProfile")) <> "" Then params.Add(New SqlParameter("@profileID", Request.Params(FindKey("cboProfile"))))
@@ -499,7 +506,7 @@ Public Class Transactions
         coins.Add(New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .ContractAddress = coin.Value3, .Decimals = If(coin.Value2 = "", -1, CDec(coin.Value2))})
 
         Dim Events As List(Of GlobalStaffingCrypto.TransferEvent) = Nothing
-        Events = GlobalStaffingCrypto.Crypto.GetTransactionHistoryAsync(targetWallet, coins, fromDt.Date, toDt.AddDays(1).Date).GetAwaiter().GetResult()
+        Events = GlobalStaffingCrypto.Crypto.GetTransactionHistoryAsync(targetWalletAddress, coins, fromDt.Date, toDt.AddDays(1).Date).GetAwaiter().GetResult()
 
 
         html.Append(
@@ -524,7 +531,7 @@ Public Class Transactions
                                                                   End Function).ToArray, " ")
         Dim counter As Integer = 0
         For Each ev In Events
-            If ev.From.Equals(targetWallet, StringComparison.OrdinalIgnoreCase) Then
+            If ev.From.Equals(targetWalletAddress, StringComparison.OrdinalIgnoreCase) Then
                 Dim rows As DataRow() = DT.Select("txID = '" & ev.TxID & "'")
                 If rows.Count = 0 Then
                     rows = DT.Select("networkTxId = '" & ev.TxID & "'")
@@ -560,7 +567,7 @@ Public Class Transactions
                 Dim plist = New List(Of SqlParameter)
                 plist.Add(New SqlParameter("@id", -1))
                 plist.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-                plist.Add(New SqlParameter("@fromWallet", targetWallet))
+                plist.Add(New SqlParameter("@fromWallet", targetWalletAddress))
                 plist.Add(New SqlParameter("@toWallet", parts(2)))
                 plist.Add(New SqlParameter("@fromCoinCode", "USDC"))
                 plist.Add(New SqlParameter("@toCoinCode", "USDC"))
@@ -589,11 +596,12 @@ Public Class Transactions
 
 
             Dim entryWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
-            targetWallet = Request.Params("w")
-            If targetWallet = "" AndAlso Request.Params(FindKey("hWallet")) <> "" Then
-                targetWallet = Request.Params(FindKey("hWallet"))
+            targetWalletAddress = Request.Params("w")
+            If targetWalletAddress = "" AndAlso Request.Params(FindKey("hWallet")) <> "" Then
+                targetWalletAddress = Request.Params(FindKey("hWallet"))
             End If
-            If targetWallet = "" Then targetWallet = entryWallet
+            If targetWalletAddress = "" Then targetWalletAddress = entryWallet
+            targetWallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, targetWalletAddress) = 0)
 
             If Request.Params("action") <> "" Then
                 'ajax logic

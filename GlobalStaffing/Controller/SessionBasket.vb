@@ -675,22 +675,47 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Sub ResetAvailableFunds(WalletAddress As String)
+    Public Shared Sub ResetAvailableFunds(WalletAddress As String, CoinCode As String)
+        Dim key As String = "AvailableFunds" & WalletAddress.ToLower & "-" & CoinCode.ToUpper
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        cache.Remove("AvailableFunds" & WalletAddress.ToLower)
+        cache.Remove(key)
     End Sub
+    Public Shared Sub SetAvailableFunds(CustomerID As Integer, AccountID As Integer, WalletAddress As String, CoinCode As String, usdAmount As Decimal)
+        Dim key As String = "AvailableFunds" & WalletAddress.ToLower & "-" & CoinCode.ToUpper
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
 
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@id", -1))
+        pList.Add(New SqlParameter("@customerID", CustomerID))
+        pList.Add(New SqlParameter("@accountID", AccountID))
+        pList.Add(New SqlParameter("@createDate", Now))
+        pList.Add(New SqlParameter("@currency", CoinCode))
+        pList.Add(New SqlParameter("@amountFiat", usdAmount))
+        pList.Add(New SqlParameter("@pending", 0))
+        DB.ExecuteDT(CN, "spSaveCustomerAccountBankBalance", pList.ToArray())
+
+        Dim Item As New DataItem() With {.Value = usdAmount, .ID = CoinCode}
+        cache.Insert(key, Item, New CreatePolicy(3, True), True, False)
+
+        ResetAvailableFunds(WalletAddress, CoinCode)
+    End Sub
     Public Shared Function AvailableFunds() As Decimal
         Dim walletAddress As String = CurrentVisitor()?.ActiveCustomer?.EntryWallet.Address
-        Return AvailableFunds(walletAddress)
+        Return AvailableFunds(walletAddress, "USDC")
     End Function
-    Public Shared Function AvailableFunds(WalletAddress As String) As Decimal
+    Public Shared Function AvailableFunds(WalletAddress As String, CoinCode As String) As Decimal
         Dim id As Integer = CurrentVisitor()?.ActiveCustomer?.ID
-        Dim key As String = "AvailableFunds" & WalletAddress.ToLower
 
         If id <= 0 Then
             Return 0
         End If
+
+        If CoinCode = "" Then
+            Dim W As Account = CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.Address.ToLower = WalletAddress.ToLower)
+            CoinCode = W.CoinCode
+        End If
+
+        Dim key As String = "AvailableFunds" & WalletAddress.ToLower & "-" & CoinCode.ToUpper
 
         Dim Item As DataItem = CType(Web.HttpContext.Current.Items(key), DataItem)
         If Item IsNot Nothing Then
@@ -712,16 +737,8 @@ Public Class SessionBasket
                     Dim CN As SqlConnection = SessionBasket.CN
                     Using CN
                         Dim DT = DB.ExecuteDT(CN, "spGetAvailable", params.ToArray)
-                        Item = New DataItem() With {.Value = DT.Rows(0)("availableFiat")}
+                        Item = New DataItem() With {.Value = DT.Rows(0)("availableFiat"), .ID = CoinCode}
                     End Using
-
-                    Dim W As Account = CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.Address.ToLower = WalletAddress.ToLower)
-                    If W.CoinCode = "ETH" Then
-                        Dim usdAmount As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USD", CDec(Item.Value))).GetAwaiter.GetResult())
-                        Item.Value = usdAmount
-                    ElseIf W.CoinCode = "BTC" Then
-                    ElseIf W.CoinCode = "USDC" Then
-                    End If
 
                     cache.Insert(key, Item, New CreatePolicy(3, True), True, False)
 
@@ -1716,7 +1733,7 @@ Public Class SessionBasket
     End Function
 
     Public Shared Function ReplenishmentNeeded(transferType As Integer, destinationWallet As String) As Decimal
-        If destinationWallet = "123" Then
+        If destinationWallet = "123" OrElse destinationWallet = "" Then
             Return 0
         End If
         Dim coin As DataItem = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "ETH").Value
@@ -1730,7 +1747,7 @@ Public Class SessionBasket
             If transferType = 1 Then 'wallet/wallet
                 Return 5
             Else 'exchagne/wallet
-                Return 12
+                Return 7
             End If
         Else
             Return 0

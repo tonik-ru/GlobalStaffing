@@ -1006,32 +1006,11 @@ Public Class Accounts
                 If newRecord Then
                     SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Add(W)
 
-                    'If syncWallet AndAlso W.CoinCode = "USDC" Then
-                    '    SessionBasket.ResetExchangeBalances()
-                    '    Dim Z As DataItem = SessionBasket.ExchangeBalances.FirstOrDefault(Function(x) x.ID = "usdcWallet" & W.Address)
-                    '    If Z IsNot Nothing AndAlso Z.Value > 0 Then
-                    '        Dim plist = New List(Of SqlParameter)
-                    '        plist.Add(New SqlParameter("@id", -1))
-                    '        plist.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-                    '        plist.Add(New SqlParameter("@fromWallet", ""))
-                    '        plist.Add(New SqlParameter("@toWallet", W.Address))
-                    '        plist.Add(New SqlParameter("@fromCoinCode", "USDC"))
-                    '        plist.Add(New SqlParameter("@toCoinCode", "USDC"))
-                    '        plist.Add(New SqlParameter("@fromAmount", Z.Value))
-                    '        plist.Add(New SqlParameter("@toAmount", Z.Value))
-                    '        plist.Add(New SqlParameter("@fromAmountFiat", Z.Value))
-                    '        plist.Add(New SqlParameter("@toAmountFiat", Z.Value))
-                    '        plist.Add(New SqlParameter("@txID", "n/a"))
-                    '        plist.Add(New SqlParameter("@type", 1))
-                    '        plist.Add(New SqlParameter("@confirmStatus", 2))
-                    '        plist.Add(New SqlParameter("@confirmDate", Now))
-                    '        'plist.Add(New SqlParameter("@destinationProfileID", Request.Params(key)))
-                    '        plist.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
-                    '        DB.ExecuteDT(CN, "spSaveTransaction", plist.ToArray())
-
-                    '        SessionBasket.ResetAvailableFunds(W.Address)
-                    '    End If
-                    'End If
+                    Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = W.CoinCode).Value
+                    Dim C = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = W.CoinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+                    Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.Address, C)).GetAwaiter.GetResult())
+                    Dim usdcAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
+                    SessionBasket.SetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, ID, W.Address, W.CoinCode, usdcAmount)
                 End If
             Else
                 SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Remove(W)
