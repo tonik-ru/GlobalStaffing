@@ -731,7 +731,7 @@ Public Class PendingTransactionHandler
                         pList.Add(New SqlParameter("@exchangePauseReason", 0))
                     End If
                 End If
-                If result.Withdrawals?.Count > 0 OrElse result.Transactions?.Count > 0 Then
+                If T.type <> 9 AndAlso (result.Withdrawals?.Count > 0 OrElse result.Transactions?.Count > 0) Then
                     Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", T.id), New SqlParameter("@getAll", 1)}).ConfigureAwait(False)
                     Dim trList = dtit.Select.Select(Function(x) x("txID").ToString())
                     'If result.Withdrawals IsNot Nothing Then
@@ -779,7 +779,7 @@ Public Class PendingTransactionHandler
                 End If
             End If
 
-            If (newConfirmStatus = 4 OrElse newConfirmStatus = 2) AndAlso result.State <> ExchangeTaskState.Cancelled AndAlso T.ProfileType = 5 Then
+            If T.type <> 9 AndAlso (newConfirmStatus = 4 OrElse newConfirmStatus = 2) AndAlso result.State <> ExchangeTaskState.Cancelled AndAlso T.ProfileType = 5 Then
                 If T.inv IsNot Nothing Then
                     If T.inv.NetworkFee > 0 AndAlso T.NetworkTransactionID = 0 Then
                         Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.inv.NetworkFee, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)

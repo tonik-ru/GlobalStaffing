@@ -1006,7 +1006,7 @@ Public Class SessionBasket
                     Dim coin As DataItem = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "USDC").Value
                     Dim C As New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = "USDC", .Decimals = Val(coin.Value2), .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"}
                     For Each W As Account In CurrentVisitor()?.ActiveCustomer?.Accounts
-                        If W.Type = eAccountType.InterestWalet Then
+                        If W.Type <> eAccountType.IncomeWallet Then
                             Continue For
                         End If
                         Dim EntryWallet As String = W.Address
