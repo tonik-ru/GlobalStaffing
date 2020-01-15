@@ -133,6 +133,7 @@ a.disabled { user-select: none; touch-action: none; pointer-events: none; filter
 .btn.black.wire { color: black; border: 2px solid black; background: none; }
 .btn.black.wire:hover { background: black; border-color:black; color: white; }
 .btn-xxs.black.wire {border:1px solid black;}
+.btn-xxs.black.wire:hover { border:1px solid black;}
 .btn.big { padding: 15px 70px; height: 52px; clear: both; margin: 0 auto; border-radius: 50px; font-size: 16px; line-height: 16px; }
 .btn-success.wire { color: #28a745; background: none; border: 2px solid #28a745;}
 .btn-success.wire:hover { color: white; background: #28a745; border: 2px solid #28a745; }

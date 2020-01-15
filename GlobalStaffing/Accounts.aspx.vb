@@ -411,7 +411,7 @@ Public Class Accounts
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
         'html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'> <input id='txtType' name='txtType' class='form-control' placeholder='Account Type' value='" & W.TypeName & "' disabled readonly /> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & If(W.Type = eAccountType.StorageWallet, "Wallet", "App") & ":</label><div class='col-sm-9'><select id='cboApp' name='cboApp' class='form-control' " & readOnlyMode & "><option value=''>None</option>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & If(W.Type = eAccountType.StorageWallet, "Wallet", "App") & ":</label><div class='col-sm-9'><select id='cboApp' name='cboApp' class='form-control' onchange='cboAppChange()' " & readOnlyMode & "><option value=''>None</option>")
         For Each aR In SessionBasket.Apps.Select(If(mode = "accountW", "exchangeID is null", "exchangeID is not null"))
             html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & ">" & aR("name") & "</Option>")
         Next

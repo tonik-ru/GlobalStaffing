@@ -571,6 +571,12 @@
             alert("Feature is coming soon.")
         }
 
+        function cboAppChange() {
+            var cboApp = document.getElementById("cboApp");
+            var txtWalletName = document.getElementById("txtWalletName");
+            txtWalletName.value = cboApp.options[cboApp.selectedIndex].text
+        }
+
         function addAccount() {
             head.ready(["jquery"], function () {
                 var accSelect = "<div class='newAccTypeBox'>" +
