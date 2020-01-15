@@ -6,6 +6,8 @@ Public Class Transfer
 
     Public walletAddress As String
     Public recentVendors As New StringBuilder
+    Public payeesHTML As New StringBuilder
+
 
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
@@ -63,6 +65,7 @@ Public Class Transfer
             End If
 
             If Page.IsPostBack = False Then
+
                 cboProfile.Items.Add(New ListItem("< choose one >", ""))
                 For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%'")
                     Dim desc As String = Left(R("description").ToString, 25)
@@ -75,6 +78,7 @@ Public Class Transfer
                         cboProfile.SelectedIndex = cboProfile.Items.Count - 1
                         cboProfile_SelectedIndexChanged(sender, e)
                     End If
+
                 Next
 
                 For Each type As KeyValuePair(Of Integer, String) In SessionBasket.TransactionTypes.Where(Function(x) SessionBasket.publicTransactionTypeIDs.Contains(x.Key)).ToList
@@ -98,9 +102,9 @@ Public Class Transfer
             End If
 
             If cboProfile.SelectedIndex > 0 Then
-                profileDDCustomLabel.InnerHtml = cboProfile.SelectedItem.Text
+                'profileDDCustomLabel.InnerHtml = cboProfile.SelectedItem.Text
             Else
-                profileDDCustomLabel.InnerHtml = "Choose a Payee"
+                'profileDDCustomLabel.InnerHtml = "Choose a Payee"
             End If
 
         Catch ex As Exception
@@ -396,29 +400,34 @@ Public Class Transfer
                 Dim pRow As DataRow = rows(0)
                 Dim ExchangeID As ExchangeService.Exchange = Common.ConvertInteger(pRow("withdrawExchangeID"))
 
-
                 If (pRow("toCoinCode") = "BTC" OrElse pRow("toCoinCode") = "ETH") AndAlso pRow("destinationWallet").ToString.StartsWith("card:") Then
                     txtCoin.Text = pRow("destinationWallet").ToString
+                    divCoin.InnerHtml = pRow("destinationWallet").ToString
                     walletAddress = "#"
                     hWalletAddress.Value = pRow("destinationWallet").ToString
                 ElseIf Val(pRow("type").ToString) = 5 Then 'wallet / withdrawal
                     txtCoin.Text = "not applicable"
+                    divCoin.InnerHtml = "Not Applicable"
                     walletAddress = "#"
                     hWalletAddress.Value = "123"
                 ElseIf Val(pRow("type").ToString) = 4 Then 'binance / bitpay
-                    txtCoin.Text = "bitpay invoice"
+                    txtCoin.Text = "BitPay Invoice"
+                    divCoin.InnerHtml = "BitPay Invoice"
                     walletAddress = "#"
                     hWalletAddress.Value = "123"
                 ElseIf ExchangeID > ExchangeService.Exchange.None Then
                     txtCoin.Text = "not applicable"
+                    divCoin.InnerHtml = "Not Applicable"
                     walletAddress = "#"
                     hWalletAddress.Value = "123"
                 ElseIf pRow("destinationWallet").ToString = "123" Then
                     txtCoin.Text = "< dynamic wallet >"
+                    divCoin.InnerHtml = "Dynamic Wallet"
                     walletAddress = "#"
                     hWalletAddress.Value = ""
                 Else
                     txtCoin.Text = pRow("toCoinCode") & " - " & Microsoft.VisualBasic.Right(pRow("destinationWallet").ToString, 4)
+                    divCoin.InnerHtml = pRow("toCoinCode") & " - " & Microsoft.VisualBasic.Right(pRow("destinationWallet").ToString, 4)
                     walletAddress = If(pRow("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & pRow("destinationWallet").ToString
                     hWalletAddress.Value = pRow("destinationWallet").ToString
                 End If
@@ -442,6 +451,7 @@ Public Class Transfer
                     End Try
                     If bank IsNot Nothing Then
                         txtCoin.Text &= " (Bank: " & bank.Value & ")"
+                        divCoin.InnerHtml &= " (Bank: " & bank.Value & ")"
                     End If
                 End If
 
@@ -505,6 +515,15 @@ Public Class Transfer
                     divInvoiceID.Visible = False
                 End If
 
+                Dim selPayeeHTML As String = ""
+                selPayeeHTML = "<div class='selPayee_name'>" & pRow("name").ToString & "</div>"
+                Dim desc As String = Left(pRow("description").ToString, 25)
+                If desc <> "" Then
+                    selPayeeHTML &= "<div class='selPayee_desc'>" & desc & "</div>"
+                Else
+                    'selPayeeHTML &= "<div class='selPayee_desc'>Testing Testing Testing</div>"
+                End If
+                selectedPayee.InnerHtml = selPayeeHTML
 
             Else
                 lblLastPaidAmount.Text = "n/a"
@@ -693,43 +712,68 @@ Public Class Transfer
             '    End If
             'Next
 
-            recentVendors.Append("<div class='payee_toggleWrp'>" &
-                "<div class='payee_srchBox animated animated-fast fadeIn'> <svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg> <input id='payeeSearch' placeholder='Search Payees' /> <a href='javascript:void(0)' onclick='payeeToggle(3)'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a> </div>" &
-                "<div class='payee_toggle'>" &
-                "<a href ='javascript:void(0)' id='payeeTogAll' class='active' onclick='payeeToggle(0)'>All</a><a id='payeeTogRec' href='javascript:void(0)' onclick='payeeToggle(1)'>Recent</a>" &
-                "</div>" &
-                "<a id='payeeTogSrch' class='payeeTogSrch' href='javascript:void(0)' onclick='payeeToggle(2)'><svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg></a>" &
-                "</div>")
+            'recentVendors.Append("<div class='payee_toggleWrp'>" &
+            '    "<div class='payee_srchBox animated animated-fast fadeIn'> <svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg> <input id='payeeSearch' placeholder='Search Payees' /> <a href='javascript:void(0)' onclick='payeeToggle(3)'><svg class='icon-cross-mark'><use xlink:href='/content/icons/icons.svg#icon-cross-mark'></use></svg></a> </div>" &
+            '    "<div class='payee_toggle'>" &
+            '    "<a href ='javascript:void(0)' id='payeeTogAll' class='active' onclick='payeeToggle(0)'>All</a><a id='payeeTogRec' href='javascript:void(0)' onclick='payeeToggle(1)'>Recent</a>" &
+            '    "</div>" &
+            '    "<a id='payeeTogSrch' class='payeeTogSrch' href='javascript:void(0)' onclick='payeeToggle(2)'><svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg></a>" &
+            '    "</div>")
 
-            recentVendors.Append("<div class='gs_addcont'>")
+            'recentVendors.Append("<div class='gs_addcont'>")
+
             For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%'")
+
+                payeesHTML.Append("<div class='col col-12 col-sm-12 col-md-6 col-lg-4'>")
+                payeesHTML.Append("<div class='gcBox payeeBox' onclick='selectProfile(" & R("id") & ")' data-id='" & R("id") & "' data-name='" & R("name").replace("'", "") & "'>")
+                payeesHTML.Append("<div class='gcContent'>")
                 'For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card%'", "lastTransaction desc").Take(10)
                 'If R("lastTransaction").ToString = "" Then
                 '    Exit For
                 'End If
 
+                Dim name As String = R("name")
                 Dim desc As String = Left(R("description").ToString, 25)
                 Dim recent As String = ""
-                If desc = "" Then
-                    desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value
-                End If
 
                 If R("lastTransaction").ToString <> "" Then
                     recent = "recent"
                 End If
 
-                recentVendors.Append("<a class='gs_cm_item recentVendors_wrp " & recent & "' href='javascript:void(0)' onclick='selectProfile(" & R("id") & ")'>")
-                'recentVendors.Append("      <span>" & R("name") & " (" & desc & ")</span>")
-                recentVendors.Append("      <span>" & R("name") & "</span>")
+                payeesHTML.Append("<div class='payee_circle'>")
+                payeesHTML.Append("<span>")
+                If name.Split(" ").Length > 1 Then
+                    payeesHTML.Append(Left(Split(name, " ")(0), 1))
+                    payeesHTML.Append(Left(Split(name, " ")(1), 1))
+                Else
+                    payeesHTML.Append(Left(Split(name, " ")(0), 1))
+                    payeesHTML.Append(Split(name, " ")(0).Substring(1, 1))
+                End If
+                payeesHTML.Append("</span>")
+                payeesHTML.Append("<div></div>")
+                payeesHTML.Append("</div>") 'end payee_circle
+
+                payeesHTML.Append("      <span class='gcname'>" & R("name") & "</span>")
+
+                If desc = "" Then
+                    desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value
+                    payeesHTML.Append("      <span class='payee-desc'>" & desc & "</span>")
+                End If
                 If R("lastTransaction").ToString = "" Then
                     'recentVendors.Append("      <small></small>")
                 Else
-                    recentVendors.Append("      <small>Paid: " & FormatCurrency(R("lastAmount")) & " on " & CDate(R("lastTransaction")).ToShortDateString & "</small>")
+                    payeesHTML.Append("      <span class='gcamount'>Paid: " & FormatCurrency(R("lastAmount")) & " on " & CDate(R("lastTransaction")).ToShortDateString & "</span>")
                 End If
-                recentVendors.Append("</a>") 'end recentVendors_wrp
+                'recentVendors.Append("<a class='gs_cm_item recentVendors_wrp " & recent & "' href='javascript:void(0)' onclick='selectProfile(" & R("id") & ")'>")
+                'recentVendors.Append("      <span>" & R("name") & " (" & desc & ")</span>")
+                'recentVendors.Append("</a>") 'end recentVendors_wrp
+
+                payeesHTML.Append("</div>") 'end gcContent
+                payeesHTML.Append("</div>") 'end payeebox
+                payeesHTML.Append("</div>") 'end col
             Next
-            recentVendors.Append("</div>") 'end gs_addcont
-            phRecent.Controls.Add(New LiteralControl(recentVendors.ToString))
+            'recentVendors.Append("</div>") 'end gs_addcont
+            divPayees.Controls.Add(New LiteralControl(payeesHTML.ToString))
         Catch ex As Exception
             Master.ShowSystemError(ex)
         End Try

@@ -23,6 +23,15 @@ Partial Public Class Transfer
     Protected WithEvents divTransaction As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
+    '''divPayees control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divPayees As Global.System.Web.UI.WebControls.PlaceHolder
+    
+    '''<summary>
     '''hExchangeFee control.
     '''</summary>
     '''<remarks>
@@ -131,31 +140,13 @@ Partial Public Class Transfer
     Protected WithEvents hBTCcoin As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
-    '''profileDDCustomLabel control.
+    '''selectedPayee control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents profileDDCustomLabel As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
-    '''<summary>
-    '''phRecent control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents phRecent As Global.System.Web.UI.WebControls.PlaceHolder
-    
-    '''<summary>
-    '''cboProfile control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents cboProfile As Global.System.Web.UI.WebControls.DropDownList
+    Protected WithEvents selectedPayee As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
     '''lblLastPaidDate control.
@@ -194,15 +185,6 @@ Partial Public Class Transfer
     Protected WithEvents lblIntermediate As Global.System.Web.UI.WebControls.Label
     
     '''<summary>
-    '''cboFromCoin control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents cboFromCoin As Global.System.Web.UI.WebControls.DropDownList
-    
-    '''<summary>
     '''txtCoin control.
     '''</summary>
     '''<remarks>
@@ -210,6 +192,33 @@ Partial Public Class Transfer
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtCoin As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''divCoin control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divCoin As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
+    '''cboProfile control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboProfile As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''cboFromCoin control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboFromCoin As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
     '''cboType control.
