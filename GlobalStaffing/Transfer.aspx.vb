@@ -207,7 +207,7 @@ Public Class Transfer
         DateTime.TryParse(Request.Params(FindKey("cboPayDate")) & " " & Request.Params(FindKey("cboPayTime")), T.ExecuteDate)
         T.PO = Request.Params(FindKey("txtReference"))
         T.ReplenishAmount = Val(Request.Params(FindKey("hReplenishAmount")))
-        T.withdrawInvoiceID = Request.Params(Request.Params(FindKey("txtBankInvoiceID")))
+        T.WithdrawInvoiceID = Request.Params(Request.Params(FindKey("txtBankInvoiceID")))
 
 
         If T.ProfileID <= 0 Then
@@ -753,7 +753,7 @@ Public Class Transfer
         payeesHTML.Append("<div class='gcBox payeeBox' onclick='selectProfile(" & R("id") & ")' data-id='" & R("id") & "' data-name='" & R("name").replace("'", "") & "'>")
         payeesHTML.Append("<div class='gcContent'>")
 
-        Dim name As String = R("name")
+        Dim name As String = R("name").ToString.Replace("[", "").Replace("(", "").Replace("'", "").Replace("-", "")
         Dim desc As String = Left(R("description").ToString, 25)
         Dim recent As String = ""
 
@@ -783,7 +783,7 @@ Public Class Transfer
         If R("lastTransaction").ToString = "" Then
             'recentVendors.Append("      <small></small>")
         Else
-            payeesHTML.Append("      <span class='gcamount'>Paid " & Common.DateText(CDate(R("lastTransaction")), False) & " : " & FormatCurrency(R("lastAmount")) & "</span>")
+            payeesHTML.Append("      <span class='gcamount'>Paid " & FormatCurrency(R("lastAmount")) & "&nbsp;&nbsp;<i>" & Common.DateText(CDate(R("lastTransaction")), False) & "</i></span>")
         End If
         'recentVendors.Append("<a class='gs_cm_item recentVendors_wrp " & recent & "' href='javascript:void(0)' onclick='selectProfile(" & R("id") & ")'>")
         'recentVendors.Append("      <span>" & R("name") & " (" & desc & ")</span>")

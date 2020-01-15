@@ -140,6 +140,24 @@ Partial Public Class Transfer
     Protected WithEvents hBTCcoin As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''txtCoin control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtCoin As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''divCoin control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divCoin As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''selectedPayee control.
     '''</summary>
     '''<remarks>
@@ -158,15 +176,6 @@ Partial Public Class Transfer
     Protected WithEvents lblLastPaidDate As Global.System.Web.UI.WebControls.Label
     
     '''<summary>
-    '''lblLastPaidAmount control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lblLastPaidAmount As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
     '''lblProfileType control.
     '''</summary>
     '''<remarks>
@@ -176,6 +185,15 @@ Partial Public Class Transfer
     Protected WithEvents lblProfileType As Global.System.Web.UI.WebControls.Label
     
     '''<summary>
+    '''lblLastPaidAmount control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents lblLastPaidAmount As Global.System.Web.UI.WebControls.Label
+    
+    '''<summary>
     '''lblIntermediate control.
     '''</summary>
     '''<remarks>
@@ -183,24 +201,6 @@ Partial Public Class Transfer
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lblIntermediate As Global.System.Web.UI.WebControls.Label
-    
-    '''<summary>
-    '''txtCoin control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtCoin As Global.System.Web.UI.WebControls.TextBox
-    
-    '''<summary>
-    '''divCoin control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents divCoin As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
     '''cboProfile control.

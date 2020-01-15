@@ -123,14 +123,17 @@ a.disabled { user-select: none; touch-action: none; pointer-events: none; filter
 /* BTN BOOTSTRAP ALTER*/
 .btn { user-select:none;}
 .btn-xs, .btn-group-xs > .btn { padding: 0.15rem 0.4rem; font-size: 0.8rem; line-height: 1.4; }
+.btn-xxs, .btn-group-xxs > .btn { padding: 4px 5ox; font-size: 0.8rem; line-height: 1.4; }
 /*.btn {border-radius:25px;}*/
 .btn-glow { box-shadow: 0 4px 14px rgba(71,138,213,0.48); }
 .btn-glow-soft { box-shadow: 0 4px 14px rgba(71,138,213,0.20); }
 .btn.round { border-radius: 50px; padding-left: 20px; padding-right: 20px; }
 .btn.round.btn-lg { font-size: 16px; line-height: 16px; padding: 13px 40px; }
+.btn-xxs.round { padding-left:10px; padding-right:10px;}
 .btn.black.wire { color: black; border: 2px solid black; background: none; }
 .btn.black.wire:hover { background: black; border-color:black; color: white; }
-.btn.big { padding: 15px 70px; height: 52px; clear: both; margin: 0 auto; border-radius: 50px; font-size: 16px; line-height: 16px;}
+.btn-xxs.black.wire {border:1px solid black;}
+.btn.big { padding: 15px 70px; height: 52px; clear: both; margin: 0 auto; border-radius: 50px; font-size: 16px; line-height: 16px; }
 .btn-success.wire { color: #28a745; background: none; border: 2px solid #28a745;}
 .btn-success.wire:hover { color: white; background: #28a745; border: 2px solid #28a745; }
 .btn-primary.wire {color:#214ee2; background:none; border:2px solid #214ee2;}
@@ -549,7 +552,7 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 /* TRANSFER SCREEN PAY invoice editor */
 
 .divTransWrp { position:relative; margin-top:-10px;}
-.paySteps { }
+.paySteps { position:relative; margin-top:-10px;}
 .payStepLnk { display: block; float: left; clear: none; font-size:18px; line-height:18px; color:#13171E; font-weight:600; text-decoration:none !important; padding:16px 0 16px 50px; margin-right:25px; position:relative;}
 .payStepLnk.disabled { opacity:0.4;}
 .payStepLnk:before { display: block; content: "1"; font-size: 20px; line-height: 40px; background: #214ee2; color: white; width: 40px; height: 40px; position: absolute; top: calc(50% - 20px); left: 0; z-index: 2; border-radius: 50%; text-align: center; }
@@ -563,28 +566,27 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 .divCards .gcContent > div.payee_circle { position: absolute; top: calc(50% - 30px); left: 0; width: 60px; height: 60px; opacity: 0.6; }
 .divCards .gcContent > div.payee_circle span { position: relative; z-index: 2; text-transform: uppercase; font-size: 21px; line-height: 60px; width: 100%; text-align: center; display: block; font-weight: 600; color: white; transition: all 0.7s ease; }
 .divCards .gcContent > div.payee_circle div { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; border-radius: 50%; border: 3px solid white; transition: all 0.7s ease; }
-.divCards.divPayees .gcBox .gcname { font-size: 16px; line-height: 16px; margin-bottom: 0; }
-.divCards.divPayees .gcBox .gcamount { font-weight: normal; font-size: 12px; color: #758592; margin-top: 3px; }
+.divCards.divPayees .gcBox .gcname { font-size: 15px; line-height: 15px; margin-bottom: 0; }
+.divCards.divPayees .gcBox .gcamount { font-weight: normal; font-size: 12px; color: #626b71; margin-top: 3px; }
 
-.selectedPayeeWrp { position: relative;}
-.selectedPayeeWrp .payee_title { display:block; width:100%; font-size:14px; line-height:20px; margin:15px 0 10px;}
-.selectedPayeeWrp a { font-size: 13px;}
-.payee-desc { font-size: 13px; }
-.selPayee_name { display:block; font-size:18px; line-height:25px; margin-bottom:0; font-weight:600;}
-.selPayee_desc { display: block; font-size: 15px; line-height: 19px; margin:2px 0 5px;}
+.payee_box_info { padding: 20px;width:100%; background:white; margin-bottom:10px;}
+.payee_title { font-size: 12px; line-height: 12px; color: #A4AAB4; display: block; margin-bottom: 10px; }
+.selPayee_name { font-size: 16px; line-height: 17px; }
+.selPayee_desc { font-size:13px; margin-top:2px;}
 
-.payee_to { background:white; border-radius:5px; vertical-align:middle; padding:0 10px;}
-.payee_to > div { padding:10px; vertical-align:middle;}
-.payee_to > div:nth-child(2) { font-size:14px; font-weight:600; padding:0;}
-.payee_to > div.r a { font-size: 13px; line-height: 13px; color: #336fca; text-decoration:none !important;}
-.payee_to > div.r a svg { width: 20px; height: 20px; }
+.payee_to { margin-bottom:10px;}
+.payee_to * { white-space: nowrap; }
+.payee_to > div { vertical-align: middle; }
+.payee_to > div:nth-child(1) { font-size: 19px; font-weight: bold; }
+.payee_to > div:nth-child(2) { }
+.payee_to > div.r a { font-size: 13px; line-height: 13px; color: #336fca; text-decoration: none !important; position: relative; top: -1px; margin-left:10px; }
+.payee_to > div.r a svg { width: 19px; height: 19px; margin-right: 2px; }
 
-.lpiWrp { display: block; margin: 13px 0 5px; }
-.lpiWrp.scnd { margin: -2px 0 15px 0; }
-.lpiWrp span { font-size: 12px; line-height: 18px; margin-left: 20px; }
-.lpiWrp span:first-of-type { margin-left: 0; }
-.lpiWrp span span { margin-left: 0px; }
-.lpiWrp span.mute { color: #85898e; font-weight: 400; }
+.switchStpBtn { font-size: 12px; }
+
+.lpiWrp { font-size: 13px; line-height: 18px; padding:2px 0; margin-top: 10px; }
+.lpiWrp td {padding-right:15px;}
+.lpiWrp td span { font-weight:600;}
 
 .tra_top { display: table; width: 100%; }
 .tra_b1 { float: right; clear: none; width: 38%; max-width:350px; }

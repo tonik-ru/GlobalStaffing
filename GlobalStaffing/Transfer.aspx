@@ -50,35 +50,37 @@
                         <asp:HiddenField ID="hBTCcoin" Value="" ClientIDMode="Static" runat="server" />
 
                         <div class="tra_b2">
-                            <div class="selectedPayeeWrp">
-                                <a href="javascript:void(0)" onclick="switchStep()" class="link-icon animate"><svg class="icon-angle-down r90"><use xlink:href="/content/icons/icons.svg#icon-angle-down"></use></svg> Choose a different payee</a>
-                                <span class="payee_title">Payee Information</span>
-                                <div id="selectedPayee" class="selectedPayee" runat="server"></div>
+                            <div class="selectedPayeeWrp dt w100">
+                                <div class="payee_box_info shadow-normal fl cb borderRadius">
+                                    <span class="payee_title">Payee Information</span>
+                                    <div class="payee_to dt ns">
+                                        <div class="dtc m">
+                                            <asp:TextBox ID="txtCoin" runat="server" CssClass="form-control d-none" Enabled="False"></asp:TextBox> 
+                                            <div id="divCoin" runat="server" class="divCoin"></div>
+                                        </div>
+                                        <%if walletAddress <> "#" Then %>
+                                        <div class="dtc r">
+                                            <a href="<%=walletAddress%>" target="_blank" class="btn btn-primary btn-xxs wire black round">View</a>
+                                        </div>
+                                        <%End If%>
+                                    </div>
+                                    <div id="selectedPayee" class="selectedPayee" runat="server"></div>
+
+                                    <table class="lpiWrp">
+                                        <tr>
+                                            <td>Last Paid Date: </span><asp:Label ID="lblLastPaidDate" runat="server" Text="n/a" CssClass="lblLastPaidDate lpiamt"></asp:Label></td>
+                                            <td>Transfer Type: </span><asp:Label ID="lblProfileType" runat="server" Text="n/a" CssClass="lpiamt"></asp:Label></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Last Paid Amount: </span><asp:Label ID="lblLastPaidAmount" runat="server" CssClass="lpiamt" Text="n/a"></asp:Label></td>
+                                            <td>Special Transfer: </span><asp:Label ID="lblIntermediate" runat="server" CssClass="lpiamt" Text="n/a"></asp:Label></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <a href="javascript:void(0)" onclick="switchStep()" class="link-icon animate fl cb switchStpBtn"><svg class="icon-angle-down r90"><use xlink:href="/content/icons/icons.svg#icon-angle-down"></use></svg> Choose a different payee</a>
                             </div>
 
-                            <div class="lpiWrp">
-                                <span><span class="mute">Last Paid Date: </span><asp:Label ID="lblLastPaidDate" runat="server" Text="n/a" CssClass="lblLastPaidDate lpiamt"></asp:Label></span>
-                                <span><span class="mute">Last Paid Amount: </span><asp:Label ID="lblLastPaidAmount" runat="server" CssClass="lpiamt" Text="n/a"></asp:Label></span>
-                            </div>
-                            <div class="lpiWrp scnd">
-                                <span><span class="mute">Transfer Type: </span><asp:Label ID="lblProfileType" runat="server" Text="n/a" CssClass="lpiamt"></asp:Label></span>
-                                <span><span class="mute">Special Transfer: </span><asp:Label ID="lblIntermediate" runat="server" CssClass="lpiamt" Text="n/a"></asp:Label></span>
-                            </div>
 
-                            <div class="payee_to dt shadow-normal ns">
-                                <div class="dtc l">
-                                    <span>To:</span>
-                                </div>
-                                <div class="dtc m">
-                                    <asp:TextBox ID="txtCoin" runat="server" CssClass="form-control d-none" Enabled="False"></asp:TextBox> 
-                                    <div id="divCoin" runat="server" class="divCoin"></div>
-                                </div>
-                                <%if walletAddress <> "#" Then %>
-                                <div class="dtc r">
-                                    <a href="<%=walletAddress%>" target="_blank"><svg class="icon-eye"><use xlink:href="/content/icons/icons.svg#icon-eye"></use></svg>View</a>
-                                </div>
-                                <%End If%>
-                            </div>
 
 
                             <div class="form-group row d-none">
