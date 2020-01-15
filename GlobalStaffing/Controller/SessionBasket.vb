@@ -529,6 +529,11 @@ Public Class SessionBasket
 
         Return DT
     End Function
+    Public Shared Sub ResetDepositSchedule(CustomerID As Integer)
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        Dim key As String = "depositSchedule" & CustomerID
+        cache.Remove(key)
+    End Sub
     Public Shared Property DepositSchedule() As DataTable
         Get
             Dim DT As DataTable = CType(Web.HttpContext.Current.Items("_DepositSchedule"), DataTable)
@@ -546,76 +551,6 @@ Public Class SessionBasket
             If value Is Nothing Then
                 cache.Remove(key)
                 Web.HttpContext.Current.Items("_DepositSchedule") = Nothing
-            Else
-                cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
-            End If
-        End Set
-    End Property
-
-    <Obsolete("shouldn't be used", True)>
-    Public Shared Async Function DepositSendWyreAsync(CustomerID As Integer) As Threading.Tasks.Task(Of DataSet)
-        Dim DS As DataSet
-
-        Dim key As String = "depositSendWyre" & CustomerID
-        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        DS = TryCast(cache.Retrieve(key, False), DataSet)
-
-        If DS Is Nothing Then
-            Dim doPoll As Boolean = False
-            Try
-                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
-
-                Try
-                    Dim params As New List(Of SqlParameter)
-                    params.Add(New SqlParameter("@customerID", CustomerID))
-                    Dim CN As SqlConnection = SessionBasket.CN
-                    Using CN
-                        DS = Await DB.ExecuteDSAsync(CN, "spGetDepositSendWyre", params.ToArray).ConfigureAwait(False)
-                    End Using
-
-                    DS.Tables(0).TableName = "SendWyre"
-                    DS.Tables(1).TableName = "Plaid"
-                    DS.Tables(2).TableName = "Account"
-                    DS.Relations.Add(New DataRelation("Plaid", DS.Tables("SendWyre").Columns("id"), DS.Tables("Plaid").Columns("sendWyreID")))
-                    DS.Relations.Add(New DataRelation("Account", DS.Tables("Plaid").Columns("id"), DS.Tables("Account").Columns("tokenID")))
-                    DS.RemotingFormat = SerializationFormat.Binary
-
-                    cache.Insert(key, DS, New CreatePolicy(1440, True), True, False)
-
-                Catch ex As Exception
-                    Throw New Exception("Populate Cache Error", ex)
-                Finally
-                    cache.Remove("lock-" & key)
-                End Try
-            Catch ex As Soss.Client.ObjectExistsException
-                doPoll = True
-            Catch ex As Exception
-                Throw New Exception("Error getting DepositSendWyre", ex)
-            End Try
-            If doPoll Then DS = TryCast(Await PollForCachedObjAsync(key), DataSet)
-        End If
-
-        Return DS
-    End Function
-
-    <Obsolete("shouldn't be used", True)>
-    Public Shared Property DepositSendWyre(CustomerID As Integer) As DataSet
-        Get
-            Dim DS As DataSet = CType(Web.HttpContext.Current.Items("_DepositSendWyre"), DataSet)
-            If DS IsNot Nothing Then
-                Return DS
-            End If
-
-            DS = DepositSendWyreAsync(CustomerID).GetAwaiter().GetResult()
-            Web.HttpContext.Current.Items("_DepositSendWyre") = DS
-            Return DS
-        End Get
-        Set(value As DataSet)
-            Dim key As String = "depositSendWyre" & CustomerID
-            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            If value Is Nothing Then
-                cache.Remove(key)
-                Web.HttpContext.Current.Items("_DepositSendWyre") = Nothing
             Else
                 cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
             End If

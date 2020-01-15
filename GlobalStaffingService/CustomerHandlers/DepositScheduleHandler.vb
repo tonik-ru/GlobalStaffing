@@ -173,8 +173,8 @@ Public Class DepositScheduleHandler
                 ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
                     newConfirmStatus = 2
 
-                    pList.Add(New SqlParameter("@fromTransactionID", result.txID))
-                    pList.Add(New SqlParameter("@toTransactionID", result.outTxID))
+                    pList.Add(New SqlParameter("@fromTransactionID", result.outTxID))
+                    pList.Add(New SqlParameter("@toTransactionID", result.txID))
                 End If
                 pList.Add(New SqlParameter("@exchangeState", result.State))
                 'If String.IsNullOrEmpty(result.txID) Then
@@ -279,7 +279,7 @@ Public Class DepositScheduleHandler
                 Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.fromApp.bankName)
                 If coin Is Nothing Then
                     Logger.Log("DepositScheduleHandler.ProcessPending", $"Coin ({S.fromApp.bankName}) not found for deposit schedule {S.ID.ToString()}")
-                    Return
+                    Throw New Exception($"Coin ({S.fromApp.bankName}) not found for deposit schedule {S.ID.ToString()}")
                 End If
                 currentBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(S.fromApp.bankID, coin).ConfigureAwait(False)) / Math.Pow(10, coin.Decimals) ' TODO make it working for Bitcoin also
                 currentBalance = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, FiatCode, currentBalance).ConfigureAwait(False)
@@ -345,5 +345,6 @@ Public Class DepositScheduleHandler
             Logger.Log("DepositScheduleHandler.ProcessItemAsync", lastError)
         End If
 
+        GlobalStaffing.SessionBasket.ResetDepositSchedule(CustomerID)
     End Function
 End Class

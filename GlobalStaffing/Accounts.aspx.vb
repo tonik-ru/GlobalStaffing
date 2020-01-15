@@ -1005,12 +1005,13 @@ Public Class Accounts
 
                 If newRecord Then
                     SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Add(W)
-
-                    Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = W.CoinCode).Value
-                    Dim C = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = W.CoinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
-                    Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.Address, C)).GetAwaiter.GetResult())
-                    Dim usdcAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
-                    SessionBasket.SetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, ID, W.Address, W.CoinCode, usdcAmount)
+                    If mode = "accountW" Then
+                        Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = W.CoinCode).Value
+                        Dim C = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = W.CoinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+                        Dim temp As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.Address, C)).GetAwaiter.GetResult())
+                        Dim usdcAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
+                        SessionBasket.SetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, ID, W.Address, W.CoinCode, usdcAmount)
+                    End If
                 End If
             Else
                 SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Remove(W)

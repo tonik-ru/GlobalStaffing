@@ -399,7 +399,9 @@ Public Class DepositSchedule
                 Dim ec As New ExchangeService.TokensExchangeServiceClient()
                 If Val(R("exchangeTicketid").ToString) > 0 Then
                     Dim res = ec.GetExchangeTaskStatus(R("exchangeTicketid"))
-                    status &= "<br/><a href='https://dash.sendwyre.com/track/" & res.Withdrawal.TxId & "' target='_blank'>Status</a>"
+                    If res IsNot Nothing AndAlso res.Withdrawal IsNot Nothing Then
+                        status &= "<br/><a href='https://dash.sendwyre.com/track/" & res.Withdrawal.TxId & "' target='_blank'>Status</a>"
+                    End If
                 End If
             Case 5
                 status = "processing"
