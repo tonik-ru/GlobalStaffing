@@ -331,4 +331,31 @@ Public Class Common
         End If
     End Function
 
+    Public Shared Function DateText(Dt As DateTime, Optional ShowTime As Boolean = True) As String
+        If Dt > Today AndAlso Dt < Today.AddDays(1) Then
+            If ShowTime Then
+                Return "Today at " & Dt.ToShortTimeString
+            Else
+                Return "Today"
+            End If
+        ElseIf Dt < Today AndAlso Dt > Today.AddDays(-1) Then
+            If ShowTime Then
+                Return "Yesterday at " & Dt.ToShortTimeString
+            Else
+                Return "Yesterday"
+            End If
+        ElseIf Dt < Now Then
+            Return CInt(Today.Subtract(Dt).TotalDays) & " days ago"
+        ElseIf Dt >= Today.AddDays(2) Then
+            Return "In " & CInt(Dt.Subtract(Today).TotalDays) & " days"
+        ElseIf Dt >= Today.AddDays(1) Then
+            If ShowTime Then
+                Return "Tomorrow at " & Dt.ToShortTimeString
+            Else
+                Return "Tomorrow"
+            End If
+        Else
+            Return "Unknown"
+        End If
+    End Function
 End Class
