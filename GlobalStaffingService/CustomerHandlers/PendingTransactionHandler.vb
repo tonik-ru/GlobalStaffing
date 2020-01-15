@@ -634,6 +634,15 @@ Public Class PendingTransactionHandler
             Dim newConfirmStatus As Integer = 4
             Dim pList As New List(Of SqlParameter)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
+            If result.Status = ExchangeTaskStatus.StatusInProgress Then
+                If result.ResumeWaitFor = 1 AndAlso T.exchangePauseReason <> 1 AndAlso String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
+                    pList.Add(New SqlParameter("@exchangePauseReason", result.ResumeWaitFor))
+                ElseIf result.ResumeWaitFor = 1 AndAlso T.exchangePauseReason = 1 AndAlso Not String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
+                    Await GlobalStaffingCrypto.Crypto.ResumeExchange(T.exchangeTicketID, T.WithdrawInvoiceID).ConfigureAwait(False)
+                ElseIf result.ResumeWaitFor = 0 AndAlso T.exchangePauseReason = 1 AndAlso Not String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
+                    pList.Add(New SqlParameter("@exchangePauseReason", 0))
+                End If
+            End If
             If P.useIntermediate AndAlso T.toCoinCode.ToLower <> "btc" Then
                 Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", T.id)}).ConfigureAwait(False)
                 Dim it As IntermediateTransaction = Nothing
@@ -722,14 +731,6 @@ Public Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                     pList.Add(New SqlParameter("@txID", result.txID))
                     resetCache = True
-                ElseIf result.Status = ExchangeTaskStatus.StatusInProgress Then
-                    If result.ResumeWaitFor = 1 AndAlso T.exchangePauseReason <> 1 AndAlso String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
-                        pList.Add(New SqlParameter("@exchangePauseReason", result.ResumeWaitFor))
-                    ElseIf result.ResumeWaitFor = 1 AndAlso T.exchangePauseReason = 1 AndAlso Not String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
-                        Await GlobalStaffingCrypto.Crypto.ResumeExchange(T.exchangeTicketID, T.WithdrawInvoiceID).ConfigureAwait(False)
-                    ElseIf result.ResumeWaitFor = 0 AndAlso T.exchangePauseReason = 1 AndAlso Not String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
-                        pList.Add(New SqlParameter("@exchangePauseReason", 0))
-                    End If
                 End If
                 If T.type <> 9 AndAlso (result.Withdrawals?.Count > 0 OrElse result.Transactions?.Count > 0) Then
                     Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", T.id), New SqlParameter("@getAll", 1)}).ConfigureAwait(False)

@@ -71,7 +71,7 @@ Public Class Transfer
                         desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value
                     End If
 
-                    cboProfile.Items.Add(New ListItem(R("name") & " (" & desc & ")", R("id")))
+                    cboProfile.Items.Add(New ListItem(R("name"), R("id")))
                     If Request.Params("pid") <> "" AndAlso R("id").ToString = Request.Params("pid") Then
                         cboProfile.SelectedIndex = cboProfile.Items.Count - 1
                         cboProfile_SelectedIndexChanged(sender, e)
@@ -126,7 +126,6 @@ Public Class Transfer
         cboType.Enabled = cboProfile.SelectedValue <> ""
         cboFromCoin.Enabled = cboProfile.SelectedValue <> ""
         cboSpeed.Enabled = cboProfile.SelectedValue <> ""
-        txtCoin.Enabled = False
     End Sub
 
     Private Sub RenderInvoice()
@@ -398,33 +397,27 @@ Public Class Transfer
                 Dim pRow As DataRow = rows(0)
                 Dim ExchangeID As ExchangeService.Exchange = Common.ConvertInteger(pRow("withdrawExchangeID"))
 
-                If (pRow("toCoinCode") = "BTC" OrElse pRow("toCoinCode") = "ETH") AndAlso pRow("destinationWallet").ToString.StartsWith("card:") Then
-                    txtCoin.Text = pRow("destinationWallet").ToString
+                If pRow("destinationWallet").ToString.StartsWith("card:") Then
                     divCoin.InnerHtml = pRow("destinationWallet").ToString
                     walletAddress = "#"
                     hWalletAddress.Value = pRow("destinationWallet").ToString
                 ElseIf Val(pRow("type").ToString) = 5 Then 'wallet / withdrawal
-                    txtCoin.Text = "not applicable"
                     divCoin.InnerHtml = "Not Applicable"
                     walletAddress = "#"
                     hWalletAddress.Value = "123"
                 ElseIf Val(pRow("type").ToString) = 4 Then 'binance / bitpay
-                    txtCoin.Text = "BitPay Invoice"
-                    divCoin.InnerHtml = "BitPay Invoice"
+                    divCoin.InnerHtml = pRow("toCoinCode") & " - " & "BitPay Invoice"
                     walletAddress = "#"
                     hWalletAddress.Value = "123"
                 ElseIf ExchangeID > ExchangeService.Exchange.None Then
-                    txtCoin.Text = "not applicable"
-                    divCoin.InnerHtml = "Not Applicable"
+                    divCoin.InnerHtml = pRow("toCoinCode") & " - " & "Not Applicable"
                     walletAddress = "#"
                     hWalletAddress.Value = "123"
                 ElseIf pRow("destinationWallet").ToString = "123" Then
-                    txtCoin.Text = "< dynamic wallet >"
-                    divCoin.InnerHtml = "Dynamic Wallet"
+                    divCoin.InnerHtml = pRow("toCoinCode") & " - " & "Dynamic Wallet"
                     walletAddress = "#"
                     hWalletAddress.Value = ""
                 Else
-                    txtCoin.Text = pRow("toCoinCode") & " - " & Microsoft.VisualBasic.Right(pRow("destinationWallet").ToString, 4)
                     divCoin.InnerHtml = pRow("toCoinCode") & " - " & Microsoft.VisualBasic.Right(pRow("destinationWallet").ToString, 4)
                     walletAddress = If(pRow("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & pRow("destinationWallet").ToString
                     hWalletAddress.Value = pRow("destinationWallet").ToString
@@ -448,7 +441,6 @@ Public Class Transfer
                         Master.ShowError(ex.Message)
                     End Try
                     If bank IsNot Nothing Then
-                        txtCoin.Text &= " (Bank: " & bank.Value & ")"
                         divCoin.InnerHtml &= " (Bank: " & bank.Value & ")"
                     End If
                 End If

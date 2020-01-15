@@ -63,7 +63,6 @@
                                     <span class="payee_title">Payee Information</span>
                                     <div class="payee_to dt ns">
                                         <div class="dtc m">
-                                            <asp:TextBox ID="txtCoin" runat="server" CssClass="form-control d-none" Enabled="False"></asp:TextBox> 
                                             <div id="divCoin" runat="server" class="divCoin"></div>
                                         </div>
                                         <%if walletAddress <> "#" Then %>
