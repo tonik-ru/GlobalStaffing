@@ -86,7 +86,7 @@ function postAjax(url, data, success, error) {
 
 
 var loading = document.querySelector(".loadingAnimation");
-function gridEditRow(element, id, cloneFromId, size, chainFunctionCall) {
+function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTitle) {
     loading ? loading.classList.add("visible") : void 0;
     var el = element;
     var title = "";
@@ -96,24 +96,32 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall) {
     if (size != undefined && size != null) {
         popSize = size;
     }
-    if (id != null && id != -1 && id.toString().indexOf("-1") <= -1) {
-        if (el.closest(".gridRow")) {
-            el.closest(".gridRow").classList.add("editing");
-        } else if (el.closest(".tempTR")) {
-            el.closest(".tempTR").previousSibling.classList.add("editing");
-        }
-    } else {
-        if (el.closest(".grid_regular")) {
-            el.closest(".grid_regular").querySelector("table").classList.add("editing");
+
+    if (el != -1) {
+        if (id != null && id != -1 && id.toString().indexOf("-1") <= -1) {
+            if (el.closest(".gridRow")) {
+                el.closest(".gridRow").classList.add("editing");
+            } else if (el.closest(".tempTR")) {
+                el.closest(".tempTR").previousSibling.classList.add("editing");
+            }
         } else {
-            head.ready(["jquery"], function () {
-                $(".grid_regular:visible").find("table").addClass("editing");
-            });
+            if (el.closest(".grid_regular")) {
+                el.closest(".grid_regular").querySelector("table").classList.add("editing");
+            } else {
+                head.ready(["jquery"], function () {
+                    $(".grid_regular:visible").find("table").addClass("editing");
+                });
+            }
         }
     }
-    title = "Edit";
-    if (id == -1) {
-        title = "Add";
+
+    if (customTitle == undefined || customTitle == null || customTitle == "") {
+        title = "Edit";
+        if (id == -1 || id.toString().indexOf("-1") > -1) {
+            title = "Add";
+        }
+    } else {
+        title = customTitle;
     }
     postAjax(window.location.pathname, { action: 'edit', id: id, cloneFromId: cloneFromId }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
@@ -125,10 +133,12 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall) {
             title: title,
             modal: true,
             onOpen: function () {
-                var load = el.getAttribute("data-load");
-                if (load != undefined && load != null) {
-                    if (load.indexOf("()") > -1) {
-                        eval(load);
+                if (el != -1) {
+                    var load = el.getAttribute("data-load");
+                    if (load != undefined && load != null) {
+                        if (load.indexOf("()") > -1) {
+                            eval(load);
+                        }
                     }
                 }
                 qTipLoad();

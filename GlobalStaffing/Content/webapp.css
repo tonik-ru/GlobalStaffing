@@ -549,14 +549,19 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 
 .errorBoxLine { display: block; }
 
-/* TRANSFER SCREEN PAY invoice editor */
+/* GENERAL MISSING DATA SCREEN */
+.missingDataMessage { padding:30px; display:table; margin:0 auto;}
+.missingDataMessage img { display:table; margin:0 auto 30px auto;}
+.missingDataMessage span.messageTitle { display: block; width: 100%; text-align: center; font-size: 38px; line-height: 38px; font-weight: 600; margin-bottom: 30px; }
+.missingDataMessage span.messageText{ display: block; width: 100%; text-align: center; font-size: 19px; line-height: 30px; font-weight: 400; margin-bottom: 30px; }
 
-.divTransWrp { position:relative; margin-top:-10px;}
+/* TRANSFER SCREEN PAY invoice editor */
+.divTransWrp { position: relative; margin-top: -10px; }
 .paySteps { position:relative; margin-top:-10px;}
 .payStepLnk { display: block; float: left; clear: none; font-size:18px; line-height:18px; color:#13171E; font-weight:600; text-decoration:none !important; padding:16px 0 16px 50px; margin-right:25px; position:relative;}
 .payStepLnk.disabled { opacity:0.4;}
 .payStepLnk:before { display: block; content: "1"; font-size: 20px; line-height: 40px; background: #214ee2; color: white; width: 40px; height: 40px; position: absolute; top: calc(50% - 20px); left: 0; z-index: 2; border-radius: 50%; text-align: center; }
-.payStepLnk.step2 { touch-action:none; pointer-events:none;}
+.payStepLnk.step2 { touch-action:none; pointer-events:none; margin-right:0;}
 .payStepLnk.step2:before { content: "2"; }
 .payStepLnk.disabled:before { background:gray;}
 .payStepLnk.done { color: #28a745;}

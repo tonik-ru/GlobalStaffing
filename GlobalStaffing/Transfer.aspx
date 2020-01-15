@@ -16,7 +16,7 @@
 
             <div class="payStep step1">
                 <div class="gcListBoxWrp">
-                    <div class="recSearchWrp gCards">
+                    <div id="payeeSearch" runat="server" visible="true" class="recSearchWrp gCards">
                         <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
                         <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search Payees">
                     </div>
@@ -26,6 +26,14 @@
                             <asp:PlaceHolder id="divPayees" runat="server"></asp:PlaceHolder>
                         </div>
                     </div>
+
+                    <div class="missingDataMessage mis_payee" id="mis_payee" runat="server" visible="false">
+                        <img src="/Content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
+                        <span class="messageTitle">No payees available.</span>
+                        <span class="messageText">You can add them in the payees management settings<br>or by clicking the button below.</span>
+                    </div>
+
+                    <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','new','1')" class="btn btn-lg btn-primary round btn-glow AlignCenter">Add a Payee</a>
 
                 </div>
             </div>
@@ -79,9 +87,6 @@
                                 </div>
                                 <a href="javascript:void(0)" onclick="switchStep()" class="link-icon animate fl cb switchStpBtn"><svg class="icon-angle-down r90"><use xlink:href="/content/icons/icons.svg#icon-angle-down"></use></svg> Choose a different payee</a>
                             </div>
-
-
-
 
                             <div class="form-group row d-none">
 	                            <label for="colFormLabel" class="col-sm-2 col-form-label">Payee:</label>

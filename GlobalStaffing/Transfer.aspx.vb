@@ -722,6 +722,7 @@ Public Class Transfer
 
             Dim payeesHTML As New StringBuilder
             Dim usedIDs As New HashSet(Of Integer)
+            Dim count As Integer = 0
 
             For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card%'", "lastTransaction desc").Take(9)
                 If R("lastTransaction").ToString = "" Then
@@ -729,6 +730,7 @@ Public Class Transfer
                 End If
                 payeesHTML.Append(ProfileBox(R))
                 usedIDs.Add(R("id"))
+                count += 1
             Next
 
             For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%'", "name")
@@ -736,7 +738,13 @@ Public Class Transfer
                     Continue For
                 End If
                 payeesHTML.Append(ProfileBox(R))
+                count += 1
             Next
+
+            If count < 1 Then
+                payeeSearch.Visible = False
+                mis_payee.Visible = True
+            End If
 
             'recentVendors.Append("</div>") 'end gs_addcont
             divPayees.Controls.Add(New LiteralControl(payeesHTML.ToString))

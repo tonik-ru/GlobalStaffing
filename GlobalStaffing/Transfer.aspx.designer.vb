@@ -23,6 +23,15 @@ Partial Public Class Transfer
     Protected WithEvents divTransaction As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
+    '''payeeSearch control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents payeeSearch As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''divPayees control.
     '''</summary>
     '''<remarks>
@@ -30,6 +39,15 @@ Partial Public Class Transfer
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents divPayees As Global.System.Web.UI.WebControls.PlaceHolder
+    
+    '''<summary>
+    '''mis_payee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents mis_payee As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
     '''hExchangeFee control.

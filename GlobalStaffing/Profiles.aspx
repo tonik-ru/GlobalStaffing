@@ -212,5 +212,17 @@
                 }
             }
         }
+
+        head.ready(["jquery"], function () {
+            $(document).ready(function () {
+                if (localStorage.length > 0) {
+                    if (localStorage.new) {
+                        gridEditRow(-1, -1, 0, 600,null, 'Add a Payee');
+                        localStorage.removeItem("new");
+                    }
+                }
+            });
+
+        });
     </script>
 </asp:Content>
