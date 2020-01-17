@@ -778,8 +778,8 @@ Public Class Transfer
 
         If desc = "" Then
             desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value
-            payeesHTML.Append("      <span class='payee-desc'>" & desc & "</span>")
         End If
+        payeesHTML.Append("      <span class='payee-desc'>" & desc & "</span>")
         If R("lastTransaction").ToString = "" Then
             'recentVendors.Append("      <small></small>")
         Else

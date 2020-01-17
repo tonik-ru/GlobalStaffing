@@ -362,12 +362,16 @@ Public Class Wallets
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>From Account:</label><div class='col-sm-9'><select id='cboFrom' name='cboFrom' class='form-control'><option value=''>Select One</option>")
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
-            html.Append("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & ">" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & " }</Option>")
+            If X.IsTransferAllowed Then
+                html.Append("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & ">" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & " }</Option>")
+            End If
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To Account:</label><div class='col-sm-9'><select id='cboTo' name='cboTo' class='form-control'><option value=''>Select One</option>")
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
-            html.Append("<option value='" & X.ID & "'>" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & " }</Option>")
+            If X.IsTransferAllowed Then
+                html.Append("<option value='" & X.ID & "'>" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & " }</Option>")
+            End If
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Amount:</label><div class='col-sm-9'>")

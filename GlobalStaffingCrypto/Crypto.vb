@@ -103,7 +103,7 @@ Public Class Crypto
                 .ApiSecret = coinBaseSecret
             }
         End If
-        Dim accountToUse As ExchangeService.ExchangeAccountUseType = If(useIntermediate, ExchangeService.ExchangeAccountUseType.UseCarousel, If(Not String.IsNullOrEmpty(BinanceApiKey), ExchangeService.ExchangeAccountUseType.UseSpecified, ExchangeService.ExchangeAccountUseType.UseMultiCarousel))
+        Dim accountToUse As ExchangeService.ExchangeAccountUseType = If(useIntermediate, ExchangeService.ExchangeAccountUseType.UseCarousel, If(Not String.IsNullOrEmpty(BinanceApiKey), ExchangeService.ExchangeAccountUseType.UseSpecified, ExchangeService.ExchangeAccountUseType.UseCarousel))
         Dim outputCoin As ExchangeService.Asset
         Select Case (toCoin.CoinCode.ToLower)
             Case "btc"
