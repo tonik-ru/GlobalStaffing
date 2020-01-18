@@ -104,44 +104,49 @@ Public Class Wallets
         Dim count As Integer = 0
         Dim pending As Boolean = False
 
-        For Each R As DataRow In DT.Rows
-            Dim W As Account
-            Dim amount As String = ""
-            W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("fromWallet").ToString, True) = 0)
-            If W IsNot Nothing Then
-                amount = FormatCurrency(R("fromAmountFiat")).Replace("$", "-$")
-            Else
-                W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("toWallet").ToString, True) = 0)
+        If DT.Rows.Count = 0 Then
+            html.Append("<tr><td colspan='4' style='text-align:center;'><span>No Recent Transactions</span></td></tr>")
+        Else
+            For Each R As DataRow In DT.Rows
+                Dim W As Account
+                Dim amount As String = ""
+                W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("fromWallet").ToString, True) = 0)
                 If W IsNot Nothing Then
-                    amount = "<span class='text-primary'>" & FormatCurrency(R("fromAmountFiat")) & "</span>"
+                    amount = FormatCurrency(R("fromAmountFiat")).Replace("$", "-$")
+                Else
+                    W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("toWallet").ToString, True) = 0)
+                    If W IsNot Nothing Then
+                        amount = "<span class='text-primary'>" & FormatCurrency(R("fromAmountFiat")) & "</span>"
+                    End If
                 End If
-            End If
-            If W Is Nothing Then
-                Continue For
-            End If
-            Select Case R("confirmStatus")
-                Case 1, 4, 5
-                    pending = True
-                Case Else
-                    If pending Then
-                        pending = False
-                        html.Append("<tr>" &
+                If W Is Nothing Then
+                    Continue For
+                End If
+                Select Case R("confirmStatus")
+                    Case 1, 4, 5
+                        pending = True
+                    Case Else
+                        If pending Then
+                            pending = False
+                            html.Append("<tr>" &
                                 "                <td colspan='4'><hr style='border-top: 4px solid rgba(0, 0, 0, 0.1); margin-top:0px; margin-bottom:0px;'/></td>" &
                                 "           </tr>")
-                    End If
-            End Select
-            count += 1
-            html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
+                        End If
+                End Select
+                count += 1
+                html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
                     "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
                     "                <td Class=""d-none d-sm-table-cell"">" & W.DisplayName & "</td>" &
                     "                <td Class=""d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
                     "                <td Class=""d-none d-lg-table-cell nowrap text-right"">" & amount & "</td>" &
                     "           </tr>")
 
-            If count > 13 Then
-                Exit For
-            End If
-        Next
+                If count > 13 Then
+                    Exit For
+                End If
+            Next
+        End If
+
         html.Append(
                       "        </tbody>" &
                       "    </table>")

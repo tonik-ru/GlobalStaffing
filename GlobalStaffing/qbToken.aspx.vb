@@ -15,6 +15,8 @@ Public Class WebForm1
             Try
                 Dim token As String = (New QbOnline.QbMain).GetTokenWithCode(company, code)
 
+                IO.File.AppendAllText("c:\log\qboConnet.txt", Now & " ----- " & vbCrLf & "realmId: " & company & vbCrLf & "code: " & code & vbCrLf & "token:" & token & vbCrLf & vbCrLf)
+
                 Dim list As New List(Of SqlParameter)
                 list.Add(New SqlParameter("@company", company))
                 list.Add(New SqlParameter("@token", token))
@@ -23,8 +25,12 @@ Public Class WebForm1
                 If DT.Rows.Count > 0 Then
                     Select Case DT.Rows(0).Item("type")
                         Case 1, 2 'private /public
-                            SessionBasket.ResetQbClientCache(DT.Rows(0).Item("accountingCompanyPublic"))
-                            SessionBasket.ResetQbClientCache(DT.Rows(0).Item("accountingCompanyPrivate"))
+                            If DT.Rows(0).Item("accountingCompanyPublic").ToString <> "" Then
+                                SessionBasket.ResetQbClientCache(DT.Rows(0).Item("accountingCompanyPublic"))
+                            End If
+                            If DT.Rows(0).Item("accountingCompanyPrivate").ToString <> "" Then
+                                SessionBasket.ResetQbClientCache(DT.Rows(0).Item("accountingCompanyPrivate"))
+                            End If
                         Case 3 'sale
                             SessionBasket.Profiles = Nothing
                     End Select
@@ -39,7 +45,7 @@ Public Class WebForm1
             End Try
         Else
             Response.Clear()
-            Response.Status = 410
+            Response.StatusCode = 410
             Response.End()
         End If
 

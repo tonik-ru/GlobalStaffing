@@ -34,7 +34,8 @@ Public Class ScheduleHandler
                     If coin Is Nothing Then Return
                     Dim balance As Decimal = 0
                     If P.Type = 1 Then
-                        balance = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, FiatCode, CDec(Await Crypto.GetBalanceAsync(IncomingAddress, coin).ConfigureAwait(False))).ConfigureAwait(False)
+                        Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, coin).ConfigureAwait(False)
+                        balance = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, FiatCode, CDec(B) / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
                     End If
                     'If coin.Decimals < 0 Then
                     '    Await GlobalStaffingCrypto.Crypto.GetCoinDecimalsAsync(coin)

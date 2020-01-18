@@ -211,7 +211,7 @@ Public Class Profiles
         ElseIf screenMode = "bank" Then
             edithWidth = 980
             payButtonText = "Withdraw"
-            payButtonTip = "Withdra To Bank"
+            payButtonTip = "Withdraw To Bank"
         End If
         Return _
             If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
@@ -705,7 +705,7 @@ Public Class Profiles
             'Else
             If Val(TypeID) = 5 Then 'wallet / withdrawal
                 If CoinCode.ToLower <> "usdc" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only USDC allowed with withdrawal"})
-                If useIntermediate = "1" Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Special Transfer is not available for this type"})
+                'If useIntermediate = "1" Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Special Transfer is not available for this type"})
             End If
 
             If Val(TypeID) = 4 Then

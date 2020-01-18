@@ -14,9 +14,14 @@ Public Class BalanceTrackingHandler
         Try
 
             For Each W In Wallets
-                'If W.balanceLastCheckDt.Date < Today OrElse Not String.IsNullOrEmpty(W.balanceLastError) Then
-                Await ProcessWallet(CustomerID, W, Coins.FirstOrDefault(Function(x) x.CoinCode = W.CoinCode), CN).ConfigureAwait(False)
-                'End Ifa
+                Select Case W.typeID
+                    Case GlobalStaffing.eAccountType.StorageWallet, GlobalStaffing.eAccountType.InterestWalet
+                        Await ProcessWallet(CustomerID, W, Coins.FirstOrDefault(Function(x) x.CoinCode = W.CoinCode), CN).ConfigureAwait(False)
+                    Case GlobalStaffing.eAccountType.Bank
+                        If W.balanceLastCheckDt.AddDays(1) < Now Then
+                            Await ProcessBank(CustomerID, W, CN).ConfigureAwait(False)
+                        End If
+                End Select
             Next
 
 
@@ -43,16 +48,61 @@ Public Class BalanceTrackingHandler
     Friend Shared Async Function ProcessWallet(CustomerID As Integer, W As CustomerAccount, Coin As GlobalStaffingCrypto.CryptoCoin, CN As SqlConnection) As Task
         Dim errText As String = Nothing
         Try
-            If W.typeID >= 1 AndAlso W.typeID <= 3 Then
-                Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.App.bankID, Coin).ConfigureAwait(False)
-                Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(Coin.CoinCode, "USD", CDec(B) / CDec(Math.Pow(10, Coin.Decimals))).ConfigureAwait(False)
+            Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.App.bankID, Coin).ConfigureAwait(False)
+            Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(Coin.CoinCode, "USD", CDec(B) / CDec(Math.Pow(10, Coin.Decimals))).ConfigureAwait(False)
 
-                Dim entry As New BalanceTrackerEntry With {
+            Dim entry As New BalanceTrackerEntry With {
                     .ID = -1,
                     .createDate = Now,
                     .currency = Coin.CoinCode,
                     .accountID = W.ID,
                     .amount = amount,
+                    .pending = False
+                    }
+
+            Dim DT As DataTable = Await SaveEntry(CustomerID, entry, CN).ConfigureAwait(False)
+            If DT.Rows(0).Item("changed") = 1 Then
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(W.App.bankID, W.CoinCode)
+            End If
+        Catch ex As Exception
+            errText = ex.ToString()
+        End Try
+
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@id", W.ID))
+        pList.Add(New SqlParameter("@lastCheckDt", Now))
+        If Not String.IsNullOrEmpty(errText) Then
+            pList.Add(New SqlParameter("@lastError", errText))
+        End If
+        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBalanceResult", pList.ToArray()).ConfigureAwait(False)
+
+    End Function
+
+    Friend Async Function ProcessBank(CustomerID As Integer, W As CustomerAccount, CN As SqlConnection) As Task
+        Dim errText As String = Nothing
+        Try
+            Dim Plaid As PlaidToken = PlaidTokens.FirstOrDefault(Function(x) x.ID = W.plaidID)
+            Dim client As New PlaidApiClient.ApiClient(GlobalStaffing.PlaidTokenController.PlaidEnv, GlobalStaffing.PlaidTokenController.client_id, GlobalStaffing.PlaidTokenController.Secret, GlobalStaffing.PlaidTokenController.PLAID_PUBLIC_KEY)
+            Dim accounts As PlaidApiClient.Models.ListAccountsResponse = Nothing
+
+            accounts = client.GetBalances(Plaid.accessToken)
+            If accounts IsNot Nothing Then
+                Dim account = accounts.accounts.FirstOrDefault
+                Dim currentBalance As Decimal = 0
+                If account IsNot Nothing AndAlso account.balances IsNot Nothing Then
+                    If account.balances.available > 0 Then
+                        currentBalance = account.balances.available
+                    Else
+                        currentBalance = account.balances.current
+                    End If
+                End If
+
+                Dim entry As New BalanceTrackerEntry With {
+                    .ID = -1,
+                    .createDate = Now,
+                    .currency = "",
+                    .accountID = W.ID,
+                    .amount = currentBalance,
                     .pending = False
                     }
 
@@ -64,6 +114,7 @@ Public Class BalanceTrackingHandler
         Catch ex As Exception
             errText = ex.ToString()
         End Try
+
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@id", W.ID))
         pList.Add(New SqlParameter("@lastCheckDt", Now))
@@ -74,67 +125,67 @@ Public Class BalanceTrackingHandler
 
     End Function
 
-    Private Async Function ProcessTracker(T As BalanceTracker) As Task
-        'Dim errText As String = Nothing
-        'Try
-        '    If (T.sendWyreID = 0 OrElse T.plaidID = 0) AndAlso Not String.IsNullOrEmpty(T.wallet) Then
-        '        For Each coin In Coins
-        '            Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.wallet, coin).ConfigureAwait(False)
-        '            Dim entry As New BalanceTrackerEntry With {
-        '            .ID = -1,
-        '            .createDate = Today,
-        '            .currency = coin.CoinCode,
-        '            .trackerID = T.ID,
-        '            .amount = CDec(B) / CDec(Math.Pow(10, coin.Decimals)),
-        '            .pending = False
-        '            }
-        '            Await SaveEntry(entry).ConfigureAwait(False)
-        '        Next
-        '    ElseIf (T.sendWyreID > 0 AndAlso T.plaidID > 0) Then
-        '        Dim sendWyre = Deposits.FirstOrDefault(Function(x) x.ID = T.sendWyreID)
-        '        If sendWyre IsNot Nothing Then
-        '            Dim plaid = PlaidTokens.FirstOrDefault(Function(x) x.ID = T.plaidID AndAlso x.sendWyreID = T.sendWyreID)
-        '            If plaid IsNot Nothing Then
-        '                Dim c As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient
-        '                Dim req As New GlobalStaffingCrypto.ExchangeService.GetBalancesRequest With {
-        '                    .Exchange = GlobalStaffingCrypto.ExchangeService.Exchange.SendWyre,
-        '                    .ExchangeApi = New GlobalStaffingCrypto.ExchangeService.ExchangeApi With {
-        '                        .ApiKey = sendWyre.sendWyreApiKey,
-        '                        .ApiSecret = sendWyre.sendWyreSecretKey
-        '                    },
-        '                    .Proxy = If(String.IsNullOrEmpty(sendWyre.sendWyreProxy), Nothing, New GlobalStaffingCrypto.ExchangeService.ProxyAccount With {.RawData = sendWyre.sendWyreProxy})
-        '                }
+    'Private Async Function ProcessTracker(T As BalanceTracker) As Task
+    'Dim errText As String = Nothing
+    'Try
+    '    If (T.sendWyreID = 0 OrElse T.plaidID = 0) AndAlso Not String.IsNullOrEmpty(T.wallet) Then
+    '        For Each coin In Coins
+    '            Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.wallet, coin).ConfigureAwait(False)
+    '            Dim entry As New BalanceTrackerEntry With {
+    '            .ID = -1,
+    '            .createDate = Today,
+    '            .currency = coin.CoinCode,
+    '            .trackerID = T.ID,
+    '            .amount = CDec(B) / CDec(Math.Pow(10, coin.Decimals)),
+    '            .pending = False
+    '            }
+    '            Await SaveEntry(entry).ConfigureAwait(False)
+    '        Next
+    '    ElseIf (T.sendWyreID > 0 AndAlso T.plaidID > 0) Then
+    '        Dim sendWyre = Deposits.FirstOrDefault(Function(x) x.ID = T.sendWyreID)
+    '        If sendWyre IsNot Nothing Then
+    '            Dim plaid = PlaidTokens.FirstOrDefault(Function(x) x.ID = T.plaidID AndAlso x.sendWyreID = T.sendWyreID)
+    '            If plaid IsNot Nothing Then
+    '                Dim c As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient
+    '                Dim req As New GlobalStaffingCrypto.ExchangeService.GetBalancesRequest With {
+    '                    .Exchange = GlobalStaffingCrypto.ExchangeService.Exchange.SendWyre,
+    '                    .ExchangeApi = New GlobalStaffingCrypto.ExchangeService.ExchangeApi With {
+    '                        .ApiKey = sendWyre.sendWyreApiKey,
+    '                        .ApiSecret = sendWyre.sendWyreSecretKey
+    '                    },
+    '                    .Proxy = If(String.IsNullOrEmpty(sendWyre.sendWyreProxy), Nothing, New GlobalStaffingCrypto.ExchangeService.ProxyAccount With {.RawData = sendWyre.sendWyreProxy})
+    '                }
 
-        '                Dim B = Await c.GetBalancesAsync(req).ConfigureAwait(False)
-        '                If B IsNot Nothing AndAlso B.Balances IsNot Nothing Then
-        '                    Dim Groups = B.Balances.GroupBy(Function(x) x.Asset)
-        '                    For Each G In Groups
-        '                        Dim entry As New BalanceTrackerEntry With {
-        '                            .ID = -1,
-        '                            .createDate = Now,
-        '                            .trackerID = T.ID,
-        '                            .currency = G.Key,
-        '                            .amount = G.Sum(Function(x) x.Balance),
-        '                            .pending = False
-        '                            }
-        '                        Await SaveEntry(entry).ConfigureAwait(False)
-        '                    Next
+    '                Dim B = Await c.GetBalancesAsync(req).ConfigureAwait(False)
+    '                If B IsNot Nothing AndAlso B.Balances IsNot Nothing Then
+    '                    Dim Groups = B.Balances.GroupBy(Function(x) x.Asset)
+    '                    For Each G In Groups
+    '                        Dim entry As New BalanceTrackerEntry With {
+    '                            .ID = -1,
+    '                            .createDate = Now,
+    '                            .trackerID = T.ID,
+    '                            .currency = G.Key,
+    '                            .amount = G.Sum(Function(x) x.Balance),
+    '                            .pending = False
+    '                            }
+    '                        Await SaveEntry(entry).ConfigureAwait(False)
+    '                    Next
 
-        '                End If
-        '            End If
-        '        End If
-        '    End If
-        'Catch ex As Exception
-        '    errText = ex.ToString()
-        'End Try
-        'Dim pList As New List(Of SqlParameter)
-        'pList.Add(New SqlParameter("@id", T.ID))
-        'pList.Add(New SqlParameter("@lastCheckDt", Now))
-        'If Not String.IsNullOrEmpty(errText) Then
-        '    pList.Add(New SqlParameter("@lastError", errText))
-        'End If
-        'Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBalanceTracker", pList.ToArray()).ConfigureAwait(False)
-    End Function
+    '                End If
+    '            End If
+    '        End If
+    '    End If
+    'Catch ex As Exception
+    '    errText = ex.ToString()
+    'End Try
+    'Dim pList As New List(Of SqlParameter)
+    'pList.Add(New SqlParameter("@id", T.ID))
+    'pList.Add(New SqlParameter("@lastCheckDt", Now))
+    'If Not String.IsNullOrEmpty(errText) Then
+    '    pList.Add(New SqlParameter("@lastError", errText))
+    'End If
+    'Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBalanceTracker", pList.ToArray()).ConfigureAwait(False)
+    'End Function
 
     Private Shared Async Function SaveEntry(CustomerID As Integer, entry As BalanceTrackerEntry, CN As SqlConnection) As Task(Of DataTable)
         Dim pList As New List(Of SqlParameter)

@@ -31,7 +31,7 @@ Public Class Account
     End Property
     Public ReadOnly Property DisplayName As String
         Get
-            If Type = eAccountType.InterestWalet Then
+            If Type = eAccountType.InterestWalet OrElse Type = eAccountType.Bank Then
                 If Name <> "" Then
                     Return Name
                 Else

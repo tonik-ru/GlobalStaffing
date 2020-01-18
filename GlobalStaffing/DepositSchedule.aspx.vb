@@ -168,7 +168,17 @@ Public Class DepositSchedule
                 app = SessionBasket.Apps.Select("id = " & fromAppID)(0)
                 Select Case Val(app("exchangeID").ToString)
                     Case ExchangeService.Exchange.SendWyre, ExchangeService.Exchange.SendWyreExternal
-                        If String.IsNullOrEmpty(fromBankID) Then errors.Add(New DataItem With {.ID = "cboPlaid", .Value = "From Bank is required"})
+                        If String.IsNullOrEmpty(fromBankID) Then
+                            Dim match = System.Text.RegularExpressions.Regex.Match(app("bankName"), "^(.*)(?'mask'\d\d\d\d)$")
+                            If match.Success Then
+                                Dim rows As DataRow() = SessionBasket.Plaids.Tables("Account").Select("isnull(maskCustom,mask) = '" & match.Groups("mask").Value & "'")
+                                If rows.Count > 0 Then
+                                    fromBankID = rows(0)("tokenID")
+                                End If
+                            End If
+                        End If
+
+                        If String.IsNullOrEmpty(fromBankID) Then errors.Add(New DataItem With {.ID = "cboPlaid", .Value = "From Bank is required. No matching bank found"})
                 End Select
             End If
 
@@ -513,7 +523,7 @@ Public Class DepositSchedule
         html.Append("<div class='col-lg-12 col-sm-12'>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>From:</label><div class='col-sm-9'>")
         html.Append("<select id='cboFrom' name='cboFrom' class='form-control mr-1' onchange='scheduleDepSet()'><option value=''>Select One</option>")
-        For Each X As DataRow In SessionBasket.Apps.Rows
+        For Each X As DataRow In SessionBasket.Apps.Select("exchangeID > 0")
             Dim exchange As String = "0"
             Select Case Val(X("exchangeID").ToString)
                 Case ExchangeService.Exchange.SendWyre, ExchangeService.Exchange.SendWyreExternal
@@ -523,7 +533,7 @@ Public Class DepositSchedule
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank:</label><div class='col-sm-9'>")
-        html.Append("<select id='cboPlaid' name='cboPlaid' class='form-control mr-1'><option value=''>Select One</option>")
+        html.Append("<select id='cboPlaid' name='cboPlaid' class='form-control mr-1'><option value=''>< Auto Select ></option>")
         For Each aR In SessionBasket.Plaids.Tables("Plaid").Rows
             html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = R("fromPlaidTokenID").ToString, " selected='selected' ", "") & ">" & aR("name") & "</Option>")
         Next

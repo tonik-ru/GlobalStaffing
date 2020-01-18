@@ -555,6 +555,8 @@ Public Class Transfer
             Dim DT As DataTable
             Dim params As List(Of SqlParameter)
 
+            Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
+
             If T.FrequencyID > 0 Then
                 'create schedule
 
@@ -574,101 +576,49 @@ Public Class Transfer
                 SessionBasket.Schedules = Nothing
             End If
 
-            Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
-
-            Dim agreementID As Integer
-            'Dim counterID As Integer
-            'If SessionBasket.CurrentVisitor.Customer.IsAgreementNeeded Then
-            '    Dim dtUS As String = Today.ToString("MM.dd.yyyy")
-            '    Dim dtUA As String = Today.ToString("dd.MM.yyyy")
-            '    Dim rows As DataRow() = SessionBasket.Addresses.Select("id=" & Val(Profile("addressID").ToString))
-            '    Dim SignerName As String = rows(0).Item("company")
-            '    Dim SignerEmail As String = rows(0).Item("emailAddress")
-            '    Dim agreementTriggerID As Integer = rows(0).Item("triggerID")
-
-            '    If SignerName = "" OrElse SignerEmail = "" Then
-            '        errors.Add(New DataItem With {.ID = "", .Value = "Email Address missing from Private REceipient"})
-            '    Else
-            '        Dim pList As New List(Of SqlParameter)
-            '        Dim CoinAmount As Decimal = T.Amount
-            '        Dim usd As Decimal = CoinAmount * 0.011
-            '        pList.Add(New SqlParameter("@amount", CoinAmount))
-            '        pList.Add(New SqlParameter("@source", 1))
-            '        pList.Add(New SqlParameter("@type", 3))
-            '        pList.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.Customer.ID))
-            '        pList.Add(New SqlParameter("@profileID", T.ProfileID))
-            '        If agreementTriggerID > 0 Then pList.Add(New SqlParameter("@agreementTriggerID", agreementTriggerID))
-            '        DT = DB.ExecuteDT(CN, "spCreateAgreement", pList.ToArray())
-
-            '        agreementID = DT.Rows(0).Item("id")
-            '        counterID = DT.Rows(0).Item("counterID")
-
-            '        Dim triggerURL As String = SessionBasket.AgreementTriggers.Select("id=" & rows(0).Item("triggerID"))(0).Item("url") 'https://hooks.zapier.com/hooks/catch/12661/obu4qck/
-            '        Dim url As String = triggerURL & "?name=" & SignerName & "&email=" & SignerEmail & "&number=" & counterID & "&usd=" & usd & "&usdc=" & CoinAmount & "&dt1=" & dtUA & "&dt2=" & dtUS
-            '        Dim wc As New Net.WebClient
-            '        Dim resp = wc.DownloadString(url)
-            '        Dim ser As New JavaScriptSerializer()
-            '        Dim o As Object = ser.DeserializeObject(resp)
-            '        If TypeOf o Is Generic.Dictionary(Of String, Object) Then
-            '            Dim d = CType(o, Generic.Dictionary(Of String, Object))
-            '            If d("status") = "success" Then
-            '                Dim id As String = d("id")
-
-            '                DB.ExecuteDT(CN, "spSaveAgreement", New SqlParameter() {New SqlParameter("@id", agreementID), New SqlParameter("@documentID", id), New SqlParameter("@status", 1)})
-            '            Else
-            '                errors.Add(New DataItem With {.ID = "", .Value = "Agreement was not saved successfully"})
-            '            End If
-            '        Else
-            '            errors.Add(New DataItem With {.ID = "", .Value = "Agreement was not saved. webhook interrupted"})
-            '        End If
-            '    End If
-            'End If
-
-            If errors.Count = 0 Then
-                If T.DestinationWallet = "123" Then
-                    T.DestinationWallet = ""
-                End If
-                params = New List(Of SqlParameter)
-                params.Add(New SqlParameter("@id", 0))
-                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-                params.Add(New SqlParameter("@type", T.TypeID))
-                If scheduleID > 0 Then params.Add(New SqlParameter("@scheduleID", scheduleID))
-                params.Add(New SqlParameter("@destinationProfileID", T.ProfileID))
-                params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
-                params.Add(New SqlParameter("@toWallet", T.DestinationWallet))
-                params.Add(New SqlParameter("@fromCoinCode", T.FromCoinCode))
-                params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))
-                params.Add(New SqlParameter("@fromAmountFiat", T.Amount))
-                params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
-                params.Add(New SqlParameter("@confirmStatus", 1))
-                params.Add(New SqlParameter("@confirmDate", Now))
-                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
-                params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
-
-                If agreementID > 0 Then params.Add(New SqlParameter("@agreementID", agreementID))
-                If T.ExecuteDate > Now Then params.Add(New SqlParameter("@createDate", T.ExecuteDate))
-                If T.ReplenishAmount > 0 Then params.Add(New SqlParameter("@replenishAmountFiat", T.ReplenishAmount))
-                If T.WithdrawInvoiceID <> "" Then params.Add(New SqlParameter("@withdrawInvoiceID", T.WithdrawInvoiceID))
-
-
-                Dim client As New ExchangeService.TokensExchangeServiceClient
-                Dim res As DateTime = client.GetEstimatedFinishDate(T.Amount, Val(Request.Params("urgency") + 1))
-                Dim span As New TimeSpan(res.Ticks)
-                span = span.Subtract(New TimeSpan(Now.Ticks))
-                If Common.ConvertBoolean(Profile.Item("useIntermediate")) Then
-                    span = span.Add(New TimeSpan(0, 30, 0))
-                End If
-                params.Add(New SqlParameter("@timeToComplete", span.Ticks))
-
-
-                DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
-                Dim transactionID As Integer = DT.Rows(0).Item("id")
-
-
-                T.PrivateInvoice.Save(CN, 1, transactionID)
-                If T.PublicInvoice.Items.Count > 0 Then T.PublicInvoice.Save(CN, 2, transactionID)
-                If T.SaleInvoice.Items.Count > 0 Then T.SaleInvoice.Save(CN, 3, transactionID)
+            If T.DestinationWallet = "123" Then
+                T.DestinationWallet = ""
             End If
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", 0))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@type", T.TypeID))
+            If scheduleID > 0 Then params.Add(New SqlParameter("@scheduleID", scheduleID))
+            params.Add(New SqlParameter("@destinationProfileID", T.ProfileID))
+            params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
+            params.Add(New SqlParameter("@toWallet", T.DestinationWallet))
+            params.Add(New SqlParameter("@fromCoinCode", T.FromCoinCode))
+            params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))
+            params.Add(New SqlParameter("@fromAmountFiat", T.Amount))
+            params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
+            params.Add(New SqlParameter("@confirmStatus", 1))
+            params.Add(New SqlParameter("@confirmDate", Now))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
+
+            If T.ExecuteDate > Now Then params.Add(New SqlParameter("@createDate", T.ExecuteDate))
+            If T.ReplenishAmount > 0 Then params.Add(New SqlParameter("@replenishAmountFiat", T.ReplenishAmount))
+            If T.WithdrawInvoiceID <> "" Then params.Add(New SqlParameter("@withdrawInvoiceID", T.WithdrawInvoiceID))
+
+
+            Dim client As New ExchangeService.TokensExchangeServiceClient
+            Dim res As DateTime = client.GetEstimatedFinishDate(T.Amount, Val(Request.Params("urgency") + 1))
+            Dim span As New TimeSpan(res.Ticks)
+            span = span.Subtract(New TimeSpan(Now.Ticks))
+            If Common.ConvertBoolean(Profile.Item("useIntermediate")) Then
+                span = span.Add(New TimeSpan(0, 30, 0))
+            End If
+            params.Add(New SqlParameter("@timeToComplete", span.Ticks))
+
+
+            DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+            Dim transactionID As Integer = DT.Rows(0).Item("id")
+
+
+            T.PrivateInvoice.Save(CN, 1, transactionID)
+            If T.PublicInvoice.Items.Count > 0 Then T.PublicInvoice.Save(CN, 2, transactionID)
+            If T.SaleInvoice.Items.Count > 0 Then T.SaleInvoice.Save(CN, 3, transactionID)
+
         End If
 
         If errors.Count = 0 Then

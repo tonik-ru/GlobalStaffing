@@ -205,14 +205,16 @@ Public Class PendingTransactionHandler
                     If P.autoReplinish Then
                         If isEthReplenishmentAvailable Then
                             Dim ethamount As Decimal = 0
-                            Dim replenishAmount As Decimal = GlobalStaffing.SessionBasket.ReplenishmentNeeded(P.Type, P.toAddress)
-                            Dim repl As New EthReplenishment
-                            repl.FromAddress = IntermediateReplenishment.FromAddress
-                            repl.PrivateKey = IntermediateReplenishment.PrivateKey
-                            repl.LowLimit = replenishAmount / 4
-                            repl.AmountFiat = replenishAmount
+                            Dim replenishAmount As Decimal = GlobalStaffing.SessionBasket.ReplenishmentNeeded(ethcoin, P.Type, P.toAddress)
+                            If replenishAmount > 0 Then
+                                Dim repl As New EthReplenishment
+                                repl.FromAddress = IntermediateReplenishment.FromAddress
+                                repl.PrivateKey = IntermediateReplenishment.PrivateKey
+                                repl.LowLimit = replenishAmount / 4
+                                repl.AmountFiat = replenishAmount
 
-                            Await ReplenishGasIfNeeded(repl, P.toAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals)))).ConfigureAwait(False)
+                                Await ReplenishGasIfNeeded(repl, P.toAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals)))).ConfigureAwait(False)
+                            End If
                         End If
                     End If
                     Dim amount As Decimal = T.fromAmount
@@ -259,15 +261,19 @@ Public Class PendingTransactionHandler
             ElseIf T.inv IsNot Nothing Then ' Wallet to binance
                 Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
                 If P.autoReplinish Then
-                    Dim ethamount As Decimal = 0
-                    Dim replenishAmount As Decimal = GlobalStaffing.SessionBasket.ReplenishmentNeeded(P.Type, P.toAddress)
-                    Dim repl As New EthReplenishment
-                    repl.FromAddress = IntermediateReplenishment.FromAddress
-                    repl.PrivateKey = IntermediateReplenishment.PrivateKey
-                    repl.LowLimit = replenishAmount / 4
-                    repl.AmountFiat = replenishAmount
+                    If isEthReplenishmentAvailable Then
+                        Dim ethamount As Decimal = 0
+                        Dim replenishAmount As Decimal = GlobalStaffing.SessionBasket.ReplenishmentNeeded(ethcoin, P.Type, P.toAddress)
+                        If replenishAmount > 0 Then
+                            Dim repl As New EthReplenishment
+                            repl.FromAddress = IntermediateReplenishment.FromAddress
+                            repl.PrivateKey = IntermediateReplenishment.PrivateKey
+                            repl.LowLimit = replenishAmount / 4
+                            repl.AmountFiat = replenishAmount
 
-                    Await ReplenishGasIfNeeded(repl, P.toAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals)))).ConfigureAwait(False)
+                            Await ReplenishGasIfNeeded(repl, P.toAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals)))).ConfigureAwait(False)
+                        End If
+                    End If
                 End If
                 Dim fromCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
                 Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.toCoinCode)

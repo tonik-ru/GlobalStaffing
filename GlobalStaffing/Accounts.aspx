@@ -580,9 +580,9 @@
         function addAccount() {
             head.ready(["jquery"], function () {
                 var accSelect = "<div class='newAccTypeBox'>" +
-                    '   <a href="javascript:void(0)" onclick="walletEdit(this,\'accountW-1\')"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Wallet</a>' +
-                    '   <a href="javascript:void(0)" onclick="newAccount(0)" class="disabled"><svg class="icon-university"><use xlink:href="/content/icons/icons.svg#icon-university"></use></svg>Bank</a>' +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 600)"><svg class="icon-plug"><use xlink:href="/content/icons/icons.svg#icon-plug"></use></svg>Connect</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this,\'accountW-1\', 0, 600,\'Add Wallet\')"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Wallet</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountB-1\', 0, 600,\'Add Bank\')"><svg class="icon-university"><use xlink:href="/content/icons/icons.svg#icon-university"></use></svg>Bank</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 600,\'Add Connect\')"><svg class="icon-plug"><use xlink:href="/content/icons/icons.svg#icon-plug"></use></svg>Connect</a>' +
                     "</div>";
                 content = "<div class='editModuleBody'>" + accSelect + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({

@@ -67,7 +67,7 @@ Public Class Common
 
     Shared Function ConvertDate(ByVal DBField As Object) As DateTime
         If DBField Is Nothing OrElse DBField Is System.DBNull.Value OrElse String.IsNullOrEmpty(DBField) Then
-            Return Nothing
+            Return DateTime.MinValue
         Else
             Return System.Convert.ToDateTime(DBField)
         End If

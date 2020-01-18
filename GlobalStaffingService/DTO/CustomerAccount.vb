@@ -22,7 +22,7 @@
 
     Public Property ID As Integer
     Public Property customerID As Integer
-    Public Property typeID As Integer
+    Public Property typeID As GlobalStaffing.eAccountType
     Public Property name As String
 
 

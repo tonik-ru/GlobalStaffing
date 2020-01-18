@@ -1667,15 +1667,13 @@ Public Class SessionBasket
 
     End Function
 
-    Public Shared Function ReplenishmentNeeded(transferType As Integer, destinationWallet As String) As Decimal
+    Public Shared Function ReplenishmentNeeded(ethCoin As GlobalStaffingCrypto.CryptoCoin, transferType As Integer, destinationWallet As String) As Decimal
         If destinationWallet = "123" OrElse destinationWallet = "" Then
             Return 0
         End If
-        Dim coin As DataItem = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "ETH").Value
-        Dim C As New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = "ETH", .Decimals = coin.Value2}
-        Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(destinationWallet, C)).GetAwaiter.GetResult())
+        Dim temp As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(destinationWallet, ethCoin)).GetAwaiter.GetResult())
 
-        Dim ethAmount As Decimal = temp / CDec(Math.Pow(10, C.Decimals))
+        Dim ethAmount As Decimal = temp / CDec(Math.Pow(10, ethCoin.Decimals))
         Dim usdAmount As Decimal = CDec(Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USD", ethAmount)).GetAwaiter.GetResult())
 
         If usdAmount <= 1 Then
@@ -1897,7 +1895,10 @@ Public Class SessionBasket
         End If
 
         If Common.ConvertBoolean(Profile("autoReplinish")) Then
-            Dim usdAmount As Decimal = SessionBasket.ReplenishmentNeeded(Profile("type"), Profile("destinationWallet"))
+            Dim coin As DataItem = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "ETH").Value
+            Dim C As New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = "ETH", .Decimals = coin.Value2}
+
+            Dim usdAmount As Decimal = SessionBasket.ReplenishmentNeeded(C, Profile("type"), Profile("destinationWallet"))
 
             If usdAmount > 0 Then
                 output.Item("ReplenishAmount") = usdAmount

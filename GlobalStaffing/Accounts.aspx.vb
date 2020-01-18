@@ -59,6 +59,8 @@ Public Class Accounts
                             Response.Write(BuildEditAccountPopup(id))
                         ElseIf id.StartsWith("accountC") Then
                             Response.Write(BuildEditAccountPopup(id))
+                        ElseIf id.StartsWith("accountB") Then
+                            Response.Write(BuildEditAccountPopup(id))
                         End If
                         Response.End()
                     Case "save"
@@ -74,6 +76,8 @@ Public Class Accounts
                             SaveAccount(False, id)
                         ElseIf id.StartsWith("accountC") Then
                             SaveAccount(False, id)
+                        ElseIf id.StartsWith("accountB") Then
+                            SaveAccount(False, id)
                         End If
                         Response.End()
                     Case "remove"
@@ -81,11 +85,11 @@ Public Class Accounts
                         Dim id As String = Request.Params("id")
                         If id.StartsWith("link") Then
                             SaveLinkName(True, id.Replace("link", ""))
-                        ElseIf id.StartsWith("wallet") Then
+                        ElseIf id.StartsWith("wallet") OrElse id.StartsWith("app") Then
                             SaveApp(True, id)
                         ElseIf id.StartsWith("accountW") Then
                             SaveAccount(True, id)
-                        ElseIf id.StartsWith("accountC") Then
+                        ElseIf id.StartsWith("accountC") OrElse id.StartsWith("accountW") OrElse id.StartsWith("accountB") Then
                             SaveAccount(True, id)
                         End If
                         Response.End()
@@ -161,7 +165,7 @@ Public Class Accounts
                         "        <tbody>")
 
                 Dim DT As DataTable = SessionBasket.Apps
-                For Each R As DataRow In DT.Select("isnull(exchangeID,0)=0")
+                For Each R As DataRow In DT.Select("isnull(exchangeID,0)=0 and isnull(plaidID,0)=0")
                     html.Append(BuildWalletRow(R, True))
                 Next
 
@@ -217,8 +221,10 @@ Public Class Accounts
         Select Case A.Type
             Case eAccountType.IncomeWallet, eAccountType.InterestWalet, eAccountType.StorageWallet
                 aID = "accountW" & A.ID
-            Case eAccountType.Exchange, eAccountType.Bank
+            Case eAccountType.Exchange
                 aID = "accountC" & A.ID
+            Case eAccountType.Bank
+                aID = "accountB" & A.ID
         End Select
 
         Dim balances = ""
@@ -372,13 +378,24 @@ Public Class Accounts
         Dim W As Account
         Dim mode As String = ""
         Dim readOnlyMode As String = ""
+        Dim whereClause As String = ""
+        Dim appName As String = ""
 
         If ID.StartsWith("accountW") Then
             mode = "accountW"
             ID = ID.Replace("accountW", "")
+            whereClause = "exchangeID is null and plaidID is null"
+            appName = "Wallet"
         ElseIf ID.StartsWith("accountC") Then
             mode = "accountC"
             ID = ID.Replace("accountC", "")
+            whereClause = "exchangeID is not null and exchangeID <> 5"
+            appName = "Connector"
+        ElseIf ID.StartsWith("accountB") Then
+            mode = "accountB"
+            ID = ID.Replace("accountB", "")
+            whereClause = "plaidID is not null"
+            appName = "Bank"
         End If
 
         If ID <> "-1" AndAlso ID <> "" Then
@@ -389,6 +406,8 @@ Public Class Accounts
             If mode = "accountW" Then
                 W.Type = eAccountType.StorageWallet
                 W.Favorite = True
+            ElseIf mode = "accountB" Then
+                W.Type = eAccountType.Bank
             Else
                 W.Type = eAccountType.Exchange
             End If
@@ -411,18 +430,18 @@ Public Class Accounts
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
         'html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'> <input id='txtType' name='txtType' class='form-control' placeholder='Account Type' value='" & W.TypeName & "' disabled readonly /> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & If(W.Type = eAccountType.StorageWallet, "Wallet", "App") & ":</label><div class='col-sm-9'><select id='cboApp' name='cboApp' class='form-control' onchange='cboAppChange()' " & readOnlyMode & "><option value=''>None</option>")
-        For Each aR In SessionBasket.Apps.Select(If(mode = "accountW", "exchangeID is null", "exchangeID is not null"))
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & appName & ":</label><div class='col-sm-9'><select id='cboApp' name='cboApp' class='form-control' onchange='cboAppChange()' " & readOnlyMode & "><option value=''>None</option>")
+        For Each aR In SessionBasket.Apps.Select(whereClause)
             html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & ">" & aR("name") & "</Option>")
         Next
         html.Append("</select></div></div>")
-        If W.Type = eAccountType.Exchange Then
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank:</label><div class='col-sm-9'><select id='cboBank' name='cboBank' class='form-control' " & readOnlyMode & "><option value=''>None</option>")
-            For Each aR In SessionBasket.Plaids.Tables("Plaid").Rows
-                html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.PlaidID, " selected='selected' ", "") & ">" & aR("name") & "</Option>")
-            Next
-            html.Append("</select></div></div>")
-        End If
+        'If W.Type = eAccountType.Exchange Then
+        '    html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank:</label><div class='col-sm-9'><select id='cboBank' name='cboBank' class='form-control' " & readOnlyMode & "><option value=''>None</option>")
+        '    For Each aR In SessionBasket.Plaids.Tables("Plaid").Rows
+        '        html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.PlaidID, " selected='selected' ", "") & ">" & aR("name") & "</Option>")
+        '    Next
+        '    html.Append("</select></div></div>")
+        'End If
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='Account Name' value='" & W.Name & "' /> </div></div>")
         If W.Type <> eAccountType.IncomeWallet AndAlso W.Type <> eAccountType.InterestWalet Then
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Pin on Dashbard:</label>")
@@ -702,7 +721,7 @@ Public Class Accounts
                 If newRow AndAlso cboBank.Trim <> "< NEW >" AndAlso Common.isValidCoinAddress(cboCoin, cboBank) = False Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Wallet Address is not valid"})
                 If newRow AndAlso txtSecretKey <> "" AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank.Trim & "' and id <> " & ID).Count > 0 Then
                     errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "This Wallet already exists"})
-                ElseIf newRow AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank.Trim & "' and id <> " & ID & " and bankname <> '" & cboCoin & "'").Count > 0 Then
+                ElseIf newRow AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank.Trim & "' and id <> " & ID & " and bankname = '" & cboCoin & "'").Count > 0 Then
                     errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "This Wallet already exists"})
                 End If
                 'If newRow AndAlso txtSecretKey.Trim = "" Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Secret Key is required"})
@@ -933,6 +952,9 @@ Public Class Accounts
         ElseIf ID.StartsWith("accountC") Then
             mode = "accountC"
             ID = ID.Replace("accountC", "")
+        ElseIf ID.StartsWith("accountB") Then
+            mode = "accountB"
+            ID = ID.Replace("accountB", "")
         End If
 
         Dim errors As New List(Of DataItem)
@@ -950,8 +972,10 @@ Public Class Accounts
             If mode = "accountW" Then
                 W.Type = eAccountType.StorageWallet
                 syncWallet = True
-            Else
+            ElseIf mode = "accountC" Then
                 W.Type = eAccountType.Exchange
+            Else
+                W.Type = eAccountType.Bank
             End If
             newRecord = True
         End If
@@ -994,7 +1018,7 @@ Public Class Accounts
                 Dim rows As DataRow() = SessionBasket.Apps.Select("id = " & cboApp)
                 W.ID = ID
                 W.Name = txtWalletName
-                W.Address = rows(0)("bankID")
+                W.Address = rows(0)("bankID").ToString
                 W.AutoInvest = If(chkInvest = "1", True, False)
                 W.AppID = cboApp
                 W.CoinCode = rows(0)("bankName").ToString
