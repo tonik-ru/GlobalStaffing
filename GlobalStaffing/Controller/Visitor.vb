@@ -185,7 +185,7 @@ Public Class Visitor
                         C.Accounts.Add(New Account With {
                             .Type = rr("Typeid"),
                             .ID = rr("id"),
-                            .Address = rr("Address").ToString,
+                            .Address = If(rr("Address").ToString = "" AndAlso Val(rr("plaidID").ToString) > 0, "plaid" & Val(rr("plaidID").ToString), rr("Address").ToString),
                             .PrivateKeyID = rr("privateKeyID").ToString,
                             .CoinCode = rr("coinCode").ToString.ToUpper,
                             .InvestAPR = Val(rr("investAPR").ToString),
@@ -194,8 +194,9 @@ Public Class Visitor
                             .AppID = Val(rr("appID").ToString),
                             .PlaidID = Val(rr("plaidID").ToString),
                             .Favorite = Common.ConvertBoolean(rr("favorite")),
-                            .CheckBalance = Common.ConvertBoolean(rr("checkBalance"))
-                                       })
+                            .CheckBalance = Common.ConvertBoolean(rr("checkBalance")),
+                            .BalanceLastCheckDt = Common.ConvertDate(rr("balanceLastCheckDt"))
+                         })
                     Next
                     C.Accounts.Sort()
 

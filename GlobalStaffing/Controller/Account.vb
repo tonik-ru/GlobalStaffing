@@ -16,6 +16,7 @@ Public Class Account
     Public Property PlaidID As Integer
     Public Property Favorite As Boolean
     Public Property CheckBalance As Boolean
+    Public Property BalanceLastCheckDt As DateTime
 
     Public ReadOnly Property TypeName As String
         Get

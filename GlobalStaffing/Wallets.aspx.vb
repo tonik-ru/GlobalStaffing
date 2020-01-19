@@ -223,7 +223,9 @@ Public Class Wallets
             End If
         End If
         html.Append("    <hr>")
-        html.Append("    <a href='https://etherscan.io/address/" & W.Address & "' class='gs_cm_item' target='_blank'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> View Blockchain</a>")
+        If W.Type <> eAccountType.Bank AndAlso W.Type <> eAccountType.Exchange Then
+            html.Append("    <a href='https://etherscan.io/address/" & W.Address & "' class='gs_cm_item' target='_blank'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> View Blockchain</a>")
+        End If
         If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
             html.Append("    <a href='/Accounts' class='gs_cm_item'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Account</a>")
         End If
@@ -246,10 +248,15 @@ Public Class Wallets
                 html.Append("<div class='w_c_bl'>")
                 html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span>" & coin & "<span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
                 html.Append("</div>")
-                'html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Balance</span><span class='fr cn t-6'>" & FormatCurrency(balance) & "</span></div>")
-                'html.Append("                <div Class='w_cline dt w100'><span class='fl cn muted'>Pending Balance</span><span class='fr cn t-6'>$0</span></div>")
                 html.Append("<div class='w_c_br'>")
                 html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb '>" & interest & "</span><span class='fl cb muted'>Interest Rate</span></div>")
+                html.Append("</div>")
+            Case eAccountType.Bank
+                html.Append("<div class='w_c_bl'>")
+                html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span><span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
+                html.Append("</div>")
+                html.Append("<div class='w_c_br'>")
+                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb '>" & W.BalanceLastCheckDt.ToShortDateString & "</span><span class='fl cb muted'>Last Check</span></div>")
                 html.Append("</div>")
             Case eAccountType.InterestWalet
                 html.Append("<div class='w_c_bl'>")
