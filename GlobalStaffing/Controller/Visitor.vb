@@ -182,10 +182,16 @@ Public Class Visitor
 
                     C.Accounts = New List(Of Account)
                     For Each rr As DataRow In DS.Tables("Wallet").Select("customerID=" & C.ID, "id")
+                        Dim address As String
+                        If rr("Address").ToString = "" AndAlso Val(rr("plaidID").ToString) > 0 Then
+                            address = "plaid" & Val(rr("plaidID").ToString)
+                        Else
+                            address = rr("Address").ToString
+                        End If
                         C.Accounts.Add(New Account With {
                             .Type = rr("Typeid"),
                             .ID = rr("id"),
-                            .Address = If(rr("Address").ToString = "" AndAlso Val(rr("plaidID").ToString) > 0, "plaid" & Val(rr("plaidID").ToString), rr("Address").ToString),
+                            .Address = address,
                             .PrivateKeyID = rr("privateKeyID").ToString,
                             .CoinCode = rr("coinCode").ToString.ToUpper,
                             .InvestAPR = Val(rr("investAPR").ToString),

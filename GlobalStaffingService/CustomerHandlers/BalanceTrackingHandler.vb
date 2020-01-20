@@ -21,6 +21,10 @@ Public Class BalanceTrackingHandler
                         If W.balanceLastCheckDt.AddDays(1) < Now Then
                             Await ProcessBank(CustomerID, W, CN).ConfigureAwait(False)
                         End If
+                    Case GlobalStaffing.eAccountType.Exchange
+                        If W.balanceLastCheckDt.AddHours(1) < Now Then
+                            Await ProcessExchange(CustomerID, W, CN).ConfigureAwait(False)
+                        End If
                 End Select
             Next
 
@@ -108,7 +112,7 @@ Public Class BalanceTrackingHandler
 
                 Dim DT As DataTable = Await SaveEntry(CustomerID, entry, CN).ConfigureAwait(False)
                 If DT.Rows(0).Item("changed") = 1 Then
-                    GlobalStaffing.SessionBasket.ResetAvailableFunds(W.App.bankID, W.CoinCode)
+                    GlobalStaffing.SessionBasket.ResetAvailableFunds("plaid" & W.plaidID.ToString, W.CoinCode)
                 End If
             End If
         Catch ex As Exception
@@ -125,6 +129,56 @@ Public Class BalanceTrackingHandler
 
     End Function
 
+    Friend Async Function ProcessExchange(CustomerID As Integer, W As CustomerAccount, CN As SqlConnection) As Task
+        Dim errText As String = Nothing
+        Try
+            Dim exchangeID As GlobalStaffing.ExchangeService.Exchange = W.App.exchangeID
+
+            Dim ec As New GlobalStaffing.ExchangeService.TokensExchangeServiceClient()
+            Dim res As GlobalStaffing.ExchangeService.GetBalancesResult = ec.GetBalances(New GlobalStaffing.ExchangeService.GetBalancesRequest _
+                                                                                                With {.Exchange = exchangeID,
+                                                                                                      .ExchangeApi = New GlobalStaffing.ExchangeService.ExchangeApi With {.ApiKey = W.App.apiKey, .ApiSecret = W.App.SecretKey},
+                                                                                                      .Proxy = New GlobalStaffing.ExchangeService.ProxyAccount With {.RawData = W.App.proxy}
+                                                                                                })
+            Dim changesMade As Boolean = False
+            Dim dateStamp As DateTime = Now
+            For Each a As GlobalStaffing.ExchangeService.BalanceInfo In res.Balances
+                Dim Coin As GlobalStaffingCrypto.CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = a.Asset)
+                If Coin IsNot Nothing Then
+                    Dim currentBalance As Decimal = a.Balance
+                    Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(Coin.CoinCode, "USD", currentBalance).ConfigureAwait(False)
+
+                    Dim entry As New BalanceTrackerEntry With {
+                        .ID = -1,
+                        .createDate = dateStamp,
+                        .currency = Coin.CoinCode,
+                        .accountID = W.ID,
+                        .amount = amount,
+                        .pending = False
+                        }
+
+                    Dim DT As DataTable = Await SaveEntry(CustomerID, entry, CN).ConfigureAwait(False)
+                    If DT.Rows(0).Item("changed") = 1 Then
+                        changesMade = True
+                    End If
+                End If
+            Next
+            If changesMade Then
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(W.App.apiKey, W.CoinCode)
+            End If
+        Catch ex As Exception
+            errText = ex.ToString()
+        End Try
+
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@id", W.ID))
+        pList.Add(New SqlParameter("@lastCheckDt", Now))
+        If Not String.IsNullOrEmpty(errText) Then
+            pList.Add(New SqlParameter("@lastError", errText))
+        End If
+        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBalanceResult", pList.ToArray()).ConfigureAwait(False)
+
+    End Function
     'Private Async Function ProcessTracker(T As BalanceTracker) As Task
     'Dim errText As String = Nothing
     'Try

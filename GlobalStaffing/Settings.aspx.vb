@@ -160,17 +160,7 @@ Public Class Settings
         txtExchangeFee.Text = C.ExchangeFee
         txtSignerEmail.Text = C.SignerEmail
         txtSignerName.Text = C.SignerName
-        txtAPIkey.Text = C.APIKey
-        If C.SecretKeyID <> "" Then
-            txtSecret.Attributes("placeholder") = "<hidden>"
-        End If
-        txtProxy.Text = C.Proxy
 
-        txtExchangeAPIKey.Text = C.exchangeApiKey
-        If C.exchangeSecretKeyID <> "" Then
-            txtExchangeSecret.Attributes("placeholder") = "<hidden>"
-        End If
-        txtExchangeProxy.Text = C.ExchangeProxy
         chkOutgoinAgreement.Checked = C.OutgoingAgreements
 
 
@@ -233,34 +223,6 @@ Public Class Settings
             refundKeyID = temp.EncodedKey
         End If
 
-        Dim apiSecretKeyID As String = ""
-        If txtSecret.Text <> "" Then
-            Dim vault As New DataManager(Nothing) With {
-                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
-            If String.IsNullOrEmpty(C.SecretKeyID) = False Then
-                vault.RemoveData(New StorageKey(C.SecretKeyID))
-            End If
-            Dim temp As IStorageKey = vault.AddString(txtSecret.Text)
-            apiSecretKeyID = temp.EncodedKey
-        End If
-
-        Dim exchangeSecretKeyID As String = ""
-        If txtExchangeSecret.Text <> "" Then
-            Dim vault As New DataManager(Nothing) With {
-                .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
-            If String.IsNullOrEmpty(C.ExchangeSecretKeyID) = False Then
-                vault.RemoveData(New StorageKey(C.ExchangeSecretKeyID))
-            End If
-            Dim temp As IStorageKey = vault.AddString(txtExchangeSecret.Text)
-            exchangeSecretKeyID = temp.EncodedKey
-        End If
-
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", C.ID))
         params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
@@ -294,18 +256,6 @@ Public Class Settings
         params.Add(New SqlParameter("@emailAddress", txtEmail.Text.Trim))
         params.Add(New SqlParameter("@phoneMobile", txtMobile.Text.Trim))
 
-        params.Add(New SqlParameter("@apiKey", txtAPIkey.Text))
-        params.Add(New SqlParameter("@proxy", txtProxy.Text))
-        If apiSecretKeyID <> "" Then
-            params.Add(New SqlParameter("@secretKeyID", apiSecretKeyID))
-            C.SecretKeyID = apiSecretKeyID
-        End If
-        params.Add(New SqlParameter("@exchangeApiKey", txtExchangeAPIKey.Text))
-        params.Add(New SqlParameter("@exchangeProxy", txtExchangeProxy.Text))
-        If exchangeSecretKeyID <> "" Then
-            params.Add(New SqlParameter("@exchangeSecretKeyID", exchangeSecretKeyID))
-            C.ExchangeSecretKeyID = exchangeSecretKeyID
-        End If
         If chkOutgoinAgreement.Checked Then
             params.Add(New SqlParameter("@outgoingAgreements", 1))
         Else
@@ -322,9 +272,6 @@ Public Class Settings
         C.BillToHTML = txtBillToHTML.Text.Replace(vbCr, "").Replace(vbLf, "<br/>")
         C.SignerName = txtSignerName.Text
         C.SignerEmail = txtSignerEmail.Text
-        C.Proxy = txtProxy.Text
-        C.ExchangeApiKey = txtExchangeAPIKey.Text
-        C.ExchangeProxy = txtExchangeProxy.Text
         C.OutgoingAgreements = chkOutgoinAgreement.Checked
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)

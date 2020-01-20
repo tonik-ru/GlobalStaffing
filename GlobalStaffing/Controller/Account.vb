@@ -25,14 +25,14 @@ Public Class Account
                 Case 2 : Return "Saving"
                 Case 3 : Return "Money Market"
                 Case 4 : Return "Bank"
-                Case 5 : Return "Exchange/Connector"
+                Case 5 : Return "Connector"
                 Case Else : Return "Unknown"
             End Select
         End Get
     End Property
     Public ReadOnly Property DisplayName As String
         Get
-            If Type = eAccountType.InterestWalet OrElse Type = eAccountType.Bank Then
+            If Type = eAccountType.InterestWalet OrElse Type = eAccountType.Bank OrElse Type = eAccountType.Exchange Then
                 If Name <> "" Then
                     Return Name
                 Else

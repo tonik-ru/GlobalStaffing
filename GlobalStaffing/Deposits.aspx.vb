@@ -39,6 +39,7 @@ Public Class Deposits
 
                 If SessionBasket.CurrentVisitor()?.ActiveCustomer?.APIKey <> "" Then
                     hTabActive.Value = "DepositC"
+
                     coinbaseAPI = SessionBasket.CurrentVisitor()?.ActiveCustomer?.APIKey
 
                     If Not SessionBasket.ExchangeBalances()?.FirstOrDefault(Function(x) x.ID = "USD")?.Value <> "" Then

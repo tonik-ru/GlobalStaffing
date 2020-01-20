@@ -278,7 +278,7 @@ function gridEditSave(x, id, formID, action, chainFunctionCall) {
                 },
                 success: function (data) {
                     var r = false;
-                    if (typeof chainFunctionCall != "undefined" && chainFunctionCall != null && chainFunctionCall != "undefined") {
+                    if (typeof chainFunctionCall != "undefined" && chainFunctionCall != null && chainFunctionCall != "") {
                         //chainFunctionCall opens additional popup | scheduled deposits links add
                         eval(chainFunctionCall.replace(/~/g, '"'));
                         popup.querySelector(".loadingAnimation").remove();

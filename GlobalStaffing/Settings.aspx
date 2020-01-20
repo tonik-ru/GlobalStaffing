@@ -191,32 +191,6 @@
                                     <asp:CheckBox runat="server" id="chkOutgoinAgreement" Text ="&nbsp;Outgoing Agreements" />
 
                                 </div>
-                                <hr /><br />
-                                <div class="form-group">
-                                    <label for="txtAPIkey">Coinbase API key:</label>
-                                    <asp:TextBox ID="txtAPIkey" runat="server" CssClass="form-control"></asp:TextBox>
-                                </div>
-                                <div class="form-group">
-                                    <label for="txtSecret">Coinbase Secret key:</label>
-                                    <asp:TextBox ID="txtSecret" runat="server" CssClass="form-control"></asp:TextBox>
-                                </div>
-                                <div class="form-group">
-                                    <label for="txtProxy">Coinbase Proxy:</label>
-                                    <asp:TextBox ID="txtProxy" runat="server" CssClass="form-control"></asp:TextBox>
-                                </div>
-                                <hr /><br />
-                                <div class="form-group">
-                                    <label for="txtExhangeAPIKey">Binance API key:</label>
-                                    <asp:TextBox ID="txtExchangeAPIKey" runat="server" CssClass="form-control"></asp:TextBox>
-                                </div>
-                                <div class="form-group">
-                                    <label for="txtExchangeSecret">Binance Secret key:</label>
-                                    <asp:TextBox ID="txtExchangeSecret" runat="server" CssClass="form-control"></asp:TextBox>
-                                </div>
-                                <div class="form-group">
-                                    <label for="txtExchangeProxy">Binance Proxy:</label>
-                                    <asp:TextBox ID="txtExchangeProxy" runat="server" CssClass="form-control"></asp:TextBox>
-                                </div>
                                 <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary btn-wide btn-glow" />
                             </div>
                         </div>

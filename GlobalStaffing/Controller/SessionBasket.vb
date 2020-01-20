@@ -828,6 +828,8 @@ Public Class SessionBasket
                                            })
 
                         Next
+                    ElseIf ExchangeID = ExchangeService.Exchange.Binance Then
+                        'no banks in binance
                     Else
                         If SecretID = "" Then
                             Return Nothing
@@ -835,7 +837,7 @@ Public Class SessionBasket
 
                         Dim secretKey As String
 
-                        If SecretID.Length > 50 Then
+                        If SecretID.Length > 70 Then
                             Dim vault As New VaultClient.DataManager(Nothing) With {
                             .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                             .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),

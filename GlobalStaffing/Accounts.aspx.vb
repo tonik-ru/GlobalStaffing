@@ -570,7 +570,8 @@ Public Class Accounts
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='' value='" & R("name").ToString & "' /> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboExchange' name='cboExchange' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' class='form-control'><option value=''>None</option>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Connector:</label><div class='col-sm-9'><select id='cboExchange' name='cboExchange' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' class='form-control'><option value=''>None</option>")
+        html.Append("<option value='1' " & If(R("exchangeID").ToString = "1", " selected='selected' ", "") & ">Binance</Option>")
         html.Append("<option value='2' " & If(R("exchangeID").ToString = "2", " selected='selected' ", "") & ">Coinbase</Option>")
         html.Append("<option value='3' " & If(R("exchangeID").ToString = "3", " selected='selected' ", "") & ">SendWyre</Option>")
         html.Append("<option value='5' " & If(R("exchangeID").ToString = "5", " selected='selected' ", "") & ">SendWyre External</Option>")
@@ -990,7 +991,7 @@ Public Class Accounts
         If Delete = False Then
             If txtWalletName.Trim = "" Then errors.Add(New DataItem With {.ID = "txtWalletName", .Value = "Account Name is required"})
             If cboApp = "" Then errors.Add(New DataItem With {.ID = "cboApp", .Value = "App is required"})
-            If W.Type = eAccountType.Exchange AndAlso cboBank = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Bank is required"})
+            'If W.Type = eAccountType.Exchange AndAlso cboBank = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Bank is required"})
             If mode = "accountW" AndAlso cboApp <> "" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID <> ID AndAlso x.AppID = cboApp) IsNot Nothing Then
                 errors.Add(New DataItem With {.ID = "cboApp", .Value = "Another Account already mapped to this wallet"})
             End If
