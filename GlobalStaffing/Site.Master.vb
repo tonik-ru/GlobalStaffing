@@ -76,7 +76,9 @@ Public Class SiteMaster
                 Response.BufferOutput = True
 
                 Dim wallet As String
-                If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
+                If Request.Params("wallet") <> "" Then
+                    wallet = Request.Params("wallet")
+                ElseIf SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
                     wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet
                 Else
                     wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
