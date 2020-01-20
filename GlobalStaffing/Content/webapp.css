@@ -424,8 +424,14 @@ header .hdr_userName .badge { position: relative; top: -2px; }
 header .hdr_userName .badge svg { width: 14px; height: 14px; }
 header .divAvailableFunds { float: right; clear: both; font-size: 12px; line-height: 13px; color: white; margin-top: 3px; position: relative; }
 header .divAvailableFunds a { color: white; }
-header .divAvailableFunds a.hdr_depo_icn { background: none; color: white; border: 1px solid white; border-radius: 50%; width: 18px; height: 18px; margin-left: 5px; display: inline-block; text-align: center; position: relative; top: -1px; }
+header .divAvailableFunds a.hdr_depo_icn {display:none; background: none; color: white; border: 1px solid white; border-radius: 50%; width: 18px; height: 18px; margin-left: 5px; text-align: center; position: relative; top: -1px; }
 header .divAvailableFunds a.hdr_depo_icn:hover { background: #214ee2; border-color: #214ee2; color: white; }
+
+.hdr_userName #WelcomeName {float:left; clear:none; margin-right:3px;}
+.hdr_userName > a, header .hdr_userName > a { float: left; clear: none; margin: 0 0 0 2px; padding: 4px; border-radius: 50%; display: block; color: #8c8bb3; }
+.hdr_userName > a:hover { background: #214ee2; color:white;}
+.hdr_userName > a svg { width: 17px; height: 17px; }
+.hdr_userName > a.userHdr_logout:hover { background: #c13737; color: white; }
 
 header a.wnuserslnk { background: #3B3992; padding: 3px 10px; border-radius: 50px; font-size: 13px; line-height: 19px; text-decoration: none !important; display: inline-block; margin-left: 3px; }
 header a.wnuserslnk:hover { background: #3B3992; }
@@ -441,7 +447,7 @@ a.hamTgl { width: 49px; height: 49px; padding: 0; position: relative; background
 .hamTgl > span:nth-child(3) { top: calc(50% + 4px); transform: none; }
 .hamTgl.active > span:nth-child(3) { transform: rotate(-45deg); top: calc(50% - 2px); }
 .hamOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 999; background: #00000033; display:none; }
-.hamM { display: block; width: 100%; max-width: 400px; position: fixed; top: 0; left: 0; height: 100vh; background: #323165; z-index: 1000; box-shadow: 0 10px 60px rgba(12, 12, 43, 0.58); display:none;}
+.hamM { display: block; width: 100%; max-width: 400px; position: fixed; top: 0; left: 0; height: 100%; background: #323165; z-index: 1000; box-shadow: 0 10px 60px rgba(12, 12, 43, 0.58); display:none;}
 .hamM_in { display: flex; flex-direction: column; width: 100%; height: 100%; }
 .hamTop { flex-direction: column; justify-content: center; overflow: visible; background: #262552; }
 .hamMid { flex-direction: column; justify-content: center; flex: 1; overflow-y: auto; background: rgb(50,49,101); background: linear-gradient(142deg, rgb(37, 36, 82) 0%, rgb(74, 75, 125) 100%); -webkit-overflow-scrolling:auto; }
@@ -474,7 +480,8 @@ a.hamTgl_v2:hover { background: #214ee2; }
 
 .hm_mAdd { margin-top: 20px; }
 .hm_mP .hm_mAdd a { border-bottom: none; font-size: 13px; padding: 8px 20px; color: #dadbe2; }
-.hm_mP .hm_mAdd a:hover { background:none; color:white; font-weight:600;}
+.hm_mP .hm_mAdd a:last-of-type { margin-bottom:60px;}
+.hm_mP .hm_mAdd a:hover { background: none; color: white; font-weight: 600; }
 
 .quickAccess { display: table; width: 100%; padding: 20px; }
 .quickAccess .h5 { display:block; color:white; font-size:14px; line-height:14px; font-weight:600;}
@@ -1360,9 +1367,11 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
     a.hamTgl { background: none; height: 55px; width: 70px; }
     .hamM .hdr_user { margin: 15px 20px; }
     .hamM .divAvailableFunds a.hdr_depo_icn { display: none; }
-    .hamM { width: 85%; }
-    .quickAccess a span { font-size: 11px; }
-    .quickAccess a span svg { max-height: 19px; height: 19px; width: 19px; margin: 2px auto 6px auto; }
+    .hamM { width: 89%; }
+    .quickAccess { padding-bottom:3px;}
+    .quickAccess a {text-align:center; padding:2px;}
+    .quickAccess a span { font-size: 11px; border: 1px solid white; display:block; }
+    .quickAccess a span svg { max-height: 16px; height: 16px; width: 100%; margin: 2px auto 6px auto;display:table;}
 
 
     /* content*/

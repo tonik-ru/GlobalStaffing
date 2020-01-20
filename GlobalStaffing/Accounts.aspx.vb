@@ -443,6 +443,15 @@ Public Class Accounts
         '    html.Append("</select></div></div>")
         'End If
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='Account Name' value='" & W.Name & "' /> </div></div>")
+        If W.Type = eAccountType.StorageWallet Then
+            html.Append("<input type='hidden' id='chkBalance' name='chkBalance' value='1'/>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Earn Interest:</label>")
+            html.Append("<div class='col-sm-9'>")
+            'html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkInvest' onChange='walletAutoEarn()' name='chkInvest' value='1'" & If(W.AutoInvest, " checked='checked' ", "") & "/><label for='chkInvest'></label></div>")
+            html.Append("   <select id='cboInterest' name='cboInterest' class='form-control' onchange='walletAutoEarn()'><option value='' disabled selected>Earn interest?</option><option value='0'>No</option><option value='1'>Yes</option></select>")
+            html.Append("   <span class='w_editAutoInvest infoEditRowTxt fl cn'>* In Accordance With <a href='javascript:void(0)' onclick='walletAutoEarn(true)'>Terms Of Contract</a></span>")
+            html.Append("</div></div>")
+        End If
         If W.Type <> eAccountType.IncomeWallet AndAlso W.Type <> eAccountType.InterestWalet Then
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Pin on Dashbard:</label>")
             html.Append("<div class='col-sm-9'>")
@@ -453,14 +462,6 @@ Public Class Accounts
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Track Balances:</label>")
             html.Append("<div class='col-sm-9'>")
             html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkBalance' name='chkBalance' value='1'" & If(W.CheckBalance, " checked='checked' ", "") & "/><label for='chkBalance'></label></div>")
-            html.Append("</div></div>")
-        End If
-        If W.Type = eAccountType.StorageWallet Then
-            html.Append("<input type='hidden' id='chkBalance' name='chkBalance' value='1'/>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Earn Interest:</label>")
-            html.Append("<div class='col-sm-9'>")
-            html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkInvest' onChange='walletAutoEarn()' name='chkInvest' value='1'" & If(W.AutoInvest, " checked='checked' ", "") & "/><label for='chkInvest'></label></div>")
-            html.Append("   <span class='w_editAutoInvest infoEditRowTxt fl cn'>* In Accordance With <a href='javascript:void(0)' onclick='walletAutoEarn(true)'>Terms Of Contract</a></span>")
             html.Append("</div></div>")
         End If
 

@@ -1056,8 +1056,8 @@ function ham() {
                 hamM.hide();
                 hamO.hide();
                 hamM.removeClass("slideOutLeft");
-
-                document.body.removeEventListener('touchmove', hamScrollHandle, false);
+                
+               // document.body.removeEventListener('touchmove', hamScrollHandle, false);
                 document.body.removeEventListener('click', hamHandleClick);
                 $("body").removeClass("modal-open");
             }, 300);
@@ -1067,9 +1067,8 @@ function ham() {
             hamM.show();
             hamO.show();
             //document.addEventListener('touchmove', function (ev) { ev.preventDefault(); }, { passive: false });
-           
             // Listen for scroll events
-            document.body.addEventListener('touchmove', hamScrollHandle, { passive: false });
+            //document.body.addEventListener('touchmove', hamScrollHandle, { passive: false });
             setTimeout(function () {
                 document.body.addEventListener('click', hamHandleClick);
             }, 50);
@@ -1086,10 +1085,15 @@ var hamHandleClick = function (e2) {
         ham();
     }
 };
-var hamScrollHandle = function (ev) {
-    ev.preventDefault();
-    //document.body.removeEventListener('touchmove', hamScrollHandle, false);
-};
+//var hamScrollHandle = function (ev) {
+//    var target = ev.target;
+
+//    if (target.closest(".hamburgerMenu") ) {
+//    } else {
+//        ev.preventDefault();
+//    }
+//    //document.body.removeEventListener('touchmove', hamScrollHandle, false);
+//};
 
 
 

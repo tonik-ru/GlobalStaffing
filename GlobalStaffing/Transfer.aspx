@@ -61,7 +61,7 @@
                             <div class="selectedPayeeWrp dt w100">
                                 <div class="payee_box_info shadow-normal fl cb borderRadius">
                                     <span class="payee_title">Payee Information</span>
-                                    <div class="payee_to dt ns">
+                                    <div class="payee_to dt">
                                         <div class="dtc m">
                                             <div id="divCoin" runat="server" class="divCoin"></div>
                                         </div>

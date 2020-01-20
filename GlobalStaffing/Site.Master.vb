@@ -125,13 +125,16 @@ Public Class SiteMaster
 
             WelcomeText = SessionBasket.CurrentVisitor?.User?.Fname
             If WelcomeText <> "" AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer IsNot Nothing Then
+                'If(SessionBasket.CurrentVisitor?.Customers.Count > 1, "<a href='/?switchcompany=1' class='logoff'>Switch Account</a>", "") &
+                '                "<a href='/?logoff=1' class='logoff'>Logoff</a></div>"
+
                 Dim userPopup As String = "<div class='userSettingsPopup animated animated-fast fadeIn'>" &
-                If(SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Users'>Edit Users</a><a href='/NewCustomer'>New Customer</a>", "") &
+                If(SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/NewCustomer'>New Customer</a>", "") &
                 If(SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Exchanges'>Exchanges</a>", "") &
                 If(SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Proxies'>Proxies</a>", "") &
-                If(SessionBasket.CurrentVisitor?.Customers.Count > 1, "<a href='/?switchcompany=1' class='logoff'>Switch Company</a>", "") &
-                "<a href='/?logoff=1' class='logoff'>Logoff</a></div>"
-                WelcomeText = "<div id='WelcomeName'><span class='wnusersspn'>Welcome <a href='/Users' class='wnuserslnk'>" & WelcomeText & "</a>" & userPopup & "</span></div>" '<a href='/?logoff=1' class='badge badge-primary' data-tooltip='Logoff' ><svg class='icon-power-off'><use xlink:href='/Content/icons/icons.svg#icon-power-off'></use></svg></a>
+                "</div>"
+                Dim userAction As String = If(SessionBasket.CurrentVisitor?.Customers.Count > 1, "<a href='/?switchcompany=1' class='userHdr_switch' data-tooltip='Switch Account'><svg class='icon-refresh'><use xlink:href='/content/icons/icons.svg#icon-refresh'></use></svg></a>", "") & "<a href='/?logoff=1' class='userHdr_logout' data-tooltip='Logoff'><svg class='icon-power-off'><use xlink:href='/content/icons/icons.svg#icon-power-off'></use></svg></a>"
+                WelcomeText = "<div id='WelcomeName'><span class='wnusersspn'>Welcome <a href='/Users' class='wnuserslnk'>" & WelcomeText & "</a>" & If(SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser, userPopup, "") & "</span></div>" & userAction '<a href='/?logoff=1' class='badge badge-primary' data-tooltip='Logoff' ><svg class='icon-power-off'><use xlink:href='/Content/icons/icons.svg#icon-power-off'></use></svg></a>
                 phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>"))
                 divAvailableFunds.InnerHtml = "Available: <a class='hdr_funds' href='/Transactions'>" & FormatCurrency(SessionBasket.AvailableFunds) & "</a>" &
                 "<a href='/Deposits' class='hdr_depo_icn' title='Deposit'><svg class='icon-plus svg-14'><use xlink:href='/content/icons/icons.svg#icon-plus'></use></svg></a>"
@@ -142,13 +145,13 @@ Public Class SiteMaster
                 menu.Visible = True
 
                 If SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser Then
-                    hamAdditional &= "<a href='/Users'>Edit Users</a><a href='/NewCustomer'>New Customer</a>"
+                    hamAdditional &= "<a href='/Users'>User Permissions</a><a href='/NewCustomer'>New Customer</a>"
                 End If
                 If SessionBasket.CurrentVisitor?.User?.SuperUser Then
                     hamAdditional &= "<a href='/Exchanges'>Exchanges</a><a href='/Proxies'>Proxies</a>"
                 End If
                 If SessionBasket.CurrentVisitor?.Customers.Count > 1 Then
-                    hamAdditional &= "<a href='/?switchcompany=1' class='logoff'>Switch Company</a>"
+                    hamAdditional &= "<a href='/?switchcompany=1' class='logoff'>Switch Account</a>"
                 End If
                 hamAdditional &= "<a href='/?logoff=1' class='logoff'>Logoff</a>"
                 hamAddMenus.Controls.Add(New LiteralControl(hamAdditional.ToString))

@@ -211,24 +211,24 @@
         }
 
         function walletAutoEarn(link) {
-            var chkInvest = document.getElementById("chkInvest");
+            var chkInvest = document.getElementById("cboInterest");
             var earnTerms = document.getElementById("hEarnInterestTerms").value;
-            var termsAction = "<div class='w_earnTrmsAction'><a href='javascript:void(0)' onclick='earnTermsAction(1)' class='btn btn-success'>Agree</a><a href='javascript:void(0)' onclick='earnTermsAction(0)' class='btn btn-danger'>Cancel</a></div>";
+            var termsAction = "<div class='w_earnTrmsAction'><a href='javascript:void(0)' onclick='earnTermsAction(1)' class='btn btn-success'>Agree</a><a href='javascript:void(0)' onclick='earnTermsAction(0)' class='btn btn-danger'>Disagree</a></div>";
             if (link) {
                 overlayBoxInnerPopup(earnTerms.replace(/'/g, "\'") + termsAction, "Earn Intrest Terms", true);
             } else {
-                if (chkInvest.checked) {
+                if (chkInvest.value == '1') {
                     overlayBoxInnerPopup(earnTerms.replace(/'/g, "\'") + termsAction, "Earn Intrest Terms", true);
                 }
             }
         }
 
         function earnTermsAction(a) {
-            var chkInvest = document.getElementById("chkInvest");
+            var chkInvest = document.getElementById("cboInterest");
             if (a == 1) {
-                chkInvest.checked = true;
+                chkInvest.value = '1';
             } else {
-                chkInvest.checked = false;
+                chkInvest.value = '0';
             }
             overlayBoxInnerPopupClose();
         }
