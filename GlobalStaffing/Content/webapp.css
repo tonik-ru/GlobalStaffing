@@ -1127,8 +1127,8 @@ a.usrGC_stat:before {left:5px;}
 .w_edit { position: relative; }
 .w_edit svg { width: 22px; height: 22px; margin-left: 3px; display: inline-block; fill: #13171e;}
 
-.dsh_coin { position: relative; display: inline-block; margin: 5px 0 0 8px; font-size: 14px; line-height: 14px; }
-.dsh_coin img { height: 19px; display: inline-block; margin: 0 3px 0 0; position: relative; top: -2px; }
+.dsh_coin { position: relative; display: inline-block; margin: 5px 0 0 8px; font-size: 13px; line-height: 14px; }
+.dsh_coin img { height: 15px; display: inline-block; margin: 0 3px 0 0; position: relative; top: -1px; }
 
 .wallet-content { display: table; width: 100%; padding: 25px 20px; }
 .w_cline {float:left; clear:none; white-space:nowrap;}
