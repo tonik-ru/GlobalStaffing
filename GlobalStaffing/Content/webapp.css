@@ -1008,7 +1008,8 @@ input.depositAmount { border-radius: 0px 45px 45px 0; text-align: center; font-w
 .qrinput_clip_wrp { position:relative; width:100%; display:block;}
 .qrinput_clip_wrp input { display: block; width: 100%; max-width: 100%; outline:none !important; margin-bottom: 15px; overflow: hidden; overflow-y: auto; padding: 13px 40px 13px 15px; background: white; border: 1px solid #ccc; border-radius: 25px; text-align: center; font-weight: 600; }
 .qrinput_clip_wrp a { color:black; position:absolute; top:12px; right:15px;}
-.qrinput_clip_wrp a svg { width:18px; height:18px;}
+.qrinput_clip_wrp a:before { right: 0px; left: auto; top: -7px; transform: none; }
+.qrinput_clip_wrp a svg { width: 18px; height: 18px; }
 
 .dep_wallet_pending { margin: 20px 0; }
 .dep_wallet_pending span { font-size: 14px; line-height: 20px; }
@@ -1131,6 +1132,10 @@ a.usrGC_stat:before {left:5px;}
 .saving .w_type { color: #3dab22; }
 .w_edit { position: relative; }
 .w_edit svg { width: 22px; height: 22px; margin-left: 3px; display: inline-block; fill: #13171e;}
+
+.acc_type_checking, .acc_type_bank, .acc_type_connector, .acc_type_unknown { color: #214ee2; }
+.acc_type_moneymarket { color: #953fe4; }
+.acc_type_saving { color: #3dab22; }
 
 .dsh_coin { position: relative; display: inline-block; margin: 5px 0 0 8px; font-size: 13px; line-height: 14px; }
 .dsh_coin img { height: 15px; display: inline-block; margin: 0 3px 0 0; position: relative; top: -1px; }

@@ -1240,7 +1240,7 @@ function showAddressQR(address, displayname) {
 
     overlayBox.setup({
         content: content,
-        width: 450,
+        width: 400,
         padding: '0px',
         customclass: "editModule shpwAddressQR",
         onOpen: function () {
