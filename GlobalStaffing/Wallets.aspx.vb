@@ -34,6 +34,10 @@ Public Class Wallets
                     Response.Clear()
                     RemoveWallet(Request.Params("id"))
                     Response.End()
+                Case "calcTransferAmount"
+                    Response.Clear()
+                    CalcTransferAmount
+                    Response.End()
             End Select
             If String.IsNullOrEmpty(Request.Params("action")) = False Then
                 Exit Sub
@@ -390,7 +394,10 @@ Public Class Wallets
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Amount:</label><div class='col-sm-9'>")
-        html.Append("<div class='input-group mb-2'><div class='input-group-prepend'><div class='input-group-text'>$</div></div><input type='text' id='txtAmount' name='txtAmount' class='form-control' value='' min='10' step='1'/></div>")
+        html.Append("<div class='input-group mb-2'><div class='input-group-prepend'><div class='input-group-text'>$</div></div><input type='text' id='txtAmount' name='txtAmount' class='form-control' value='' min='10' step='1' onChange='calcTransferAmount()'/></div>")
+        html.Append("</div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Estimated Amount:</label><div class='col-sm-9'>")
+        html.Append("<div class='input-group mb-2'><div class='input-group-prepend' id='divAmount'>")
         html.Append("</div></div>")
 
 
@@ -399,5 +406,26 @@ Public Class Wallets
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
 
+    End Function
+
+    Private Function CalcTransferAmount() As Boolean
+        Try
+            Dim amount As Decimal = Val(Request.Params("txtAmount"))
+            Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Request.Params("cboFrom"))
+            Dim WalletTo As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Request.Params("cboTo"))
+
+            If WalletFrom.CoinCode = WalletTo.CoinCode Then
+                Response.Write(amount)
+            Else
+                Response.Write(amount * 0.99 - 1.6)
+            End If
+            Return True
+        Catch ex As Exception
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(New DataItem With {.ID = "txtAmount", .Value = ex.ToString}))
+            Response.StatusCode = 300
+            Return False
+        End Try
     End Function
 End Class

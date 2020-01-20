@@ -102,6 +102,24 @@
             });
         }
 
+        function calcTransferAmount() {
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=calcTransferAmount",
+                    data: $(document.forms['frmEdit']).serialize(),
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        document.getElementById('divAmount').innerHTML = formatter.format(data);
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var errorData = JSON.parse(data.responseText);
+                        ajaxErrorMulti(errorData, true);
+                    }
+                });
+            });
+        }
 
         /* ON DOC READY */
         document.addEventListener('DOMContentLoaded', (event) => {
