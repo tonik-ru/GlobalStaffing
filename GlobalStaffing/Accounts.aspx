@@ -610,7 +610,7 @@
                         easing: "cubic-bezier(1, 0, 0, 1)",
                         animation: 150,
                         handle: ".app_sort_hndl", 
-                        onSort: function (/**Event*/evt) {
+                        onSort: function () {
                             updateAccSort();
 	                    },
                     });

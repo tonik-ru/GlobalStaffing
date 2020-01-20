@@ -1231,9 +1231,9 @@ function showAddressQR(address, displayname) {
         '   <h2>' + dn +'</h2>' +
         '    <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="/?action=qrimg&wallet=' + address +'" width="205" height="205"/></div>' +
         '        <div class="qrDepoInfo">' +
-        '            <span class="qrDepoInst">Scan the QR-code to deposit the funds or use the address below.</span>' +
-        '            <span class="qrDepoAddressTtl"><b>Payment Address:</b></span>' +
-        '            <input id="divAddress" class="qrDepoAddress" value="' + address + '" readonly onclick="clipBoard(this)" />' +
+        '            <span class="qrDepoInst d-none">Scan the QR-code to deposit the funds or use the address below.</span>' +
+        '            <span class="qrDepoAddressTtl"><b>Wallet Address:</b></span>' +
+        '            <div class="qrinput_clip_wrp"><input id="divAddress" class="qrDepoAddress" value="' + address + '" onclick="selectAll()" readonly /><a href="javascript:void(0)" onclick="copyTextToClipboard(this,\'' + address +'\')"><svg class="icon-files"><use xlink:href="/content/icons/icons.svg#icon-files"></use></svg></a></div>' +
         '    </div>' +
         '</div >' +
         '<div class="editModuleFooter"> <a href="javascript:void(0)" onclick="overlayBoxClose()" class="btn btn-primary">Done</a> </div>';
@@ -1242,7 +1242,7 @@ function showAddressQR(address, displayname) {
         content: content,
         width: 450,
         padding: '0px',
-        customclass: "editModule depo",
+        customclass: "editModule shpwAddressQR",
         onOpen: function () {
             overlayBox.setsize();
         }
@@ -1251,6 +1251,9 @@ function showAddressQR(address, displayname) {
     return false
 }
 
+function selectAll() {
+    document.execCommand("selectall", null, false);
+}
 
 function clipBoard(x) {
     if (!navigator.clipboard) {
