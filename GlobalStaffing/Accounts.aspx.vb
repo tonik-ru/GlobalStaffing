@@ -304,12 +304,13 @@ Public Class Accounts
 
     Private Function BuildWalletRow(R As DataRow, IncludeRow As Boolean) As String
         Dim ExchangeID As ExchangeService.Exchange = Val(R("exchangeID").ToString)
+        Dim url As String = If(R("bankName").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("bankID")
 
         Return _
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class=''>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>" & If(R("bankName").ToString <> "", R("bankName"), "USDC") & "</td>" &
-            "                <td class='nowrap'>" & R("bankID") & "</td>" &
+            "                <td class='nowrap'><a href='" & url & "'>" & R("bankID") & "</a></td>" &
             "                <td class='nowrap'>Profiles: " & R("profileCount").ToString & "<br>Accounts: " & R("accountCount").ToString & "<br>Deposits: " & R("depositCount").ToString & "</td>" &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False,
