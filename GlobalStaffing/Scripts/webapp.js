@@ -1222,10 +1222,14 @@ function switchTabsClick(a) {
     }
 }
 
-function showDepositQr(address) {
+function showAddressQR(address, displayname) {
+    var dn = "Address Information";
+    if (displayname != "") {
+        dn = displayname;
+    }
     var content = '<div class="depoQRPopup" style="padding:30px; margin-bottom:10px;">' +
-        '   <h2>Deposit</h2>' +
-        '    <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="/?action=qrimg" width="205" height="205"/></div>' +
+        '   <h2>' + dn +'</h2>' +
+        '    <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="/?action=qrimg&wallet=' + address +'" width="205" height="205"/></div>' +
         '        <div class="qrDepoInfo">' +
         '            <span class="qrDepoInst">Scan the QR-code to deposit the funds or use the address below.</span>' +
         '            <span class="qrDepoAddressTtl"><b>Payment Address:</b></span>' +
@@ -1246,6 +1250,7 @@ function showDepositQr(address) {
 
     return false
 }
+
 
 function clipBoard(x) {
     if (!navigator.clipboard) {
