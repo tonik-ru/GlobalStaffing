@@ -428,8 +428,8 @@ header .divAvailableFunds a.hdr_depo_icn {display:none; background: none; color:
 header .divAvailableFunds a.hdr_depo_icn:hover { background: #214ee2; border-color: #214ee2; color: white; }
 
 .hdr_userName #WelcomeName {float:left; clear:none; margin-right:3px;}
-.hdr_userName > a, header .hdr_userName > a { float: left; clear: none; margin: 0 0 0 2px; padding: 4px; border-radius: 50%; display: block; color: #8c8bb3; }
-.hdr_userName > a:hover { background: #214ee2; color:white;}
+.hdr_userName > a.userHdr_switch, header .hdr_userName > a.userHdr_switch, .hdr_userName > a.userHdr_logout, header .hdr_userName > a.userHdr_logout { float: left; clear: none; margin: 0 0 0 2px; padding: 4px; border-radius: 50%; display: block; color: #8c8bb3; }
+.hdr_userName > a.userHdr_switch:hover, .hdr_userName > a.userHdr_logout:hover { background: #214ee2; color: white; }
 .hdr_userName > a svg { width: 17px; height: 17px; }
 .hdr_userName > a.userHdr_logout:hover { background: #c13737; color: white; }
 
