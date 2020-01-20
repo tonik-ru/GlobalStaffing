@@ -462,9 +462,10 @@ a.hamTgl_v2:hover { background: #214ee2; }
 .hamTgl_v2 > span:nth-child(3) { transform: rotate(-45deg); top: calc(50% - 2px); }
 .hamM .hdr_user { float:left; clear:none;}
 .hamM .hdr_userName { display:block;}
+.hamM .hdr_userName a { display:none;}
 .hamM .wnusersspn, .hamM a.wnuserslnk { color: white; font-size: 16px; line-height: 16px; }
 .hamM a.wnuserslnk { background: #5452b7; padding: 5px 10px; border-radius: 50px; text-decoration: none !important; display: inline-block; margin-left: 3px; }
-.hamM .divAvailableFunds { font-size: 13px; line-height: 13px; color: #cecee0; margin-top: 6px; display: block; position: relative; }
+.hamM .divAvailableFunds { font-size: 13px; line-height: 13px; color: #cecee0; margin-top: 6px; display: block; position: relative; float:left; clear:both;}
 .hamM .divAvailableFunds a { color: #cecee0; }
 .hamM .divAvailableFunds a.hdr_depo_icn { background: none; color: #cecee0; border: 1px solid #cecee0; border-radius: 50%; width: 18px; height: 18px; margin-left: 5px; display: inline-block; text-align: center; position: relative; top: -1px; }
 .hamM .divAvailableFunds a.hdr_depo_icn:hover { background: #214ee2; border-color: #214ee2; color: white; }
