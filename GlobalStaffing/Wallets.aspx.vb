@@ -160,7 +160,8 @@ Public Class Wallets
         Dim html As New StringBuilder
 
         Dim balance As Decimal = SessionBasket.AvailableFunds(W.Address, W.CoinCode)
-        Dim coin As String = If(W.CoinCode = "USDC", "", " <span style='padding-left:10px'>(" & W.CoinCode & ")</span>")
+        'Dim coin As String = If(W.CoinCode = "USDC", "", " <span class='dsh_coin'>(<img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg' />" & W.CoinCode & ")</span>")
+        Dim coin As String = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/>" & W.CoinCode & "</span>"
         Dim transferLock As String = If(balance > 0, "", " disabled")
         Dim removeLock As String = If(balance < 1, "", " disabled")
         Dim activityURL As String
@@ -214,7 +215,7 @@ Public Class Wallets
             End If
         End If
         If (SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer) AndAlso W.PrivateKeyID <> "" Then
-            html.Append("    <a href='javascript:void(prepareTransfer(this," & W.ID & "))' class='gs_cm_item" & transferLock & "'>Transfer Balance</a>")
+            html.Append("    <a href='javascript:void(prepareTransfer(this," & W.ID & "))' class='gs_cm_item" & transferLock & "'>Transfer Funds</a>")
         End If
         If W.PrivateKeyID <> "" Then
             html.Append("    <a href='/Transactions?w=" & W.Address & "' class='gs_cm_item'>Account Activity</a>")

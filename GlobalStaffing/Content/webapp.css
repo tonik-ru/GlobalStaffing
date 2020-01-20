@@ -874,6 +874,7 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .newAccTypeBox a:hover { border-color: #91b99a; font-weight:600; }
 .newAccTypeBox a svg { display: table; margin: 5px auto 15px; fill: #9da1ca; width: 30px; height: 30px; }
 .newAccTypeBox { margin-top:10px; display:table; width:100%;}
+
 /* exchange */
 .exchangeModWrp { position: relative; display: flex; width: 100%; }
 .row.scheduleBoxWrp.exchange { margin-bottom: 70px; }
@@ -1123,16 +1124,19 @@ a.usrGC_stat:before {left:5px;}
 .w_edit { position: relative; }
 .w_edit svg { width: 22px; height: 22px; margin-left: 3px; display: inline-block; fill: #13171e;}
 
+.dsh_coin { position: relative; display: inline-block; margin: 5px 0 0 8px; font-size: 14px; line-height: 14px; }
+.dsh_coin img { height: 19px; display: inline-block; margin: 0 3px 0 0; position: relative; top: -2px; }
+
 .wallet-content { display: table; width: 100%; padding: 25px 20px; }
-.w_cline {float:left; clear:none; }
+.w_cline {float:left; clear:none; white-space:nowrap;}
 .w_cline.cb {clear:both;}
-.w_cline .w_c_curr { font-size: 24px; line-height: 23px; margin-bottom: 5px; }
+.w_cline .w_c_curr { font-size: 22px; line-height: 23px; margin-bottom: 5px; }
 .w_cline > span.muted {font-size:11px;}
 .w_cline .w_c_blncSml { font-size: 18px; line-height: 23px; margin-bottom: 5px; }
 .w_tr_lnk { display: block; font-size: 14px; line-height: 14px; margin: 12px 12px; color: #13171e; text-decoration:none !important; }
 .w_tr_lnk svg { width: 16px; height: 16px; margin-right:3px; }
 .w_top_right .gsContextMenu { margin-left: 15px; }
-.w_c_bl { display: table-cell; width: 35%; vertical-align: top; }
+.w_c_bl { display: table-cell; width: 41%; vertical-align: top; }
 .w_c_bl .w_cline:nth-child(2n) {margin-top:7px;}
 .w_c_br { display: table-cell; width: 65%; vertical-align: top; }
 .w_c_br .w_cline { width:33.333%;  }
