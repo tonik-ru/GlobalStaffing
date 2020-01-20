@@ -626,8 +626,19 @@
             });
 
             /* call ajax here... */
-            alert("IDs order: " + ids.join(","));
-
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "/?action=sort&ids=" + ids.join(","),
+                    data: "",
+                    success: function (data) {
+                        //console.log(data)
+                    },
+                    error: function (data) {
+                        //console.log(data)
+                    }
+                });
+            });
         }
 
         head.ready(["jquery"], function () {
