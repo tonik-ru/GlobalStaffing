@@ -137,6 +137,7 @@ Public Class Accounts
                 html.Append(
                         "    <Table id='appsTable' Class=""cell-valignMiddle"">" &
                         "        <thead>" &
+                        "           <th Class=""d-none d-sm-table-cell"" style='width:20px;'>Sort</th>" &
                         "            <th Class=""d-none d-sm-table-cell"" style='width:40%;'>Name</th>" &
                         "            <th Class=""d-none d-sm-table-cell"">Type</th>" &
                         "            <th Class=""d-none d-sm-table-cell"">Transfers</th>" &
@@ -235,7 +236,8 @@ Public Class Accounts
                 balances = "activated"
         End Select
         Return _
-            If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
+            If(IncludeRow, "<tr Class=""gridRow"" data-id='" & A.ID & "'  onclick=""gridToggleRow(this)"">", "") &
+            "                <td class='nowrap text-center'><div class='app_sort_hndl'><svg class='icon-braille'><use xlink:href='/content/icons/icons.svg#icon-braille'></use></svg></div></td>" &
             "                <td class='nowrap'>" & A.DisplayName & "</td>" &
             "                <td class='nowrap'>" & A.TypeName & "</td>" &
             "                <td class='nowrap'>" & If(A.IsTransferAllowed, "allowed", "restricted") & "</td>" &

@@ -103,6 +103,7 @@
                         if (type == 1) {
                             document.getElementById("divResultAccounts").innerHTML = data;
                             document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
+                            sortAccounts();
                         } else if (type == 2) {
                             document.getElementById("divResultApps").innerHTML = data;
                             document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
@@ -601,6 +602,33 @@
             });
         }
 
+        function sortAccounts() {
+            head.load({ jquery: "Scripts/Sortable.min.js" }, function () {
+                var el = document.querySelector("#appsTable tbody");
+                if (el) {
+                    var sortable = Sortable.create(el, {
+                        easing: "cubic-bezier(1, 0, 0, 1)",
+                        animation: 150,
+                        handle: ".app_sort_hndl", 
+                        onSort: function (/**Event*/evt) {
+                            updateAccSort();
+	                    },
+                    });
+                }
+            });
+        }
+
+        function updateAccSort() {
+            var ele = document.querySelector("#appsTable tbody");
+            var ids = [];
+            ele.querySelectorAll("tr").forEach(function (el) {
+                ids.push(el.getAttribute("data-id"));
+            });
+
+            /* call ajax here... */
+            alert("IDs order: " + ids.join(","));
+
+        }
 
         head.ready(["jquery"], function () {
             $(document).ready(function () {

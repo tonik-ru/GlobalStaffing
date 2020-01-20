@@ -875,6 +875,9 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .newAccTypeBox a svg { display: table; margin: 5px auto 15px; fill: #9da1ca; width: 30px; height: 30px; }
 .newAccTypeBox { margin-top:10px; display:table; width:100%;}
 
+.app_sort_hndl { display: block; width: 29px; height: 20px; cursor: move; cursor: -webkit-grabbing; }
+.app_sort_hndl svg { width: 12px; height: 12px; fill: #989898; margin-top:3px;}
+
 /* exchange */
 .exchangeModWrp { position: relative; display: flex; width: 100%; }
 .row.scheduleBoxWrp.exchange { margin-bottom: 70px; }
