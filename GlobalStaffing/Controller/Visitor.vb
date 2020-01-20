@@ -201,7 +201,8 @@ Public Class Visitor
                             .PlaidID = Val(rr("plaidID").ToString),
                             .Favorite = Common.ConvertBoolean(rr("favorite")),
                             .CheckBalance = Common.ConvertBoolean(rr("checkBalance")),
-                            .BalanceLastCheckDt = Common.ConvertDate(rr("balanceLastCheckDt"))
+                            .BalanceLastCheckDt = Common.ConvertDate(rr("balanceLastCheckDt")),
+                            .DisplayOrder = Common.ConvertInteger(rr("displayOrder"))
                          })
                     Next
                     C.Accounts.Sort()

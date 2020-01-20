@@ -13,7 +13,9 @@ Public Class SiteMaster
     Public AllowDepositSchedule As Boolean = False
     Public AllowRecipient As Boolean = False
     Public AllowProfiles As Boolean = False
-
+    Public AllowSwitch As Boolean = False
+    Public AllowUsers As Boolean = False
+    Public AllowCustomerProfile As Boolean = False
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
@@ -118,8 +120,12 @@ Public Class SiteMaster
                 AllowDepositSchedule = U.SuperUser OrElse UP.AllowDepositSchedule
                 AllowRecipient = U.SuperUser OrElse UP.AllowRecipient
                 AllowProfiles = U.SuperUser OrElse UP.AllowProfiles
+                AllowUsers = SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission?.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser
+                AllowCustomerProfile = SessionBasket.CurrentVisitor.User?.SuperUser
             End If
-
+            If SessionBasket.CurrentVisitor?.Customers IsNot Nothing Then
+                AllowSwitch = SessionBasket.CurrentVisitor?.Customers.Count > 1
+            End If
 
             Dim myBrowserCaps As System.Web.HttpBrowserCapabilities = Request.Browser
             isMobile = myBrowserCaps.IsMobileDevice

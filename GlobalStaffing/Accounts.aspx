@@ -635,7 +635,8 @@
                         //console.log(data)
                     },
                     error: function (data) {
-                        //console.log(data)
+                        var errorData = JSON.parse(data.responseText);
+                        ajaxErrorSingle(errorData, true);
                     }
                 });
             });

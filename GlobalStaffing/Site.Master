@@ -231,11 +231,11 @@
                             <div class="nav_item">
                                 <a href="javascript:void(0)">Settings <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
-                                    <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Profile</a>
-                                    <a class="dropdown-item" href="/Users">User Permissions</a>
-                                    <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'sec')">Security</a>
+                                    <%If AllowCustomerProfile Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Profile</a><%End if%>
+                                    <%If AllowUsers Then %><a class="dropdown-item" href="/Users">User Permissions</a><%End if%>
+                                    <%If AllowUsers Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'sec')">Security</a><%End if%>
                                     <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'qb')">QuickBooks</a>
-                                    <a class="dropdown-item" href="/?switchcompany=1">Switch Account</a>
+                                    <%If AllowSwitch Then %><a class="dropdown-item" href="/?switchcompany=1">Switch Account</a><%End if%>
                                 </div>
                             </div>
                         </nav>
@@ -322,9 +322,6 @@
                                 <%If AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '4')">Wallets</a><%End if%>
                                 <%If AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '2')">Apps</a><%End if%>
                                 <%If AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '3')">Banks</a><%End if%>
-                                <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Profile</a>
-                                <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'sec')">Security</a>
-                                <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'qb')">QuickBooks</a>
                             </div>
                         </div>
                         <%If AllowProfiles AndAlso AllowTransfer Then %>
@@ -335,11 +332,11 @@
                         <div class="hm_mP">
                             <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)">Settings</a>
                             <div class="hm_mC animated animated-fast slideInDown">
-                                <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Profile</a>
-                                <a class="force_nosub" href="/Users">User Permissions</a>
-                                <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'sec')">Security</a>
+                                <%If AllowCustomerProfile Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Profile</a><%end if%>
+                                <%If AllowUsers Then %><a class="force_nosub" href="/Users">User Permissions</a><%End if%>
+                                <%If AllowUsers Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'sec')">Security</a><%End if%>
                                 <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'qb')">QuickBooks</a>
-                                <a class="force_nosub" href="/?switchcompany=1">Switch Account</a>
+                                <%If AllowSwitch Then %><a class="force_nosub" href="/?switchcompany=1">Switch Account</a><%End if%>
                             </div>
                         </div>
                         <%If AllowProfiles AndAlso AllowTransfer Then %>

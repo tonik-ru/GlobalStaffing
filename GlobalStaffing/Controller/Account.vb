@@ -17,6 +17,7 @@ Public Class Account
     Public Property Favorite As Boolean
     Public Property CheckBalance As Boolean
     Public Property BalanceLastCheckDt As DateTime
+    Public Property DisplayOrder As Integer
 
     Public ReadOnly Property TypeName As String
         Get
@@ -53,7 +54,11 @@ Public Class Account
     End Function
 
     Public Function CompareTo(other As Account) As Integer Implements IComparable(Of Account).CompareTo
-        If Me.Type = eAccountType.IncomeWallet AndAlso other.Type <> eAccountType.IncomeWallet Then
+        If Me.DisplayOrder > 0 AndAlso Me.DisplayOrder < other.DisplayOrder Then
+            Return -1
+        ElseIf other.DisplayOrder > 0 AndAlso Me.DisplayOrder > other.DisplayOrder Then
+            Return 1
+        ElseIf Me.Type = eAccountType.IncomeWallet AndAlso other.Type <> eAccountType.IncomeWallet Then
             Return -1
         ElseIf Me.Type <> eAccountType.IncomeWallet AndAlso other.Type = eAccountType.IncomeWallet Then
             Return 1
