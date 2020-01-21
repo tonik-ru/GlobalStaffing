@@ -30,6 +30,7 @@ function overlayBoxClose() {
     }, 200);
 
     $(window).unbind("resize.overlayBoxResizing");
+    $(window).unbind("scroll.mobileSleek");
     $("html").removeClass("oBoxMobile");
 
     if (typeof overGallerySlider != "undefined") {
@@ -299,6 +300,7 @@ var overlayBox = {
             }
 
             $(window).unbind("resize.overlayBoxResizing");
+            $(window).unbind("scroll.mobileSleek");
             $("html").removeClass("oBoxMobile");
 
             if (typeof overGallerySlider != "undefined") {
@@ -339,13 +341,13 @@ var overlayBox = {
                 }
 
                 /* If OverlayBox is smaller than Window */
-                if (WW <= 767) {
+                if (WW <= 767 && !settings.mobileSleek ) {
                     /* if mobile */
                     $("html").addClass("oBoxMobile");
                     $('.OverlayBoxWrapper').css({ "width": "100%", "height": "100%" });
                     $('.OverlayBoxWrapperInner, .OverlayBox').css({ "height": "100%" });
 
-                } else { /* if desktop */
+                } else { /* if desktop or MOBILE AND SLEEKMOBILE TRUE*/
                     $("html").removeClass("oBoxMobile");
                     $('.OverlayBoxWrapper').css({ "width": contentWidth, "height": "auto" });
                     if (WH > (contentHeight + 50)) {
@@ -361,6 +363,7 @@ var overlayBox = {
                             }
                         }
                     } else {
+                        /* popup bigger than screen */
                         $('.OverlayBoxWrapper').width(setWidth);
                         if (settings.height == null) {
                             $('.OverlayBoxWrapper').css({ "position": "absolute", "top": $(window).scrollTop() + 40, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
@@ -373,7 +376,15 @@ var overlayBox = {
                                 $('.OverlayBoxWrapperInner, .OverlayBox').height(contentHeight);
                             }
                         }
-
+                        if (WW <= 767) {
+                            $('.OverlayBoxWrapper').css({ "marginBottom": "40px" });
+                        }
+                        var scrollTop = $(window).scrollTop();
+                        $(window).bind("scroll.mobileSleek", function () {
+                            if ($(window).scrollTop() < scrollTop) {
+                                $(window).scrollTop(scrollTop);
+                            }
+                        });
                     }
                 }
             }
@@ -436,7 +447,6 @@ var overlayBox = {
                     }
                     /* If content is NOT image only - html, span, text, etc - specific resize */
                     else {
-
                         if ((contentWidth + 50) < WW) {
                             $('.OverlayBoxWrapper').width(contentWidth);
                             $('.OverlayBoxWrapper').css({ "left": (WW / 2) - (contentWidth / 2) });

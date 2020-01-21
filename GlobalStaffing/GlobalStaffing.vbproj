@@ -221,6 +221,8 @@
     <None Include="Connected Services\ExchangeService\item1.disco" />
     <Content Include="Contact.aspx" />
     <Content Include="Content\animate.css" />
+    <Content Include="Content\icons\app\2fa-icon.svg" />
+    <Content Include="Content\icons\app\confirmation.svg" />
     <Content Include="Content\icons\arrow-down-white.svg" />
     <Content Include="Content\icons\arrow-down.svg" />
     <Content Include="Content\icons\check-black.svg" />

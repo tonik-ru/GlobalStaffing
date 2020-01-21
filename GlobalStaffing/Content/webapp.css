@@ -153,7 +153,6 @@ svg.text-danger { fill: #dc3545 !important; }
 svg.text-success { fill: #28a745 !important; }
 svg.text-warning { fill: #ffc107 !important; }
 
-
 .muted { color: #767c8c; }
 .muted > a { color: #767c8c; }
 span.smaller {font-size:12px;}
@@ -161,6 +160,9 @@ span.smaller > a { font-size: 12px; }
 td > span.muted.smaller { display: inline-block; background: #efefef; color: #525252; padding: 0.25em 0.4em; font-size: 80%; font-weight: 600; line-height: 1; text-align: center; white-space: nowrap; vertical-align: baseline; border-radius: 0.25rem; }
 
 .nowrap { white-space: nowrap; }
+
+.border-round { border-radius:50px;}
+input.fancy, input.form-control.fancy { padding: 13px; height: 50px; font-size: 17px; font-weight: 600; width: auto; line-height: 16px; border: none; box-shadow: 0 7px 18px rgba(11,41,75,0.16); color: black; }
 
 .row.tight { margin-left: -5px; margin-right: -5px; }
 .row.tight > .col { padding-left: 5px; padding-right: 5px; }
@@ -564,7 +566,7 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 .missingDataMessage span.messageTitle { display: block; width: 100%; text-align: center; font-size: 38px; line-height: 38px; font-weight: 600; margin-bottom: 30px; }
 .missingDataMessage span.messageText{ display: block; width: 100%; text-align: center; font-size: 19px; line-height: 30px; font-weight: 400; margin-bottom: 30px; }
 
-/* TRANSFER SCREEN PAY invoice editor */
+/* PAY BILL - TRANSFER SCREEN PAY invoice editor */
 .divTransWrp { position: relative; margin-top: -10px; }
 .paySteps { position:relative; margin-top:-10px;}
 .payStepLnk { display: block; float: left; clear: none; font-size:18px; line-height:18px; color:#13171E; font-weight:600; text-decoration:none !important; padding:16px 0 16px 50px; margin-right:25px; position:relative;}
@@ -725,6 +727,20 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 .payeeTogSrch { position: absolute; top: 13px; right: 15px; display: block; background: #efefef; padding: 2px 3px; border-radius: 50%; width: 30px; text-align: center; height: 30px; }
 .payeeTogSrch:hover { background: #dedede; }
 .payeeTogSrch svg { width: 17px; height: 17px; fill: #4c5158; }
+
+/*pay bill 2fa confirmation*/
+.payBill_confirm .editModuleBody > img { width: 50px; height: 50px; text-align: center; float: none; margin: 0 auto 20px auto; display: block; }
+.payBill_confirm .editModuleBody h2 { font-size:29px; line-height:33px; text-align:center; margin-bottom:20px; display:block;}
+.payBill_confirm .editModuleBody p { display:block; font-size:15px; line-height:24px; margin-bottom:20px; display:block;}
+.payeeInfo_cp { display:table; width:100%;}
+.payeeInfo_cp .payeeInfo_lbl { display: block; color: #A4AAB4; font-size: 13px; line-height: 13px; text-align: center; margin: 10px 0 10px; }
+.payeeInfo_cp .payeeInfo_lbl.scnd { margin-top: 25px; }
+.payeeInfo_cp .payeeInfo_w { display: block; color: #13171E; font-size: 18px; line-height: 24px; text-align: center; font-weight: 600; margin-bottom: 3px; }
+.payeeInfo_cp .payeeInfo_wn { display: block; color: #13171E; font-size: 16px; line-height: 25px; text-align: center;}
+.payeeInfo_cp .payeeInfo_wd { display: block; color: #13171E; font-size: 13px; line-height: 19px; text-align: center; }
+.payeeInfo_cp .payeeInfo_a { display: block; color: #13171E; font-size: 27px; line-height: 27px; text-align: center; font-weight: bold; }
+.payBill_confirm.successful .editModuleFooter.widget a.btn { min-width: 240px;}
+.paybill-close { color: #13171E; text-decoration:underline;}
 /* transactions*/
 .scheduleBoxWrp { max-width: 700px; }
 .trans_results { margin: 20px 0; }
@@ -920,6 +936,7 @@ html.oBoxMobile .OverlayBox { overflow-y: auto; -webkit-overflow-scrolling: touc
 html.oBoxMobile .OverlayBoxWrapper { position: fixed !important; }
 .OverlayBox { display: block; width: 100%; position: relative; overflow: hidden; }
 html.mobile .OverlayBox { max-height: 100%; height: 100vh; }
+html.mobile body.mobileSleek .OverlayBox { height:auto;}
 .OverlayBoxWrapper.full .OverlayBox { text-align: center; height: 100%; width: 100% !important; }
 .OverlayBoxWrapper.full .OverlayBox .ModalBoxContent { margin-left: auto; margin-right: auto; width: 100% !important; height: 100%; }
 .OverlayBoxClose { cursor: pointer; position: absolute; right: -10px; top: -40px; width: 40px; height: 40px; z-index: 1001; text-align: center; }
@@ -931,6 +948,8 @@ html.mobile .OverlayBox { max-height: 100%; height: 100vh; }
 .OverlayBoxWrapper.full.popupSearchModule .OverlayBoxClose { top: 30px; height: 60px; right: 30px; border-radius: 5px; }
 .OverlayBoxWrapper.cssbg .OverlayBox { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; }
 .OverlayBoxWrapper.cssbg .overlayCSSBG { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; }
+
+body.mobileSleek .overlayBoxTitle { display:none;}
 
 .OverlayBox iframe { border: none; width: 100%; height: 100%; }
 .OverlayBox iframe body { width: 100%; height: 100%; }
@@ -962,16 +981,22 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 .OverlayBox form .dynamicContentLoader { margin-bottom: 7px; }
 
 .editModuleFooter { text-align: center; }
-.editModuleFooter a { font-size: 14px; padding: 10px 20px; background: none; color: #13171E; border: 2px solid black !important; font-weight: 600; }
+.editModuleFooter a.btn { font-size: 14px; padding: 10px 20px; background: none; color: #13171E; border: 2px solid black !important; font-weight: 600; }
+.editModuleFooter.widget a.btn { display: table; margin: 0 auto 10px auto; width: auto; min-width: 130px; border-radius: 50px; }
+.editModuleFooter.widget a.btn:last-of-type { margin-bottom: 0; }
 .editModuleFooter a.btn-primary { border-color: #214ee2 !important; color: #214ee2; }
 .editModuleFooter a.btn-primary:hover { color: white; }
+.editModuleFooter.widget a.btn-primary { background: #214ee2; color:white; }
+.editModuleFooter.widget a.btn-primary:hover { background: #1335a2; }
 .editModuleFooter a.btn-danger { color: black; }
 .editModuleFooter a.btn-danger:hover, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled):active, .editModuleFooter a.btn-danger:not(:disabled):not(.disabled).active { color: white; background: black; }
 .editModuleFooter a.btn-danger.danger {background:#dc3545; color:white; border-color:#dc3545 !important;}
 .editModuleFooter a.btn-danger.danger:hover {background:#c82333; border-color:#c82333 !important;}
+.editModuleFooter.widget a.btn-danger { background:white; border-color:white !important;}
+.editModuleFooter.widget a.btn-danger:hover { background:black; color:white; border-color:black !important;}
 
 /* overlaybox data table*/
-.OverlayBox table.dTable {width:100%; font-size:14px;}
+.OverlayBox table.dTable { width: 100%; font-size: 14px; }
 .OverlayBox table.dTable th {padding: 15px 8px;background: #F5F5F5;color: #13171E;}
 .OverlayBox table.dTable th:first-of-type { padding-left: 20px;}
 .OverlayBox table.dTable tr td:first-of-type { padding-left: 20px; }
@@ -1232,7 +1257,10 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
 
 
     /* OVERLAYBOX MOBILE SPECIAL */
-    .OverlayBoxWrapper { width: 100% !important; height: 100% !important; top: 0 !important; left: 0 !important; padding: 60px 20px 20px 20px; border-radius: 0; }
+    .OverlayBoxWrapper { width: 100% !important; height: 100% !important; left: 0 !important; padding: 60px 20px 20px 20px; border-radius: 0; }
+    body:not(.mobileSleek).OverlayBoxWrapper { top: 0 !important; }
+    body.mobileSleek .OverlayBoxWrapper { padding:0; border-radius:5px;}
+
     .OverlayBoxWrapper.iZoom { padding: 0 !important; }
     .OverlayBoxWrapper.popupSearchModule { padding: 0; }
     .OverlayBoxWrapper .OverlayBoxClose { top: 10px !important; right: 10px !important; border-radius: 50%; }
@@ -1240,6 +1268,7 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
     .OverlayBoxWrapper.popupSearchModule .OverlayBoxClose { top: 26px !important; right: 30px !important; }
     .OverlayBoxWrapper .swiper-container { border: none; }
     .OverlayBox { padding: 0 10px !important; }
+    body.mobileSleek .OverlayBox { padding:0 !important;}
     /* removes dynamic added padding on mobile to match better with content and title */
     .OverlayBoxWrapper.iZoom .OverlayBox { padding: 0 !important; }
     /* product image zoom case*/
@@ -1266,6 +1295,11 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
     .mobSortView { padding: 30px 15px; }
     .mobSortView a { text-align: center; color: #0654ba; padding: 13px 0; }
     .mobSortView a.active { font-weight: bold; }
+
+    /* mobile sleek */
+    body.mobileSleek .OverlayBoxWrapper { width: 90% !important; height: auto !important; left: 5% !important; }
+    body.mobileSleek .editModuleBody { padding:30px 40px 30px 40px;}
+    body.mobileSleek .editModuleFooter { background: #f3f3f3; padding: 30px 40px; margin-top:0; display: block; float: left; clear: both; width: 100%; border-bottom-left-radius: 5px; border-bottom-right-radius: 5px; }
 
     /* overlaybox effects */
     body.obFx-pop { background: #EEEEEE; transition: background 0.2s ease; }
@@ -1341,6 +1375,8 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
     /* EDIT MODULE GENERAL OVERLAYBOX POPUP - REUSING */
     .editModule .overlayBoxTitle { padding: 20px 40px !important; }
     .editModuleBody { display: table; width: 100%; padding: 0 40px 20px 40px; margin-bottom: 20px; }
+    /*widget example: pay bill 2fa confirmation popup*/
+    .editModuleBody.widget { padding: 30px 40px 15px 40px; }
     .OverlayBoxWrapper.gridEdit .col-form-label { white-space: nowrap; font-size: 13px; line-height: 22px; letter-spacing: -0.2px; }
     .OverlayBoxWrapper.gridEdit .form-check { padding: 9px 0 0 2px; }
     
@@ -1349,6 +1385,7 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
     .editModuleBody .input-group-prepend { height: 36px; position: relative; left: 4px; }
     .editModuleBody .input-group-text {background:white;}
     .editModuleFooter { background: #f3f3f3; padding: 20px 40px; display: block; float: left; clear: both; width: 100%; border-bottom-left-radius:5px; border-bottom-right-radius:5px; }
+    .editModuleFooter.widget { padding:30px 40px;}
 }
 /* ==========================================================================
    END DESKTOP AND TABLETS ONLY

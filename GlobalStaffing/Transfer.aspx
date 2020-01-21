@@ -478,17 +478,27 @@
         }
 
         function show2fa() {
-            content = "<div class='editModuleBody'>" +
-                  "<form name='frm2fa' id='frm2fa'>" +
-                  "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Enter Token:</label><div class='col-sm-8'><input type='text' id='txtCode' name='txtCode' class='form-control' placeholder='Enter Code...' value=''/></div></div>" +
-                    "</form>" +
-                  "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='authonticate2fa()' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+            content = "<div class='editModuleBody widget text-center'>" +
+                "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />" +
+                "<h2>Two-Factor Authentication</h2>" +
+                "<p>Please enter your token key.</p>" +
+                //"<img src='https://c8.alamy.com/comp/HYCD9M/brick-built-tall-chimney-connected-to-water-pumps-and-boilers-in-a-HYCD9M.jpg' style='height:1000px;' />" +
+                "<form name='frm2fa' id='frm2fa'>" +
+                    "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token...' value=''/>" +
+                "</form>" +
+                  "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='authonticate2fa()' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
 
             overlayBox.setup({
                 content: content,
-                width: 600,
-                customclass: "editModule passChange",
-                title: "Two Factor Authentication"
+                width: 350,
+                customclass: "payBill_confirm",
+                title: "",
+                modal: true,
+                hideX: true,
+                mobileSleek: true,
+                onOpen: function () {
+                    document.getElementById("txtCode").focus();  
+                }
             });
         }
 
@@ -522,16 +532,8 @@
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        var content = "<div class='editModuleBody'>Transfer initiated successfully.</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary'>OK</a> </div>"
-                        overlayBox.setup({
-                            content: content,
-                            width: 600,
-                            customclass: "editModule saved",
-                            title: "Success",
-                            onClose: function () {
-                                window.location.href = "/Transfer";
-                            }
-                        });
+                        console.log(JSON.parse(data))
+                        paymentConfirmation(data);
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -539,6 +541,39 @@
                         ajaxErrorMulti(errorData, true);
                     }
                 });
+            });
+        }
+
+        function paymentConfirmation(data) {
+            data = '[{"wallet":"wallet address","walletname":"wallet name", "walletdesc":"wallet description", "amount":"$9999.99"}]';
+
+            var d = JSON.parse(data);
+            content = "<div class='editModuleBody widget text-center'>" +
+                "<img src='/Content/icons/app/confirmation.svg' class='payBill-confirm-icon' />" +
+                "<h2>Payment Successful</h2>" +
+                "<div class='payeeInfo_cp'>" +
+                "   <span class='payeeInfo_lbl'>Payee Information</span>" +
+                "   <span class='payeeInfo_w'>" + d[0].wallet + "</span>" +
+                "   <span class='payeeInfo_wn'>" + d[0].walletname + "</span>";
+                if (d[0].walletdesc != "") {
+                    content += "   <span class='payeeInfo_wd'>" + d[0].walletdesc + "</span>";
+                }
+                content += "   <span class='payeeInfo_lbl scnd'>Total Amount</span>" +
+                "   <span class='payeeInfo_a'>" + d[0].amount + "</span>" +
+                "</div>" +
+                "</div><div class='editModuleFooter widget'> <a href='/Transfer' class='btn btn-primary'>Make Another Payment</a> <a href='Transactions?w=0x1c68d60aDbC139d2E3e6BC7557885305F0dfBf57' class='btn btn-danger'>Account Activity</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='paybill-close'>Close</a> </div>";
+
+            overlayBox.setup({
+                content: content,
+                width: 400,
+                customclass: "payBill_confirm successful",
+                title: "",
+                modal: true,
+                hideX: true,
+                mobileSleek: true,
+                onOpen: function () {
+                    
+                }
             });
         }
 

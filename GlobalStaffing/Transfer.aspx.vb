@@ -624,7 +624,11 @@ Public Class Transfer
         If errors.Count = 0 Then
             SessionBasket.PendingTransfer = Nothing
             SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, "USDC")
+            'Dim js As New JavaScriptSerializer()
+            Dim data As String = "[{""wallet"":""wallet address"",""walletname"":""wallet name"", ""walletdesc"":""wallet description"", ""amount"":""$9999.99""}]"
             Response.Clear()
+            'Response.Write(js.Serialize(data))
+            Response.Write(data)
             Return True
         Else
             Response.Clear()
