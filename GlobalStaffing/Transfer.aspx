@@ -545,7 +545,7 @@
         }
 
         function paymentConfirmation(data) {
-            data = '[{"wallet":"wallet address","walletname":"wallet name", "walletdesc":"wallet description", "amount":"$9999.99"}]';
+            //data = '[{"wallet":"wallet address","walletname":"wallet name", "walletdesc":"wallet description", "amount":"$9999.99"}]';
 
             var d = JSON.parse(data);
             content = "<div class='editModuleBody widget text-center'>" +
@@ -553,13 +553,13 @@
                 "<h2>Payment Successful</h2>" +
                 "<div class='payeeInfo_cp'>" +
                 "   <span class='payeeInfo_lbl'>Payee Information</span>" +
-                "   <span class='payeeInfo_w'>" + d[0].wallet + "</span>" +
-                "   <span class='payeeInfo_wn'>" + d[0].walletname + "</span>";
-                if (d[0].walletdesc != "") {
-                    content += "   <span class='payeeInfo_wd'>" + d[0].walletdesc + "</span>";
+                "   <span class='payeeInfo_w'>" + d.wallet + "</span>" +
+                "   <span class='payeeInfo_wn'>" + d.walletname + "</span>";
+                if (d.walletdesc != "") {
+                    content += "   <span class='payeeInfo_wd'>" + d.walletdesc + "</span>";
                 }
                 content += "   <span class='payeeInfo_lbl scnd'>Total Amount</span>" +
-                "   <span class='payeeInfo_a'>" + d[0].amount + "</span>" +
+                "   <span class='payeeInfo_a'>" + d.amount + "</span>" +
                 "</div>" +
                 "</div><div class='editModuleFooter widget'> <a href='/Transfer' class='btn btn-primary'>Make Another Payment</a> <a href='Transactions?w=0x1c68d60aDbC139d2E3e6BC7557885305F0dfBf57' class='btn btn-danger'>Account Activity</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='paybill-close'>Close</a> </div>";
 

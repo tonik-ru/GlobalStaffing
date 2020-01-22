@@ -213,9 +213,9 @@ Public Class Transfer
             errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Profile Is required Is required"})
         Else
             Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
-            If Profile("type") <> 1 AndAlso SessionBasket.Visitor.ActiveCustomer.ExchangeApiKey = "" AndAlso Common.ConvertBoolean(Profile("useIntermediate")) = False Then
-                errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Exchange API key Is required or special transfer must be activated"})
-            End If
+            'If Profile("type") <> 1 AndAlso SessionBasket.Visitor.ActiveCustomer.ExchangeApiKey = "" AndAlso Common.ConvertBoolean(Profile("useIntermediate")) = False Then
+            '    errors.Add(New DataItem With {.ID = FindKey("cboProfile"), .Value = "Exchange API key Is required or special transfer must be activated"})
+            'End If
 
             If T.DestinationWallet <> "123" AndAlso Profile("type") <> 4 AndAlso Common.isValidCoinAddress(Profile("toCoinCode"), T.DestinationWallet) = False Then
                 errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Destination Wallet is not valid"})
@@ -545,6 +545,7 @@ Public Class Transfer
     Private Function Initiate()
         Dim errors As New List(Of DataItem)
         Dim T As NewTransfer = SessionBasket.PendingTransfer
+        Dim Profile As DataRow = Nothing
 
         If T Is Nothing Then
             errors.Add(New DataItem With {.ID = "", .Value = "Time expired.  Please try again"})
@@ -555,7 +556,7 @@ Public Class Transfer
             Dim DT As DataTable
             Dim params As List(Of SqlParameter)
 
-            Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
+            Profile = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
 
             If T.FrequencyID > 0 Then
                 'create schedule
@@ -624,11 +625,13 @@ Public Class Transfer
         If errors.Count = 0 Then
             SessionBasket.PendingTransfer = Nothing
             SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, "USDC")
-            'Dim js As New JavaScriptSerializer()
-            Dim data As String = "[{""wallet"":""wallet address"",""walletname"":""wallet name"", ""walletdesc"":""wallet description"", ""amount"":""$9999.99""}]"
+
+            'Dim data As String = "[{""wallet"":""" & T.DestinationWallet & """,""walletname"":""" & Profile("name").ToString & """, ""walletdesc"":""" & Left(Profile("description").ToString, 25) & """, ""amount"":""" & FormatCurrency(T.Amount) & """}]"
+            Dim out As New Confirmation With {.wallet = T.DestinationWallet, .walletname = Profile("name").ToString, .walletdesc = Left(Profile("description").ToString, 25), .amount = FormatCurrency(T.Amount)}
+            Dim js As New JavaScriptSerializer()
             Response.Clear()
-            'Response.Write(js.Serialize(data))
-            Response.Write(data)
+            Response.Write(js.Serialize(out))
+            'Response.Write(data)
             Return True
         Else
             Response.Clear()
@@ -639,6 +642,14 @@ Public Class Transfer
             Return False
         End If
     End Function
+
+    <Serializable>
+    Private Class Confirmation
+        Public Property wallet As String
+        Public Property walletname As String
+        Public Property walletdesc As String
+        Public Property amount As String
+    End Class
 
     Private Sub Transfer_Init(sender As Object, e As EventArgs) Handles Me.Init
         Try
