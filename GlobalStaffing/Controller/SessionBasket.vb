@@ -1861,8 +1861,14 @@ Public Class SessionBasket
     Public Shared Function GetTransferFee(ProfileID As Integer, speed As Integer) As Dictionary(Of String, Decimal)
         Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & ProfileID)(0)
         Dim output As New Dictionary(Of String, Decimal)
+        Dim type As Integer = Profile("type")
 
-        Select Case Profile("type")
+        'swithc wallet to binance if paying out not USDC
+        If type = 1 AndAlso Profile("toCoinCode") <> "USDC" Then
+            type = 2 'binance/wallet
+        End If
+
+        Select Case type
             Case 1, 5  'wallet to wallet   or wallet / withdrawal
                 output.Item("ExchangeFee") = 0 + (speed * 0.5)
                 Dim gasPrice As Decimal = Math.Floor(SessionBasket.RecommendedGasPrice * 100) / 100

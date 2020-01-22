@@ -455,7 +455,10 @@ Public Class Accounts
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Earn Interest:</label>")
             html.Append("<div class='col-sm-9'>")
             'html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkInvest' onChange='walletAutoEarn()' name='chkInvest' value='1'" & If(W.AutoInvest, " checked='checked' ", "") & "/><label for='chkInvest'></label></div>")
-            html.Append("   <select id='cboInterest' name='cboInterest' class='form-control' onchange='walletAutoEarn()'><option value='' disabled selected>Earn interest?</option><option value='0'>No</option><option value='1'>Yes</option></select>")
+            html.Append("   <select id='cboInterest' name='cboInterest' class='form-control' onchange='walletAutoEarn()'>")
+            html.Append("       <option value ='' disabled " & If(W.ID = -1, " selected ", "") & ">Earn interest?</option>")
+            html.Append("       <option value ='0'" & If(W.ID > 0 AndAlso W.AutoInvest, " selected ", "") & ">No</option>")
+            html.Append("       <option value ='1'" & If(W.ID > 0 AndAlso Not W.AutoInvest, " selected ", "") & ">Yes</option></select>")
             html.Append("   <span class='w_editAutoInvest infoEditRowTxt fl cn'>* In Accordance With <a href='javascript:void(0)' onclick='walletAutoEarn(true)'>Terms Of Contract</a></span>")
             html.Append("</div></div>")
         End If
@@ -992,7 +995,7 @@ Public Class Accounts
         Dim txtWalletName = Common.ConvertString(Request.Params("txtWalletName"))
         Dim cboApp = Common.ConvertString(Request.Params("cboApp"))
         Dim cboBank = Common.ConvertString(Request.Params("cboBank"))
-        Dim chkInvest = Common.ConvertString(Request.Params("chkInvest"))
+        Dim chkInvest = Common.ConvertString(Request.Params("cboInterest"))
         Dim chkPinned = Common.ConvertString(Request.Params("chkPinned"))
         Dim chkBalance = Common.ConvertString(Request.Params("chkBalance"))
 
@@ -1003,6 +1006,7 @@ Public Class Accounts
             If mode = "accountW" AndAlso cboApp <> "" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID <> ID AndAlso x.AppID = cboApp) IsNot Nothing Then
                 errors.Add(New DataItem With {.ID = "cboApp", .Value = "Another Account already mapped to this wallet"})
             End If
+            If W.Type = eAccountType.StorageWallet AndAlso chkInvest = "" Then errors.Add(New DataItem With {.ID = "cboInterest", .Value = "Earn Intrest selection is required"})
         End If
 
         If errors.Count = 0 Then
