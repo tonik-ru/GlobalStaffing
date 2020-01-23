@@ -627,7 +627,7 @@ Public Class Transfer
             SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, "USDC")
 
             'Dim data As String = "[{""wallet"":""" & T.DestinationWallet & """,""walletname"":""" & Profile("name").ToString & """, ""walletdesc"":""" & Left(Profile("description").ToString, 25) & """, ""amount"":""" & FormatCurrency(T.Amount) & """}]"
-            Dim out As New Confirmation With {.wallet = T.DestinationWallet, .walletname = Profile("name").ToString, .walletdesc = Left(Profile("description").ToString, 25), .amount = FormatCurrency(T.Amount), .blockchain = "https: //etherscan.io/address/xxxxxxxxxxxx"}
+            Dim out As New Confirmation With {.wallet = T.DestinationWallet, .walletname = Profile("name").ToString, .walletdesc = Left(Profile("description").ToString, 25), .amount = FormatCurrency(T.Amount), .blockchain = "https://etherscan.io/address/" & SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address}
             Dim js As New JavaScriptSerializer()
             Response.Clear()
             Response.Write(js.Serialize(out))

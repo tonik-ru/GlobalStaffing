@@ -150,6 +150,7 @@ Public Class Deposits
         Dim options As New StringBuilder
         Dim options2 As New StringBuilder
         Dim current As String = "Select Account"
+        Dim entryWallet As String = SessionBasket.CurrentVisitor?.ActiveCustomer.EntryWallet.Address.ToLower
         For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
             Select Case W.Type
                 Case eAccountType.IncomeWallet
@@ -157,11 +158,11 @@ Public Class Deposits
                     If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
                         temp = tempWallet.ToLower
                     Else
-                        temp = SessionBasket.CurrentVisitor?.ActiveCustomer.EntryWallet.Address.ToLower
+                        temp = entryWallet
                     End If
-                    options2.Append("<span class='gs_cm_item' value='" & W.Address & "' " & If(W.Address.ToLower = temp, " selected ", "") & ">" & W.DisplayName & "</span>")
-                    options.Append("<option value='" & W.Address & "' " & If(W.Address.ToLower = temp, " selected ", "") & ">" & W.DisplayName & "</option>")
-                    If W.Address.ToLower = temp Then
+                    options2.Append("<span class='gs_cm_item' value='" & temp & "' " & If(W.Address.ToLower = entryWallet, " selected ", "") & ">" & W.DisplayName & "</span>")
+                    options.Append("<option value='" & temp & "' " & If(W.Address.ToLower = entryWallet, " selected ", "") & ">" & W.DisplayName & "</option>")
+                    If entryWallet = W.Address.ToLower Then
                         current = W.DisplayName
                     End If
                 Case eAccountType.StorageWallet

@@ -24,19 +24,19 @@ Public Class Accounts
             End If
 
             'if no apps
-            If SessionBasket.Apps.Rows.Count = 0 Then
+            If SessionBasket.Apps.Select("isnull(exchangeID,0)>0").Count = 0 Then
                 noAppsMsg.Visible = True
                 noAppsSrchMsg.Visible = False
             End If
 
             ' if no wallets
-            If SessionBasket.Apps.Rows.Count = 0 Then
+            If SessionBasket.Apps.Select("isnull(exchangeID,0)=0 and isnull(plaidID,0)=0").Count = 0 Then
                 noWalletsMsg.Visible = True
                 noWalletsSrchMsg.Visible = False
             End If
 
             'if no banks
-            If SessionBasket.Apps.Rows.Count = 0 Then
+            If SessionBasket.Plaids.Tables("Plaid").Rows.Count = 0 Then
                 noBanksMsg.Visible = True
             End If
 

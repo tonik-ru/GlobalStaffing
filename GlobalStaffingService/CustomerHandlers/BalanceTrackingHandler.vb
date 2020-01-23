@@ -91,17 +91,19 @@ Public Class BalanceTrackingHandler
 
             accounts = client.GetBalances(Plaid.accessToken)
             If accounts IsNot Nothing Then
-                Dim account = accounts.accounts.FirstOrDefault
-                Dim currentBalance As Decimal = 0
-                If account IsNot Nothing AndAlso account.balances IsNot Nothing Then
-                    If account.balances.available > 0 Then
-                        currentBalance = account.balances.available
-                    Else
-                        currentBalance = account.balances.current
+                Dim acc As PlaidAccount = Plaid.Accounts.FirstOrDefault
+                If acc IsNot Nothing Then
+                    Dim account = accounts.accounts.FirstOrDefault(Function(x) x.mask.ToLower = If(acc.maskCustom = "", acc.mask, acc.maskCustom).ToLower)
+                    Dim currentBalance As Decimal = 0
+                    If account IsNot Nothing AndAlso account.balances IsNot Nothing Then
+                        If account.balances.available > 0 Then
+                            currentBalance = account.balances.available
+                        Else
+                            currentBalance = account.balances.current
+                        End If
                     End If
-                End If
 
-                Dim entry As New BalanceTrackerEntry With {
+                    Dim entry As New BalanceTrackerEntry With {
                     .ID = -1,
                     .createDate = Now,
                     .currency = "",
@@ -110,9 +112,10 @@ Public Class BalanceTrackingHandler
                     .pending = False
                     }
 
-                Dim DT As DataTable = Await SaveEntry(CustomerID, entry, CN).ConfigureAwait(False)
-                If DT.Rows(0).Item("changed") = 1 Then
-                    GlobalStaffing.SessionBasket.ResetAvailableFunds("plaid" & W.plaidID.ToString, W.CoinCode)
+                    Dim DT As DataTable = Await SaveEntry(CustomerID, entry, CN).ConfigureAwait(False)
+                    If DT.Rows(0).Item("changed") = 1 Then
+                        GlobalStaffing.SessionBasket.ResetAvailableFunds("plaid" & W.plaidID.ToString, W.CoinCode)
+                    End If
                 End If
             End If
         Catch ex As Exception

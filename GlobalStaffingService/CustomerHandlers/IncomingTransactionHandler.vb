@@ -9,6 +9,12 @@ Public Class IncomingTransactionHandler
     Protected Overrides Async Function RunAsync() As Task
         Try
             If StartDate > Now Then Return
+
+            Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spAllowIncomingTransactions", New SqlParameter() {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
+            If dt.Rows(0)("flag") = "0" Then
+                Return
+            End If
+
             Dim trans = Await Crypto.GetNewTransactionsAsync(IncomingAddress, Coins, StartDate.ToUniversalTime, LastBlock + 1).ConfigureAwait(False)
             If trans IsNot Nothing AndAlso trans.Count > 0 Then
                 Dim pList As New List(Of SqlParameter)
@@ -48,7 +54,7 @@ Public Class IncomingTransactionHandler
                     pList.Add(New SqlParameter("@confirmDate", Now)) 'TODO get latest block date (ask Nick)
                     'pList.Add(New SqlParameter("@createBy", 0))
                     'pList.Add(New SqlParameter("@notes", -1))
-                    Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spInsertIncomingTransaction", pList.ToArray()).ConfigureAwait(False)
+                    dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spInsertIncomingTransaction", pList.ToArray()).ConfigureAwait(False)
                     Dim newID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("id"))
                     Dim oldID = GlobalStaffing.Common.ConvertInteger(dt.Rows(0)("oldID"))
 
