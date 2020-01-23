@@ -1065,6 +1065,7 @@ function gsContextMenu(x, e) {
                         var gControl = $("#" + generic);
                         var selOption = gControl.find("option[value='" + value + "']");
                         cb.children("span").html(selOption.html());
+                        gControl.find("option").prop('selected', false).removeAttr("selected");
                         selOption.prop('selected', true);
                         gControl.change();
                         gControl.click();
