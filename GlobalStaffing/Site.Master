@@ -206,7 +206,7 @@
                                 <a href="javascript:void(0)">Deposit <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
                                     <%If AllowTransfer Then %><a class="dropdown-item" href="/Deposits">Onetime Deposit</a><%end if%>
-                                    <%If AllowDepositSchedule Then %><a class="dropdown-item" href="/DepositSchedule">Recurring Deposits</a><%End if%>
+                                    <%If AllowDepositSchedule Then %><a class="dropdown-item" href="/DepositSchedule">Recurring Deposit</a><%End if%>
                                 </div>
                             </div>
                             <%End if%>
@@ -308,7 +308,7 @@
                             <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)">Deposit</a>
                             <div class="hm_mC animated animated-fast slideInDown">
                                 <%If AllowTransfer Then %><a href="/Deposits">Onetime Deposit</a><%End if%>
-                                <%If AllowDepositSchedule Then %><a href="/DepositSchedule">Recurring Deposits</a><%End if%>
+                                <%If AllowDepositSchedule Then %><a href="/DepositSchedule">Recurring Deposit</a><%End if%>
                             </div>
                         </div>
                         <%End if%>
