@@ -992,6 +992,7 @@ function gsContextMenu(x, e) {
             cb.removeClass("active");
             $("#gs_mob_close").remove();
             jQuery.event.trigger('gsContextMenuClose');
+            $("body").removeClass("hideScrollBar");
         } else {
             $(".gsContextMenu.active").removeClass("active");
             cb.addClass("active");
@@ -1011,7 +1012,8 @@ function gsContextMenu(x, e) {
                 }, 0);
             } else {
                 if (isMobile) {
-                    context.prepend("<div id='gs_mob_close'>asd</div>");
+                    context.prepend("<div id='gs_mob_close'></div>");
+                    $("body").addClass("hideScrollBar");
                 } else {
                     if (typeof cb.attr("data-scrollto") != "undefined") {
                         $('html, body').animate({
@@ -1035,7 +1037,7 @@ function gsContextMenu(x, e) {
         setTimeout(function () {
             $("body").unbind("click.toggleActiveFunction").bind("click.toggleActiveFunction", function (e) {
                 var target = $(e.target);
-                if (target != cb && target.closest(".gsContextMenu").length <= 0) {
+                if (target != cb && target.closest(".gsContextMenu").length <= 0 || target.attr("id") == "gs_mob_close") {
                     cb.removeClass("active");
                     $("#gs_mob_close").remove();
                     $("body").unbind("click.toggleActiveFunction");

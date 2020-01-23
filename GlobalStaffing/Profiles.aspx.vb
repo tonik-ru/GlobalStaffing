@@ -211,16 +211,16 @@ Public Class Profiles
         ElseIf screenMode = "bank" Then
             edithWidth = 980
             payButtonText = "Withdraw"
-            payButtonTip = "Withdraw To Bank"
+            payButtonTip = ""
         End If
         Return _
             If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
             "                <td>" & R("name").ToString & "</td>" &
             "                <td>" & address & "</td>" &
-            "                <td>" & Left(R("description").ToString, 20) & If(Len(R("description").ToString) > 20, "...", "") & "</td>" &
-            If(screenMode = "vendor", "                <td>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value.Replace("/", "<br/>") & If(R("destinationWallet").ToString.StartsWith("card:"), "<br/>" & R("destinationWallet").ToString, "") & "</td>", "") &
+            "                <td class='d-none d-lg-table-cell'>" & Left(R("description").ToString, 20) & If(Len(R("description").ToString) > 20, "...", "") & "</td>" &
+            If(screenMode = "vendor", "                <td class='d-none d-lg-table-cell'>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value.Replace("/", "<br/>") & If(R("destinationWallet").ToString.StartsWith("card:"), "<br/>" & R("destinationWallet").ToString, "") & "</td>", "") &
             If(screenMode = "vendor", "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>", "") &
-            If(screenMode = "vendor", "                <td class='nowrap'>" & limit & "</td>", "") &
+            If(screenMode = "vendor", "                <td class='d-none d-lg-table-cell nowrap'>" & limit & "</td>", "") &
             If(screenMode = "bank", "                <td Class=""text-center d-none d-lg-table-cell"">" & bank.ToString & "</td>", "") &
             "                <td style='display:none'>" & R("destinationWallet").ToString & "</td>" &
             If(Common.ConvertBoolean(R("locked")) = False,
@@ -228,21 +228,20 @@ Public Class Profiles
             "                   <div class='d-flex'>" &
             If(Common.ConvertBoolean(R("useIntermediate")), "<svg class='icon-flag prof_Special svg-16 mr-2 text-success' data-tooltip='Special'><use xlink:href='/content/icons/icons.svg#icon-flag'></use></svg>", "") &
             "                   <a href = ""/Transfer?pid=" & R("id") & """ class='btn btn-xs btn-primary wire profile_PayBill' data-tooltip='" & payButtonTip & "'>" & payButtonText & "</a>" &
-            "                       <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
-            "                           <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
-            "                           <div class=""tbl_actMega borderRadius shadow-popup"">" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ", 0, " & edithWidth & ")"" data-load=""profilesEditXtra()"">Edit</a>" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), -1," & R("id") & ", " & edithWidth & ")"" data-load=""profilesEditXtra()"">Clone</a>" &
-            "                            <a href = ""/Transfer?pid=" & R("id") & """>Pay a Bill</a>" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
-            "                            <a href = ""javascript:void(0)"" onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>" &
-            "                            <hr/>" &
-            If(R("destinationWallet").ToString <> "" AndAlso R("destinationWallet").ToString.StartsWith("card") = False, "<a href = 'https://etherscan.io/address/" & R("destinationWallet").ToString & "' target='_blank'>Source Wallet</a>", "") &
-            "                            <a>ID: " & R("id") & "</a>" &
-            "                           </div>" &
-            "                       </div>" &
-             "                  </div>" &
-            "                </td>", "<td></td>") &
+            "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                <div class='gs_cmw animated fadeIn animated-fast'>
+                    <span class='gs_cm_title'>ID: " & R("id") & "</span>
+                    <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, " & R("id") & ", 0, " & edithWidth & ")"" data-load=""profilesEditXtra()"">Edit</a>
+                    <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(document.getElementById('butAddNew'), -1," & R("id") & ", " & edithWidth & ")"" data-load=""profilesEditXtra()"">Clone</a>
+                    <a href=""/Transfer?pid=" & R("id") & """ class='gs_cm_item'>Pay a Bill</a>
+                    <a href=""javascript:void(0)""  class='gs_cm_item' onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>
+                    <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ")"">Remove</a>
+                    <hr>" &
+                    If(R("destinationWallet").ToString <> "" AndAlso R("destinationWallet").ToString.StartsWith("card") = False, "<a href = 'https://etherscan.io/address/" & R("destinationWallet").ToString & "' class='gs_cm_item' target='_blank'>Source Wallet</a>", "") &
+            "   </div>" &
+            "</div>" & 'end gsContextMenu
+            "</div>" &
+            "</td>", "<td></td>") &
             If(IncludeRow, "</tr>", "")
 
     End Function

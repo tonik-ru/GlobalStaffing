@@ -135,10 +135,15 @@ var overlayBox = {
             overlay = "<div class='OverlayBoxBG " + wFx + "' style='display:none!important;'></div>";
         }
 
+        var title = ""
         if (settings.title != null) {
-            var title = "<div class='overlayBoxTitle' style='padding:" + settings.padding + "''><span class='h2' style='margin:0; padding:0;'>" + settings.title + "</span></div>"
+            if (WW <= 767 && !settings.mobileSleek) {
+                title = "<div class='overlayBoxTitle' style='padding:" + settings.padding + "''><span class='h2'>" + settings.title + "</span></div>"
+            } else {
+                title = "<div class='overlayBoxTitle' style='padding:" + settings.padding + "''><span class='h2' style='margin:0; padding:0;'>" + settings.title + "</span></div>"
+            }
         } else {
-            var title = ""
+            title = ""
         }
 
         if (title == "") {

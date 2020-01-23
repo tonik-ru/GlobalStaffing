@@ -263,7 +263,8 @@ input.copied:focus { outline: none !important; }
 .gs_cmw.right {right:auto; left:40px;}
 .gs_cmw.top {top:auto; bottom:40px;}
 .gs_cm_item {display:block; width:100%; padding:10px 15px; font-size:14px; line-height:14px; color:#13171E !important; text-decoration:none !important; background:white;}
-.gs_cm_item.disabled {opacity:0.3; pointer-events:none; touch-action:none;}
+.gs_cm_item.text-danger { color: #dc3545 !important; }
+.gs_cm_item.disabled { opacity: 0.3; pointer-events: none; touch-action: none; }
 .gs_cm_item:hover { font-weight: 600; }
 .gs_cm_item > svg {width:18px; height:18px;}
 .gs_cm_ni {display:block; width:100%; padding:8px 15px; font-size:14px; line-height:14px; color:#13171E; cursor:default;}
@@ -288,6 +289,13 @@ input.copied:focus { outline: none !important; }
 .gsContextMenu.profileRecent .gs_cm_item:last-of-type { border-bottom:none;}
 .gsContextMenu.profileRecent .gs_cm_item span { display: block; }
 .gsContextMenu.profileRecent .gs_cm_item small { font-size:85%;}*/
+
+/* context in data table */
+.grid_regular .gsContextMenu, td.action .gsContextMenu { width:40px; height:30px; background:none; border-radius:5px; margin-left:5px;}
+.grid_regular .gsContextMenu:hover, td.action .gsContextMenu:hover, .grid_regular .gsContextMenu.active, td.action .gsContextMenu.active { background: #eaebec; }
+.grid_regular .gsContextMenu:before, td.action .gsContextMenu:before { width: 40px; height: 30px; }
+.grid_regular .gsContextMenu:after, td.action .gsContextMenu:after { width: 40px; height: 30px; }
+.grid_regular .gs_cmw { text-align:left; width:180px;}
 /* data styles */
 /*grid*/
 .grid_regular { background: white; margin-bottom: 40px; display: table; width: 100%; }
@@ -1293,7 +1301,7 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
 
     /* OVERLAYBOX MOBILE SPECIAL */
     .OverlayBoxWrapper { width: 100% !important; height: 100% !important; left: 0 !important; padding: 60px 20px 20px 20px; border-radius: 0; }
-    body:not(.mobileSleek).OverlayBoxWrapper { top: 0 !important; }
+    body:not(.mobileSleek) .OverlayBoxWrapper { top: 0 !important; }
     body.mobileSleek .OverlayBoxWrapper { padding:0; border-radius:5px;}
 
     .OverlayBoxWrapper.iZoom { padding: 0 !important; }
@@ -1356,10 +1364,11 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
     .OverlayBoxWrapper.mobileWarningPopup .overlayBoxTitle { background: whitesmoke; }
 
     /* context menu */
-    .gsContextMenu.active:before {content:""; position:fixed; top:0; left:0; width:100%; height:100vh; z-index:100; background:black; opacity:0.3; display:block;}
+    .gsContextMenu.active:before, .grid_regular .gsContextMenu.active:before, td.action .gsContextMenu.active:before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: 100; background: black; opacity: 0.3; display: block; }
     .gs_cmw {position:fixed; min-height:35vh; top:auto; left:0 !important; right:auto !important; bottom:0 !important; width:100% !important; max-width:85vh; -webkit-overflow-scrolling:touch; border-radius:0 !important;}
-    .gs_cmw:before {content:""; width:50px; height:30px; position:absolute; top:-40px; right:0; background: url(/Content/icons/close-white.svg) center center no-repeat; background-size: 20px 20px;}
-    .gs_cm_item {padding:15px;}
+    .gs_cmw:before {display:none;}
+    #gs_mob_close { width: 50px; height: 30px; position: absolute; top: -40px; right: 0; background: url(/Content/icons/close-white.svg) center center no-repeat; background-size: 20px 20px; }
+    .gs_cm_item { padding: 15px; }
     .gs_cm_ni {padding:15px;}
 
     /* mobileSleek design */
