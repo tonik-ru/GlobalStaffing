@@ -189,6 +189,10 @@ Public Class Wallets
             End If
         End If
         If W.Type = eAccountType.Bank OrElse W.Type = eAccountType.Exchange Then
+            wIconClass = "bank"
+            If W.Type = eAccountType.Exchange Then
+                wIconClass = "connector"
+            End If
             activityURL = ""
         ElseIf W.PrivateKeyID <> "" Then
             activityURL = "/Transactions?w=" & W.Address
