@@ -1069,7 +1069,7 @@ input.depositAmount { border-radius: 0px 45px 45px 0; text-align: center; font-w
 .depositSubmit { border-radius: 45px; margin-top: 10px; display: block; text-align: center; height: 45px; }
 
 .depoSw_lbl { margin-bottom:10px;}
-.gsContextMenu.depositSwitch { width:100%; max-width:230px; margin:0 auto 20px auto;}
+.gsContextMenu.depositSwitch { width:100%; max-width:230px; margin:0 auto 30px auto;}
 
 .form_regular.deposit p { max-width: 300px; margin: 0 auto; }
 .form_regular.deposit .input-group, .form_regular.deposit button { max-width: 250px; margin-left: auto; margin-right: auto; }
