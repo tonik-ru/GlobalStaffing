@@ -373,6 +373,10 @@ Public Class Accounts
             html.Append("<option value='" & coin.Key & "' " & If(R("bankName").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
         Next
         html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Create a New Account:</label>")
+        html.Append("<div class='col-sm-9'>")
+        html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkNewAcc' name='chkNewAcc' value='0' data-runafter='bridgeNewAccount()'/><label for='chkNewAcc'></label></div>")
+        html.Append("</div></div>")
         html.Append("</div>") 'end col-lg-6 col-sm-12
         'html.Append("<div class='col-lg-6 col-sm-12'>")
         'html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -474,7 +478,10 @@ Public Class Accounts
             html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkBalance' name='chkBalance' value='1'" & If(W.CheckBalance, " checked='checked' ", "") & "/><label for='chkBalance'></label></div>")
             html.Append("</div></div>")
         End If
-
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Create a New Wallet:</label>")
+        html.Append("<div class='col-sm-9'>")
+        html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkNewWal' name='chkNewWal' value='0' data-runafter='bridgeNewWallet()'/><label for='chkNewWal'></label></div>")
+        html.Append("</div></div>")
 
 
 

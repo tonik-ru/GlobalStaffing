@@ -301,19 +301,7 @@ function gridEditSave(x, id, formID, action, chainFunctionCall) {
                     }
 
                     /* accounts id */
-                    if (id.indexOf("account") > -1 && id.indexOf("-1") > -1) {
-                        id = "-1";
-                    }
-                    /* wallets id */
-                    if (id.indexOf("wallet") > -1 && id.indexOf("-1") > -1) {
-                        id = "-1";
-                    }
-                    /* apps id */
-                    if (id.indexOf("app") > -1 && id.indexOf("-1") > -1) {
-                        id = "-1";
-                    }
-                    /* links id */
-                    if (id.indexOf("link") > -1 && id.indexOf("-1") > -1) {
+                    if (id.toString().endsWith("-1")) {
                         id = "-1";
                     }
 
@@ -331,9 +319,16 @@ function gridEditSave(x, id, formID, action, chainFunctionCall) {
                         }
                     }
                     if (!r) {
+                        var runAfter = document.querySelector("[data-runafter]");
+                        if (runAfter && runAfter.checked) {
+                            eval(runAfter.getAttribute("data-runafter")); 
+                        }
+
                         overlayBox.setsize();
                         popup.querySelector(".loadingAnimation").remove();
                         overlayBoxClose();
+
+
                     }
                 },
                 error: function (data) {

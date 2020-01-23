@@ -104,6 +104,12 @@
                             document.getElementById("divResultAccounts").innerHTML = data;
                             document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
                             sortAccounts();
+                            if (localStorage.newAccount) {
+                                setTimeout(function () {
+                                    addAccount();
+                                    localStorage.removeItem("newAccount");
+                                }, 500);
+                            }
                         } else if (type == 2) {
                             document.getElementById("divResultApps").innerHTML = data;
                             document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
@@ -113,6 +119,10 @@
                         } else if (type == 4) {
                             document.getElementById("divResultWallets").innerHTML = data;
                             document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
+                            if (localStorage.newWallet) {
+                                document.getElementById("butAddNewWallet").click();
+                                localStorage.removeItem("newWallet");
+                            }
                         }
                         qTipLoad();
                     },
@@ -568,8 +578,16 @@
             }
         }
 
-        function newAccount(flag) {
-            alert("Feature is coming soon.")
+        function bridgeNewWallet() {
+            localStorage.removeItem("switchTabsClick");
+            localStorage.setItem("newWallet", "1");
+            redirectStorage('/Accounts', 'search', '4');
+        }
+
+        function bridgeNewAccount() {
+            localStorage.removeItem("switchTabsClick");
+            localStorage.setItem("newAccount", "1");
+            redirectStorage('/Accounts', 'search', '1');
         }
 
         function cboAppChange() {

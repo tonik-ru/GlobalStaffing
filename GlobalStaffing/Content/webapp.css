@@ -1033,7 +1033,7 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 .editModuleFooter.widget a.btn { display: table; margin: 0 auto 10px auto; width: auto; min-width: 130px; border-radius: 50px; }
 .editModuleFooter.widget a.btn:last-of-type { margin-bottom: 0; }
 .editModuleFooter a.btn-primary { border-color: #214ee2 !important; color: #214ee2; }
-.editModuleFooter a.btn-primary:hover { color: white; }
+.editModuleFooter a.btn-primary:hover { background: #214ee2; color: white; }
 .editModuleFooter.widget a.btn-primary { background: #214ee2; color:white; }
 .editModuleFooter.widget a.btn-primary:hover { background: #1335a2; }
 .editModuleFooter a.btn-danger { color: black; }
