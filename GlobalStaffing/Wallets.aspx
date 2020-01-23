@@ -59,9 +59,10 @@
                         //qTipLoad();
                         overlayBox.setup({
                             content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>Transfer Initiated</h4><a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary round mt-2'>Close</a></div>",
-                            width: 500,
+                            width: 400,
                             customclass: "editModule gridEdit text-center",
                             modal: true,
+                            mobileSleek: true,
                             onOpen: function () {
                                 //qTipLoad();
                             },
@@ -80,23 +81,27 @@
             });
         }
 
+        var t1;
         function calcTransferAmount() {
-            head.ready(["jquery"], function () {
-                $.ajax({
-                    type: "POST",
-                    url: window.location.pathname + "?action=calcTransferAmount",
-                    data: $(document.forms['frmEdit']).serialize(),
-                    success: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        document.getElementById('divAmount').innerHTML = formatter.format(data);
-                    },
-                    error: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        var errorData = JSON.parse(data.responseText);
-                        ajaxErrorMulti(errorData, true);
-                    }
+            clearTimeout(t1);
+            t1 = setTimeout(function () {
+                head.ready(["jquery"], function () {
+                    $.ajax({
+                        type: "POST",
+                        url: window.location.pathname + "?action=calcTransferAmount",
+                        data: $(document.forms['frmEdit']).serialize(),
+                        success: function (data) {
+                            loading ? loading.classList.remove("visible") : void 0;
+                            document.getElementById('divAmount').innerHTML = "<span class='transferFunds_lbl'>Estimated Total Amount</span><span class='transferFunds_estimate'>" + formatter.format(data) + "</span>";
+                        },
+                        error: function (data) {
+                            loading ? loading.classList.remove("visible") : void 0;
+                            var errorData = JSON.parse(data.responseText);
+                            ajaxErrorMulti(errorData, true);
+                        }
+                    });
                 });
-            });
+            }, 500);
         }
 
         /* ON DOC READY */

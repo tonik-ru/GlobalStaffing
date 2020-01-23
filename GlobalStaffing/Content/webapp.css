@@ -165,6 +165,12 @@ td > span.muted.smaller { display: inline-block; background: #efefef; color: #52
 .border-round { border-radius:50px;}
 input.fancy, input.form-control.fancy { padding: 13px; height: 50px; font-size: 17px; font-weight: 600; width: auto; line-height: 16px; border: none; box-shadow: 0 7px 18px rgba(11,41,75,0.16); color: black; }
 
+input.match_context_dd, input.form-control.match_context_dd { padding: 10px 25px 10px 25px; border: 1px solid #ced4da; width: 100%; background: white; border-radius: 5px; font-size: 14px; line-height: 23px; height: 45px; }
+
+.input_frontSymb { position: relative; }
+.input_frontSymb span { position:absolute; top:50%; left:20px; z-index:10; font-size:18px; line-height:18px; transform:translate(0,-50%);}
+.input_frontSymb input { padding-left: 35px !important; padding-right: 35px !important; }
+
 .row.tight { margin-left: -5px; margin-right: -5px; }
 .row.tight > .col { padding-left: 5px; padding-right: 5px; }
 
@@ -264,7 +270,7 @@ input.copied:focus { outline: none !important; }
 
 /* context custom dropdown mode */
 .gsContextMenu[data-dropdown] { width:100%; position:relative; height:auto; margin-bottom:20px;}
-.gsContextMenu[data-dropdown] > span, .gsContextMenu.active[data-dropdown] > span, .gsContextMenu.active[data-dropdown] > span:hover { display: block; padding: 10px 25px 10px 25px; border: 1px solid #ced4da; width: 100%; background: white; border-radius: 5px; transition: all 0.2s ease; box-shadow: none; white-space: nowrap; overflow: hidden; position:relative; z-index:5;}
+.gsContextMenu[data-dropdown] > span, .gsContextMenu.active[data-dropdown] > span, .gsContextMenu.active[data-dropdown] > span:hover { display: block; padding: 10px 25px 10px 25px; border: 1px solid #ced4da; width: 100%; background: white; border-radius: 5px; transition: all 0.2s ease; box-shadow: none; white-space: nowrap; overflow: hidden; position: relative; z-index: 5; font-size: 14px; line-height: 23px; height: 45px; }
 .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15px rgba(7, 17, 51, 0.10); }
 .gsContextMenu[data-dropdown] > span:after { position: absolute; display: block; content: ""; top: 0; right: 0; width: 26px; height: 100%; background: white; z-index: 1; }
 .gsContextMenu[data-dropdown]:before { background: none; width: 0; height: 0; z-index: 10; border-style: solid; border-width: 6px 4px 0 4px; border-color: #000000 transparent transparent transparent; right: 10px; left: auto; top: calc(50% - 2px); }
@@ -749,9 +755,12 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 .paybill-close { color: #13171E; text-decoration:underline;}
 
 /* TRANSFER FUNDS POPUP */
-.transferFunds_lbl { font-size: 14px; line-height: 15px; font-weight: 600; display: block; text-align: center; margin: 25px auto 10px; }
-
-
+.transferFunds_lbl { font-size: 14px; line-height: 15px; font-weight: 600; display: block; text-align: center; margin: 22px auto 10px; }
+#divAmount { display:block; min-height:70px; padding-top:22px;}
+#divAmount .transferFunds_lbl { margin: 0 auto 10px; font-size: 12px; font-weight: 400; }
+#divAmount .transferFunds_estimate { display: block; font-size: 22px; line-height: 22px; font-weight: 600; }
+.transferFunds .input_frontSymb { max-width: 150px; margin: 0 auto; }
+.transferFunds .input_frontSymb input { width: 100% !important; text-align: center; border-radius:50px; }
 /* transactions*/
 .scheduleBoxWrp { max-width: 700px; }
 .trans_results { margin: 20px 0; }
@@ -1392,7 +1401,7 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
 
     /* EDIT MODULE GENERAL OVERLAYBOX POPUP - REUSING */
     .editModule .overlayBoxTitle { padding: 20px 40px !important; }
-    .editModuleBody { display: table; width: 100%; padding: 0 40px 20px 40px; margin-bottom: 20px; }
+    .editModuleBody { display: table; width: 100%; padding: 0 40px 20px 40px; margin-bottom: 10px; }
     /*widget example: pay bill 2fa confirmation popup*/
     .editModuleBody.widget { padding: 30px 40px 15px 40px; }
     .OverlayBoxWrapper.gridEdit .col-form-label { white-space: nowrap; font-size: 13px; line-height: 22px; letter-spacing: -0.2px; }

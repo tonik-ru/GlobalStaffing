@@ -409,8 +409,8 @@ Public Class Wallets
         html.Append("<select id='cboTo' name='cboTo' class='form-control d-none'><option value disabled>To Account</option>" & toOpt & "</select>")
 
         html.Append("<span class='transferFunds_lbl'>Amount</span>")
-        html.Append("<div class='input-group mb-2'><div class='input-group-prepend'><div class='input-group-text'>$</div></div><input type='text' id='txtAmount' name='txtAmount' class='form-control' value='' min='10' step='1' onChange='calcTransferAmount()'/></div>")
-        html.Append("<div id='divAmount'></div>")
+        html.Append("<div class='input_frontSymb'><span>$</span><input type='text' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='1' onkeyup='calcTransferAmount()'/></div>")
+        html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Estimated Total Amount</span><span class='transferFunds_estimate'>$0.00</span></div>")
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
 
