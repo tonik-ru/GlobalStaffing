@@ -1004,7 +1004,6 @@ function gsContextMenu(x, e) {
                         var difference = (window.innerHeight + window.scrollY) - (context.offset().top + context.outerHeight());
                         //context.addClass("top");
                         context.css({ "top": difference + "px" });
-                        console.log(context.offset().top)
                         if (context.offset().top < 0) {
                             context.css({ "top": (difference - context.offset().top) + "px" });
                         }
@@ -1022,6 +1021,7 @@ function gsContextMenu(x, e) {
                 head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
                     var Scrollbar = window.Scrollbar;
                     var gsCont = cb[0].querySelector('.gs_cmw');
+                    gsCont.classList.add("wScroll");
                     if (gsCont) {
                         Scrollbar.init(gsCont);
                     }
@@ -1053,7 +1053,7 @@ function gsContextMenu(x, e) {
                         var gControl = $("#" + generic);
                         var selOption = gControl.find("option[value='" + value + "']");
                         cb.children("span").html(selOption.html());
-                        gControl.prop('selected', true);
+                        selOption.prop('selected', true);
                         gControl.change();
                         gControl.click();
 

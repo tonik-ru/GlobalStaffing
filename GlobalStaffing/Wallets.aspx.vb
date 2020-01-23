@@ -386,8 +386,8 @@ Public Class Wallets
         Dim fromOpt As String = ""
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
             If X.IsTransferAllowed Then
-                fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & ">" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & " }</Option>")
-                html.Append("<span class='gs_cm_item' value='" & X.ID & "'>" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & " }</span>")
+                fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & ">" & X.DisplayName & "</Option>")
+                html.Append("<span class='gs_cm_item' value='" & X.ID & "'><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
             End If
         Next
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
@@ -401,8 +401,8 @@ Public Class Wallets
         Dim toOpt As String = ""
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
             If X.IsTransferAllowed Then
-                toOpt &= ("<option value='" & X.ID & "'>" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & " }</Option>")
-                html.Append("<span class='gs_cm_item' value='" & X.ID & "'>" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & " }</span>")
+                toOpt &= ("<option value='" & X.ID & "'>" & X.DisplayName & "</Option>")
+                html.Append("<span class='gs_cm_item' value='" & X.ID & "'><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
             End If
         Next
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu

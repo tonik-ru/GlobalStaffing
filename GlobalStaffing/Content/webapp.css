@@ -254,7 +254,9 @@ input.copied:focus { outline: none !important; }
 .gsContextMenu:after { content: ""; width: 40px; height: 40px; background: url(/Content/icons/close.svg) center center no-repeat; background-size: 12px 12px; position: absolute; top: 0px; left: 0; display: none; }
 .gsContextMenu:hover, .gsContextMenu.active {background-color:#d3d6e0;}
 .gs_cmw {display:none; position:absolute; z-index:1000; padding:15px 0; right:40px; top:0; width:300px; border-radius:5px; box-shadow:0 5px 36px rgba(7, 17, 51, 0.18); background:white; overflow:visible !important; }
-.gsContextMenu.hasTitle .gs_cmw {padding-top:0;}
+.gs_cmw.wScroll {padding:0;}
+.gs_cmw.wScroll .scroll-content { padding:15px 0;}
+.gsContextMenu.hasTitle .gs_cmw { padding-top: 0; }
 .gsContextMenu.active:before {display:none;}
 .gsContextMenu.active:after {display:block;}
 .gsContextMenu.active .gs_cmw {display:block;}
@@ -761,6 +763,12 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 #divAmount .transferFunds_estimate { display: block; font-size: 22px; line-height: 22px; font-weight: 600; }
 .transferFunds .input_frontSymb { max-width: 150px; margin: 0 auto; }
 .transferFunds .input_frontSymb input { width: 100% !important; text-align: center; border-radius:50px; }
+.transferFunds .gs_cm_item { border-bottom: 1px solid #dedede; padding-top: 15px; }
+.transferFunds .gs_cm_item:first-of-type {padding-top:0;}
+.transferFunds .gs_cm_item:last-of-type { border-bottom:none;}
+.tf_bn { display: block; font-size: 16px; margin-bottom: 7px; }
+.tf_ba { display: block; font-size: 13px; color: #7e818e; }
+
 /* transactions*/
 .scheduleBoxWrp { max-width: 700px; }
 .trans_results { margin: 20px 0; }
