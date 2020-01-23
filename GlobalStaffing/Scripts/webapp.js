@@ -226,6 +226,7 @@ function profilesEditXtra(x) {
             }
         }
     }
+    overlayBox.setsize();
 }
 
 

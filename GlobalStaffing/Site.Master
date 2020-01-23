@@ -352,12 +352,12 @@
                         <div class="quickAccess">
                             <span class="h5">Quick Access</span>
                             <div class="qacinr">
-                                <a href="javascript:void(0)"><span><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg>Add<br>Wallet</span></a>
-                                <a href="javascript:void(0)"><span><svg class="icon-payees"><use xlink:href="/content/icons/icons.svg#icon-payees"></use></svg>Payees<br>Manager</span></a>
-                                <a href="javascript:void(0)"><span><svg class="icon-transfer"><use xlink:href="/content/icons/icons.svg#icon-transfer"></use></svg>Internal<br>Transfer</span></a>
-                                <a href="javascript:void(0)"><span><svg class="icon-giftcards" style="transform: scale(1.4);"><use xlink:href="/content/icons/icons.svg#icon-giftcards"></use></svg>Gift<br>Cards</span></a>
-                                <a href="javascript:void(0)"><span><svg class="icon-withdrawal"><use xlink:href="/content/icons/icons.svg#icon-withdrawal"></use></svg>Withdrawal<br>Money</span></a>
-                                <a href="javascript:void(0)"><span><svg class="icon-settings"><use xlink:href="/content/icons/icons.svg#icon-settings"></use></svg>Profile<br>Settings</span></a>
+                                <a href="/Transfer"><span><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg>Pay Bills</span></a>
+                                <a href="/Deposits"><span><svg class="icon-payees"><use xlink:href="/content/icons/icons.svg#icon-payees"></use></svg>Deposit</span></a>
+                                <a href="/Profile/Bank"><span><svg class="icon-transfer"><use xlink:href="/content/icons/icons.svg#icon-transfer"></use></svg>Withdrawal</span></a>
+                                <a href="/GiftCards"><span><svg class="icon-giftcards" style="transform: scale(1.4);"><use xlink:href="/content/icons/icons.svg#icon-giftcards"></use></svg>Gift Cards</span></a>
+                                <a href="/?switchcompany=1"><span><svg class="icon-refresh"><use xlink:href="/content/icons/icons.svg#icon-refresh"></use></svg>Switch Account</span></a>
+                                <a href="/?logoff=1"><span><svg class="icon-power-off"><use xlink:href="/content/icons/icons.svg#icon-power-off"></use></svg>Logoff</span></a>
                             </div>
                         </div>
                     </div>

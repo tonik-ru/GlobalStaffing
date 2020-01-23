@@ -384,6 +384,8 @@ body.tablet .OverlayBoxWrapper.addingBank, body.mobile .OverlayBoxWrapper.adding
 .profileNewBankAction { text-align: center; margin-top: 10px; }
 
 .form-group.row.privacyTransfer .modCheckBox { margin-top:5px;}
+.privacyTransfer .dtc input.form-control { width:50px; padding-left:2px; padding-right:2px; text-align:center;}
+
 /* ADD BANK ON APP SCREEN */
 .profileAddBankFormInr h4 { font-size: 15px; line-height: 15px; font-weight: 600; margin: 10px 0 15px; }
 .profileAddBankFormInr .form-group { margin-bottom:5px;}
@@ -513,7 +515,7 @@ a.hamTgl_v2:hover { background: #214ee2; }
 
 .quickAccess { display: table; width: 100%; padding: 20px; }
 .quickAccess .h5 { display:block; color:white; font-size:14px; line-height:14px; font-weight:600;}
-.quickAccess a { display:block; width:33%; float:left; clear:none; color:white; padding:5px; text-decoration:none !important; user-select:none;}
+.quickAccess a { display:block; width:33%; float:left; clear:none; color:white; padding:3px; text-decoration:none !important; user-select:none;}
 .quickAccess a span { display: block; border: 2px solid white; border-radius: 5px; padding: 10px 5px; text-align: center; transition: all 0.2s ease; font-size:13px; line-height:15px; }
 .quickAccess a:hover span{ background:white; color:black;}
 .quickAccess a span svg { display: table; max-height: 21px; height: 21px; width: 21px; margin:5px auto 10px auto;}
