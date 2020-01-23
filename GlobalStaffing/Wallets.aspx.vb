@@ -376,35 +376,43 @@ Public Class Wallets
         Else
             html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
         End If
-        html.Append("<div class='row gEditPopMainRow'>")
-        html.Append("<div class='col-lg-12 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>From Account:</label><div class='col-sm-9'><select id='cboFrom' name='cboFrom' class='form-control'><option value=''>Select One</option>")
+        html.Append("<img src='/Content/icons/app/transfer-icon.svg' alt='Transfer Funds' style='width:45px; height:45px;' class='mSleek_appIcon' />")
+        html.Append("<h2 class='mSleek_title'>Transfer Funds</h2>")
+        html.Append("<span class='transferFunds_lbl'>From Account</span>")
+        html.Append("<div class='gsContextMenu transferFundsDD from' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboFrom'>
+            <span>Select account</span>
+            <div class='gs_cmw animated fadeIn animated-fast'>")
+        Dim fromOpt As String = ""
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
             If X.IsTransferAllowed Then
-                html.Append("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & ">" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & " }</Option>")
+                fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & ">" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & " }</Option>")
+                html.Append("<span class='gs_cm_item' value='" & X.ID & "'>" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & " }</span>")
             End If
         Next
-        html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To Account:</label><div class='col-sm-9'><select id='cboTo' name='cboTo' class='form-control'><option value=''>Select One</option>")
+        html.Append("</div></div>") 'end gs_cmw and gsContextMenu
+        html.Append("<select id='cboFrom' name='cboFrom' class='form-control d-none'><option value disabled>Select account</option>" & fromOpt & "</select>")
+
+        html.Append("<span class='transferFunds_lbl'>To Account</span>")
+        html.Append("<div class='gsContextMenu transferFundsDD to' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboTo'>
+            <span>Select account</span>
+            <div Class='gs_cmw animated fadeIn animated-fast'>")
+
+        Dim toOpt As String = ""
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
             If X.IsTransferAllowed Then
-                html.Append("<option value='" & X.ID & "'>" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & " }</Option>")
+                toOpt &= ("<option value='" & X.ID & "'>" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & " }</Option>")
+                html.Append("<span class='gs_cm_item' value='" & X.ID & "'>" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & " }</span>")
             End If
         Next
-        html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Amount:</label><div class='col-sm-9'>")
+        html.Append("</div></div>") 'end gs_cmw and gsContextMenu
+        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none'><option value disabled>To Account</option>" & toOpt & "</select>")
+
+        html.Append("<span class='transferFunds_lbl'>Amount</span>")
         html.Append("<div class='input-group mb-2'><div class='input-group-prepend'><div class='input-group-text'>$</div></div><input type='text' id='txtAmount' name='txtAmount' class='form-control' value='' min='10' step='1' onChange='calcTransferAmount()'/></div>")
-        html.Append("</div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Estimated Amount:</label><div class='col-sm-9'>")
-        html.Append("<div class='input-group mb-2'><div class='input-group-prepend' id='divAmount'>")
-        html.Append("</div></div>")
+        html.Append("<div id='divAmount'></div>")
 
-
-        html.Append("</div>") 'end col-lg-6 col-sm-12
-        html.Append("</div>") 'end gEditPopMainRow
-
-        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
 
     End Function
 

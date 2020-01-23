@@ -970,6 +970,7 @@ function gsContextMenu(x, e) {
         var cb = $(x);
         var context = cb.find(".gs_cmw");
         var isDropDown = false;
+        var runUpdate = false;
 
         if (t.hasClass("gs_cmw") || t.hasClass("gs_cm_ni") || t.closest(".gs_cm_ni").length > 0 || t.hasClass("gs_cm_title") || t.closest(".gs_cm_title").length > 0 || t.closest(".gs_cmw").length > 0) {
             return false;
@@ -977,6 +978,10 @@ function gsContextMenu(x, e) {
 
         if (typeof cb.attr("data-dropdown") != "undefined") {
             isDropDown = true;
+        }
+
+        if (typeof cb.attr("data-update") != "undefined") {
+            runUpdate = true;
         }
 
         //reset
@@ -1016,9 +1021,10 @@ function gsContextMenu(x, e) {
                     }
                 head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
                     var Scrollbar = window.Scrollbar;
-                    var gsCont = cb[0].querySelector('.gs_addcont');
-                    Scrollbar.init(gsCont);
-
+                    var gsCont = cb[0].querySelector('.gs_cmw');
+                    if (gsCont) {
+                        Scrollbar.init(gsCont);
+                    }
                 });
 
                 }
@@ -1034,6 +1040,24 @@ function gsContextMenu(x, e) {
                     $("#gs_mob_close").remove();
                     $("body").unbind("click.toggleActiveFunction");
                     jQuery.event.trigger('gsContextMenuClose');
+                }
+                if (runUpdate) {
+                    var value = "";
+                    if (target.hasClass("gs_cm_item")) {
+                        value = target.attr("value");
+                    } else if (target.closest(".gs_cm_item").length > 0) {
+                        value = target.closest(".gs_cm_item").attr("value");
+                    }
+                    if (value != "") {
+                        var generic = cb.attr("data-update");
+                        var gControl = $("#" + generic);
+                        var selOption = gControl.find("option[value='" + value + "']");
+                        cb.children("span").html(selOption.html());
+                        gControl.prop('selected', true);
+                        gControl.change();
+                        gControl.click();
+
+                    }
                 }
                 
             });

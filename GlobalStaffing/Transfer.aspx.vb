@@ -627,7 +627,7 @@ Public Class Transfer
             SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, "USDC")
 
             'Dim data As String = "[{""wallet"":""" & T.DestinationWallet & """,""walletname"":""" & Profile("name").ToString & """, ""walletdesc"":""" & Left(Profile("description").ToString, 25) & """, ""amount"":""" & FormatCurrency(T.Amount) & """}]"
-            Dim out As New Confirmation With {.wallet = T.DestinationWallet, .walletname = Profile("name").ToString, .walletdesc = Left(Profile("description").ToString, 25), .amount = FormatCurrency(T.Amount)}
+            Dim out As New Confirmation With {.wallet = T.DestinationWallet, .walletname = Profile("name").ToString, .walletdesc = Left(Profile("description").ToString, 25), .amount = FormatCurrency(T.Amount), .blockchain = "https: //etherscan.io/address/xxxxxxxxxxxx")}
             Dim js As New JavaScriptSerializer()
             Response.Clear()
             Response.Write(js.Serialize(out))
@@ -649,6 +649,7 @@ Public Class Transfer
         Public Property walletname As String
         Public Property walletdesc As String
         Public Property amount As String
+        Public Property blockchain As String
     End Class
 
     Private Sub Transfer_Init(sender As Object, e As EventArgs) Handles Me.Init

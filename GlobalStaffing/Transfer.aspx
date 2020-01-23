@@ -479,6 +479,7 @@
 
         function show2fa() {
             content = "<div class='editModuleBody widget text-center'>" +
+                "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
                 "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />" +
                 "<h2>Two-Factor Authentication</h2>" +
                 "<p>Please enter your token key.</p>" +
@@ -503,20 +504,25 @@
         }
 
         function authonticate2fa() {
+            loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
                     url: window.location.pathname + "?action=2fa",
                     data: $(document.forms['frm2fa']).serialize(),
                     success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
                         initiateTransfer();
                     },
                     error: function (data) {
-                        console.log(data)
+                        loading ? loading.classList.remove("visible") : void 0;
                         if (data.responseText == "Invalid Code") {
                             if (document.getElementById("txtCode")) {
                                 document.getElementById("txtCode").classList.add("error");
                             }
+                        } else {
+                            var errorData = JSON.parse(data.responseText);
+                            ajaxErrorMulti(errorData, true);
                         }
                     }
                 });
@@ -545,23 +551,26 @@
         }
 
         function paymentConfirmation(data) {
-            //data = '[{"wallet":"wallet address","walletname":"wallet name", "walletdesc":"wallet description", "amount":"$9999.99"}]';
-
             var d = JSON.parse(data);
+            var blockAc = "";
+            if (d.blockchain != "") {
+                blockAc = " <a href='"+ d.blockchain +"' class='btn btn-danger'>Blockchain Activity</a>";
+            }
+
             content = "<div class='editModuleBody widget text-center'>" +
                 "<img src='/Content/icons/app/confirmation.svg' class='payBill-confirm-icon' />" +
                 "<h2>Payment Successful</h2>" +
                 "<div class='payeeInfo_cp'>" +
                 "   <span class='payeeInfo_lbl'>Payee Information</span>" +
-                "   <span class='payeeInfo_w'>" + d.wallet + "</span>" +
-                "   <span class='payeeInfo_wn'>" + d.walletname + "</span>";
+                "   <span class='payeeInfo_w wrap'>" + d.wallet + "</span>" +
+                "   <span class='payeeInfo_wn wrap'>" + d.walletname + "</span>";
                 if (d.walletdesc != "") {
-                    content += "   <span class='payeeInfo_wd'>" + d.walletdesc + "</span>";
+                    content += "   <span class='payeeInfo_wd wrap'>" + d.walletdesc + "</span>";
                 }
                 content += "   <span class='payeeInfo_lbl scnd'>Total Amount</span>" +
                 "   <span class='payeeInfo_a'>" + d.amount + "</span>" +
                 "</div>" +
-                "</div><div class='editModuleFooter widget'> <a href='/Transfer' class='btn btn-primary'>Make Another Payment</a> <a href='Transactions?w=0x1c68d60aDbC139d2E3e6BC7557885305F0dfBf57' class='btn btn-danger'>Account Activity</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='paybill-close'>Close</a> </div>";
+                "</div><div class='editModuleFooter widget'> <a href='/Transfer' class='btn btn-primary'>Make Another Payment</a> <a href='Transactions?w=0x1c68d60aDbC139d2E3e6BC7557885305F0dfBf57' class='btn btn-danger'>Account Activity</a> "+ blockAc +" <a href='javascript:void(0)' onclick='overlayBoxClose()' class='paybill-close'>Close</a> </div>";
 
             overlayBox.setup({
                 content: content,

@@ -9,16 +9,16 @@
         function prepareTransfer(x, id) {
             loading ? loading.classList.add("visible") : void 0;
             var content = "";
-            var popSize = 600;
 
             postAjax(window.location.pathname, { action: 'prepareTransfer', id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='initiateTransfer(" + id + ")' class='btn btn-primary'>Transfer</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='initiateTransfer(" + id + ")' class='btn btn-primary'>Transfer</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
                     content: content,
-                    width: popSize,
-                    customclass: "editModule gridEdit",
-                    title: "Transfer Funds",
+                    width: 400,
+                    customclass: "transferFunds text-center",
+                    mobileSleek: true,
+                    padding:"0px",
                     modal: true,
                     onOpen: function () {
                         //qTipLoad();
@@ -75,28 +75,6 @@
                         loading ? loading.classList.remove("visible") : void 0;
                         var errorData = JSON.parse(data.responseText);
                         ajaxErrorMulti(errorData, true);
-/*                        var errorBox = document.querySelector(".editModuleBody");
-                        var errorData = JSON.parse(data.responseText);
-
-                        if (errorBox) {
-                            var text = "";
-                            for (let i = 0; i < errorData.length; i++) {
-                                text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
-                                var eID = errorData[i].ID;
-                                if (eID != null && eID != "critical") {
-                                    console.log(eID)
-                                    if (document.getElementsByName(eID)[0]) {
-                                        document.getElementsByName(eID)[0].classList.add("error");
-                                    }
-                                }
-                            }
-
-                            if (errorBox.querySelector(".alert")) {
-                            errorBox.querySelector(".alert").remove();
-                            }       
-                            var contentEr = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
-                            $(errorBox).prepend(contentEr)
-                        }*/
                     }
                 });
             });

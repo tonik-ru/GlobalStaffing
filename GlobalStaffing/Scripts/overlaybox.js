@@ -95,10 +95,11 @@ var overlayBox = {
         /* remember window scroll position */
         winScr = $(window).scrollTop();
 
+        $('body, html').addClass('hideScrollBar');
         if (settings.format === "full") {
-            $('body, html').addClass('hideScrollBar');
+            //$('body, html').addClass('hideScrollBar');
         } else {
-            $('body, html').removeClass('hideScrollBar');
+            //$('body, html').removeClass('hideScrollBar');
         }
 
         if (settings.backgroundBlur) {
@@ -351,6 +352,7 @@ var overlayBox = {
                     $("html").removeClass("oBoxMobile");
                     $('.OverlayBoxWrapper').css({ "width": contentWidth, "height": "auto" });
                     if (WH > (contentHeight + 50)) {
+                        $('body, html').addClass('hideScrollBar');
                         $('.OverlayBoxWrapper').width(setWidth);
                         if (settings.height == null) {
                             $('.OverlayBoxWrapper').css({ "position": "fixed", "top": (WH / 2) - (contentHeight / 2) + 10, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
@@ -364,6 +366,7 @@ var overlayBox = {
                         }
                     } else {
                         /* popup bigger than screen */
+                        $('body, html').removeClass('hideScrollBar');
                         $('.OverlayBoxWrapper').width(setWidth);
                         if (settings.height == null) {
                             $('.OverlayBoxWrapper').css({ "position": "absolute", "top": $(window).scrollTop() + 40, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
