@@ -215,7 +215,7 @@ function profilesEditXtra(x) {
     if (cboCoin) {
         var autpRepRow = document.querySelectorAll(".autpRepRow");
         if (autpRepRow) {
-            if (cboCoin.value == "ETH") {
+            if (cboCoin.value == "USDC" || cboCoin.value == "ERC20") {
                 autpRepRow.forEach(function (ele) {
                     ele.classList.remove("d-none");
                 });
