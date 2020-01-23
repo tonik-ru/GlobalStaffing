@@ -227,7 +227,8 @@ option.dataUnusable { color: #a7a7a7; font-style: italic; }
 .custom-checkbox input:checked + label::before { color: #fff; border-color: #214ee2; background-color: #214ee2; }
 .custom-checkbox input:checked + label::after { background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23fff' d='M6.564.75l-3.59 3.612-1.538-1.55L0 4.26 2.974 7.25 8 2.193z'/%3e%3c/svg%3e"); }
 
-
+.boxHeader_wPointer { display: table; width: 100%; box-shadow: 0 40px 30px -41px rgba(43, 72, 125, 0.2); position: relative; margin-bottom: 40px; }
+.boxHeader_wPointer:after { content: ""; display: block; width: 0; height: 0; position:absolute; z-index:5; border-style: solid; border-width: 20px 17.5px 0 17.5px; border-color: #ffffff transparent transparent transparent; bottom:-20px; left:calc(50% - 20px);}
 
 @-webkit-keyframes load8 { 0% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
     100% { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
@@ -1051,8 +1052,8 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 .OverlayBox table.dTable tr td { padding: 10px 8px; vertical-align: middle; border-bottom: 1px solid #E5E5E5; font-size: 13px; line-height: 15px; }
 .OverlayBox table.dTable tr td select.form-control { padding: 5px; height: 32px; font-size: 13px; line-height: 13px }
 
-/* depo */
-.form_regular.deposit { max-width: 480px; text-align: center; margin-bottom:0; padding-bottom:0; border-bottom-left-radius:0; border-bottom-right-radius:0; }
+/* DEPOSIT SCREEN */
+.form_regular.deposit { max-width: 480px; text-align: center; }
 .dep_widget_funds { display: table; width: 100%; max-width: 250px; margin: 40px auto; border: 1px solid #ccc; padding: 5px 10px; border-radius: 5px; }
 .dep_widget_fundsline { display: table; padding: 3px 0; width: 100%; }
 .dep_widget_fundsline.active { background: #eef3f7; }
@@ -1067,6 +1068,9 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 input.depositAmount { border-radius: 0px 45px 45px 0; text-align: center; font-weight: 600; font-size: 18px; line-height: 20px; height: 45px; border-color: #ccc; }
 .depositSubmit { border-radius: 45px; margin-top: 10px; display: block; text-align: center; height: 45px; }
 
+.depoSw_lbl { margin-bottom:10px;}
+.gsContextMenu.depositSwitch { width:100%; max-width:230px; margin:0 auto 20px auto;}
+
 .form_regular.deposit p { max-width: 300px; margin: 0 auto; }
 .form_regular.deposit .input-group, .form_regular.deposit button { max-width: 250px; margin-left: auto; margin-right: auto; }
 
@@ -1075,8 +1079,8 @@ input.depositAmount { border-radius: 0px 45px 45px 0; text-align: center; font-w
 .depoQRPopup { text-align: center; padding: 0; }
 .depoQRPopup h2 { font-size:22px; line-height:25px;}
 .depoQRPopup h2 small { font-size:13px; line-height:17px;}
-.divQRCode { display: block; margin: 0 0 20px 0; }
-.qrDepoInst { display: block; margin-bottom: 26px; font-size: 14px; line-height: 22px; }
+.divQRCode { display: block; margin: 20px 0 20px 0; }
+.qrDepoInst { display: block; margin-bottom: 0; font-size: 14px; line-height: 22px; }
 .qrDepoAddressTtl { display: block; margin-bottom: 10px; position: relative; }
 .qrDepoAddressTtl a { position: absolute; top: 0; right: 0; font-size: 12px; line-height: 22px; }
 .qrinput_clip_wrp { position:relative; width:100%; display:block;}
@@ -1089,6 +1093,7 @@ input.depositAmount { border-radius: 0px 45px 45px 0; text-align: center; font-w
 .dep_wallet_pending span { font-size: 14px; line-height: 20px; }
 
 .OverlayBoxWrapper.changelly .OverlayBox { padding: 15px 0 !important; }
+
 /* Scheduled Deposit */
 table.Institution { min-width: 300px; margin-bottom: 10px; background: white; box-shadow: 0px 6px 20px -5px rgba(0,0,0,0.11); }
 table.Institution th { padding: 6px 10px; border-bottom: 1px solid #eaeaea; background: #f1f1f1; }

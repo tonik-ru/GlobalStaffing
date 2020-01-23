@@ -174,12 +174,15 @@ Public Class Deposits
             End Select
         Next
 
+        html.Append("<div class='boxHeader_wPointer'>")
+        html.Append("<span class='db text-center t-6 depoSw_lbl'>Select Account</span>")
         html.Append("<div class='gsContextMenu depositSwitch' onclick='gsContextMenu(this,event)' data-dropdown data-update='switchDepo'>
                                         <span>" & current & "</span>
                                         <div Class='gs_cmw animated fadeIn animated-fast'>")
         html.Append(options2.ToString)
         html.Append("</div></div>")
-        html.Append("<select id='switchDepo' onChange='showWallet(this)'>" & options.ToString & "</select>")
+        html.Append("<select id='switchDepo' class='d-none' onChange='showWallet(this)'>" & options.ToString & "</select>")
+        html.Append("</div>")
 
         phQR.Controls.Add(New LiteralControl(html.ToString))
         phQR.Controls.Add(New LiteralControl(QRhtml))
@@ -189,10 +192,10 @@ Public Class Deposits
         Dim html As String =
         "<div Class='depoQRPopup'>" &
         "    <span Class='h6 t-6 mb-1 db'>Deposit USDC only!</span>" &
+        "   <span class='qrDepoInst'>To deposit, scan the QR-code or use the payment address.</span>" &
         "    <span Class='qrDepoInst'>Use <a href='javascript:void(0)' class='t-6' onclick='exchangeDeposit()'>Exchange & Depost</a> to deposit any other currency.</span>" &
         "    <div id ='divQRCode' class='divQRCode'><img id='cQi' src='/?action=qrimg' width='205' height='205'/></div>" &
         "    <div class='qrDepoInfo'>" &
-        "        <span class='qrDepoInst'>Scan the QR-code or use the payment address.</span>" &
         "        <span class='qrDepoAddressTtl'>" &
         "            <b id='pAddLbl' data-text='Payment Address'>Payment Address</b>" &
         "            <a href='https://etherscan.io/address/" & tempWallet & "' class='link-icon' target='_blank'><svg class='icon-wallet-money'><use xlink:href='/content/icons/icons.svg#icon-wallet-money'></use></svg>Open Wallet</a>" &
