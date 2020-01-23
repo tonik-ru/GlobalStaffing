@@ -212,6 +212,20 @@ function profilesEditXtra(x) {
             txtWallet.removeAttribute("disabled");
         }
     }
+    if (cboCoin) {
+        var autpRepRow = document.querySelectorAll(".autpRepRow");
+        if (autpRepRow) {
+            if (cboCoin.value == "ETH") {
+                autpRepRow.forEach(function (ele) {
+                    ele.classList.remove("d-none");
+                });
+            } else {
+                autpRepRow.forEach(function (ele) {
+                    ele.classList.add("d-none");
+                });
+            }
+        }
+    }
 }
 
 

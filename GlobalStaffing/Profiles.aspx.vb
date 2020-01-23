@@ -589,7 +589,7 @@ Public Class Profiles
             html.Append("<option value='" & type.Key & "' " & If(R("type").ToString = type.Key.ToString, " selected='selected' ", "") & ">" & type.Value & "</Option>")
         Next
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' class='form-control'><option value=''>Select One</option>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' class='form-control' onchange='profilesEditXtra()'><option value=''>Select One</option>")
         For Each coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
             html.Append("<option value='" & coin.Key & "' " & If(R("toCoinCode").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
         Next
@@ -602,18 +602,20 @@ Public Class Profiles
         html.Append("</div>") 'end walletAddressField
         html.Append("<div class='walletAmznCardField'><div class='d-flex'><input type='text' id='txtWalletAmazonCard' name='txtWalletAmazonCard' class='form-control' value='" & wallet & "' readonly='readonly'/> <a href='javascript:void(0)' class='btn btn-primary amznCrdBtnRmv' onclick='walletToAmazonCardRmv(this)'>Change</a></div></div>")
         html.Append("</div></div>")
-        html.Append("<div class='form-group row rowSeparatorTitle'><span>Settings</span></div>")
-        html.Append("<div class='form-group row'><div class='col-sm-12 modCheckBoxesWrp' style='padding-top:0;'>")
-        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1' " & If(Common.ConvertBoolean(R("useIntermediate")), " checked='checked' ", "") & "/><label for='chkIntermediate'>Special Transfer:</label></div>")
-        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "/><label for='chkReplenish'>Auto Replenish:</label></div>")
+        html.Append("<div class='form-group row rowSeparatorTitle autpRepRow d-none'><span>Settings</span></div>")
+        html.Append("<div class='form-group row autpRepRow d-none'><div class='col-sm-12 modCheckBoxesWrp' style='padding-top:0;'>")
+        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "/><label for='chkReplenish'>Auto Replenish: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Replenish ETH Gas in the Destination Wallet if it has less than $1.00 of ETH Gas for payee to be able to further send the tokens without needing to purchase ETH Gas.', 'Auto Replenish', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label></div>")
         html.Append("</div></div>")
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Transfer Privacy</span></div>")
+        html.Append("<div class='form-group row privacyTransfer'>")
+        html.Append("   <div class='col-sm-4'> <div class='modCheckBox'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1' " & If(Common.ConvertBoolean(R("useIntermediate")), " checked='checked' ", "") & "/><label for='chkIntermediate'>Anonymous:</label></div> </div>")
+        html.Append("   <div class='col-sm-4'> <div class='row'><Label Class='col-sm-6 col-form-label'>Split Transfers:</label><div class='col-sm-6'><input id='txtExchangeSplit' name='txtExchangeSplit' class='form-control' value='" & Val(R("exchangeSplit").ToString) & "'/></div></div> </div>")
+        html.Append("   <div class='col-sm-4'> <div class='row'><Label Class='col-sm-6 col-form-label'>Split Delay (sec):</label><div class='col-sm-6'><input id='txtExchangeDelay' name='txtExchangeDelay' class='form-control' value='" & Val(R("exchangeDelay").ToString) & "'/></div></div> </div>")
+        html.Append("</div>")
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Transfer Limits</span></div>")
         html.Append("<div class='form-group row'>")
         html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>7-day Limit:</label><div class='col-sm-6'><input type='text' id='txtLimit7' name='txtLimit7' class='form-control' value='" & Math.Floor(Val(R("fiatLimit7day").ToString) * 100) / 100 & "'/></div></div></div>")
         html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>30-day Limit:</label><div class='col-sm-6'><input type='text' id='txtLimit30' name='txtLimit30' class='form-control' value='" & Math.Floor(Val(R("fiatLimit30day").ToString) * 100) / 100 & "'/></div></div></div>")
-        html.Append("</div>")
-        html.Append("<div class='form-group row'>")
-        html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>Exchange Delay:</label><div class='col-sm-6'><input type='number' id='txtExchangeDelay' name='txtExchangeDelay' class='form-control' value='" & Val(R("exchangeDelay").ToString) & "'/></div></div></div>")
-        html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>Exchange Splits:</label><div class='col-sm-6'><input type='number' id='txtExchangeSplit' name='txtExchangeSplit' class='form-control' value='" & Val(R("exchangeSplit").ToString) & "'/></div></div></div>")
         html.Append("</div>")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
