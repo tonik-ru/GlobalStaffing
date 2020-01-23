@@ -35,6 +35,12 @@
                                 <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount('','')" data-title="Add Bank" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Bank</a>
                             </div>
                             <div id="divResultBanks" class="trans_results wSearch"></div>
+
+                            <div class="missingDataMessage mis_payee" id="noBanksMsg" runat="server" visible="false">
+                                <img src="/Content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
+                                <span class="messageTitle">No banks available.</span>
+                                <span class="messageText">Please add a bank by clicking on the "Add Bank" button.</span>
+                            </div>
                         </div>
                     </div>
 
@@ -44,11 +50,17 @@
                                 <h2>Wallets</h2>
                                 <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 600);" data-title="Add Wallet" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet</a>
                             </div>
-                            <div class="recSearchWrp">
+                            <div class="recSearchWrp" id="noWalletsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
                                 <input type="text" id="recSearchW" class="recSearch form-control" onkeyup="searchTable('walletsTable')" onpaste="searchTable('walletsTable')" placeholder="Search...">
                             </div>
                             <div id="divResultWallets" class="trans_results wSearch"></div>
+
+                            <div class="missingDataMessage mis_payee" id="noWalletsMsg" runat="server" visible="false">
+                                <img src="/Content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
+                                <span class="messageTitle">No wallets available.</span>
+                                <span class="messageText">Please add a wallet by clicking on the "Add Wallet" button.</span>
+                            </div>
                         </div>
                     </div>
 
@@ -58,11 +70,17 @@
                                 <h2>Apps</h2>
                                 <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 600);" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add App</a>
                             </div>
-                            <div class="recSearchWrp">
+                            <div class="recSearchWrp" id="noAppsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
                                 <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('appsTable')" onpaste="searchTable('appsTable')" placeholder="Search...">
                             </div>
                             <div id="divResultApps" class="trans_results wSearch"></div>
+
+                            <div class="missingDataMessage mis_payee" id="noAppsMsg" runat="server" visible="false">
+                                <img src="/Content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
+                                <span class="messageTitle">No apps available.</span>
+                                <span class="messageText">Please add an app by clicking on the "Add App" button.</span>
+                            </div>
                         </div>
                     </div>
 
@@ -74,11 +92,18 @@
     <%--                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="walletEdit(this,'accountW-1');" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet</a>
                                 <a href="javascript:void(0)" id="butAddNewAccountC" onclick="gridEditRow(this, 'accountC-1', 0, 600);" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Connector</a>--%>
                             </div>
-                            <div class="recSearchWrp">
+                            <div class="recSearchWrp" id="noAccountsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
                                 <input type="text" id="recSearchA" class="recSearch form-control" onkeyup="searchTable()" onpaste="searchTable()" placeholder="Search...">
                             </div>
                             <div id="divResultAccounts" class="trans_results wSearch"></div>
+
+                            <div class="missingDataMessage mis_payee" id="noAccountsMsg" runat="server" visible="false">
+                                <img src="/Content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
+                                <span class="messageTitle">No accounts available.</span>
+                                <span class="messageText">Please add an account by clicking on the "Add" button.</span>
+                            </div>
+
                         </div>
                     </div>
                 </div>

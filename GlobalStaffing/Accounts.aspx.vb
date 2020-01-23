@@ -17,6 +17,28 @@ Public Class Accounts
                 Exit Sub
             End If
 
+            ' if no accounts
+            If SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Count = 0 Then
+                noAccountsMsg.Visible = True
+                noAccountsSrchMsg.Visible = False
+            End If
+
+            'if no apps
+            If SessionBasket.Apps.Rows.Count = 0 Then
+                noAppsMsg.Visible = True
+                noAppsSrchMsg.Visible = False
+            End If
+
+            ' if no wallets
+            If SessionBasket.Apps.Rows.Count = 0 Then
+                noWalletsMsg.Visible = True
+                noWalletsSrchMsg.Visible = False
+            End If
+
+            'if no banks
+            If SessionBasket.Apps.Rows.Count = 0 Then
+                noBanksMsg.Visible = True
+            End If
 
             If Page.IsPostBack = False Then
                 If SessionBasket.Apps.Rows.Count > 0 Then
@@ -350,8 +372,8 @@ Public Class Accounts
             wallet = Left(R("bankID"), 5) & " ... " & Right(R("bankID"), 5)
             walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & R("bankID") & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
         ElseIf R("bankID").ToString = "" Then
-            walletButton = "<button id='butPrivateToken' data-tooltip='Create New Wallet' type='button' onclick='markNewWallet(this)' class='btn btn-primary ml-1'>NEW</button>" &
-                "<button id='butPrivateToken' data-tooltip='Import Existing Wallet' type='button' onclick='markExistingWallet(this)' class='btn btn-primary ml-1'>EXISTING</button>"
+            walletButton = "<button id='butPrivateToken' data-tooltip='Create New Wallet' type='button' onclick='markNewWallet(this)' class='btn btn-default ml-1'><svg class='icon-add-plus'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg></button>" &
+                "<button id='butPrivateToken' data-tooltip='Import Existing Wallet' type='button' onclick='markExistingWallet(this)' class='btn btn-default ml-1'><svg class='icon-wallet-money'><use xlink:href='/content/icons/icons.svg#icon-wallet-money'></use></svg></button>"
         End If
 
         Dim errors As String = ""

@@ -147,22 +147,38 @@ Public Class Deposits
         phQR.Controls.Clear()
 
         Dim html As New StringBuilder
-        html.Append("<select onChange='showWallet(this)'>")
+        Dim options As New StringBuilder
+        Dim options2 As New StringBuilder
+        Dim current As String = "Select Account"
         For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
             Select Case W.Type
                 Case eAccountType.IncomeWallet
                     Dim temp As String
                     If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
-                        temp = tempWallet
+                        temp = tempWallet.ToLower
                     Else
-                        temp = SessionBasket.CurrentVisitor?.ActiveCustomer.EntryWallet.Address
+                        temp = SessionBasket.CurrentVisitor?.ActiveCustomer.EntryWallet.Address.ToLower
                     End If
-                    html.Append("<option value='' " & If(W.Address.ToLower = temp, " selected ", "") & ">" & W.DisplayName & "</option>")
+                    options2.Append("<span class='gs_cm_item' value='" & W.Address & "' " & If(W.Address.ToLower = temp, " selected ", "") & ">" & W.DisplayName & "</span>")
+                    options.Append("<option value='" & W.Address & "' " & If(W.Address.ToLower = temp, " selected ", "") & ">" & W.DisplayName & "</option>")
+                    If W.Address.ToLower = temp Then
+                        current = W.DisplayName
+                    End If
                 Case eAccountType.StorageWallet
-                    html.Append("<option value='" & W.Address & "' " & If(W.Address.ToLower = tempWallet, " selected ", "") & ">" & W.DisplayName & "</option>")
+                    options2.Append("<span class='gs_cm_item' value='" & W.Address & "' " & If(W.Address.ToLower = tempWallet, " selected ", "") & ">" & W.DisplayName & "</span>")
+                    options.Append("<option value='" & W.Address & "' " & If(W.Address.ToLower = tempWallet, " selected ", "") & ">" & W.DisplayName & "</option>")
+                    If W.Address.ToLower = tempWallet Then
+                        current = W.DisplayName
+                    End If
             End Select
         Next
-        html.Append("</select>")
+
+        html.Append("<div class='gsContextMenu depositSwitch' onclick='gsContextMenu(this,event)' data-dropdown data-update='switchDepo'>
+                                        <span>" & current & "</span>
+                                        <div Class='gs_cmw animated fadeIn animated-fast'>")
+        html.Append(options2.ToString)
+        html.Append("</div></div>")
+        html.Append("<select id='switchDepo' onChange='showWallet(this)'>" & options.ToString & "</select>")
 
         phQR.Controls.Add(New LiteralControl(html.ToString))
         phQR.Controls.Add(New LiteralControl(QRhtml))
@@ -180,7 +196,7 @@ Public Class Deposits
         "            <b id='pAddLbl' data-text='Payment Address'>Payment Address</b>" &
         "            <a href='https://etherscan.io/address/" & tempWallet & "' class='link-icon' target='_blank'><svg class='icon-wallet-money'><use xlink:href='/content/icons/icons.svg#icon-wallet-money'></use></svg>Open Wallet</a>" &
         "        </span>" &
-        "        <input id='divAddress' class='qrDepoAddress' value='" & tempWallet & "' readonly onclick='clipBoard(this)'/>" &
+        "           <div class='qrinput_clip_wrp'><input id='divAddress' class='qrDepoAddress' value='" & tempWallet & "' onclick='selectAll()' readonly /><a href='javascript:void(0)' onclick=""copyTextToClipboard(this,'" & tempWallet & "')""><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></a></div>" &
         "    </div>" &
         "    <div Class='dep_wallet_pending d-block w100'>" &
         "        <span> " & walletPendingCoin & "</span>" &
