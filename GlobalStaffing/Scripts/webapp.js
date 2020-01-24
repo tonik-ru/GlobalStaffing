@@ -945,13 +945,14 @@ function bridgeNewAccount() {
 }
 
 function quickDeposit(account) {
-    
+    loading ? loading.classList.add("visible") : void 0;
     head.ready(["jquery"], function () {
         $.ajax({
             type: "POST",
             url: "Deposits/?action=renderhtml&" + account,
             data: "",
             success: function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
                 var content = "<div class='editModuleBody widget text-center'>" +
                     "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
                     "<h2>Onetime Deposit</h2>" + 
@@ -1812,6 +1813,19 @@ head.ready(["jquery"], function () {
                 Scrollbar.init(document.querySelector('.hamMid'));
             });
         }
+
+        $(document).on("wheel", "input[type=number]", function (e) {
+            $(this).blur();
+        });
+        $(document).on("keydown", "input[type=number]", function (e) {
+            var key = e.charCode || e.keyCode;
+            // Disable Up and Down Arrows on Keyboard
+            if (key == 38 || key == 40) {
+                e.preventDefault();
+            } else {
+                return;
+            }
+        });
 
         document.body.classList.remove("notReady");
 

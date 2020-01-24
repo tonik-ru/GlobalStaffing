@@ -169,7 +169,7 @@ Public Class Wallets
 
         Dim balance As Decimal = SessionBasket.AvailableFunds(W.Address, W.CoinCode)
         'Dim coin As String = If(W.CoinCode = "USDC", "", " <span class='dsh_coin'>(<img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg' />" & W.CoinCode & ")</span>")
-        Dim coin As String = "<a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "', '<small>" & W.TypeName & " Account</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" data-wa='" & W.Address & "' class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/>" & W.CoinCode & "</a>"
+        Dim coin As String = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/>" & W.CoinCode & "</span>"
         Dim transferLock As String = If(balance > 0, "", " disabled")
         Dim removeLock As String = If(balance < 1, "", " disabled")
         Dim activityURL As String
@@ -220,11 +220,14 @@ Public Class Wallets
         If W.Type = eAccountType.IncomeWallet Then
             If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
                 html.Append("    <a href='/Transfer' class='gs_cm_item " & transferLock & "'>Pay Bills</a>")
-                html.Append("    <a href='/Deposits' class='gs_cm_item'>Deposit Funds</a>")
+                html.Append("    <a href='javascript:void(0)' onclick='quickDeposit(" & W.Address.ToString & ")' class='gs_cm_item'>Deposit Funds</a>")
             End If
             If SessionBasket.CurrentVisitor.User.SuperUser OrElse (U.AllowProfiles AndAlso U.AllowTransfer) Then
                 html.Append("    <a href='/GiftCards' class='gs_cm_item'>Buy Gift Cards</a>")
             End If
+        End If
+        If W.Type = eAccountType.StorageWallet Then
+            html.Append("    <a href='javascript:void(0)' onclick='quickDeposit(" & W.Address.ToString & ")' class='gs_cm_item'>Deposit Funds</a>")
         End If
         If (SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer) AndAlso W.PrivateKeyID <> "" Then
             html.Append("    <a href='javascript:void(prepareTransfer(this," & W.ID & "))' class='gs_cm_item" & transferLock & "'>Transfer Funds</a>")
@@ -253,7 +256,7 @@ Public Class Wallets
 
         If balance = 0 Then
             If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
-                html.Append("                   <a href='javascript:void(0)' onclick='quickDeposit(" & W.Address & ")' class='w_tr_lnk db fr cn'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> Deposit</a>")
+                html.Append("                   <a href='javascript:void(0)' onclick='quickDeposit(" & W.Address.ToString & ")' class='w_tr_lnk db fr cn'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> Deposit</a>")
             End If
         Else
             If W.PrivateKeyID <> "" AndAlso W.Type <> eAccountType.Exchange Then
@@ -275,7 +278,7 @@ Public Class Wallets
                 html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span>" & coin & "<span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
                 html.Append("</div>")
                 html.Append("<div class='w_c_br'>")
-                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb '>" & interest & "</span><span class='fl cb muted'>Interest Rate</span></div>")
+                html.Append("                <div Class='w_cline'>     <a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "', '<small>" & W.TypeName & " Account</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" data-wa='" & W.Address & "' data-tooltip='Show Account Address' class='dashShowAddrbtn'><img src='/Content/icons/app/qr.svg' /></a>        </div>")
                 html.Append("</div>")
             Case eAccountType.Bank
                 html.Append("<div class='w_c_bl'>")
