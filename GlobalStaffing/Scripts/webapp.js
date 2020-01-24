@@ -1223,7 +1223,7 @@ function refreshHeadAmount() {
             url: window.location.pathname + "/?action=availbalance",
             data: "",
             success: function (data) {
-                document.querySelector(".span_hdr_funds").innerHTML = data;
+                document.querySelectorAll(".span_hdr_funds").forEach(function (el) { el.innerHTML = data });
             },
             error: function (data) {
                 console.log(data)
@@ -1845,8 +1845,6 @@ head.ready(["jquery"], function () {
                 return;
             }
         });
-
-        refreshHeadAmount();
 
         document.body.classList.remove("notReady");
 
