@@ -569,7 +569,7 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 .divError > .alert:first-of-type { margin-top: 40px; }
 .divError.floating > .alert { position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; border-radius: 0px !important; max-height: 350px; overflow-y: auto; margin-top:0;}
 /* page */
-.page_top_wTabs { background: White; padding-top: 30px; box-shadow: 0 -6px 20px rgba(11, 37, 76, 0.23); }
+.page_top_wTabs { background: White; padding-top: 30px; box-shadow: 0 -6px 20px rgba(11, 37, 76, 0.23); user-select:none; }
 /* toolbars */
 .customTable .ct_col.action { text-align: right; width: 65px; }
 .customTable .ct_col div.ct_tools_a { float: left; clear: none; display: block; margin: 0; }
