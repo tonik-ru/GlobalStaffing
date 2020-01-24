@@ -608,7 +608,7 @@
         function cboAppChange() {
             var cboApp = document.getElementById("cboApp");
             var txtWalletName = document.getElementById("txtWalletName");
-            txtWalletName.value = cboApp.options[cboApp.selectedIndex].text
+            txtWalletName.value = cboApp.options[cboApp.selectedIndex].getAttribute("data-name");
         }
 
         function addAccount() {
