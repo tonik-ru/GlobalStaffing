@@ -1223,7 +1223,7 @@ function refreshHeadAmount() {
             url: window.location.pathname + "/?action=availbalance",
             data: "",
             success: function (data) {
-                document.querySelector(".hdr_funds").innerHTML = data;
+                document.querySelector(".span_hdr_funds").innerHTML = data;
             },
             error: function (data) {
                 console.log(data)
