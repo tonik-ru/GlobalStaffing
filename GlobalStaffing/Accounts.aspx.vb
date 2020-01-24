@@ -1095,7 +1095,7 @@ Public Class Accounts
             SessionBasket.Visitor = SessionBasket.Visitor
 
             If Not Delete Then
-                Response.Write(BuildAccountGridRow(W, False))
+                Response.Write(BuildAccountGridRow(W, True))
             End If
 
             Return True

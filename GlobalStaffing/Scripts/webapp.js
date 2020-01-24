@@ -304,7 +304,7 @@ function gridEditSave(x, id, formID, action, chainFunctionCall) {
                     if (id.toString().endsWith("-1")) {
                         id = "-1";
                     }
-
+                    
                     if (isGrid && !r) {
                         if (id != null && id != -1 && id != "-1") {
                             var trOrig = document.querySelector(".gridRow.editing");
@@ -313,6 +313,7 @@ function gridEditSave(x, id, formID, action, chainFunctionCall) {
                                 flashRow(trOrig);
                             }
                         } else {
+                            console.log(pos)
                             if (pos) {
                                 pos.innerHTML += data;
                             }
@@ -1215,6 +1216,7 @@ function redirectStorage(url, key, val) {
 }
 
 function refreshHeadAmount() {
+    //&nbsp;&nbsp;<span class='hdr_ttlcsh'>($9,999.99)
     if (document.getElementById("WelcomeName")) {
         $.ajax({
             type: "POST",
@@ -1843,6 +1845,8 @@ head.ready(["jquery"], function () {
                 return;
             }
         });
+
+        refreshHeadAmount();
 
         document.body.classList.remove("notReady");
 
