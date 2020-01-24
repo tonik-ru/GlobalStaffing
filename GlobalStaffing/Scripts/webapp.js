@@ -966,7 +966,7 @@ function quickDeposit(account) {
     head.ready(["jquery"], function () {
         $.ajax({
             type: "POST",
-            url: "Deposits/?action=renderhtml&id=" + account,
+            url: "Deposits/?action=renderhtml&wallet=" + account,
             data: "",
             success: function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
