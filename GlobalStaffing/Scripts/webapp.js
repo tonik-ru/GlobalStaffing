@@ -324,12 +324,9 @@ function gridEditSave(x, id, formID, action, chainFunctionCall) {
                         if (runAfter && runAfter.checked) {
                             eval(runAfter.getAttribute("data-runafter")); 
                         }
-
                         overlayBox.setsize();
                         popup.querySelector(".loadingAnimation").remove();
                         overlayBoxClose();
-
-
                     }
                 },
                 error: function (data) {
@@ -365,9 +362,9 @@ function gridRowRemove(x, id, arg1, arg2) {
         var arg2 = '';
 
     var title = "Wallet Removal";
-    if (id && id.startsWith("app")) {
+    if (id && id.toString().startsWith("app")) {
         title = "App Removal";
-    } else if (id && id.startsWith("link")) {
+    } else if (id && id.toString().startsWith("link")) {
         title = "Bank Removal";
     }
     console.log(id)
@@ -394,6 +391,7 @@ function gridRowRemoveCall(id, arg1, arg2) {
                 if (tbl && tbl.querySelectorAll("tr.gridRow").length <= 0) {
                     tbl.style.display = "none";
                 }
+                overlayBoxClose();
             },
             error: function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
