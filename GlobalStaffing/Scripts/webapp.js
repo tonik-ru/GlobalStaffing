@@ -289,14 +289,36 @@ function gridEditSave(x, id, formID, action, chainFunctionCall) {
                 url: window.location.pathname + "?action=" + action + "&id=" + id,
                 data: $(document.forms[formID]).serialize(),
                 beforeSend: function () {
-                    $(popup).append(popupLoading);
+                    if (popup) {
+                        $(popup).append(popupLoading);
+                    }
                 },
                 success: function (data) {
+                    if (action && action == "2fa") {
+                        overlayBox.setup({
+                            content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>Two-factor Authentication Restarted.</h4><a href='/Wallets' class='btn btn-primary round mt-2'>Close</a></div>",
+                            width: 400,
+                            customclass: "editModule gridEdit text-center",
+                            modal: true,
+                            mobileSleek: true,
+                            onClose: function () {
+                                //localStorage.setItem('scrollpos', window.scrollY);
+                                window.location.reload();
+                            }
+                        });
+                        return true;
+                    }
                     var r = false;
+                    var popLoad = "";
+                    if (popup) {
+                        popLoad = popup.querySelector(".loadingAnimation");
+                    }
                     if (chainFunctionCall != "undefined" && chainFunctionCall != null && chainFunctionCall != "") {
                         //chainFunctionCall opens additional popup | scheduled deposits links add
                         eval(chainFunctionCall.replace(/~/g, '"'));
-                        popup.querySelector(".loadingAnimation").remove();
+                        if (popLoad != "") {
+                            popLoad.remove();
+                        }
                         r = true;
                     }
 
@@ -313,7 +335,6 @@ function gridEditSave(x, id, formID, action, chainFunctionCall) {
                                 flashRow(trOrig);
                             }
                         } else {
-                            console.log(pos)
                             if (pos) {
                                 pos.innerHTML += data;
                             }
@@ -324,13 +345,19 @@ function gridEditSave(x, id, formID, action, chainFunctionCall) {
                         if (runAfter && runAfter.checked) {
                             eval(runAfter.getAttribute("data-runafter")); 
                         }
-                        overlayBox.setsize();
-                        popup.querySelector(".loadingAnimation").remove();
-                        overlayBoxClose();
+                        if (popLoad != "") {
+                            popLoad.remove();
+                        }
+                        if (popup) {
+                            overlayBox.setsize();
+                            overlayBoxClose();
+                        }
                     }
                 },
                 error: function (data) {
-                    popup.querySelector(".loadingAnimation").remove();
+                    if (popup && popup.querySelector(".loadingAnimation")) {
+                        popup.querySelector(".loadingAnimation").remove();
+                    }
                     var error = JSON.parse(data.responseText);
                     var errorBox = popup.querySelector("#errorMessage");
                     if (!errorBox) { errorBox = popup.querySelector(".popupError")}
