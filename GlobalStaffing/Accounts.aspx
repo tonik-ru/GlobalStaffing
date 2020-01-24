@@ -603,17 +603,7 @@
             }
         }
 
-        function bridgeNewWallet() {
-            localStorage.removeItem("switchTabsClick");
-            localStorage.setItem("newWallet", "1");
-            redirectStorage('/Accounts', 'search', '4');
-        }
-
-        function bridgeNewAccount() {
-            localStorage.removeItem("switchTabsClick");
-            localStorage.setItem("newAccount", "1");
-            redirectStorage('/Accounts', 'search', '1');
-        }
+        
 
         function cboAppChange() {
             var cboApp = document.getElementById("cboApp");

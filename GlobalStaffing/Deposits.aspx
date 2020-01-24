@@ -19,7 +19,7 @@
                     <a href="/DepositSchedule" class="btn btn-primary btn-sm wire round">Recurring Deposit</a>
                 </div>
                 <div class="switch_tabs">
-                    <a class="switch_tab <%=If(hTabActive.Value = "DepositC", "active", "")%>" <%=If(coinbaseAPI = "", "disabled='disabled'", "") %> data-id="sw_depositc">Coinbase Deposit</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "DepositC", "active", "")%>" data-id="sw_depositc">Coinbase Deposit</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "DepositW", "active", "")%>" data-id="sw_depositw">Wallet Deposit</a>
                 </div>
             </div>
@@ -31,46 +31,57 @@
             <div class="switch_tabs_content">
                 <div id="sw_depositc" class="switch_tab_box <%=If(hTabActive.Value = "DepositC", "active", "")%>">
                     <div class="form_regular deposit fl cb borderRadius shadow-normal">
-                        <h3>Deposit</h3>
-                        <p>Select a currency and enter the amount you want to deposit.</p>
+                        <div id="coinbaseDeposit" class="conbaseDepo <%=If(coinbaseAPI = "", "d-none", "") %>">
+                            <h3>Deposit</h3>
+                            <p>Select a currency and enter the amount you want to deposit.</p>
 
-                        <div class="dep_widget_funds">
-                            <div class="dep_widget_fundsline d">
-                                <span>Dollar:</span>
-                                <div><span><%=avDollar %> <span>(Pending: <%=pendingDollar %>)</span></span></div>
-                            </div>
-                            <%If pendingDollar <> "" OrElse pendingCoin <> ""Then %>
-                            <div class="dep_widget_fundsline c">
-                                <span>Coin:</span>
-                                <div><span><%=avCoin %> <span>(Pending: <%=pendingCoin %>)</span></span></div>
-                            </div>
-                            <%end if %>
-                        </div>
-
-                        <div class="d-none">
-                            <input type='radio' name='optCoinbase' id='optCoinbaseD' class="optCoinbaseD" value='usd' runat="server" />
-                            <label for='<%= optCoinbaseD.ClientID %>'>Dollar - (<%=availDollar %>)</label>
-                            <input type='radio' name='optCoinbase' id='optCoinbaseC' class="optCoinbaseC" value='usdc' runat="server" />
-                            <label for='<%= optCoinbaseC.ClientID %>'>Coin - (<%=availCoin %>)</label>
-                        </div>
-
-                        <%--<hr style="margin-left:-30px; margin-right:-30px;">--%>
-
-                        <div class="input-group">
-                            <div class="input-group-prepend">
-                                <div class="dropdown show dep_widget_curdd">
-                                  <a class="btn btn-default dropdown-toggle" href="#" role="button" id="dep_curDD" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    Select
-                                  </a>
-                                  <div class="dropdown-menu" aria-labelledby="dep_curDD">
-                                    <a class="dropdown-item" href="javascript:void(0)" onclick="depCurrencySel('Dollar')"><p>Dollar</p><span> - (<%=availDollar %>)</span></a>
-                                    <a class="dropdown-item" href="javascript:void(0)" onclick="depCurrencySel('Coin')"><p>Coin</p><span> - (<%=availCoin %>)</span></a>
-                                  </div>
+                            <div class="dep_widget_funds">
+                                <div class="dep_widget_fundsline d">
+                                    <span>Dollar:</span>
+                                    <div><span><%=avDollar %> <span>(Pending: <%=pendingDollar %>)</span></span></div>
                                 </div>
+                                <%If pendingDollar <> "" OrElse pendingCoin <> ""Then %>
+                                <div class="dep_widget_fundsline c">
+                                    <span>Coin:</span>
+                                    <div><span><%=avCoin %> <span>(Pending: <%=pendingCoin %>)</span></span></div>
+                                </div>
+                                <%end if %>
                             </div>
-                            <asp:TextBox ID="txtAmount" type="number" runat="server" CssClass="form-control depositAmount" Enabled="False" placeholder="Amount"></asp:TextBox> 
+
+                            <div class="d-none">
+                                <input type='radio' name='optCoinbase' id='optCoinbaseD' class="optCoinbaseD" value='usd' runat="server" />
+                                <label for='<%= optCoinbaseD.ClientID %>'>Dollar - (<%=availDollar %>)</label>
+                                <input type='radio' name='optCoinbase' id='optCoinbaseC' class="optCoinbaseC" value='usdc' runat="server" />
+                                <label for='<%= optCoinbaseC.ClientID %>'>Coin - (<%=availCoin %>)</label>
+                            </div>
+
+                            <%--<hr style="margin-left:-30px; margin-right:-30px;">--%>
+
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <div class="dropdown show dep_widget_curdd">
+                                      <a class="btn btn-default dropdown-toggle" href="#" role="button" id="dep_curDD" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        Select
+                                      </a>
+                                      <div class="dropdown-menu" aria-labelledby="dep_curDD">
+                                        <a class="dropdown-item" href="javascript:void(0)" onclick="depCurrencySel('Dollar')"><p>Dollar</p><span> - (<%=availDollar %>)</span></a>
+                                        <a class="dropdown-item" href="javascript:void(0)" onclick="depCurrencySel('Coin')"><p>Coin</p><span> - (<%=availCoin %>)</span></a>
+                                      </div>
+                                    </div>
+                                </div>
+                                <asp:TextBox ID="txtAmount" type="number" runat="server" CssClass="form-control depositAmount" Enabled="False" placeholder="Amount"></asp:TextBox> 
+                            </div>
+                            <button type="button" Class="btn btn-block btn-primary btn-glow depositSubmit" onclick="saveDeposit()">Initiate Deposit</button>
+                            <br>
                         </div>
-                        <button type="button" Class="btn btn-block btn-primary btn-glow depositSubmit" onclick="saveDeposit()">Initiate Deposit</button>
+
+                        <div class="missingDataMessage miss_coinbase <%=If(coinbaseAPI <> "", "d-none", "") %>" id="missingCoinbaseAccMsg">
+                            <img src="/Content/images/modules/missingDataGeneral@2x.png" width="72.5" alt="Missing Payees" />
+                            <span class="messageTitle">No Coinbase acocunt available.</span>
+                            <span class="messageText">Please add a Coinbase account in order to make a deposit.</span>
+                            <a href="javascript:void(0)" onclick="bridgeNewAccount()" class="btn btn-primary AlignCenter round btn-glow btn-lg">Add Account</a>
+                            <br>
+                        </div>
                     </div>
                 </div>
 

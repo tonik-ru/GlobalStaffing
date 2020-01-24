@@ -932,6 +932,55 @@ function getQBLookup(x) {
     });
 }
 
+function bridgeNewWallet() {
+    localStorage.removeItem("switchTabsClick");
+    localStorage.setItem("newWallet", "1");
+    redirectStorage('/Accounts', 'search', '4');
+}
+
+function bridgeNewAccount() {
+    localStorage.removeItem("switchTabsClick");
+    localStorage.setItem("newAccount", "1");
+    redirectStorage('/Accounts', 'search', '1');
+}
+
+function quickDeposit(account) {
+    
+    head.ready(["jquery"], function () {
+        $.ajax({
+            type: "POST",
+            url: "Deposits/?action=renderhtml&" + account,
+            data: "",
+            success: function (data) {
+                var content = "<div class='editModuleBody widget text-center'>" +
+                    "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
+                    "<h2>Onetime Deposit</h2>" + 
+                    data + 
+                    "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary'>Close</a> </div>";
+
+                overlayBox.setup({
+                    content: content,
+                    width: 400,
+                    customclass: "quickDeposit",
+                    title: "",
+                    modal: true,
+                    hideX: false,
+                    mobileSleek: true,
+                    onOpen: function () {
+                        
+                    }
+                });
+            },
+            error: function (data) {
+                console.log(data)
+                if (data.responseText == "Session Expired") {
+                    window.location.href = "/Login?timeout=1";
+                }
+            }
+        });
+    });
+}
+
 /* TOGGLE ACTIVE TOGGLEACTIVE CLASS */
 function toggleActive(a, b, c, d) {
     head.ready(["jquery"], function () {

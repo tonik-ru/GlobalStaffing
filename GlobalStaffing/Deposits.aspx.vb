@@ -123,6 +123,7 @@ Public Class Deposits
 
         item = balances?.FirstOrDefault(Function(x) x.ID = "USD")
         maxDollar = Val(item?.Value) - Val(item?.Value2)
+
         If String.IsNullOrEmpty(item?.Value2) = False Then
             availDollar = "Available: " & FormatCurrency(item?.Value) & " / Pending: " & FormatCurrency(item?.Value2)
             avDollar = FormatCurrency(item?.Value)

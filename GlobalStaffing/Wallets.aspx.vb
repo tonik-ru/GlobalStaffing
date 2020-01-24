@@ -250,12 +250,19 @@ Public Class Wallets
         End If
         html.Append("</div>")
         html.Append("</div>") 'end gsContextMenu
-        If W.PrivateKeyID <> "" AndAlso W.Type <> eAccountType.Exchange Then
-            html.Append("                   <a href='/Transactions?w=" & W.Address & "' class='w_tr_lnk db fr cn'><svg class='icon-table'><use xlink:href='/content/icons/icons.svg#icon-table'></use></svg> Activity</a>")
-        End If
-        If W.Type = eAccountType.IncomeWallet Then
+
+        If balance = 0 Then
             If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
-                html.Append("                   <a href='/Transfer' class='w_tr_lnk db fr cn " & transferLock & "'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> Pay Bills</a>")
+                html.Append("                   <a href='javascript:void(0)' onclick='quickDeposit(" & W.Address & ")' class='w_tr_lnk db fr cn'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> Deposit</a>")
+            End If
+        Else
+            If W.PrivateKeyID <> "" AndAlso W.Type <> eAccountType.Exchange Then
+                html.Append("                   <a href='/Transactions?w=" & W.Address & "' class='w_tr_lnk db fr cn'><svg class='icon-table'><use xlink:href='/content/icons/icons.svg#icon-table'></use></svg> Activity</a>")
+            End If
+            If W.Type = eAccountType.IncomeWallet Then
+                If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
+                    html.Append("                   <a href='/Transfer' class='w_tr_lnk db fr cn " & transferLock & "'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> Pay Bills</a>")
+                End If
             End If
         End If
 

@@ -343,7 +343,7 @@ Public Class Profiles
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Settings</span></div>")
         html.Append("<div class='form-group row'><div class='col-sm-12 modCheckBoxesWrp' style='padding-top:0;'>")
         html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1' " & If(Common.ConvertBoolean(R("useIntermediate")), " checked='checked' ", "") & "/><label for='chkIntermediate'>Special Transfer:</label></div>")
-        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "/><label for='chkReplenish'>Auto Replenish:</label></div>")
+        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "/><label for='chkReplenish'>Replenish Gas:</label></div>")
         html.Append("</div></div>")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -610,7 +610,7 @@ Public Class Profiles
         html.Append("</div></div>")
         html.Append("<div class='form-group row rowSeparatorTitle autpRepRow d-none'><span>Settings</span></div>")
         html.Append("<div class='form-group row autpRepRow d-none'><div class='col-sm-12 modCheckBoxesWrp' style='padding-top:0;'>")
-        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "/><label for='chkReplenish'>Auto Replenish: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Replenish ETH Gas in the Destination Wallet if it has less than $1.00 of ETH Gas for payee to be able to further send the tokens without needing to purchase ETH Gas.', 'Auto Replenish', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label></div>")
+        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "/><label for='chkReplenish'>Replenish Gas: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('This feature will check if the payee wallet has enough ETH gas in their wallet. If Payee ETH gas is less than $1 USD that it will automatically send $7 USD of ETH from your balance to their wallet.', 'Replenish Gas', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label></div>")
         html.Append("</div></div>")
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Transfer Privacy</span></div>")
         html.Append("<div class='form-group row privacyTransfer'>")
