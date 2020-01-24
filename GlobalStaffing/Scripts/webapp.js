@@ -357,22 +357,39 @@ function gridEditSave(x, id, formID, action, chainFunctionCall) {
 }
 
 function gridRowRemove(x, id, arg1, arg2) {
-    if (!confirm("Are you sure?"))
-        return 
-
+    mark = x;
     if (arg1 == undefined)
-        arg1 = '';
+        var arg1 = '';
     if (arg2 == undefined)
-        arg2 = '';
+        var arg2 = '';
 
+    var title = "Wallet Removal";
+    if (id && id.startsWith("app")) {
+        title = "App Removal";
+    } else if (id && id.startsWith("link")) {
+        title = "Bank Removal";
+    }
+    console.log(id)
+
+    var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to remove it?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridRowRemoveCall(\"" + id + "\", \"" + arg1 + "\", \"" + arg2 + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+    overlayBox.setup({
+        content: content,
+        width: 500,
+        customclass: "editModule text-center",
+        title: title,
+        modal: false
+    });
+}
+
+function gridRowRemoveCall(id, arg1, arg2) {
     head.ready(["jquery"], function () {
         $.ajax({
             type: "POST",
             url: window.location.pathname + "?action=remove&id=" + id,
             data: { arg1: arg1, arg2: arg2 },
             success: function (data) {
-                var tbl = x.closest("table");
-                x.closest("tr.gridRow").remove();
+                var tbl = mark.closest("table");
+                mark.closest("tr.gridRow").remove();
                 if (tbl && tbl.querySelectorAll("tr.gridRow").length <= 0) {
                     tbl.style.display = "none";
                 }

@@ -190,7 +190,7 @@ option.dataUnusable { color: #a7a7a7; font-style: italic; }
 
 [class^="icon-"], [class*=" icon-"] { height: 24px; width: 24px; display: inline-block; fill: currentColor; }
 
-.wrap { white-space: pre-wrap; white-space: -moz-pre-wrap; white-space: -pre-wrap; white-space: -o-pre-wrap; word-wrap: break-all;}
+.wrap { white-space: pre-wrap; white-space: -moz-pre-wrap; white-space: -pre-wrap; white-space: -o-pre-wrap; word-wrap: break-word; word-break: break-all;}
 
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }

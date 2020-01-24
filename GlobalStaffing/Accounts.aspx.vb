@@ -274,7 +274,7 @@ Public Class Accounts
             "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
             "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
             "                            <a id='lnkAccountEdit" & A.ID & "' href = ""javascript:void(0)"" onclick=""walletEdit(this, '" & aID & "')"">Edit</a>" &
-            If(A.Type <> eAccountType.IncomeWallet AndAlso A.Type <> eAccountType.InterestWalet, "                            <a href = ""javascript:void(0)"" onclick=""walletRemovePre(this, '" & aID & "')"" Class=""remove"">Remove</a>", "") &
+            If(A.Type <> eAccountType.IncomeWallet AndAlso A.Type <> eAccountType.InterestWalet, "                            <a href=""javascript:void(0)"" onclick=""walletRemovePre(this, '" & aID & "')"" Class=""remove"">Remove</a>", "") &
             "                            <hr/>ID: " & A.ID &
             "                        </div>" &
             "                    </div>" &
@@ -306,9 +306,9 @@ Public Class Accounts
 
         Return _
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
-            "                <td class=''>" & R("name").ToString & "</td>" &
+            "                <td class='wrap'>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>" & ExchangeID.ToString & "</td>" &
-            "                <td class=''>" & R("apiKey").ToString & "</td>" &
+            "                <td class='wrap'>" & R("apiKey").ToString & "</td>" &
             "                <td class='nowrap'>Profiles: " & R("profileCount").ToString & "<br>Accounts: " & R("accountCount").ToString & "<br>Deposits: " & R("depositCount").ToString & "</td>" &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False,
@@ -330,7 +330,7 @@ Public Class Accounts
 
         Return _
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
-            "                <td class=''>" & R("name").ToString & "</td>" &
+            "                <td class='wrap'>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>" & If(R("bankName").ToString <> "", R("bankName"), "USDC") & "</td>" &
             "                <td class='nowrap'><a href='" & url & "' target='_blank'>" & R("bankID") & "</a></td>" &
             "                <td class='nowrap'>Profiles: " & R("profileCount").ToString & "<br>Accounts: " & R("accountCount").ToString & "<br>Deposits: " & R("depositCount").ToString & "</td>" &
