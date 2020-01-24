@@ -558,6 +558,7 @@
             }
 
             content = "<div class='editModuleBody widget text-center'>" +
+                "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
                 "<img src='/Content/icons/app/confirmation.svg' class='payBill-confirm-icon' />" +
                 "<h2>Payment Successful</h2>" +
                 "<div class='payeeInfo_cp'>" +
