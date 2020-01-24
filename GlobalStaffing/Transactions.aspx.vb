@@ -164,14 +164,14 @@ Public Class Transactions
 
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-                params.Add(New SqlParameter("@type", If(cboType.SelectedValue <> "", cboType.SelectedValue, -1)))
+                params.Add(New SqlParameter("@type", If(cboType.SelectedValue <> "", Request.Params("cboType"), -1)))
                 params.Add(New SqlParameter("@walletAddress", targetWalletAddress))
-                If txtFromDate.Text <> "" Then params.Add(New SqlParameter("@fromDt", txtFromDate.Text))
-                If txtToDate.Text <> "" Then params.Add(New SqlParameter("@toDt", txtToDate.Text))
-                If cboProfile.SelectedValue <> "" Then params.Add(New SqlParameter("@profileID", cboProfile.SelectedValue))
-                If cboStatus.SelectedValue <> "" Then params.Add(New SqlParameter("@status", cboStatus.SelectedValue))
-                If cboInvoice.SelectedValue <> "" Then params.Add(New SqlParameter("@invoice", cboInvoice.SelectedValue))
-                If txtID.Text <> "" Then params.Add(New SqlParameter("@id", txtID.Text))
+                If Request.Params("txtFromDate") <> "" Then params.Add(New SqlParameter("@fromDt", Request.Params("txtFromDate")))
+                If Request.Params("txtToDate") <> "" Then params.Add(New SqlParameter("@toDt", Request.Params("txtToDate")))
+                If Request.Params("cboProfile") <> "" Then params.Add(New SqlParameter("@profileID", Request.Params("cboProfile")))
+                If Request.Params("cboStatus") <> "" Then params.Add(New SqlParameter("@status", Request.Params("cboStatus")))
+                If Request.Params("cboInvoice") <> "" Then params.Add(New SqlParameter("@invoice", Request.Params("cboInvoice")))
+                If Request.Params("txtID") <> "" Then params.Add(New SqlParameter("@id", Request.Params("txtID")))
 
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
@@ -430,11 +430,15 @@ Public Class Transactions
                         End Select
                     End If
 
+                    Dim type As String = SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value
+                    If R("Type") <> 9 AndAlso R("toWallet").ToString <> "" AndAlso R("toWallet").ToString.StartsWith("card:") = False Then
+                        type &= "<br/>( " & Right(R("toWallet"), 4) & " )"
+                    End If
 
 
                     html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
-                    "                <td>" & R("createDate") & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value & "</td>" &
+                    "                <td>" & CDate(R("createDate")).ToShortDateString & "<br/>" & CDate(R("createDate")).ToShortTimeString & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & type & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("invoice").ToString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("PO").ToString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &

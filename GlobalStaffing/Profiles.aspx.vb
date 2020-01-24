@@ -213,9 +213,15 @@ Public Class Profiles
             payButtonText = "Withdraw"
             payButtonTip = ""
         End If
+
+        Dim name As String = R("name").ToString
+        If R("destinationWallet").ToString <> "" Then
+            name &= " (" & Right(R("destinationWallet").ToString, 4) & ")"
+        End If
+
         Return _
             If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
-            "                <td>" & R("name").ToString & "</td>" &
+            "                <td>" & name & "</td>" &
             "                <td>" & address & "</td>" &
             "                <td class='d-none d-lg-table-cell'>" & Left(R("description").ToString, 20) & If(Len(R("description").ToString) > 20, "...", "") & "</td>" &
             If(screenMode = "vendor", "                <td class='d-none d-lg-table-cell'>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value.Replace("/", "<br/>") & If(R("destinationWallet").ToString.StartsWith("card:"), "<br/>" & R("destinationWallet").ToString, "") & "</td>", "") &

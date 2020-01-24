@@ -104,6 +104,32 @@
             }, 500);
         }
 
+        function forceBalanceRefresh(el, id) {
+            loading ? loading.classList.add("visible") : void 0;
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=forceBalanceRefresh&id=" + id,
+                    data: null,
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        document.getElementById('bankBalance' + id).innerHTML = "--";
+                        document.getElementById('bankDate' + id).innerHTML = "--";
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var errorData = "";
+                        if (data.responseText == undefined) {
+                            errorData = JSON.parse(data)[0].Value;
+                        } else {
+                            errorData = JSON.parse(data.responseText)[0].Value;
+                        }
+                        ajaxErrorSingle(errorData, true);
+                    }
+                });
+            });
+        }
+
         /* ON DOC READY */
         document.addEventListener('DOMContentLoaded', (event) => {
             head.ready(["jquery"], function () {

@@ -14,6 +14,7 @@ Public Class Deposits
     Public maxCoin As Decimal
     Public walletPendingCoin As String
     Public tempWallet As String
+    Public workingWallet As Account
     Public coinbaseAPI As String = ""
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
@@ -150,19 +151,19 @@ Public Class Deposits
         Dim options As New StringBuilder
         Dim options2 As New StringBuilder
         Dim current As String = "Select Account"
-        Dim entryWallet As String = SessionBasket.CurrentVisitor?.ActiveCustomer.EntryWallet.Address.ToLower
+        Dim entryWallet As String = workingWallet.Address.ToLower
         For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
             Select Case W.Type
                 Case eAccountType.IncomeWallet
                     Dim temp As String
                     If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
-                        temp = tempWallet.ToLower
+                        temp = SessionBasket.CurrentVisitor?.ActiveCustomer.TempWallet.ToLower
                     Else
-                        temp = entryWallet
+                        temp = SessionBasket.CurrentVisitor?.ActiveCustomer.EntryWallet.Address.ToLower
                     End If
-                    options2.Append("<span class='gs_cm_item' value='" & temp & "' " & If(W.Address.ToLower = entryWallet, " selected ", "") & ">" & W.DisplayName & "</span>")
-                    options.Append("<option value='" & temp & "' " & If(W.Address.ToLower = entryWallet, " selected ", "") & ">" & W.DisplayName & "</option>")
-                    If entryWallet = W.Address.ToLower Then
+                    options2.Append("<span class='gs_cm_item' value='" & temp & "' " & If(temp = entryWallet, " selected ", "") & ">" & W.DisplayName & "</span>")
+                    options.Append("<option value='" & temp & "' " & If(temp = entryWallet, " selected ", "") & ">" & W.DisplayName & "</option>")
+                    If entryWallet = temp Then
                         current = W.DisplayName
                     End If
                 Case eAccountType.StorageWallet
@@ -191,7 +192,7 @@ Public Class Deposits
     Private Function QRhtml() As String
         Dim html As String =
         "<div Class='depoQRPopup'>" &
-        "    <span Class='h6 t-6 mb-1 db'>Deposit USDC only!</span>" &
+        "    <span Class='h6 t-6 mb-1 db'>Deposit " & workingWallet.CoinCode & " only!</span>" &
         "   <span class='qrDepoInst'>To deposit, scan the QR-code or use the payment address.</span>" &
         "    <span Class='qrDepoInst'>Use <a href='javascript:void(0)' class='t-6' onclick='exchangeDeposit()'>Exchange & Depost</a> to deposit any other currency.</span>" &
         "    <div id ='divQRCode' class='divQRCode'><img id='cQi' src='/?action=qrimg' width='205' height='205'/></div>" &
@@ -219,9 +220,15 @@ Public Class Deposits
             Dim W As Account
             If Request.Params("wallet") <> "" Then
                 W = SessionBasket.CurrentVisitor?.ActiveCustomer?.Accounts.FirstOrDefault(Function(x) x.Address.ToLower = Request.Params("wallet").ToLower)
+                If W Is Nothing AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet.ToLower = Request.Params("wallet") Then
+                    W = New Account With {.Address = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet, .CoinCode = "USDC"}
+                    Dim balances As List(Of DataItem) = SessionBasket.ExchangeBalances
+                    Dim item As DataItem = balances?.FirstOrDefault(Function(x) x.ID = "wallet")
+                    walletPendingCoin = "Coin Pending: <strong>" & Math.Floor(Val(item?.Value2)) & "</strong>"
+                End If
             Else
                 If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
-                    W = New Account With {.Address = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet}
+                    W = New Account With {.Address = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet, .CoinCode = "USDC"}
 
                     If SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
                         Dim balances As List(Of DataItem) = SessionBasket.ExchangeBalances
@@ -234,6 +241,7 @@ Public Class Deposits
             End If
             If W IsNot Nothing AndAlso W.Address <> "" Then
                 tempWallet = W.Address.ToLower
+                workingWallet = W
             Else
                 tempWallet = "< not available >"
             End If

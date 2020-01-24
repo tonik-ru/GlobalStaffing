@@ -1884,9 +1884,12 @@ Public Class SessionBasket
                     addFeeDollar = 10
                 End If
 
-                If Profile("type") = 4 AndAlso Profile("toCoinCode") = "USDC" AndAlso Profile("destinationWallet").ToString.StartsWith("card:") Then  'bitpay USDC gift card
+                If Profile("type") = 4 _
+                        AndAlso Common.ConvertBoolean(Profile("useIntermediate")) = False _
+                        AndAlso Profile("toCoinCode") = "USDC" _
+                        AndAlso Profile("destinationWallet").ToString.StartsWith("card:") Then  'bitpay USDC gift card
                     output.Item("ExchangeFee") = 0
-                    output.Item("NetworkFee") = 1.95
+                    output.Item("NetworkFee") = 1.95 + If(Val(Profile("exchangeSplit").ToString) = 0, 0, Val(Profile("exchangeSplit").ToString) * 1)
                     output.Item("MinFee") = 2
                 Else
                     output.Item("ExchangeFee") = SessionBasket.CurrentVisitor.ActiveCustomer.ExchangeFee + (speed * 0.5) + addFeePercent

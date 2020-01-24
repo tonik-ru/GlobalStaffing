@@ -293,7 +293,7 @@ function gridEditSave(x, id, formID, action, chainFunctionCall) {
                 },
                 success: function (data) {
                     var r = false;
-                    if (typeof chainFunctionCall != "undefined" && chainFunctionCall != null && chainFunctionCall != "") {
+                    if (chainFunctionCall != "undefined" && chainFunctionCall != null && chainFunctionCall != "") {
                         //chainFunctionCall opens additional popup | scheduled deposits links add
                         eval(chainFunctionCall.replace(/~/g, '"'));
                         popup.querySelector(".loadingAnimation").remove();
@@ -378,6 +378,14 @@ function gridRowRemove(x, id, arg1, arg2) {
                 }
             },
             error: function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                var errorData = "";
+                if (data.responseText == undefined) {
+                    errorData = JSON.parse(data)[0].Value;
+                } else {
+                    errorData = JSON.parse(data.responseText)[0].Value;
+                }
+                ajaxErrorSingle(errorData, true);
             }
         });
     });

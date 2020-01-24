@@ -624,7 +624,7 @@
         function addAccount() {
             head.ready(["jquery"], function () {
                 var accSelect = "<div class='newAccTypeBox'>" +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this,\'accountW-1\', 0, 600,\'\',\'Add Wallet\')"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Wallet</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this,\'accountW-1\', 0, 600,\'\',\'Add Saving Account\')"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Saving Account</a>' +
                     '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountB-1\', 0, 600,\'\',\'Add Bank\')"><svg class="icon-university"><use xlink:href="/content/icons/icons.svg#icon-university"></use></svg>Bank</a>' +
                     '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 600,\'\',\'Add Connect\')"><svg class="icon-plug"><use xlink:href="/content/icons/icons.svg#icon-plug"></use></svg>Connect</a>' +
                     "</div>";

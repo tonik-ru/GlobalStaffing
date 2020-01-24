@@ -36,7 +36,11 @@ Public Class Wallets
                     Response.End()
                 Case "calcTransferAmount"
                     Response.Clear()
-                    CalcTransferAmount
+                    CalcTransferAmount()
+                    Response.End()
+                Case "forceBalanceRefresh"
+                    Response.Clear()
+                    ForceBalanceRefresh()
                     Response.End()
             End Select
             If String.IsNullOrEmpty(Request.Params("action")) = False Then
@@ -232,8 +236,12 @@ Public Class Wallets
             If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowDepositSchedule Then
                 html.Append("    <a href='/DepositSchedule' class='gs_cm_item'>Recurring Deposits</a>")
             End If
+        ElseIf W.Type = eAccountType.Bank Then
+            html.Append("    <a href='javascript:void(forceBalanceRefresh(this,""" & W.ID & """))' class='gs_cm_item'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> Refresh Balance</a>")
         End If
+
         html.Append("    <hr>")
+
         If W.Type <> eAccountType.Bank AndAlso W.Type <> eAccountType.Exchange Then
             html.Append("    <a href='https://etherscan.io/address/" & W.Address & "' class='gs_cm_item' target='_blank'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> View Blockchain</a>")
         End If
@@ -264,10 +272,10 @@ Public Class Wallets
                 html.Append("</div>")
             Case eAccountType.Bank
                 html.Append("<div class='w_c_bl'>")
-                html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span> <span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
+                html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6' id='bankBalance" & W.ID & "'>" & If(W.BalanceLastCheckDt = DateTime.MinValue, "--", FormatCurrency(balance)) & "</span> <span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
                 html.Append("</div>")
                 html.Append("<div class='w_c_br'>")
-                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb '>" & If(W.BalanceLastCheckDt = DateTime.MinValue, "--", W.BalanceLastCheckDt.ToShortDateString) & "</span><span class='fl cb muted'>Last Check</span></div>")
+                html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb ' id='bankDate" & W.ID & "'>" & If(W.BalanceLastCheckDt = DateTime.MinValue, "--", W.BalanceLastCheckDt.ToShortDateString) & "</span><span class='fl cb muted'>Last Check</span></div>")
                 html.Append("</div>")
             Case eAccountType.Exchange
                 html.Append("<div class='w_c_bl'>")
@@ -444,6 +452,23 @@ Public Class Wallets
             js.RecursionLimit = 500
             Response.Write(js.Serialize(New DataItem With {.ID = "txtAmount", .Value = ex.ToString}))
             Response.StatusCode = 300
+            Return False
+        End Try
+    End Function
+
+    Private Function ForceBalanceRefresh() As Boolean
+        Try
+            Dim ID As Integer = Val(Request.Params("id"))
+
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", ID))
+            params.Add(New SqlParameter("@lastCheckDt", DBNull.Value))
+            params.Add(New SqlParameter("@lastError", DBNull.Value))
+            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomerAccountBalanceResult", params.ToArray)
+
+            Return True
+        Catch ex As Exception
+            Master.ShowSystemError(ex)
             Return False
         End Try
     End Function

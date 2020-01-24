@@ -106,8 +106,14 @@ Public Class PendingTransactionHandler
             lastException = ex
         End Try
         If lastException IsNot Nothing AndAlso currentTransaction IsNot Nothing Then
+            Dim pList As New List(Of SqlParameter)
+
+            If lastException.ToString.Contains("TES: Validation errors") Then 'crypto.exchange can throw validation error
+                pList.Add(New SqlParameter("@exchangeTicketID", -2)) 'treat as cancel, because Exchange rejected to accept
+                pList.Add(New SqlParameter("@lastError", lastException.Message))
+            End If
+
             Try
-                Dim pList As New List(Of SqlParameter)
                 pList.Add(New SqlParameter("@id", currentTransaction.id))
                 pList.Add(New SqlParameter("@customerID", CustomerID))
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
@@ -333,9 +339,12 @@ Public Class PendingTransactionHandler
                         ExchangeApiKeyLocal = P.withdrawApiKey
                         exchangeSecret = P.withdrawSecretKey
                         ExchangeProxyLocal = P.withdrawProxy
-                    ElseIf P.Type = 4 AndAlso (toCoin.CoinCode.ToLower = "eth" OrElse toCoin.CoinCode.ToLower = "usdc") Then
+                    ElseIf interWallets Is Nothing AndAlso P.Type = 4 AndAlso (toCoin.CoinCode.ToLower = "eth" OrElse toCoin.CoinCode.ToLower = "usdc") Then
                         interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
                         Await PrepareIntermediateForExchangeAsync(interWallets, 1, toCoin.CoinCode, Nothing).ConfigureAwait(False)
+                    End If
+                    If P.Type = 4 AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower Then
+                        exchangeID = 0 'none
                     End If
                     If isEthReplenishmentAvailable Then
                         Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", amount, 0)
@@ -635,8 +644,13 @@ Public Class PendingTransactionHandler
                     End If
                 End If
             End If
-        ElseIf T.exchangeTicketID > 0 AndAlso T.confirmDate.AddMinutes(1) < Now Then
-            Dim result = Await Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
+        ElseIf (T.exchangeTicketID > 0 OrElse T.exchangeTicketID = -2) AndAlso T.confirmDate.AddMinutes(1) < Now Then
+            Dim result As ExchangeTaskResult
+            If T.exchangeTicketID = -2 Then 'must be cancelled due to validation error during submit
+                result = New ExchangeTaskResult With {.Status = ExchangeTaskStatus.StatusCancelled, .State = ExchangeTaskState.Cancelled}
+            Else
+                result = Await Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
+            End If
             Dim newConfirmStatus As Integer = 4
             Dim pList As New List(Of SqlParameter)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
@@ -912,8 +926,6 @@ Public Class PendingTransactionHandler
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on send to destination in SendAsync", te?.LastError)
                                 it.txID = te.TxID
                                 it.dt = Now
-                                pLst.Add(New SqlParameter("@txID", it.txID))
-                                pLst.Add(New SqlParameter("@dt", it.dt))
                             Else
                                 Dim destAddress As String = T.toAddress
                                 Dim rAddress As String, rPrivateKey As String
@@ -966,14 +978,23 @@ Public Class PendingTransactionHandler
                                 Dim result As ExchangeTaskResult = Nothing
                                 Try
                                     result = Await Crypto.Exchange(ip.entryWallet, ip.privateKey, destAddress, coin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKey, exchangeSecret, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, IntermediateSegmentID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID, "T" + T.id.ToString()).ConfigureAwait(False)
+                                    pList.Add(New SqlParameter("@exchangeTicketID", result.TaskID))
                                 Catch ex As Exception
-                                    externalException = ex
+                                    If ex.ToString.Contains("TES: Validation errors") = False Then
+                                        it.confirmStatus = 4
+                                        newConfirmStatus = 5
+                                        externalException = ex
+                                    Else
+                                        pList.Add(New SqlParameter("@exchangeTicketID", -2)) 'treat as cancel, because Exchange rejected to accept
+                                        pList.Add(New SqlParameter("@lastError", ex.Message))
+                                        externalException = Nothing
+                                    End If
                                 End Try
                                 pList.Add(New SqlParameter("@fromAmount", amount))
-                                If externalException Is Nothing Then
-                                    pList.Add(New SqlParameter("@exchangeTicketID", result.TaskID))
-                                End If
                             End If
+                            pLst.Add(New SqlParameter("@txID", it.txID))
+                            pLst.Add(New SqlParameter("@dt", Now))
+
                         End If
                     End If
                 End If
@@ -981,6 +1002,7 @@ Public Class PendingTransactionHandler
                 pLst.Add(New SqlParameter("@customerID", CustomerID))
                 pLst.Add(New SqlParameter("@id", it.ID))
                 pLst.Add(New SqlParameter("@confirmStatus", it.confirmStatus)) 'in progress transaction status
+
                 Dim dtsave = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pLst.ToArray).ConfigureAwait(False)
                 If dtsave.Rows.Count = 0 Then
                     Throw New Exception(" Cannot save intermediate transaction")

@@ -89,6 +89,7 @@ Public Class PlaidTokenController
             Next
 
             SessionBasket.Plaids(req.customerID) = Nothing
+            SessionBasket.Apps(req.customerID) = Nothing
 
         Catch ex As Exception
             Dim info As String = "clientID: " & client_id & " / public_token: " & req.public_token

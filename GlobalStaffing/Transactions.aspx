@@ -71,25 +71,25 @@
                             <div class="col col-sm-3">
                                 <div class="form-group">
                                     <label for="exampleInputEmail1">Type:</label>
-                                    <asp:DropDownList ID="cboType" runat="server" CssClass="form-control" ></asp:DropDownList>
+                                    <asp:DropDownList ID="cboType" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:DropDownList>
                                 </div>
                             </div>
                             <div class="col col-sm-3">
                                 <div class="form-group">
                                     <label for="exampleInputEmail1">From:</label>
-                                    <asp:TextBox ID="txtFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox>
+                                    <asp:TextBox ID="txtFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
                             <div class="col col-sm-3">
                                 <div class="form-group">
                                     <label for="exampleInputEmail1">To:</label>
-                                    <asp:TextBox ID="txtToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox>
+                                    <asp:TextBox ID="txtToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
                             <div class="col col-sm-3">
                                 <div class="form-group">
                                     <label for="exampleInputEmail1">ID:</label>
-                                    <asp:TextBox ID="txtID" runat="server" CssClass="form-control" placeholder="Transaction ID" autocomplete="off" TextMode="Number"></asp:TextBox>
+                                    <asp:TextBox ID="txtID" runat="server" CssClass="form-control" placeholder="Transaction ID" autocomplete="off" TextMode="Number" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
                         </div>
@@ -97,19 +97,19 @@
                             <div class="col col-sm-3">
                                 <div class="form-group">
                                     <label for="exampleInputEmail1">Vendor:</label>
-                                    <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control" ></asp:DropDownList>
+                                    <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control"  ClientIDMode="Static"></asp:DropDownList>
                                 </div>
                             </div>
                             <div class="col col-sm-3">
                                 <div class="form-group">
                                     <label for="exampleInputEmail1">Status:</label>
-                                    <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control" ></asp:DropDownList>
+                                    <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control"  ClientIDMode="Static"></asp:DropDownList>
                                 </div>
                             </div>
                             <div class="col col-sm-3">
                                 <div class="form-group">
                                     <label for="exampleInputEmail1">Invoice:</label>
-                                    <asp:DropDownList ID="cboInvoice" runat="server" CssClass="form-control" ></asp:DropDownList>
+                                    <asp:DropDownList ID="cboInvoice" runat="server" CssClass="form-control"  ClientIDMode="Static"></asp:DropDownList>
                                 </div>
                             </div>
                         </div>
@@ -130,14 +130,26 @@
         var loading = document.querySelector(".loadingAnimation");
 
         function download(type) {
-            window.open('/Transactions?action=download&type=' + type);
+
+            window.open('/Transactions?action=download&type=' + encodeURI(type)
+                + '&cboType=' + encodeURI(document.getElementById('cboType').value)
+                + '&txtFromDate=' + encodeURI(document.getElementById('txtFromDate').value)
+                + '&txtToDate=' + encodeURI(document.getElementById('txtToDate').value)
+                + '&txtID=' + encodeURI(document.getElementById('txtID').value)
+                + '&cboProfile=' + encodeURI(document.getElementById('cboProfile').value)
+                + '&cboStatus=' + encodeURI(document.getElementById('cboStatus').value)
+                + '&cboInvoice=' + encodeURI(document.getElementById('cboInvoice').value)
+            );
+
 //            document.getElementById('<%=hAction.ClientID%>').value = 'download';
 //            document.getElementById('<%=hActionValue.ClientID%>').value = type;
 //            __doPostBack('','');
 /*
+            var path = '/Transactions?action=download&type=' + type;
+
             head.ready(["jquery"], function () {
                 var frm =$(document.forms[0]).clone();
-                $(document.body).append(frm);
+                //$(document.body).append(frm);
                 frm.action = path;
                 frm.target = "_blank";
                 frm.name = "download";
@@ -148,7 +160,8 @@
                 frm.submit();
                 debugger;
                 $(document.body).remove(frm);
-            });*/
+            });
+*/
         }
 
         function transStatusReset(id) {

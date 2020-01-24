@@ -332,7 +332,7 @@ Public Class Accounts
             If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class=''>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>" & If(R("bankName").ToString <> "", R("bankName"), "USDC") & "</td>" &
-            "                <td class='nowrap'><a href='" & url & "'>" & R("bankID") & "</a></td>" &
+            "                <td class='nowrap'><a href='" & url & "' target='_blank'>" & R("bankID") & "</a></td>" &
             "                <td class='nowrap'>Profiles: " & R("profileCount").ToString & "<br>Accounts: " & R("accountCount").ToString & "<br>Deposits: " & R("depositCount").ToString & "</td>" &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False,
@@ -351,6 +351,7 @@ Public Class Accounts
 
     Private Function BuildEditWalletPopup(ID As String)
         Dim secretKey As String = ""
+        Dim newRow As Boolean = False
 
         Dim DT As DataTable = SessionBasket.Apps
         Dim R As DataRow = Nothing
@@ -364,6 +365,7 @@ Public Class Accounts
             R = DT.NewRow
             R("id") = -1
             R("bankName") = "USDC"
+            newRow = True
         End If
 
         Dim wallet As String = ""
@@ -395,10 +397,12 @@ Public Class Accounts
             html.Append("<option value='" & coin.Key & "' " & If(R("bankName").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
         Next
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Create a New Account:</label>")
-        html.Append("<div class='col-sm-9'>")
-        html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkNewAcc' name='chkNewAcc' value='0' data-runafter='bridgeNewAccount()'/><label for='chkNewAcc'></label></div>")
-        html.Append("</div></div>")
+        If newRow Then
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Create a New Account:</label>")
+            html.Append("<div class='col-sm-9'>")
+            html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkNewAcc' name='chkNewAcc' value='0' data-runafter='bridgeNewAccount()'/><label for='chkNewAcc'></label></div>")
+            html.Append("</div></div>")
+        End If
         html.Append("</div>") 'end col-lg-6 col-sm-12
         'html.Append("<div class='col-lg-6 col-sm-12'>")
         'html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -500,10 +504,6 @@ Public Class Accounts
             html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkBalance' name='chkBalance' value='1'" & If(W.CheckBalance, " checked='checked' ", "") & "/><label for='chkBalance'></label></div>")
             html.Append("</div></div>")
         End If
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Create a New Wallet:</label>")
-        html.Append("<div class='col-sm-9'>")
-        html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkNewWal' name='chkNewWal' value='0' data-runafter='bridgeNewWallet()'/><label for='chkNewWal'></label></div>")
-        html.Append("</div></div>")
 
 
 
@@ -811,19 +811,6 @@ Public Class Accounts
 
                 Dim temp As IStorageKey = vault.AddString(txtSecretKey)
                 txtSecretKey = temp.EncodedKey
-            ElseIf Delete Then
-                Dim vault As New DataManager(Nothing) With {
-                        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
-                If ID > 0 Then
-                    Dim R As DataRow = SessionBasket.Apps.Select("id = " & ID)(0)
-                    Dim extKey As String = R("SecretKeyID").ToString
-                    If String.IsNullOrEmpty(extKey) = False Then
-                        vault.RemoveData(New StorageKey(extKey))
-                    End If
-                End If
             End If
 
             Dim BankName As String = ""
@@ -872,6 +859,21 @@ Public Class Accounts
                     End If
                     If CInt(rows(0)("depositCount").ToString) > 0 Then
                         SessionBasket.DepositSchedule = Nothing
+                    End If
+                End If
+            End If
+
+            If Delete Then
+                Dim vault As New DataManager(Nothing) With {
+                            .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                            .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                            .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                If ID > 0 Then
+                    Dim R As DataRow = SessionBasket.Apps.Select("id = " & ID)(0)
+                    Dim extKey As String = R("SecretKeyID").ToString
+                    If String.IsNullOrEmpty(extKey) = False Then
+                        vault.RemoveData(New StorageKey(extKey))
                     End If
                 End If
             End If
@@ -966,6 +968,7 @@ Public Class Accounts
             ID = dtNew.Rows(0).Item("id") 'refresh if new record
 
             SessionBasket.Plaids = Nothing
+            SessionBasket.Apps = Nothing
 
             If Delete = False Then 'not delete
                 DT = SessionBasket.Plaids.Tables("Plaid")
