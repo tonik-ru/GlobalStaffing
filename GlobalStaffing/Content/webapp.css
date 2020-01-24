@@ -460,8 +460,9 @@ header .divAvailableFunds { float: right; clear: both; font-size: 12px; line-hei
 header .divAvailableFunds a { color: white; }
 header .divAvailableFunds a.hdr_depo_icn {display:none; background: none; color: white; border: 1px solid white; border-radius: 50%; width: 18px; height: 18px; margin-left: 5px; text-align: center; position: relative; top: -1px; }
 header .divAvailableFunds a.hdr_depo_icn:hover { background: #214ee2; border-color: #214ee2; color: white; }
+header .hdr_ttlcsh { color: #8c8bb3;}
 
-.hdr_userName #WelcomeName {float:left; clear:none; margin-right:3px;}
+.hdr_userName #WelcomeName { float: left; clear: none; margin-right: 3px; }
 .hdr_userName > a.userHdr_switch, header .hdr_userName > a.userHdr_switch, .hdr_userName > a.userHdr_logout, header .hdr_userName > a.userHdr_logout { float: left; clear: none; margin: 0 0 0 2px; padding: 4px; border-radius: 50%; display: block; color: #8c8bb3; }
 .hdr_userName > a.userHdr_switch:hover, .hdr_userName > a.userHdr_logout:hover { background: #214ee2; color: white; }
 .hdr_userName > a svg { width: 17px; height: 17px; }
@@ -1244,7 +1245,7 @@ a.usrGC_stat:before {left:5px;}
 .dsh_coin img { height: 15px; display: inline-block; margin: 0 3px 0 0; position: relative; top: -1px; }
 
 .dashShowAddrbtn { position:absolute; bottom:30px; right:20px;}
-.dashShowAddrbtn img { width: 36px; }
+.dashShowAddrbtn img { width: 36px; opacity:0.3; }
 
 .wallet-content { display: table; width: 100%; padding: 25px 20px; }
 .w_cline {float:left; clear:none; white-space:nowrap;}
