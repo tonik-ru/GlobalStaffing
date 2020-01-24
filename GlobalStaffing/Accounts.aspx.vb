@@ -469,7 +469,7 @@ Public Class Accounts
         'html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'> <input id='txtType' name='txtType' class='form-control' placeholder='Account Type' value='" & W.TypeName & "' disabled readonly /> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & appName & ":</label><div class='col-sm-9'><select id='cboApp' name='cboApp' class='form-control' onchange='cboAppChange()' " & readOnlyMode & "><option value=''>None</option>")
         For Each aR In SessionBasket.Apps.Select(whereClause)
-            html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & " data-name='" & aR("name") & "'>" & aR("name") & "</Option>")
+            html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & " data-name='" & Left(aR("name"), Len(aR("name")) - 6) & "'>" & aR("name") & "</Option>")
         Next
         html.Append("</select></div></div>")
         'If W.Type = eAccountType.Exchange Then
