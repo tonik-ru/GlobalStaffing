@@ -979,7 +979,7 @@ function quickDeposit(account) {
 
                 overlayBox.setup({
                     content: content,
-                    width: 400,
+                    width: 480,
                     customclass: "quickDeposit",
                     title: "",
                     modal: true,
@@ -1354,7 +1354,7 @@ function showAddressQR(address, displayname) {
 
     overlayBox.setup({
         content: content,
-        width: 400,
+        width: 480,
         padding: '0px',
         customclass: "editModule shpwAddressQR",
         onOpen: function () {
