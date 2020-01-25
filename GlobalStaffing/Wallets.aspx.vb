@@ -219,8 +219,9 @@ Public Class Wallets
         html.Append("<div class='gs_cmw animated fadeIn animated-fast'>")
         If W.Type = eAccountType.IncomeWallet Then
             If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
-                html.Append("    <a href='/Transfer' class='gs_cm_item " & transferLock & "'>Pay Bills</a>")
+                html.Append("    <a href='/Pay/Bill' class='gs_cm_item " & transferLock & "'>Pay Bills</a>")
                 html.Append("    <a href='javascript:void(0)' onclick='quickDeposit(""" & W.Address.ToString & """)' class='gs_cm_item'>Deposit Funds</a>")
+                html.Append("    <a href='/Pay/Withdraw' class='gs_cm_item " & transferLock & "'>Withdraw</a>")
             End If
             If SessionBasket.CurrentVisitor.User.SuperUser OrElse (U.AllowProfiles AndAlso U.AllowTransfer) Then
                 html.Append("    <a href='/GiftCards' class='gs_cm_item'>Buy Gift Cards</a>")
@@ -264,7 +265,7 @@ Public Class Wallets
             End If
             If W.Type = eAccountType.IncomeWallet Then
                 If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
-                    html.Append("                   <a href='/Transfer' class='w_tr_lnk db fr cn " & transferLock & "'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> Pay Bills</a>")
+                    html.Append("                   <a href='/Pay/Bill' class='w_tr_lnk db fr cn " & transferLock & "'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> Pay Bills</a>")
                 End If
             End If
         End If

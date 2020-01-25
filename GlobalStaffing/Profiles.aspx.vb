@@ -200,10 +200,12 @@ Public Class Profiles
         Dim edithWidth As String = ""
         Dim payButtonText As String = ""
         Dim payButtonTip As String = ""
+        Dim payButtonURL As String = ""
         If screenMode = "vendor" Then
             edithWidth = 600
             payButtonText = "Pay"
             payButtonTip = "Pay a Bill"
+            payButtonURL = "/Pay/Bill?pid="
         ElseIf screenMode = "income" Then
             edithWidth = 600
             payButtonText = ""
@@ -212,6 +214,7 @@ Public Class Profiles
             edithWidth = 980
             payButtonText = "Withdraw"
             payButtonTip = ""
+            payButtonURL = "/Pay/Withdraw?pid="
         End If
 
         Dim name As String = R("name").ToString
@@ -233,13 +236,12 @@ Public Class Profiles
             "                <td Class=""action wBtn"">" &
             "                   <div class='d-flex'>" &
             If(Common.ConvertBoolean(R("useIntermediate")), "<svg class='icon-flag prof_Special svg-16 mr-2 text-success' data-tooltip='Special'><use xlink:href='/content/icons/icons.svg#icon-flag'></use></svg>", "") &
-            "                   <a href = ""/Transfer?pid=" & R("id") & """ class='btn btn-xs btn-primary wire profile_PayBill' data-tooltip='" & payButtonTip & "'>" & payButtonText & "</a>" &
+            "                   <a href = """ & payButtonURL & R("id") & """ class='btn btn-xs btn-primary wire profile_PayBill' data-tooltip='" & payButtonTip & "'>" & payButtonText & "</a>" &
             "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                 <div class='gs_cmw animated fadeIn animated-fast'>
                     <span class='gs_cm_title'>ID: " & R("id") & "</span>
                     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, " & R("id") & ", 0, " & edithWidth & ")"" data-load=""profilesEditXtra()"">Edit</a>
                     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(document.getElementById('butAddNew'), -1," & R("id") & ", " & edithWidth & ")"" data-load=""profilesEditXtra()"">Clone</a>
-                    <a href=""/Transfer?pid=" & R("id") & """ class='gs_cm_item'>Pay a Bill</a>
                     <a href=""javascript:void(0)""  class='gs_cm_item' onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>
                     <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ")"">Remove</a>
                     <hr>" &
@@ -857,7 +859,7 @@ Public Class Profiles
                 DT = SessionBasket.Profiles
                 rows = DT.Select("id=" & Id)
                 If rows.Count > 0 Then
-                    Response.Write(BuildGridRow(rows(0), newRow))
+                    Response.Write(BuildGridRow(rows(0), True))
                 End If
             End If
 

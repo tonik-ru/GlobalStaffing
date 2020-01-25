@@ -180,7 +180,7 @@ Public Class Users
             DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID), New SqlParameter("@userid", ID)})
             Dim rows As DataRow() = DT.Select("id=" & ID)
             If rows.Count > 0 Then
-                Response.Write(BuildGridRow(rows(0), newRow))
+                Response.Write(BuildGridRow(rows(0), True))
             End If
 
             Return True

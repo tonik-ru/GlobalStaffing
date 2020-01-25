@@ -234,7 +234,7 @@ Public Class DepositSchedule
                 DT = SessionBasket.DepositSchedule
                 Dim rows = DT.Select("id=" & ID)
                 If rows.Count > 0 Then
-                    Response.Write(BuildDepositGridRow(rows(0), newRow))
+                    Response.Write(BuildDepositGridRow(rows(0), True))
                 End If
             End If
 

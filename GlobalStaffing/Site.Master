@@ -175,7 +175,7 @@
                             <span class='hdr_userName' >
                             <%=WelcomeText %>  
                             </span>
-                            <span id="divAvailableFunds" class="divAvailableFunds" runat="server">Available: $10,000.00</span>
+                            <span id="divAvailableFunds" class="divAvailableFunds" runat="server">Available: $0.00</span>
                         </div>
                     </div>
                 </div>
@@ -194,10 +194,10 @@
                             <div class="nav_item">
                                 <a href="javascript:void(0)">Pay & Transfer <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
-                                    <a class="dropdown-item" href="/Transfer">Pay Bills</a>
+                                    <a class="dropdown-item" href="/Pay/Bill">Pay Bills</a>
                                     <a class="dropdown-item" href="/Wallets?tb=1">Transfer Funds</a>
+                                    <a class="dropdown-item" href="/Pay/Withdraw">Withdraw To Bank</a>
                                     <a class="dropdown-item" href="/Schedule">Payment Schedule</a>
-                                    <%If AllowProfiles Then %><a class="dropdown-item" href="/Profile/Bank">Bank Withdrawal</a><%End if%>
                                 </div>
                             </div>
                             <%End if%>
@@ -216,6 +216,7 @@
                                     <%If AllowRecipient Then %><a class="dropdown-item" href="/Recipient">Address Book</a><%End if%>
                                     <%If AllowProfiles Then %><a class="dropdown-item" href="/Profile/Vendor">Payees</a><%End if%>
                                     <%If AllowProfiles Then %><a class="dropdown-item" href="/Profile/Income">Customers</a><%End if%>
+                                    <%If AllowProfiles Then %><a class="dropdown-item" href="/Profile/Bank">Bank Withdrawal</a><%End if%>
                                     <%If AllowTransfer Then %><a class="dropdown-item" href="/Accounts">Accounts</a><%End if%>
                                     <%If AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '4')">Wallets</a><%End if%>
                                     <%If AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '2')">Apps</a><%End if%>
@@ -296,10 +297,10 @@
                         <div class="hm_mP">
                             <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)">Pay & Transfer</a>
                             <div class="hm_mC animated animated-fast slideInDown">
-                                <a href="/Transfer">Pay Bills</a>
+                                <a href="/Pay/Bill">Pay Bills</a>
                                 <a href="/Wallets?tb=1">Transfer Funds</a>
+                                <a href="/Pay/Withdraw">Withdraw To Bank</a>
                                 <a href="/Schedule">Payment Schedule</a>
-                                <%If AllowProfiles Then %><a href="/Profile/Bank">Bank Withdrawal</a><%End if%>
                             </div>
                         </div>
                         <% End if%>
@@ -318,6 +319,7 @@
                                 <%If AllowRecipient Then %><<a href="/Recipient">Address Book</a><%End if%>
                                 <%If AllowProfiles Then %><a href="/Profile/Vendor">Payees</a><%End if%>
                                 <%If AllowProfiles Then %><a href="/Profile/Income">Customers</a><%End if%>
+                                <%If AllowProfiles Then %><a href="/Profile/Bank">Bank Withdrawal</a><%End if%>
                                 <%If AllowTransfer Then %><a href="/Accounts">Accounts</a><%End if%>
                                 <%If AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '4')">Wallets</a><%End if%>
                                 <%If AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '2')">Apps</a><%End if%>
@@ -352,9 +354,9 @@
                         <div class="quickAccess">
                             <span class="h5">Quick Access</span>
                             <div class="qacinr">
-                                <a href="/Transfer"><span><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg>Pay Bills</span></a>
+                                <a href="/Pay/Bill"><span><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg>Pay Bills</span></a>
                                 <a href="/Deposits"><span><svg class="icon-payees"><use xlink:href="/content/icons/icons.svg#icon-payees"></use></svg>Deposit</span></a>
-                                <a href="/Profile/Bank"><span><svg class="icon-transfer"><use xlink:href="/content/icons/icons.svg#icon-transfer"></use></svg>Withdrawal</span></a>
+                                <a href="/Pay/Withdraw"><span><svg class="icon-transfer"><use xlink:href="/content/icons/icons.svg#icon-transfer"></use></svg>Withdrawal</span></a>
                                 <a href="/GiftCards"><span><svg class="icon-giftcards" style="transform: scale(1.4);"><use xlink:href="/content/icons/icons.svg#icon-giftcards"></use></svg>Gift Cards</span></a>
                                 <a href="/?switchcompany=1"><span><svg class="icon-refresh"><use xlink:href="/content/icons/icons.svg#icon-refresh"></use></svg>Switch Account</span></a>
                                 <a href="/?logoff=1"><span><svg class="icon-power-off"><use xlink:href="/content/icons/icons.svg#icon-power-off"></use></svg>Logoff</span></a>

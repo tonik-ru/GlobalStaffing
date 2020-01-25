@@ -5,7 +5,7 @@ Public Class Transfer
     Inherits PageBase
 
     Public walletAddress As String
-
+    Public screenMode As String
 
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
@@ -65,7 +65,15 @@ Public Class Transfer
             If Page.IsPostBack = False Then
 
                 cboProfile.Items.Add(New ListItem("< choose one >", ""))
-                For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%'")
+
+                Dim rows As DataRow() = Nothing
+                If screenMode = "bill" Then
+                    rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) in (0,5)", "active desc,  name")
+                ElseIf screenMode = "withdraw" Then
+                    rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) not in (0,5)", "active desc,  name")
+                End If
+
+                For Each R As DataRow In rows
                     Dim desc As String = Left(R("description").ToString, 25)
                     If desc = "" Then
                         desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value
@@ -627,7 +635,7 @@ Public Class Transfer
             SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, "USDC")
 
             'Dim data As String = "[{""wallet"":""" & T.DestinationWallet & """,""walletname"":""" & Profile("name").ToString & """, ""walletdesc"":""" & Left(Profile("description").ToString, 25) & """, ""amount"":""" & FormatCurrency(T.Amount) & """}]"
-            Dim out As New Confirmation With {.wallet = T.DestinationWallet, .walletname = Profile("name").ToString, .walletdesc = Left(Profile("description").ToString, 25), .amount = FormatCurrency(T.Amount), .blockchain = "https://etherscan.io/address/" & SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address}
+            Dim out As New Confirmation With {.wallet = T.DestinationWallet, .walletname = Profile("name").ToString, .walletdesc = Left(Profile("description").ToString, 25), .amount = FormatCurrency(T.Amount), .sourcewallet = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, .blockchain = "https://etherscan.io/address/" & SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address}
             Dim js As New JavaScriptSerializer()
             Response.Clear()
             Response.Write(js.Serialize(out))
@@ -645,6 +653,7 @@ Public Class Transfer
 
     <Serializable>
     Private Class Confirmation
+        Public Property sourcewallet As String
         Public Property wallet As String
         Public Property walletname As String
         Public Property walletdesc As String
@@ -678,23 +687,27 @@ Public Class Transfer
 
             'recentVendors.Append("<div class='gs_addcont'>")
 
+            Try
+                screenMode = Page.RouteData.Values("type").ToString.ToLower
+            Catch
+                screenMode = "bill"
+            End Try
+
+
             Dim payeesHTML As New StringBuilder
-            Dim usedIDs As New HashSet(Of Integer)
             Dim count As Integer = 0
 
-            For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card%'", "lastTransaction desc").Take(9)
-                If R("lastTransaction").ToString = "" Then
-                    Exit For
-                End If
-                payeesHTML.Append(ProfileBox(R))
-                usedIDs.Add(R("id"))
-                count += 1
-            Next
 
-            For Each R As DataRow In SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%'", "name")
-                If usedIDs.Contains(R("id")) Then
-                    Continue For
-                End If
+            Dim rows As DataRow() = Nothing
+            If screenMode = "bill" Then
+                Me.Title = "Pay Bill"
+                rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) in (0,5)", "lastTransaction desc,  name")
+            ElseIf screenMode = "withdraw" Then
+                Me.Title = "Withdraw To Bank"
+                rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) not in (0,5)", "lastTransaction desc,  name")
+            End If
+
+            For Each R As DataRow In rows
                 payeesHTML.Append(ProfileBox(R))
                 count += 1
             Next

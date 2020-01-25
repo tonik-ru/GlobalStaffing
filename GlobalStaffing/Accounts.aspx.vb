@@ -850,9 +850,9 @@ Public Class Accounts
                 Dim rows = DT.Select("id=" & ID)
                 If rows.Count > 0 Then
                     If mode = "app" Then
-                        Response.Write(BuildAppRow(rows(0), newRow))
+                        Response.Write(BuildAppRow(rows(0), True))
                     Else
-                        Response.Write(BuildWalletRow(rows(0), newRow))
+                        Response.Write(BuildWalletRow(rows(0), True))
                     End If
 
                     If CInt(rows(0)("profileCount").ToString) > 0 Then
@@ -978,7 +978,7 @@ Public Class Accounts
                 DT = SessionBasket.Plaids.Tables("Plaid")
                 Dim rows = DT.Select("id=" & ID)
                 If rows.Count > 0 Then
-                    Response.Write(BuildPlaidGridRow(rows(0), newRow))
+                    Response.Write(BuildPlaidGridRow(rows(0), True))
                 End If
             End If
 

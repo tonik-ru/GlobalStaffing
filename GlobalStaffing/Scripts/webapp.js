@@ -1827,7 +1827,7 @@ head.ready(["jquery"], function () {
         qTipLoad();
 
         /* TRANSFER SCREEN - LOAD A PROFILE IF URL CARRIES ID */
-        if (window.location.pathname === "/Transfer") {
+        if (window.location.pathname === "/Pay/Bill") {
             var wq = window.location.search;
             if (wq != null) {
                 if (wq.indexOf("pid=") > -1) {

@@ -4,7 +4,7 @@
 
     <div class="container page_main">
         <div class="content_title m2 ns">
-            <h2 class="fl cl">Pay a Bill</h2>
+            <h2 class="fl cl"><%=Me.Title %></h2>
             <div class="paySteps fr cr">
                 <a href="javascript:void(0)" onclick="switchStep()" class="payStepLnk step1">Choose a Payee</a>
                 <a href="javascript:void(0)" class="payStepLnk step2 disabled">Create an Invoice</a>
@@ -33,8 +33,11 @@
                         <span class="messageText">You can add them in the payees management settings<br>or by clicking the button below.</span>
                     </div>
 
+                    <%If screenMode = "bill" Then%>
                     <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','new','1')" class="btn btn-lg btn-primary round btn-glow AlignCenter">Add a Payee</a>
-
+                    <%else%>
+                    <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','new','1')" class="btn btn-lg btn-primary round btn-glow AlignCenter">Add a Withdrawal</a>
+                    <%End if%>
                 </div>
             </div>
 
@@ -571,7 +574,7 @@
                 content += "   <span class='payeeInfo_lbl scnd'>Total Amount</span>" +
                 "   <span class='payeeInfo_a'>" + d.amount + "</span>" +
                 "</div>" +
-                "</div><div class='editModuleFooter widget'> <a href='/Transfer' class='btn btn-primary'>Make Another Payment</a> <a href='Transactions?w=0x1c68d60aDbC139d2E3e6BC7557885305F0dfBf57' class='btn btn-danger'>Account Activity</a> "+ blockAc +" <a href='javascript:void(0)' onclick='overlayBoxClose()' class='paybill-close'>Close</a> </div>";
+                "</div><div class='editModuleFooter widget'> <a href='/Transfer' class='btn btn-primary'>Make Another Payment</a> <a href='/Transactions?w=" + d.sourcewallet + "' class='btn btn-danger'>Account Activity</a> "+ blockAc +" <a href='javascript:void(0)' onclick='overlayBoxClose()' class='paybill-close'>Close</a> </div>";
 
             overlayBox.setup({
                 content: content,

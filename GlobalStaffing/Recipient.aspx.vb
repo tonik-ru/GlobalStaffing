@@ -207,7 +207,7 @@ Public Class Recipient
                 DT = SessionBasket.Addresses
                 Dim rows As DataRow() = DT.Select("id=" & Id)
                 If rows.Count > 0 Then
-                    Response.Write(BuildGridRow(rows(0), newRow))
+                    Response.Write(BuildGridRow(rows(0), True))
                 End If
             End If
 
