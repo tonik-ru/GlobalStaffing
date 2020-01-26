@@ -680,7 +680,10 @@ Public Class PendingTransactionHandler
                     ' this state by Anton means exchange service did not get any coins from source and real refund required if we are using intermediate wallet
                     newConfirmStatus = 3
                     If ip IsNot Nothing Then
-                        Await Refund(T, coin, ip)
+                        'check if anton didn't really take coins
+                        If String.IsNullOrEmpty(result.txID) AndAlso result.Transactions IsNot Nothing AndAlso result.Transactions.FirstOrDefault(Function(x) x.FromAddress.ToLower = ip.entryWallet.ToLower AndAlso String.IsNullOrEmpty(x.TxId) = False) Is Nothing Then
+                            Await Refund(T, coin, ip)
+                        End If
                     End If
                 Else
                     If result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
