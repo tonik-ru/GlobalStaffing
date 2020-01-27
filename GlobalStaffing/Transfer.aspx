@@ -557,7 +557,7 @@
             var d = JSON.parse(data);
             var blockAc = "";
             if (d.blockchain != "") {
-                blockAc = " <a href='"+ d.blockchain +"' class='btn btn-danger'>Blockchain Activity</a>";
+                blockAc = " <a href='"+ d.blockchain +"' class='btn btn-danger' target='_blank'>Blockchain Activity</a>";
             }
 
             content = "<div class='editModuleBody widget text-center'>" +

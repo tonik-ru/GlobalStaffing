@@ -466,6 +466,7 @@ Public Class Transactions
                     "                            <hr/>" &
                     "                            <a>ID: " & R("id") & "</a>" &
                     If(R("exchangeTicketID").ToString <> "", "<a>Exchange ID: " & R("exchangeTicketID") & "</a>", "") &
+                    If(R("createByName").ToString <> "", "<a>Created by: " & R("createByName").ToString & "</a>", "") &
                     "                        </div>" &
                     "                    </div>" &
                     "                </td>" &

@@ -713,13 +713,16 @@ Public Class Profiles
                 withdrawApp = SessionBasket.Apps.Select("id = " & withdrawAppID)(0)
             End If
 
+            If Val(TypeID) = 5 Then 'wallet / withdrawal
+                If CoinCode.ToLower <> "usdc" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only USDC allowed with withdrawal"})
+                If useIntermediate = "1" Then
+                    'switch to binance route
+                    TypeID = 2
+                End If
+            End If
             'If Val(TypeID) = 4 Then 'wallet / bitpay
             '    If CoinCode.ToLower <> "btc" AndAlso CoinCode.ToLower <> "eth" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only BTC or ETH allowed with Bitpay"})
             'Else
-            If Val(TypeID) = 5 Then 'wallet / withdrawal
-                If CoinCode.ToLower <> "usdc" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only USDC allowed with withdrawal"})
-                'If useIntermediate = "1" Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Special Transfer is not available for this type"})
-            End If
 
             If Val(TypeID) = 4 Then
                 If Request.Form("txtWalletAmazonCard") <> "" AndAlso Request.Form("txtWalletAmazonCard").StartsWith("card:") Then
