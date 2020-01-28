@@ -23,7 +23,6 @@ Public Class DestinationProfile
         exchangeDelay = TimeSpan.FromMinutes(GlobalStaffing.Common.ConvertInteger(R("exchangeDelay")))
         exchangeSplit = GlobalStaffing.Common.ConvertInteger(R("exchangeSplit"))
         accountingCompanySale = GlobalStaffing.Common.ConvertString(R("accountingCompanySale"))
-        autoReplinish = GlobalStaffing.Common.ConvertBoolean(R("autoReplinish"))
         Dim rows = R.GetChildRows("bankSettings")
         If rows IsNot Nothing AndAlso rows.Count > 0 AndAlso Val(withdrawBankID) > 0 Then
             Dim row = rows.FirstOrDefault(Function(x) GlobalStaffing.Common.ConvertInteger(x("id")) = withdrawBankID)
@@ -68,5 +67,4 @@ Public Class DestinationProfile
     Public Property exchangeDelay As TimeSpan
     Public Property exchangeSplit As Integer
     Public Property accountingCompanySale As String
-    Public Property autoReplinish As Boolean
 End Class

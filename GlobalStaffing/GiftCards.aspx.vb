@@ -1,4 +1,5 @@
 ﻿Imports System.Data.SqlClient
+Imports System.Web.Script.Serialization
 
 Public Class GiftCards
     Inherits PageBase
@@ -38,7 +39,11 @@ Public Class GiftCards
                     Response.End()
                 Case "search"
                     Response.Clear()
-                    Response.Write(Search())
+                    If Request.Params("flag") = "3" Then
+                        Response.Write(Manage())
+                    Else
+                        Response.Write(Search())
+                    End If
                     Response.End()
                 Case "markCard"
                     Response.Clear()
@@ -53,6 +58,17 @@ Public Class GiftCards
                     End If
                     Dim DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
                     Response.Write(Search())
+                    Response.End()
+
+                Case "edit"
+                    Response.Clear()
+                    Response.Write(BuildEditPopupVendor)
+                    Response.End()
+                Case "save"
+                    Response.Clear()
+
+                    SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"))
+
                     Response.End()
             End Select
             If String.IsNullOrEmpty(Request.Params("action")) = False Then
@@ -206,7 +222,6 @@ Public Class GiftCards
             params.Add(New SqlParameter("@destinationWallet", "card:" & Request.Params("hcard")))
             params.Add(New SqlParameter("@toCoinCode", "USDC"))
             params.Add(New SqlParameter("@useIntermediate", 1))
-            params.Add(New SqlParameter("@autoReplinish", 0))
             params.Add(New SqlParameter("@versionStamp", DBNull.Value))
 
             DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
@@ -262,7 +277,7 @@ Public Class GiftCards
         params.Add(New SqlParameter("@id", 0))
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         params.Add(New SqlParameter("@type", 5))
-        params.Add(New SqlParameter("@destinationProfileID", profile("id")))
+        params.Add(New SqlParameter("@destinationProfileID", Profile("id")))
         params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
         params.Add(New SqlParameter("@toWallet", Profile("destinationWallet").ToString))
         params.Add(New SqlParameter("@fromCoinCode", "USDC"))
@@ -296,6 +311,187 @@ Public Class GiftCards
 
         Return True
     End Function
+
+    Private Function Manage() As String
+        Dim html As New StringBuilder
+        html.Append(
+            "    <Table id='profilesTable' Class=""cell-valignMiddle"">" &
+            "        <thead>" &
+            "            <th>Name</th>" &
+            "            <th Class=""d-none d-sm-table-cell"">Description</th>" &
+            "            <th Class=""text-center d-none d-lg-table-cell"">To Coin</th>" &
+            "            <th>Limit</th>" &
+            "            <th style='display:none'>Wallet</th>" &
+            "            <th Class=""action""></th>" &
+            "        </thead>" &
+            "        <tbody>")
+        Dim DT As DataTable = SessionBasket.Profiles
+        For Each R As DataRow In DT.Select("destinationWallet like 'card:%'", "active desc,  name")
+            html.Append(BuildProfileRow(R, True))
+        Next
+
+        html.Append(
+            "        </tbody>" &
+            "    </table>")
+
+        Return html.ToString
+    End Function
+
+    Private Function BuildProfileRow(R As DataRow, IncludeRow As Boolean) As String
+
+        Dim limit As String
+        If Val(R("fiatLimit7day").ToString) > 0 OrElse Val(R("fiatLimit30day").ToString) > 0 Then
+            limit = "7day: " & FormatCurrency(Val(R("fiatLimit7day").ToString)) & "<br/>30day: " & FormatCurrency(Val(R("fiatLimit30day").ToString))
+        Else
+            limit = "no limit"
+        End If
+
+        Dim bank As String = CType(Val(R("withdrawExchangeID").ToString), ExchangeService.Exchange).ToString
+        If bank <> "" Then
+            bank &= "<br/>" & R("withdrawBankName").ToString
+        End If
+        Dim edithWidth As String = 600
+
+
+        Return _
+            If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
+            "                <td>" & R("name").ToString & "</td>" &
+            "                <td class='d-none d-lg-table-cell'>" & R("destinationWallet").ToString & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>" &
+            "                <td class='d-none d-lg-table-cell nowrap'>" & limit & "</td>" &
+            "                <td style='display:none'>" & R("destinationWallet").ToString & "</td>" &
+            If(Common.ConvertBoolean(R("locked")) = False,
+            "                <td Class=""action wBtn"">" &
+            "                   <div class='d-flex'>" &
+            "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                <div class='gs_cmw animated fadeIn animated-fast'>
+                    <span class='gs_cm_title'>ID: " & R("id") & "</span>
+                    <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, " & R("id") & ", 0, " & edithWidth & ")"" data-load=""profilesEditXtra()"">Edit</a>
+                </div>" &
+            "</div>" & 'end gsContextMenu
+            "</div>" &
+            "</td>", "<td></td>") &
+            If(IncludeRow, "</tr>", "")
+
+    End Function
+
+    Private Function BuildEditPopupVendor() As String
+        Dim secretKey As String = ""
+        Dim DT As DataTable = SessionBasket.Profiles
+        Dim R As DataRow = Nothing
+        Dim newRow As Boolean = False
+        If Request.Params("id") <> "-1" AndAlso Request.Params("id") <> "" Then
+            R = DT.Select("id=" & Request.Params("id"))(0)
+            secretKey = R("withdrawsecretKeyID").ToString
+        ElseIf Val(Request.Params("clonefromid")) > 0 Then
+            newRow = True
+            R = DT.Select("id=" & Request.Params("clonefromid"))(0)
+        End If
+        If R Is Nothing Then
+            R = DT.NewRow
+            newRow = True
+        End If
+        Dim html As New StringBuilder
+
+        Dim errors As String = ""
+
+
+        If errors = "" Then
+            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
+        Else
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+        End If
+        html.Append("<div class='row gEditPopMainRow'>")
+        html.Append("<div class='col-lg-12 col-sm-12'>")
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Description:</label><div class='col-sm-9'><input type='text' id='txtDescription' name='txtDescription' maxlength='255' class='form-control' value='" & R("description").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>To Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' class='form-control' onchange='profilesEditXtra()'><option value=''>Select One</option>")
+        For Each coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
+            html.Append("<option value='" & coin.Key & "' " & If(R("toCoinCode").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
+        Next
+        html.Append("</select></div></div>")
+
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Transfer Privacy</span></div>")
+        html.Append("<div class='form-group row privacyTransfer'>")
+        html.Append("   <div class='col-sm-12'>")
+        html.Append("       <div class='dt tlf w100'>")
+        html.Append("           <div class='dtc'> <div Class='modCheckBox'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1' " & If(Common.ConvertBoolean(R("useIntermediate")), " checked='checked' ", "") & "/><label for='chkIntermediate'>Anonymous:</label></div> </div>")
+        html.Append("       </div>")
+        html.Append("   </div>")
+        html.Append("</div>")
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Transfer Limits</span></div>")
+        html.Append("<div class='form-group row'>")
+        html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>7-day Limit:</label><div class='col-sm-6'><input type='text' id='txtLimit7' name='txtLimit7' class='form-control' value='" & Math.Floor(Val(R("fiatLimit7day").ToString) * 100) / 100 & "'/></div></div></div>")
+        html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>30-day Limit:</label><div class='col-sm-6'><input type='text' id='txtLimit30' name='txtLimit30' class='form-control' value='" & Math.Floor(Val(R("fiatLimit30day").ToString) * 100) / 100 & "'/></div></div></div>")
+        html.Append("</div>")
+
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("</div>") 'end gEditPopMainRow
+
+
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form><script>profilesEditXtra();</script>"
+
+    End Function
+
+    Private Function SaveProfile(Id As Integer, Name As String, Description As String, CoinCode As String, Limit7 As String, Limit30 As String, useIntermediate As String) As Boolean
+        Dim errors As New List(Of DataItem)
+        Dim newRow As Boolean = Id = -1
+
+        If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Payee Name is required"})
+        If String.IsNullOrEmpty(CoinCode) Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "To Coin is required"})
+
+        If errors.Count = 0 Then
+            Dim params As List(Of SqlParameter)
+            Dim DT As DataTable
+
+
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", Id))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@name", Name))
+            params.Add(New SqlParameter("@description", Description))
+            params.Add(New SqlParameter("@toCoinCode", CoinCode))
+            params.Add(New SqlParameter("@fiatLimit7day", Limit7))
+            params.Add(New SqlParameter("@fiatLimit30day", Limit30))
+            If useIntermediate = "1" Then
+                params.Add(New SqlParameter("@useIntermediate", 1))
+            Else
+                params.Add(New SqlParameter("@useIntermediate", 0))
+            End If
+
+            DT = SessionBasket.Profiles
+            Dim rows As DataRow() = DT.Select("id=" & Id)
+            If rows.Count > 0 Then
+                params.Add(New SqlParameter("@versionStamp", rows(0).Item("timeStamp")))
+            Else
+                params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+            End If
+
+            DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
+            Id = DT.Rows(0).Item("id") 'refresh if new record
+
+            SessionBasket.Profiles = Nothing
+
+            DT = SessionBasket.Profiles
+            rows = DT.Select("id=" & Id)
+            If rows.Count > 0 Then
+                Response.Write(BuildProfileRow(rows(0), True))
+            End If
+
+            Return True
+        Else
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(errors))
+            Response.StatusCode = 300
+            Return False
+        End If
+
+
+    End Function
+
 
     Private Function Search() As String
         Dim html As New StringBuilder

@@ -175,6 +175,10 @@
                                     <asp:TextBox ID="txtTaxFee" runat="server" CssClass="form-control"></asp:TextBox>
                                 </div>
                                 <div class="form-group">
+                                    <label for="cboFeeType">Fee Type:</label>
+                                    <asp:DropDownList ID="cboFeeType" runat="server"><asp:ListItem Value="1" text="Upfront"/><asp:ListItem Value="2" text="Commission"/></asp:DropDownList>
+                                </div>
+                                <div class="form-group">
                                     <label for="txtExchangeFee">Exchange Fee %:</label>
                                     <asp:TextBox ID="txtExchangeFee" runat="server" CssClass="form-control"></asp:TextBox>
                                 </div>

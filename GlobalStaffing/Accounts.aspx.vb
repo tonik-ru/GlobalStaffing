@@ -397,6 +397,9 @@ Public Class Accounts
             html.Append("<option value='" & coin.Key & "' " & If(R("bankName").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
         Next
         html.Append("</select></div></div>")
+        html.Append("<div class='form-group row autpRepRow'><div class='col-sm-12 modCheckBoxesWrp' style='padding-top:0;'>")
+        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "/><label for='chkReplenish'>Replenish Gas: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('This feature will make sure payee wallet has at least $1 USD in ETH for gas, and refill automatically up to $7 USD in ETH once balance drops below $1 USD.', 'Replenish Gas', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label></div>")
+        html.Append("</div></div>")
         If newRow Then
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Create a New Account:</label>")
             html.Append("<div class='col-sm-9'>")
@@ -754,6 +757,7 @@ Public Class Accounts
         Dim cboCoin = Common.ConvertString(Request.Params("cboCoin"))
         Dim txtProxy = Common.ConvertString(Request.Params("txtProxy"))
         Dim txtAppName = Common.ConvertString(Request.Params("txtAppName"))
+        Dim autoReplenish = Val(Request.Form("chkReplenish"))
 
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = ID = -1
@@ -838,6 +842,7 @@ Public Class Accounts
             If cboBank <> "" Then params.Add(New SqlParameter("@BankID", cboBank))
             params.Add(New SqlParameter("@BankName", BankName))
             params.Add(New SqlParameter("@Proxy", txtProxy))
+            If mode = "wallet" Then params.Add(New SqlParameter("@autoReplenish", autoReplenish))
 
 
             Dim DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)

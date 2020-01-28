@@ -43,7 +43,7 @@ Public Class Profiles
 
                     SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
                                 , Request.Params("cboPublicAddress"), Request.Params("cboType"), Request.Params("cboWithdrawApp") _
-                                , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("chkReplenish"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy"), Request.Params("txtExchangeDelay"), Request.Params("txtExchangeSplit"))
+                                , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy"), Request.Params("txtExchangeDelay"), Request.Params("txtExchangeSplit"))
 
                     Response.End()
                 Case "remove"
@@ -51,7 +51,7 @@ Public Class Profiles
 
                     SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
                                 , Request.Params("cboPublicAddress"), -1, Request.Params("cboWithdrawApp") _
-                                , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("chkReplenish"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy"), Request.Params("txtExchangeDelay"), Request.Params("txtExchangeSplit"))
+                                , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy"), Request.Params("txtExchangeDelay"), Request.Params("txtExchangeSplit"))
 
                     Response.End()
                 Case "bankAccount"
@@ -62,7 +62,7 @@ Public Class Profiles
                     Response.Clear()
                     If SaveProfile(Request.Params("id"), Request.Params("txtName"), Request.Params("txtDescription"), Request.Params("cboAddress") _
                                                     , Request.Params("cboPublicAddress"), Request.Params("cboType"), Request.Params("cboWithdrawApp") _
-                                                    , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("chkReplenish"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy"), Request.Params("txtExchangeDelay"), Request.Params("txtExchangeSplit")) Then
+                                                    , Request.Params("txtWallet"), Request.Params("cboCoin"), Request.Params("txtLimit7"), Request.Params("txtLimit30"), Request.Params("chkIntermediate"), Request.Params("txtSalesQB"), Request.Params("txtSalesQBproxy"), Request.Params("txtExchangeDelay"), Request.Params("txtExchangeSplit")) Then
 
                         Response.Clear()
                         GetQBToken()
@@ -102,7 +102,7 @@ Public Class Profiles
                 Dim rows As DataRow() = Nothing
                 If String.IsNullOrEmpty(Page.RouteData.Values("type")) = False Then
                     If screenMode = "vendor" Then
-                        rows = DT.Select("isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(withdrawExchangeID,0) = 0", "active desc,  name")
+                        rows = DT.Select("isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(withdrawExchangeID,0) = 0 and destinationWallet not like 'card:%'", "active desc,  name")
                     ElseIf screenMode = "income" Then
                         rows = DT.Select("isnull(incomingTransfer,0) <> 0 or isnull(incomingWallet,'') <> '' and isnull(withdrawExchangeID,0) = 0", "active desc,  name")
                     ElseIf screenMode = "bank" Then
@@ -345,7 +345,6 @@ Public Class Profiles
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Settings</span></div>")
         html.Append("<div class='form-group row'><div class='col-sm-12 modCheckBoxesWrp' style='padding-top:0;'>")
         html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1' " & If(Common.ConvertBoolean(R("useIntermediate")), " checked='checked' ", "") & "/><label for='chkIntermediate'>Special Transfer:</label></div>")
-        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "/><label for='chkReplenish'>Replenish Gas:</label></div>")
         html.Append("</div></div>")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -610,10 +609,7 @@ Public Class Profiles
         html.Append("</div>") 'end walletAddressField
         html.Append("<div class='walletAmznCardField'><div class='d-flex'><input type='text' id='txtWalletAmazonCard' name='txtWalletAmazonCard' class='form-control' value='" & wallet & "' readonly='readonly'/> <a href='javascript:void(0)' class='btn btn-primary amznCrdBtnRmv' onclick='walletToAmazonCardRmv(this)'>Change</a></div></div>")
         html.Append("</div></div>")
-        html.Append("<div class='form-group row rowSeparatorTitle'><span>Settings</span></div>")
-        html.Append("<div class='form-group row autpRepRow disabled'><div class='col-sm-12 modCheckBoxesWrp' style='padding-top:0;'>")
-        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "/><label for='chkReplenish'>Replenish Gas: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('This feature will make sure payee wallet has at least $1 USD in ETH for gas, and refill automatically up to $7 USD in ETH once balance drops below $1 USD.', 'Replenish Gas', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label></div>")
-        html.Append("</div></div>")
+        html.Append("<div class='form-group row rowSeparatorTitle autpRepRow d-none'><span>Settings</span></div>")
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Transfer Privacy</span></div>")
         html.Append("<div class='form-group row privacyTransfer'>")
         html.Append("   <div class='col-sm-12'>")
@@ -675,7 +671,7 @@ Public Class Profiles
     End Function
 
 
-    Private Function SaveProfile(Id As Integer, Name As String, Description As String, AddressID As String, PublicAddressID As String, TypeID As String, withdrawAppID As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String, useIntermediate As String, autoReplinish As String, accountingCompanySale As String, accountingCompanySaleProxy As String, exchangeDelay As String, exchangeSplit As String) As Boolean
+    Private Function SaveProfile(Id As Integer, Name As String, Description As String, AddressID As String, PublicAddressID As String, TypeID As String, withdrawAppID As String, Wallet As String, CoinCode As String, Limit7 As String, Limit30 As String, useIntermediate As String, accountingCompanySale As String, accountingCompanySaleProxy As String, exchangeDelay As String, exchangeSplit As String) As Boolean
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1
 
@@ -832,11 +828,6 @@ Public Class Profiles
                 params.Add(New SqlParameter("@useIntermediate", 1))
             Else
                 params.Add(New SqlParameter("@useIntermediate", 0))
-            End If
-            If autoReplinish = "1" Then
-                params.Add(New SqlParameter("@autoReplinish", 1))
-            Else
-                params.Add(New SqlParameter("@autoReplinish", 0))
             End If
             params.Add(New SqlParameter("@accountingCompanySale", accountingCompanySale))
             params.Add(New SqlParameter("@accountingCompanySaleProxy", accountingCompanySaleProxy))

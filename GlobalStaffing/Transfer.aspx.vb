@@ -509,7 +509,7 @@ Public Class Transfer
                     cboFrequency.SelectedIndex = 0
                     cboFrequency.Enabled = False
                 Else
-                    cboFrequency.Enabled = Not Common.ConvertBoolean(pRow("autoReplinish"))
+                    cboFrequency.Enabled = True
                     divInvoiceID.Visible = False
                 End If
 
@@ -635,6 +635,8 @@ Public Class Transfer
             SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, "USDC")
 
             Profile("lastTransaction") = Now
+            Profile("fiatLimit7day") = Common.ConvertDecimal(Profile("fiatLimit7day")) + T.Amount
+            Profile("fiatLimit30day") = Common.ConvertDecimal(Profile("fiatLimit30day")) + T.Amount
             SessionBasket.Profiles = SessionBasket.Profiles
 
             'Dim data As String = "[{""wallet"":""" & T.DestinationWallet & """,""walletname"":""" & Profile("name").ToString & """, ""walletdesc"":""" & Left(Profile("description").ToString, 25) & """, ""amount"":""" & FormatCurrency(T.Amount) & """}]"

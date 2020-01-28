@@ -212,18 +212,6 @@ function profilesEditXtra(x) {
             txtWallet.removeAttribute("disabled");
         }
     }
-    if (cboCoin) {
-        var autpRepRow = document.querySelector(".autpRepRow");
-        if (autpRepRow) {
-            if (cboCoin.value == "BTC" || cboCoin.value == "ETH") {
-                autpRepRow.classList.add("disabled");
-                document.getElementById("chkReplenish").value = "";
-                document.getElementById("chkReplenish").checked = false;
-            } else {
-                autpRepRow.classList.remove("disabled");
-            }
-        }
-    }
     overlayBox.setsize();
 }
 

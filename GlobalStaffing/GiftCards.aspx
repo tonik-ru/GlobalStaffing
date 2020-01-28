@@ -10,6 +10,7 @@
                 <a class="switch_tab active" data-id="new">Create a Card</a>
                 <a class="switch_tab" data-id="sw_active" onclick="searchCards(1)">Active Cards</a>
                 <a class="switch_tab" data-id="sw_used" onclick="searchCards(2)">Used Cards</a>
+                <a class="switch_tab" data-id="sw_maange" onclick="searchCards(3)">Manage</a>
             </div>
         </div>
     </div>
@@ -111,6 +112,10 @@
                 <div id="sw_used" class="switch_tab_box">
                     <div id="divUsedResult" class="trans_results"></div>
                 </div>
+                <div id="sw_maange" class="switch_tab_box">
+                    <div id="divManageResult" class="trans_results"></div>
+                </div>
+                
             </div>
         </div>
     </div>
@@ -458,8 +463,10 @@
 
                     if (flag == 1)
                         document.getElementById("divActiveResult").innerHTML = data;
-                    else
+                    else if (flag == 2)
                         document.getElementById("divUsedResult").innerHTML = data;
+                    else if (flag == 3)
+                        document.getElementById("divManageResult").innerHTML = data;
 
                     qTipLoad();
                 },

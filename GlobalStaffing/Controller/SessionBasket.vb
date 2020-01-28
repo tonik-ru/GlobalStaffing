@@ -1905,21 +1905,22 @@ Public Class SessionBasket
             output.Item("ExchangeFee") = output.Item("ExchangeFee") + 0.5
         End If
 
-        If Common.ConvertBoolean(Profile("autoReplinish")) Then
-            Dim coin As DataItem = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "ETH").Value
-            Dim C As New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = "ETH", .Decimals = coin.Value2}
+        'If Common.ConvertBoolean(Profile("autoReplinish")) Then
+        '    Dim coin As DataItem = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "ETH").Value
+        '    Dim C As New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = "ETH", .Decimals = coin.Value2}
 
-            Dim usdAmount As Decimal = SessionBasket.ReplenishmentNeeded(C, Profile("type"), Profile("destinationWallet"))
+        '    Dim usdAmount As Decimal = SessionBasket.ReplenishmentNeeded(C, Profile("type"), Profile("destinationWallet"))
 
-            If usdAmount > 0 Then
-                output.Item("ReplenishAmount") = usdAmount
-                output.Item("NetworkFee") = output.Item("NetworkFee") + usdAmount
-            Else
-                output.Item("ReplenishAmount") = 0
-            End If
-        Else
-            output.Item("ReplenishAmount") = 0
-        End If
+        '    If usdAmount > 0 Then
+        '        output.Item("ReplenishAmount") = usdAmount
+        '        output.Item("NetworkFee") = output.Item("NetworkFee") + usdAmount
+        '    Else
+        '        output.Item("ReplenishAmount") = 0
+        '    End If
+        'Else
+        '    output.Item("ReplenishAmount") = 0
+        'End If
+        output.Item("ReplenishAmount") = 0
 
         Return output
     End Function
