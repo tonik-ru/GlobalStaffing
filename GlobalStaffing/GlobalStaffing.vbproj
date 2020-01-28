@@ -241,6 +241,7 @@
     <Content Include="Content\images\gs-logo-white.png" />
     <Content Include="Content\images\home-banner-bg.png" />
     <Content Include="Content\images\home-bannerbg.png" />
+    <Content Include="Content\images\loading.gif" />
     <Content Include="Content\images\modules\missingDataGeneral%402x.png" />
     <Content Include="Content\images\modules\missingPayees%402x.png" />
     <Content Include="Deposits.aspx" />

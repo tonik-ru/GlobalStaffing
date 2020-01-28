@@ -213,16 +213,14 @@ function profilesEditXtra(x) {
         }
     }
     if (cboCoin) {
-        var autpRepRow = document.querySelectorAll(".autpRepRow");
+        var autpRepRow = document.querySelector(".autpRepRow");
         if (autpRepRow) {
-            if (cboCoin.value == "USDC" || cboCoin.value == "ERC20") {
-                autpRepRow.forEach(function (ele) {
-                    ele.classList.remove("d-none");
-                });
+            if (cboCoin.value == "BTC" || cboCoin.value == "ETH") {
+                autpRepRow.classList.add("disabled");
+                document.getElementById("chkReplenish").value = "";
+                document.getElementById("chkReplenish").checked = false;
             } else {
-                autpRepRow.forEach(function (ele) {
-                    ele.classList.add("d-none");
-                });
+                autpRepRow.classList.remove("disabled");
             }
         }
     }
@@ -396,7 +394,7 @@ function gridRowRemove(x, id, arg1, arg2) {
     }
     console.log(id)
 
-    var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to remove it?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridRowRemoveCall(\"" + id + "\", \"" + arg1 + "\", \"" + arg2 + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+    var content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div> <div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to remove it?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridRowRemoveCall(\"" + id + "\", \"" + arg1 + "\", \"" + arg2 + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
     overlayBox.setup({
         content: content,
         width: 500,
@@ -552,10 +550,42 @@ function overlayBoxInnerPopupClose() {
 }
 
 function ajaxErrorSingle(data, scroll) {
-    var errorBox = document.querySelector(".divError");
     var errorData = data;
-    errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
-    if (scroll) {
+    var overlaybox = document.querySelector(".OverlayBox");
+    var innerPopup = document.querySelector(".innerPopup");
+    var isPopup = false;
+
+    if (overlaybox && overlaybox.offsetWidth > 0 && overlaybox.offsetHeight > 0) {
+        isPopup = true;
+        var errorBox = document.getElementById("popupProfileEditError");
+        var prevErFields = overlaybox.querySelectorAll(".error");
+        if (innerPopup && innerPopup.offsetWidth > 0 && innerPopup.offsetHeight > 0) {
+            var errorBox = document.getElementById("innerPopupErrorBox");
+            var prevErFields = overlaybox.querySelectorAll(".error");
+        }
+    } else {
+        var errorBox = document.querySelector(".divError");
+        var prevErFields = document.querySelectorAll(".error");
+    }
+    if (prevErFields) {
+        prevErFields.forEach((el) => {
+            el.classList.remove("error");
+        });
+    }
+
+    if (errorBox) {
+        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
+        if (isPopup) {
+            errorBox.style.display = 'block';
+            overlayBox.setsize();
+            if (typeof jQuery != "undefined") {
+                $('.popupError .alert').on('closed.bs.alert', function () {
+                    overlayBox.setsize();
+                });
+            }
+        }
+    }
+    if (scroll && !isPopup) {
         setTimeout(function () {
             errorBox.scrollIntoView({ behavior: 'smooth' });
         }, 100);
@@ -577,7 +607,7 @@ function ajaxErrorMulti(data, scroll) {
         }
     } else {
         var errorBox = document.querySelector(".divError");
-        var prevErFields = document.querySelectorAll(".error");4
+        var prevErFields = document.querySelectorAll(".error");
     }
     prevErFields.forEach((el) => {
         el.classList.remove("error");
@@ -1362,6 +1392,7 @@ function switchTabsClick(a) {
 }
 
 function showAddressQR(address, displayname) {
+    loading ? loading.classList.add("visible") : void 0;
     var dn = "Address Information";
     if (displayname != "") {
         dn = displayname;
@@ -1383,6 +1414,7 @@ function showAddressQR(address, displayname) {
         padding: '0px',
         customclass: "editModule shpwAddressQR",
         onOpen: function () {
+            loading ? loading.classList.remove("visible") : void 0;
             overlayBox.setsize();
         }
     });
@@ -1511,6 +1543,55 @@ function changeActive(o, id, flag) {
         });
     });
 
+}
+
+function showLoading() {
+    loading ? loading.classList.add("visible") : void 0;
+}
+
+function popIt(type, style, size, title, content) {
+    var modal = false;
+    if (type != "message") {
+        modal = true;
+    }
+    var pSize = 400;
+    if (size && size != null) {
+        pSize = size;
+    }
+
+    var pTitle = "";
+    if (title && title != "" && title != null) {
+        pTitle = "<h4>" + title + "</h4>";
+    }
+
+    var icon = "";
+    if (style == "success") {
+        icon = "<div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div>";
+    } else if (style == "warning") {
+        icon = "<div class='dt AlignCenter mb-3 mt-4'><svg style='width:40px; height:40px;' class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></div>";
+    } else if (style == "danger") {
+        icon = "<div class='dt AlignCenter mb-3 mt-4'><svg style='width:40px; height:40px;' class='icon-exclamation-triangle text-danger'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></div>";
+    }
+
+    var pMes = "";
+    if (content && content != "" && content != null) {
+        pMes = "<p>" + content + "</p>";
+    }
+
+    var pFoot = "<a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary'>Close</a>"
+
+    var output = "<div class='editModuleBody'><div id='popupProfileEditError' class='popupError' style='display:none'></div>" + icon + pTitle + pMes + "</div><div class='editModuleFooter widget'> "+ pFoot +"</div>"; 
+
+
+    overlayBox.setup({
+        content: output,
+        width: pSize,
+        customclass: "editModule popIt text-center",
+        modal: modal,
+        mobileSleek: true,
+        onClose: function () {
+        }
+    });
 }
 
 

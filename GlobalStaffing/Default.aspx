@@ -29,7 +29,7 @@
                         Allocate Budgets
                     </p>
                     <div class="homeInfoBoxBtns">
-                        <a class="btn btn-primary" href="/Transfer">Allocate &raquo;</a>
+                        <a class="btn btn-primary" href="/Pay/Bill">Allocate &raquo;</a>
                     </div>
                 </div>
             </div>

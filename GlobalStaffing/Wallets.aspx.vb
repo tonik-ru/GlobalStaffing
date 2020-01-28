@@ -217,34 +217,45 @@ Public Class Wallets
 
         html.Append("<div class='gsContextMenu fr cn' onclick='gsContextMenu(this,event)'>")
         html.Append("<div class='gs_cmw animated fadeIn animated-fast'>")
+        Dim countTopLinks As Integer = 0
+
         If W.Type = eAccountType.IncomeWallet Then
             If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
                 html.Append("    <a href='/Pay/Bill' class='gs_cm_item " & transferLock & "'>Pay Bills</a>")
                 html.Append("    <a href='javascript:void(0)' onclick='quickDeposit(""" & W.Address.ToString & """)' class='gs_cm_item'>Deposit Funds</a>")
                 html.Append("    <a href='/Pay/Withdraw' class='gs_cm_item " & transferLock & "'>Withdraw</a>")
+                countTopLinks += 1
             End If
             If SessionBasket.CurrentVisitor.User.SuperUser OrElse (U.AllowProfiles AndAlso U.AllowTransfer) Then
                 html.Append("    <a href='/GiftCards' class='gs_cm_item'>Buy Gift Cards</a>")
+                countTopLinks += 1
             End If
         End If
         If W.Type = eAccountType.StorageWallet Then
             html.Append("    <a href='javascript:void(0)' onclick='quickDeposit(""" & W.Address.ToString & """)' class='gs_cm_item'>Deposit Funds</a>")
+            countTopLinks += 1
         End If
         If (SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer) AndAlso W.PrivateKeyID <> "" Then
             html.Append("    <a href='javascript:void(prepareTransfer(this," & W.ID & "))' class='gs_cm_item" & transferLock & "'>Transfer Funds</a>")
+            countTopLinks += 1
         End If
         If W.PrivateKeyID <> "" Then
             html.Append("    <a href='/Transactions?w=" & W.Address & "' class='gs_cm_item'>Account Activity</a>")
+            countTopLinks += 1
         End If
         If W.Type = eAccountType.IncomeWallet Then
             If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowDepositSchedule Then
                 html.Append("    <a href='/DepositSchedule' class='gs_cm_item'>Recurring Deposits</a>")
+                countTopLinks += 1
             End If
         ElseIf W.Type = eAccountType.Bank Then
-            html.Append("    <a href='javascript:void(forceBalanceRefresh(this,""" & W.ID & """))' class='gs_cm_item'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> Refresh Balance</a>")
+            html.Append("    <a href='javascript:void(forceBalanceRefresh(this,""" & W.ID & """))' class='gs_cm_item'><svg class='icon-refresh'><use xlink:href='/content/icons/icons.svg#icon-refresh'></use></svg> Refresh Balance</a>")
+            countTopLinks += 1
         End If
 
-        html.Append("    <hr>")
+        If countTopLinks > 0 Then
+            html.Append("    <hr>")
+        End If
 
         If W.Type <> eAccountType.Bank AndAlso W.Type <> eAccountType.Exchange Then
             html.Append("    <a href='https://etherscan.io/address/" & W.Address & "' class='gs_cm_item' target='_blank'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> View Blockchain</a>")
@@ -432,7 +443,7 @@ Public Class Wallets
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
             If X.IsTransferAllowed Then
                 toOpt &= ("<option value='" & X.ID & "'>" & X.DisplayName & "</Option>")
-                html.Append("<span class='gs_cm_item' value='" & X.ID & "'><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
+                html.Append("<span class='gs_cm_item' value='" & X.ID & "'><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba trans_fund_available' data-av='" & SessionBasket.AvailableFunds(X.Address, X.CoinCode) & "'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
             End If
         Next
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu

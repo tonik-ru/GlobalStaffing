@@ -119,7 +119,7 @@ svg.svg-20 { width: 20px; height: 20px; }
 .arrow10B-up { border-bottom: 10px solid black; border-left: 10px solid transparent; border-right: 10px solid transparent; height: 0; width: 0; }
 .arrow10B-down { border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 10px solid black; height: 0; width: 0; }
 
-a.disabled { user-select: none; touch-action: none; pointer-events: none; filter: grayscale(1); opacity: 0.6; }
+.disabled { user-select: none; touch-action: none; pointer-events: none; filter: grayscale(1); opacity: 0.6; }
 
 /* BTN BOOTSTRAP ALTER*/
 .btn { user-select:none;}
@@ -271,7 +271,7 @@ input.copied:focus { outline: none !important; }
 .gs_cm_item.text-danger { color: #dc3545 !important; }
 .gs_cm_item.disabled { opacity: 0.3; pointer-events: none; touch-action: none; }
 .gs_cm_item:hover { font-weight: 600; }
-.gs_cm_item > svg {width:18px; height:18px;}
+.gs_cm_item > svg {width:17px; height:17px; position:relative; top:-1px;}
 .gs_cm_ni {display:block; width:100%; padding:8px 15px; font-size:14px; line-height:14px; color:#13171E; cursor:default;}
 .gs_cm_title { display: block; width: 100%; padding: 15px 15px; margin-bottom: 10px; font-size: 14px; line-height: 14px; font-weight: 600; color: #13171E !important; text-decoration: none !important; background: #e9eaec; border-top-left-radius: 5px; border-top-right-radius: 5px; cursor: text; }
 .gs_cm_title span.usrGCID {font-style:italic; float:right; color:#a9a9a9; white-space:nowrap;}
@@ -1004,7 +1004,6 @@ h2.mSleek_title { font-size: 29px; line-height: 33px; text-align: center; margin
 body.mobileSleek .OverlayBox .gsContextMenu[data-dropdown] .gs_cmw { max-height: 250px; }
 body.mobileSleek .OverlayBox .mSleek_appIcon { width: 50px; height: 50px; text-align: center; float: none; margin: 0 auto 20px auto; display: block; }
 
-
 .OverlayBox iframe { border: none; width: 100%; height: 100%; }
 .OverlayBox iframe body { width: 100%; height: 100%; }
 
@@ -1014,6 +1013,9 @@ body.mobileSleek .OverlayBox .mSleek_appIcon { width: 50px; height: 50px; text-a
 .obCoverInner p { font-size: 17px; line-height: 23px; }
 
 body.overlayBoxBlurBG form#Form { filter: blur(5px); }
+
+/* POPIT OVERLAYBOX*/
+.OverlayBoxWrapper.popIt .editModuleBody > p { margin-bottom:0;}
 
 /* FULL OVERLAYBOX - TABLET SEARCH POPUP */
 .OverlayBoxWrapper.full { background: rgba(0, 0, 0, 0.8); }
@@ -1097,6 +1099,7 @@ input.depositAmount { border-radius: 0px 45px 45px 0; text-align: center; font-w
 
 .OverlayBox .qrDepoInst { margin-bottom:5px; display:inline;}
 .OverlayBox .divQRCode { margin: 10px 0 10px 0; }
+.OverlayBox .divQRCode img { width: 205px; background: url('/Content/images/loading.gif') center center no-repeat; }
 .quickDeposit h2 { font-size: 29px; line-height: 25px; margin-bottom: 30px; }
 .OverlayBox .dep_wallet_pending { margin-bottom:0;}
 

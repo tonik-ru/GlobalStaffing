@@ -574,7 +574,7 @@
                 content += "   <span class='payeeInfo_lbl scnd'>Total Amount</span>" +
                 "   <span class='payeeInfo_a'>" + d.amount + "</span>" +
                 "</div>" +
-                "</div><div class='editModuleFooter widget'> <a href='/Transfer' class='btn btn-primary'>Make Another Payment</a> <a href='/Transactions?w=" + d.sourcewallet + "' class='btn btn-danger'>Account Activity</a> "+ blockAc +" <a href='javascript:void(0)' onclick='overlayBoxClose()' class='paybill-close'>Close</a> </div>";
+                    "</div><div class='editModuleFooter widget'> <a href='/Pay/Bill' class='btn btn-primary' onclick='showLoading()'>Make Another Payment</a> <a href='/Transactions?w=" + d.sourcewallet + "' onclick='showLoading()' class='btn btn-danger' onclick='showLoading()'>Account Activity</a> "+ blockAc +" <a href='javascript:void(0)' onclick='overlayBoxClose()' class='paybill-close'>Close</a> </div>";
 
             overlayBox.setup({
                 content: content,

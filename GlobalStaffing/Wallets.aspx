@@ -115,6 +115,7 @@
                         loading ? loading.classList.remove("visible") : void 0;
                         document.getElementById('bankBalance' + id).innerHTML = "--";
                         document.getElementById('bankDate' + id).innerHTML = "--";
+                        popIt("message", "success", 300, "Balance Refreshed", "Account balance has been succesfully refreshed.");
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
