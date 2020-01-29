@@ -19,8 +19,8 @@
                     <a href="/DepositSchedule" class="btn btn-primary btn-sm wire round">Recurring Deposit</a>
                 </div>
                 <div class="switch_tabs">
-                    <a class="switch_tab <%=If(hTabActive.Value = "DepositC", "active", "")%>" data-id="sw_depositc">Coinbase Deposit</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "DepositW", "active", "")%>" data-id="sw_depositw">Wallet Deposit</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "DepositC", "active", "")%>" data-id="sw_depositc">Coinbase Deposit</a>
                 </div>
             </div>
         </div>

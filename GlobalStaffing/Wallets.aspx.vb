@@ -201,7 +201,7 @@ Public Class Wallets
         ElseIf W.PrivateKeyID <> "" Then
             activityURL = "/Transactions?w=" & W.Address
         Else
-            activityURL = "https://etherscan.io/address/" & W.Address
+            activityURL = "https://etherscan.io/address/" & W.Address & "' target='_blank"
         End If
 
         html.Append("    <div Class='col col-12'>")
@@ -239,8 +239,8 @@ Public Class Wallets
             html.Append("    <a href='javascript:void(prepareTransfer(this," & W.ID & "))' class='gs_cm_item" & transferLock & "'>Transfer Funds</a>")
             countTopLinks += 1
         End If
-        If W.PrivateKeyID <> "" Then
-            html.Append("    <a href='/Transactions?w=" & W.Address & "' class='gs_cm_item'>Account Activity</a>")
+        If activityURL <> "" Then
+            html.Append("    <a href='" & activityURL & "' class='gs_cm_item'>Account Activity</a>")
             countTopLinks += 1
         End If
         If W.Type = eAccountType.IncomeWallet Then
@@ -268,11 +268,13 @@ Public Class Wallets
 
         If balance = 0 Then
             If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
-                html.Append("                   <a href='javascript:void(0)' onclick='quickDeposit(""" & W.Address.ToString & """)' class='w_tr_lnk db fr cn'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> Deposit</a>")
+                If W.Type = eAccountType.StorageWallet OrElse W.Type = eAccountType.IncomeWallet Then
+                    html.Append("                   <a href='javascript:void(0)' onclick='quickDeposit(""" & W.Address.ToString & """)' class='w_tr_lnk db fr cn'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> Deposit</a>")
+                End If
             End If
         Else
-            If W.PrivateKeyID <> "" AndAlso W.Type <> eAccountType.Exchange Then
-                html.Append("                   <a href='/Transactions?w=" & W.Address & "' class='w_tr_lnk db fr cn'><svg class='icon-table'><use xlink:href='/content/icons/icons.svg#icon-table'></use></svg> Activity</a>")
+            If activityURL <> "" Then
+                html.Append("                   <a href='" & activityURL & "' class='w_tr_lnk db fr cn'><svg class='icon-table'><use xlink:href='/content/icons/icons.svg#icon-table'></use></svg> Activity</a>")
             End If
             If W.Type = eAccountType.IncomeWallet Then
                 If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then

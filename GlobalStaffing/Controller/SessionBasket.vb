@@ -882,7 +882,11 @@ Public Class SessionBasket
             Catch ex As Soss.Client.ObjectExistsException
                 accounts = CType(PollForCachedObj(key), List(Of DataItem))
             Catch ex As Exception
-                Throw New Exception("Error getting ExchangeBankAccounts", ex)
+                If ex.ToString.Contains("Unauthorized") Then
+                    Throw New Exception("Error getting ExchangeBankAccounts - Unauthorized", ex)
+                Else
+                    Throw New Exception("Error getting ExchangeBankAccounts", ex)
+                End If
             End Try
         End If
 
