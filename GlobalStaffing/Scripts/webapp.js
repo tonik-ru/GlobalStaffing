@@ -1538,18 +1538,22 @@ function showLoading() {
 }
 
 function popIt(type, style, size, title, content) {
+    var editModCls = "";
+    var cc = "";
+
     var modal = false;
     if (type != "message") {
         modal = true;
     }
+    if (type == "form") {
+        cc = "type-form";
+        if (style == "single") {
+            cc += " style-single"
+        }
+    }
     var pSize = 400;
     if (size && size != null) {
         pSize = size;
-    }
-
-    var pTitle = "";
-    if (title && title != "" && title != null) {
-        pTitle = "<h4>" + title + "</h4>";
     }
 
     var icon = "";
@@ -1560,24 +1564,68 @@ function popIt(type, style, size, title, content) {
     } else if (style == "danger") {
         icon = "<div class='dt AlignCenter mb-3 mt-4'><svg style='width:40px; height:40px;' class='icon-exclamation-triangle text-danger'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></div>";
     }
-
-    var pMes = "";
-    if (content && content != "" && content != null) {
-        pMes = "<p>" + content + "</p>";
+    if (icon == "") {
+        editModCls = "ptopadd";
     }
 
-    var pFoot = "<a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary'>Close</a>"
+    var pTitle = "";
+    if (title && title != "" && title != null) {
+        if (type == "message") {
+            pTitle = "<h4>" + title + "</h4>";
+        } else {
+            pTitle = "<h3>" + title + "</h3>";
+        }
+    }
 
-    var output = "<div class='editModuleBody'><div id='popupProfileEditError' class='popupError' style='display:none'></div>" + icon + pTitle + pMes + "</div><div class='editModuleFooter widget'> "+ pFoot +"</div>"; 
+    var pMes = "";
+    if (content && content != "" && content != null && typeof content != "object") {
+        pMes = "<p class='popIt_text'>" + content + "</p>";
+    } else if (content && typeof content == "object") {
+        if (content.text && content.text != "") {
+            pMes += "<p class='popIt_text'>" + content.text + "</p>";   
+        }
+        if (content.input) {
+            pMes += "<div class='popIt_form'>";
+            content.input.forEach(function (el) {
+                const id = el.id || "";
+                const val = el.value || "";
+                const ph = el.placeholder || "";
+                const cls = el.class || "form-control";
+                const style = el.style || "";
+                pMes += "<input type='text' id='" + id +"' value='"+ val +"' placeholder='"+ ph +"' class='"+ cls +"' style='"+ style +"' />"
+            });
+            pMes += "</div>";
+        }
+    }
+
+    var pFoot = "<a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary'>Close</a>";
+    if (content && typeof content == "object") {
+        if (content.footlink) {
+            pFoot = "";
+            content.footlink.forEach(function (el) {
+                const name = el.name || "";
+                const onclick = el.onclick || "";
+                const href = el.href || "javascript:void(0)";
+                const cls = el.class || "btn btn-primary";
+                const style = el.style || "";
+                pFoot += "<a href='" + href + "' onclick='" + onclick + "' class='" + cls + "' style='" + style + "'>" + name + "</a>";
+            });
+        }
+        if (content.passObject) {
+            popItPassObject = content.passObject;
+        }
+    }
+    var output = "<div class='editModuleBody " + editModCls +"'><div id='popupProfileEditError' class='popupError' style='display:none'></div>" + icon + pTitle + pMes + "</div><div class='editModuleFooter widget'> "+ pFoot +"</div>"; 
 
 
     overlayBox.setup({
         content: output,
         width: pSize,
-        customclass: "editModule popIt text-center",
+        customclass: "editModule popIt text-center " + cc,
         modal: modal,
         mobileSleek: true,
         onClose: function () {
+            delete popItPassObject;
         }
     });
 }

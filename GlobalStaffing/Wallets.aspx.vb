@@ -429,12 +429,12 @@ Public Class Wallets
         Dim fromOpt As String = ""
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
             If X.IsTransferAllowed Then
-                fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & ">" & X.DisplayName & "</Option>")
-                html.Append("<span class='gs_cm_item' value='" & X.ID & "'><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
+                fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-av='" & SessionBasket.AvailableFunds(X.Address, X.CoinCode) & "'>" & X.DisplayName & "</Option>")
+                html.Append("<span class='gs_cm_item' value='" & X.ID & "' ><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
             End If
         Next
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
-        html.Append("<select id='cboFrom' name='cboFrom' class='form-control d-none'><option value disabled>Select account</option>" & fromOpt & "</select>")
+        html.Append("<select id='cboFrom' name='cboFrom' class='form-control d-none' onchange='transFundsMaxAmount()'><option value disabled>Select account</option>" & fromOpt & "</select>")
 
         html.Append("<span class='transferFunds_lbl'>To Account</span>")
         html.Append("<div class='gsContextMenu transferFundsDD to' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboTo'>
@@ -445,14 +445,14 @@ Public Class Wallets
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
             If X.IsTransferAllowed Then
                 toOpt &= ("<option value='" & X.ID & "'>" & X.DisplayName & "</Option>")
-                html.Append("<span class='gs_cm_item' value='" & X.ID & "'><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba trans_fund_available' data-av='" & SessionBasket.AvailableFunds(X.Address, X.CoinCode) & "'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
+                html.Append("<span class='gs_cm_item' value='" & X.ID & "'><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba trans_fund_available'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
             End If
         Next
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
         html.Append("<select id='cboTo' name='cboTo' class='form-control d-none'><option value disabled>To Account</option>" & toOpt & "</select>")
 
         html.Append("<span class='transferFunds_lbl'>Amount</span>")
-        html.Append("<div class='input_frontSymb'><span>$</span><input type='text' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='1' onkeyup='calcTransferAmount()'/></div>")
+        html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeyup='calcTransferAmount(this)'/></div>")
         html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Estimated Total Amount</span><span class='transferFunds_estimate'>$0.00</span></div>")
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"

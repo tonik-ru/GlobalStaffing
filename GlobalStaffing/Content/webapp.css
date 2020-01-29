@@ -780,7 +780,7 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 #divAmount { display:block; min-height:70px; padding-top:22px;}
 #divAmount .transferFunds_lbl { margin: 0 auto 10px; font-size: 12px; font-weight: 400; }
 #divAmount .transferFunds_estimate { display: block; font-size: 22px; line-height: 22px; font-weight: 600; }
-.transferFunds .input_frontSymb { max-width: 150px; margin: 0 auto; }
+.transferFunds .input_frontSymb { max-width: 180px; margin: 0 auto; }
 .transferFunds .input_frontSymb input { width: 100% !important; text-align: center; border-radius:50px; }
 .transferFunds .gs_cm_item { border-bottom: 1px solid #dedede; padding-top: 15px; }
 .transferFunds .gs_cm_item:first-of-type {padding-top:0;}
@@ -1016,6 +1016,8 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 
 /* POPIT OVERLAYBOX*/
 .OverlayBoxWrapper.popIt .editModuleBody > p { margin-bottom:0;}
+.OverlayBoxWrapper.popIt.type-form .editModuleBody > h3 {margin-bottom:20px;}
+.OverlayBoxWrapper.popIt.type-form .popIt_form { display: table; width: 100%; margin: 20px 0 10px; }
 
 /* FULL OVERLAYBOX - TABLET SEARCH POPUP */
 .OverlayBoxWrapper.full { background: rgba(0, 0, 0, 0.8); }
@@ -1460,6 +1462,7 @@ footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40p
     /* EDIT MODULE GENERAL OVERLAYBOX POPUP - REUSING */
     .editModule .overlayBoxTitle { padding: 20px 40px !important; }
     .editModuleBody { display: table; width: 100%; padding: 0 40px 20px 40px; margin-bottom: 10px; }
+    .editModuleBody.ptopadd { padding-top:30px;}
     /*widget example: pay bill 2fa confirmation popup*/
     .editModuleBody.widget { padding: 30px 40px 15px 40px; }
     .OverlayBoxWrapper.gridEdit .col-form-label { white-space: nowrap; font-size: 13px; line-height: 22px; letter-spacing: -0.2px; }

@@ -48,7 +48,7 @@
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn">
                                 <h2>Wallets</h2>
-                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 600);" data-title="Add Wallet" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet</a>
+                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 600);" data-title="Add Wallet" data-load="accountsEditProp()" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet</a>
                             </div>
                             <div class="recSearchWrp" id="noWalletsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
@@ -128,7 +128,9 @@
                         if (type == 1) {
                             document.getElementById("divResultAccounts").innerHTML = data;
                             document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
-                            sortAccounts();
+                            setTimeout(function () {
+                                sortAccounts();
+                            }, 500);
                             if (localStorage.newAccount) {
                                 setTimeout(function () {
                                     addAccount();
@@ -202,22 +204,16 @@
                   // user selected and the account ID or IDs, if the
                     // Select Account view is enabled.
 
-                    var name = prompt('Enter Name for Selected Bank', metadata["institution"].name);
-                    if (name != null)
-                        $.post(window.location.protocol + "//" + window.location.host + '/api/PlaidToken/RetrieveToken', {
-                              public_token: public_token,
-                              institution_id: metadata["institution"].institution_id,
-                              institution_name: metadata["institution"].name,
-                              accounts: metadata["accounts"],
-                              userID: <%= GlobalStaffing.SessionBasket.CurrentVisitor.User.ID %>,
-                              customerID: <%=GlobalStaffing.SessionBasket.CurrentVisitor.ActiveCustomer.ID %>,
-                              name: name
-                        }).done(function (data) {
-                              if (chainFunctionCall != '')
-                                  eval(chainFunctionCall.replace(/~/g, '"'));
-                              else
-                                  search(3);
-                        });
+                    popIt("form", "single", 500, "Bank name", {
+                        text: "Enter name for selected bank",
+                        input: [{ id: "bankAddName", value: metadata["institution"].name, class: "form-control fancy AlignCenter", style: "width:100%;" }],
+                        footlink: [{ name: "OK", onclick: "bankAddFinalize(\"" + public_token + "\", " + chainFunctionCall +")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                        passObject: metadata
+                    });
+
+                    //var name = prompt('Enter Name for Selected Bank', metadata["institution"].name);
+                    //if (name != null)
+                        
                 },
               onExit: function (err, metadata) {
                   console.log(err);
@@ -244,6 +240,34 @@
             })
 
             handler.open();
+        }
+
+        function bankAddFinalize(token, chainFunctionCall) {
+            const chain = chainFunctionCall || "";
+            if (popItPassObject) {
+                loading ? loading.classList.add("visible") : void 0;
+                var bankName = document.getElementById("bankAddName").value;
+                $.post(window.location.protocol + "//" + window.location.host + '/api/PlaidToken/RetrieveToken', {
+                    public_token: token,
+                    institution_id: popItPassObject["institution"].institution_id,
+                    institution_name: popItPassObject["institution"].name,
+                    accounts: popItPassObject["accounts"],
+                    userID: <%= GlobalStaffing.SessionBasket.CurrentVisitor.User.ID %>,
+                    customerID: <%=GlobalStaffing.SessionBasket.CurrentVisitor.ActiveCustomer.ID %>,
+                    name: bankName
+                }).done(function (data) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    if (chain != '') {
+                        eval(chain.replace(/~/g, '"'));
+                    } else {
+                        overlayBoxClose();
+                        search(3);
+                    }
+                });
+            } else {
+                loading ? loading.classList.remove("visible") : void 0;
+                popIt("message", "danger", 350, "Plaid Error", "Plaid could not be added. Please try again or contact our support team.");
+            }
         }
 
         function walletAutoEarn(link) {
@@ -445,11 +469,24 @@
 
         function accountsEditProp() {
             var cboExchange = document.getElementById("cboExchange");
+            var cboCoin = document.getElementById("cboCoin");
             if (cboExchange) {
                 if (cboExchange.value == "5") {
                     document.getElementById("btnAddBank").classList.remove("d-none");
                 } else {
                     document.getElementById("btnAddBank").classList.add("d-none");
+                }
+            }
+            if (cboCoin) {
+                var autpRepRow = document.querySelector(".autpRepRow");
+                if (autpRepRow) {
+                    if (cboCoin.value == "BTC" || cboCoin.value == "ETH") {
+                        autpRepRow.classList.add("disabled");
+                        document.getElementById("chkReplenish").value = "";
+                        document.getElementById("chkReplenish").checked = false;
+                    } else {
+                        autpRepRow.classList.remove("disabled");
+                    }
                 }
             }
         }
@@ -636,10 +673,13 @@
         }
 
         function sortAccounts() {
-            head.load({ jquery: "Scripts/Sortable.min.js" }, function () {
+            head.load({ sortable: "Scripts/Sortable.min.js" }, function () {
+                if (typeof accSort != "undefined") {
+                    delete accSort;
+                }
                 var el = document.querySelector("#appsTable tbody");
                 if (el) {
-                    var sortable = Sortable.create(el, {
+                    var accSort = Sortable.create(el, {
                         easing: "cubic-bezier(1, 0, 0, 1)",
                         animation: 150,
                         handle: ".app_sort_hndl", 
@@ -679,7 +719,7 @@
             $(document).ready(function () {
                 if (localStorage.length > 0) {
                     if (localStorage.nw) {
-                        walletEdit(this,'accountW-1');
+                        walletEdit(this, 'accountW-1');
                         localStorage.removeItem("nw");
                     }
                     if (localStorage.search) {
@@ -694,7 +734,13 @@
                             search(4);
                         }
                         localStorage.removeItem("search");
+                    } else {
+                        switchTabsClick("sw_Account");
+                        search(1);
                     }
+                } else {
+                    switchTabsClick("sw_Account");
+                    search(1);
                 }
             });
 

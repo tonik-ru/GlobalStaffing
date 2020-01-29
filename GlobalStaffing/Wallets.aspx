@@ -82,9 +82,28 @@
         }
 
         var t1;
-        function calcTransferAmount() {
+        function calcTransferAmount(x) {
+            
             clearTimeout(t1);
             t1 = setTimeout(function () {
+
+                var input = x;
+                var inMax = input.getAttribute("max");
+                var inMin = input.getAttribute("min");
+                var inV = parseFloat(parseFloat(x.value).toFixed(2));
+                if (inMin && inMin != "") {
+                    var inMinimum = parseFloat(parseFloat(inMin).toFixed(2));
+                    if (inV < inMinimum) {
+                        input.value = inMinimum;
+                    }
+                }
+                if (inMax && inMax != "") {
+                    var inM = parseFloat(parseFloat(inMax).toFixed(2));
+                    if (inV > inM) {
+                        input.value = inM;
+                    }
+                }
+
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",
@@ -101,7 +120,7 @@
                         }
                     });
                 });
-            }, 500);
+            }, 700);
         }
 
         function forceBalanceRefresh(el, id) {
@@ -129,6 +148,14 @@
                     }
                 });
             });
+        }
+
+        function transFundsMaxAmount() {
+            var txtAmount = document.getElementById("txtAmount");
+            txtAmount.removeAttribute("max");
+            var cboFrom = document.getElementById("cboFrom");
+            var max = cboFrom.options[cboFrom.selectedIndex].getAttribute("data-av");
+            txtAmount.setAttribute("max", max);
         }
 
         /* ON DOC READY */
