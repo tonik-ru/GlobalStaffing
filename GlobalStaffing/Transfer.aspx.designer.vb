@@ -23,6 +23,15 @@ Partial Public Class Transfer
     Protected WithEvents divTransaction As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
+    '''payeeTlbr control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents payeeTlbr As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''payeeSearch control.
     '''</summary>
     '''<remarks>
@@ -32,6 +41,15 @@ Partial Public Class Transfer
     Protected WithEvents payeeSearch As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
+    '''divPayeesWrp control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divPayeesWrp As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''divPayees control.
     '''</summary>
     '''<remarks>
@@ -39,6 +57,24 @@ Partial Public Class Transfer
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents divPayees As Global.System.Web.UI.WebControls.PlaceHolder
+    
+    '''<summary>
+    '''divPayeesAZWrp control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divPayeesAZWrp As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
+    '''divPayeesAZ control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divPayeesAZ As Global.System.Web.UI.WebControls.PlaceHolder
     
     '''<summary>
     '''mis_payee control.

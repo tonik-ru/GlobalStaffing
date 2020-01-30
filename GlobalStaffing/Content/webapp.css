@@ -148,7 +148,7 @@ svg.svg-20 { width: 20px; height: 20px; }
 
 .btn-default {background:#f1f1f1; color:#212529;}
 .btn-default:hover {background:#e2e2e2;}
-.btn svg {width:16px; height:16px; margin-top: -2px;}
+.btn svg {width:15px; height:15px; margin: -2px 5px 0 0; position:relative;}
 
 svg.text-danger { fill: #dc3545 !important; }
 svg.text-success { fill: #28a745 !important; }
@@ -610,11 +610,17 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 .payStepLnk.disabled:before { background:gray;}
 .payStepLnk.done { color: #28a745;}
 .payStepLnk.done:before { content: ""; background: url(/Content/icons/check-white.svg) center center no-repeat #28a745; background-size: 20px; }
+.tb_payBill .btn { margin-left:30px; }
+
+.divPayees .h5, .divPayeesAZ .h5 { font-size:16px; line-height:18px; font-weight:600; margin:0 0 20px 0; display:block; }
 
 /* gc version mod for pay a bill screen */
 .divCards .gcContent > div.payee_circle { position: absolute; top: calc(50% - 30px); left: 0; width: 60px; height: 60px; opacity: 0.6; }
 .divCards .gcContent > div.payee_circle span { position: relative; z-index: 2; text-transform: uppercase; font-size: 21px; line-height: 60px; width: 100%; text-align: center; display: block; font-weight: 600; color: white; transition: all 0.7s ease; }
 .divCards .gcContent > div.payee_circle div { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; border-radius: 50%; border: 3px solid white; transition: all 0.7s ease; }
+.divCards.tabular .gcContent > div.payee_circle { width: 30px; height: 30px; top: calc(50% - 15px); }
+.divCards.tabular .gcContent > div.payee_circle span { font-size: 12px; line-height: 32px; }
+.divCards.tabular .gcContent > div.payee_circle div { border:2px solid white;}
 .divCards.divPayees .gcBox .gcname { font-size: 15px; line-height: 15px; margin-bottom: 0; }
 .divCards.divPayees .gcBox .gcamount { font-weight: normal; font-size: 12px; color: #626b71; margin-top: 3px; }
 
@@ -1061,6 +1067,10 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 .OverlayBox table.dTable tr td { padding: 10px 8px; vertical-align: middle; border-bottom: 1px solid #E5E5E5; font-size: 13px; line-height: 15px; }
 .OverlayBox table.dTable tr td select.form-control { padding: 5px; height: 32px; font-size: 13px; line-height: 13px }
 
+/* TOOLBAR */
+.mod_toolbar { display:flex; width:100%; margin-bottom:30px;}
+.mod_toolbar > .toolbar_item { position: relative; -webkit-box-flex: 1; -ms-flex: 1 1 auto; flex: 1 1 auto; width: 1%; margin-bottom: 0; }
+.mod_toolbar > .btn { font-size:15px; line-height:22px;}
 /* DEPOSIT SCREEN */
 .form_regular.deposit { max-width: 480px; text-align: center; }
 .dep_widget_funds { display: table; width: 100%; max-width: 250px; margin: 40px auto; border: 1px solid #ccc; padding: 5px 10px; border-radius: 5px; }
@@ -1128,7 +1138,8 @@ table.Institution tr:hover { background: #f9f9f9; }
 .gcListRow { padding-top: 10px; }
 
 .recSearchWrp.gCards {margin:0; padding:0 0 30px 0;}
-.recSearchWrp.gCards > span {left:12px;}
+.mod_toolbar .recSearchWrp.gCards {padding:0;}
+.recSearchWrp.gCards > span { left: 12px; }
 
 .divCards .gcBox { background: white; margin-bottom:30px; border-color: white; box-shadow: 0 10px 18px -9px rgba(16, 27, 53, 0.15); min-height:130px; cursor:pointer; transition:all 0.2s ease;}
 .divCards .gcBox:hover, .divCards .gcBox.active {box-shadow: 0 12px 18px -6px rgba(16, 27, 53, 0.20); border-color:#91b99a;}
@@ -1137,6 +1148,14 @@ table.Institution tr:hover { background: #f9f9f9; }
 .divCards .gcBox .gcname {display:block; font-size:18px; line-height:22px; font-weight:600; margin-bottom:5px;}
 .divCards .gcBox .gcamount {display:block; font-size:13px; line-height:17px; font-weight:600;}
 .divCards .gcBox .gcamount span {display:block; font-size:12px; font-weight:400; margin-bottom:2px;}
+
+.divCards.tabular .gcBox {padding:10px; min-height:50px; margin-bottom:1px; border-radius:0;}
+.divCards.tabular .col:first-of-type .gcBox { border-top-left-radius: 5px; border-top-right-radius: 5px; }
+.divCards.tabular .col:last-of-type .gcBox { border-bottom-left-radius: 5px; border-bottom-right-radius: 5px; }
+.divCards.tabular .gcContent { display: table; table-layout:fixed; width: 100%; padding-left: 45px; top: auto; position: relative; transform: none; min-height:27px;}
+.divCards.tabular .gcBox .gcname { margin-bottom: 0; width: 40%; display: table-cell; font-size: 14px; line-height: 21px; vertical-align:middle; white-space:nowrap;}
+.divCards.tabular .gcBox .payee-desc { width: 40%; display: table-cell; font-size: 13px; line-height: 21px; vertical-align: middle; white-space: nowrap; }
+.divCards.tabular .gcBox .gcamount { width: 20%; display: table-cell; color: #797c88; text-align: right; white-space: nowrap; font-weight: 400; font-size: 12px; line-height: 21px; vertical-align: middle; }
 
 .cardCreateInfo { display: none; }
 .OverlayBox .cardCreateInfo {display:block;}

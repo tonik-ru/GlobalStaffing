@@ -699,51 +699,71 @@ Public Class Transfer
             End Try
 
 
-            Dim payeesHTML As New StringBuilder
+            Dim payeesHTMLRecent As New StringBuilder
+            Dim payeesHTMLAZ As New StringBuilder
             Dim count As Integer = 0
 
 
             Dim rows As DataRow() = Nothing
+            Dim rowsAZ As DataRow() = Nothing
             If screenMode = "bill" Then
                 Me.Title = "Pay Bill"
                 rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) in (0,5)", "lastTransaction desc,  name")
+                rowsAZ = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) in (0,5)", "name")
             ElseIf screenMode = "withdraw" Then
                 Me.Title = "Withdraw To Bank"
                 rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) not in (0,5)", "lastTransaction desc,  name")
+                rowsAZ = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) not in (0,5)", "name")
             End If
 
             For Each R As DataRow In rows
-                payeesHTML.Append(ProfileBox(R))
+                If (R("lastTransaction").ToString <> "") Then
+                    payeesHTMLRecent.Append(ProfileBox(R, True))
+                End If
+                count += 1
+            Next
+            For Each R As DataRow In rowsAZ
+                payeesHTMLAZ.Append(ProfileBox(R, False))
                 count += 1
             Next
 
+
             If count < 1 Then
                 payeeSearch.Visible = False
+                divPayeesWrp.Visible = False
+                divPayeesAZWrp.Visible = False
+                payeeTlbr.Visible = False
                 mis_payee.Visible = True
+            Else
+                divPayees.Controls.Add(New LiteralControl(payeesHTMLRecent.ToString))
+                divPayeesAZ.Controls.Add(New LiteralControl(payeesHTMLAZ.ToString))
             End If
-
-            'recentVendors.Append("</div>") 'end gs_addcont
-            divPayees.Controls.Add(New LiteralControl(payeesHTML.ToString))
         Catch ex As Exception
             Master.ShowSystemError(ex)
         End Try
 
     End Sub
 
-    Private Function ProfileBox(R As DataRow) As String
+    Private Function ProfileBox(R As DataRow, sort As Boolean) As String
         Dim payeesHTML As New StringBuilder
 
-        payeesHTML.Append("<div class='col col-12 col-sm-12 col-md-6 col-lg-4'>")
+        'Dim recent As String = ""
+        'If R("lastTransaction").ToString <> "" Then
+        '    recent = "recent"
+        'End If
+
+        Dim colClass As String = "col col-12 col-sm-12 col-md-6 col-lg-4"
+        If sort = False Then
+            colClass = "col col-12"
+        End If
+
+        payeesHTML.Append("<div class='" & colClass & "'>")
         payeesHTML.Append("<div class='gcBox payeeBox' onclick='selectProfile(" & R("id") & ")' data-id='" & R("id") & "' data-name='" & R("name").replace("'", "") & "'>")
         payeesHTML.Append("<div class='gcContent'>")
 
         Dim name As String = R("name").ToString.Replace("[", "").Replace("(", "").Replace("'", "").Replace("-", "")
         Dim desc As String = Left(R("description").ToString, 25)
-        Dim recent As String = ""
 
-        If R("lastTransaction").ToString <> "" Then
-            recent = "recent"
-        End If
 
         payeesHTML.Append("<div class='payee_circle'>")
         payeesHTML.Append("<span>")
@@ -764,14 +784,11 @@ Public Class Transfer
             desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value
         End If
         payeesHTML.Append("      <span class='payee-desc'>" & desc & "</span>")
-        If R("lastTransaction").ToString = "" Then
-            'recentVendors.Append("      <small></small>")
-        Else
+        If R("lastTransaction").ToString <> "" Then
             payeesHTML.Append("      <span class='gcamount'>Paid " & FormatCurrency(R("lastAmount")) & "&nbsp;&nbsp;<i>" & Common.DateText(CDate(R("lastTransaction")), False) & "</i></span>")
+        ElseIf R("lastTransaction").ToString = "" AndAlso sort = False Then
+            payeesHTML.Append("      <span class='gcamount'></span>")
         End If
-        'recentVendors.Append("<a class='gs_cm_item recentVendors_wrp " & recent & "' href='javascript:void(0)' onclick='selectProfile(" & R("id") & ")'>")
-        'recentVendors.Append("      <span>" & R("name") & " (" & desc & ")</span>")
-        'recentVendors.Append("</a>") 'end recentVendors_wrp
 
         payeesHTML.Append("</div>") 'end gcContent
         payeesHTML.Append("</div>") 'end payeebox

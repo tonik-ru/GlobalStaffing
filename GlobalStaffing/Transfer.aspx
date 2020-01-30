@@ -16,28 +16,47 @@
 
             <div class="payStep step1">
                 <div class="gcListBoxWrp">
-                    <div id="payeeSearch" runat="server" visible="true" class="recSearchWrp gCards">
-                        <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                        <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search Payees">
+
+                    <div id="payeeTlbr" class="mod_toolbar tb_payBill" runat="server" visible="true">
+                        <div id="payeeSearch" runat="server" visible="true" class="recSearchWrp gCards toolbar_item">
+                            <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                            <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search...">
+                        </div>
+                        <%If screenMode = "bill" Then%>
+                        <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','new','1')" class="btn btn-primary wire btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg>Add a Payee</a>
+                        <%else%>
+                        <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','new','1')" class="btn btn-primary wire btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg>Add a Withdrawal</a>
+                        <%End if%>
                     </div>
 
-                    <div class="divPayees divCards">
+
+                    <div id="divPayeesWrp" class="divPayees divCards" runat="server">
+                        <span class="h5">Recently Paid</span>
                         <div class="row gCardsList">
                             <asp:PlaceHolder id="divPayees" runat="server"></asp:PlaceHolder>
                         </div>
                     </div>
+                    <div id="divPayeesAZWrp" class="divPayeesAZ divCards tabular" runat="server">
+                        <span class="h5">All Payees (A-Z)</span>
+                        <div class="row gCardsList">
+                            <asp:PlaceHolder id="divPayeesAZ" runat="server"></asp:PlaceHolder>
+                        </div>
+                    </div>
+                    <div class="divPayeesNoRes" style="display:none;">No search results found.</div>
 
                     <div class="missingDataMessage mis_payee" id="mis_payee" runat="server" visible="false">
                         <img src="/Content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
-                        <span class="messageTitle">No payees available.</span>
-                        <span class="messageText">You can add them in the payees management settings<br>or by clicking the button below.</span>
+                        <%If screenMode = "bill" Then%>
+                            <span class="messageTitle">No payees available.</span>
+                            <span class="messageText">You can add them in the payees management settings<br>or by clicking the button below.</span>
+                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','new','1')" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg>Add a Payee</a>
+                        <%else%>
+                        <span class="messageTitle">No withdrawal available.</span>
+                            <span class="messageText">You can create a link to your bank in the bank management settings<br>or by clicking the button below.</span>
+                        <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','new','1')" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg>Add a Withdrawal</a>
+                        <%End if%>
                     </div>
 
-                    <%If screenMode = "bill" Then%>
-                    <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','new','1')" class="btn btn-lg btn-primary round btn-glow AlignCenter">Add a Payee</a>
-                    <%else%>
-                    <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','new','1')" class="btn btn-lg btn-primary round btn-glow AlignCenter">Add a Withdrawal</a>
-                    <%End if%>
                 </div>
             </div>
 
@@ -728,31 +747,57 @@
                 var input, filter, table, tr, td, i, txtValue;
                 input = $(".recSearch");
                 filter = input[0].value.toUpperCase();
-                table = document.querySelector(".gCardsList");
-                tr = table.querySelectorAll(".col");
+                table = document.querySelectorAll(".gCardsList");
 
-                // Loop through all table rows, and hide those who don't match the search query
-                for (i = 0; i < tr.length; i++) {
-                    //td = tr[i].querySelectorAll("td");
-                    var found = false;
-                    txtValue = "";
+                var countAllVisible = 0;
+                table.forEach(function (el) {
+                    tr = el.querySelectorAll(".col");
 
-                    txtValue = tr[i].querySelector(".gcContent").textContent || tr[i].querySelector(".gcContent").innerText;
-                        if (txtValue.toUpperCase().indexOf(filter) > -1) {
-                            //tr[i].style.display = "";
-                            found = true;
-                        } else {
-                            //tr[i].style.display = "none";
-                            found = false;
+                    var countVisible = 0;
+                    // Loop through all table rows, and hide those who don't match the search query
+                    if (filter != "") {
+                        for (i = 0; i < tr.length; i++) {
+                            //td = tr[i].querySelectorAll("td");
+                            var found = false;
+                            txtValue = "";
+
+                            txtValue = tr[i].querySelector(".gcContent").textContent || tr[i].querySelector(".gcContent").innerText;
+                            if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                                //tr[i].style.display = "";
+                                found = true;
+                            } else {
+                                //tr[i].style.display = "none";
+                                found = false;
+                            }
+
+
+                            if (found) {
+                                tr[i].style.display = "";
+                                countVisible += 1;
+                                countAllVisible += 1;
+                            } else {
+                                tr[i].style.display = "none";
+                            }
                         }
-
-            
-                    if (found) {
-                        tr[i].style.display = "";
+                        if (countVisible == 0) {
+                            el.parentElement.style.display = "none";
+                        } else {
+                            el.parentElement.style.display = "";
+                        }
                     } else {
-                        tr[i].style.display = "none";
+                        document.querySelectorAll(".divCards").forEach(function (tab) {tab.style.display = ""});
+                        tr.forEach(function (ele) { ele.style.display = ""});
                     }
+
+
+                });
+
+                if (countAllVisible == 0) {
+                    document.querySelector(".divPayeesNoRes").style.display = "";
+                } else {
+                    document.querySelector(".divPayeesNoRes").style.display = "none";
                 }
+
                 setTimeout(function () {
                     icon.html(icon[0].getAttribute("data-icon"));
                 }, 100);
