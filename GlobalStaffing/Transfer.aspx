@@ -768,7 +768,11 @@
                     var countVisible = 0;
                     // Loop through all table rows, and hide those who don't match the search query
                     if (filter != "") {
+                        document.querySelectorAll(".payeeGroupL").forEach(function (elem) {
+                            elem.style.display = "none";
+                        });
                         for (i = 0; i < tr.length; i++) {
+                            if (tr[i].classList.contains("payeeGroupL")) { continue;}
                             //td = tr[i].querySelectorAll("td");
                             var found = false;
                             txtValue = "";
@@ -798,7 +802,10 @@
                         }
                     } else {
                         document.querySelectorAll(".divCards").forEach(function (tab) {tab.style.display = ""});
-                        tr.forEach(function (ele) { ele.style.display = ""});
+                        tr.forEach(function (ele) { ele.style.display = "" });
+                        document.querySelectorAll(".payeeGroupL").forEach(function (elem) {
+                            elem.style.display = "";
+                        });
                     }
 
 

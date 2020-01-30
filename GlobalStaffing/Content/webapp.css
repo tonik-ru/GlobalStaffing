@@ -613,6 +613,7 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 .tb_payBill .btn { margin-left:30px; }
 
 .divPayees .h5, .divPayeesAZ .h5 { font-size:16px; line-height:18px; font-weight:600; margin:0 0 20px 0; display:block; }
+.payeeGroupL { font-weight: 600; font-size: 14px; line-height: 13px; margin: 21px 0 6px; color: #a9a9a9; }
 
 /* gc version mod for pay a bill screen */
 .divCards .gcContent > div.payee_circle { position: absolute; top: calc(50% - 30px); left: 0; width: 60px; height: 60px; opacity: 0.6; }

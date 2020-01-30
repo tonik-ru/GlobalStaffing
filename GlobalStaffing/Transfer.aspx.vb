@@ -724,7 +724,7 @@ Public Class Transfer
             For Each R As DataRow In rows.OrderBy(Function(x) x.Item("name").ToString)
                 If prevLetter.ToLower <> Left(R("name").ToString, 1).ToLower Then
                     prevLetter = Left(R("name").ToString, 1).ToUpper
-                    payeesHTMLAZ.Append("<span class='payeeGroupL'>" & prevLetter & "</span>")
+                    payeesHTMLAZ.Append("<span class='col col-12 payeeGroupL'>" & prevLetter & "</span>")
                 End If
                 payeesHTMLAZ.Append(ProfileBox(R, False))
                 count += 1
