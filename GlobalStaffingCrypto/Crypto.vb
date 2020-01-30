@@ -89,21 +89,21 @@ Public Class Crypto
 
     Public Shared Async Function Exchange(fromAddress As String, privateKey As String, toAddress As String, fromCoin As CryptoCoin,
                                           toCoin As CryptoCoin, deadline As Date, urgency As Integer, amount As Decimal, outputAmount As Decimal,
-                                          coinBaseApi As String, coinBaseSecret As String, withdrawToBank As Boolean, coinBaseAccountID As String,
+                                          withdrawAPI As String, withdrawSecrent As String, withdrawToBank As Boolean, bankAccountID As String,
                                           useIntermediate As Boolean, replenishmentAddress As String, replenishmentPrivateKey As String,
-                                          withdrawProxy As String, bankExchange As Integer, BinanceApiKey As String, BinanceApiSecret As String,
-                                          exchangeProxy As String, replenishAmountFiat As Decimal, BankSettings As BankSettings,
+                                          withdrawProxy As String, bankExchange As Integer, ExchangeApiKey As String, ExchangeApiSecret As String,
+                                          ExchangeProxy As String, replenishAmountFiat As Decimal, BankSettings As BankSettings,
                                           ClientID As Integer, interWallets As IEnumerable(Of WalletAccount), withdrawDelay As TimeSpan,
                                           splitCount As Integer, RefundWallet As String, exchangeID As Integer, taskID As String) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim bankInfo As ExchangeService.ExchangeApi = Nothing
-        If withdrawToBank AndAlso Not String.IsNullOrEmpty(coinBaseApi) Then
+        If withdrawToBank AndAlso Not String.IsNullOrEmpty(withdrawAPI) Then
             bankInfo = New ExchangeService.ExchangeApi With {
-                .ApiKey = coinBaseApi,
-                .ApiSecret = coinBaseSecret
+                .ApiKey = withdrawAPI,
+                .ApiSecret = withdrawSecrent
             }
         End If
-        Dim accountToUse As ExchangeService.ExchangeAccountUseType = If(useIntermediate, ExchangeService.ExchangeAccountUseType.UseCarousel, If(Not String.IsNullOrEmpty(BinanceApiKey), ExchangeService.ExchangeAccountUseType.UseSpecified, ExchangeService.ExchangeAccountUseType.UseCarousel))
+        Dim accountToUse As ExchangeService.ExchangeAccountUseType = If(useIntermediate, ExchangeService.ExchangeAccountUseType.UseCarousel, If(Not String.IsNullOrEmpty(ExchangeApiKey), ExchangeService.ExchangeAccountUseType.UseSpecified, ExchangeService.ExchangeAccountUseType.UseCarousel))
         Dim outputCoin As ExchangeService.Asset
         Select Case (toCoin.CoinCode.ToLower)
             Case "btc"
@@ -141,15 +141,15 @@ Public Class Crypto
         End If
 
         Dim proxyAccount = If(String.IsNullOrEmpty(withdrawProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = withdrawProxy})
-        Dim exchangeProxyAccount = If(String.IsNullOrEmpty(exchangeProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = exchangeProxy})
+        Dim exchangeProxyAccount = If(String.IsNullOrEmpty(ExchangeProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = ExchangeProxy})
 
         Dim req As New ExchangeService.CreateExchangeTaskRequest With {
             .Amount = amount,
             .OutputAmount = outputAmount,
             .Deadline = deadline,
             .Exchange = If(exchangeID = ExchangeService.Exchange.SendWyreExternal, ExchangeService.Exchange.SendWyre, exchangeID),
-            .ExchangeApiKey = If(useIntermediate, Nothing, BinanceApiKey),
-            .ExchangeApiSecret = If(useIntermediate, Nothing, BinanceApiSecret),
+            .ExchangeApiKey = If(useIntermediate, Nothing, ExchangeApiKey),
+            .ExchangeApiSecret = If(useIntermediate, Nothing, ExchangeApiSecret),
             .ExchangeProxy = exchangeProxyAccount,
             .ExtensionData = Nothing,
             .FromAddress = fromAddress,
@@ -160,7 +160,7 @@ Public Class Crypto
             .WalletPrivateKey = privateKey,
             .BankExchangeInfo = bankInfo,
             .WithdrawToBank = bankInfo IsNot Nothing AndAlso withdrawToBank,
-            .BankAccountId = If(bankExchange <> ExchangeService.Exchange.SendWyreExternal AndAlso coinBaseAccountID <> "", coinBaseAccountID, Nothing),
+            .BankAccountId = If(bankExchange <> ExchangeService.Exchange.SendWyreExternal AndAlso bankAccountID <> "", bankAccountID, Nothing),
             .ExchangeAccountToUse = accountToUse,
             .InputCoin = inputCoin,
             .OutputCoin = outputCoin,

@@ -68,9 +68,9 @@ Public Class Transfer
 
                 Dim rows As DataRow() = Nothing
                 If screenMode = "bill" Then
-                    rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) in (0,5)", "active desc,  name")
+                    rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) in (0,5)", "name")
                 ElseIf screenMode = "withdraw" Then
-                    rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) not in (0,5)", "active desc,  name")
+                    rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) not in (0,5)", "name")
                 End If
 
                 For Each R As DataRow In rows
@@ -705,28 +705,25 @@ Public Class Transfer
 
 
             Dim rows As DataRow() = Nothing
-            Dim rowsAZ As DataRow() = Nothing
             If screenMode = "bill" Then
                 Me.Title = "Pay Bill"
                 rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) in (0,5)", "lastTransaction desc,  name")
-                rowsAZ = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) in (0,5)", "name")
             ElseIf screenMode = "withdraw" Then
                 Me.Title = "Withdraw To Bank"
                 rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) not in (0,5)", "lastTransaction desc,  name")
-                rowsAZ = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) not in (0,5)", "name")
             End If
 
-            For Each R As DataRow In rows
+            For Each R As DataRow In rows.Take(6)
                 If (R("lastTransaction").ToString <> "") Then
                     payeesHTMLRecent.Append(ProfileBox(R, True))
+                    count += 1
                 End If
-                count += 1
             Next
-            For Each R As DataRow In rowsAZ
+
+            For Each R As DataRow In rows.OrderBy(Function(x) x.Item("name").ToString)
                 payeesHTMLAZ.Append(ProfileBox(R, False))
                 count += 1
             Next
-
 
             If count < 1 Then
                 payeeSearch.Visible = False
