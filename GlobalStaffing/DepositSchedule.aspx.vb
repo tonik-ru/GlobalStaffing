@@ -488,7 +488,7 @@ Public Class DepositSchedule
                                             <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '" & R("id") & "', 0, 600)"" data-load=""scheduleDepSet()"">Edit</a>
                                             <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(document.getElementById('butAddNew'), '-1'," & R("id") & ", 600)"">Clone</a>
                                             <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>
-                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridRowRemove(this, '" & R("id") & "')"">Remove</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & R("id") & "')"">Remove</a>
                                         </div>
                                      </div>" &
                 "                </td>" &
