@@ -45,9 +45,9 @@
                     <div id="divPayeesAZWrp" class="divPayeesAZ divCards tabular" runat="server">
                         <%If recentCount > 0 Then %>
                             <%If screenMode = "bill" Then%>
-                                <span class="h5">All Payees (A-Z)</span>
+                                <span class="h5">All Payees</span>
                             <%else%>
-                                <span class="h5">All Banks (A-Z)</span>
+                                <span class="h5">All Banks</span>
                             <%End if%>
                         <%End if%>
                         <div class="row gCardsList">

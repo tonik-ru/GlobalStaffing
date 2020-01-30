@@ -451,23 +451,22 @@ Public Class DepositSchedule
                 "                <td class='nowrap'>" & R("fromName").ToString & "</td>" &
                 "                <td class='nowrap'>" & R("fromBankName") & "</td>" &
                 "                <td class='nowrap'>" & R("toBankName") & "</td>" &
-                "                <td class=""text-center d-none d-sm-table-cell"">" & lastRun & "</td>" &
+                "                <td class=""text-center d-none d-sm-table-cell nowrap"">" & lastRun & "</td>" &
                 "                <td class=""text-center d-none d-sm-table-cell"">" & FormatCurrency(Common.ConvertDecimal(R("minBalance"))) & "</td>" &
                 "                <td class=""text-center d-none d-sm-table-cell"">" & If(R("transferAmount").ToString <> "", FormatCurrency(R("transferAmount")), "any") & "</td>" &
                 "                <td Class=""text-center d-none d-sm-table-cell"">" & R("frequency") & " days</td>" &
                 "                <td Class=""text-center d-none d-sm-table-cell"">" & lastCheck & "</td>" &
                 "                <td Class=""text-center d-none d-sm-table-cell"">" & If(R("fromBankBalance") Is DBNull.Value, "--", FormatCurrency(R("fromBankBalance"))) & "</td>" &
                 "                <td Class=""action"">" &
-                "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
-                "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
-                "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, '" & R("id") & "', 0, 600)"" data-load=""scheduleDepSet()"">Edit</a>" &
-                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), '-1'," & R("id") & ", 600)"">Clone</a>" &
-                "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, '" & R("id") & "')"" Class=""remove"">Remove</a>" &
-                "                            <a href = ""javascript:void(0)"" onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>" &
-                "                            <hr/>ID: " & R("id") &
-                "                        </div>" &
-                "                    </div>" &
+                "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                                        <div class='gs_cmw animated fadeIn animated-fast'>
+                                            <span class='gs_cm_title'>ID: " & R("id") & "</span>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '" & R("id") & "', 0, 600)"" data-load=""scheduleDepSet()"">Edit</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(document.getElementById('butAddNew'), '-1'," & R("id") & ", 600)"">Clone</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & R("id") & "')"">Remove</a>
+                                        </div>
+                                     </div>" &
                 "                </td>" &
                 If(IncludeRow, "</tr>", "")
         Else
@@ -483,16 +482,15 @@ Public Class DepositSchedule
                 "                <td Class=""text-center d-none d-sm-table-cell"">" & lastCheck & "</td>" &
                 "                <td Class=""text-center d-none d-lg-table-cell"">--</td>" &
                 "                <td Class=""action"">" &
-                "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
-                "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
-                "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, '" & R("id") & "', 0, 600)"" data-load=""scheduleDepSet()"">Edit</a>" &
-                "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), '-1'," & R("id") & ", 600)"">Clone</a>" &
-                "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, '" & R("id") & "')"" Class=""remove"">Remove</a>" &
-                "                            <a href = ""javascript:void(0)"" onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>" &
-                "                            <hr/>ID: " & R("id") &
-                "                        </div>" &
-                "                    </div>" &
+                "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                                        <div class='gs_cmw animated fadeIn animated-fast'>
+                                            <span class='gs_cm_title'>ID: " & R("id") & "</span>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '" & R("id") & "', 0, 600)"" data-load=""scheduleDepSet()"">Edit</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(document.getElementById('butAddNew'), '-1'," & R("id") & ", 600)"">Clone</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridRowRemove(this, '" & R("id") & "')"">Remove</a>
+                                        </div>
+                                     </div>" &
                 "                </td>" &
                 If(IncludeRow, "</tr>", "")
         End If

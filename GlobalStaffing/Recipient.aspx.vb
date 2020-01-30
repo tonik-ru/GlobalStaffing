@@ -281,13 +281,13 @@ Public Class Recipient
             If(qboExists, "                <td Class=""text-center d-none d-lg-table-cell"">" & vendor & "</td>", "") &
             If(qboExists, "                <td Class=""text-center d-none d-lg-table-cell"">" & category & "</td>", "") &
             "                <td Class=""action"">" &
-            "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
-            "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
-            "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ", 0,800)"">Edit</a>" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridEditRow(document.getElementById('butAddNew'), -1 , " & R("id") & ")"">Clone</a>" &
-            If(Common.ConvertBoolean(R("locked")), "", "  <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>") &
-            "                        </div>" &
+            "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                                    <div class='gs_cmw animated fadeIn animated-fast'>
+                                        <span class='gs_cm_title'>ID: " & R("id") & "</span>
+                                        <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, " & R("id") & ", 0,800)"">Edit</a>
+                                        <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(document.getElementById('butAddNew'), -1 , " & R("id") & ")"">Clone</a>" &
+            If(Common.ConvertBoolean(R("locked")), "", "<a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ")"">Remove</a>") &
+            "                       </div>" &
             "                    </div>" &
             "                </td>" &
             If(IncludeRow, "</tr>", "")

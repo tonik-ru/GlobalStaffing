@@ -966,19 +966,26 @@ Public Class SessionBasket
 
                         Dim secretKey As String = vault.GetString(0, New VaultClient.StorageKey(SecretID))
                         Dim ec As New ExchangeService.TokensExchangeServiceClient()
-                        Dim res As ExchangeService.GetBalancesResult = ec.GetBalances(New ExchangeService.GetBalancesRequest _
-                                                                                                With {.Exchange = ExchangeService.Exchange.Coinbase,
-                                                                                                      .ExchangeApi = New ExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey},
-                                                                                                      .Proxy = New ExchangeService.ProxyAccount With {.RawData = Proxy}
-                                                                                                })
+                        Dim res As ExchangeService.GetBalancesResult
+                        Try
+                            res = ec.GetBalances(New ExchangeService.GetBalancesRequest _
+                                    With {.Exchange = ExchangeService.Exchange.Coinbase,
+                                            .ExchangeApi = New ExchangeService.ExchangeApi With {.ApiKey = APIKey, .ApiSecret = secretKey},
+                                            .Proxy = New ExchangeService.ProxyAccount With {.RawData = Proxy}
+                                    })
+                        Catch ex As Exception
+                            res = Nothing
+                        End Try
 
-                        For Each a As ExchangeService.BalanceInfo In res.Balances
-                            rows = DT.Select("source=" & If(a.Asset = "USD", "1", "2"))
-                            pending = 0
-                            If rows.Count > 0 Then pending = rows(0)("amount")
+                        If res IsNot Nothing Then
+                            For Each a As ExchangeService.BalanceInfo In res.Balances
+                                rows = DT.Select("source=" & If(a.Asset = "USD", "1", "2"))
+                                pending = 0
+                                If rows.Count > 0 Then pending = rows(0)("amount")
 
-                            balance.Add(New DataItem With {.ID = a.Asset, .Value = Math.Max(0, a.Balance - 1), .Value2 = pending})
-                        Next
+                                balance.Add(New DataItem With {.ID = a.Asset, .Value = Math.Max(0, a.Balance - 1), .Value2 = pending})
+                            Next
+                        End If
 
                     End If
                     cache.Insert(key, balance, New CreatePolicy(5, True), True, False)

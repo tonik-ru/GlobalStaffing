@@ -270,14 +270,13 @@ Public Class Accounts
             "                <td class='nowrap'>" & balances & "</td>" &
             "                <td class='nowrap text-center'>" & If(A.Favorite OrElse A.Type = eAccountType.IncomeWallet OrElse A.Type = eAccountType.InterestWalet, "<b>X</b>", "") & "</td>" &
             "                <td Class=""action"">" &
-            "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
-            "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
-            "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-            "                            <a id='lnkAccountEdit" & A.ID & "' href = ""javascript:void(0)"" onclick=""walletEdit(this, '" & aID & "')"">Edit</a>" &
-            If(A.Type <> eAccountType.IncomeWallet AndAlso A.Type <> eAccountType.InterestWalet, "                            <a href=""javascript:void(0)"" onclick=""walletRemovePre(this, '" & aID & "')"" Class=""remove"">Remove</a>", "") &
-            "                            <hr/>ID: " & A.ID &
-            "                        </div>" &
-            "                    </div>" &
+            "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                                    <div class='gs_cmw animated fadeIn animated-fast'>
+                                        <span class='gs_cm_title'>ID: " & A.ID & "</span>
+                                        <a id='lnkAccountEdit" & A.ID & "' class='gs_cm_item' href = ""javascript:void(0)"" onclick=""walletEdit(this, '" & aID & "')"">Edit</a>" &
+            If(A.Type <> eAccountType.IncomeWallet AndAlso A.Type <> eAccountType.InterestWalet, "                            <a class='gs_cm_item text-danger' href=""javascript:void(0)"" onclick=""walletRemovePre(this, '" & aID & "')"">Remove</a>", "") &
+            "                        </div>
+                                 </div>" &
             "                </td>" &
             If(IncludeRow, "</tr>", "")
     End Function
@@ -289,14 +288,13 @@ Public Class Accounts
             "                <td class='nowrap'>" & R("institutionName") & "</td>" &
             "                <td class='nowrap text-center'>" & R.GetChildRows("Account").Count & "</td>" &
             "                <td Class=""action"">" &
-            "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
-            "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
-            "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-            "                            <a id='lnkLinkEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'link" & R("id") & "', 0, 600)"">Edit</a>" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'link" & R("id") & "')"" Class=""remove"">Remove</a>" &
-            "                           <hr/>ID: " & R("id") &
-            "                        </div>" &
-            "                    </div>" &
+            "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                                    <div class='gs_cmw animated fadeIn animated-fast'>
+                                        <span class='gs_cm_title'>ID: " & R("id") & "</span>
+                                        <a class='gs_cm_item' id='lnkLinkEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'link" & R("id") & "', 0, 600)"">Edit</a>
+                                        <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'link" & R("id") & "')"">Remove</a>
+                                    </div>
+                                 </div>" &
             "                </td>" &
             If(IncludeRow, "</tr>", "")
     End Function
@@ -312,14 +310,13 @@ Public Class Accounts
             "                <td class='nowrap'>Profiles: " & R("profileCount").ToString & "<br>Accounts: " & R("accountCount").ToString & "<br>Deposits: " & R("depositCount").ToString & "</td>" &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False,
-            "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
-            "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
-            "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-            "                            <a id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'app" & R("id") & "')"" Class=""remove"">Remove</a>" &
-            "                            <hr/>ID: " & R("id") &
-            "                        </div>" &
-            "                    </div>", "") &
+            "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                                    <div class='gs_cmw animated fadeIn animated-fast'>
+                                        <span class='gs_cm_title'>ID: " & R("id") & "</span>
+                                        <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>
+                                        <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'app" & R("id") & "')"">Remove</a>
+                                    </div>
+                                 </div>", "") &
             "                </td>" &
             If(IncludeRow, "</tr>", "")
     End Function
@@ -336,14 +333,13 @@ Public Class Accounts
             "                <td class='nowrap'>Profiles: " & R("profileCount").ToString & "<br>Accounts: " & R("accountCount").ToString & "<br>Deposits: " & R("depositCount").ToString & "</td>" &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False,
-            "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
-            "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
-            "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-            "                            <a id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'wallet" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>" &
-            "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'wallet" & R("id") & "')"" Class=""remove"">Remove</a>" &
-            "                            <hr/>ID: " & R("id") &
-            "                        </div>" &
-            "                    </div>", "") &
+            "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                                    <div class='gs_cmw animated fadeIn animated-fast'>
+                                        <span class='gs_cm_title'>ID: " & R("id") & "</span>
+                                        <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'wallet" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>
+                                        <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'wallet" & R("id") & "')"">Remove</a>
+                                    </div>
+                                 </div>", "") &
             "                </td>" &
             If(IncludeRow, "</tr>", "")
     End Function

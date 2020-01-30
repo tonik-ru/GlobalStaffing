@@ -288,12 +288,12 @@ Public Class Transactions
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("coinCode") & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("lastTransaction") & "</td>" &
                     "                <td Class=""action"">" &
-                    "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
-                    "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
-                    "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-                    "                            <a href = ""javascript:void(0)"" onclick=""gridRowRemove(this, " & R("id") & ")"" Class=""remove"">Remove</a>" &
-                    "                        </div>" &
-                    "                    </div>" &
+                    "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                                            <div class='gs_cmw animated fadeIn animated-fast'>
+                                                <span class='gs_cm_title'>ID: " & R("id") & "</span>
+                                                <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ")"">Remove</a>
+                                            </div>
+                                         </div>" &
                     "                </td>" &
                     "           </tr>")
 
@@ -450,25 +450,24 @@ Public Class Transactions
                     "                <td Class=""text-center d-none d-lg-table-cell tdTransBalance"">" & FormatCurrency(Val(R("runningBalance").ToString)) & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell tdTransNote"">" & R("notes").ToString & "</td>" &
                     "                <td Class=""action"">" &
-                    "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
-                    "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
-                    "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-                    "                            <a href = ""javascript:void(0)"" onclick='editNote(""" & R("notes").ToString.Replace("'", "\'").Replace("""", "\""") & """, " & R("ID") & ", this)'>Edit Note</a>" &
-                    If(U.AllowInvoices, "<hr/><a href = ""javascript:void(0)"" onclick=""showInvoice(1," & Val(R("externalPrivateInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Receipt (private)</a>", "") &
-                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(2," & Val(R("externalPublicInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Receipt (public)</a>", "") &
-                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(3," & Val(R("externalSalesInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Sales Invoice</a>", "") &
-                    If(U.AllowInternalInvoices, "<a href = ""javascript:void(0)"" onclick=""showInvoice(4," & Val(R("internalInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Internal Invoice</a>", "") &
+                    "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                                            <div class='gs_cmw animated fadeIn animated-fast'>
+                                                <span class='gs_cm_title'>ID: " & R("id") & "</span>
+                                                <a href = ""javascript:void(0)"" class='gs_cm_item' onclick='editNote(""" & R("notes").ToString.Replace("'", "\'").Replace("""", "\""") & """, " & R("ID") & ", this)'>Edit Note</a>" &
+                    If(U.AllowInvoices, "<hr/><a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(1," & Val(R("externalPrivateInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Receipt (private)</a>", "") &
+                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(2," & Val(R("externalPublicInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Receipt (public)</a>", "") &
+                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(3," & Val(R("externalSalesInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Sales Invoice</a>", "") &
+                    If(U.AllowInternalInvoices, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(4," & Val(R("internalInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Internal Invoice</a>", "") &
                     "                            <hr/>" &
-                    If(R("txID").ToString <> "", "<a href = """ & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/tx/", "https://etherscan.io/tx/") & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
-                    "                            <a href = 'https://etherscan.io/address/" & R("fromWallet") & "' target='_blank'>Source Wallet</a>" &
-                    If((R("toCoinCode").ToString = "BTC" OrElse R("toCoinCode").ToString = "ETH") AndAlso R("toWallet").ToString.StartsWith("card:") = False, " <a href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>", "") &
-                    If(openSendWyre <> "", "     <a href = ""javascript:void(0)"" onclick='transferStatus(""" & openSendWyre & """, " & R("ID") & ", this)'>SendWyre Status</a>", "") &
+                    If(R("txID").ToString <> "", "<a class='gs_cm_item' href = """ & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/tx/", "https://etherscan.io/tx/") & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
+                    "                            <a class='gs_cm_item' href = 'https://etherscan.io/address/" & R("fromWallet") & "' target='_blank'>Source Wallet</a>" &
+                    If((R("toCoinCode").ToString = "BTC" OrElse R("toCoinCode").ToString = "ETH") AndAlso R("toWallet").ToString.StartsWith("card:") = False, " <a class='gs_cm_item' href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>", "") &
+                    If(openSendWyre <> "", "     <a class='gs_cm_item' href = ""javascript:void(0)"" onclick='transferStatus(""" & openSendWyre & """, " & R("ID") & ", this)'>SendWyre Status</a>", "") &
                     "                            <hr/>" &
-                    "                            <a>ID: " & R("id") & "</a>" &
-                    If(R("exchangeTicketID").ToString <> "", "<a>Exchange ID: " & R("exchangeTicketID") & "</a>", "") &
-                    If(R("createByName").ToString <> "", "<a>Created by: " & R("createByName").ToString & "</a>", "") &
-                    "                        </div>" &
-                    "                    </div>" &
+                    If(R("exchangeTicketID").ToString <> "", "<a class='gs_cm_item'>Exchange ID: " & R("exchangeTicketID") & "</a>", "") &
+                    If(R("createByName").ToString <> "", "<a class='gs_cm_item'>Created by: " & R("createByName").ToString & "</a>", "") &
+                    "                       </div>
+                                         </div>" &
                     "                </td>" &
                     "           </tr>")
 

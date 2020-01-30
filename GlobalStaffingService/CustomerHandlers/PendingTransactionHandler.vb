@@ -158,6 +158,7 @@ Public Class PendingTransactionHandler
             If T.type = 9 Then 'account transfer
                 Dim fromCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
                 Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.toCoinCode)
+                newConfirmStatus = 4
                 If fromCoin IsNot Nothing Then
                     Dim pList As New List(Of SqlParameter)
                     pList.Add(New SqlParameter("@id", T.id))
@@ -180,6 +181,7 @@ Public Class PendingTransactionHandler
                     If Wfrom Is Nothing Then
                         pList.Add(New SqlParameter("@lastError", "Source wallet is unknown. Need private key to complete transaction."))
                         pList.Add(New SqlParameter("@confirmDate", Now))
+                        newConfirmStatus = 1
 
                     ElseIf Wto.typeID = GlobalStaffing.eAccountType.Exchange Then
                         'wallet to exchange
@@ -192,10 +194,12 @@ Public Class PendingTransactionHandler
                                 End If
                                 pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
                                 pList.Add(New SqlParameter("@exchangeState", res.State))
+                                pList.Add(New SqlParameter("@fromAmount", amount))
                             End If
                         Else
                             pList.Add(New SqlParameter("@lastError", "Transfer Source must be Checking or Saving Wallet."))
                             pList.Add(New SqlParameter("@confirmDate", Now))
+                            newConfirmStatus = 1
                         End If
 
                     ElseIf Wfrom.typeID = GlobalStaffing.eAccountType.Exchange Then
@@ -209,10 +213,12 @@ Public Class PendingTransactionHandler
                                 End If
                                 pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
                                 pList.Add(New SqlParameter("@exchangeState", res.State))
+                                pList.Add(New SqlParameter("@fromAmount", amount))
                             End If
                         Else
                             pList.Add(New SqlParameter("@lastError", "Transfer Destination must be Checking or Saving Wallet."))
                             pList.Add(New SqlParameter("@confirmDate", Now))
+                            newConfirmStatus = 1
                         End If
 
                     Else
@@ -240,13 +246,15 @@ Public Class PendingTransactionHandler
                             T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
                         End If
                         pList.Add(New SqlParameter("@txID", T.txID))
-                        pList.Add(New SqlParameter("@confirmStatus", 4))
-                        pList.Add(New SqlParameter("@confirmDate", Now))
                         pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-                        pList.Add(New SqlParameter("@toAmount", T.toAmount))
                         pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
                         pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
+                        pList.Add(New SqlParameter("@toAmount", T.toAmount))
                     End If
+
+                    pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
+                    pList.Add(New SqlParameter("@confirmDate", Now))
+
                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                     If String.IsNullOrEmpty(T.txID) = False Then
                         GlobalStaffing.SessionBasket.ResetAvailableFunds(T.toAddress, T.fromCoinCode)

@@ -509,20 +509,6 @@ Public Class GiftCards
 
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
 
-        'html.Append("<div class='grid_regular borderRadius shadow-normal'>")
-        'html.Append(
-        '            "    <Table Class=""cell-valignMiddle"">" &
-        '            "        <thead>" &
-        '            "            <th Class=""d-none d-sm-table-cell"" style='width:115px;'>Date</th>" &
-        '            "            <th Class=""d-none d-lg-table-cell"">Type</th>" &
-        '            "            <th Class=""text-center d-none d-lg-table-cell"" style='width:150px;'>Status</th>" &
-        '            "            <th Class=""text-center d-none d-lg-table-cell"" style='width:115px;'>Sent</th>" &
-        '            "            <th Class=""text-center d-none d-lg-table-cell"" style='width:115px;'>Received</th>" &
-        '            "            <th Class=""action""></th>" &
-        '            "        </thead>" &
-        '            "        <tbody>")
-
-
         html.Append("<div class='userGiftCards'>")
 
         If DT.Rows.Count = 0 Then
@@ -594,10 +580,6 @@ Public Class GiftCards
                         End If
 
                         markCard &= "<hr> <a href='javascript:void(0)' onclick='gcPopupMoreInfo(""spanC" & card.name & """)' class=""gs_cm_item"">More Information</a>"
-                        'markCard &= "<hr> <a href='http://" & card.website & "' class=""gs_cm_item"" target='_blank'>Website</a>" &
-                        '        "<a href='javascript:void(alert(""" & card.redeemInstructions & """))' class='gs_cm_item'>Redeem Instructions</a>" &
-                        '        "<a href='javascript:void(alert(""" & card.description & """))' class='gs_cm_item'>Description</a>" &
-                        '        "<a href='javascript:void(alert(""" & card.terms & """))' class='gs_cm_item'>Card Terms</a>"
                     End If
                 End If
             End If
@@ -661,29 +643,6 @@ Public Class GiftCards
             html.Append("       </div>") 'end userGCContent
             html.Append("   </div>") 'end usrGCInnr
             html.Append("</div>") 'end usrGCBox
-
-
-            'html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
-            '        "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
-            '        "                <td Class=""d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
-            '        "                <td Class=""text-center d-none d-lg-table-cell"">" & status & "</td>" &
-            '        "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
-            '        "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("subTotal").ToString)) & "</td>" &
-            '        "                <td Class=""action"">" &
-            '        "                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
-            '        "                        <svg class=""icon-caret-down""><use xlink:href=""/content/icons/icons.svg#icon-caret-down""></use></svg>" &
-            '        "                        <div class=""tbl_actMega borderRadius shadow-popup"">" &
-            '        "                            " & markCard &
-            '        If(R("txID").ToString <> "", "<a href = """ & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/tx/", "https://etherscan.io/tx/") & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
-            '        "                            <a href = 'https://etherscan.io/address/" & R("fromWallet") & "' target='_blank'>Source Wallet</a>" &
-            '        If(R("toCoinCode").ToString = "BTC", " <a href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>", "") &
-            '        "                            <hr/>" &
-            '        "                            <a>ID: " & R("id") & "</a>" &
-            '        "                        </div>" &
-            '        "                    </div>" &
-            '        "                </td>" &
-            '        "           </tr>")
-
         Next
 
         html.Append("</div>") 'end userGiftCards
