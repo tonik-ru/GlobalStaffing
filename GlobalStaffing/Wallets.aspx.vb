@@ -53,7 +53,7 @@ Public Class Wallets
                 html.Append("<div class='row wallets_wrp'>")
                 html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-7'>")
                 Dim total As Decimal
-                html.Append("<div class='col col-12'>")
+                html.Append("<div class='w100 dt'>")
                 html.Append("   <div class='dt w100 wallets_topbar'>")
                 html.Append("   <span class='h6 t-6 fl cl'>My Accounts</span>")
                 html.Append("   <a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""nw"", 1)' id='butAddNew' data-title='Add Account' class='walletsAddBtn btn btn-primary btn-glow round btn-sm'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg>Add Account</a>")
@@ -137,12 +137,12 @@ Public Class Wallets
                         If pending Then
                             pending = False
                             html.Append("<tr>" &
-                                "                <td colspan='4'><hr style='border-top: 4px solid rgba(0, 0, 0, 0.1); margin-top:0px; margin-bottom:0px;'/></td>" &
+                                "                <td colspan='4' style='background: #f8f8f9; padding:3px;'><hr style='border-top: 3px solid rgba(0, 0, 0, 0.1); margin-top:0px; margin-bottom:0px;'/></td>" &
                                 "           </tr>")
                         End If
                 End Select
                 count += 1
-                html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
+                html.Append("<tr Class=""gridRow " & If(pending, "pending", "") & """ onclick=""gridToggleRow(this)"">" &
                     "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
                     "                <td Class=""d-none d-sm-table-cell"">" & W.DisplayName & "</td>" &
                     "                <td Class=""d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
@@ -204,7 +204,7 @@ Public Class Wallets
             activityURL = "https://etherscan.io/address/" & W.Address & "' target='_blank"
         End If
 
-        html.Append("    <div Class='col col-12'>")
+        html.Append("    <div Class='w100 dt'>")
         html.Append("        <div Class='walletBox " & wIconClass & "'>")
         html.Append("            <div Class='title-bar dt w100'>")
         html.Append("                <div Class='dtc text-left align-vm'>")

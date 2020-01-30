@@ -1295,15 +1295,6 @@ a.usrGC_stat:before {left:5px;}
 .w_earnTrmsAction {display:table; margin: 20px auto; text-align:center; clear:both;}
 .w_earnTrmsAction .btn {margin:0 2px;}
 
-.grid_regular.w_recenttbl table {margin-bottom:0;}
-.grid_regular.w_recenttbl table th { font-size: 12px; padding: 10px 4px; }
-.grid_regular.w_recenttbl table th:first-of-type { padding-left: 13px; }
-.grid_regular.w_recenttbl table th:last-of-type { padding-right: 13px; }
-.grid_regular.w_recenttbl table tr td { font-size: 12px; padding: 10px 4px;}
-.grid_regular.w_recenttbl table tr td:first-of-type { padding-left: 13px; }
-.grid_regular.w_recenttbl table tr td:last-of-type { padding-right: 13px; font-weight: 600; }
-.grid_regular.w_recenttbl table tr:last-of-type td { border-bottom:none;}
-
 .wallets_topbar { margin-bottom:10px;}
 .btn.walletsAddBtn { padding: 5px 8px 5px 5px; font-size: 13px; line-height: 13px; height: 25px; position: relative; top: -3px; margin-left: 15px; }
 .btn.walletsAddBtn svg {width:15px; height:15px; margin-right:3px;}
@@ -1311,8 +1302,27 @@ a.usrGC_stat:before {left:5px;}
 .w_totalAccBln span:last-of-type { font-size: 80%; line-height: 14px; }
 
 .w_totalAccBln { position:relative; top:-1px;}
+
+/* recent transactions*/
+.grid_regular.w_recenttbl { background:none;}
+.grid_regular.w_recenttbl table { margin-bottom: 0; }
+.grid_regular.w_recenttbl table th { font-size: 12px; padding: 10px 4px; }
+.grid_regular.w_recenttbl table th:first-of-type { padding-left: 13px; border-top-left-radius:5px; }
+.grid_regular.w_recenttbl table th:last-of-type { padding-right: 13px;  border-top-right-radius:5px;}
+.grid_regular.w_recenttbl table tr td { font-size: 12px; padding: 10px 4px; }
+.grid_regular.w_recenttbl table tr td:first-of-type { padding-left: 13px; }
+.grid_regular.w_recenttbl table tr td:last-of-type { padding-right: 13px; font-weight: 600; }
+.grid_regular.w_recenttbl table tr:last-of-type td { border-bottom: none; }
+.grid_regular.w_recenttbl table tr:last-of-type td:first-of-type { border-bottom-left-radius:5px;}
+.grid_regular.w_recenttbl table tr:last-of-type td:last-of-type { border-bottom-right-radius: 5px; }
+
+.w_recenttbl .gridRow td {background:White; }
+.w_recenttbl .gridRow.pending td { background:none;}
+.w_recenttbl .gridRow.pending td { position:relative;}
+.w_recenttbl .gridRow.pending td:last-child:before { content: "Pending"; background: #e1e1e8; font-size: 10px; line-height:10px; font-weight: 600; padding: 3px 5px;white-space: nowrap; clear:both; display:block;}
+.w_recenttbl table th { background: #ececec; }
 /* footer */
-footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40px; color: #828992;}
+footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40px; color: #828992; }
 .foot-termLinks a { color: #828992; margin-left: 10px; display: inline-block; }
 
 /* UNIVERSAL LOADER LOADING ANIMATION*/
