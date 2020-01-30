@@ -74,7 +74,7 @@ Public Class Account
     Public ReadOnly Property IsTransferAllowed As Boolean
         Get
             Select Case Type
-                Case eAccountType.Bank, eAccountType.Exchange
+                Case eAccountType.Exchange
                     Return (AppID > 0)
                 Case eAccountType.IncomeWallet, eAccountType.InterestWalet
                     Return True
@@ -93,6 +93,17 @@ Public Class Account
                     Return (PlaidID > 0)
                 Case Else
                     Return True
+            End Select
+        End Get
+    End Property
+
+    Public ReadOnly Property IsDepositAllowed As Boolean
+        Get
+            Select Case Type
+                Case eAccountType.IncomeWallet, eAccountType.StorageWallet
+                    Return True
+                Case Else
+                    Return False
             End Select
         End Get
     End Property

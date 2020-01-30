@@ -235,7 +235,7 @@ Public Class Wallets
             html.Append("    <a href='javascript:void(0)' onclick='quickDeposit(""" & W.Address.ToString & """)' class='gs_cm_item'>Deposit Funds</a>")
             countTopLinks += 1
         End If
-        If (SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer) AndAlso W.PrivateKeyID <> "" Then
+        If (SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer) AndAlso W.IsTransferAllowed Then
             html.Append("    <a href='javascript:void(prepareTransfer(this," & W.ID & "))' class='gs_cm_item" & transferLock & "'>Transfer Funds</a>")
             countTopLinks += 1
         End If
@@ -369,16 +369,38 @@ Public Class Wallets
         End If
 
         If errors.Count = 0 Then
+            Dim fromAddress As String
+            Dim fromCoin As String
+            Dim toAddress As String
+            Dim toCoin As String
+
+            If WalletFrom.Type = eAccountType.Exchange Then
+                fromAddress = "accID:" & WalletFrom.ID
+                fromCoin = WalletTo.CoinCode
+                toAddress = WalletTo.Address
+                toCoin = WalletTo.CoinCode
+            ElseIf WalletTo.Type = eAccountType.Exchange Then
+                toAddress = "accID:" & WalletTo.ID
+                toCoin = WalletFrom.CoinCode
+                fromAddress = WalletFrom.Address
+                fromCoin = WalletFrom.CoinCode
+            Else
+                toAddress = WalletTo.Address
+                toCoin = WalletTo.CoinCode
+                fromAddress = WalletFrom.Address
+                fromCoin = WalletFrom.CoinCode
+            End If
+
             Dim Profile As DataRow = SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0)
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", 0))
             params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
             params.Add(New SqlParameter("@type", 9))
             params.Add(New SqlParameter("@destinationProfileID", Profile("id")))
-            params.Add(New SqlParameter("@fromWallet", WalletFrom.Address))
-            params.Add(New SqlParameter("@toWallet", WalletTo.Address))
-            params.Add(New SqlParameter("@fromCoinCode", WalletFrom.CoinCode))
-            params.Add(New SqlParameter("@toCoinCode", WalletTo.CoinCode))
+            params.Add(New SqlParameter("@fromWallet", fromAddress))
+            params.Add(New SqlParameter("@toWallet", toAddress))
+            params.Add(New SqlParameter("@fromCoinCode", fromCoin))
+            params.Add(New SqlParameter("@toCoinCode", toCoin))
             params.Add(New SqlParameter("@fromAmountFiat", amount))
             params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
             params.Add(New SqlParameter("@confirmStatus", 1))

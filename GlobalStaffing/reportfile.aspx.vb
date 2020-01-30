@@ -116,8 +116,8 @@ Public Class reportfile
             Dim fromAmount = Math.Abs(Common.ConvertDecimal(R("fromAmount")))
             Dim matchDT = TimeZoneInfo.ConvertTimeToUtc(dt).AddMinutes(15)
             Dim possibleDT = TimeZoneInfo.ConvertTimeToUtc(dt).AddHours(2)
-            Dim matches = Events.Where(Function(x) (x.Amount / CDec(Math.Pow(10, x.Coin.Decimals))) = fromAmount AndAlso matchDT >= x.BlockDate)
             If ev Is Nothing Then
+                Dim matches = Events.Where(Function(x) (x.Amount / CDec(Math.Pow(10, x.Coin.Decimals))) = fromAmount AndAlso matchDT >= x.BlockDate)
                 If matches.Count = 1 Then
                     ev = matches.First
                 End If

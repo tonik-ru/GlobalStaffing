@@ -105,6 +105,7 @@
     <Compile Include="CommonHandlers\CommonHandlerBase.vb" />
     <Compile Include="CommonHandlers\DailyProxyHandler.vb" />
     <Compile Include="Attributes\DailyStartTimeAttribute.vb" />
+    <Compile Include="CustomerHandlers\ReplenishmentHandler.vb" />
     <Compile Include="CustomerHandlers\BalanceTrackingHandler.vb" />
     <Compile Include="CustomerHandlers\DepositScheduleHandler.vb" />
     <Compile Include="CustomerHandlers\RefundWalletHandler.vb" />

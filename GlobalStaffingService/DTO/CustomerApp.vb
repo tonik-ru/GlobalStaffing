@@ -15,12 +15,13 @@
         updateDate = GlobalStaffing.Common.ConvertDate(R("updateDate"))
         updateBy = GlobalStaffing.Common.ConvertInteger(R("updateBy"))
         locked = GlobalStaffing.Common.ConvertBoolean(R("locked"))
+        autoReplinish = GlobalStaffing.Common.ConvertBoolean(R("autoReplinish"))
     End Sub
 
     Public Property ID As Integer
     Public Property customerID As Integer
     Public Property name As String
-    Public Property exchangeID As Integer
+    Public Property exchangeID As GlobalStaffingCrypto.ExchangeService.Exchange
     Public Property apiKey As String
     Public Property secretKeyID As String
     Public Property signerKeyID As String
@@ -32,6 +33,7 @@
     Public Property updateDate As DateTime
     Public Property updateBy As Integer
     Public Property locked As Boolean
+    Public Property autoReplinish As Boolean
 
     Private _SecretKey As String
     Private _SignerKey As String
