@@ -31,13 +31,21 @@
 
 
                     <div id="divPayeesWrp" class="divPayees divCards" runat="server">
-                        <span class="h5">Recently Paid</span>
+                        <%If screenMode = "bill" Then%>
+                            <span class="h5">Recently Paid</span>
+                        <%else%>
+                            <span class="h5">Recent Withdrawals</span>
+                        <%End if%>
                         <div class="row gCardsList">
                             <asp:PlaceHolder id="divPayees" runat="server"></asp:PlaceHolder>
                         </div>
                     </div>
                     <div id="divPayeesAZWrp" class="divPayeesAZ divCards tabular" runat="server">
-                        <span class="h5">All Payees (A-Z)</span>
+                        <%If screenMode = "bill" Then%>
+                            <span class="h5">All Payees (A-Z)</span>
+                        <%else%>
+                            <span class="h5">All Banks (A-Z)</span>
+                        <%End if%>
                         <div class="row gCardsList">
                             <asp:PlaceHolder id="divPayeesAZ" runat="server"></asp:PlaceHolder>
                         </div>
