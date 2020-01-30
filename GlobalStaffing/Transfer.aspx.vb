@@ -6,6 +6,7 @@ Public Class Transfer
 
     Public walletAddress As String
     Public screenMode As String
+    Public recentCount As Integer = 0
 
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
@@ -701,8 +702,7 @@ Public Class Transfer
 
             Dim payeesHTMLRecent As New StringBuilder
             Dim payeesHTMLAZ As New StringBuilder
-            Dim count As Integer = 0
-
+            Dim count As Integer
 
             Dim rows As DataRow() = Nothing
             If screenMode = "bill" Then
@@ -716,7 +716,7 @@ Public Class Transfer
             For Each R As DataRow In rows.Take(6)
                 If (R("lastTransaction").ToString <> "") Then
                     payeesHTMLRecent.Append(ProfileBox(R, True))
-                    count += 1
+                    recentCount += 1
                 End If
             Next
 

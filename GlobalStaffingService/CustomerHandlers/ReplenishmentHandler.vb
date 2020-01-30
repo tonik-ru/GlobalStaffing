@@ -13,15 +13,15 @@ Public Class ReplenishmentHandler
     Protected Overrides Async Function RunAsync() As Task
         Try
 
-            For Each App In Apps.Where(Function(x) x.autoReplinish = True)
-                If isIntermediateReplenishmentAvailable Then
+            If isIntermediateReplenishmentAvailable Then
+                For Each App In Apps.Where(Function(x) x.autoReplinish = True)
                     Dim ethamount As Decimal = 0
                     Dim replenishAmount As Decimal = GlobalStaffing.SessionBasket.ReplenishmentNeeded(ethcoin, 1, App.bankID)
                     If replenishAmount > 0 Then
                         Await ReplenishGasIfNeeded(IntermediateReplenishment, App.bankID, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals)))).ConfigureAwait(False)
                     End If
-                End If
-            Next
+                Next
+            End If
 
         Catch ex As Exception
             Logger.Log("ReplenishmentHandler.RunAsync", ex)

@@ -155,7 +155,7 @@ Public Class PendingTransactionHandler
         If T.inv IsNot Nothing Then outputAmount = T.inv.TotalNoFees()
 
         If String.IsNullOrEmpty(T.txID) AndAlso T.createDate < Now Then
-            If T.type = 9 Then
+            If T.type = 9 Then 'account transfer
                 Dim fromCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
                 Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.toCoinCode)
                 If fromCoin IsNot Nothing Then
@@ -163,19 +163,67 @@ Public Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                    Dim Wfrom = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.fromAddress.ToLower)
-                    Dim Wto = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.toAddress.ToLower)
+                    Dim Wfrom = Wallets.FirstOrDefault(Function(x)
+                                                           If T.fromAddress.StartsWith("accID:") Then
+                                                               Return x.ID = T.fromAddress.Replace("appID:", "")
+                                                           Else
+                                                               Return x.address.ToLower = T.fromAddress.ToLower
+                                                           End If
+                                                       End Function)
+                    Dim Wto = Wallets.FirstOrDefault(Function(x)
+                                                         If T.fromAddress.StartsWith("accID:") Then
+                                                             Return x.ID = T.toAddress.Replace("appID:", "")
+                                                         Else
+                                                             Return x.address.ToLower = T.toAddress.ToLower
+                                                         End If
+                                                     End Function)
                     If Wfrom Is Nothing Then
                         pList.Add(New SqlParameter("@lastError", "Source wallet is unknown. Need private key to complete transaction."))
                         pList.Add(New SqlParameter("@confirmDate", Now))
+
+                    ElseIf Wto.typeID = GlobalStaffing.eAccountType.Exchange Then
+                        'wallet to exchange
+                        If Wfrom.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse Wfrom.typeID = GlobalStaffing.eAccountType.StorageWallet Then
+                            Dim amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
+                            Dim res = Await Crypto.Exchange(Wfrom.address, Wfrom.PrivateKey, Nothing, fromCoin, toCoin, Now.AddHours(4), 0, amount, 0, Nothing, Nothing, False, "", False, "", "", "", 0, Wto.App.apiKey, Wto.App.SecretKey, Wto.App.proxy, 0, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", Wto.App.exchangeID, "T" + T.id.ToString()).ConfigureAwait(False)
+                            If res IsNot Nothing Then
+                                If Not String.IsNullOrEmpty(res.LastError) Then
+                                    Throw New Exception(res.LastError)
+                                End If
+                                pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
+                                pList.Add(New SqlParameter("@exchangeState", res.State))
+                            End If
+                        Else
+                            pList.Add(New SqlParameter("@lastError", "Transfer Source must be Checking or Saving Wallet."))
+                            pList.Add(New SqlParameter("@confirmDate", Now))
+                        End If
+
+                    ElseIf Wfrom.typeID = GlobalStaffing.eAccountType.Exchange Then
+                        'exchange to wallet
+                        If Wto.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse Wto.typeID = GlobalStaffing.eAccountType.StorageWallet Then
+                            Dim amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
+                            Dim res = Await Crypto.Exchange(Nothing, Nothing, Wto.address, fromCoin, toCoin, Now.AddHours(4), 0, 0, amount, Nothing, Nothing, False, "", False, "", "", "", 0, Wfrom.App.apiKey, Wfrom.App.SecretKey, Wfrom.App.proxy, 0, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", Wfrom.App.exchangeID, "T" + T.id.ToString()).ConfigureAwait(False)
+                            If res IsNot Nothing Then
+                                If Not String.IsNullOrEmpty(res.LastError) Then
+                                    Throw New Exception(res.LastError)
+                                End If
+                                pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
+                                pList.Add(New SqlParameter("@exchangeState", res.State))
+                            End If
+                        Else
+                            pList.Add(New SqlParameter("@lastError", "Transfer Destination must be Checking or Saving Wallet."))
+                            pList.Add(New SqlParameter("@confirmDate", Now))
+                        End If
+
                     Else
+                        'wallet to wallet
                         Dim amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
                         If isEthReplenishmentAvailable Then
                             Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", amount, 0)
                             Await ReplenishGasIfNeeded(If(Wfrom.address = IncomingAddress, EthReplenishment, IntermediateReplenishment), Wfrom.address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals)))).ConfigureAwait(False)
                         End If
                         If fromCoin.CoinCode <> toCoin.CoinCode OrElse fromCoin.CoinCode.ToLower = "btc" Then
-                            Dim res = Await Crypto.Exchange(Wfrom.address, Wfrom.PrivateKey, Wto.address, fromCoin, toCoin, Now.AddHours(4), 0, amount, -1, Nothing, Nothing, False, "", False, PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.EthReplenishment.PrivateKey, "", 0, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, 1D, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", 1, "D" + T.id.ToString()).ConfigureAwait(False)
+                            Dim res = Await Crypto.Exchange(Wfrom.address, Wfrom.PrivateKey, Wto.address, fromCoin, toCoin, Now.AddHours(4), 0, amount, -1, Nothing, Nothing, False, "", False, PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.EthReplenishment.PrivateKey, "", 0, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, 0, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", 1, "D" + T.id.ToString()).ConfigureAwait(False)
                             If res IsNot Nothing Then
                                 If Not String.IsNullOrEmpty(res.LastError) Then
                                     Throw New Exception(res.LastError)
