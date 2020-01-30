@@ -648,6 +648,12 @@
             txtWalletName.value = cboApp.options[cboApp.selectedIndex].getAttribute("data-name");
         }
 
+        function cboExchangeChange() {
+            var cboExchange = document.getElementById("cboExchange");
+            var txtAppName = document.getElementById("txtAppName");
+            txtAppName.value = cboExchange.options[cboExchange.selectedIndex].text;
+        }
+
         function addAccount() {
             head.ready(["jquery"], function () {
                 var accSelect = "<div class='newAccTypeBox'>" +

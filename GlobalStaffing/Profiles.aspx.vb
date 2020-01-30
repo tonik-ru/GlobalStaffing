@@ -94,6 +94,7 @@ Public Class Profiles
                     If(screenMode = "vendor", "            <th Class=""text-center d-none d-lg-table-cell"">To Coin</th>", "") &
                     If(screenMode = "vendor", "            <th>Limit</th>", "") &
                     If(screenMode = "bank", "            <th Class=""text-center d-none d-lg-table-cell"">Bank</th>", "") &
+                    "            <th Class=""d-sm-table-cell"">Activity</th>" &
                     "            <th style='display:none'>Wallet</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
@@ -222,6 +223,11 @@ Public Class Profiles
             name &= " (" & Right(R("destinationWallet").ToString, 4) & ")"
         End If
 
+        Dim Activity As String = ""
+        If R("lastTransaction").ToString <> "" Then
+            Activity = FormatCurrency(R("lastAmount")) & "<br/>" & Common.DateText(CDate(R("lastTransaction")), False)
+        End If
+
         Return _
             If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
             "                <td>" & name & "</td>" &
@@ -231,6 +237,7 @@ Public Class Profiles
             If(screenMode = "vendor", "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>", "") &
             If(screenMode = "vendor", "                <td class='d-none d-lg-table-cell nowrap'>" & limit & "</td>", "") &
             If(screenMode = "bank", "                <td Class=""text-center d-none d-lg-table-cell"">" & bank.ToString & "</td>", "") &
+            "                <td>" & Activity & "</td>" &
             "                <td style='display:none'>" & R("destinationWallet").ToString & "</td>" &
             If(Common.ConvertBoolean(R("locked")) = False,
             "                <td Class=""action wBtn"">" &
