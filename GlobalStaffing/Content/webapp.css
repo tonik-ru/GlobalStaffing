@@ -275,9 +275,9 @@ input.copied:focus { outline: none !important; }
 .gs_cm_ni {display:block; width:100%; padding:8px 15px; font-size:14px; line-height:14px; color:#13171E; cursor:default;}
 .gs_cm_title { display: block; width: 100%; padding: 15px 15px; margin-bottom: 10px; font-size: 14px; line-height: 14px; font-weight: 600; color: #13171E !important; text-decoration: none !important; background: #e9eaec; border-top-left-radius: 5px; border-top-right-radius: 5px; cursor: text; }
 .gs_cm_title span.usrGCID {font-style:italic; float:right; color:#a9a9a9; white-space:nowrap;}
-
+.gsContextMenu .gs_cmw > hr { margin:6px 0;}
 /* context custom dropdown mode */
-.gsContextMenu[data-dropdown] { width:100%; position:relative; height:auto; margin-bottom:20px;}
+.gsContextMenu[data-dropdown] { width: 100%; position: relative; height: auto; margin-bottom: 20px; }
 .gsContextMenu[data-dropdown] > span, .gsContextMenu.active[data-dropdown] > span, .gsContextMenu.active[data-dropdown] > span:hover { display: block; padding: 10px 25px 10px 25px; border: 1px solid #ced4da; width: 100%; background: white; border-radius: 5px; transition: all 0.2s ease; box-shadow: none; white-space: nowrap; overflow: hidden; position: relative; z-index: 5; font-size: 14px; line-height: 23px; height: 45px; }
 .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15px rgba(7, 17, 51, 0.10); }
 .gsContextMenu[data-dropdown] > span:after { position: absolute; display: block; content: ""; top: 0; right: 0; width: 26px; height: 100%; background: white; z-index: 1; }
