@@ -466,13 +466,17 @@ Public Class Wallets
 
         Dim toOpt As String = ""
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
-            If X.IsTransferAllowed Then
-                toOpt &= ("<option value='" & X.ID & "'>" & X.DisplayName & "</Option>")
+            If X.IsTransferAllowed OrElse X.Type = eAccountType.StorageWallet Then
+                If X.IsTransferAllowed Then
+                    toOpt &= ("<option value='" & X.ID & "' data-view=''>" & X.DisplayName & "</Option>")
+                Else
+                    toOpt &= ("<option value='" & X.ID & "' data-view='view'>" & X.DisplayName & "</Option>")
+                End If
                 html.Append("<span class='gs_cm_item' value='" & X.ID & "'><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba trans_fund_available'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
             End If
         Next
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
-        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none'><option value disabled>To Account</option>" & toOpt & "</select>")
+        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none' onchange='viewOnlyCheck()'><option value disabled>To Account</option>" & toOpt & "</select>")
 
         html.Append("<span class='transferFunds_lbl'>Amount</span>")
         html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeyup='calcTransferAmount(this)'/></div>")

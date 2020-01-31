@@ -1365,11 +1365,11 @@ Public Class SessionBasket
 
                 Try
                     types = New List(Of KeyValuePair(Of Integer, String))
-                    types.Add(New KeyValuePair(Of Integer, String)(2, "Binance / Wallet"))
+                    types.Add(New KeyValuePair(Of Integer, String)(2, "Exchange / Wallet"))
                     types.Add(New KeyValuePair(Of Integer, String)(1, "Wallet / Wallet"))
-                    types.Add(New KeyValuePair(Of Integer, String)(4, "Binance / Bitpay"))
+                    types.Add(New KeyValuePair(Of Integer, String)(4, "Bitpay"))
                     types.Add(New KeyValuePair(Of Integer, String)(5, "Wallet / Withdraw"))
-                    types.Add(New KeyValuePair(Of Integer, String)(3, "Exmo / Wallet"))
+                    'types.Add(New KeyValuePair(Of Integer, String)(3, "Exmo / Wallet"))
 
                     cache.Insert(key, types, New CreatePolicy(1440, True), True, False)
 

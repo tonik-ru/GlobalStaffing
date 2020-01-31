@@ -158,6 +158,12 @@
             txtAmount.setAttribute("max", max);
         }
 
+        function viewOnlyCheck() {
+            var cboTo = document.getElementById("cboTo")
+            var viewOnly = cboTo.options[cboTo.selectedIndex].getAttribute("data-view");
+
+        }
+
         /* ON DOC READY */
         document.addEventListener('DOMContentLoaded', (event) => {
             head.ready(["jquery"], function () {
