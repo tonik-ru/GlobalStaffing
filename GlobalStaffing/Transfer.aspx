@@ -99,11 +99,9 @@
                                         <div class="dtc m">
                                             <div id="divCoin" runat="server" class="divCoin"></div>
                                         </div>
-                                        <%if walletAddress <> "#" Then %>
                                         <div class="dtc r">
-                                            <a href="<%=walletAddress%>" target="_blank" class="btn btn-primary btn-xxs wire black round">View</a>
+                                            <a id="lnkWalletAddress" runat="server" target="_blank" class="btn btn-primary btn-xxs wire black round">View</a>
                                         </div>
-                                        <%End If%>
                                     </div>
                                     <div id="selectedPayee" class="selectedPayee" runat="server"></div>
 
@@ -407,7 +405,7 @@
         });
         <%if request.Params("pid") <> "" Then%>
             window.setTimeout(showInvoices(), 2000);
-        <%end if%>
+        <%  End If%>
 
         function showInvoices(s, e) {
             loading ? loading.classList.remove("visible") : void 0;

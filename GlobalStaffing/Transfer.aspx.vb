@@ -4,7 +4,6 @@ Imports System.Web.Script.Serialization
 Public Class Transfer
     Inherits PageBase
 
-    Public walletAddress As String
     Public screenMode As String
     Public recentCount As Integer = 0
 
@@ -405,30 +404,26 @@ Public Class Transfer
             If rows?.Count > 0 Then
                 Dim pRow As DataRow = rows(0)
                 Dim ExchangeID As ExchangeService.Exchange = Common.ConvertInteger(pRow("withdrawExchangeID"))
+                lnkWalletAddress.HRef = ""
 
                 If pRow("destinationWallet").ToString.StartsWith("card:") Then
                     divCoin.InnerHtml = pRow("destinationWallet").ToString
-                    walletAddress = "#"
                     hWalletAddress.Value = pRow("destinationWallet").ToString
                 ElseIf Val(pRow("type").ToString) = 5 Then 'wallet / withdrawal
                     divCoin.InnerHtml = "Not Applicable"
-                    walletAddress = "#"
                     hWalletAddress.Value = "123"
                 ElseIf Val(pRow("type").ToString) = 4 Then 'binance / bitpay
                     divCoin.InnerHtml = pRow("toCoinCode") & " - " & "BitPay Invoice"
-                    walletAddress = "#"
                     hWalletAddress.Value = "123"
                 ElseIf ExchangeID > ExchangeService.Exchange.None Then
                     divCoin.InnerHtml = pRow("toCoinCode") & " - " & "Not Applicable"
-                    walletAddress = "#"
                     hWalletAddress.Value = "123"
                 ElseIf pRow("destinationWallet").ToString = "123" Then
                     divCoin.InnerHtml = pRow("toCoinCode") & " - " & "Dynamic Wallet"
-                    walletAddress = "#"
                     hWalletAddress.Value = ""
                 Else
                     divCoin.InnerHtml = pRow("toCoinCode") & " - " & Microsoft.VisualBasic.Right(pRow("destinationWallet").ToString, 4)
-                    walletAddress = If(pRow("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & pRow("destinationWallet").ToString
+                    lnkWalletAddress.HRef = If(pRow("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & pRow("destinationWallet").ToString
                     hWalletAddress.Value = pRow("destinationWallet").ToString
                 End If
 

@@ -203,6 +203,15 @@ Partial Public Class Transfer
     Protected WithEvents divCoin As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
+    '''lnkWalletAddress control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents lnkWalletAddress As Global.System.Web.UI.HtmlControls.HtmlAnchor
+    
+    '''<summary>
     '''selectedPayee control.
     '''</summary>
     '''<remarks>
