@@ -229,7 +229,7 @@ Public Class Profiles
         End If
 
         Return _
-            If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
+            If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
             "                <td>" & name & "</td>" &
             "                <td>" & address & "</td>" &
             "                <td class='d-none d-lg-table-cell'>" & Left(R("description").ToString, 20) & If(Len(R("description").ToString) > 20, "...", "") & "</td>" &
