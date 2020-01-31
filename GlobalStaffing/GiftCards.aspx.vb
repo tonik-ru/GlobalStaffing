@@ -354,7 +354,7 @@ Public Class GiftCards
 
 
         Return _
-            If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
+            If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
             "                <td>" & R("name").ToString & "</td>" &
             "                <td class='d-none d-lg-table-cell'>" & R("destinationWallet").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>" &

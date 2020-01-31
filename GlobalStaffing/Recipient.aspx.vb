@@ -270,7 +270,7 @@ Public Class Recipient
 
 
         Return _
-            If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
+            If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                " & typeName &
             "                <td>" & R("name").ToString & "</td>" &
             "                <td>" & R("Company").ToString & "</td>" &

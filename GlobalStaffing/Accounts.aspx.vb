@@ -262,7 +262,7 @@ Public Class Accounts
                 balances = "activated"
         End Select
         Return _
-            If(IncludeRow, "<tr Class=""gridRow"" data-id='" & A.ID & "'  onclick=""gridToggleRow(this)"">", "") &
+            If(IncludeRow, "<tr data-rowid=""" & A.ID & """ Class=""gridRow"" data-id='" & A.ID & "'  onclick=""gridToggleRow(this)"">", "") &
             "                <td class='nowrap text-center'><div class='app_sort_hndl'><svg class='icon-braille'><use xlink:href='/content/icons/icons.svg#icon-braille'></use></svg></div></td>" &
             "                <td class='nowrap'>" & A.DisplayName & "</td>" &
             "                <td class='nowrap'>" & A.TypeName & "</td>" &
@@ -283,7 +283,7 @@ Public Class Accounts
 
     Private Function BuildPlaidGridRow(R As DataRow, IncludeRow As Boolean) As String
         Return _
-            If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
+            If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='nowrap'>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>" & R("institutionName") & "</td>" &
             "                <td class='nowrap text-center'>" & R.GetChildRows("Account").Count & "</td>" &
@@ -303,7 +303,7 @@ Public Class Accounts
         Dim ExchangeID As ExchangeService.Exchange = Val(R("exchangeID").ToString)
 
         Return _
-            If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
+            If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='wrap'>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>" & ExchangeID.ToString & "</td>" &
             "                <td class='wrap'>" & R("apiKey").ToString & "</td>" &
@@ -326,7 +326,7 @@ Public Class Accounts
         Dim url As String = If(R("bankName").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("bankID")
 
         Return _
-            If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
+            If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='wrap'>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>" & If(R("bankName").ToString <> "", R("bankName"), "USDC") & "</td>" &
             "                <td class='nowrap'><a href='" & url & "' target='_blank'>" & R("bankID") & "</a></td>" &

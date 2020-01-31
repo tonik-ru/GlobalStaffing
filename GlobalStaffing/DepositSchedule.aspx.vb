@@ -418,7 +418,7 @@ Public Class DepositSchedule
         End Select
 
         Return _
-            If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
+            If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='nowrap'>" & CDate(R("createDate")).ToShortDateString & "</td>" &
             "                <td class='nowrap'>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>" & R("bankName") & "</td>" &
@@ -447,7 +447,7 @@ Public Class DepositSchedule
 
         If Common.ConvertInteger(R("fromExchange")) > 0 Then
             Return _
-                If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
+                If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
                 "                <td class='nowrap'>" & R("fromName").ToString & "</td>" &
                 "                <td class='nowrap'>" & R("fromBankName") & "</td>" &
                 "                <td class='nowrap'>" & R("toBankName") & "</td>" &
@@ -471,7 +471,7 @@ Public Class DepositSchedule
                 If(IncludeRow, "</tr>", "")
         Else
             Return _
-                If(IncludeRow, "<tr Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
+                If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
                 "                <td class='nowrap'>Wallet</td>" &
                 "                <td class='nowrap'>" & R("fromBankName") & " " & Right(R("fromBankID"), 4) & "</td>" &
                 "                <td class='nowrap'>USDC</td>" &
