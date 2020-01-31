@@ -441,4 +441,11 @@ Public Class Eth
         End If
         Return Nothing
     End Function
+    Public Shared Function CreateWallet() As NewWallet
+        Dim key = Nethereum.Signer.EthECKey.GenerateKey()
+        Dim wallet As New NewWallet
+        wallet.privateKey = key.GetPrivateKey()
+        wallet.address = key.GetPublicAddress()
+        Return wallet
+    End Function
 End Class

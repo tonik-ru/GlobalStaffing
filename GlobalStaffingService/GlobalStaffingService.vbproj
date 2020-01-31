@@ -67,6 +67,18 @@
     <ApplicationManifest>My Project\app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="soss_cachedotnet, Version=5.0.0.0, Culture=neutral, PublicKeyToken=a1ec0b86f746a476, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\GlobalStaffing\bin\soss_cachedotnet.dll</HintPath>
+    </Reference>
+    <Reference Include="soss_namedcache, Version=6.0.0.0, Culture=neutral, PublicKeyToken=a1ec0b86f746a476, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\GlobalStaffing\bin\soss_namedcache.dll</HintPath>
+    </Reference>
+    <Reference Include="soss_svcdotnet, Version=5.0.0.0, Culture=neutral, PublicKeyToken=a1ec0b86f746a476, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\GlobalStaffing\bin\soss_svcdotnet.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Configuration.Install" />
@@ -108,6 +120,7 @@
     <Compile Include="CustomerHandlers\ReplenishmentHandler.vb" />
     <Compile Include="CustomerHandlers\BalanceTrackingHandler.vb" />
     <Compile Include="CustomerHandlers\DepositScheduleHandler.vb" />
+    <Compile Include="CustomerHandlers\InterestWalletHandler.vb" />
     <Compile Include="CustomerHandlers\RefundWalletHandler.vb" />
     <Compile Include="DTO\BalanceTracker.vb" />
     <Compile Include="DTO\BalanceTrackerEntry.vb" />
@@ -119,6 +132,9 @@
     <Compile Include="CommonHandlers\GasPriceHandler.vb" />
     <Compile Include="CustomerHandlers\HandlerBase.vb" />
     <Compile Include="CustomerHandlers\IncomingTransactionHandler.vb" />
+    <Compile Include="DTO\InterestAccount.vb" />
+    <Compile Include="DTO\InterestMarket.vb" />
+    <Compile Include="DTO\InterestTransaction.vb" />
     <Compile Include="DTO\IntermediateProfile.vb" />
     <Compile Include="DTO\IntermediateTransaction.vb" />
     <Compile Include="DTO\PlaidAccount.vb" />

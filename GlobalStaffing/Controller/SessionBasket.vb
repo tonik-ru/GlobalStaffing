@@ -1970,4 +1970,52 @@ Public Class SessionBasket
                 Return "unknown"
         End Select
     End Function
+
+    Public Shared Async Function GetInterestAccountsAsync(customerID As Integer) As Task(Of DataSet)
+        Dim DS As DataSet
+
+        Await lock.WaitAsync().ConfigureAwait(False)
+        Try
+
+            Dim key As String = "interest" & customerID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            DS = TryCast(cache.Retrieve(key, False), DataSet)
+
+            If DS Is Nothing Then
+                Dim doPoll As Boolean = False
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@customerID", customerID))
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            DS = Await DB.ExecuteDSAsync(CN, "spGetInterestAccount", params.ToArray).ConfigureAwait(False)
+                        End Using
+
+                        DS.Relations.Add("interestMarkets", DS.Tables(1).Columns("id"), DS.Tables(0).Columns("marketID"))
+
+                        cache.Insert(key, DS, New CreatePolicy(1440, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    doPoll = True
+                Catch ex As Exception
+                    Throw New Exception("Error getting Profiles", ex)
+                End Try
+                If doPoll Then DS = TryCast(Await PollForCachedObjAsync(key), DataSet)
+            End If
+
+            Return DS
+
+        Finally
+            lock.Release()
+        End Try
+    End Function
+
 End Class

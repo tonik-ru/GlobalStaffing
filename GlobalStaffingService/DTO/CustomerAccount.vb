@@ -15,6 +15,7 @@
         checkBalance = GlobalStaffing.Common.ConvertBoolean(R("checkBalance"))
         balanceLastCheckDt = GlobalStaffing.Common.ConvertDate(R("balanceLastCheckDt"))
         balanceLastError = GlobalStaffing.Common.ConvertString(R("balanceLastError"))
+        If String.IsNullOrEmpty(CoinCode) Then CoinCode = "USDC"
 
         App = AppList.FirstOrDefault(Function(x) x.ID = appID)
         Plaid = PlaidList.FirstOrDefault(Function(x) x.ID = plaidID)

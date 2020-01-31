@@ -39,6 +39,7 @@ Public Class Crypto
 
     Public Shared Async Function GetBalanceAsync(incomingAddress As String, coin As CryptoCoin) As Task(Of BigInteger)
         If coin.CoinCode.ToLower = "btc" Then
+            Return Await Bitcoin.GetBalanceAsync(incomingAddress, coin).ConfigureAwait(False)
         ElseIf coin.CoinCode.ToLower = "eth" OrElse Not String.IsNullOrEmpty(coin.ContractAddress) Then
             Return Await Eth.GetBalanceAsync(incomingAddress, coin).ConfigureAwait(False)
         End If
@@ -331,10 +332,16 @@ Public Class Crypto
     End Function
 
     Public Shared Function CreateWallet() As NewWallet
-        Dim key = Nethereum.Signer.EthECKey.GenerateKey()
-        Dim wallet As New NewWallet
-        wallet.privateKey = key.GetPrivateKey()
-        wallet.address = key.GetPublicAddress()
+        Return CreateWallet("usdc")
+    End Function
+
+    Public Shared Function CreateWallet(coinCode As String) As NewWallet
+        Dim wallet As NewWallet
+        If coinCode.ToLower = "btc" Then
+            wallet = Bitcoin.CreateWallet()
+        Else
+            wallet = Eth.CreateWallet()
+        End If
         Return wallet
     End Function
 
@@ -387,4 +394,5 @@ End Class
 Public Class NewWallet
     Public Property address As String
     Public Property privateKey As String
+    Public Property signerKey As String
 End Class

@@ -124,7 +124,7 @@ Public Class DepositScheduleHandler
                         If fromCoin.CoinCode.ToLower = "eth" Then
                             reserve = amount
                         End If
-                        Await PendingTransactionHandler.ReplenishGasIfNeeded(repl, S.fromApp.bankID, FiatCode, reserve).ConfigureAwait(False)
+                        Await PendingTransactionHandler.ReplenishGasIfNeeded(repl, S.fromApp.bankID, FiatCode, reserve, fromCoin.CoinCode).ConfigureAwait(False)
                     End If
                     Dim res = Await Crypto.SendAsync(S.fromApp.bankID, S.fromApp.SecretKey, S.toApp.bankID, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
                     If res IsNot Nothing Then

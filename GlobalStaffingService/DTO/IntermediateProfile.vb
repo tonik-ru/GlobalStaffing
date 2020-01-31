@@ -16,9 +16,9 @@
         privateKeyID = GlobalStaffing.Common.ConvertString(R("privateKeyID"))
     End Sub
 
-    Public Sub CreateWallet()
+    Public Sub CreateWallet(coinCode As String)
         If String.IsNullOrEmpty(entryWallet) Then
-            Dim wallet = GlobalStaffingCrypto.Crypto.CreateWallet()
+            Dim wallet = GlobalStaffingCrypto.Crypto.CreateWallet(coinCode)
             Dim key = GlobalStaffingService.Service1.SaveVaultString(wallet.privateKey)
             _privateKey = wallet.privateKey
             privateKeyID = key.EncodedKey
