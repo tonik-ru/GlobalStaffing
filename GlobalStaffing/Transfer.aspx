@@ -23,9 +23,9 @@
                             <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search...">
                         </div>
                         <%If screenMode = "bill" Then%>
-                        <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','new','1')" class="btn btn-primary wire btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg>Add a Payee</a>
+                        <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary wire btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg>Add a Payee</a>
                         <%else%>
-                        <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','new','1')" class="btn btn-primary wire btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg>Add a Withdrawal</a>
+                        <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary wire btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg>Add a Withdrawal</a>
                         <%End if%>
                     </div>
 
@@ -61,11 +61,11 @@
                         <%If screenMode = "bill" Then%>
                             <span class="messageTitle">No payees available.</span>
                             <span class="messageText">You can add them in the payees management settings<br>or by clicking the button below.</span>
-                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','new','1')" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg>Add a Payee</a>
+                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg>Add a Payee</a>
                         <%else%>
                         <span class="messageTitle">No withdrawal available.</span>
                             <span class="messageText">You can create a link to your bank in the bank management settings<br>or by clicking the button below.</span>
-                        <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','new','1')" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg>Add a Withdrawal</a>
+                        <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg>Add a Withdrawal</a>
                         <%End if%>
                     </div>
 
@@ -427,6 +427,7 @@
                 }
 
             window.setTimeout(freqFields(), 300);
+            window.scrollTo(0, 0);
         }
 
         function profileSet() {

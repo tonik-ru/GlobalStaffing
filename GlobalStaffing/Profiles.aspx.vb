@@ -250,9 +250,8 @@ Public Class Profiles
                     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, " & R("id") & ", 0, " & edithWidth & ")"" data-load=""profilesEditXtra()"">Edit</a>
                     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(document.getElementById('butAddNew'), -1," & R("id") & ", " & edithWidth & ")"" data-load=""profilesEditXtra()"">Clone</a>
                     <a href=""javascript:void(0)""  class='gs_cm_item' onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>
-                    <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ")"">Remove</a>
-                    <hr>" &
-                    If(R("destinationWallet").ToString <> "" AndAlso R("destinationWallet").ToString.StartsWith("card") = False, "<a href = 'https://etherscan.io/address/" & R("destinationWallet").ToString & "' class='gs_cm_item' target='_blank'>Source Wallet</a>", "") &
+                    <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ")"">Remove</a>" &
+                    If(R("destinationWallet").ToString <> "" AndAlso R("destinationWallet").ToString.StartsWith("card") = False, "<hr> <a href = 'https://etherscan.io/address/" & R("destinationWallet").ToString & "' class='gs_cm_item' target='_blank'>Source Wallet</a>", "") &
             "   </div>" &
             "</div>" & 'end gsContextMenu
             "</div>" &

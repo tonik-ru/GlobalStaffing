@@ -86,18 +86,21 @@ function postAjax(url, data, success, error) {
 
 
 var loading = document.querySelector(".loadingAnimation");
-function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTitle) {
+function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTitle, redirectAfterSave) {
     loading ? loading.classList.add("visible") : void 0;
     var el = element;
     var title = "";
     var content = "";
-
+    var redirect = "";
+    if (redirectAfterSave && redirectAfterSave != null) {
+        redirect = redirectAfterSave.toString();
+    }
     var popSize = 600;
     if (size != undefined && size != null) {
         popSize = size;
     }
-
-    if (el != -1) {
+    
+    if (!el.toString().endsWith("-1")) {
         if (id != null && id != -1 && id.toString().indexOf("-1") <= -1) {
             if (el.closest(".gridRow")) {
                 el.closest(".gridRow").classList.add("editing");
@@ -113,6 +116,10 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
                 });
             }
         }
+    } else {
+        head.ready(["jquery"], function () {
+            $(".grid_regular:visible").find("table").addClass("editing");
+        });
     }
 
     if (customTitle == undefined || customTitle == null || customTitle == "") {
@@ -125,7 +132,7 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
     }
     postAjax(window.location.pathname, { action: 'edit', id: id, cloneFromId: cloneFromId }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
-        content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this,\"" + id + "\",null,null,\"" + chainFunctionCall + "\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+        content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this,\"" + id + "\",null,null,\"" + chainFunctionCall + "\", \"" + redirect+ "\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
         overlayBox.setup({
             content: content,
             width: popSize,
@@ -249,13 +256,18 @@ function depositsTo(x) {
     }
 }
 
-function gridEditSave(x, id, formID, action, chainFunctionCall) {
+function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSave) {
     var popupLoading = "<div class='loadingAnimation popup d-block'></div>";
     var popup = document.querySelector(".OverlayBoxWrapper");
 
     var isGrid = true;
     if ((formID != undefined && formID != "" && formID != null) || (action != undefined && action != "" && action != null)) {
         isGrid = false;
+    }
+
+    var redirect = "";
+    if (redirectAfterSave && redirectAfterSave != null) {
+        redirect = redirectAfterSave.toString();
     }
 
     if (!formID || formID == undefined) {
@@ -280,18 +292,20 @@ function gridEditSave(x, id, formID, action, chainFunctionCall) {
                     }
                 },
                 success: function (data) {
+
+                    /* redirect back to a previous page also get rowid if present */
+                    var rowID = "";
+                    if (data.match(/data-rowid="(?<id>\d+)/)[1]) {
+                        rowID = data.match(/data-rowid="(?<id>\d+)/)[1];
+                    }
+                    if (redirect != "") {
+                        loading ? loading.classList.add("visible") : void 0;
+                        window.location.replace(redirect + rowID);
+                        return true;
+                    }
+
                     if (action && action == "2fa") {
-                        overlayBox.setup({
-                            content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>Two-factor Authentication Restarted.</h4><a href='/Wallets' class='btn btn-primary round mt-2'>Close</a></div>",
-                            width: 400,
-                            customclass: "editModule gridEdit text-center",
-                            modal: true,
-                            mobileSleek: true,
-                            onClose: function () {
-                                //localStorage.setItem('scrollpos', window.scrollY);
-                                window.location.reload();
-                            }
-                        });
+                        popIt("message", "success", 400, "Two-factor Authentication Restarted.");
                         return true;
                     }
                     var r = false;
@@ -299,7 +313,7 @@ function gridEditSave(x, id, formID, action, chainFunctionCall) {
                     if (popup) {
                         popLoad = popup.querySelector(".loadingAnimation");
                     }
-                    if (chainFunctionCall != "undefined" && chainFunctionCall != null && chainFunctionCall != "") {
+                    if (chainFunctionCall != "undefined" && chainFunctionCall != null && chainFunctionCall != "null" && chainFunctionCall != "") {
                         //chainFunctionCall opens additional popup | scheduled deposits links add
                         eval(chainFunctionCall.replace(/~/g, '"'));
                         if (popLoad != "") {
