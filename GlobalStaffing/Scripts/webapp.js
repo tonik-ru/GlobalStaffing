@@ -270,6 +270,11 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
         redirect = redirectAfterSave.toString();
     }
 
+    var isNew = false;
+    if (id.toString().endsWith("-1")) {
+        isNew = true;
+    }
+
     if (!formID || formID == undefined) {
         formID = 'frmEdit';
     }
@@ -304,15 +309,12 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
                         return true;
                     }
 
-                    if (action && action == "2fa") {
-                        popIt("message", "success", 400, "Two-factor Authentication Restarted.");
-                        return true;
-                    }
-                    var r = false;
+                    /* reopen previous popup */
                     var popLoad = "";
                     if (popup) {
                         popLoad = popup.querySelector(".loadingAnimation");
                     }
+                    var r = false;
                     if (chainFunctionCall != "undefined" && chainFunctionCall != null && chainFunctionCall != "null" && chainFunctionCall != "") {
                         //chainFunctionCall opens additional popup | scheduled deposits links add
                         eval(chainFunctionCall.replace(/~/g, '"'));
@@ -320,6 +322,18 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
                             popLoad.remove();
                         }
                         r = true;
+                    }
+
+                    if (isNew) {
+                        if ($(".missingDataMessage:visible").length > 0 && !r) {
+                            window.location.reload();
+                            return true;
+                        }
+                    }
+
+                    if (action && action == "2fa") {
+                        popIt("message", "success", 400, "Two-factor Authentication Restarted.");
+                        return true;
                     }
 
                     /* accounts id */
