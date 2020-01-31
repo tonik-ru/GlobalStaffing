@@ -478,6 +478,8 @@ Public Class Wallets
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
         html.Append("<select id='cboTo' name='cboTo' class='form-control d-none' onchange='viewOnlyCheck()'><option value disabled>To Account</option>" & toOpt & "</select>")
 
+        html.Append("<span class='viewOnlyWarning d-none'>Transfering to <strong>""view only""</strong> wallet. Funds can't be retrieved.</span>")
+
         html.Append("<span class='transferFunds_lbl'>Amount</span>")
         html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeyup='calcTransferAmount(this)'/></div>")
         html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Estimated Total Amount</span><span class='transferFunds_estimate'>$0.00</span></div>")

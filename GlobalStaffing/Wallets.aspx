@@ -162,6 +162,12 @@
             var cboTo = document.getElementById("cboTo")
             var viewOnly = cboTo.options[cboTo.selectedIndex].getAttribute("data-view");
 
+            if (viewOnly == "view") {
+                document.querySelector(".viewOnlyWarning").classList.remove("d-none");
+            } else {
+                document.querySelector(".viewOnlyWarning").classList.add("d-none");
+            }
+
         }
 
         /* ON DOC READY */

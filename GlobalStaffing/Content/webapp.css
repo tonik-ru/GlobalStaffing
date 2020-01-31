@@ -795,6 +795,8 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 .tf_bn { display: block; font-size: 16px; margin-bottom: 7px; }
 .tf_ba { display: block; font-size: 13px; color: #7e818e; }
 
+.viewOnlyWarning { font-size: 12px; line-height: 16px; display: block; max-width: 195px; margin: -11px auto 0 auto; color: #475a6b; position: relative; font-weight: 400; }
+
 /* transactions*/
 .scheduleBoxWrp { max-width: 700px; }
 .trans_results { margin: 20px 0; }
