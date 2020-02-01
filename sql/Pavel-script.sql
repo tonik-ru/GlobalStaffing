@@ -54,6 +54,9 @@ GO
 IF EXISTS (SELECT TOP 1 1 FROM sys.procedures WHERE name = 'spGetInterestAccount')
 	DROP PROC spGetInterestAccount
 GO
+
+
+
 CREATE PROC spGetInterestAccounts
 	@id int = NULL,
 	@customerID INT=null,
@@ -163,29 +166,6 @@ AS
 		ELSE
 			SELECT 0 id
     END
-GO
-IF EXISTS (SELECT TOP 1 1 FROM sys.procedures WHERE name = 'spGetInterestTransaction')
-	DROP PROC spGetInterestTransaction
-GO
-CREATE PROC spGetInterestTransaction
-	@customerID INT,
-	@type INT,
-	@fromDt DATETIME = NULL,
-	@toDt DATETIME = NULL,
-	@status INT = NULL,
-	@parentTransactionID INT = NULL,
-	@id INT = NULL
-AS
-	SELECT * 
-	FROM dbo.interestTransaction
-	WHERE (@id IS NOT NULL AND id=@id) OR (
-		(customerID=0 OR customerID=@customerID)
-		AND (@type=-1 OR typeID=@type)
-		AND (@fromDt IS NULL OR createDate>=@fromDt)
-		AND (@toDt IS NULL OR createDate<=@toDt)
-		AND (@status IS NULL OR confirmStatus=@status)
-		AND (@parentTransactionID IS NULL OR parentTransactionID=@parentTransactionID)
-		)
 GO
 
 

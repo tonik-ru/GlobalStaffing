@@ -320,6 +320,7 @@ Public Class DepositScheduleHandler
                 pList.Add(New SqlParameter("@updateBy", DBNull.Value))
                 pList.Add(New SqlParameter("@lastcheck", Now))
                 pList.Add(New SqlParameter("@fromBankBalance", bankBalanace))
+                pList.Add(New SqlParameter("@lastError", ""))
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositSchedule", pList.ToArray()).ConfigureAwait(False)
             Else
                 Dim pList As New List(Of SqlParameter)
@@ -327,6 +328,7 @@ Public Class DepositScheduleHandler
                 pList.Add(New SqlParameter("@updateBy", DBNull.Value))
                 pList.Add(New SqlParameter("@lastcheck", Now))
                 pList.Add(New SqlParameter("@fromBankBalance", bankBalanace))
+                pList.Add(New SqlParameter("@lastError", ""))
 
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveDepositSchedule", pList.ToArray()).ConfigureAwait(False)
             End If

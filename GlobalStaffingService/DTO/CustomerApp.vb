@@ -16,6 +16,13 @@
         updateBy = GlobalStaffing.Common.ConvertInteger(R("updateBy"))
         locked = GlobalStaffing.Common.ConvertBoolean(R("locked"))
         autoReplinish = GlobalStaffing.Common.ConvertBoolean(R("autoReplinish"))
+
+        InvestTypeID = GlobalStaffing.Common.ConvertInteger(R("investTypeID"))
+        InvestAccountID = GlobalStaffing.Common.ConvertString(R("investAccountID"))
+        InvestAccessKey = GlobalStaffing.Common.ConvertString(R("investAccessKey"))
+        InvestSecretKeyID = GlobalStaffing.Common.ConvertString(R("investSecretKeyID"))
+        InvestUsername = GlobalStaffing.Common.ConvertString(R("investUsername"))
+        InvestPassword = GlobalStaffing.Common.ConvertString(R("investPassword"))
     End Sub
 
     Public Property ID As Integer
@@ -35,8 +42,31 @@
     Public Property locked As Boolean
     Public Property autoReplinish As Boolean
 
+    Public Property InvestTypeID As Integer
+    Public Property InvestAccountID As String
+    Public Property InvestAccessKey As String
+    Public Property InvestSecretKeyID As String
+    Public Property InvestUsername As String
+    Public Property InvestPassword As String
+
     Private _SecretKey As String
     Private _SignerKey As String
+    Private _InvestSecretKey As String
+    Public ReadOnly Property InvestSecretKey As String
+        Get
+            If String.IsNullOrEmpty(_InvestSecretKey) Then
+                Try
+                    _InvestSecretKey = Service1.GetVaultString(InvestSecretKeyID)
+                Catch ex As Security.Cryptography.CryptographicException
+                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                        Throw New Exception($"Wrong data in secretKeyID column of interestMarket table for record with ID={ID.ToString()}")
+                    End If
+                    Throw New Exception("Unexpected error.", ex)
+                End Try
+            End If
+            Return _InvestSecretKey
+        End Get
+    End Property
 
     Public ReadOnly Property SecretKey As String
         Get

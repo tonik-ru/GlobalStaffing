@@ -176,21 +176,21 @@ Public Class PendingTransactionHandler
                 Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.toCoinCode)
                 newConfirmStatus = 4
                 If fromCoin IsNot Nothing Then
+                    Dim forceTransfer As Boolean = False
                     Dim pList As New List(Of SqlParameter)
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                    'TODO Ask Nick accID/appID difference and how it supposed to be working
                     Dim Wfrom = Wallets.FirstOrDefault(Function(x)
                                                            If T.fromAddress.StartsWith("accID:") Then
-                                                               Return x.ID = T.fromAddress.Replace("appID:", "")
+                                                               Return x.ID = T.fromAddress.Replace("accID:", "")
                                                            Else
                                                                Return x.address.ToLower = T.fromAddress.ToLower
                                                            End If
                                                        End Function)
                     Dim Wto = Wallets.FirstOrDefault(Function(x)
                                                          If T.fromAddress.StartsWith("accID:") Then
-                                                             Return x.ID = T.toAddress.Replace("appID:", "")
+                                                             Return x.ID = T.toAddress.Replace("accID:", "")
                                                          Else
                                                              Return x.address.ToLower = T.toAddress.ToLower
                                                          End If
@@ -198,8 +198,7 @@ Public Class PendingTransactionHandler
                     If Wfrom Is Nothing Then
                         pList.Add(New SqlParameter("@lastError", "Source wallet is unknown. Need private key to complete transaction."))
                         pList.Add(New SqlParameter("@confirmDate", Now))
-                        'TODO ask Nick if we need to cancel invalid transaction. we always can change it to pending again manually
-                        newConfirmStatus = 1
+                        newConfirmStatus = 3
 
                     ElseIf Wto.typeID = GlobalStaffing.eAccountType.Exchange Then
                         'wallet to exchange
@@ -217,8 +216,7 @@ Public Class PendingTransactionHandler
                         Else
                             pList.Add(New SqlParameter("@lastError", "Transfer Source must be Checking or Saving Wallet."))
                             pList.Add(New SqlParameter("@confirmDate", Now))
-                            'TODO Again we need to cancel invalid transaction so it never shows here again
-                            newConfirmStatus = 1
+                            newConfirmStatus = 3
                         End If
 
                     ElseIf Wfrom.typeID = GlobalStaffing.eAccountType.Exchange Then
@@ -237,17 +235,18 @@ Public Class PendingTransactionHandler
                         Else
                             pList.Add(New SqlParameter("@lastError", "Transfer Destination must be Checking or Saving Wallet."))
                             pList.Add(New SqlParameter("@confirmDate", Now))
-                            'TODO Again we need to cancel invalid transaction so it never shows here again
-                            newConfirmStatus = 1
+                            newConfirmStatus = 3
                         End If
+                    ElseIf (Wfrom.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse Wfrom.typeID = GlobalStaffing.eAccountType.StorageWallet) AndAlso (Wto.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse Wto.typeID = GlobalStaffing.eAccountType.StorageWallet) Then
+                        'wallet to wallet
+                        forceTransfer = True
                     ElseIf Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet Then
                         If Wto.typeID <> GlobalStaffing.eAccountType.IncomeWallet AndAlso Wto.typeID <> GlobalStaffing.eAccountType.StorageWallet Then
                             pList.Add(New SqlParameter("@lastError", "Transfer Destination must be Checking or Saving Wallet."))
                             pList.Add(New SqlParameter("@confirmDate", Now))
                             newConfirmStatus = 3
                         Else
-                            Dim iaDT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInterestAccounts", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@appID", Wfrom.appID)}).ConfigureAwait(False)
-                            If iaDT.Rows.Count = 0 Then
+                            If Wfrom.App.InvestTypeID = 0 Then
                                 pList.Add(New SqlParameter("@lastError", "Interest account not found."))
                                 pList.Add(New SqlParameter("@confirmDate", Now))
                                 newConfirmStatus = 3
@@ -256,18 +255,26 @@ Public Class PendingTransactionHandler
                                 pl.Add(New SqlParameter("@customerID", CustomerID))
                                 pl.Add(New SqlParameter("@type", 2)) ' from interestWallet to IncomeWallet
                                 pl.Add(New SqlParameter("@parentTransactionID", T.id))
-                                iaDT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInterestTransaction", pl.ToArray).ConfigureAwait(False)
+                                Dim iaDT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestTransaction", pl.ToArray).ConfigureAwait(False)
                                 If iaDT.Rows.Count > 0 Then
                                     If iaDT.Rows(0)("confirmStatus") = 2 Then
-                                        GoTo startTransferInternal ' coins now got from interest market into our interest account and ready to transfer. continue with transfer
+                                        forceTransfer = True ' coins now got from interest market into our interest account and ready to transfer. continue with transfer
+                                    ElseIf iaDT.Rows(0)("confirmStatus") = 3 Then
+                                        pList.Add(New SqlParameter("@lastError", "Interest transaction cancelled."))
+                                        pList.Add(New SqlParameter("@confirmDate", Now))
+                                        newConfirmStatus = 3
                                     End If
                                 Else
                                     Await InsertInterestTransaction(T, Wfrom, 2).ConfigureAwait(False) ' withdrawal
                                 End If
                             End If
                         End If
-                    Else
-startTransferInternal:
+                    End If
+
+                    If Wfrom IsNot Nothing AndAlso
+                            (Wfrom.typeID <> GlobalStaffing.eAccountType.Exchange AndAlso Wto.typeID <> GlobalStaffing.eAccountType.Exchange AndAlso Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet) OrElse
+                            forceTransfer Then
+
                         Dim amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
                         If isEthReplenishmentAvailable Then
                             Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", amount, 0)
@@ -303,6 +310,29 @@ startTransferInternal:
                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                     If String.IsNullOrEmpty(T.txID) = False Then
                         GlobalStaffing.SessionBasket.ResetAvailableFunds(T.toAddress, T.fromCoinCode)
+                    End If
+
+                    If newConfirmStatus = 3 Then
+                        'write refunded transaction with confirmstatus=2 
+                        pList.Clear()
+                        pList.Add(New SqlParameter("@id", -1))
+                        pList.Add(New SqlParameter("@customerID", CustomerID))
+                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                        pList.Add(New SqlParameter("@confirmStatus", 2))
+                        pList.Add(New SqlParameter("@confirmDate", Now))
+                        pList.Add(New SqlParameter("@fromWallet", T.toAddress))
+                        pList.Add(New SqlParameter("@toWallet", T.fromAddress))
+                        pList.Add(New SqlParameter("@fromCoinCode", T.fromCoinCode))
+                        pList.Add(New SqlParameter("@toCoinCode", T.fromCoinCode))
+                        pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                        pList.Add(New SqlParameter("@toAmount", T.fromAmount))
+                        pList.Add(New SqlParameter("@txID", "N/A"))
+                        pList.Add(New SqlParameter("@type", 8))
+                        pList.Add(New SqlParameter("@parentTransactionID", T.id))
+                        pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
+                        pList.Add(New SqlParameter("@toAmountFiat", T.fromAmountFiat))
+
+                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                     End If
                 End If
             ElseIf T.fromCoinCode = T.toCoinCode AndAlso T.ProfileType = 1 Then 'Wallet to wallet
@@ -446,7 +476,7 @@ startTransferInternal:
             If String.IsNullOrEmpty(ip.entryWallet) Then
                 Await CreateWallet(ip, toCoinCode).ConfigureAwait(False)
             End If
-            'TODO ask Nick if we replenish wallets for anton's intermediates
+
             Await ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, 0, toCoinCode).ConfigureAwait(False)
             interWallets.Add(New WalletAccount() With {.privateKey = ip.privateKey, .profileID = ip.ID})
         Next
@@ -953,7 +983,6 @@ startTransferInternal:
                             it.txID = T.txID
                             newConfirmStatus = 4
                             If T.fromCoinCode = T.toCoinCode AndAlso T.ProfileType = 1 Then
-                                'TODO Перед отправкой денег проверить статус была ли попытка отправки. Если была, то сначала поискать транзакцию на блокчейне и если найдена - вписать в TxID и пустить дальше, если не найдена - то послать заново
                                 Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(ip.entryWallet, ip.privateKey, P.toAddress, toCoin, it.amount * Math.Pow(10, toCoin.Decimals), Nothing).ConfigureAwait(False)
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on send to destination in SendAsync", te?.LastError)
                                 it.txID = te.TxID
@@ -1163,34 +1192,33 @@ startTransferInternal:
         End If
     End Function
 
+
+
     Private Async Function InsertInterestTransaction(T As Transaction, Wallet As CustomerAccount, typeID As Integer) As Task
         Dim pList As New List(Of SqlParameter)
+
+        pList.Add(New SqlParameter("@id", -1))
         pList.Add(New SqlParameter("@customerID", CustomerID))
         pList.Add(New SqlParameter("@appID", Wallet.appID))
-        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInterestAccount", pList.ToArray()).ConfigureAwait(False)
-        If DT.Rows.Count > 0 Then
-            pList.Clear()
-            pList.Add(New SqlParameter("@id", -1))
-            pList.Add(New SqlParameter("@customerID", CustomerID))
-            pList.Add(New SqlParameter("@parentTransactionID", T.id))
-            pList.Add(New SqlParameter("@interestID", DT.Rows(0)("id")))
-            pList.Add(New SqlParameter("@confirmStatus", 1))
-            pList.Add(New SqlParameter("@confirmDate", Now))
-            pList.Add(New SqlParameter("@typeID", typeID)) ' 1 = deposit to interest account, 2 = withdraw from interest account
-            pList.Add(New SqlParameter("@userID", DBNull.Value))
-            If typeID = 1 Then
-                pList.Add(New SqlParameter("@coinCode", T.toCoinCode))
-                pList.Add(New SqlParameter("@amount", T.toAmount))
-                pList.Add(New SqlParameter("@amountFiat", T.toAmountFiat))
-                pList.Add(New SqlParameter("@fromWallet", Wallet.address))
-            ElseIf typeID = 2 Then
-                pList.Add(New SqlParameter("@amount", T.fromAmount))
-                pList.Add(New SqlParameter("@amountFiat", T.fromAmountFiat))
-                pList.Add(New SqlParameter("@coinCode", T.fromCoinCode))
-                pList.Add(New SqlParameter("@toWallet", Wallet.address))
-            End If
-            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInterestTransaction", pList.ToArray()).ConfigureAwait(False)
+        pList.Add(New SqlParameter("@accountID", Wallet.ID))
+        pList.Add(New SqlParameter("@parentTransactionID", T.id))
+        pList.Add(New SqlParameter("@confirmStatus", 1))
+        pList.Add(New SqlParameter("@confirmDate", Now))
+
+        pList.Add(New SqlParameter("@typeID", typeID)) ' 1 = deposit to interest account, 2 = withdraw from interest account
+        pList.Add(New SqlParameter("@userID", DBNull.Value))
+        If typeID = 1 Then
+            pList.Add(New SqlParameter("@coinCode", T.toCoinCode))
+            pList.Add(New SqlParameter("@amount", T.toAmount))
+            pList.Add(New SqlParameter("@amountFiat", T.toAmountFiat))
+            pList.Add(New SqlParameter("@fromWallet", Wallet.address))
+        ElseIf typeID = 2 Then
+            pList.Add(New SqlParameter("@amount", T.fromAmount))
+            pList.Add(New SqlParameter("@amountFiat", T.fromAmountFiat))
+            pList.Add(New SqlParameter("@coinCode", T.fromCoinCode))
+            pList.Add(New SqlParameter("@toWallet", Wallet.address))
         End If
+        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInterestTransaction", pList.ToArray()).ConfigureAwait(False)
     End Function
 
 End Class
