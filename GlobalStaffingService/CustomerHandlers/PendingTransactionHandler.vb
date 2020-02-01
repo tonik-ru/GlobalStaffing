@@ -1218,7 +1218,7 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@coinCode", T.fromCoinCode))
             pList.Add(New SqlParameter("@toWallet", Wallet.address))
         End If
-        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInterestTransaction", pList.ToArray()).ConfigureAwait(False)
+        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray()).ConfigureAwait(False)
     End Function
 
 End Class

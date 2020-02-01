@@ -165,7 +165,7 @@ Public Class InterestWalletHandler
                     pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
                     pList.Add(New SqlParameter("@confirmStatus", 4))
                     pList.Add(New SqlParameter("@confirmDate", Now))
-                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInterestTransaction", pList.ToArray).ConfigureAwait(False)
+                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
                 Else
                     Await CancelTransactionWithError(T, A, Nothing, "Not enough coins on balance").ConfigureAwait(False)
                     Return
@@ -203,7 +203,7 @@ Public Class InterestWalletHandler
                 End If
                 pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
                 pList.Add(New SqlParameter("@confirmDate", Now))
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInterestTransaction", pList.ToArray()).ConfigureAwait(False)
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray()).ConfigureAwait(False)
             End If
         ElseIf T.typeID = 2 Then
             Dim mtx = Await api.GetTransaction(T.marketTxID).ConfigureAwait(False)
@@ -216,7 +216,7 @@ Public Class InterestWalletHandler
                 pList.Add(New SqlParameter("@marketTxID", T.marketTxID))
                 pList.Add(New SqlParameter("@confirmStatus", 5))
                 pList.Add(New SqlParameter("@confirmDate", Now))
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInterestTransaction", pList.ToArray).ConfigureAwait(False)
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
             ElseIf mtx.cancelled_at > #1/1/2000# Then
                 Await CancelTransactionWithError(T, A, Nothing, "Cancelled on interest market").ConfigureAwait(False)
             End If
@@ -240,7 +240,7 @@ Public Class InterestWalletHandler
                     pList.Add(New SqlParameter("@txID", ph.details.hash))
                     pList.Add(New SqlParameter("@confirmStatus", 2))
                     pList.Add(New SqlParameter("@confirmDate", Now))
-                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInterestTransaction", pList.ToArray).ConfigureAwait(False)
+                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
                 ElseIf ph.status = "cancelled" Then
                     Await CancelTransactionWithError(T, A, Nothing, "Cancelled withdrawal from interest market")
                 End If
