@@ -148,7 +148,7 @@ svg.svg-20 { width: 20px; height: 20px; }
 
 .btn-default {background:#f1f1f1; color:#212529;}
 .btn-default:hover {background:#e2e2e2;}
-.btn svg {width:15px; height:15px; margin: -2px 5px 0 0; position:relative;}
+.btn svg {width:15px; height:15px; position:relative;}
 
 svg.text-danger { fill: #dc3545 !important; }
 svg.text-success { fill: #28a745 !important; }
@@ -795,6 +795,9 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 .transferFunds .gs_cm_item:last-of-type { border-bottom:none;}
 .tf_bn { display: block; font-size: 16px; margin-bottom: 7px; }
 .tf_ba { display: block; font-size: 13px; color: #7e818e; }
+
+.transferFundsDD > span .tf_bn { margin: -2px 0 2px 0; position:relative; line-height: 15px;}
+.transferFundsDD > span .tf_ba { margin-bottom: 0; line-height: 15px; }
 
 .viewOnlyWarning { font-size: 12px; line-height: 16px; display: block; max-width: 195px; margin: -11px auto 0 auto; color: #475a6b; position: relative; font-weight: 400; }
 .transBlncAll { position: absolute; top: 50%; right: 5px; transform: translate(0, -50%); border-radius: 5px; }
