@@ -155,7 +155,7 @@
             txtAmount.removeAttribute("max");
             var cboFrom = document.getElementById("cboFrom");
             var max = cboFrom.options[cboFrom.selectedIndex].getAttribute("data-av");
-            txtAmount.setAttribute("max", max);
+            txtAmount.setAttribute("max", parseFloat(max).toFixed(2));
         }
 
         function viewOnlyCheck() {
@@ -168,6 +168,14 @@
                 document.querySelector(".viewOnlyWarning").classList.add("d-none");
             }
 
+        }
+
+        function transBlncAll() {
+            var txtAmount = document.getElementById("txtAmount");
+            if (txtAmount.getAttribute("max")) {
+                txtAmount.value = txtAmount.getAttribute("max");
+                calcTransferAmount(txtAmount);
+            }
         }
 
         /* ON DOC READY */

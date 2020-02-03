@@ -207,7 +207,8 @@
                     popIt("form", "single", 500, "Bank name", {
                         text: "Enter name for selected bank",
                         input: [{ id: "bankAddName", value: metadata["institution"].name, class: "form-control fancy AlignCenter", style: "width:100%;" }],
-                        footlink: [{ name: "OK", onclick: "bankAddFinalize(\"" + public_token + "\", " + chainFunctionCall +")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                        footlink: [{ name: "OK", onclick: "bankAddFinalize(\"" + public_token + "\", " + chainFunctionCall + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                        toggle: [{ id: "createAcc", class: "AlignCenter", label: "Create a New Account", checked: false, runAfter: "bridgeNewAccount()" }],
                         passObject: metadata
                     });
 
@@ -257,6 +258,11 @@
                     name: bankName
                 }).done(function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
+                    var runAfter = document.querySelector("[data-runafter]");
+                    if (runAfter && runAfter.checked) {
+                        eval(runAfter.getAttribute("data-runafter"));
+                        return true;
+                    }
                     if (chain != '') {
                         eval(chain.replace(/~/g, '"'));
                     } else {

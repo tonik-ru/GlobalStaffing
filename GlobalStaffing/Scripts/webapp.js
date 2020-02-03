@@ -1,69 +1,4 @@
 ﻿
-
-
-/* use head.js label to wait for script load and execute your functions, example: */
-//head.ready(["jquery", "bootstrap"], function () {
-//    // your code...
-//});
-
-//function addRow() {
-//    let newRow = document.querySelector(".ct_row.new");
-//    let newRowFirstInput = newRow.querySelector("input");
-//    newRow.style.display = "table-row"
-//    if (newRowFirstInput) { newRowFirstInput.focus(); }
-//}
-
-//function editRow(a, b) {
-//    let editRow = a.closest(".ct_row");
-//    editRow.querySelector(".ct_tools_a").style.display = "none";
-//    editRow.querySelector(".ct_tools_b").style.display = "block";
-
-//    let rowInputs = editRow.querySelectorAll("input");
-//    let rowDrops = editRow.querySelectorAll("select");
-
-//    rowInputs.forEach(function (input) {
-        
-//        if (input.type == "checkbox" || input.type == "radio") {
-//            input.removeAttribute("disabled");
-//        } else {
-//            input.removeAttribute("readonly");
-//        }
-//    });
-//    rowDrops.forEach(function (input) {
-//        input.removeAttribute("disabled");
-//    });
-//}
-
-//function cancelEdit(a, b) {
-//    let editRow = a.closest(".ct_row");
-
-//    if (!editRow.classList.contains("new")) {
-
-//        if (editRow.querySelector(".ct_tools_a")) editRow.querySelector(".ct_tools_a").style.display = "block";
-//        if (editRow.querySelector(".ct_tools_b")) editRow.querySelector(".ct_tools_b").style.display = "none";
-
-//        let rowInputs = editRow.querySelectorAll("input");
-//        let rowDrops = editRow.querySelectorAll("select");
-
-//        rowInputs.forEach(function (input) {
-            
-//            if (input.classList.contains("profile_secret")) {
-//                input.setAttribute("placeholder", "*******");
-//            }
-//            if (input.type == "checkbox" || input.type == "radio") {
-//                input.setAttribute("disabled", "disabled");
-//            } else {
-//                input.setAttribute("readonly", "readonly");
-//            }
-//        });
-//        rowDrops.forEach(function (input) {
-//            input.setAttribute("disabled", "disabled");
-//        });
-//    } else {
-//        editRow.style.display = "none";
-//    }
-//}
-
 function postAjax(url, data, success, error) {
     var params = typeof data == 'string' ? data : Object.keys(data).map(
         function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]) }
@@ -300,8 +235,8 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
 
                     /* redirect back to a previous page also get rowid if present */
                     var rowID = "";
-                    if (data.match(/data-rowid="(?<id>\d+)/)) {
-                        rowID = data.match(/data-rowid="(?<id>\d+)/)[1];
+                    if (data.match(/data-rowid="(\d+)/)) {
+                        rowID = data.match(/data-rowid="(\d+)/)[1];
                     }
                     if (redirect != "") {
                         loading ? loading.classList.add("visible") : void 0;
@@ -1296,14 +1231,14 @@ function refreshHeadAmount() {
             data: "",
             success: function (data) {
                 var newAmount = 0;
-                if (data.match(/data-amount="(?<amount>\d+)/)) {
-                    newAmount = data.match(/data-amount="(?<amount>\d+)/)[1];
+                if (data.match(/data-amount="(\d+)/)) {
+                    newAmount = data.match(/data-amount="(\d+)/)[1];
                 }
 
                 var prevAmount = 0;
                 var extData = document.querySelector(".span_hdr_funds");
-                if (extData != undefined && extData.innerHTML.match(/data-amount="(?<amount>\d+)/)) {
-                    prevAmount = extData.innerHTML.match(/data-amount="(?<amount>\d+)/)[1];
+                if (extData != undefined && extData.innerHTML.match(/data-amount="(\d+)/)) {
+                    prevAmount = extData.innerHTML.match(/data-amount="(\d+)/)[1];
                 }
 
                 if (parseFloat(prevAmount) > 0 && parseFloat(newAmount) > parseFloat(prevAmount)) {
@@ -1641,6 +1576,19 @@ function popIt(type, style, size, title, content) {
                 const cls = el.class || "form-control";
                 const style = el.style || "";
                 pMes += "<input type='text' id='" + id +"' value='"+ val +"' placeholder='"+ ph +"' class='"+ cls +"' style='"+ style +"' />"
+            });
+            pMes += "</div>";
+        }
+        if (content.toggle) {
+            pMes += "<div class='popIt_form'>";
+            content.toggle.forEach(function (el) {
+                const id = el.id || "";
+                const cls = el.class || "form-control";
+                const label = el.label || "";
+                var checked = el.checked || "";
+                if (checked != "") { checked = "checked" }
+                const runafter = "data-runafter='" + el.runAfter + "'" || "";
+                pMes += "<div class='modCheckBox " + cls + "'><input type='checkbox' id='" + id + "' name='" + id + "' value='0' " + checked + " " + runafter +"/><label for='" + id + "'>" + label +"</label></div>";
             });
             pMes += "</div>";
         }
