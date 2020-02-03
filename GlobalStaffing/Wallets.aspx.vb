@@ -446,16 +446,22 @@ Public Class Wallets
         html.Append("<img src='/Content/icons/app/transfer-icon.svg' alt='Transfer Funds' style='width:45px; height:45px;' class='mSleek_appIcon' />")
         html.Append("<h2 class='mSleek_title'>Transfer Funds</h2>")
         html.Append("<span class='transferFunds_lbl'>From Account</span>")
-        html.Append("<div class='gsContextMenu transferFundsDD from' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboFrom'>
-            <span>Select account</span>
-            <div class='gs_cmw animated fadeIn animated-fast'>")
+        html.Append("<div class='gsContextMenu transferFundsDD from' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboFrom'>")
         Dim fromOpt As String = ""
+        Dim fromOpt2 As String = ""
+        Dim initTitle As String = "Select account"
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
             If X.IsTransferAllowed Then
                 fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-av='" & SessionBasket.AvailableFunds(X.Address, X.CoinCode) & "'>" & X.DisplayName & "</Option>")
-                html.Append("<span class='gs_cm_item' value='" & X.ID & "' ><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
+                fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "selected", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
+                If X.ID = ID Then
+                    initTitle = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span>"
+                End If
             End If
         Next
+        html.Append("<span>" & initTitle & "</span>")
+        html.Append("<div Class='gs_cmw animated fadeIn animated-fast'>")
+        html.Append(fromOpt2)
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
         html.Append("<select id='cboFrom' name='cboFrom' class='form-control d-none' onchange='transFundsMaxAmount()'><option value disabled>Select account</option>" & fromOpt & "</select>")
 

@@ -5,6 +5,9 @@
         <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>      
     </div>
     
+    <asp:HiddenField ID="hChangelly" runat="server" ClientIDMode="Static" EnableViewState="false" Value='<script src="https://widget.changelly.com/affiliate.js"></script> <iframe src="https://widget.changelly.com?currencies=gusd,usdt,tusd,dash,bch,bcd,usdt20,xrp,eos,etc,dai,bnb,usdc,btc,eth&from=eth&to=usdc&amount=1&address=~~!!~~&fiat=true&fixedTo=true&theme=deep-purple&merchant_id=yhi3rluo2x2lfdyy&payment_id=" width="100%" height="600" class="changelly" scrolling="no" onLoad="function ce(e){var t=e.target,n=t.parentNode,r=t.contentWindow,o=function(){return r.postMessage({width:n.offsetWidth},V.url)};window.addEventListener(""resize"",o),o()};ce.apply(this, arguments);" style="min-width: 100%; width: 100px; overflow-y: hidden; border: none">Cannot load widget</iframe>' />
+
+
     <script>
         function prepareTransfer(x, id) {
             loading ? loading.classList.add("visible") : void 0;
@@ -39,6 +42,20 @@
             });
 
         }
+
+        function exchangeDeposit() {
+            var ch = document.getElementById("hChangelly").value;
+            var selAddress = document.getElementById("divAddress").value;
+            ch = ch.toString().replace("~~!!~~", selAddress);
+            overlayBox.setup({
+                content: ch,
+                width: 600,
+                height: 550,
+                padding: "0px",
+                customclass: "changelly",
+            });
+        }
+
 
         document.addEventListener("DOMContentLoaded", function(event) { 
             var scrollpos = localStorage.getItem('scrollpos');

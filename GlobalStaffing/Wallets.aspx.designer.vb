@@ -21,4 +21,13 @@ Partial Public Class Wallets
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents phList As Global.System.Web.UI.WebControls.PlaceHolder
+    
+    '''<summary>
+    '''hChangelly control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hChangelly As Global.System.Web.UI.WebControls.HiddenField
 End Class
