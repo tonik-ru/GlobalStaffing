@@ -1146,7 +1146,8 @@ function gsContextMenu(x, e) {
                         var generic = cb.attr("data-update");
                         var gControl = $("#" + generic);
                         var selOption = gControl.find("option[value='" + value + "']");
-                        cb.children("span").html(selOption.html());
+                        var fancyOption = cb.find(".gs_cm_item[value='" + value + "']");
+                        cb.children("span").html(fancyOption.html());
                         gControl.find("option").prop('selected', false).removeAttr("selected");
                         selOption.prop('selected', true);
                         gControl.change();
