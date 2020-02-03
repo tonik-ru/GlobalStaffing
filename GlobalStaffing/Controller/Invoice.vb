@@ -214,7 +214,7 @@ Public Class Invoice
 
     End Function
 
-    Public Function RenderPDF(R As DataRow, WebFolder As String) As String
+    Public Function RenderPDF(R As DataRow, WebFolder As String, RenderFile As Boolean) As String
 
         Dim InvoiceRaw As String
         Dim ItemRaw As String
@@ -281,19 +281,50 @@ Public Class Invoice
             .Replace("~disclaimer~", "")
 
 
-        If IO.Directory.Exists(WebFolder & "\Temp\") = False Then
-            IO.Directory.CreateDirectory(WebFolder & "\Temp\")
-        End If
-        Dim OutputFilename As String = WebFolder & "\Temp\" & Guid.NewGuid.ToString & ".pdf"
+        If RenderFile Then
+            If IO.Directory.Exists(WebFolder & "\Temp\") = False Then
+                IO.Directory.CreateDirectory(WebFolder & "\Temp\")
+            End If
+            Dim OutputFilename As String = WebFolder & "\Temp\" & Guid.NewGuid.ToString & ".pdf"
 
-        Dim obj As ExpertPdf.HtmlToPdf.PdfConverter = New ExpertPdf.HtmlToPdf.PdfConverter
-        obj.AvoidTextBreak = True
-        obj.NavigationTimeout = 120
-        obj.SavePdfFromHtmlStringToFile(html, OutputFilename)
-        'obj.SavePdfFromUrlToFile(GlobalSettings.GeneralSettings.TempPath & filename, GlobalSettings.GeneralSettings.TempPath & pdfFile)
-        Return OutputFilename
+            Dim obj As ExpertPdf.HtmlToPdf.PdfConverter = New ExpertPdf.HtmlToPdf.PdfConverter
+            obj.AvoidTextBreak = True
+            obj.NavigationTimeout = 120
+            obj.SavePdfFromHtmlStringToFile(html, OutputFilename)
+            'obj.SavePdfFromUrlToFile(GlobalSettings.GeneralSettings.TempPath & filename, GlobalSettings.GeneralSettings.TempPath & pdfFile)
+            Return OutputFilename
+        Else
+            Return html
+        End If
 
     End Function
+
+    Public Shared Async Function LoadData(CN As SqlConnection, CustomerID As Integer, InvoiceID As Integer) As Threading.Tasks.Task(Of DataSet)
+        Dim DS As DataSet
+        Try
+            DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetInvoiceToSync", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@id", InvoiceID)}).ConfigureAwait(False)
+        Catch ex As Exception
+            Throw New Exception("Error Executing spGetInvoiceToSync " & CustomerID, ex)
+        End Try
+
+        If DS.Tables(0).Rows.Count = 0 Then
+            Return Nothing
+        End If
+
+        DS.Tables(0).TableName = "Order"
+        DS.Tables(1).TableName = "Item"
+        DS.Tables(2).TableName = "Profile"
+        DS.Tables(3).TableName = "Address"
+        DS.Tables(4).TableName = "Customer"
+
+        DS.Relations.Add(New DataRelation("Items", DS.Tables("Order").Columns("id"), DS.Tables("Item").Columns("invoiceID")))
+        DS.Relations.Add(New DataRelation("Profiles", DS.Tables("Profile").Columns("id"), DS.Tables("Order").Columns("profileID")))
+        DS.Relations.Add(New DataRelation("Addresses", DS.Tables("Address").Columns("id"), DS.Tables("Profile").Columns("publicAddressID")))
+        DS.Relations.Add(New DataRelation("Customers", DS.Tables("Customer").Columns("id"), DS.Tables("Order").Columns("customerID")))
+
+        Return DS
+    End Function
+
 
     Public Enum eInvoiceType As Integer
         None = 0

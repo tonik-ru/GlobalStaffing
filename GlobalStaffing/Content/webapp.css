@@ -363,6 +363,8 @@ input.copied:focus { outline: none !important; }
 a.copyClipSmall { display: block; font-size: 85%; color: black; font-weight: 600; white-space: nowrap; }
 a.copyClipSmall svg { width: 12px; height: 12px; margin: 0 2px 0 0; position: relative; top: -1px; }
 
+span.recipientTooltip { font-size: 11px; line-height: 11px; border: 1px solid #8a8a8a; padding: 2px 5px; border-radius: 5px; position: relative; float: left; clear: none; white-space: nowrap; margin-right:2px; }
+
 @keyframes flash { 0% { opacity: 0; background: #79d679; }
 
     100% { opacity: 1; background: transparent; }

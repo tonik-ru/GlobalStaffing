@@ -90,7 +90,6 @@ Public Class Profiles
                     "            <th>Name</th>" &
                     "            <th>Recipient</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">Description</th>" &
-                    If(screenMode = "vendor", "            <th Class=""d-none d-sm-table-cell"">Type</th>", "") &
                     If(screenMode = "vendor", "            <th Class=""text-center d-none d-lg-table-cell"">To Coin</th>", "") &
                     If(screenMode = "vendor", "            <th>Limit</th>", "") &
                     If(screenMode = "bank", "            <th Class=""text-center d-none d-lg-table-cell"">Bank</th>", "") &
@@ -170,22 +169,27 @@ Public Class Profiles
 
     Private Function BuildGridRow(R As DataRow, IncludeRow As Boolean) As String
 
-        Dim address As String = "n/a"
+        Dim address As String = ""
 
         Dim rows As DataRow() = dtAddresses.Select("id=" & R("addressID"))
         If rows.Count > 0 Then
+            Dim ar As DataRow = rows(0)
+            Dim tag As String = ""
             If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
-                address = rows(0)("name").ToString & If(rows(0)("type").ToString = "1", " (Private) ", "") & If(rows(0)("type").ToString = "2", " (Public) ", "") & If(rows(0)("type").ToString = "3", " (Internal) ", "")
-            Else
-                address = rows(0)("name").ToString
+                tag = " (private)"
+            End If
+            address = "<span class='recipientTooltip' data-tooltip=""<span style='font-size:12px;'><strong class='d-block'>" & ar.Item("name") & tag & ":</strong>" & ar.Item("company").ToString & "<br/>" & ar.Item("address1").ToString & "<br/>" & ar.Item("city").ToString & "</span>"">" & If(tag <> "", "Private", "Recipient") & "</span>"
+        End If
+        If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
+            If R("publicAddressID").ToString <> "" Then
+                rows = dtAddresses.Select("id=" & R("publicAddressID"))
+                If rows.Count > 0 Then
+                    Dim ar As DataRow = rows(0)
+                    address &= "<span class='recipientTooltip' data-tooltip=""<span style='font-size:12px;'><strong class='d-block'>" & ar.Item("name") & " (public):</strong>" & ar.Item("company").ToString & "<br/>" & ar.Item("address1").ToString & "<br/>" & ar.Item("city").ToString & "</span>"">Public</span>"
+                End If
             End If
         End If
-        If R("publicAddressID").ToString <> "" Then
-            rows = dtAddresses.Select("id=" & R("publicAddressID"))
-            If rows.Count > 0 Then
-                address = address & "<br/>" & rows(0)("name").ToString & If(rows(0)("type").ToString = "1", " (Private) ", "") & If(rows(0)("type").ToString = "2", " (Public) ", "") & If(rows(0)("type").ToString = "3", " (Internal) ", "")
-            End If
-        End If
+
 
         Dim limit As String
         If Val(R("fiatLimit7day").ToString) > 0 OrElse Val(R("fiatLimit30day").ToString) > 0 Then
@@ -228,12 +232,13 @@ Public Class Profiles
             Activity = FormatCurrency(R("lastAmount")) & "<br/>" & Common.DateText(CDate(R("lastTransaction")), False)
         End If
 
+        '            If(screenMode = "vendor", "                <td class='d-none d-lg-table-cell'>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value.Replace("/", "<br/>") & If(R("destinationWallet").ToString.StartsWith("card:"), "<br/>" & R("destinationWallet").ToString, "") & "</td>", "") &
+
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
             "                <td>" & name & "</td>" &
             "                <td>" & address & "</td>" &
             "                <td class='d-none d-lg-table-cell'>" & Left(R("description").ToString, 20) & If(Len(R("description").ToString) > 20, "...", "") & "</td>" &
-            If(screenMode = "vendor", "                <td class='d-none d-lg-table-cell'>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value.Replace("/", "<br/>") & If(R("destinationWallet").ToString.StartsWith("card:"), "<br/>" & R("destinationWallet").ToString, "") & "</td>", "") &
             If(screenMode = "vendor", "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>", "") &
             If(screenMode = "vendor", "                <td class='d-none d-lg-table-cell nowrap'>" & limit & "</td>", "") &
             If(screenMode = "bank", "                <td Class=""text-center d-none d-lg-table-cell"">" & bank.ToString & "</td>", "") &
@@ -251,7 +256,7 @@ Public Class Profiles
                     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(document.getElementById('butAddNew'), -1," & R("id") & ", " & edithWidth & ")"" data-load=""profilesEditXtra()"">Clone</a>
                     <a href=""javascript:void(0)""  class='gs_cm_item' onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>
                     <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ")"">Remove</a>" &
-                    If(R("destinationWallet").ToString <> "" AndAlso R("destinationWallet").ToString.StartsWith("card") = False, "<hr> <a href = 'https://etherscan.io/address/" & R("destinationWallet").ToString & "' class='gs_cm_item' target='_blank'>Source Wallet</a>", "") &
+                    If(R("destinationWallet").ToString <> "" AndAlso R("destinationWallet").ToString.StartsWith("card") = False, "<hr> <a href = 'https://etherscan.io/address/" & R("destinationWallet").ToString & "' class='gs_cm_item' target='_blank'>View blockchain</a>", "") &
             "   </div>" &
             "</div>" & 'end gsContextMenu
             "</div>" &

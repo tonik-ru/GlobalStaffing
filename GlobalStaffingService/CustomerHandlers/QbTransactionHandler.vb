@@ -7,27 +7,11 @@ Public Class QbTransactionHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-            Dim ds As DataSet = Nothing
-            Try
-                ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetInvoiceToSync", New SqlParameter() {New SqlParameter("@customerID", CustomerID)}).ConfigureAwait(False)
-            Catch ex As Exception
-                Throw New Exception("Error Executing spGetInvoiceToSync " & CustomerID, ex)
-            End Try
+            Dim ds As DataSet = Await GlobalStaffing.Invoice.LoadData(CN, CustomerID, 0).ConfigureAwait(False)
 
-            If ds.Tables(0).Rows.Count = 0 Then
+            If ds Is Nothing OrElse ds.Tables(0).Rows.Count = 0 Then
                 Return
             End If
-
-            ds.Tables(0).TableName = "Order"
-            ds.Tables(1).TableName = "Item"
-            ds.Tables(2).TableName = "Profile"
-            ds.Tables(3).TableName = "Address"
-            ds.Tables(4).TableName = "Customer"
-
-            ds.Relations.Add(New DataRelation("Items", ds.Tables("Order").Columns("id"), ds.Tables("Item").Columns("invoiceID")))
-            ds.Relations.Add(New DataRelation("Profiles", ds.Tables("Profile").Columns("id"), ds.Tables("Order").Columns("profileID")))
-            ds.Relations.Add(New DataRelation("Addresses", ds.Tables("Address").Columns("id"), ds.Tables("Profile").Columns("publicAddressID")))
-            ds.Relations.Add(New DataRelation("Customers", ds.Tables("Customer").Columns("id"), ds.Tables("Order").Columns("customerID")))
 
             Dim qbOnline As Global.QbOnline.QbMain = New Global.QbOnline.QbMain()
             Dim orders = qbOnline.ConvertDsToSyncOrders(ds)
@@ -71,7 +55,7 @@ Public Class QbTransactionHandler
                 Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token _
                                                                                , syncOrder.Customer.AccountingProxy)
 
-                filePath = inv.RenderPDF(syncOrder.SourceRow, GetWebFolderPath())
+                filePath = inv.RenderPDF(syncOrder.SourceRow, GetWebFolderPath(), True)
                 Dim attachmentId As String = String.Empty
                 Dim qbOrderId As String = syncOrder.AccountingId
                 If (qbOrderId > 0) Then
@@ -120,7 +104,7 @@ Public Class QbTransactionHandler
                 Dim qbClient = Global.GlobalStaffing.SessionBasket.GetQBclient(syncOrder.Customer.CompanyId, syncOrder.Customer.Token _
                                                                                , syncOrder.Customer.AccountingProxy)
 
-                filePath = inv.RenderPDF(syncOrder.SourceRow, GetWebFolderPath())
+                filePath = inv.RenderPDF(syncOrder.SourceRow, GetWebFolderPath(), True)
                 Dim attachmentId As String = String.Empty
                 Dim qbOrderId As String = syncOrder.AccountingId
                 If (qbOrderId > 0) Then

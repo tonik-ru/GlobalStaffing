@@ -580,8 +580,13 @@ Public Class GiftCards
                         End If
 
                         markCard &= "<hr> <a href='javascript:void(0)' onclick='gcPopupMoreInfo(""spanC" & card.name & """)' class=""gs_cm_item"">More Information</a>"
+                    Else
+                        status = "<span class='usrGC_stat confirmed'>Complete</span>"
                     End If
                 End If
+            ElseIf Common.ConvertInteger(R("confirmStatus")) = 3 Then 'complete
+                status = "<span class='usrGC_stat archived'>Cancelled</span>"
+                archived = "archived"
             End If
 
             If R("lastError").ToString <> "" Then

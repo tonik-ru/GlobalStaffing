@@ -435,7 +435,7 @@ Public Class Transactions
                         type &= "<br/>( " & Right(R("toWallet"), 4) & " )"
                     End If
 
-
+                    Dim HasPublicInvoice As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice
                     html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
                     "                <td>" & CDate(R("createDate")).ToShortDateString & "<br/>" & CDate(R("createDate")).ToShortTimeString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & type & "</td>" &
@@ -454,9 +454,9 @@ Public Class Transactions
                                             <div class='gs_cmw animated fadeIn animated-fast'>
                                                 <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                                 <a href = ""javascript:void(0)"" class='gs_cm_item' onclick='editNote(""" & R("notes").ToString.Replace("'", "\'").Replace("""", "\""") & """, " & R("ID") & ", this)'>Edit Note</a>" &
-                    If(U.AllowInvoices, "<hr/><a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(1," & Val(R("externalPrivateInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Receipt (private)</a>", "") &
-                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(2," & Val(R("externalPublicInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Receipt (public)</a>", "") &
-                    If(U.AllowInvoices, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(3," & Val(R("externalSalesInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Sales Invoice</a>", "") &
+                    If(U.AllowInvoices, "<hr/><a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(1," & Val(R("externalPrivateInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Receipt" & If(HasPublicInvoice, " (private)", "") & "</a>", "") &
+                    If(U.AllowInvoices AndAlso HasPublicInvoice, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(2," & Val(R("externalPublicInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Receipt" & If(HasPublicInvoice, " (public)", "") & "</a>", "") &
+                    If(U.AllowInvoices AndAlso HasPublicInvoice, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(3," & Val(R("externalSalesInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Sales Invoice</a>", "") &
                     If(U.AllowInternalInvoices, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(4," & Val(R("internalInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Internal Invoice</a>", "") &
                     "                            <hr/>" &
                     If(R("txID").ToString <> "", "<a class='gs_cm_item' href = """ & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/tx/", "https://etherscan.io/tx/") & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
@@ -617,18 +617,22 @@ Public Class Transactions
                         Response.Clear()
                         Response.Write(html)
                     Case "renderInvoice"
-                        Dim invoice As New Invoice
-                        invoice.Load(CN, Request.Params("id"), 0)
-                        If invoice.Items Is Nothing Then
-                            invoice.Items = New List(Of InvoiceItem)
-                            invoice.Items.Add(New InvoiceItem)
-                        End If
-
                         Controls.Clear()
                         Response.Clear()
-                        Response.Write("<input type='hidden' name='hExchangeFee' id='hExchangeFee' value='" & invoice.ExchangeFee & "'>")
-                        Response.Write("<input type='hidden' name='hNetworkFee' id='hNetworkFee' value='" & invoice.NetworkFee & "'>")
-                        Response.Write(invoice.RenderHTML(Request.Params("type"), 0))
+                        Dim DS As DataSet = Invoice.LoadData(CN, SessionBasket.CurrentVisitor?.ActiveCustomer?.ID, Request.Params("id")).GetAwaiter().GetResult()
+                        If DS IsNot Nothing Then
+                            Dim inv As New Invoice
+                            Response.Write(inv.RenderPDF(DS.Tables(0).Rows(0), Request.PhysicalApplicationPath, False))
+                        End If
+                        ' Dim invoice As New Invoice
+                        'Invoice.Load(CN, Request.Params("id"), 0)
+                        'If invoice.Items Is Nothing Then
+                        'Invoice.Items = New List(Of InvoiceItem)
+                        'Invoice.Items.Add(New InvoiceItem)
+                        'End If
+                        'Response.Write("<input type='hidden' name='hExchangeFee' id='hExchangeFee' value='" & Invoice.ExchangeFee & "'>")
+                        'Response.Write("<input type='hidden' name='hNetworkFee' id='hNetworkFee' value='" & invoice.NetworkFee & "'>")
+                        'Response.Write(Invoice.RenderHTML(Request.Params("type"), 0))
                     Case "savenote"
                         Dim params As New List(Of SqlParameter)
                         params.Add(New SqlParameter("@id", Request.Params(FindKey("hTransactionID"))))
