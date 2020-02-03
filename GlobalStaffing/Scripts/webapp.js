@@ -300,7 +300,7 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
 
                     /* redirect back to a previous page also get rowid if present */
                     var rowID = "";
-                    if (data.match(/data-rowid="(?<id>\d+)/)[1]) {
+                    if (data.match(/data-rowid="(?<id>\d+)/)) {
                         rowID = data.match(/data-rowid="(?<id>\d+)/)[1];
                     }
                     if (redirect != "") {
