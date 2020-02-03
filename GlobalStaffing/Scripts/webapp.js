@@ -1242,9 +1242,25 @@ function refreshHeadAmount() {
                 }
 
                 if (parseFloat(prevAmount) > 0 && parseFloat(newAmount) > parseFloat(prevAmount)) {
-                    let src = '/content/money.mp3';
-                    let audio = new Audio(src);
-                    audio.play();
+                    var newB = document.querySelector(".hdr_funds").innerHTML;
+                    head.load({ gs: "/Scripts/growl/growl-notification.min.js" }, { gc: "/Scripts/growl/light-theme.min.css" }, function () {
+                        GrowlNotification.notify({
+                            title: 'Balance Updated.',
+                            description: 'Your account balance: <b>' + newB + "</b>.",
+                            type: 'alert',
+                            image: {
+                                visible: true,
+                                customImage: '/Scripts/growl/img/warning-outline.svg'
+                            },
+                            position: 'top-right',
+                            closeTimeout: 4500,
+                        });
+                        let src = '/content/money.mp3';
+                        let audio = new Audio(src);
+                        audio.volume = 0.5;
+                        audio.play();
+                    });
+
                 }
                 prevAmount = newAmount
 

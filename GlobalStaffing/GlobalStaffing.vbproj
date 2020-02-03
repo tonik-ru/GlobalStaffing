@@ -19,9 +19,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -262,6 +265,21 @@
     <Content Include="Proxies.aspx" />
     <Content Include="reportfile.aspx" />
     <Content Include="rightSignature.aspx" />
+    <Content Include="Scripts\growl\colored-theme.min.css" />
+    <Content Include="Scripts\growl\dark-theme.min.css" />
+    <Content Include="Scripts\growl\growl-notification.min.js" />
+    <Content Include="Scripts\growl\img\danger-outline.svg" />
+    <Content Include="Scripts\growl\img\danger.png" />
+    <Content Include="Scripts\growl\img\default-outline.svg" />
+    <Content Include="Scripts\growl\img\default.png" />
+    <Content Include="Scripts\growl\img\info-outline.svg" />
+    <Content Include="Scripts\growl\img\info.png" />
+    <Content Include="Scripts\growl\img\success-outline.svg" />
+    <Content Include="Scripts\growl\img\success.png" />
+    <Content Include="Scripts\growl\img\warning-outline.svg" />
+    <Content Include="Scripts\growl\img\warning.png" />
+    <Content Include="Scripts\growl\index.html" />
+    <Content Include="Scripts\growl\light-theme.min.css" />
     <Content Include="Scripts\overlaybox.js" />
     <Content Include="Scripts\smooth-scrollbar.js" />
     <Content Include="Scripts\Sortable.min.js" />
