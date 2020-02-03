@@ -244,6 +244,7 @@
     <Content Include="Content\images\loading.gif" />
     <Content Include="Content\images\modules\missingDataGeneral%402x.png" />
     <Content Include="Content\images\modules\missingPayees%402x.png" />
+    <Content Include="Content\money.mp3" />
     <Content Include="Deposits.aspx" />
     <Content Include="DepositSchedule.aspx" />
     <Content Include="Exchanges.aspx" />

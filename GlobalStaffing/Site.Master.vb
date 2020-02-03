@@ -40,9 +40,9 @@ Public Class SiteMaster
                     Dim available As Decimal = SessionBasket.AvailableFunds
 
                     If total <> available Then
-                        Response.Write("<a class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>&nbsp;&nbsp;<span class='hdr_ttlcsh'>(" & FormatCurrency(total) & ")")
+                        Response.Write("<a data-amount=""" & total & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>&nbsp;&nbsp;<span class='hdr_ttlcsh'>(" & FormatCurrency(total) & ")")
                     Else
-                        Response.Write("<a class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>")
+                        Response.Write("<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>")
                     End If
                 End If
                 Response.End()
@@ -146,9 +146,9 @@ Public Class SiteMaster
                 Dim available As Decimal = SessionBasket.AvailableFunds
                 Dim availText As String
                 If total <> available Then
-                    availText = "<a class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>&nbsp;&nbsp;<span class='hdr_ttlcsh'>(" & FormatCurrency(total) & ")"
+                    availText = "<a data-amount=""" & total & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>&nbsp;&nbsp;<span class='hdr_ttlcsh'>(" & FormatCurrency(total) & ")"
                 Else
-                    availText = "<a class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>"
+                    availText = "<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>"
                 End If
 
                 Dim userPopup As String = "<div class='userSettingsPopup animated animated-fast fadeIn'>" &

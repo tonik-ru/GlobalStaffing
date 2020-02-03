@@ -1286,6 +1286,7 @@ function redirectStorage(url, key, val) {
     window.location.replace(url);
 }
 
+
 function refreshHeadAmount() {
     //&nbsp;&nbsp;<span class='hdr_ttlcsh'>($9,999.99)
     if (document.getElementById("WelcomeName")) {
@@ -1294,7 +1295,26 @@ function refreshHeadAmount() {
             url: window.location.pathname + "/?action=availbalance",
             data: "",
             success: function (data) {
+                var newAmount = 0;
+                if (data.match(/data-amount="(?<amount>\d+)/)) {
+                    newAmount = data.match(/data-amount="(?<amount>\d+)/)[1];
+                }
+
+                var prevAmount = 0;
+                var extData = document.querySelector(".span_hdr_funds");
+                if (extData != undefined && extData.innerHTML.match(/data-amount="(?<amount>\d+)/)) {
+                    prevAmount = extData.innerHTML.match(/data-amount="(?<amount>\d+)/)[1];
+                }
+
+                if (parseFloat(prevAmount) > 0 && parseFloat(newAmount) > parseFloat(prevAmount)) {
+                    let src = '/content/money.mp3';
+                    let audio = new Audio(src);
+                    audio.play();
+                }
+                prevAmount = newAmount
+
                 document.querySelectorAll(".span_hdr_funds").forEach(function (el) { el.innerHTML = data });
+
             },
             error: function (data) {
                 console.log(data)
