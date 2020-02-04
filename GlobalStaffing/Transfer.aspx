@@ -477,7 +477,11 @@
                         prevErFields.forEach((el) => {
                             el.classList.remove("error");
                         });
-                        show2fa();
+                        <%if pinExists Then%>
+                        show2fa("2fa-pin", "initiateTransfer()");
+                        <%else%>
+                        show2fa("2fa", "initiateTransfer()");
+                        <%end if%>
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -508,14 +512,13 @@
             }
         }
 
-        function show2fa() {
+        <%--function show2fa() {
             
             content = "<div class='editModuleBody widget text-center'>" +
                 "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
                 "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />" +
                 "<h2>Two-Factor Authentication</h2>" +
                 "<p>Please enter your token key.</p>" +
-                //"<img src='https://c8.alamy.com/comp/HYCD9M/brick-built-tall-chimney-connected-to-water-pumps-and-boilers-in-a-HYCD9M.jpg' style='height:1000px;' />" +
                 "<form name='frm2fa' id='frm2fa'>" +
                 "    <input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token...' value='' autocomplete='off'/>" +
                 <%if pinExists Then%> "<input type='text' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code...' value='' autocomplete='off'/>" + <%end If%>
@@ -560,7 +563,7 @@
                     }
                 });
             });
-        }
+        }--%>
 
         function initiateTransfer() {
             loading ? loading.classList.add("visible") : void 0;

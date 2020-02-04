@@ -1435,6 +1435,105 @@ function showAddressQR(address, displayname) {
     return false
 }
 
+/* AUTHENTIFICATION */
+function show2fa(type, script) {
+    var t = "2fa";
+    var text = "<h2>Two-Factor Authentication</h2><p>Please enter your token key.</p>";
+    var form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token...' value='' autocomplete='off'/>";
+    var r = "";
+    if (script && script != "") {
+        r = script;
+    }
+
+    if (type && type == "password") {
+        t = "password";
+        text = "<h2>Password Required</h2><p>Please enter your password.</p>";
+        form = "<input type='text' id='txtPass' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Password' value='' autocomplete='off'/>";
+    } else if (type && type == "pin") {
+        t = "pin";
+        text = "<h2>Pin Required</h2><p>Please enter your PIN code.</p>";
+        form = "<input type='text' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
+    } else if (type && type == "2fa-pin") {
+        t = "2fa-pin";
+        text = "<h2>Authentication Needed</h2><p>Please enter your two-Factor authentication token and your PIN code.</p>";
+        form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+            "<input type='text' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
+    }
+
+    content = "<div class='editModuleBody widget text-center'>" +
+        "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
+        "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />" +
+        text + 
+        "<form name='frm2fa' id='frm2fa'>" +
+        form +
+        "</form>" +
+        "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick=\"authonticate(\'" + t + "\', \'" + r +"\')\" class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+
+    overlayBox.setup({
+        content: content,
+        width: 350,
+        customclass: "payBill_confirm",
+        title: "",
+        modal: true,
+        hideX: true,
+        mobileSleek: true,
+        onOpen: function () {
+            if (t == "2fa") {
+                document.getElementById("txtCode").focus();
+            } else if (t == "password") {
+                document.getElementById("txtPass").focus();
+            } else if (t == "txtPin") {
+                document.getElementById("txtPass").focus();
+            } else if (t == "2fa-pin") {
+                document.getElementById("txtCode").focus();
+            }
+        }
+    });
+}
+
+function authonticate(type, script) {
+    var t = "2fa";
+    if (type && type != "") {
+        t = type;
+    }
+    var r = "";
+    if (script && script != "") {
+        r = script;
+    }
+    loading ? loading.classList.add("visible") : void 0;
+    head.ready(["jquery"], function () {
+        $.ajax({
+            type: "POST",
+            url: window.location.pathname + "?action=" + t,
+            data: $(document.forms['frm2fa']).serialize(),
+            success: function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                if (r != "") {
+                    eval(r);
+                }
+            },
+            error: function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                if (data.responseText == "Invalid Code") {
+                    if (t == "2fa") {
+                        document.getElementById("txtCode").classList.add("error");
+                    } else if (t == "password") {
+                        document.getElementById("txtPass").classList.add("error");
+                    } else if (t == "txtPin") {
+                        document.getElementById("txtPin").classList.add("error");
+                    } else if (t == "2fa-pin") {
+                        document.getElementById("txtCode").classList.add("error");
+                        document.getElementById("txtPin").classList.add("error");
+                    }
+                } else {
+                    var errorData = JSON.parse(data.responseText);
+                    ajaxErrorMulti(errorData, true);
+                }
+            }
+        });
+    });
+}
+
 function selectAll() {
     document.execCommand("selectall", null, false);
 }
