@@ -132,6 +132,7 @@
     <Compile Include="CommonHandlers\GasPriceHandler.vb" />
     <Compile Include="CustomerHandlers\HandlerBase.vb" />
     <Compile Include="CustomerHandlers\IncomingTransactionHandler.vb" />
+    <Compile Include="DTO\InvestBalance.vb" />
     <Compile Include="DTO\InvestTransaction.vb" />
     <Compile Include="DTO\IntermediateProfile.vb" />
     <Compile Include="DTO\IntermediateTransaction.vb" />

@@ -6,14 +6,11 @@ Imports GlobalStaffingService
 <WorkingPeriod(900.0)>
 Public Class InterestWalletHandler
     Inherits HandlerBase
-    'Private Accounts As List(Of InterestAccount)
-    'Private Markets As List(Of InterestMarket)
+
+    Private Shared lastUpdated As New Dictionary(Of Integer, Date)
 
     Protected Overrides Async Function RunAsync() As Task
         Dim currentTransaction As InvestTransaction = Nothing
-        'Dim DS = Await GlobalStaffing.SessionBasket.GetInterestAccountsAsync(CustomerID).ConfigureAwait(False)
-        'Markets = DS.Tables(1).Select().Select(Function(R) New InterestMarket(R)).ToList
-        'Accounts = DS.Tables(0).Select().Select(Function(R) New InterestAccount(R)).ToList
 
         Try
             If StartDate > Now Then Return
@@ -51,6 +48,29 @@ Public Class InterestWalletHandler
                 Await ProcessTransaction(currentTransaction, A).ConfigureAwait(False)
             Next
 
+        Catch ex As Exception
+            Logger.Log("InterestWalletHandler.RunAsync", ex)
+        End Try
+        Try
+            Dim udt As DateTime
+            If Not lastUpdated.TryGetValue(CustomerID, udt) OrElse (udt < Today AndAlso Now.Hour >= 5) Then
+                Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestBalances", New SqlParameter() {New SqlParameter("@customerID", CustomerID)})
+                Dim Accounts = DT.Select.Select(Function(x) New InvestBalance(x)).ToList
+                For Each W In Wallets.Where(Function(x) x.typeID = GlobalStaffing.eAccountType.InterestWalet)
+                    If Not String.IsNullOrEmpty(W.App.InvestAccessKey) AndAlso Not String.IsNullOrEmpty(W.App.InvestAccountID) Then
+                        Dim acc = Accounts.FirstOrDefault(Function(x) x.id = W.ID)
+                        If acc Is Nothing Then
+                            acc = New InvestBalance() With {.accountID = W.ID, .id = -1, .updateDate = Today.AddDays(-1)}
+                            Accounts.Add(acc)
+                        End If
+                        Select Case W.App.InvestTypeID
+                            Case 1
+                                Await UpdateBalanceCoinLoan(W, acc).ConfigureAwait(False)
+                        End Select
+                    End If
+                Next
+                lastUpdated(CustomerID) = Now
+            End If
         Catch ex As Exception
             Logger.Log("InterestWalletHandler.RunAsync", ex)
         End Try
@@ -255,7 +275,55 @@ Public Class InterestWalletHandler
         If accList?.results.Count > 0 Then
             Return accList.results(0).id
         End If
-        Return Await api.CreateAccount(CustomerID.ToString(), coinCode).ConfigureAwait(False)
+        Dim accID = Await api.CreateAccount(CustomerID.ToString(), coinCode).ConfigureAwait(False)
+        If Not String.IsNullOrEmpty(accID) Then
+            Dim pList As New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@id", A.ID))
+            pList.Add(New SqlParameter("@customerID", CustomerID))
+            pList.Add(New SqlParameter("@investAccountID", accID))
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pList.ToArray).ConfigureAwait(False)
+        End If
+        Return accID
+    End Function
+
+    Private Async Function UpdateBalanceCoinLoan(W As CustomerAccount, A As InvestBalance) As Task
+        Dim api = New CoinLoanApi.ApiClient(W.App.InvestAccessKey, W.App.InvestSecretKey, W.App.InvestUsername, W.App.InvestPassword)
+        Dim acc = Await api.GetAccount(W.App.InvestAccountID).ConfigureAwait(False)
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@id", A.id))
+        pList.Add(New SqlParameter("@accountID", W.ID))
+        A.balance = acc.balance
+        pList.Add(New SqlParameter("@balance", A.balance))
+        A.customerID = CustomerID
+        pList.Add(New SqlParameter("@customerID", CustomerID))
+        If A.updateDate < Today Then
+            A.pendingAccrual += A.dailyAccrual
+            pList.Add(New SqlParameter("@pendingAccrual", A.pendingAccrual))
+        End If
+        If A.marketAccrued <> acc.total_accrued Then
+            A.lastAccrualDt = Today
+            pList.Add(New SqlParameter("@lastAccrualDt", A.lastAccrualDt))
+            A.accrued += A.pendingAccrual
+            pList.Add(New SqlParameter("@accrued", A.accrued))
+            A.pendingAccrual = 0
+        End If
+        A.marketAccrued = acc.total_accrued
+        pList.Add(New SqlParameter("@marketAccrued", A.marketAccrued))
+        A.marketDailyAccrual = acc.daily_accrual
+        pList.Add(New SqlParameter("@marketDailyAccrual", A.marketDailyAccrual))
+        A.marketPendingAccrual = acc.pending_accrual
+        pList.Add(New SqlParameter("@marketPendingAccrual", A.marketPendingAccrual))
+        A.nextPayoutDt = acc.next_payout_date
+        pList.Add(New SqlParameter("@nextPayoutDt", A.nextPayoutDt))
+        'TODO calculate daily accrual
+        A.dailyAccrual = A.balance * W.investAPR / 36600D ' daily percent
+        If A.dailyAccrual > A.marketDailyAccrual Then A.dailyAccrual = A.marketDailyAccrual
+        pList.Add(New SqlParameter("@dailyAccrual", A.dailyAccrual))
+
+        Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "", pList.ToArray).ConfigureAwait(False)
+        If dt.Rows.Count > 0 Then
+            A.id = CInt(dt.Rows(0)("id"))
+        End If
     End Function
 #End Region
 
