@@ -163,7 +163,7 @@ td > span.muted.smaller { display: inline-block; background: #efefef; color: #52
 .nowrap { white-space: nowrap; }
 
 .border-round { border-radius:50px;}
-input.fancy, input.form-control.fancy { padding: 13px; height: 50px; font-size: 17px; font-weight: 600; width: auto; line-height: 16px; border: none; box-shadow: 0 7px 18px rgba(11,41,75,0.16); color: black; }
+input.fancy, input.form-control.fancy { padding: 13px; height: 50px; font-size: 17px; font-weight: 600; width: auto; line-height: 16px; border: none; box-shadow: 0 8px 14px -7px rgba(11,41,75,0.16); border: 1px solid #e8e8e8; color: black; }
 
 input.match_context_dd, input.form-control.match_context_dd { padding: 10px 25px 10px 25px; border: 1px solid #ced4da; width: 100%; background: white; border-radius: 5px; font-size: 14px; line-height: 23px; height: 45px; }
 
@@ -305,7 +305,7 @@ input.copied:focus { outline: none !important; }
 /*grid*/
 .grid_regular { background: white; margin-bottom: 40px; display: table; width: 100%; }
 .grid_regular h2 { padding: 20px; }
-.grid_regular table { width: 100%; font-size: 14px; margin-bottom: 40px; }
+.grid_regular table { width: 100%; font-size: 14px; margin-bottom: 0; }
 .grid_regular table th { padding: 15px 8px; background: #F5F5F5; color: #13171E; }
 .grid_regular table th:first-of-type { padding-left: 20px; }
 .grid_regular table th:last-of-type { padding-right: 20px; width:60px; }
@@ -806,7 +806,7 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 
 /* transactions*/
 .scheduleBoxWrp { max-width: 700px; }
-.trans_results { margin: 20px 0; }
+.trans_results { margin: 20px 0 0 0; }
 .trans_results.wSearch {margin-top:0;}
 .trans_acBtn { margin: 10px 0; }
 .trans_resultsHead { padding: 20px 20px 0 20px; display: table; margin-bottom: 20px; width: 100%; }
@@ -1141,9 +1141,9 @@ table.Institution tr:hover { background: #f9f9f9; }
 .inrPop .OverlayBox { position: static; }
 .OverlayBox .innerPopup { position: absolute; flex-direction: column; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 101; display: none; border-radius: 5px; padding: 30px; box-shadow: 0 10px 18px -9px rgba(16, 27, 53, 0.15); }
 .inr_pop_title { display: block; width: 100%; text-align: center; padding: 0 80px 20px; font-weight: 600; font-size: 19px; line-height: 18px; color: black; }
-.inr_pop_content { display: block; width: 100%; font-size: 13px; overflow: auto; -webkit-overflow-scrolling: touch; line-height: 21px; color: black; overflow-x: hidden; }
+.inr_pop_content { display: block; width: 100%; flex:1; font-size: 13px; overflow: auto; -webkit-overflow-scrolling: touch; line-height: 21px; color: black; overflow-x: hidden; }
 
-.OverlayBox.animHeight { transition:all 0.2s ease; min-height:300px;}
+.OverlayBox.animHeight { transition: all 0.2s ease; min-height: 300px; }
 /* gift cards*/
 .gcListRow { padding-top: 10px; }
 

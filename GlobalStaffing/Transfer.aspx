@@ -641,8 +641,8 @@
                 traBottom.classList.remove("d-none");
 
                 if (freq != 0) {
-                    document.getElementById("MainContent_cboPayDate").setAttribute("disabled", "disabled");
-                    document.getElementById("MainContent_cboPayTime").setAttribute("disabled", "disabled");
+                    //document.getElementById("MainContent_cboPayDate").setAttribute("disabled", "disabled");
+                    //document.getElementById("MainContent_cboPayTime").setAttribute("disabled", "disabled");
                     document.getElementById("MainContent_txtInvoice").setAttribute("disabled", "disabled");
                     document.getElementById("MainContent_txtDate").setAttribute("disabled", "disabled");
                     document.getElementById("MainContent_txtReference").setAttribute("disabled", "disabled");

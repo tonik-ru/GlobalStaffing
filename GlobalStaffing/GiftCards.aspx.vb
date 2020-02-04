@@ -315,6 +315,7 @@ Public Class GiftCards
     Private Function Manage() As String
         Dim html As New StringBuilder
         html.Append(
+            "<div class='grid_regular borderRadius shadow-normal'>" &
             "    <Table id='profilesTable' Class=""cell-valignMiddle"">" &
             "        <thead>" &
             "            <th>Name</th>" &
@@ -324,7 +325,8 @@ Public Class GiftCards
             "            <th style='display:none'>Wallet</th>" &
             "            <th Class=""action""></th>" &
             "        </thead>" &
-            "        <tbody>")
+            "        <tbody>" &
+            "</div>")
         Dim DT As DataTable = SessionBasket.Profiles
         For Each R As DataRow In DT.Select("destinationWallet like 'card:%'", "active desc,  name")
             html.Append(BuildProfileRow(R, True))

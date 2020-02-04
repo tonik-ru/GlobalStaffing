@@ -57,7 +57,9 @@ Public Class Schedule
                     "        </thead>" &
                     "        <tbody>")
                 Dim DT As DataTable = SessionBasket.Schedules
+                Dim count As Integer = 0
                 For Each R As DataRow In DT.Rows
+                    count += 1
                     html.Append(BuildGridRow(R, True))
                 Next
 
@@ -65,7 +67,11 @@ Public Class Schedule
                     "        </tbody>" &
                     "    </table>")
 
-                phList.Controls.Add(New LiteralControl(html.ToString))
+                If count > 0 Then
+                    phList.Controls.Add(New LiteralControl(html.ToString))
+                Else
+                    noSchPMsg.Visible = True
+                End If
             End If
         Catch ex As Exception
             Master.ShowSystemError(ex)

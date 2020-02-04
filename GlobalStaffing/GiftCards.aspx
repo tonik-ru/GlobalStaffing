@@ -10,7 +10,7 @@
                 <a class="switch_tab active" data-id="new">Create a Card</a>
                 <a class="switch_tab" data-id="sw_active" onclick="searchCards(1)">Active Cards</a>
                 <a class="switch_tab" data-id="sw_used" onclick="searchCards(2)">Used Cards</a>
-                <a class="switch_tab" data-id="sw_maange" onclick="searchCards(3)">Manage</a>
+                <a class="switch_tab" data-id="sw_maange" onclick="searchCards(3)">Advanced Settings</a>
             </div>
         </div>
     </div>

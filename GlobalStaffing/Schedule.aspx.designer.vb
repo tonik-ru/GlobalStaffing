@@ -21,4 +21,13 @@ Partial Public Class Schedule
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents phList As Global.System.Web.UI.WebControls.PlaceHolder
+    
+    '''<summary>
+    '''noSchPMsg control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents noSchPMsg As Global.System.Web.UI.HtmlControls.HtmlGenericControl
 End Class

@@ -48,7 +48,7 @@
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn">
                                 <h2>Wallets</h2>
-                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 600);" data-title="Add Wallet" data-load="accountsEditProp()" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet</a>
+                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 600, '', 'Add Wallet');" data-title="Add Wallet" data-load="accountsEditProp()" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet</a>
                             </div>
                             <div class="recSearchWrp" id="noWalletsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
@@ -68,7 +68,7 @@
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn">
                                 <h2>Apps</h2>
-                                <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 600);" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add App</a>
+                                <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 600, '', 'Add App');" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add App</a>
                             </div>
                             <div class="recSearchWrp" id="noAppsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
@@ -307,28 +307,65 @@
             document.getElementById("txtSecretKey").value = '< NEW >';
         }
         function markExistingWallet(box) {
-            var val = prompt("Enter Private Key");
-            if (val == null || val == '')
-                return false
+
+            overlayBoxInnerPopup("<p class='text-center'>Please enter a private key of a wallet you would like to import.</p> <input id='importWKey' class='form-control fancy text-center mt-4 mb-4' style='width:100%;' placeholder='Private key' />" + "<div class='profileNewBankAction'><button id='lnkSave' class='btn btn-primary round btn-wide' onclick='importWKey()'>Done</button></div>", "Private Key", false, 185, true);
 
 
-            head.ready(["jquery"], function () {
-                if (val != "") {
-                    $.ajax({
-                        type: "POST",
-                        url: window.location.pathname + "?action=getWallet&key=" + val,
-                        data: null,
-                        success: function (data) {
-                            document.getElementById("cboBank").value = data;
-                            document.getElementById("txtSecretKey").value = val;
-                        }, error: function (data) {
-                            alert('Error retrieving wallet address');
-                        }
-                    });
-                }
-            });
-            document.getElementById("cboBank").setAttribute("readonly", "readonly");
-            document.getElementById("txtSecretKey").setAttribute("readonly", "readonly");
+            //var val = prompt("Enter Private Key");
+            //if (val == null || val == '')
+            //    return false
+
+
+            //head.ready(["jquery"], function () {
+            //    if (val != "") {
+            //        $.ajax({
+            //            type: "POST",
+            //            url: window.location.pathname + "?action=getWallet&key=" + val,
+            //            data: null,
+            //            success: function (data) {
+            //                document.getElementById("cboBank").value = data;
+            //                document.getElementById("txtSecretKey").value = val;
+            //            }, error: function (data) {
+            //                alert('Error retrieving wallet address');
+            //            }
+            //        });
+            //    }
+            //});
+            //document.getElementById("cboBank").setAttribute("readonly", "readonly");
+            //document.getElementById("txtSecretKey").setAttribute("readonly", "readonly");
+        }
+
+        function importWKey() {
+            var keyi = document.getElementById("importWKey");
+            var key = "";
+            if (keyi.value == "") {
+                keyi.classList.add("error");
+            } else {
+                keyi.classList.remove("error");
+                key = keyi.value;
+
+                loading ? loading.classList.add("visible") : void 0;
+                overlayBoxInnerPopupClose();
+                head.ready(["jquery"], function () {
+                    if (key != "") {
+                        $.ajax({
+                            type: "POST",
+                            url: window.location.pathname + "?action=getWallet&key=" + key,
+                            data: null,
+                            success: function (data) {
+                                loading ? loading.classList.remove("visible") : void 0;
+                                document.getElementById("cboBank").value = data;
+                                document.getElementById("txtSecretKey").value = key;
+                            }, error: function (data) {
+                                loading ? loading.classList.remove("visible") : void 0;
+                                ajaxErrorSingle("Error retrieving wallet address");
+                            }
+                        });
+                    }
+                });
+                document.getElementById("cboBank").setAttribute("readonly", "readonly");
+                document.getElementById("txtSecretKey").setAttribute("readonly", "readonly");
+            }
         }
 
         function walletEdit(x, id) {

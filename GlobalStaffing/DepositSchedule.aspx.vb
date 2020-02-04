@@ -326,10 +326,10 @@ Public Class DepositSchedule
                     "            <th Class=""d-none d-sm-table-cell"">From</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">To</th>" &
                     "            <th Class=""text-center d-none d-sm-table-cell"">Processed</th>" &
-                    "            <th Class=""text-center d-none d-sm-table-cell"">Min Balance</th>" &
+                    "            <th Class=""text-center d-none d-sm-table-cell nowrap"">Min Balance</th>" &
                     "            <th Class=""text-center d-none d-sm-table-cell"">Amount</th>" &
                     "            <th Class=""text-center d-none d-sm-table-cell"">Frequency</th>" &
-                    "            <th Class=""text-center d-none d-sm-table-cell"">Bank Balance</th>" &
+                    "            <th Class=""text-center d-none d-sm-table-cell nowrap"">Bank Balance</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")
@@ -482,7 +482,6 @@ Public Class DepositSchedule
                 "                <td class=""text-center d-none d-lg-table-cell"">" & If(R("transferAmount").ToString <> "", FormatCurrency(R("transferAmount")), "any") & "</td>" &
                 "                <td Class=""text-center d-none d-lg-table-cell"">" & R("frequency") & " days</td>" &
                 "                <td Class=""text-center d-none d-sm-table-cell"">" & lastCheck & "</td>" &
-                "                <td Class=""text-center d-none d-lg-table-cell"">--</td>" &
                 "                <td Class=""action"">" &
                 "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                         <div class='gs_cmw animated fadeIn animated-fast'>

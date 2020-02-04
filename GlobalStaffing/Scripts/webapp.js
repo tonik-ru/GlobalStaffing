@@ -302,6 +302,7 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
                             overlayBoxClose();
                         }
                     }
+                    qTipLoad();
                 },
                 error: function (data) {
                     if (popup && popup.querySelector(".loadingAnimation")) {
@@ -439,12 +440,24 @@ function gridToggleRow(x) {
     }
 }
 
-function overlayBoxInnerPopup(text, title, hideClose, minHeight) {
+function overlayBoxInnerPopup(text, title, hideClose, minHeight, hideOriginal) {
+    /* run before / clear */
+    $(".qtip").hide();
+
     var o = $(".OverlayBox");
     var boxC = o.find(".innerPopup").length;
     var box = "";
     var noTitle = "noTitle";
+    var hideO = false
+    if (hideOriginal && hideOriginal == true) {
+        hideO = true
+    }
 
+    if (hideO) {
+        $(".OverlayBox").contents().wrapAll("<div class='tempHide d-none'></div>");
+        overlayBox.resize();
+        overlayBox.setsize();
+    }
 
     if (minHeight != undefined && minHeight != "" && minHeight > 0) {
         o.addClass("animHeight");
@@ -461,6 +474,9 @@ function overlayBoxInnerPopup(text, title, hideClose, minHeight) {
         o.prepend("<div class='innerPopup animated animated-medium slideInLeft'></div>");
     }
     o.closest(".OverlayBoxWrapper").addClass("inrPop");
+    if (hideO) {
+        o.closest(".OverlayBoxWrapper").addClass("hideOrig");
+    }
     box = o.find(".innerPopup");
     box.html("");
     if (title != undefined && title != null && title != "") {
@@ -480,15 +496,21 @@ function overlayBoxInnerPopup(text, title, hideClose, minHeight) {
 }
 
 function overlayBoxInnerPopupClose() {
+    if ($(".tempHide").length > 0) {
+        $(".tempHide").contents().unwrap();
+        overlayBox.resize();
+        overlayBox.setsize();
+    }
+
     var o = $(".OverlayBox");
     var cardInstBox = $(".innerPopup");
     cardInstBox.removeClass("slideInLeft");
     cardInstBox.addClass("slideOutLeft");
-
     o.css({ "minHeight": "" });
 
+
     setTimeout(function () {
-        o.addClass("animHeight");
+        o.removeClass("animHeight");
         overlayBox.setsize();
     }, 250);
 
@@ -496,8 +518,9 @@ function overlayBoxInnerPopupClose() {
         cardInstBox.removeClass("slideOutLeft");
         cardInstBox.addClass("slideInLeft");
         cardInstBox.removeClass("d-flex");
-        $(".OverlayBoxWrapper").removeClass("inrPop");
-    }, 900);
+        cardInstBox.remove();
+        $(".OverlayBoxWrapper").removeClass("inrPop hideOrig");
+    }, 700);
 }
 
 function ajaxErrorSingle(data, scroll) {
@@ -1279,25 +1302,27 @@ function refreshHeadAmount() {
 }
 
 function qTipLoad() {
-    head.ready(["qtip"], function () {
-        $('[data-tooltip!=""]').qtip({ // Grab all elements with a non-blank data-tooltip attr.
-            content: {
-                attr: 'data-tooltip' // Tell qTip2 to look inside this attr for its content
-            },
-            position: {
-                my: 'bottom center',  // Position my top left...
-                at: 'top center', // at the bottom right of...
-                viewport: $(window)
-            },
-            style: {
-                classes: 'qtip-bootstrap'
-            },
-            hide: {
-                fixed: true,
-                delay: 300
-            }
+    if (!isMobile) {
+        head.ready(["qtip"], function () {
+            $('[data-tooltip!=""]').qtip({ // Grab all elements with a non-blank data-tooltip attr.
+                content: {
+                    attr: 'data-tooltip' // Tell qTip2 to look inside this attr for its content
+                },
+                position: {
+                    my: 'bottom center',  // Position my top left...
+                    at: 'top center', // at the bottom right of...
+                    viewport: $(window)
+                },
+                style: {
+                    classes: 'qtip-bootstrap'
+                },
+                hide: {
+                    fixed: true,
+                    delay: 100
+                }
+            });
         });
-    });
+    }
 }
 
 
