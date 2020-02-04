@@ -185,6 +185,8 @@ Public Class Visitor
                         Dim address As String
                         If rr("Address").ToString = "" AndAlso Val(rr("plaidID").ToString) > 0 Then
                             address = "plaid" & Val(rr("plaidID").ToString)
+                        ElseIf rr("Address").ToString = "" AndAlso Val(rr("exchangeID").ToString) > 0 Then
+                            address = "exchange" & Val(rr("appID").ToString)
                         Else
                             address = rr("Address").ToString
                         End If
@@ -214,6 +216,8 @@ Public Class Visitor
                 User = New User() With {
                     .ID = uR.Item("id"),
                     .Username = uR.Item("Username").ToString,
+                    .Password = uR.Item("Password").ToString,
+                    .pin = uR.Item("pin").ToString,
                     .TwoFactorKeyID = uR.Item("twoFactorKeyID").ToString,
                     .Fname = uR.Item("fname").ToString,
                     .Lname = uR.Item("lname").ToString,

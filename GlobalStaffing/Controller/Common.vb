@@ -331,10 +331,19 @@ Public Class Common
         End If
     End Function
 
-    Public Shared Function DateText(Dt As DateTime, Optional ShowTime As Boolean = True) As String
+    Public Shared Function DateText(Dt As DateTime, Optional ShowTime As Integer = 0) As String
         If Dt > Today AndAlso Dt < Today.AddDays(1) Then
-            If ShowTime Then
+            If ShowTime = 1 Then 'absoulte
                 Return "Today at " & Dt.ToShortTimeString
+            ElseIf ShowTime = 2 Then 'range
+                Dim range As TimeSpan = Dt.Subtract(Today)
+                If range.TotalHours > 2 Then
+                    Return "Today in " & range.TotalHours & " hrs"
+                ElseIf range.TotalHours > 0 Then
+                    Return "Today in " & range.TotalHours & " hrs " & range.TotalMinutes - (range.TotalHours * 60) & " min"
+                Else
+                    Return "Today in " & range.TotalMinutes & " min"
+                End If
             Else
                 Return "Today"
             End If
@@ -349,8 +358,17 @@ Public Class Common
         ElseIf Dt >= Today.AddDays(2) Then
             Return "In " & CInt(Dt.Subtract(Today).TotalDays) & " days"
         ElseIf Dt >= Today.AddDays(1) Then
-            If ShowTime Then
+            If ShowTime = 1 Then 'absoulte
                 Return "Tomorrow at " & Dt.ToShortTimeString
+            ElseIf ShowTime = 2 Then 'range
+                Dim range As TimeSpan = Dt.Subtract(Today)
+                If range.TotalHours > 2 Then
+                    Return "Tomorrow in " & range.TotalHours & " hrs"
+                ElseIf range.TotalHours > 0 Then
+                    Return "Tomorrow in " & range.TotalHours & " hrs " & range.TotalMinutes - (range.TotalHours * 60) & " min"
+                Else
+                    Return "Tomorrow in " & range.TotalMinutes & " min"
+                End If
             Else
                 Return "Tomorrow"
             End If

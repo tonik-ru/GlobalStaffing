@@ -516,6 +516,10 @@ Public Class GiftCards
         End If
 
         For Each R As DataRow In DT.Rows
+            If Common.ConvertInteger(R("confirmStatus")) = 3 AndAlso CDate(R("createDate")).AddDays(14) < Today Then 'ignore old cancelled cards
+                Continue For
+            End If
+
             Dim status As String
             Dim markCard As String = "<div class='gsContextMenu p-a l-r' onclick='gsContextMenu(this,event)'><div class='gs_cmw animated fadeIn animated-fast'>"
             Dim card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = R("toWallet").ToString.Replace("card:", ""))
@@ -584,7 +588,7 @@ Public Class GiftCards
                         status = "<span class='usrGC_stat confirmed'>Complete</span>"
                     End If
                 End If
-            ElseIf Common.ConvertInteger(R("confirmStatus")) = 3 Then 'complete
+            ElseIf Common.ConvertInteger(R("confirmStatus")) = 3 Then 'cancelled
                 status = "<span class='usrGC_stat archived'>Cancelled</span>"
                 archived = "archived"
             End If

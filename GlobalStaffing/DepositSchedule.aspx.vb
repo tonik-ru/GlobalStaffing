@@ -325,12 +325,11 @@ Public Class DepositSchedule
                     "            <th>Company</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">From</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">To</th>" &
-                    "            <th Class=""text-center d-none d-sm-table-cell"">Last Run</th>" &
+                    "            <th Class=""text-center d-none d-sm-table-cell"">Processed</th>" &
                     "            <th Class=""text-center d-none d-sm-table-cell"">Min Balance</th>" &
                     "            <th Class=""text-center d-none d-sm-table-cell"">Amount</th>" &
                     "            <th Class=""text-center d-none d-sm-table-cell"">Frequency</th>" &
-                    "            <th Class=""text-center d-none d-sm-table-cell"">Balance Check</th>" &
-                    "            <th Class=""text-center d-none d-sm-table-cell"">Last Balance</th>" &
+                    "            <th Class=""text-center d-none d-sm-table-cell"">Bank Balance</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")
@@ -418,7 +417,7 @@ Public Class DepositSchedule
         End Select
 
         Return _
-            If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
+            If(IncludeRow, "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='nowrap'>" & CDate(R("createDate")).ToShortDateString & "</td>" &
             "                <td class='nowrap'>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>" & R("bankName") & "</td>" &
@@ -437,7 +436,11 @@ Public Class DepositSchedule
             lastRun = "--"
         End If
         If R("lastCheck").ToString <> "" Then
-            lastCheck = CDate(R("lastCheck")).ToShortDateString
+            If R("fromBankBalance").ToString <> "" Then
+                lastCheck = FormatCurrency(R("fromBankBalance")) & "<br/><span class='muted'>" & CDate(R("lastCheck")).ToShortDateString & "</span>"
+            Else
+                lastCheck = "--"
+            End If
         Else
             lastCheck = "--"
         End If
@@ -456,7 +459,6 @@ Public Class DepositSchedule
                 "                <td class=""text-center d-none d-sm-table-cell"">" & If(R("transferAmount").ToString <> "", FormatCurrency(R("transferAmount")), "any") & "</td>" &
                 "                <td Class=""text-center d-none d-sm-table-cell"">" & R("frequency") & " days</td>" &
                 "                <td Class=""text-center d-none d-sm-table-cell"">" & lastCheck & "</td>" &
-                "                <td Class=""text-center d-none d-sm-table-cell"">" & If(R("fromBankBalance") Is DBNull.Value, "--", FormatCurrency(R("fromBankBalance"))) & "</td>" &
                 "                <td Class=""action"">" &
                 "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                         <div class='gs_cmw animated fadeIn animated-fast'>

@@ -77,6 +77,60 @@ Partial Public Class Settings
     Protected WithEvents lnkSecurity As Global.System.Web.UI.HtmlControls.HtmlAnchor
     
     '''<summary>
+    '''txtPassOld control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtPassOld As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtPassNew control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtPassNew As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtPassConfirm control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtPassConfirm As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtPinOld control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtPinOld As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtPinNew control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtPinNew As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtPinConfirm control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtPinConfirm As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''txtBillToHTML control.
     '''</summary>
     '''<remarks>

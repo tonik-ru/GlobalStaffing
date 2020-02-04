@@ -491,8 +491,8 @@ Public Class Accounts
             'html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkInvest' onChange='walletAutoEarn()' name='chkInvest' value='1'" & If(W.AutoInvest, " checked='checked' ", "") & "/><label for='chkInvest'></label></div>")
             html.Append("   <select id='cboInterest' name='cboInterest' class='form-control' onchange='walletAutoEarn()'>")
             html.Append("       <option value ='' disabled " & If(W.ID = -1, " selected ", "") & ">Earn interest?</option>")
-            html.Append("       <option value ='0'" & If(W.ID > 0 AndAlso W.AutoInvest, " selected ", "") & ">No</option>")
-            html.Append("       <option value ='1'" & If(W.ID > 0 AndAlso Not W.AutoInvest, " selected ", "") & ">Yes</option></select>")
+            html.Append("       <option value ='0'" & If(W.ID > 0 AndAlso Not W.AutoInvest, " selected ", "") & ">No</option>")
+            html.Append("       <option value ='1'" & If(W.ID > 0 AndAlso W.AutoInvest, " selected ", "") & ">Yes</option></select>")
             html.Append("   <span class='w_editAutoInvest infoEditRowTxt fl cn'>* In Accordance With <a href='javascript:void(0)' onclick='walletAutoEarn(true)'>Terms Of Contract</a></span>")
             html.Append("</div></div>")
         End If

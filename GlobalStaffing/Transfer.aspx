@@ -1,7 +1,5 @@
 ﻿<%@ Page Title="Transfer" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Transfer.aspx.vb" Inherits="GlobalStaffing.Transfer" %>
-
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-
     <div class="container page_main">
         <div class="content_title m2 ns">
             <h2 class="fl cl"><%=Me.Title %></h2>
@@ -22,7 +20,7 @@
                             <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
                             <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search...">
                         </div>
-                        <%If screenMode = "bill" Then%>
+                        <%If Me.screenMode = "bill" Then%>
                         <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary wire btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg> Add a Payee</a>
                         <%else%>
                         <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary wire btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg> Add a Withdrawal</a>
@@ -108,11 +106,11 @@
                                     <table class="lpiWrp">
                                         <tr>
                                             <td>Last Paid Date: </span><asp:Label ID="lblLastPaidDate" runat="server" Text="n/a" CssClass="lblLastPaidDate lpiamt"></asp:Label></td>
-                                            <td>Transfer Type: </span><asp:Label ID="lblProfileType" runat="server" Text="n/a" CssClass="lpiamt"></asp:Label></td>
+                                            <td>Anonymous: </span><asp:Label ID="lblIntermediate" runat="server" CssClass="lpiamt" Text="n/a"></asp:Label></td>
                                         </tr>
                                         <tr>
                                             <td>Last Paid Amount: </span><asp:Label ID="lblLastPaidAmount" runat="server" CssClass="lpiamt" Text="n/a"></asp:Label></td>
-                                            <td>Special Transfer: </span><asp:Label ID="lblIntermediate" runat="server" CssClass="lpiamt" Text="n/a"></asp:Label></td>
+                                            <td><!--Transfer Type:</span><asp:Label ID="lblProfileType" runat="server" Text="n/a" CssClass="lpiamt"></asp:Label> --></td>
                                         </tr>
                                     </table>
                                 </div>
@@ -511,6 +509,7 @@
         }
 
         function show2fa() {
+            
             content = "<div class='editModuleBody widget text-center'>" +
                 "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
                 "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />" +
@@ -518,7 +517,8 @@
                 "<p>Please enter your token key.</p>" +
                 //"<img src='https://c8.alamy.com/comp/HYCD9M/brick-built-tall-chimney-connected-to-water-pumps-and-boilers-in-a-HYCD9M.jpg' style='height:1000px;' />" +
                 "<form name='frm2fa' id='frm2fa'>" +
-                    "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token...' value=''/>" +
+                "    <input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token...' value='' autocomplete='off'/>" +
+                <%if pinExists Then%> "<input type='text' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code...' value='' autocomplete='off'/>" + <%end If%>
                 "</form>" +
                   "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='authonticate2fa()' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
 

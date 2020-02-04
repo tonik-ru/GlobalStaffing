@@ -33,6 +33,26 @@
             __doPostBack('<%= updUsers.ClientID  %>', '');
         }
 
+        function resetPssword() {
+            if (document.getElementById("divError"))
+                document.getElementById("divError").innerHTML = '';
+            document.getElementById("<%=hAction.ClientID %>").value = "password";
+            __doPostBack('<%= updUsers.ClientID  %>', '');
+        }
+        function resetPin() {
+            if (document.getElementById("divError"))
+                document.getElementById("divError").innerHTML = '';
+            document.getElementById("<%=hAction.ClientID %>").value = "pin";
+            __doPostBack('<%= updUsers.ClientID  %>', '');
+        }
+        function reset2fa() {
+            if (document.getElementById("divError"))
+                document.getElementById("divError").innerHTML = '';
+            document.getElementById("<%=hAction.ClientID %>").value = "2fa";
+            __doPostBack('<%= updUsers.ClientID  %>', '');
+        }
+        
+
         var prm = Sys.WebForms.PageRequestManager.getInstance();
         prm.add_endRequest(function (s, e) {
             console.log(document.getElementById("<%=hRedirect.ClientID %>").value);
@@ -59,7 +79,8 @@
                     <h2><%: Title %></h2>
                 </div>
                 <div class="switch_tabs">
-                    <a class="switch_tab active" data-id="qb">QuickBooks</a>
+                    <a class="switch_tab active" data-id="personal">Personal</a>
+                    <a class="switch_tab" data-id="qb">QuickBooks</a>
                     <a class="switch_tab" data-id="cus" id="lnkCustomer" runat="server">Customer</a>
                     <a class="switch_tab" data-id="sec" id="lnkSecurity" runat="server">Security</a>
                 </div>
@@ -69,7 +90,51 @@
         <div class="container page_main">
             <div class="switch_tabs_component">
                 <div class="switch_tabs_content">
-                    <div id="qb" class="switch_tab_box active">
+                    <div id="personal" class="switch_tab_box active">
+                        <div class="form_regular fl cb borderRadius shadow-normal">
+                            <h5 class="mb-4">Password</h5>
+                            <div class="form-group">
+                                <label for="txtPassOld">Old Password</label>
+                                <asp:TextBox ID="txtPassOld" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
+                            </div>
+                            <div class="form-group">
+                                <label for="txtPassNew">New Password</label>
+                                <asp:TextBox ID="txtPassNew" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
+                            </div>
+                            <div class="form-group">
+                                <label for="txtPassConfirm">Confirm Password</label>
+                                <asp:TextBox ID="txtPassConfirm" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
+                            </div>
+
+                            <input id="butPassword" type="button" value="Change Password" onclick="resetPssword()" class="btn btn-primary btn-wide btn-glow fl cl" />
+                        </div>
+                        <div class="form_regular fl cb borderRadius shadow-normal">
+                            <h5 class="mb-4">Pin code</h5>
+                            <div class="form-group">
+                                <label for="txtPinOld">Old Pin</label>
+                                <asp:TextBox ID="txtPinOld" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
+                            </div>
+                            <div class="form-group">
+                                <label for="txtPinNew">New Pin</label>
+                                <asp:TextBox ID="txtPinNew" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled" MaxLength="10"></asp:TextBox>
+                            </div>
+                            <div class="form-group">
+                                <label for="txtPinNew">Confirm Pin</label>
+                                <asp:TextBox ID="txtPinConfirm" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
+                            </div>
+
+                            <input id="butPin" type="button" value="Change Pin" onclick="resetPin()" class="btn btn-primary btn-wide btn-glow fl cl" />
+                        </div>
+
+                        <div class="form_regular fl cb borderRadius shadow-normal">
+                            <h5 class="mb-4">Two Factor Authontication</h5>
+                            <p>Once reset, you will be prompted with new 2fa next time you login</p>
+                            <input id="but2fa" type="button" value="Reset Code" onclick="reset2fa()" class="btn btn-primary btn-wide btn-glow fl cl" />
+                        </div>
+
+                    </div>
+
+                    <div id="qb" class="switch_tab_box">
                         <div class="form_regular fl cb borderRadius shadow-normal">     
                             <h5 class="mb-4">Quickbooks Info</h5>
                             <div class="form-group">

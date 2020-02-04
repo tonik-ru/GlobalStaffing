@@ -6,7 +6,7 @@ Public Class Transfer
 
     Public screenMode As String
     Public recentCount As Integer = 0
-
+    Public pinExists As Boolean = False
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
@@ -120,6 +120,12 @@ Public Class Transfer
     End Sub
 
     Private Sub Authonticate()
+        If SessionBasket.CurrentVisitor.User.Pin <> Request.Params("txtPin") Then
+            Response.StatusCode = 300
+            Response.Write("Invalid Pin")
+            Exit Sub
+        End If
+
         Dim authenticator As New Google.Authenticator.TwoFactorAuthenticator
         Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.User.TwoFactorKey, Request.Params("txtCode"), New TimeSpan(0, 0, 60))
         Response.Clear()
@@ -409,14 +415,11 @@ Public Class Transfer
                 If pRow("destinationWallet").ToString.StartsWith("card:") Then
                     divCoin.InnerHtml = pRow("destinationWallet").ToString
                     hWalletAddress.Value = pRow("destinationWallet").ToString
-                ElseIf Val(pRow("type").ToString) = 5 Then 'wallet / withdrawal
-                    divCoin.InnerHtml = "Not Applicable"
+                ElseIf Val(pRow("type").ToString) = 5 OrElse ExchangeID > ExchangeService.Exchange.None Then 'wallet / withdrawal
+                    divCoin.InnerHtml = "Withdraw - " & pRow("withdrawBankName").ToString
                     hWalletAddress.Value = "123"
                 ElseIf Val(pRow("type").ToString) = 4 Then 'binance / bitpay
                     divCoin.InnerHtml = pRow("toCoinCode") & " - " & "BitPay Invoice"
-                    hWalletAddress.Value = "123"
-                ElseIf ExchangeID > ExchangeService.Exchange.None Then
-                    divCoin.InnerHtml = pRow("toCoinCode") & " - " & "Not Applicable"
                     hWalletAddress.Value = "123"
                 ElseIf pRow("destinationWallet").ToString = "123" Then
                     divCoin.InnerHtml = pRow("toCoinCode") & " - " & "Dynamic Wallet"
@@ -426,6 +429,7 @@ Public Class Transfer
                     lnkWalletAddress.HRef = If(pRow("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & pRow("destinationWallet").ToString
                     hWalletAddress.Value = pRow("destinationWallet").ToString
                 End If
+                lnkWalletAddress.Visible = (lnkWalletAddress.HRef <> "")
 
                 If pRow("toCoinCode") = "BTC" Then
                     hBTCprice.Value = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("BTC", "USD", 1)).GetAwaiter.GetResult())
@@ -437,17 +441,17 @@ Public Class Transfer
                     hBTCprice.Value = ""
                 End If
 
-                If pRow("withdrawExchangeID").ToString <> "" Then
-                    Dim bank As DataItem = Nothing
-                    Try
-                        bank = SessionBasket.ExchangeBankAccounts(ExchangeID, If(ExchangeID = ExchangeService.Exchange.SendWyreExternal, pRow("id"), pRow("withdrawapiKey").ToString), pRow("withdrawsecretKeyID").ToString, pRow("withdrawProxy").ToString)?.FirstOrDefault(Function(x) x.ID = pRow("withdrawBankID").ToString)
-                    Catch ex As Exception
-                        Master.ShowError(ex.Message)
-                    End Try
-                    If bank IsNot Nothing Then
-                        divCoin.InnerHtml &= " (Bank: " & bank.Value & ")"
-                    End If
-                End If
+                'If pRow("withdrawExchangeID").ToString <> "" Then
+                '    Dim bank As DataItem = Nothing
+                '    Try
+                '        bank = SessionBasket.ExchangeBankAccounts(ExchangeID, If(ExchangeID = ExchangeService.Exchange.SendWyreExternal, pRow("id"), pRow("withdrawapiKey").ToString), pRow("withdrawsecretKeyID").ToString, pRow("withdrawProxy").ToString)?.FirstOrDefault(Function(x) x.ID = pRow("withdrawBankID").ToString)
+                '    Catch ex As Exception
+                '        Master.ShowError(ex.Message)
+                '    End Try
+                '    If bank IsNot Nothing Then
+                '        divCoin.InnerHtml &= " (Bank: " & bank.Value & ")"
+                '    End If
+                'End If
 
                 For i As Integer = 0 To cboType.Items.Count - 1
                     If cboType.Items(i).Value = pRow("type").ToString Then
@@ -467,7 +471,7 @@ Public Class Transfer
                 End If
 
                 lblProfileType.Text = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = pRow("type")).Value
-                lblIntermediate.Text = If(Common.ConvertBoolean(pRow("useIntermediate")), "Y", "--")
+                lblIntermediate.Text = If(Common.ConvertBoolean(pRow("useIntermediate")), "Yes", "No")
 
                 cboSpeed_SelectedIndexChanged(sender, e)
 
@@ -694,6 +698,7 @@ Public Class Transfer
                 screenMode = "bill"
             End Try
 
+            pinExists = SessionBasket.CurrentVisitor.User.Pin <> ""
 
             Dim payeesHTMLRecent As New StringBuilder
             Dim payeesHTMLAZ As New StringBuilder
@@ -782,7 +787,7 @@ Public Class Transfer
         End If
         payeesHTML.Append("      <span class='payee-desc'>" & desc & "</span>")
         If R("lastTransaction").ToString <> "" Then
-            payeesHTML.Append("      <span class='gcamount'>Paid " & FormatCurrency(R("lastAmount")) & "&nbsp;&nbsp;<i>" & Common.DateText(CDate(R("lastTransaction")), False) & "</i></span>")
+            payeesHTML.Append("      <span class='gcamount'>Paid " & FormatCurrency(R("lastAmount")) & "&nbsp;&nbsp;<i>" & Common.DateText(CDate(R("lastTransaction")), 0) & "</i></span>")
         ElseIf R("lastTransaction").ToString = "" AndAlso sort = False Then
             payeesHTML.Append("      <span class='gcamount'></span>")
         End If

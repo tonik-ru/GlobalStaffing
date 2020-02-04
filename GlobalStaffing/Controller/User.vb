@@ -5,6 +5,8 @@ Public Class User
     Private _TwoFactorKey As String
     Public Property ID As Integer
     Public Property Username As String
+    Public Property Password As String
+    Public Property Pin As String
     Public Property Fname As String
     Public Property Lname As String
     Public Property TwoFactorKeyID As String

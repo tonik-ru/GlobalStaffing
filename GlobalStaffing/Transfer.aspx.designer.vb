@@ -230,13 +230,13 @@ Partial Public Class Transfer
     Protected WithEvents lblLastPaidDate As Global.System.Web.UI.WebControls.Label
     
     '''<summary>
-    '''lblProfileType control.
+    '''lblIntermediate control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents lblProfileType As Global.System.Web.UI.WebControls.Label
+    Protected WithEvents lblIntermediate As Global.System.Web.UI.WebControls.Label
     
     '''<summary>
     '''lblLastPaidAmount control.
@@ -248,13 +248,13 @@ Partial Public Class Transfer
     Protected WithEvents lblLastPaidAmount As Global.System.Web.UI.WebControls.Label
     
     '''<summary>
-    '''lblIntermediate control.
+    '''lblProfileType control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents lblIntermediate As Global.System.Web.UI.WebControls.Label
+    Protected WithEvents lblProfileType As Global.System.Web.UI.WebControls.Label
     
     '''<summary>
     '''cboProfile control.

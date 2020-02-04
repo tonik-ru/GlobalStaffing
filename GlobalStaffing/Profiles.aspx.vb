@@ -229,7 +229,7 @@ Public Class Profiles
 
         Dim Activity As String = ""
         If R("lastTransaction").ToString <> "" Then
-            Activity = FormatCurrency(R("lastAmount")) & "<br/>" & Common.DateText(CDate(R("lastTransaction")), False)
+            Activity = FormatCurrency(R("lastAmount")) & "<br/>" & Common.DateText(CDate(R("lastTransaction")), 0)
         End If
 
         '            If(screenMode = "vendor", "                <td class='d-none d-lg-table-cell'>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value.Replace("/", "<br/>") & If(R("destinationWallet").ToString.StartsWith("card:"), "<br/>" & R("destinationWallet").ToString, "") & "</td>", "") &
@@ -285,7 +285,6 @@ Public Class Profiles
 
         Dim wallet As String = ""
         Dim walletButton As String = ""
-        Dim banks As String = ""
         Dim errors As String = ""
         Dim amazonCardCls As String = ""
 
@@ -307,18 +306,6 @@ Public Class Profiles
             wallet = Left(R("destinationWallet").ToString, 5) & " ... " & Right(R("destinationWallet").ToString, 5)
             walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & R("destinationWallet").ToString & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
         End If
-
-        Try
-            banks = GetBankAccountsString(Common.ConvertInteger(R("withdrawExchangeID")), R("withdrawapiKey").ToString, secretKey, R("withdrawProxy").ToString, R("id").ToString, If(Val(Request.Params("clonefromid")) > 0, "", R("withdrawBankID").ToString))
-        Catch ex As Exception
-            errors = ex.Message
-        End Try
-
-        Dim cardOptions As New StringBuilder
-        cardOptions.Append("<option>Select Gift Card</option>")
-        For Each Card As BitPayCard In SessionBasket.BitPayGiftCards
-            cardOptions.Append("<option value='card:" & Card.name & "' " & If(R("destinationWallet").ToString = "card:" & Card.name, "selected", "") & ">" & Card.name & "</option>")
-        Next
 
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
@@ -364,7 +351,7 @@ Public Class Profiles
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Bank Account</span></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawApp' name='cboWithdrawApp' class='form-control'><option value=''>None</option>")
         For Each aR As DataRow In SessionBasket.Apps.Select("exchangeID > 0")
-            html.Append("<option value='" & aR("id") & "' " & If(Val(R("withdrawAppID").ToString) = aR("id"), " selected='selected' ", "") & ">" & aR("name") & "</Option>")
+            html.Append("<option value='" & aR("id") & "' " & If(Val(R("withdrawAppID").ToString) = aR("id"), " selected='selected' ", "") & ">" & aR("name") & " (" & aR("bankName").ToString & ")</Option>")
         Next
         html.Append("</select></div></div>")
 

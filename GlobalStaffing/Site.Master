@@ -1,5 +1,4 @@
-﻿<%@ Master Language="VB" AutoEventWireup="true" CodeBehind="Site.master.vb" Inherits="GlobalStaffing.SiteMaster" %>
-
+﻿<%@ Master Language="VB" AutoEventWireup="true" CodeBehind="Site.Master.vb" Inherits="GlobalStaffing.SiteMaster" %>
 <!DOCTYPE html>
 
 <html lang="en">
@@ -236,6 +235,7 @@
                                     <%If AllowUsers Then %><a class="dropdown-item" href="/Users">User Permissions</a><%End if%>
                                     <%If AllowUsers Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'sec')">Security</a><%End if%>
                                     <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'qb')">QuickBooks</a>
+                                    <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'personal')">Personal</a>
                                     <%If AllowSwitch Then %><a class="dropdown-item" href="/?switchcompany=1">Switch Account</a><%End if%>
                                 </div>
                             </div>
@@ -338,6 +338,7 @@
                                 <%If AllowUsers Then %><a class="force_nosub" href="/Users">User Permissions</a><%End if%>
                                 <%If AllowUsers Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'sec')">Security</a><%End if%>
                                 <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'qb')">QuickBooks</a>
+                                <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'personal')">Personal</a>
                                 <%If AllowSwitch Then %><a class="force_nosub" href="/?switchcompany=1">Switch Account</a><%End if%>
                             </div>
                         </div>

@@ -4,8 +4,8 @@ Imports VaultClient
 Public Class Settings
     Inherits PageBase
 
-    Public HasPublicInvoice As Boolean
-    Public CustomerID As Integer
+    Public Property HasPublicInvoice As Boolean
+    Public Property CustomerID As Integer
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
@@ -108,6 +108,26 @@ Public Class Settings
                         Catch ex As Exception
                             Master.ShowError(ex.ToString)
                         End Try
+                    Case "password"
+                        If SavePassword() Then
+                            Master.ShowInfo("Password changed successfully")
+                        End If
+                    Case "pin"
+                        If SavePin() Then
+                            Master.ShowInfo("Pin changed successfully")
+                        End If
+                    Case "2fa"
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+                        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                        params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
+                        params.Add(New SqlParameter("@twoFactorKeyID", ""))
+                        DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+                        SessionBasket.CurrentVisitor.User.TwoFactorKeyID = ""
+                        SessionBasket.CurrentVisitor.User.Pin = txtPinNew.Text
+                        SessionBasket.CurrentVisitor.IsDirty = True
+                        SessionBasket.Visitor = SessionBasket.Visitor
                 End Select
 
                 hAction.Value = ""
@@ -120,6 +140,57 @@ Public Class Settings
         End Try
     End Sub
 
+    Private Function SavePassword() As Boolean
+        If Encryptor.EncryptString128Bit(txtPassOld.Text, Common.Key) <> txtPassOld.Text Then
+            Master.ShowError("Old Password is incorrect")
+            Return False
+        End If
+        If txtPassNew.Text <> txtPassConfirm.Text Then
+            Master.ShowError("Password didn't match")
+            Return False
+        End If
+        If Common.ValidatePassword(txtPassNew.Text) = False Then
+            Master.ShowError("Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit")
+            Return False
+        End If
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
+        params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(txtPassNew.Text, Common.Key)))
+        params.Add(New SqlParameter("@passResetRequired", 0))
+
+        DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+        SessionBasket.CurrentVisitor.User.Password = Encryptor.EncryptString128Bit(txtPassNew.Text, Common.Key)
+        SessionBasket.CurrentVisitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+        Return True
+    End Function
+    Private Function SavePin() As Boolean
+        If SessionBasket.CurrentVisitor.User.Pin <> txtPinOld.Text Then
+            Master.ShowError("Old Pin is incorrect")
+            Return False
+        End If
+        If txtPinNew.Text <> txtPinConfirm.Text Then
+            Master.ShowError("Pin didn't match")
+            Return False
+        End If
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
+        params.Add(New SqlParameter("@pin", txtPinNew.Text))
+
+        DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+        SessionBasket.CurrentVisitor.User.Pin = txtPinNew.Text
+        SessionBasket.CurrentVisitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+        Return True
+    End Function
 
     Private Sub PopulateQBO()
         Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
@@ -167,6 +238,8 @@ Public Class Settings
         txtEmail.Text = C.emailAddress
         txtEmailSecretCode.Text = C.emailSecurityCode
         txtMobile.Text = C.phoneMobile
+
+        txtPinOld.Enabled = (SessionBasket.CurrentVisitor.User.Pin <> "")
 
         PopulateQBO()
     End Sub
