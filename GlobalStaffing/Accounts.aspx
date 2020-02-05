@@ -684,6 +684,27 @@
         }
 
         
+        function exportWalletStart(el, securityType, id) {
+            show2fa(securityType, "exportWallet(" + id + ",~token~)");
+        }
+        function exportWallet(id,token) {
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "/?action=export&id=" + id + '&token=' + token,
+                    data: "",
+                    success: function (data) {
+                        popIt('message',"success",500,"Wallet Export",data)
+                        //console.log(data)
+                    },
+                    error: function (data) {
+                        var errorData = JSON.parse(data.responseText);
+                        ajaxErrorSingle(errorData, true);
+                    }
+                });
+            });
+        }
+
 
         function cboAppChange() {
             var cboApp = document.getElementById("cboApp");

@@ -1,4 +1,5 @@
 ﻿Imports System.Drawing
+Imports System.Web.Script.Serialization
 
 Public Class Common
     Shared Function ConvertBoolean(ByVal DBField As Object) As Boolean
@@ -374,6 +375,29 @@ Public Class Common
             End If
         Else
             Return "Unknown"
+        End If
+    End Function
+
+    Public Shared Function IsAuthonticated(Request As HttpRequest, Response As HttpResponse) As Boolean
+        Dim lastHash As DataItem = SessionBasket.LastAuthontication
+        Dim errors As New List(Of DataItem)
+        If lastHash Is Nothing OrElse lastHash.ID <> Request.Params("token") Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Validation required"})
+        ElseIf lastHash IsNot Nothing AndAlso CDate(lastHash.Value).AddSeconds(30) < Now Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Validation expired"})
+        End If
+
+        If errors.Count = 0 Then
+            Return True
+        Else
+            Response.Clear()
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(errors))
+            Response.StatusCode = 300
+            Response.End()
+
+            Return False
         End If
     End Function
 End Class

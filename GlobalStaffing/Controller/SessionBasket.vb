@@ -62,6 +62,42 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Public Shared Property LastAuthontication() As DataItem
+        Get
+            Dim _LastAuthontication As DataItem = CType(Web.HttpContext.Current.Items("_LastAuthontication"), DataItem)
+
+            If _LastAuthontication IsNot Nothing Then
+                Return _LastAuthontication
+            End If
+
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Try
+                Dim Context As Web.HttpContext = Web.HttpContext.Current
+                Dim sessionID As String = Context.Session.SessionID
+                _LastAuthontication = cache("LastAuthontication" & sessionID)
+            Catch ex As Exception
+                Return Nothing
+            End Try
+
+            Web.HttpContext.Current.Items("_LastAuthontication") = _LastAuthontication
+            Return _LastAuthontication
+        End Get
+        Set(ByVal value As DataItem)
+            Dim Context As Web.HttpContext = Web.HttpContext.Current
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim sessionID As String = Context.Session.SessionID
+
+            If value IsNot Nothing Then
+                cache.Insert("LastAuthontication" & sessionID, value, New CreatePolicy(1, True), True, False)
+            Else
+                If cache.Contains("LastAuthontication" & sessionID) Then
+                    cache.Remove("LastAuthontication" & sessionID)
+                End If
+            End If
+            Web.HttpContext.Current.Items("_LastAuthontication") = value
+        End Set
+    End Property
+
     Public Shared Property Visitor() As Visitor
         Get
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
@@ -636,12 +672,13 @@ Public Class SessionBasket
     End Sub
     Public Shared Function AvailableFunds() As Decimal
         Dim walletAddress As String = CurrentVisitor()?.ActiveCustomer?.EntryWallet.Address
-        Return AvailableFunds(walletAddress, "USDC")
+        Return AvailableFunds(CurrentVisitor()?.ActiveCustomer?.ID, walletAddress, "USDC")
     End Function
     Public Shared Function AvailableFunds(WalletAddress As String, CoinCode As String) As Decimal
-        Dim id As Integer = CurrentVisitor()?.ActiveCustomer?.ID
-
-        If id <= 0 Then
+        Return AvailableFunds(CurrentVisitor()?.ActiveCustomer?.ID, WalletAddress, CoinCode)
+    End Function
+    Public Shared Function AvailableFunds(CustomerID As Integer, WalletAddress As String, CoinCode As String) As Decimal
+        If String.IsNullOrEmpty(WalletAddress) Then
             Return 0
         End If
 
@@ -667,7 +704,7 @@ Public Class SessionBasket
 
                 Try
                     Dim params As New List(Of SqlParameter)
-                    params.Add(New SqlParameter("@customerID", id))
+                    params.Add(New SqlParameter("@customerID", CustomerID))
                     params.Add(New SqlParameter("@walletAddress", WalletAddress))
                     Dim CN As SqlConnection = SessionBasket.CN
                     Using CN

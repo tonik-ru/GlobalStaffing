@@ -1460,6 +1460,8 @@ function show2fa(type, script) {
             "<input type='text' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
     }
 
+    var hash = Date.now() + Math.random();
+
     content = "<div class='editModuleBody widget text-center'>" +
         "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
         "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />" +
@@ -1467,7 +1469,7 @@ function show2fa(type, script) {
         "<form name='frm2fa' id='frm2fa'>" +
         form +
         "</form>" +
-        "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick=\"authonticate(\'" + t + "\', \'" + r +"\')\" class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+        "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick=\"authonticate(\'" + t + "\', \'" + r + "\', \'" + hash.toString() + "\')\" class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
 
     overlayBox.setup({
         content: content,
@@ -1482,8 +1484,8 @@ function show2fa(type, script) {
                 document.getElementById("txtCode").focus();
             } else if (t == "password") {
                 document.getElementById("txtPass").focus();
-            } else if (t == "txtPin") {
-                document.getElementById("txtPass").focus();
+            } else if (t == "pin") {
+                document.getElementById("txtPin").focus();
             } else if (t == "2fa-pin") {
                 document.getElementById("txtCode").focus();
             }
@@ -1491,20 +1493,20 @@ function show2fa(type, script) {
     });
 }
 
-function authonticate(type, script) {
+function authonticate(type, script, hash) {
     var t = "2fa";
     if (type && type != "") {
         t = type;
     }
     var r = "";
     if (script && script != "") {
-        r = script;
+        r = script.replace(/~token~/g, "'" + hash + "'");
     }
     loading ? loading.classList.add("visible") : void 0;
     head.ready(["jquery"], function () {
         $.ajax({
             type: "POST",
-            url: window.location.pathname + "?action=" + t,
+            url: "/?action=2fa&type=" + t + "&h=" + hash,
             data: $(document.forms['frm2fa']).serialize(),
             success: function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
@@ -1515,17 +1517,12 @@ function authonticate(type, script) {
             error: function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 if (data.responseText == "Invalid Code") {
-                    if (t == "2fa") {
-                        document.getElementById("txtCode").classList.add("error");
-                    } else if (t == "password") {
-                        document.getElementById("txtPass").classList.add("error");
-                    } else if (t == "txtPin") {
-                        document.getElementById("txtPin").classList.add("error");
-                    } else if (t == "2fa-pin") {
-                        document.getElementById("txtCode").classList.add("error");
-                        document.getElementById("txtPin").classList.add("error");
-                    }
-                } else {
+                    document.getElementById("txtCode").classList.add("error");
+                }
+                else if (data.responseText == "Invalid Pin") {
+                    document.getElementById("txtPin").classList.add("error");
+                }
+                else {
                     var errorData = JSON.parse(data.responseText);
                     ajaxErrorMulti(errorData, true);
                 }

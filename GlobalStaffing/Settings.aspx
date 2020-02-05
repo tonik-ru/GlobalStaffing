@@ -50,6 +50,14 @@
                 document.getElementById("divError").innerHTML = '';
             document.getElementById("<%=hAction.ClientID %>").value = "2fa";
             __doPostBack('<%= updUsers.ClientID  %>', '');
+
+            window.location.href='/Login?authonticate=1'
+        }
+        function saveUser() {
+            if (document.getElementById("divError"))
+                document.getElementById("divError").innerHTML = '';
+            document.getElementById("<%=hAction.ClientID %>").value = "user";
+            __doPostBack('<%= updUsers.ClientID  %>', '');
         }
         
 
@@ -79,10 +87,10 @@
                     <h2><%: Title %></h2>
                 </div>
                 <div class="switch_tabs">
-                    <a class="switch_tab active" data-id="personal">Personal</a>
+                    <a class="switch_tab active" data-id="security">Security</a>
                     <a class="switch_tab" data-id="qb">QuickBooks</a>
                     <a class="switch_tab" data-id="cus" id="lnkCustomer" runat="server">Customer</a>
-                    <a class="switch_tab" data-id="sec" id="lnkSecurity" runat="server">Security</a>
+                    <a class="switch_tab" data-id="notify" id="lnkNotify" runat="server">Notifications</a>
                 </div>
             </div>
         </div>
@@ -90,7 +98,7 @@
         <div class="container page_main">
             <div class="switch_tabs_component">
                 <div class="switch_tabs_content">
-                    <div id="personal" class="switch_tab_box active">
+                    <div id="security" class="switch_tab_box active">
                         <div class="form_regular fl cb borderRadius shadow-normal">
                             <h5 class="mb-4">Password</h5>
                             <div class="form-group">
@@ -128,10 +136,25 @@
 
                         <div class="form_regular fl cb borderRadius shadow-normal">
                             <h5 class="mb-4">Two Factor Authontication</h5>
-                            <p>Once reset, you will be prompted with new 2fa next time you login</p>
+                            <p>Once reset, you will be prompted to relogin.</p>
                             <input id="but2fa" type="button" value="Reset Code" onclick="reset2fa()" class="btn btn-primary btn-wide btn-glow fl cl" />
                         </div>
 
+                        <div class="form_regular fl cb borderRadius shadow-normal">
+                            <h5 class="mb-4">Security Verification</h5>
+                            <p>Below information will be used to verify your identity in case you need to regain access to your account.</p>
+                            <div class="form-group">
+                                <label for="txtFirst">First Name:</label>
+                                <asp:TextBox ID="txtFirst" runat="server" CssClass="form-control" TextMode="SingleLine"></asp:TextBox>
+                                <label for="txtLast">Last Name:</label>
+                                <asp:TextBox ID="txtLast" runat="server" CssClass="form-control" TextMode="SingleLine"></asp:TextBox>
+                                <label for="txtUserEmail">Email Address:</label>
+                                <asp:TextBox ID="txtUserEmail" runat="server" CssClass="form-control" TextMode="SingleLine"></asp:TextBox>
+                                <label for="txtUserMobile">Mobile Phone:</label>
+                                <asp:TextBox ID="txtUserMobile" runat="server" CssClass="form-control" TextMode="SingleLine"></asp:TextBox>
+                            </div>                            
+                            <input id="butSaveUser" type="button" value="Save" onclick="saveUser()" class="btn btn-primary btn-wide btn-glow" />
+                        </div>
                     </div>
 
                     <div id="qb" class="switch_tab_box">
@@ -173,11 +196,11 @@
                             <a href="javascript:void(qbReset())" class="btn btn-default fr cr">Reset QuickBooks Cache</a>
                         </div>
                     </div>
-                    <div id="sec" class="switch_tab_box">
-                        <div id="divSecurity" runat="server" class="w100">
+                    <div id="notify" class="switch_tab_box">
+                        <div id="divNotify" runat="server" class="w100">
                             <div class="form_regular fl cb borderRadius shadow-normal">        
-                                <h5 class="mb-4">Security</h5>
-                                <p>Below information will be used for security alerts and verification</p>
+                                <h5 class="mb-4">Notifications</h5>
+                                <p>Below information will be used for security alerts and notifications regarding your account</p>
                                 <div class="form-group">
                                     <label for="txtEmailSecretCode">Email Secret Code:</label>
                                     <asp:TextBox ID="txtEmailSecretCode" runat="server" CssClass="form-control"></asp:TextBox>

@@ -6,7 +6,7 @@ Public Class Transfer
 
     Public screenMode As String
     Public recentCount As Integer = 0
-    Public pinExists As Boolean = False
+    Public securityType As String
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
@@ -698,7 +698,7 @@ Public Class Transfer
                 screenMode = "bill"
             End Try
 
-            pinExists = SessionBasket.CurrentVisitor.User.Pin <> ""
+            securityType = SessionBasket.CurrentVisitor.User.SecurityType
 
             Dim payeesHTMLRecent As New StringBuilder
             Dim payeesHTMLAZ As New StringBuilder
@@ -787,7 +787,7 @@ Public Class Transfer
         End If
         payeesHTML.Append("      <span class='payee-desc'>" & desc & "</span>")
         If R("lastTransaction").ToString <> "" Then
-            payeesHTML.Append("      <span class='gcamount'>Paid " & FormatCurrency(R("lastAmount")) & "&nbsp;&nbsp;<i>" & Common.DateText(CDate(R("lastTransaction")), 0) & "</i></span>")
+            payeesHTML.Append("      <span class='gcamount'>" & IIf(screenMode = "bill", "Paid", "Withdrew") & " " & FormatCurrency(R("lastAmount")) & "&nbsp;&nbsp;<i>" & Common.DateText(CDate(R("lastTransaction")), 0) & "</i></span>")
         ElseIf R("lastTransaction").ToString = "" AndAlso sort = False Then
             payeesHTML.Append("      <span class='gcamount'></span>")
         End If
@@ -797,5 +797,7 @@ Public Class Transfer
         payeesHTML.Append("</div>") 'end col
 
         Return payeesHTML.ToString
+
+
     End Function
 End Class

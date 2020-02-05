@@ -20,7 +20,7 @@
                             <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
                             <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search...">
                         </div>
-                        <%If Me.screenMode = "bill" Then%>
+                        <%If screenMode = "bill" Then%>
                         <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary wire btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg> Add a Payee</a>
                         <%else%>
                         <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary wire btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg> Add a Withdrawal</a>
@@ -477,11 +477,7 @@
                         prevErFields.forEach((el) => {
                             el.classList.remove("error");
                         });
-                        <%if pinExists Then%>
-                        show2fa("2fa-pin", "initiateTransfer()");
-                        <%else%>
-                        show2fa("2fa", "initiateTransfer()");
-                        <%end if%>
+                        show2fa("<%=securityType%>", "initiateTransfer(~token~)");
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -565,12 +561,12 @@
             });
         }--%>
 
-        function initiateTransfer() {
+        function initiateTransfer(token) {
             loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=initiate",
+                    url: window.location.pathname + "?action=initiate&token=" + token,
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;

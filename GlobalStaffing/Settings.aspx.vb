@@ -29,11 +29,11 @@ Public Class Settings
             End If
 
             If SessionBasket.CurrentVisitor.User?.SuperUser OrElse SessionBasket.CurrentVisitor.ActiveCustomer?.Permission.AllowUsers Then
-                divSecurity.Visible = True
-                lnkSecurity.Visible = True
+                divNotify.Visible = True
+                lnkNotify.Visible = True
             Else
-                divSecurity.Visible = False
-                lnkSecurity.Visible = False
+                divNotify.Visible = False
+                lnkNotify.Visible = False
             End If
 
             If Page.IsPostBack = False Then
@@ -128,6 +128,10 @@ Public Class Settings
                         SessionBasket.CurrentVisitor.User.Pin = txtPinNew.Text
                         SessionBasket.CurrentVisitor.IsDirty = True
                         SessionBasket.Visitor = SessionBasket.Visitor
+                    Case "user"
+                        If SaveUser Then
+                            Master.ShowInfo("User Information saved successfully")
+                        End If
                 End Select
 
                 hAction.Value = ""
@@ -139,6 +143,33 @@ Public Class Settings
             Master.ShowSystemError(ex)
         End Try
     End Sub
+
+    Private Function SaveUser()
+        If txtFirst.Text.Trim = "" Then
+            Master.ShowError("First Name is required")
+            Return False
+        End If
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
+        params.Add(New SqlParameter("@username", SessionBasket.CurrentVisitor.User.Username))
+        params.Add(New SqlParameter("@fname", txtFirst.Text))
+        params.Add(New SqlParameter("@lname", txtLast.Text))
+        params.Add(New SqlParameter("@emailAddress", txtUserEmail.Text))
+        params.Add(New SqlParameter("@phoneMobile", txtUserMobile.Text))
+        DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+        SessionBasket.CurrentVisitor.User.Fname = txtFirst.Text
+        SessionBasket.CurrentVisitor.User.Lname = txtLast.Text
+        SessionBasket.CurrentVisitor.User.Email = txtUserEmail.Text
+        SessionBasket.CurrentVisitor.User.Mobile = txtUserMobile.Text
+        SessionBasket.CurrentVisitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+
+        Return True
+    End Function
 
     Private Function SavePassword() As Boolean
         If Encryptor.EncryptString128Bit(txtPassOld.Text, Common.Key) <> txtPassOld.Text Then
@@ -210,6 +241,8 @@ Public Class Settings
     End Sub
     Private Sub BuildCustomer()
         Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        Dim U As User = SessionBasket.CurrentVisitor.User
+
         txtWallet.Text = C.EntryWallet.Address
         txtPrivateKey.Text = ""
         If C.EntryWallet.PrivateKeyID <> "" Then
@@ -238,6 +271,11 @@ Public Class Settings
         txtEmail.Text = C.emailAddress
         txtEmailSecretCode.Text = C.emailSecurityCode
         txtMobile.Text = C.phoneMobile
+
+        txtFirst.Text = U.Fname
+        txtLast.Text = U.Lname
+        txtUserEmail.Text = U.Email
+        txtUserMobile.Text = U.Mobile
 
         txtPinOld.Enabled = (SessionBasket.CurrentVisitor.User.Pin <> "")
 

@@ -40,7 +40,7 @@ Public Class SiteMaster
                     Dim available As Decimal = SessionBasket.AvailableFunds
 
                     If total <> available Then
-                        Response.Write("<a data-amount=""" & total & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>&nbsp;&nbsp;<span class='hdr_ttlcsh'>(" & FormatCurrency(total) & ")")
+                        Response.Write("<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>&nbsp;&nbsp;<span class='hdr_ttlcsh'>(" & FormatCurrency(total) & ")")
                     Else
                         Response.Write("<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>")
                     End If
@@ -79,45 +79,87 @@ Public Class SiteMaster
                 Response.Redirect("~/login", True)
             End If
 
-            If Request.Params("action") = "qrimg" Then
-                Response.ContentType = "image/png"
-                Response.Clear()
-                Response.BufferOutput = True
+            Select Case Request.Params("action")
+                Case "qrimg"
+                    Response.ContentType = "image/png"
+                    Response.Clear()
+                    Response.BufferOutput = True
 
-                Dim wallet As String
-                If Request.Params("wallet") <> "" Then
-                    wallet = Request.Params("wallet")
-                ElseIf SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
-                    wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet
-                Else
-                    wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
-                End If
+                    Dim wallet As String
+                    If Request.Params("wallet") <> "" Then
+                        wallet = Request.Params("wallet")
+                    ElseIf SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
+                        wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet
+                    Else
+                        wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
+                    End If
 
-                If String.IsNullOrEmpty(wallet) Then
-                    Dim Img As New Bitmap(205, 120, Imaging.PixelFormat.Format24bppRgb)
-                    Dim g As Graphics = Graphics.FromImage(Img)
-                    Dim theFont As New Font("Times New Roman", 10, FontStyle.Regular)
-                    g.FillRectangle(Brushes.White, New Drawing.RectangleF(0, 0, 205, 205))
-                    Img = Common.OverlayTextToImage(Img, "Not Available", theFont, Color.Black, False, False, ContentAlignment.MiddleCenter, 1)
+                    If String.IsNullOrEmpty(wallet) Then
+                        Dim Img As New Bitmap(205, 120, Imaging.PixelFormat.Format24bppRgb)
+                        Dim g As Graphics = Graphics.FromImage(Img)
+                        Dim theFont As New Font("Times New Roman", 10, FontStyle.Regular)
+                        g.FillRectangle(Brushes.White, New Drawing.RectangleF(0, 0, 205, 205))
+                        Img = Common.OverlayTextToImage(Img, "Not Available", theFont, Color.Black, False, False, ContentAlignment.MiddleCenter, 1)
 
-                    Img.Save(Response.OutputStream, System.Drawing.Imaging.ImageFormat.Png)
-                    Response.Flush()
-                    Img.Dispose()
+                        Img.Save(Response.OutputStream, System.Drawing.Imaging.ImageFormat.Png)
+                        Response.Flush()
+                        Img.Dispose()
 
-                Else
+                    Else
 
-                    Dim qrGenerator As New QRCoder.QRCodeGenerator()
-                    Dim qrCodeData As QRCodeData = qrGenerator.CreateQrCode(wallet, QRCodeGenerator.ECCLevel.Q)
-                    Dim QRCode As New QRCode(qrCodeData)
-                    Dim qr As System.Drawing.Image = QRCode.GetGraphic(5)
-                    qr.Save(Response.OutputStream, System.Drawing.Imaging.ImageFormat.Png)
-                    Response.Flush()
-                    qr.Dispose()
-                End If
+                        Dim qrGenerator As New QRCoder.QRCodeGenerator()
+                        Dim qrCodeData As QRCodeData = qrGenerator.CreateQrCode(wallet, QRCodeGenerator.ECCLevel.Q)
+                        Dim QRCode As New QRCode(qrCodeData)
+                        Dim qr As System.Drawing.Image = QRCode.GetGraphic(5)
+                        qr.Save(Response.OutputStream, System.Drawing.Imaging.ImageFormat.Png)
+                        Response.Flush()
+                        qr.Dispose()
+                    End If
 
-                Response.End()
-                Exit Sub
-            End If
+                    Response.End()
+                    Exit Sub
+                Case "2fa"
+                    Dim pinPassed As Boolean = False
+                    Dim codePassed As Boolean = False
+                    Response.Clear()
+
+                    If Request.Params("type") = "pin" OrElse Request.Params("type") = "2fa-pin" Then
+                        If SessionBasket.CurrentVisitor.User.Pin <> Request.Params("txtPin") Then
+                            Response.StatusCode = 300
+                            Response.Write("Invalid Pin")
+                        Else
+                            pinPassed = True
+                        End If
+                    End If
+
+                    If Request.Params("type") = "2fa" OrElse Request.Params("type") = "2fa-pin" Then
+                        Dim authenticator As New Google.Authenticator.TwoFactorAuthenticator
+                        Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.User.TwoFactorKey, Request.Params("txtCode"), New TimeSpan(0, 0, 60))
+                        Response.Clear()
+                        If Not IsValid Then
+                            Response.StatusCode = 300
+                            Response.Write("Invalid Code")
+                        Else
+                            codePassed = True
+                        End If
+                    End If
+
+                    If codePassed = False AndAlso pinPassed = False AndAlso Request.Params("type") <> "none" Then
+                        Dim errors As New List(Of DataItem)
+                        errors.Add(New DataItem With {.ID = "critical", .Value = "Validation not defined"})
+                        Response.Clear()
+                        Dim js As New Script.Serialization.JavaScriptSerializer()
+                        js.RecursionLimit = 500
+                        Response.Write(js.Serialize(errors))
+                        Response.StatusCode = 300
+                        Response.End()
+                    Else
+                        SessionBasket.LastAuthontication = New DataItem() With {.ID = Request.Params("h"), .Value = Now, .Value2 = Request.Params("type")}
+                    End If
+
+                    Response.End()
+                    Exit Sub
+            End Select
 
             Dim U As User = SessionBasket.CurrentVisitor.User
             If U IsNot Nothing AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
@@ -146,7 +188,7 @@ Public Class SiteMaster
                 Dim available As Decimal = SessionBasket.AvailableFunds
                 Dim availText As String
                 If total <> available Then
-                    availText = "<a data-amount=""" & total & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>&nbsp;&nbsp;<span class='hdr_ttlcsh'>(" & FormatCurrency(total) & ")"
+                    availText = "<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>&nbsp;&nbsp;<span class='hdr_ttlcsh'>(" & FormatCurrency(total) & ")"
                 Else
                     availText = "<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>"
                 End If

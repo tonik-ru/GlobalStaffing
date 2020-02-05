@@ -224,7 +224,8 @@
                 }
             });  
         }
-        function transPopInvIDSend(id,ticketID) {
+        function transPopInvIDSend(id, ticketID) {
+            loading ? loading.classList.add("visible") : void 0;
             var invoiceID = 0;
             var transID = id;
             var transPopInvoiceID = document.getElementById("transPopInvoiceID");
@@ -236,6 +237,8 @@
                         url: window.location.pathname + "?action=invoiceID",
                         data: { inputID: invoiceID, tID: transID, ticketID: ticketID },
                         success: function (data) {
+                            loading ? loading.classList.remove("visible") : void 0;
+                            popIt('message','success',400,'Invoice','Invoice was submitted successfully')
                             overlayBoxClose();
                             search(2);
                         },

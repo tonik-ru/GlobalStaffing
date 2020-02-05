@@ -69,7 +69,7 @@
                                       </div>
                                     </div>
                                 </div>
-                                <asp:TextBox ID="txtAmount" type="number" runat="server" CssClass="form-control depositAmount" Enabled="False" placeholder="Amount"></asp:TextBox> 
+                                <asp:TextBox ID="txtAmount" runat="server" CssClass="form-control depositAmount" Enabled="False" placeholder="Amount" TextMode="Number"></asp:TextBox> 
                             </div>
                             <button type="button" Class="btn btn-block btn-primary btn-glow depositSubmit" onclick="saveDeposit()">Initiate Deposit</button>
                             <br>
@@ -99,19 +99,19 @@
                         <div class="col col-sm-4">
                             <div class="form-group">
                                 <label for="exampleInputEmail1">From:</label>
-                                <asp:TextBox ID="txtHistoryFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off"></asp:TextBox>
+                                <asp:TextBox ID="txtHistoryFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." AutoCompleteType="Disabled"></asp:TextBox>
                             </div>
                         </div>
                         <div class="col col-sm-4">
                             <div class="form-group">
                                 <label for="exampleInputEmail1">To:</label>
-                                <asp:TextBox ID="txtHistoryToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off"></asp:TextBox>
+                                <asp:TextBox ID="txtHistoryToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." AutoCompleteType="Disabled"></asp:TextBox>
                             </div>
                         </div>
                         <div class="col col-sm-4">
                             <div class="form-group">
                                 <label for="exampleInputEmail1">Status:</label>
-                                <asp:DropDownList ID="cboHistoryStatus" runat="server" class="form-control"></asp:DropDownList>
+                                <asp:DropDownList ID="cboHistoryStatus" runat="server" cssclass="form-control"></asp:DropDownList>
                             </div>
                         </div>
                     </div>

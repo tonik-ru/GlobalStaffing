@@ -68,13 +68,13 @@ Partial Public Class Settings
     Protected WithEvents lnkCustomer As Global.System.Web.UI.HtmlControls.HtmlAnchor
     
     '''<summary>
-    '''lnkSecurity control.
+    '''lnkNotify control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents lnkSecurity As Global.System.Web.UI.HtmlControls.HtmlAnchor
+    Protected WithEvents lnkNotify As Global.System.Web.UI.HtmlControls.HtmlAnchor
     
     '''<summary>
     '''txtPassOld control.
@@ -131,6 +131,42 @@ Partial Public Class Settings
     Protected WithEvents txtPinConfirm As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''txtFirst control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtFirst As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtLast control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtLast As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtUserEmail control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtUserEmail As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtUserMobile control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtUserMobile As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''txtBillToHTML control.
     '''</summary>
     '''<remarks>
@@ -176,13 +212,13 @@ Partial Public Class Settings
     Protected WithEvents txtProxyPrivate As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''divSecurity control.
+    '''divNotify control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents divSecurity As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    Protected WithEvents divNotify As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
     '''txtEmailSecretCode control.

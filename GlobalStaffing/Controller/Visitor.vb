@@ -26,10 +26,20 @@ Public Class Visitor
 
     Public ReadOnly Property DeviceAuthorized As Boolean
         Get
-            If User IsNot Nothing AndAlso User.TwoFactorKeyID = "" Then
-                Return False
-            ElseIf authorizedDevice Then
+            If authorizedDevice Then
                 Return True
+            ElseIf User IsNot Nothing AndAlso User.TwoFactorKeyID = "" Then
+                'dont require 2fa for startup account
+                If Customers IsNot Nothing Then
+                    If Customers.FirstOrDefault(Function(x)
+                                                    Return SessionBasket.AvailableFunds(x.ID, x.EntryWallet.Address, "USDC") >= 5000
+                                                End Function) IsNot Nothing Then
+                        Return False
+                    Else
+                        Return True
+                    End If
+                End If
+                Return False
             Else
                 Return False
             End If
@@ -217,7 +227,9 @@ Public Class Visitor
                     .ID = uR.Item("id"),
                     .Username = uR.Item("Username").ToString,
                     .Password = uR.Item("Password").ToString,
-                    .pin = uR.Item("pin").ToString,
+                    .Email = uR.Item("emailAddress").ToString,
+                    .Mobile = uR.Item("phoneMobile").ToString,
+                    .Pin = uR.Item("pin").ToString,
                     .TwoFactorKeyID = uR.Item("twoFactorKeyID").ToString,
                     .Fname = uR.Item("fname").ToString,
                     .Lname = uR.Item("lname").ToString,

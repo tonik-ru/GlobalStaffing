@@ -9,6 +9,8 @@ Public Class User
     Public Property Pin As String
     Public Property Fname As String
     Public Property Lname As String
+    Public Property Email As String
+    Public Property Mobile As String
     Public Property TwoFactorKeyID As String
     Public Property ResetPassRequired As Boolean
 
@@ -31,4 +33,19 @@ Public Class User
         End Set
     End Property
 
+    Public ReadOnly Property SecurityType As String
+        Get
+            If Pin <> "" AndAlso TwoFactorKeyID <> "" Then
+                Return "2fa-pin"
+            ElseIf TwoFactorKeyID <> "" AndAlso Pin = "" Then
+                Return "2fa"
+            ElseIf TwoFactorKeyID = "" AndAlso Pin = "" Then
+                Return "none"
+            ElseIf Pin = "" Then
+                Return "pin"
+            Else
+                Return "none"
+            End If
+        End Get
+    End Property
 End Class

@@ -275,7 +275,7 @@
     <Content Include="Scripts\growl\img\success.png" />
     <Content Include="Scripts\growl\img\warning-outline.svg" />
     <Content Include="Scripts\growl\img\warning.png" />
-    <Content Include="Scripts\growl\index.html" />
+    <None Include="Scripts\growl\index.html" />
     <Content Include="Scripts\growl\light-theme.min.css" />
     <Content Include="Scripts\overlaybox.js" />
     <Content Include="Scripts\smooth-scrollbar.js" />
