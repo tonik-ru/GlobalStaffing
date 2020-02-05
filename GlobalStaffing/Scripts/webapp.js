@@ -1448,16 +1448,16 @@ function show2fa(type, script) {
     if (type && type == "password") {
         t = "password";
         text = "<h2>Password Required</h2><p>Please enter your password.</p>";
-        form = "<input type='text' id='txtPass' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Password' value='' autocomplete='off'/>";
+        form = "<input type='password' id='txtPass' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Password' value='' autocomplete='off'/>";
     } else if (type && type == "pin") {
         t = "pin";
         text = "<h2>Pin Required</h2><p>Please enter your PIN code.</p>";
-        form = "<input type='text' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
+        form = "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
     } else if (type && type == "2fa-pin") {
         t = "2fa-pin";
         text = "<h2>Authentication Needed</h2><p>Please enter your two-Factor authentication token and your PIN code.</p>";
         form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-            "<input type='text' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
+            "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
     } else if (type && type == "none") {
         t = "none";
     }
@@ -1465,7 +1465,7 @@ function show2fa(type, script) {
     var hash = Date.now() + Math.random();
 
     if (t == "none") {
-        authonticate(t, r, '"' + hash.toString() + '"');
+        return authonticate(t, r, '"' + hash.toString() + '"');
     } else {
         content = "<div class='editModuleBody widget text-center'>" +
             "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
@@ -1521,6 +1521,7 @@ function authonticate(type, script, hash) {
                     eval(r);
                 }
                 overlayBoxClose();
+                return true
             },
             error: function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
@@ -1534,6 +1535,7 @@ function authonticate(type, script, hash) {
                     var errorData = JSON.parse(data.responseText);
                     ajaxErrorMulti(errorData, true);
                 }
+                return false
             }
         });
     });
