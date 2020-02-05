@@ -1458,39 +1458,46 @@ function show2fa(type, script) {
         text = "<h2>Authentication Needed</h2><p>Please enter your two-Factor authentication token and your PIN code.</p>";
         form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
             "<input type='text' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
+    } else if (type && type == "none") {
+        t = "none";
     }
 
     var hash = Date.now() + Math.random();
 
-    content = "<div class='editModuleBody widget text-center'>" +
-        "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
-        "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />" +
-        text + 
-        "<form name='frm2fa' id='frm2fa'>" +
-        form +
-        "</form>" +
-        "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick=\"authonticate(\'" + t + "\', \'" + r + "\', \'" + hash.toString() + "\')\" class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+    if (t == "none") {
+        authonticate(t, r, '"' + hash.toString() + '"');
+    } else {
+        content = "<div class='editModuleBody widget text-center'>" +
+            "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
+            "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />" +
+            text + 
+            "<form name='frm2fa' id='frm2fa'>" +
+            form +
+            "</form>" +
+            "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick=\"authonticate(\'" + t + "\', \'" + r + "\', \'" + hash.toString() + "\')\" class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
 
-    overlayBox.setup({
-        content: content,
-        width: 350,
-        customclass: "payBill_confirm",
-        title: "",
-        modal: true,
-        hideX: true,
-        mobileSleek: true,
-        onOpen: function () {
-            if (t == "2fa") {
-                document.getElementById("txtCode").focus();
-            } else if (t == "password") {
-                document.getElementById("txtPass").focus();
-            } else if (t == "pin") {
-                document.getElementById("txtPin").focus();
-            } else if (t == "2fa-pin") {
-                document.getElementById("txtCode").focus();
+        overlayBox.setup({
+            content: content,
+            width: 350,
+            customclass: "payBill_confirm",
+            title: "",
+            modal: true,
+            hideX: true,
+            mobileSleek: true,
+            onOpen: function () {
+                if (t == "2fa") {
+                    document.getElementById("txtCode").focus();
+                } else if (t == "password") {
+                    document.getElementById("txtPass").focus();
+                } else if (t == "pin") {
+                    document.getElementById("txtPin").focus();
+                } else if (t == "2fa-pin") {
+                    document.getElementById("txtCode").focus();
+                }
             }
-        }
-    });
+        });
+    }
+
 }
 
 function authonticate(type, script, hash) {
@@ -1513,6 +1520,7 @@ function authonticate(type, script, hash) {
                 if (r != "") {
                     eval(r);
                 }
+                overlayBoxClose();
             },
             error: function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
