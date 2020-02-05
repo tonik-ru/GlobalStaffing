@@ -204,6 +204,7 @@
                                 <div class="form-group">
                                     <label for="txtEmailSecretCode">Email Secret Code:</label>
                                     <asp:TextBox ID="txtEmailSecretCode" runat="server" CssClass="form-control"></asp:TextBox>
+                                    <small>"Anti-phishing code can protect you from phishing attempts and frauds. When set, this code will be included in emails from us. Any other emails without this code are scams.</small>
                                 </div>
                                 <div class="form-group">
                                     <label for="txtEmail">Email Address:</label>
