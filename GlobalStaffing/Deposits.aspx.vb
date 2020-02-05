@@ -43,7 +43,7 @@ Public Class Deposits
 
                     coinbaseAPI = SessionBasket.CurrentVisitor()?.ActiveCustomer?.APIKey
 
-                    If Not SessionBasket.ExchangeBalances()?.FirstOrDefault(Function(x) x.ID = "USD")?.Value <> "" Then
+                    If Not SessionBasket.ExchangeBalances()?.FirstOrDefault(Function(x) x.ID = "USD" OrElse x.ID = "USDC")?.Value <> "" Then
                         Master.ShowError("Could not connect to Coinbase")
                     End If
                 Else
