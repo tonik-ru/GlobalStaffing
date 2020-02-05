@@ -38,6 +38,7 @@ Partial Class Form1
         Me.Button2 = New System.Windows.Forms.Button()
         Me.Button3 = New System.Windows.Forms.Button()
         Me.txtSecretKeyID = New System.Windows.Forms.TextBox()
+        Me.Button5 = New System.Windows.Forms.Button()
         Me.SuspendLayout()
         '
         'btnTest
@@ -175,11 +176,21 @@ Partial Class Form1
         Me.txtSecretKeyID.Size = New System.Drawing.Size(205, 20)
         Me.txtSecretKeyID.TabIndex = 10
         '
+        'Button5
+        '
+        Me.Button5.Location = New System.Drawing.Point(442, 150)
+        Me.Button5.Name = "Button5"
+        Me.Button5.Size = New System.Drawing.Size(111, 23)
+        Me.Button5.TabIndex = 12
+        Me.Button5.Text = "Set Private Key"
+        Me.Button5.UseVisualStyleBackColor = True
+        '
         'Form1
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(542, 206)
+        Me.ClientSize = New System.Drawing.Size(577, 223)
+        Me.Controls.Add(Me.Button5)
         Me.Controls.Add(Me.txtSecretKeyID)
         Me.Controls.Add(Me.Button3)
         Me.Controls.Add(Me.Button2)
@@ -219,4 +230,5 @@ Partial Class Form1
     Friend WithEvents Button2 As Button
     Friend WithEvents Button3 As Button
     Friend WithEvents txtSecretKeyID As TextBox
+    Friend WithEvents Button5 As Button
 End Class

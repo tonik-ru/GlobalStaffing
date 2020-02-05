@@ -237,7 +237,7 @@ Public Class PendingTransactionHandler
                             pList.Add(New SqlParameter("@confirmDate", Now))
                             newConfirmStatus = 3
                         End If
-                    ElseIf (Wfrom.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse Wfrom.typeID = GlobalStaffing.eAccountType.StorageWallet) AndAlso (Wto.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse Wto.typeID = GlobalStaffing.eAccountType.StorageWallet) Then
+                    ElseIf (Wfrom.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse Wfrom.typeID = GlobalStaffing.eAccountType.StorageWallet) AndAlso (Wto.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse Wto.typeID = GlobalStaffing.eAccountType.StorageWallet OrElse Wto.typeID = GlobalStaffing.eAccountType.InterestWalet) Then
                         'wallet to wallet
                         forceTransfer = True
                     ElseIf Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet Then
@@ -562,10 +562,11 @@ Public Class PendingTransactionHandler
         Dim resetCache As Boolean = False
         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
         Dim errText As String = ""
+        Dim newConfirmStatus As Integer
         If T.fromCoinCode = T.toCoinCode AndAlso T.ProfileType = 1 Then
             If coin IsNot Nothing Then
                 Dim pList As New List(Of SqlParameter)
-                Dim newConfirmStatus As Integer = Await Crypto.GetTransactionStatusAsync(T.txID, coin).ConfigureAwait(False)
+                newConfirmStatus = Await Crypto.GetTransactionStatusAsync(T.txID, coin).ConfigureAwait(False)
                 Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
                 If newConfirmStatus = 2 AndAlso T.confirmStatus <> 2 AndAlso T.type > 4 AndAlso T.type <> 9 Then
                     Dim outputAmount As Decimal = T.toAmount
@@ -598,6 +599,13 @@ Public Class PendingTransactionHandler
                     End If
                 End If
                 If newConfirmStatus <> T.confirmStatus Then
+                    If T.type = 9 AndAlso T.confirmStatus <> 2 AndAlso newConfirmStatus = 2 Then
+                        Dim toWallet = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.toAddress.ToLower AndAlso x.typeID = GlobalStaffing.eAccountType.InterestWalet)
+                        If toWallet IsNot Nothing Then
+                            Await InsertInterestTransaction(T, toWallet, 1).ConfigureAwait(False) ' deposit
+                        End If
+                    End If
+
                     pList.Clear()
                     pList.Add(New SqlParameter("@id", T.id))
                     pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -695,7 +703,7 @@ Public Class PendingTransactionHandler
             Else
                 result = Await Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
             End If
-            Dim newConfirmStatus As Integer = 4
+            newConfirmStatus = 4
             Dim pList As New List(Of SqlParameter)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
             If result.Status = ExchangeTaskStatus.StatusInProgress Then
@@ -874,14 +882,7 @@ Public Class PendingTransactionHandler
             If Not String.IsNullOrEmpty(errText) Then
                 pList.Add(New SqlParameter("@lastError", errText))
             End If
-            Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
 
-            If resetCache Then
-                GlobalStaffing.SessionBasket.ResetAvailableFunds(T.fromAddress, T.fromCoinCode)
-                If String.IsNullOrEmpty(T.toAddress) = False Then
-                    GlobalStaffing.SessionBasket.ResetAvailableFunds(T.toAddress, T.toCoinCode)
-                End If
-            End If
 
             If T.type = 9 AndAlso T.confirmStatus <> 2 AndAlso newConfirmStatus = 2 Then
                 Dim toWallet = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.toAddress.ToLower AndAlso x.typeID = GlobalStaffing.eAccountType.InterestWalet)
@@ -890,6 +891,14 @@ Public Class PendingTransactionHandler
                 End If
             End If
 
+            Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+
+            If resetCache Then
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(T.fromAddress, T.fromCoinCode)
+                If String.IsNullOrEmpty(T.toAddress) = False Then
+                    GlobalStaffing.SessionBasket.ResetAvailableFunds(T.toAddress, T.toCoinCode)
+                End If
+            End If
         End If
     End Function
 

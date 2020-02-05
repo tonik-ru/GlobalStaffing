@@ -43,7 +43,9 @@ Public Class Form1
         '                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},
         '                                      60790000, Nothing).ConfigureAwait(False)
         'result.ToString()
-        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.QbTransactionHandler))
+
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 1)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler))
 
         'Dim c As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient
         'Dim req As New GlobalStaffingCrypto.ExchangeService.GetBalancesRequest With {
@@ -69,10 +71,10 @@ Public Class Form1
         'Catch ex As Exception
         '    ex.ToString()
         'End Try
-        Dim b As New Bitcoin
-        Dim coin As New CryptoCoin With {.CoinCode = "btc", .Decimals = 8}
-        Dim bal = Await b.GetBalanceAsync("3JJudKmDCsjQ8yDmXhDzbPYXkdWFBEppn6", coin).ConfigureAwait(False)
-        bal.ToString()
+        'Dim b As New Bitcoin
+        'Dim coin As New CryptoCoin With {.CoinCode = "btc", .Decimals = 8}
+        'Dim bal = Await b.GetBalanceAsync("3JJudKmDCsjQ8yDmXhDzbPYXkdWFBEppn6", coin).ConfigureAwait(False)
+        'bal.ToString()
     End Sub
 
     Private Sub btnRun_Click(sender As Object, e As EventArgs) Handles btnRun.Click
@@ -92,16 +94,16 @@ Public Class Form1
     End Sub
 
     Private Async Sub Refund_Click(sender As Object, e As EventArgs) Handles btnRefund.Click
-        'Dim keyID = "8kK/CE/NIwR8LTrdOxzoP2F7Iko7sRZu5uYr+4jZEPQCJzZBshT+5+8yOg03J+/egLIOec9V36jksddEZxbowEv7stjN9CV+O2UYHLzVV7+Mfo5dt1zqbh5DGdUcFU+OITteRpISn8Xde1o6TtCcyw=="
-        'Dim toAddress = "0xc36B4EF92522601217F30794583484EF1eDDB06D"
-        'Dim amount = 100.5D
-        'Dim coinAmount = CDec(amount * Math.Pow(10, 6))
-        'Dim pK = GlobalStaffingService.Service1.GetVaultString(keyID)
-        'Dim from = Eth.GetWalletAddress(pK)
-        'Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
-        '                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},
-        '                                      coinAmount, Nothing).ConfigureAwait(False)
-        'result.ToString()
+        Dim keyID = "neFFMjd/IVoPVRoRih/sJjyFm9n+Fv3+vaAtq0E27fKhuRrs390feJfIqpHJExddvol9RkX3fKdOmbe7/auovtIZsYyV0wJS9i0AhXG2DPJ8ET717AQ8MG9KJ3M83kgtkHaY0I1Cxo8L0lbVWUpzqngh57vSvvdCIgh3tZqSY8jsV6suaAPlVEKg6oMRAppn"
+        Dim toAddress = "0x90B81da55e1ad4135216de1ddaD21C2EEDc796b4"
+        Dim amount = 5052D
+        Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 6))
+        Dim pK = GlobalStaffingService.Service1.GetVaultString(keyID)
+        Dim from = Eth.GetWalletAddress(pK)
+        Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
+                                              New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},
+                                              coinAmount, "average").ConfigureAwait(False)
+        result.ToString()
     End Sub
 
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
@@ -133,12 +135,18 @@ Public Class Form1
         Dim X As New GlobalStaffing.Invoice
         X.Items = New List(Of GlobalStaffing.InvoiceItem)
         X.Items.Add(New GlobalStaffing.InvoiceItem With {.Item = "test item", .Description = "some desc", .Price = "10", .Qty = 1})
-        Dim filename As String = X.RenderPDF(R, "D:\Projects\GlobalStaffing\GlobalStaffing")
+        Dim filename As String = X.RenderPDF(R, "D:\Projects\GlobalStaffing\GlobalStaffing", True)
     End Sub
 
     Private Sub Button3_Click(sender As Object, e As EventArgs) Handles Button3.Click
         Dim keyID As String = InputBox("Key ID")
         Dim pK = GlobalStaffingService.Service1.GetVaultString(keyID)
         txtSecretKeyID.Text = pK
+    End Sub
+
+    Private Sub Button5_Click(sender As Object, e As EventArgs) Handles Button5.Click
+        Dim key As String = InputBox("Key")
+        Dim id = GlobalStaffingService.Service1.SaveVaultString(key)
+        txtSecretKeyID.Text = id.EncodedKey
     End Sub
 End Class
