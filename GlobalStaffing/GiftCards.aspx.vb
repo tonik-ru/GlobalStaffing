@@ -4,6 +4,8 @@ Imports System.Web.Script.Serialization
 Public Class GiftCards
     Inherits PageBase
 
+    Public securityType As String
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
             If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
@@ -75,7 +77,7 @@ Public Class GiftCards
                 Exit Sub
             End If
 
-
+            securityType = SessionBasket.CurrentVisitor.User.SecurityType
 
             Dim html As New StringBuilder
             html.Append("<div class='row gCardsList'>")
@@ -234,6 +236,10 @@ Public Class GiftCards
     End Function
 
     Private Function CreateTransaction() As Boolean
+        If Common.IsAuthonticated(Request, Response) = False Then
+            Return False
+        End If
+
         Dim Profile As DataRow = GetProfile()
 
         Dim DT As DataTable

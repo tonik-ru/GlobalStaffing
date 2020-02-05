@@ -101,7 +101,7 @@
                                 <span class="gcTotalNum">$0.00</span>
                             </div>
 
-                            <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow big gcCardCreate" onclick="createCard()">Create a Card</button>
+                            <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow big gcCardCreate" onclick='show2fa("<%=securityType%>", "createCard(~token~)");'>Create a Card</button>
                         </div>
 
                     </div>
@@ -407,7 +407,7 @@
         }, 500);
     }
 
-    function createCard() {
+    function createCard(token) {
 
         var txtAmount = document.getElementById("txtAmount");
         var gcAmountDropdown = document.getElementById("gcAmountDropdown");
@@ -433,7 +433,7 @@
 
             $.ajax({
                 type: "POST",
-                url: window.location.pathname + "?action=inititate",
+                url: window.location.pathname + "?action=inititate&token=" + token,
                 data: $(document.forms[0]).serialize(),
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;

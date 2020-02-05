@@ -15,7 +15,7 @@
 
             postAjax(window.location.pathname, { action: 'prepareTransfer', id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='initiateTransfer(" + id + ")' class='btn btn-primary'>Transfer</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='show2fa(\"<%=securityType%>\", \"initiateTransfer(" + id + ", ~token~)\");' class='btn btn-primary'>Transfer</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
                     content: content,
                     width: 400,
@@ -63,12 +63,12 @@
             localStorage.removeItem("scrollpos");
         });
 
-        function initiateTransfer(id) {
+        function initiateTransfer(id,token) {
             loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=initiateTransfer&id=" + id,
+                    url: window.location.pathname + "?action=initiateTransfer&id=" + id + "&token=" + token,
                     data: $(document.forms['frmEdit']).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;

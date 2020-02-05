@@ -508,59 +508,6 @@
             }
         }
 
-        <%--function show2fa() {
-            
-            content = "<div class='editModuleBody widget text-center'>" +
-                "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
-                "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />" +
-                "<h2>Two-Factor Authentication</h2>" +
-                "<p>Please enter your token key.</p>" +
-                "<form name='frm2fa' id='frm2fa'>" +
-                "    <input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token...' value='' autocomplete='off'/>" +
-                <%if pinExists Then%> "<input type='text' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code...' value='' autocomplete='off'/>" + <%end If%>
-                "</form>" +
-                  "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='authonticate2fa()' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
-
-            overlayBox.setup({
-                content: content,
-                width: 350,
-                customclass: "payBill_confirm",
-                title: "",
-                modal: true,
-                hideX: true,
-                mobileSleek: true,
-                onOpen: function () {
-                    document.getElementById("txtCode").focus();  
-                }
-            });
-        }
-
-        function authonticate2fa() {
-            loading ? loading.classList.add("visible") : void 0;
-            head.ready(["jquery"], function () {
-                $.ajax({
-                    type: "POST",
-                    url: window.location.pathname + "?action=2fa",
-                    data: $(document.forms['frm2fa']).serialize(),
-                    success: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        initiateTransfer();
-                    },
-                    error: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        if (data.responseText == "Invalid Code") {
-                            if (document.getElementById("txtCode")) {
-                                document.getElementById("txtCode").classList.add("error");
-                            }
-                        } else {
-                            var errorData = JSON.parse(data.responseText);
-                            ajaxErrorMulti(errorData, true);
-                        }
-                    }
-                });
-            });
-        }--%>
-
         function initiateTransfer(token) {
             loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {

@@ -6,6 +6,7 @@ Public Class Wallets
     Inherits PageBase
 
     Public TotalBalance As String
+    Public securityType As String
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
@@ -47,6 +48,7 @@ Public Class Wallets
                 Exit Sub
             End If
 
+            securityType = SessionBasket.CurrentVisitor.User.SecurityType
 
             Dim html As New StringBuilder
             If Page.IsPostBack = False Then
@@ -357,6 +359,10 @@ Public Class Wallets
     End Function
 
     Private Function StartTransfer() As Boolean
+        If Common.IsAuthonticated(Request, Response) = False Then
+            Return False
+        End If
+
         Dim errors As New List(Of DataItem)
         Dim amount As Decimal = Val(Request.Params("txtAmount"))
         Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Request.Params("cboFrom"))

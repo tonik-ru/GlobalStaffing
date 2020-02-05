@@ -379,6 +379,10 @@ Public Class Common
     End Function
 
     Public Shared Function IsAuthonticated(Request As HttpRequest, Response As HttpResponse) As Boolean
+        If SessionBasket.CurrentVisitor.User.SecurityType = "none" Then
+            Return True
+        End If
+
         Dim lastHash As DataItem = SessionBasket.LastAuthontication
         Dim errors As New List(Of DataItem)
         If lastHash Is Nothing OrElse lastHash.ID <> Request.Params("token") Then

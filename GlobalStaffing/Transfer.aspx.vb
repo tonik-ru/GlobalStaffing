@@ -29,9 +29,6 @@ Public Class Transfer
                 Case "save"
                     Save()
                     Response.End()
-                Case "2fa"
-                    Authonticate()
-                    Response.End()
                 Case "initiate"
                     Initiate()
                     Response.End()
@@ -550,10 +547,14 @@ Public Class Transfer
         End Try
     End Sub
 
-    Private Function Initiate()
+    Private Function Initiate() As Boolean
         Dim errors As New List(Of DataItem)
         Dim T As NewTransfer = SessionBasket.PendingTransfer
         Dim Profile As DataRow = Nothing
+
+        If Common.IsAuthonticated(Request, Response) = False Then
+            Return False
+        End If
 
         If T Is Nothing Then
             errors.Add(New DataItem With {.ID = "", .Value = "Time expired.  Please try again"})
