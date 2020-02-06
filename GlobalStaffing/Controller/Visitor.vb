@@ -174,6 +174,7 @@ Public Class Visitor
                         .PreferedCustomer = Common.ConvertBoolean(R.Item("PreferedCustomer")),
                         .Coins = New List(Of KeyValuePair(Of String, DataItem)),
                         .HasPublicInvoice = Common.ConvertBoolean(R("publicInvoice")),
+                        .MasterUserID = Common.ConvertInteger(R("masterUserID")),
                         .Permission = New UserPermission With {
                             .AllowInvoices = Common.ConvertBoolean(R.Item("AllowInvoices")),
                             .AllowProfiles = Common.ConvertBoolean(R.Item("AllowProfiles")),

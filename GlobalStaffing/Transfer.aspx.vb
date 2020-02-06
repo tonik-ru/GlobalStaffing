@@ -65,7 +65,9 @@ Public Class Transfer
 
                 Dim rows As DataRow() = Nothing
                 If screenMode = "bill" Then
-                    rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) in (0,5)", "name")
+                    rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) in (0)", "name")
+                ElseIf screenMode = "wire" Then
+                    rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) in (5)", "name")
                 ElseIf screenMode = "withdraw" Then
                     rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) not in (0,5)", "name")
                 End If
@@ -708,7 +710,10 @@ Public Class Transfer
             Dim rows As DataRow() = Nothing
             If screenMode = "bill" Then
                 Me.Title = "Pay Bill"
-                rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) in (0,5)", "lastTransaction desc,  name")
+                rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) in (0)", "lastTransaction desc,  name")
+            ElseIf screenMode = "wire" Then
+                Me.Title = "Send Wire Transfer"
+                rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) in (5)", "lastTransaction desc,  name")
             ElseIf screenMode = "withdraw" Then
                 Me.Title = "Withdraw To Bank"
                 rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) not in (0,5)", "lastTransaction desc,  name")
@@ -788,7 +793,16 @@ Public Class Transfer
         End If
         payeesHTML.Append("      <span class='payee-desc'>" & desc & "</span>")
         If R("lastTransaction").ToString <> "" Then
-            payeesHTML.Append("      <span class='gcamount'>" & IIf(screenMode = "bill", "Paid", "Withdrew") & " " & FormatCurrency(R("lastAmount")) & "&nbsp;&nbsp;<i>" & Common.DateText(CDate(R("lastTransaction")), 0) & "</i></span>")
+            Dim label As String
+            Select Case screenMode
+                Case "bill"
+                    label = "Paid"
+                Case "withdraw"
+                    label = "Withdrew"
+                Case "wire"
+                    label = "Used"
+            End Select
+            payeesHTML.Append("      <span class='gcamount'>" & label & " " & FormatCurrency(R("lastAmount")) & "&nbsp;&nbsp;<i>" & Common.DateText(CDate(R("lastTransaction")), 0) & "</i></span>")
         ElseIf R("lastTransaction").ToString = "" AndAlso sort = False Then
             payeesHTML.Append("      <span class='gcamount'></span>")
         End If

@@ -31,6 +31,7 @@ Public Class Customer
     Public Property emailSecurityCode As String
     Public Property emailAddress As String
     Public Property phoneMobile As String
+    Public Property MasterUserID As Integer
     Public Property TimeStamp As Int64
 
     Public Property Permission As UserPermission

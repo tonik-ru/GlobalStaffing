@@ -196,6 +196,7 @@
                                     <a class="dropdown-item" href="/Pay/Bill">Pay Bills</a>
                                     <a class="dropdown-item" href="/Wallets?tb=1">Transfer Funds</a>
                                     <a class="dropdown-item" href="/Pay/Withdraw">Withdraw To Bank</a>
+                                    <a class="dropdown-item" href="/Pay/Wire">Send Wire Transfer</a>
                                     <a class="dropdown-item" href="/Schedule">Payment Schedule</a>
                                 </div>
                             </div>
@@ -216,6 +217,7 @@
                                     <%If AllowProfiles Then %><a class="dropdown-item" href="/Profile/Vendor">Payees</a><%End if%>
                                     <%If AllowProfiles Then %><a class="dropdown-item" href="/Profile/Income">Customers</a><%End if%>
                                     <%If AllowProfiles Then %><a class="dropdown-item" href="/Profile/Bank">Bank Withdrawal</a><%End if%>
+                                    <%If AllowProfiles Then %><a class="dropdown-item" href="/Profile/Wire">Wire Transfer</a><%End if%>
                                     <%If AllowTransfer Then %><a class="dropdown-item" href="/Accounts">Accounts</a><%End if%>
                                     <%If AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '4')">Wallets</a><%End if%>
                                     <%If AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '2')">Apps</a><%End if%>
@@ -300,6 +302,7 @@
                                 <a href="/Pay/Bill">Pay Bills</a>
                                 <a href="/Wallets?tb=1">Transfer Funds</a>
                                 <a href="/Pay/Withdraw">Withdraw To Bank</a>
+                                <a href="/Pay/Wire">Send Wire Transfer</a>
                                 <a href="/Schedule">Payment Schedule</a>
                             </div>
                         </div>
@@ -320,6 +323,7 @@
                                 <%If AllowProfiles Then %><a href="/Profile/Vendor">Payees</a><%End if%>
                                 <%If AllowProfiles Then %><a href="/Profile/Income">Customers</a><%End if%>
                                 <%If AllowProfiles Then %><a href="/Profile/Bank">Bank Withdrawal</a><%End if%>
+                                <%If AllowProfiles Then %><a href="/Profile/Wire">Wire Transfer</a><%End if%>
                                 <%If AllowTransfer Then %><a href="/Accounts">Accounts</a><%End if%>
                                 <%If AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '4')">Wallets</a><%End if%>
                                 <%If AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '2')">Apps</a><%End if%>

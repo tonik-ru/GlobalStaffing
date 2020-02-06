@@ -24,15 +24,15 @@
 
             <asp:View ID="viewResetPass" runat="server">
                 <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
-                    <h5 class="mb-4">New Password</h5>
+                    <h5 class="mb-4">Password Change</h5>
                     <div class="form-group">
                         <label for="exampleInputEmail1">New Password</label>
-                        <asp:TextBox ID="txtPasswordN" runat="server" CssClass="form-control"  aria-describedby="emailHelp" placeholder="New Password" TextMode="Password"></asp:TextBox>
+                        <asp:TextBox ID="txtPasswordN" runat="server" CssClass="form-control"  aria-describedby="emailHelp" TextMode="Password"></asp:TextBox>
                         <small id="emailHelp" class="form-text text-muted">At least 8 characters long and include at least one Upper Case, Lower Case, and Digit</small>
                     </div>
                     <div class="form-group">
                         <label for="exampleInputPassword1">Confirm Password</label>
-                        <asp:TextBox ID="txtPasswordC" runat="server" CssClass="form-control"  aria-describedby="emailHelp" placeholder="Confirm Password" TextMode="Password"></asp:TextBox>
+                        <asp:TextBox ID="txtPasswordC" runat="server" CssClass="form-control"  aria-describedby="emailHelp" TextMode="Password"></asp:TextBox>
                     </div>
                     <asp:Button ID="butPass" runat="server" Text="Proceed" CssClass="btn btn-primary" />
                 </div>

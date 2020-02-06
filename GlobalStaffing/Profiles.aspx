@@ -10,10 +10,13 @@
                 <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 600);" data-title="Add a Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Payee</a>
                 <%ElseIf screenMode = "income" Then %>
                 <h2>Customers</h2>
-                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 600);" data-title="Add a Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Customer</a>
+                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 600);" data-title="Add a Customer" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Customer</a>
                 <%ElseIf screenMode = "bank" Then %>
                 <h2>Bank Withdrawal</h2>
-                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 980);" data-title="Add a Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Withdrawal</a>
+                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 980);" data-title="Add a Withdrawal" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Withdrawal</a>
+                <%ElseIf screenMode = "wire" Then %>
+                <h2>Wire Transfer</h2>
+                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 980);" data-title="Add a Wire" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Wire</a>
                 <%End if %>
             </div>
 
@@ -153,8 +156,12 @@
                         localStorage.removeItem("newpayee");
                     }
                     if (localStorage.newbank) {
-                        gridEditRow(-1, -1, 0, 980, null, 'Add a Payee', "/pay/Withdraw?pid=");
+                        gridEditRow(-1, -1, 0, 980, null, 'Add a Withdrawal', "/pay/Withdraw?pid=");
                         localStorage.removeItem("newbank");
+                    }
+                    if (localStorage.newwire) {
+                        gridEditRow(-1, -1, 0, 980, null, 'Add a Wire', "/pay/Wire?pid=");
+                        localStorage.removeItem("newwire");
                     }
                 }
             });

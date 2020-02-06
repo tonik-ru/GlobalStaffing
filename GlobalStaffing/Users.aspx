@@ -43,6 +43,11 @@
             }
         }
 
+        function changeMaster() {
+            if (confirm("Are you sure you?")) {
+                gridEditSave(this, 3, document.forms[0].id, 'changeMaster')
+            }
+        }
     </script>
 
     <div class="container page_main">
@@ -53,7 +58,6 @@
             </div>
 
             <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
-
         </div>
 
 

@@ -44,7 +44,18 @@ Public Class Users
                     RemoveUser(Request.Params("id"), Request.Params("arg1"))
 
                     Response.End()
-
+                Case "changeMaster"
+                    Response.Clear()
+                    Dim params As New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@id", Request.Params("id")))
+                    params.Add(New SqlParameter("@masterUserID", Request.Params("cboMaster")))
+                    params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+                    params.Add(New SqlParameter("@versionStamp", SessionBasket.CurrentVisitor.ActiveCustomer.TimeStamp))
+                    Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+                    SessionBasket.CurrentVisitor.ActiveCustomer.TimeStamp = DT.Rows(0).Item("timeStamp")
+                    SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID = Request.Params("cboMaster")
+                    SessionBasket.Visitor.IsDirty = True
+                    SessionBasket.Visitor = SessionBasket.Visitor
             End Select
             If String.IsNullOrEmpty(Request.Params("action")) = False Then
                 Exit Sub
@@ -69,7 +80,11 @@ Public Class Users
                     "        <tbody>")
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID)})
+                Dim optionList As New StringBuilder
                 For Each R As DataRow In DT.Rows
+                    If R("id") <> SessionBasket.CurrentVisitor.User.ID Then
+                        optionList.Append("<option value='" & R("id") & "'>" & R("username") & "</option>")
+                    End If
                     html.Append(BuildGridRow(R, True))
                 Next
 
@@ -77,7 +92,22 @@ Public Class Users
                     "        </tbody>" &
                     "    </table>")
 
+                If SessionBasket.CurrentVisitor.User.ID = SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID Then
+                    html.Append(
+                        "<br/>
+                        <div>
+                            Change Master User To
+                            <select id='cboMaster' name='cboMaster'>
+                                <option>Select One</option>" _
+                                & optionList.ToString &
+                             "</select> 
+                            <input type='button' onclick='changeMaster()' value='Change'/>
+                        </div>
+                        <br/>")
+                End If
+
                 phList.Controls.Add(New LiteralControl(html.ToString))
+
 
             Else
                 hAction.Value = ""

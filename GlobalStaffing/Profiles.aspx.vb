@@ -34,7 +34,7 @@ Public Class Profiles
                             Response.Write(BuildEditPopupVendor)
                         Case "income"
                             Response.Write(BuildEditPopupIncome)
-                        Case "bank"
+                        Case "bank", "wire"
                             Response.Write(BuildEditPopupBank)
                     End Select
                     Response.End()
@@ -92,7 +92,7 @@ Public Class Profiles
                     "            <th Class=""d-none d-sm-table-cell"">Description</th>" &
                     If(screenMode = "vendor", "            <th Class=""text-center d-none d-lg-table-cell"">To Coin</th>", "") &
                     If(screenMode = "vendor", "            <th>Limit</th>", "") &
-                    If(screenMode = "bank", "            <th Class=""text-center d-none d-lg-table-cell"">Bank</th>", "") &
+                    If(screenMode = "bank" OrElse screenMode = "wire", "            <th Class=""text-center d-none d-lg-table-cell"">Bank</th>", "") &
                     "            <th Class=""d-sm-table-cell"">Activity</th>" &
                     "            <th style='display:none'>Wallet</th>" &
                     "            <th Class=""action""></th>" &
@@ -106,7 +106,9 @@ Public Class Profiles
                     ElseIf screenMode = "income" Then
                         rows = DT.Select("isnull(incomingTransfer,0) <> 0 or isnull(incomingWallet,'') <> '' and isnull(withdrawExchangeID,0) = 0", "active desc,  name")
                     ElseIf screenMode = "bank" Then
-                        rows = DT.Select("isnull(withdrawExchangeID,0) > 0", "active desc, name")
+                        rows = DT.Select("isnull(withdrawExchangeID,0) in (1,2,3,4)", "active desc, name")
+                    ElseIf screenMode = "wire" Then
+                        rows = DT.Select("isnull(withdrawExchangeID,0) in (5)", "active desc, name")
                     End If
                 End If
                 If rows IsNot Nothing Then
@@ -220,6 +222,11 @@ Public Class Profiles
             payButtonText = "Withdraw"
             payButtonTip = ""
             payButtonURL = "/Pay/Withdraw?pid="
+        ElseIf screenMode = "wire" Then
+            edithWidth = 980
+            payButtonText = "Wire"
+            payButtonTip = ""
+            payButtonURL = "/Pay/Wire?pid="
         End If
 
         Dim name As String = R("name").ToString
@@ -241,7 +248,7 @@ Public Class Profiles
             "                <td class='d-none d-lg-table-cell'>" & Left(R("description").ToString, 20) & If(Len(R("description").ToString) > 20, "...", "") & "</td>" &
             If(screenMode = "vendor", "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>", "") &
             If(screenMode = "vendor", "                <td class='d-none d-lg-table-cell nowrap'>" & limit & "</td>", "") &
-            If(screenMode = "bank", "                <td Class=""text-center d-none d-lg-table-cell"">" & bank.ToString & "</td>", "") &
+            If(screenMode = "bank" OrElse screenMode = "wire", "                <td Class=""text-center d-none d-lg-table-cell"">" & bank.ToString & "</td>", "") &
             "                <td>" & Activity & "</td>" &
             "                <td style='display:none'>" & R("destinationWallet").ToString & "</td>" &
             If(Common.ConvertBoolean(R("locked")) = False,
