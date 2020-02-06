@@ -27,6 +27,10 @@ Public Class Wallets
                     Response.Clear()
                     Response.Write(BuildTransferPopup(Request.Params("id")))
                     Response.End()
+                Case "validate"
+                    Response.Clear()
+                    StartTransferValidate()
+                    Response.End()
                 Case "initiateTransfer"
                     Response.Clear()
                     StartTransfer()
@@ -358,11 +362,7 @@ Public Class Wallets
         Return True
     End Function
 
-    Private Function StartTransfer() As Boolean
-        If Common.IsAuthonticated(Request, Response) = False Then
-            Return False
-        End If
-
+    Private Function StartTransferValidate() As Boolean
         Dim errors As New List(Of DataItem)
         Dim amount As Decimal = Val(Request.Params("txtAmount"))
         Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Request.Params("cboFrom"))
@@ -376,6 +376,26 @@ Public Class Wallets
         End If
 
         If errors.Count = 0 Then
+            Return True
+        Else
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(errors))
+            Response.StatusCode = 300
+            Return False
+        End If
+
+    End Function
+
+    Private Function StartTransfer() As Boolean
+        If Common.IsAuthonticated(Request, Response) = False Then
+            Return False
+        End If
+
+        Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Request.Params("cboFrom"))
+        Dim WalletTo As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Request.Params("cboTo"))
+
+        If StartTransferValidate() Then
             Dim fromAddress As String
             Dim fromCoin As String
             Dim toAddress As String
@@ -408,7 +428,7 @@ Public Class Wallets
             params.Add(New SqlParameter("@toWallet", toAddress))
             params.Add(New SqlParameter("@fromCoinCode", fromCoin))
             params.Add(New SqlParameter("@toCoinCode", toCoin))
-            params.Add(New SqlParameter("@fromAmountFiat", amount))
+            params.Add(New SqlParameter("@fromAmountFiat", Val(Request.Params("txtAmount"))))
             params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
             params.Add(New SqlParameter("@confirmStatus", 1))
             params.Add(New SqlParameter("@confirmDate", Now))
@@ -417,7 +437,7 @@ Public Class Wallets
 
 
             Dim client As New ExchangeService.TokensExchangeServiceClient
-            Dim res As DateTime = client.GetEstimatedFinishDate(amount, 1)
+            Dim res As DateTime = client.GetEstimatedFinishDate(Val(Request.Params("txtAmount")), 1)
             Dim span As New TimeSpan(res.Ticks)
             span = span.Subtract(New TimeSpan(Now.Ticks))
             params.Add(New SqlParameter("@timeToComplete", span.Ticks))
@@ -427,12 +447,8 @@ Public Class Wallets
             Dim transactionID As Integer = DT.Rows(0).Item("id")
 
             SessionBasket.ResetAvailableFunds(WalletFrom.Address, WalletFrom.CoinCode)
-            Return False
+            Return True
         Else
-            Dim js As New JavaScriptSerializer()
-            js.RecursionLimit = 500
-            Response.Write(js.Serialize(errors))
-            Response.StatusCode = 300
             Return False
         End If
 

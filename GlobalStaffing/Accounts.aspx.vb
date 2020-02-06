@@ -328,6 +328,7 @@ Public Class Accounts
                                     <div class='gs_cmw animated fadeIn animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                         <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>
+                                        <a class='gs_cm_item' id='lnkAppClone" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app-1', " & R("id") & ", 700)"" data-load='accountsEditProp()'>Clone</a>
                                         <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'app" & R("id") & "')"">Remove</a>
                                     </div>
                                  </div>", "") &
@@ -536,6 +537,8 @@ Public Class Accounts
 
     Private Function BuildEditApp(ID As String) As String
         Dim secretKey As String = ""
+        Dim secretKeyText As String = ""
+
         Dim DT As DataTable = SessionBasket.Apps
         Dim R As DataRow = Nothing
         If ID <> "-1" AndAlso ID <> "" Then
@@ -543,6 +546,17 @@ Public Class Accounts
             secretKey = R("secretKeyID").ToString
         ElseIf Val(Request.Params("clonefromid")) > 0 Then
             R = DT.Select("id=" & Request.Params("clonefromid"))(0)
+            If R("secretKeyID").ToString <> "" Then
+                Dim vault As New VaultClient.DataManager(Nothing) With {
+                                .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                                .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                                .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                Dim rows As DataRow() = SessionBasket.Profiles.Select("id = " & Request.Params("clonefromid"))
+
+                secretKey = R("secretKeyID").ToString
+                secretKeyText = vault.GetString(0, New VaultClient.StorageKey(R("secretKeyID")))
+            End If
         End If
         If R Is Nothing Then
             R = DT.NewRow
@@ -639,7 +653,7 @@ Public Class Accounts
         Dim onChange As String = If(R("exchangeID").ToString = "5", " onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' ", "")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' onclick='profTestProxy(this,""txtProxy"")' " & onChange & " data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a><input type='text' id='txtProxy' name='txtProxy' class='form-control' value='" & R("Proxy").ToString & "' onkeyup='disableCboBank()' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' /></div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("apiKey").ToString & "' " & onChange & " onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' onkeyup='disableCboBank()' /></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' onkeyup='disableCboBank()' value='' " & onChange & " " & If(secretKey <> "", "placeholder='< hidden >'", "") & " /></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' onChange='getProfileBankAccounts(""" & Request.Params("id") & """)' onkeyup='disableCboBank()' value='" & If(secretKeyText <> "", secretKeyText, "") & "' " & onChange & " " & If(secretKey <> "" AndAlso secretKeyText = "", "placeholder='< hidden >'", "") & " /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'>")
         html.Append("<div class='input_extrabtn short'>")
         html.Append("   <a href='javascript:void(0)' class='bankAccountDetails mr-2'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg></a>")
