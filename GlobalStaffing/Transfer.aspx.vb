@@ -793,7 +793,7 @@ Public Class Transfer
         End If
         payeesHTML.Append("      <span class='payee-desc'>" & desc & "</span>")
         If R("lastTransaction").ToString <> "" Then
-            Dim label As String
+            Dim label As String = ""
             Select Case screenMode
                 Case "bill"
                     label = "Paid"

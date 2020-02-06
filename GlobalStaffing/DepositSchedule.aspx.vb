@@ -322,8 +322,8 @@ Public Class DepositSchedule
             html.Append(
                     "    <Table id='depositTable' Class=""cell-valignMiddle"">" &
                     "        <thead>" &
-                    "            <th>Company</th>" &
-                    "            <th Class=""d-none d-sm-table-cell"">From</th>" &
+                    "            <th>App</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Source</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">To</th>" &
                     "            <th Class=""text-center d-none d-sm-table-cell"">Processed</th>" &
                     "            <th Class=""text-center d-none d-sm-table-cell nowrap"">Min Balance</th>" &
@@ -373,8 +373,8 @@ Public Class DepositSchedule
                     "    <Table id='scheduleDepositTable' Class=""cell-valignMiddle"">" &
                     "        <thead>" &
                     "            <th>Date</th>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Company</th>" &
-                    "            <th Class=""d-none d-sm-table-cell"">From</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">App</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Source</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">Status</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">Amount</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">Balance</th>" &
@@ -522,7 +522,7 @@ Public Class DepositSchedule
         html.Append("<div class='col-lg-12 col-sm-12'>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>From:</label><div class='col-sm-9'>")
         html.Append("<select id='cboFrom' name='cboFrom' class='form-control mr-1' onchange='scheduleDepSet()'><option value=''>Select One</option>")
-        For Each X As DataRow In SessionBasket.Apps.Select("exchangeID > 0")
+        For Each X As DataRow In SessionBasket.Apps.Select("isnull(locked,0)=0 and secretKeyId is not null")
             Dim exchange As String = "0"
             Select Case Val(X("exchangeID").ToString)
                 Case ExchangeService.Exchange.SendWyre, ExchangeService.Exchange.SendWyreExternal
