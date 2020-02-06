@@ -1093,7 +1093,7 @@ Public Class PendingTransactionHandler
         Dim status As Byte = 1
         If networkFee > 0 AndAlso serviceAddress <> fromAddress AndAlso GlobalStaffing.Common.isValidCoinAddress(coin.CoinCode, serviceAddress) Then
             Dim coinAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(coin.CoinCode, FiatCode, networkFee).ConfigureAwait(False)
-            Dim te = Await Crypto.SendAsync(fromAddress, privateKey, serviceAddress, coin, coinAmount * CDec(Math.Pow(10, coin.Decimals)), "safeLow").ConfigureAwait(False)
+            Dim te = Await Crypto.SendAsync(fromAddress, privateKey, serviceAddress, coin, coinAmount * CDec(Math.Pow(10, coin.Decimals)), "average").ConfigureAwait(False)
             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on sending Network Fee in SendAsync", te?.LastError)
             txID = te.TxID
             status = 4

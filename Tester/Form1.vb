@@ -37,14 +37,20 @@ Public Class Form1
         'l.ToString()
 
 
-        'Dim pK = GlobalStaffingService.Service1.GetVaultString("pmP2wCAZOn8CuXGX66kwVgMKv896RKPTIP/i65ZVear8AUQyqz7f0+Y72KPX6jOmJ/Ykm0ITDd/6X5/ldVFeat3Lf5CgiSILTXPBtficUueB+AcBkGgkdN9Nbz6Xbjf7rGRW/ybqqcr8Eqj75YIagHvqlRtD6ivOK+NxzJrpRnkZq8g+LUoT41zpsY64XuYNq/Ng2xUKc8lT8sj7ptURhg==")
+
+        '**** replace transaction
+        'Dim amount As Decimal = 2
+        'Dim nonce As Numerics.BigInteger = 160
+        'Dim pK = GlobalStaffingService.Service1.GetVaultString("IW40EajDh/Uf03LGpvNVBNAPp+jTvUNGE+36wUqHsT9hHnt4ncobUMjX6AWdPjQPe60ovGQt4izpc+N6HDv2Yd4ewgGBA9LHA2CIxOPKedghaoyITUC+euayTZdQLb57PcC0aCESkasckBLbCdRuwhMC/EqDbk/YE1K3kQVyki6ZxeJDjrdbz04sSsWcjD27")
         'Dim from = Eth.GetWalletAddress(pK)
-        'Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, "0x64Dd95d92be538ba37b5C84F4643752A3Eeb4c59",
+        'Dim result = Await GlobalStaffingCrypto.Eth.SendAsync(from, pK, "0xDdE504d0d6111c445199aA25e044691cfB6a720e",
         '                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},
-        '                                      60790000, Nothing).ConfigureAwait(False)
+        '                                      amount * Math.Pow(10, 6), Nothing, 3, nonce).ConfigureAwait(False)
         'result.ToString()
 
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 1)
+
+
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 9)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler))
 
         'Dim c As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient
@@ -94,16 +100,16 @@ Public Class Form1
     End Sub
 
     Private Async Sub Refund_Click(sender As Object, e As EventArgs) Handles btnRefund.Click
-        Dim keyID = "neFFMjd/IVoPVRoRih/sJjyFm9n+Fv3+vaAtq0E27fKhuRrs390feJfIqpHJExddvol9RkX3fKdOmbe7/auovtIZsYyV0wJS9i0AhXG2DPJ8ET717AQ8MG9KJ3M83kgtkHaY0I1Cxo8L0lbVWUpzqngh57vSvvdCIgh3tZqSY8jsV6suaAPlVEKg6oMRAppn"
-        Dim toAddress = "0x90B81da55e1ad4135216de1ddaD21C2EEDc796b4"
-        Dim amount = 5052D
-        Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 6))
-        Dim pK = GlobalStaffingService.Service1.GetVaultString(keyID)
-        Dim from = Eth.GetWalletAddress(pK)
-        Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
-                                              New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},
-                                              coinAmount, "average").ConfigureAwait(False)
-        result.ToString()
+        'Dim keyID = "neFFMjd/IVoPVRoRih/sJjyFm9n+Fv3+vaAtq0E27fKhuRrs390feJfIqpHJExddvol9RkX3fKdOmbe7/auovtIZsYyV0wJS9i0AhXG2DPJ8ET717AQ8MG9KJ3M83kgtkHaY0I1Cxo8L0lbVWUpzqngh57vSvvdCIgh3tZqSY8jsV6suaAPlVEKg6oMRAppn"
+        'Dim toAddress = "0x90B81da55e1ad4135216de1ddaD21C2EEDc796b4"
+        'Dim amount = 5052D
+        'Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 6))
+        'Dim pK = GlobalStaffingService.Service1.GetVaultString(keyID)
+        'Dim from = Eth.GetWalletAddress(pK)
+        'Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
+        '                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},
+        '                                      coinAmount, "average").ConfigureAwait(False)
+        'result.ToString()
     End Sub
 
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click

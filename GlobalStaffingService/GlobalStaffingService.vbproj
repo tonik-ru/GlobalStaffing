@@ -40,6 +40,7 @@
     <OutputPath>bin\Debug\</OutputPath>
     <DocumentationFile>GlobalStaffingService.xml</DocumentationFile>
     <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022</NoWarn>
+    <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -144,7 +145,6 @@
     <Compile Include="CustomerHandlers\ReplenishmentHandler.vb" />
     <Compile Include="CustomerHandlers\BalanceTrackingHandler.vb" />
     <Compile Include="CustomerHandlers\DepositScheduleHandler.vb" />
-    <Compile Include="CustomerHandlers\InterestWalletHandler.vb" />
     <Compile Include="CustomerHandlers\RefundWalletHandler.vb" />
     <Compile Include="DTO\BalanceTracker.vb" />
     <Compile Include="DTO\BalanceTrackerEntry.vb" />

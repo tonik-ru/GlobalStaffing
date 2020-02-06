@@ -107,7 +107,7 @@ Public Class Eth
         Return gasPrice * estimate
     End Function
 
-    Friend Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3) As Task(Of String)
+    Public Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As BigInteger = Nothing) As Task(Of String)
         Dim needRestart = False
         Dim throwEx As Exception = Nothing
         Try
@@ -122,7 +122,8 @@ Public Class Eth
                 Dim func As New TransferFunction With {
                 .[To] = toAddress,
                 .Value = New BigInteger(amount),
-                .GasPrice = RecommendedGasPrice(gasSpeed)
+                .GasPrice = RecommendedGasPrice(gasSpeed),
+                .Nonce = Nonce
                 }
                 Return Await service.TransferRequestAsync(func).ConfigureAwait(False)
             End If

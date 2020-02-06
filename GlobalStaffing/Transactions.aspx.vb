@@ -623,6 +623,8 @@ Public Class Transactions
                         If DS IsNot Nothing Then
                             Dim inv As New Invoice
                             Response.Write(inv.RenderPDF(DS.Tables(0).Rows(0), Request.PhysicalApplicationPath, False))
+                        Else
+                            Response.Write("Invoice was not found.  ID: " & Request.Params("id"))
                         End If
                         ' Dim invoice As New Invoice
                         'Invoice.Load(CN, Request.Params("id"), 0)

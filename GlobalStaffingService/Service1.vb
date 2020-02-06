@@ -112,7 +112,10 @@ Public Class Service1
                 Thread.Sleep(100)
             End While
 
+        Catch ex As Reflection.ReflectionTypeLoadException
+            IO.File.AppendAllText("c:\Log\GSS_UnhandledExceptions.log", Now & " - loop error " & ex.ToString & vbCrLf & Join(ex.LoaderExceptions.Select(Function(x) x.ToString).ToArray, vbCrLf) & vbCrLf)
         Catch ex As Exception
+            IO.File.AppendAllText("c:\Log\GSS_UnhandledExceptions.log", Now & " - loop error " & ex.ToString & vbCrLf)
         End Try
     End Sub
 
