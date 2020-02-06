@@ -517,7 +517,6 @@
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        console.log(JSON.parse(data))
                         paymentConfirmation(data);
                     },
                     error: function (data) {
