@@ -101,7 +101,7 @@
                                 <span class="gcTotalNum">$0.00</span>
                             </div>
 
-                            <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow big gcCardCreate" data-2fa="<%=securityType%>" data-2farun="createCard(~token~)" onclick='show2fa(this)'>Create a Card</button>
+                            <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow big gcCardCreate" onclick='sendCardCreate()'>Create a Card</button>
                         </div>
 
                     </div>
@@ -407,8 +407,7 @@
         }, 500);
     }
 
-
-    function createCard(token) {
+    function sendCardCreate() {
         var txtAmount = document.getElementById("txtAmount");
         var gcAmountDropdown = document.getElementById("gcAmountDropdown");
         if (txtAmount && txtAmount.value == "") {
@@ -419,13 +418,14 @@
             return false;
         }
 
-        txtAmount.classList.remove("error");
-        gcAmountDropdown.classList.remove("error");
+        show2faPopup.setup({
+            type: "<%=securityType%>",
+            script: "createCard(~token~)"
+        });
+    }
 
-        $(".cardInstructonsBox").html("");
-        $(".cardInstructonsBox").removeClass("d-block");
-        $(".OverlayBox").contents().detach().appendTo(".cardCreateInfo");
-        $(".gcBox").removeClass("active");
+    function createCard(token) {
+        
 
         head.ready(["jquery"], function () {
             loading ? loading.classList.add("visible") : void 0;
@@ -435,6 +435,15 @@
                 data: $(document.forms[0]).serialize(),
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
+                    txtAmount.classList.remove("error");
+                    gcAmountDropdown.classList.remove("error");
+
+                    $(".cardInstructonsBox").html("");
+                    $(".cardInstructonsBox").removeClass("d-block");
+                    $(".OverlayBox").contents().detach().appendTo(".cardCreateInfo");
+                    $(".gcBox").removeClass("active");
+
+                    overlayBoxClose();
                     searchCards(1);
                     switchTabsClick("sw_active");
                 },

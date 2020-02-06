@@ -15,7 +15,7 @@
 
             postAjax(window.location.pathname, { action: 'prepareTransfer', id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' data-2fa='<%=securityType%>' data-2farun='initiateTransfer(" + id + ", ~token~)' onclick='show2fa(this);' class='btn btn-primary'>Transfer</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' data-2fa='<%=securityType%>' data-validate='frmEdit' data-2farun='initiateTransfer(" + id + ", ~token~)' onclick='show2fa(this);' class='btn btn-primary'>Transfer</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
                     content: content,
                     width: 400,

@@ -535,12 +535,14 @@ function ajaxErrorSingle(data, scroll) {
 
     if (isOverlaybox || is2fapop) {
         isPopup = true;
-        var errorBox = document.getElementById("popupProfileEditError");
         if (isOverlaybox) {
             var prevErFields = overlaybox.querySelectorAll(".error");
+            var errorBox = overlaybox.querySelector("#popupProfileEditError");
         } else {
             var prevErFields = s2fapop.querySelectorAll(".error");
+            var errorBox = s2fapop.querySelector("#popupProfileEditError");
         }
+
         if (innerPopup && innerPopup.offsetWidth > 0 && innerPopup.offsetHeight > 0) {
             var errorBox = document.getElementById("innerPopupErrorBox");
             var prevErFields = overlaybox.querySelectorAll(".error");
@@ -596,11 +598,12 @@ function ajaxErrorMulti(data, scroll) {
 
     if (isOverlaybox || is2fapop) {
         isPopup = true;
-        var errorBox = document.getElementById("popupProfileEditError");
         if (isOverlaybox) {
             var prevErFields = overlaybox.querySelectorAll(".error");
+            var errorBox = overlaybox.querySelector("#popupProfileEditError");
         } else {
             var prevErFields = s2fapop.querySelectorAll(".error");
+            var errorBox = s2fapop.querySelector("#popupProfileEditError");
         }
 
         if (innerPopup && innerPopup.offsetWidth > 0 && innerPopup.offsetHeight > 0) {
@@ -1475,24 +1478,70 @@ function showAddressQR(address, displayname) {
 
 /* AUTHENTIFICATION */
 function show2fa(x) {
-    var el = x;
-    var hash = Date.now() + Math.random();
+    head.ready(["jquery"], function () {
+        var el = x;
+        var hash = Date.now() + Math.random();
 
-    const type = el.getAttribute("data-2fa") || "none";
-    const script = el.getAttribute("data-2farun") || "";
+        const type = el.getAttribute("data-2fa") || "none";
+        const script = el.getAttribute("data-2farun") || "";
+        const validate = el.getAttribute("data-validate") || "";
 
-    if (type == "none") {
-        show2faPopup.setup({
-            type: type
-        });
-    } else {
-        show2faPopup.setup({
-            type: type,
-            script: script,
-            hash: hash.toString()
-        });
+        if (validate != "") {
+            loading ? loading.classList.add("visible") : void 0;
+            var validateO = "";
+            var valData = "";
+            if (validate.indexOf(",") > -1) {
+                console.log("missing multi lo");
+            } else {
+                validateO = $("#" + validate);
+                if (validateO.length <= 0) {
+                    validateO = $("." + validate);
+                }
+                if (validateO[0].tagName == "FORM") {
+                    valData = validateO.serialize();
+                }
+            }
 
-    }
+            $.ajax({
+                type: "POST",
+                url: window.location.pathname + "/?action=validate",
+                data: valData,
+                success: function () {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    if (type == "none") {
+                        show2faPopup.setup({
+                            type: type
+                        });
+                    } else {
+                        show2faPopup.setup({
+                            type: type,
+                            script: script,
+                            hash: hash.toString()
+                        });
+                    }
+
+                },
+                error: function (data) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    var errorData = JSON.parse(data.responseText);
+                    ajaxErrorMulti(errorData, true);
+                    return false;
+                }
+            });
+        } else {
+            if (type == "none") {
+                show2faPopup.setup({
+                    type: type
+                });
+            } else {
+                show2faPopup.setup({
+                    type: type,
+                    script: script,
+                    hash: hash.toString()
+                });
+            }
+        }
+    });
 }
 
 var show2faPopup = {
@@ -1524,55 +1573,10 @@ var show2faPopup = {
                 onOpen: null,
                 onClose: function (run) {
                     loading ? loading.classList.add("visible") : void 0;
-                    if (run) {
-                        $.ajax({
-                            type: "POST",
-                            url: "/?action=2fa&type=" + set2fa.type + "&h=" + set2fa.hash,
-                            data: $(document.forms['frm2fa']).serialize(),
-                            success: function (data) {
-                                loading ? loading.classList.remove("visible") : void 0;
-                                if (set2fa.type != "none") {
-                                    var script = set2fa.script.replace(/~token~/g, "'" + set2fa.hash + "'");
-                                    if (script != "") {
-                                        eval(script);
-                                    }
-
-                                    $(".OverlayBoxBG").removeClass("d-none");
-                                    $(".OverlayBoxWrapper").removeClass("d-none");
-                                    if ($(".OverlayBox").length > 0) {
-                                        overlayBox.setsize();
-                                    }
-
-                                    $(".s2fa_bg").remove();
-                                    $(".s2fa_box").remove();
-                                }
-                                return true;
-                            },
-                            error: function (data) {
-                                loading ? loading.classList.remove("visible") : void 0;
-                                if (data.responseText == "Invalid Code") {
-                                    document.getElementById("txtCode").classList.add("error");
-                                }
-                                else if (data.responseText == "Invalid Pin") {
-                                    document.getElementById("txtPin").classList.add("error");
-                                }
-                                else {
-                                    var errorData = JSON.parse(data.responseText);
-                                    ajaxErrorMulti(errorData, true);
-                                }
-                                return false;
-                            }
-                        });
-                    } else {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        $(".OverlayBoxBG").removeClass("d-none");
-                        $(".OverlayBoxWrapper").removeClass("d-none");
-                        if ($(".OverlayBox").length > 0) {
-                            overlayBox.setsize();
-                        }
-                        $(".s2fa_bg").remove();
-                        $(".s2fa_box").remove();
-                        return false;
+                    if (run && $.isFunction(show2faPopup.run)) {
+                        show2faPopup.run.call(this);
+                    } else if (!run && $.isFunction(show2faPopup.norun)) {
+                        show2faPopup.norun.call(this);
                     }
                 },
             }, options);
@@ -1658,6 +1662,52 @@ var show2faPopup = {
                 }
             });
         }
+    }, run: function () {
+        $("#popupProfileEditError").html("");
+        $("#popupProfileEditError").hide();
+
+        $.ajax({
+            type: "POST",
+            url: "/?action=2fa&type=" + set2fa.type + "&h=" + set2fa.hash,
+            data: $(document.forms['frm2fa']).serialize(),
+            success: function () {
+                loading ? loading.classList.remove("visible") : void 0;
+                if (set2fa.type != "none") {
+                    var script = set2fa.script.replace(/~token~/g, "'" + set2fa.hash + "'");
+                    if (script != "") {
+                        eval(script);
+                    }
+
+                    $(".OverlayBoxBG").removeClass("d-none");
+                    $(".OverlayBoxWrapper").removeClass("d-none");
+                    if ($(".OverlayBox").length > 0) {
+                        overlayBox.setsize();
+                    }
+
+                    $(".s2fa_bg").remove();
+                    $(".s2fa_box").remove();
+                }
+                return true;
+            },
+            error: function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                //$("#txtCode").addClass("error");
+                //$("#txtPin").addClass("error");
+                var errorData = JSON.parse(data.responseText);
+                ajaxErrorMulti(errorData, true);
+                return false;
+            }
+        });
+    }, norun: function () {
+        loading ? loading.classList.remove("visible") : void 0;
+        $(".OverlayBoxBG").removeClass("d-none");
+        $(".OverlayBoxWrapper").removeClass("d-none");
+        if ($(".OverlayBox").length > 0) {
+            overlayBox.setsize();
+        }
+        $(".s2fa_bg").remove();
+        $(".s2fa_box").remove();
+        return false;
     }
 }
 
@@ -1668,19 +1718,6 @@ function close2fa(run) {
     $(window).unbind("resize.s2faResizing");
     $(window).unbind("scroll.s2faScroll");
 }
-
-
-//function authonticate(type, script, hash) {
-//    var t = "2fa";
-//    if (type && type != "") {
-//        t = type;
-//    }
-//    var r = "";
-//    if (script && script != "") {
-//        r = script.replace(/~token~/g, "'" + hash + "'");
-//    }
-    
-//}
 
 function selectAll() {
     document.execCommand("selectall", null, false);
