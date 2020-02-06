@@ -101,7 +101,7 @@
                                 <span class="gcTotalNum">$0.00</span>
                             </div>
 
-                            <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow big gcCardCreate" onclick='preCreateCard("<%=securityType%>", "~token~")'>Create a Card</button>
+                            <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow big gcCardCreate" data-2fa="<%=securityType%>" data-2farun="createCard(~token~)" onclick='show2fa(this)'>Create a Card</button>
                         </div>
 
                     </div>
@@ -407,11 +407,8 @@
         }, 500);
     }
 
-    function preCreateCard(type, token) {
-        var t = "none";
-        if (type && type != "") {
-            t = type;
-        }
+
+    function createCard(token) {
         var txtAmount = document.getElementById("txtAmount");
         var gcAmountDropdown = document.getElementById("gcAmountDropdown");
         if (txtAmount && txtAmount.value == "") {
@@ -429,12 +426,7 @@
         $(".cardInstructonsBox").removeClass("d-block");
         $(".OverlayBox").contents().detach().appendTo(".cardCreateInfo");
         $(".gcBox").removeClass("active");
-        //overlayBoxClose();
 
-        show2fa(t, "createCard(" + token +")");
-    }
-
-    function createCard(token) {
         head.ready(["jquery"], function () {
             loading ? loading.classList.add("visible") : void 0;
             $.ajax({

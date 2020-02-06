@@ -683,10 +683,6 @@
             }
         }
 
-        
-        function exportWalletStart(el, securityType, id) {
-            show2fa(securityType, "exportWallet(" + id + ",~token~)");
-        }
         function exportWallet(id,token) {
             head.ready(["jquery"], function () {
                 $.ajax({

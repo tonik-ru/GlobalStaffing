@@ -477,7 +477,11 @@
                         prevErFields.forEach((el) => {
                             el.classList.remove("error");
                         });
-                        show2fa("<%=securityType%>", "initiateTransfer(~token~)");
+
+                        show2faPopup.setup({
+                            type: "<%=securityType%>",
+                            script: "initiateTransfer(~token~)"
+                        });
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;

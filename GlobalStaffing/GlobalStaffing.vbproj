@@ -19,9 +19,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -245,6 +248,7 @@
     <Content Include="Content\images\modules\missingDataGeneral%402x.png" />
     <Content Include="Content\images\modules\missingPayees%402x.png" />
     <Content Include="Content\money.mp3" />
+    <Content Include="Content\webapp_low.css" />
     <Content Include="Deposits.aspx" />
     <Content Include="DepositSchedule.aspx" />
     <Content Include="Exchanges.aspx" />
