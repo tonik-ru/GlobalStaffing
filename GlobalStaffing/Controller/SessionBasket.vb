@@ -215,7 +215,9 @@ Public Class SessionBasket
                             Context.Response.Cookies.Remove("visitorSession")
                         Catch ex As Exception
                         End Try
-                        Context.Response.Cookies("visitorSession").Expires = Now.AddDays(-1)
+                        Dim C As New Web.HttpCookie("visitorSession")
+                        C.Expires = Now.AddDays(-1)
+                        Context.Response.Cookies.Add(C)
                     End If
                     If value.IsLoggedIn Then
                         cache.Insert("vistor" & sessionID, value, New CreatePolicy(visitorCacheHours * 60, False, ObjectPreemptionPriority.NotRemovable, Nothing, True), True, False)
@@ -231,7 +233,9 @@ Public Class SessionBasket
                     Context.Response.Cookies.Remove("visitorSession")
                 Catch ex As Exception
                 End Try
-                Context.Response.Cookies("visitorSession").Expires = Now.AddDays(-1)
+                Dim C As New Web.HttpCookie("visitorSession")
+                C.Expires = Now.AddDays(-1)
+                Context.Response.Cookies.Add(C)
             End If
 
             Context.Items("vistor" & sessionID) = value

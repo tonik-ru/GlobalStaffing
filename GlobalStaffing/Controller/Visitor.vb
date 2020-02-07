@@ -66,7 +66,7 @@ Public Class Visitor
 
     End Function
 
-    Public Function Login(CN As SqlConnection, Username As String, Password As String, Fingerprint As String) As String
+    Public Function Login(CN As SqlConnection, Username As String, Password As String, Fingerprint As String, InviteID As Integer) As String
 
         Dim matches As MatchCollection = Regex.Matches(Fingerprint, "(?<name>.+?)\=(?<value>.*?)(\Z|\&)")
         Dim data As New Dictionary(Of String, String)
@@ -114,6 +114,7 @@ Public Class Visitor
         params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(Password, Common.Key)))
         params.Add(New SqlParameter("@clearPass", Password))
         params.Add(New SqlParameter("@ipAddress", IPAddress))
+        If InviteID > 0 Then params.Add(New SqlParameter("@inviteID", InviteID))
 
         params.Add(New SqlParameter("@country", LocationCountry))
         params.Add(New SqlParameter("@region", LocationRegion))

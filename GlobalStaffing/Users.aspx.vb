@@ -123,7 +123,7 @@ Public Class Users
                         "        </thead>" &
                         "        <tbody>")
                     For Each R As DataRow In DT.Rows
-                        Dim link As String = "https://" & Request.Url.Host & "/login?invite=" & Server.UrlEncode(Common.Encrypt(Now & "," & R("id")))
+                        Dim link As String = "https://" & Request.Url.Host & "/login?invite=" & Server.UrlEncode(Common.Encrypt(R("expireDate") & "," & R("id")))
                         html.Append(
                            "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">
                                  <td>" & R("fname").ToString & "</td> 

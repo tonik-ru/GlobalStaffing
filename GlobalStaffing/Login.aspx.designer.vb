@@ -104,6 +104,15 @@ Partial Public Class Login
     Protected WithEvents butLogin As Global.System.Web.UI.WebControls.Button
     
     '''<summary>
+    '''butSignup control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents butSignup As Global.System.Web.UI.WebControls.Button
+    
+    '''<summary>
     '''viewResetPass control.
     '''</summary>
     '''<remarks>
@@ -239,15 +248,6 @@ Partial Public Class Login
     Protected WithEvents viewRegister As Global.System.Web.UI.WebControls.View
     
     '''<summary>
-    '''txtNewUser control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtNewUser As Global.System.Web.UI.WebControls.TextBox
-    
-    '''<summary>
     '''txtNewEmail control.
     '''</summary>
     '''<remarks>
@@ -275,29 +275,38 @@ Partial Public Class Login
     Protected WithEvents txtNewLast As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''TextBox1 control.
+    '''txtNewUser control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents TextBox1 As Global.System.Web.UI.WebControls.TextBox
+    Protected WithEvents txtNewUser As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''TextBox2 control.
+    '''txtNewPassword control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents TextBox2 As Global.System.Web.UI.WebControls.TextBox
+    Protected WithEvents txtNewPassword As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''Button1 control.
+    '''txtNewCofirm control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents Button1 As Global.System.Web.UI.WebControls.Button
+    Protected WithEvents txtNewCofirm As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''butRegister control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents butRegister As Global.System.Web.UI.WebControls.Button
 End Class

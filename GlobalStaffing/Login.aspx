@@ -19,6 +19,7 @@
                     <asp:HiddenField ID="hFinger" runat="server" ClientIDMode="Static" />
                     <asp:PlaceHolder ID="phCaptcha" runat="server"></asp:PlaceHolder>
                     <asp:Button ID="butLogin" runat="server" Text="Login" CssClass="btn btn-primary btn-lg btn-block login_btn" />
+                    <asp:Button ID="butSignup" runat="server" Text="Signup" CssClass="btn btn-primary btn-lg btn-block login_btn"  Visible="False"/>
                 </div>
             </asp:View>
 
@@ -88,15 +89,14 @@
             <asp:View ID="viewRegister" runat="server">
                 <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
                     <h5 class="mb-4">Register</h5>
-                    Username <asp:TextBox runat="server" ID="txtNewUser" CssClass="form-control"  placeholder="Username"></asp:TextBox>
                     Email <asp:TextBox runat="server" ID="txtNewEmail" CssClass="form-control"  placeholder="Email"></asp:TextBox>
                     First Name <asp:TextBox runat="server" ID="txtNewFirst" CssClass="form-control"  placeholder="First Name"></asp:TextBox>
                     Last Name <asp:TextBox runat="server" ID="txtNewLast" CssClass="form-control"  placeholder="Last Name"></asp:TextBox>
-                    Password <asp:TextBox ID="TextBox1" runat="server" CssClass="form-control" placeholder="Password" TextMode="Password"></asp:TextBox>
-                    Confirm Password <asp:TextBox ID="TextBox2" runat="server" CssClass="form-control" placeholder="Password" TextMode="Password"></asp:TextBox>
-
-                    <asp:Button ID="Button1" runat="server" Text="Proceed" CssClass="btn btn-primary btn-sm btn-wide ch_comp_proc" />
-                    <a href='/?logoff=1' class='logoff btn btn-default AlignCenter btn-sm btn-widi' style='font-size:12px; line-height:24px;'>Logoff</a>
+                    Username <asp:TextBox runat="server" ID="txtNewUser" CssClass="form-control"  placeholder="Username"></asp:TextBox>
+                    Password <asp:TextBox ID="txtNewPassword" runat="server" CssClass="form-control" placeholder="Password" TextMode="Password"></asp:TextBox>
+                    Confirm Password <asp:TextBox ID="txtNewCofirm" runat="server" CssClass="form-control" placeholder="Password" TextMode="Password"></asp:TextBox>
+                    <br />
+                    <asp:Button ID="butRegister" runat="server" Text="Proceed" CssClass="btn btn-primary btn-sm btn-wide" />
                 </div>
             </asp:View>
         </asp:MultiView>

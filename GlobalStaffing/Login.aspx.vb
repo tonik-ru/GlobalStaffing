@@ -33,11 +33,30 @@ Public Class Login
                 altStylePage_wrp.Attributes("class") &= " login"
                 gsLogo.Attributes("class") &= " lg"
             ElseIf IsPostBack = False Then
-                If Request.QueryString("invite") <> "" Then
-                    Dim inviteData As String
+                If Request.Cookies("invite") IsNot Nothing Then
+                    Dim inviteData As String()
                     Try
-                        inviteData = Common.Decrypt(Request.QueryString("invite"))
-                        mvLogin.ActiveViewIndex = eTab.Register
+                        Dim C As HttpCookie = Request.Cookies("invite")
+                        inviteData = Split(Common.Decrypt(C.Item("data")), ",")
+                        If CDate(inviteData(0)) > Now Then
+                            butSignup.Visible = True
+                        End If
+                    Catch
+                    End Try
+                End If
+
+                If Request.QueryString("invite") <> "" Then
+                    Dim inviteData As String()
+                    Try
+                        inviteData = Split(Common.Decrypt(Request.QueryString("invite")), ",")
+
+                        Dim C As New Web.HttpCookie("invite")
+                        C.Item("data") = Request.QueryString("invite")
+                        C.Expires = inviteData(0)
+                        Response.Cookies.Add(C)
+
+                        mvLogin.ActiveViewIndex = eTab.Login
+                        butSignup.Visible = True
                     Catch ex As Exception
                         LoginShowError("Invitation not available")
                         butLogin.Visible = False
@@ -98,7 +117,32 @@ Public Class Login
                 End If
             End If
             If errors = "" Then
-                errors = V.Login(CN, txtUsername.Text, txtPassword.Text, hFinger.Value)
+                Dim inviteData As String() = Nothing
+                Dim inviteID As Integer = 0
+                Try
+                    If Request.QueryString("invite") <> "" Then
+                        inviteData = Split(Common.Decrypt(Request.QueryString("invite")), ",")
+                    ElseIf Request.Cookies("invite") IsNot Nothing Then
+                        Dim C As HttpCookie = Request.Cookies("invite")
+                        inviteData = Split(Common.Decrypt(C.Item("data")), ",")
+                    End If
+
+                    Dim DT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@id", inviteData(1))})
+                    inviteID = DT.Rows(0)("id")
+                Catch
+                End Try
+
+                errors = V.Login(CN, txtUsername.Text, txtPassword.Text, hFinger.Value, inviteID)
+
+                If Request.Cookies("invite") IsNot Nothing Then
+                    Try
+                        Response.Cookies.Remove("invite")
+                    Catch ex As Exception
+                    End Try
+                    Dim C As New Web.HttpCookie("invite")
+                    C.Expires = Now.AddDays(-1)
+                    Response.Cookies.Add(C)
+                End If
             End If
 
 
@@ -311,6 +355,124 @@ Public Class Login
     End Sub
     Public Sub LoginShowError(text As String)
         divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
+    End Sub
+
+    Private Sub butSignup_Click(sender As Object, e As EventArgs) Handles butSignup.Click
+        Try
+            Dim inviteData As String() = Nothing
+            Dim R As DataRow = Nothing
+            Try
+                If Request.QueryString("invite") <> "" Then
+                    inviteData = Split(Common.Decrypt(Request.QueryString("invite")), ",")
+                ElseIf Request.Cookies("invite") IsNot Nothing Then
+                    Dim C As HttpCookie = Request.Cookies("invite")
+                    inviteData = Split(Common.Decrypt(C.Item("data")), ",")
+                End If
+
+                Dim DT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@id", inviteData(1))})
+                R = DT.Rows(0)
+                ViewState("inviteData") = DT
+            Catch
+                If Request.Cookies("invite") IsNot Nothing Then
+                    Try
+                        Response.Cookies.Remove("invite")
+                    Catch ex As Exception
+                    End Try
+                    Dim C As New Web.HttpCookie("invite")
+                    C.Expires = Now.AddDays(-1)
+                    Response.Cookies.Add(C)
+                End If
+
+                butSignup.Visible = False
+                Exit Sub
+            End Try
+
+            txtNewEmail.Text = R("emailAddress").ToString
+            txtNewFirst.Text = R("fname").ToString
+            txtNewLast.Text = R("lname").ToString
+            txtNewUser.Focus()
+            mvLogin.ActiveViewIndex = eTab.Register
+
+        Catch ex As Exception
+            LoginShowError(ex.ToString)
+        End Try
+    End Sub
+
+    Private Sub butRegister_Click(sender As Object, e As EventArgs) Handles butRegister.Click
+        Try
+            If String.IsNullOrEmpty(txtNewFirst.Text.Trim) Then
+                LoginShowError("First Name cannot be blank")
+                Exit Sub
+            End If
+            If String.IsNullOrEmpty(txtNewEmail.Text.Trim) Then
+                LoginShowError("Email Address cannot be blank")
+                Exit Sub
+            End If
+            If String.IsNullOrEmpty(txtNewPassword.Text) Then
+                LoginShowError("Password cannot be blank")
+                Exit Sub
+            End If
+            If txtNewPassword.Text <> txtNewCofirm.Text Then
+                LoginShowError("Password don't match")
+                Exit Sub
+            End If
+            If Common.ValidatePassword(txtNewPassword.Text) = False Then
+                LoginShowError("Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit")
+                Exit Sub
+            End If
+            If Len(txtNewUser.Text) < 4 Then
+                LoginShowError("Username must be at least 4 characters long")
+                Exit Sub
+            End If
+
+            Dim R As DataRow = CType(ViewState("inviteData"), DataTable).Rows(0)
+
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", -1))
+            params.Add(New SqlParameter("@operatorUserID", R("createBy")))
+            params.Add(New SqlParameter("@username", txtNewUser.Text))
+            params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(txtNewPassword.Text, Common.Key)))
+
+            params.Add(New SqlParameter("@fname", txtNewFirst.Text.Trim))
+            params.Add(New SqlParameter("@lname", txtNewLast.Text.Trim))
+            params.Add(New SqlParameter("@emailAddress", txtNewEmail.Text.Trim))
+
+            params.Add(New SqlParameter("@customerID", R("customerID")))
+            params.Add(New SqlParameter("@allowTransfer", Convert.ToInt16(R("AllowTransfer"))))
+            params.Add(New SqlParameter("@allowProfiles", Convert.ToInt16(R("AllowProfiles"))))
+            params.Add(New SqlParameter("@AllowRecipient", Convert.ToInt16(R("AllowRecipient"))))
+            params.Add(New SqlParameter("@allowInvoices", Convert.ToInt16(R("AllowInvoices"))))
+            params.Add(New SqlParameter("@allowUsers", Convert.ToInt16(R("AllowUsers"))))
+            params.Add(New SqlParameter("@allowDepositSchedule", Convert.ToInt16(R("AllowDepositSchedule"))))
+
+            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+            ID = DT.Rows(0).Item("id") 'refresh if new record
+
+            'clean up
+            DB.ExecuteDT(CN, "spSaveUserInvite", New SqlParameter() {New SqlParameter("@id", R("id"))})  'delete invite
+            If Request.Cookies("invite") IsNot Nothing Then
+                Try
+                    Response.Cookies.Remove("invite")
+                Catch ex As Exception
+                End Try
+                Dim C As New Web.HttpCookie("invite")
+                C.Expires = Now.AddDays(-1)
+                Response.Cookies.Add(C)
+            End If
+
+            'login
+            SessionBasket.WaitingURL = ""
+            txtUsername.Text = txtNewUser.Text
+            txtPassword.Text = txtNewPassword.Text
+            mvLogin.ActiveViewIndex = eTab.Login
+            butLogin_Click(sender, e)
+        Catch ex As Exception
+            If ex.ToString.Contains("Username already exists") Then
+                LoginShowError("Username already exists.  Please choose another username")
+            Else
+                LoginShowError(ex.ToString)
+            End If
+        End Try
     End Sub
 End Class
 
