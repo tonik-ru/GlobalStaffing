@@ -23,7 +23,7 @@ Public Class Users
                 Case "save"
                     Response.Clear()
 
-                    SaveUser(Request.Params("id"), Request.Params("txtUsername"), Request.Params("txtFname"), Request.Params("txtLname"), Request.Params("txtEmail"), Request.Params("chkAllowTransfer") = "1", Request.Params("chkAllowProfiles") = "1", Request.Params("chkAllowRecipient") = "1", Request.Params("chkAllowInvoices") = "1", Request.Params("chkAllowUsers") = "1", Request.Params("chkAllowDepositSchedule") = "1", Request.Params("chkAllowInternal") = "1")
+                    SaveUser(Request.Params("id"), Request.Params("cboExpire"), Request.Params("txtUsername"), Request.Params("txtFname"), Request.Params("txtLname"), Request.Params("txtEmail"), Request.Params("chkAllowTransfer") = "1", Request.Params("chkAllowProfiles") = "1", Request.Params("chkAllowRecipient") = "1", Request.Params("chkAllowInvoices") = "1", Request.Params("chkAllowUsers") = "1", Request.Params("chkAllowDepositSchedule") = "1", Request.Params("chkAllowInternal") = "1")
 
                     Response.End()
                 Case "password"
@@ -213,6 +213,17 @@ Public Class Users
 
         If newRow = False Then
             html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Username:</label><div class='col-sm-8'><input type='text' id='txtUsername' name='txtUsername' class='form-control' " & readonlyMode & " value='" & R("username").ToString & "'/></div></div>")
+        Else
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Expire After:</label><div class='col-sm-8'>
+                                <select id='cboExpire' name='cboExpire'>
+                                    <option value='15'>15 min</option>
+                                    <option value='30'>30 min</option>
+                                    <option value='60'>1 hour</option>
+                                    <option value='120'>2 hour</option>
+                                    <option value='180'>3 hour</option>
+                                    <option value='1440'>1 day</option>
+                                    <option value='2880'>2 day</option>
+                                </select></div></div>")
         End If
         html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtFname' name='txtFname' class='form-control' " & readonlyMode & " value='" & R("fname").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtLname' name='txtLname' class='form-control' " & readonlyMode & " value='" & R("lname").ToString & "'/></div></div>")
@@ -232,7 +243,7 @@ Public Class Users
     End Function
 
 
-    Private Function SaveUser(ID As Integer, Username As String, Fname As String, Lname As String, Email As String, AllowTransfer As Boolean, AllowProfiles As Boolean, AllowRecipient As Boolean, AllowInvoices As Boolean, AllowUsers As Boolean, AllowDepositSchedule As Boolean, AllowInternalInvoices As Boolean) As Boolean
+    Private Function SaveUser(ID As Integer, ExpireTime As String, Username As String, Fname As String, Lname As String, Email As String, AllowTransfer As Boolean, AllowProfiles As Boolean, AllowRecipient As Boolean, AllowInvoices As Boolean, AllowUsers As Boolean, AllowDepositSchedule As Boolean, AllowInternalInvoices As Boolean) As Boolean
         Dim errors As New List(Of DataItem)
 
         Dim newRow As Boolean = ID = -1
@@ -244,12 +255,15 @@ Public Class Users
 
         If errors.Count = 0 Then
             If newRow Then
+                Dim expireDate As DateTime = DateAdd(DateInterval.Minute, Val(ExpireTime) + 2, Now)
+
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
                 params.Add(New SqlParameter("@fname", Fname))
                 params.Add(New SqlParameter("@lname", Lname))
                 params.Add(New SqlParameter("@emailAddress", Email))
+                params.Add(New SqlParameter("@expireDate", expireDate))
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 params.Add(New SqlParameter("@allowTransfer", Convert.ToInt16(AllowTransfer)))
                 params.Add(New SqlParameter("@allowProfiles", Convert.ToInt16(AllowProfiles)))
