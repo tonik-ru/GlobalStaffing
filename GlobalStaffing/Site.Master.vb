@@ -16,6 +16,7 @@ Public Class SiteMaster
     Public AllowSwitch As Boolean = False
     Public AllowUsers As Boolean = False
     Public AllowCustomerProfile As Boolean = False
+    Public AllowNotifications As Boolean = False
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
@@ -170,6 +171,7 @@ Public Class SiteMaster
                 AllowRecipient = U.SuperUser OrElse UP.AllowRecipient
                 AllowProfiles = U.SuperUser OrElse UP.AllowProfiles
                 AllowUsers = SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission?.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser
+                AllowNotifications = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = SessionBasket.CurrentVisitor.User.ID OrElse SessionBasket.CurrentVisitor?.User?.SuperUser
                 AllowCustomerProfile = SessionBasket.CurrentVisitor.User?.SuperUser
             End If
             If SessionBasket.CurrentVisitor?.Customers IsNot Nothing Then

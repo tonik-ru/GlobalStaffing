@@ -28,7 +28,7 @@ Public Class Settings
                 lnkCustomer.Visible = False
             End If
 
-            If SessionBasket.CurrentVisitor.User?.SuperUser OrElse SessionBasket.CurrentVisitor.ActiveCustomer?.Permission.AllowUsers Then
+            If SessionBasket.CurrentVisitor.User?.SuperUser OrElse SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = SessionBasket.CurrentVisitor.User.ID Then
                 divNotify.Visible = True
                 lnkNotify.Visible = True
             Else

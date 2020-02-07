@@ -339,7 +339,7 @@ Public Class Accounts
     Private Function BuildWalletRow(R As DataRow, IncludeRow As Boolean) As String
         Dim ExchangeID As ExchangeService.Exchange = Val(R("exchangeID").ToString)
         Dim url As String = If(R("bankName").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("bankID")
-        Dim allowExport As Boolean = Common.ConvertBoolean(R("locked")) = False AndAlso SessionBasket.CurrentVisitor.User.SuperUser OrElse SessionBasket.CurrentVisitor.ActiveCustomer.Permission.AllowUsers
+        Dim allowExport As Boolean = Common.ConvertBoolean(R("locked")) = False AndAlso SessionBasket.CurrentVisitor.User.SuperUser OrElse SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID = SessionBasket.CurrentVisitor.User.ID
 
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &

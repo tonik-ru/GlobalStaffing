@@ -23,7 +23,7 @@ Public Class Users
                 Case "save"
                     Response.Clear()
 
-                    SaveUser(Request.Params("id"), Request.Params("txtUsername"), Request.Params("txtFname"), Request.Params("txtLname"), Request.Params("chkAllowTransfer") = "1", Request.Params("chkAllowProfiles") = "1", Request.Params("chkAllowRecipient") = "1", Request.Params("chkAllowInvoices") = "1", Request.Params("chkAllowUsers") = "1", Request.Params("chkAllowDepositSchedule") = "1", Request.Params("chkAllowInternal") = "1")
+                    SaveUser(Request.Params("id"), Request.Params("txtUsername"), Request.Params("txtFname"), Request.Params("txtLname"), Request.Params("txtEmail"), Request.Params("chkAllowTransfer") = "1", Request.Params("chkAllowProfiles") = "1", Request.Params("chkAllowRecipient") = "1", Request.Params("chkAllowInvoices") = "1", Request.Params("chkAllowUsers") = "1", Request.Params("chkAllowDepositSchedule") = "1", Request.Params("chkAllowInternal") = "1")
 
                     Response.End()
                 Case "password"
@@ -108,7 +108,44 @@ Public Class Users
 
                 phList.Controls.Add(New LiteralControl(html.ToString))
 
-
+                DT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID)})
+                html.Clear()
+                If DT.Rows.Count > 0 Then
+                    html.Append("<h5>Pending User Invites")
+                    html.Append(
+                        "    <Table Class=""cell-valignMiddle"">" &
+                        "        <thead>" &
+                        "            <th>First Name</th>" &
+                        "            <th>Last Name</th>" &
+                        "            <th>Invited</th>" &
+                        "            <th>Invite Link</th>" &
+                        "            <th Class=""action""></th>" &
+                        "        </thead>" &
+                        "        <tbody>")
+                    For Each R As DataRow In DT.Rows
+                        Dim link As String = "https://" & Request.Url.Host & "/login?invite=" & Server.UrlEncode(Common.Encrypt(Now & "," & R("id")))
+                        html.Append(
+                           "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">
+                                 <td>" & R("fname").ToString & "</td> 
+                                 <td>" & R("lname").ToString & "</td>
+                                 <td>" & CDate(R("createDate")).ToShortDateString & "</td>
+                                 <td><input type='text' class='form-control' readonly='readonly' id='link" & R("id") & "' value='" & link & "'/></td>
+                                 <td Class=""action"">
+                                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                                        <div class='gs_cmw animated fadeIn animated-fast'>
+                                            <span class='gs_cm_title'>ID: " & R("id") & "</span>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridRowRemove(this, " & R("id") & ", 'invite')"">Remove</a>
+                                         </div>
+                                    </div>
+                                 </td>
+                            </tr>"
+                        )
+                    Next
+                    html.Append(
+                    "        </tbody>" &
+                    "    </table>")
+                    phList.Controls.Add(New LiteralControl(html.ToString))
+                End If
             Else
                 hAction.Value = ""
                 hActionValue.Value = ""
@@ -157,15 +194,29 @@ Public Class Users
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID), New SqlParameter("@userid", Request.Params("id"))})
 
         Dim R As DataRow = Nothing
+        Dim newRow As Boolean = False
+        Dim readonlyMode As String = ""
         If Request.Params("id") <> "-1" AndAlso Request.Params("id") <> "" Then R = DT.Select("id=" & Request.Params("id"))(0)
         If R Is Nothing Then
             R = DT.NewRow
+            newRow = True
+        Else
+            readonlyMode = " readonly='readonly'"
         End If
         Dim html As New StringBuilder
+        Dim errors As String = ""
+        If errors = "" Then
+            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
+        Else
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+        End If
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Username:</label><div class='col-sm-8'><input type='text' id='txtUsername' name='txtUsername' class='form-control' value='" & R("username").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtFname' name='txtFname' class='form-control' value='" & R("fname").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtLname' name='txtLname' class='form-control' value='" & R("lname").ToString & "'/></div></div>")
+        If newRow = False Then
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Username:</label><div class='col-sm-8'><input type='text' id='txtUsername' name='txtUsername' class='form-control' " & readonlyMode & " value='" & R("username").ToString & "'/></div></div>")
+        End If
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtFname' name='txtFname' class='form-control' " & readonlyMode & " value='" & R("fname").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtLname' name='txtLname' class='form-control' " & readonlyMode & " value='" & R("lname").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Email Address:</label><div class='col-sm-8'><input type='text' id='txtEmail' name='txtEmail' class='form-control' " & readonlyMode & " value='" & R("emailAddress").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Transfers:</label><div class='col-sm-8'><div class='form-check'><input type='checkbox' id='chkAllowTransfer' name='chkAllowTransfer' value='1' " & If(Common.ConvertBoolean(R("allowTransfer")), " checked='checked' ", "") & " /></div></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Profiles:</label><div class='col-sm-8'><div class='form-check'><input type='checkbox' id='chkAllowProfiles' name='chkAllowProfiles' value='1' " & If(Common.ConvertBoolean(R("allowProfiles")), " checked='checked' ", "") & " /></div></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Allow Recipients:</label><div class='col-sm-8'><div class='form-check'><input type='checkbox' id='chkAllowRecipient' name='chkAllowRecipient' value='1' " & If(Common.ConvertBoolean(R("allowRecipient")), " checked='checked' ", "") & " /></div></div></div>")
@@ -181,36 +232,59 @@ Public Class Users
     End Function
 
 
-    Private Function SaveUser(ID As Integer, Username As String, Fname As String, Lname As String, AllowTransfer As Boolean, AllowProfiles As Boolean, AllowRecipient As Boolean, AllowInvoices As Boolean, AllowUsers As Boolean, AllowDepositSchedule As Boolean, AllowInternalInvoices As Boolean) As Boolean
+    Private Function SaveUser(ID As Integer, Username As String, Fname As String, Lname As String, Email As String, AllowTransfer As Boolean, AllowProfiles As Boolean, AllowRecipient As Boolean, AllowInvoices As Boolean, AllowUsers As Boolean, AllowDepositSchedule As Boolean, AllowInternalInvoices As Boolean) As Boolean
         Dim errors As New List(Of DataItem)
-        If String.IsNullOrEmpty(Username) Then errors.Add(New DataItem With {.ID = "txtUsername", .Value = "Username is required"})
-        If String.IsNullOrEmpty(Fname) Then errors.Add(New DataItem With {.ID = "txtFname", .Value = "First Name is required"})
+
         Dim newRow As Boolean = ID = -1
 
+        If newRow Then
+            If String.IsNullOrEmpty(Fname) Then errors.Add(New DataItem With {.ID = "txtFname", .Value = "First Name is required"})
+            If String.IsNullOrEmpty(Lname) Then errors.Add(New DataItem With {.ID = "txtEmail", .Value = "Email Address is required"})
+        End If
+
         If errors.Count = 0 Then
-            Dim params As New List(Of SqlParameter)
-            params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
-            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-            params.Add(New SqlParameter("@id", ID))
-            params.Add(New SqlParameter("@username", Username))
-            params.Add(New SqlParameter("@fname", Fname))
-            params.Add(New SqlParameter("@lname", Lname))
-            params.Add(New SqlParameter("@allowTransfer", Convert.ToInt16(AllowTransfer)))
-            params.Add(New SqlParameter("@allowProfiles", Convert.ToInt16(AllowProfiles)))
-            params.Add(New SqlParameter("@AllowRecipient", Convert.ToInt16(AllowRecipient)))
-            params.Add(New SqlParameter("@allowInvoices", Convert.ToInt16(AllowInvoices)))
-            params.Add(New SqlParameter("@allowUsers", Convert.ToInt16(AllowUsers)))
-            params.Add(New SqlParameter("@allowDepositSchedule", Convert.ToInt16(AllowDepositSchedule)))
+            If newRow Then
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@fname", Fname))
+                params.Add(New SqlParameter("@lname", Lname))
+                params.Add(New SqlParameter("@emailAddress", Email))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@allowTransfer", Convert.ToInt16(AllowTransfer)))
+                params.Add(New SqlParameter("@allowProfiles", Convert.ToInt16(AllowProfiles)))
+                params.Add(New SqlParameter("@AllowRecipient", Convert.ToInt16(AllowRecipient)))
+                params.Add(New SqlParameter("@allowInvoices", Convert.ToInt16(AllowInvoices)))
+                params.Add(New SqlParameter("@allowUsers", Convert.ToInt16(AllowUsers)))
+                params.Add(New SqlParameter("@allowDepositSchedule", Convert.ToInt16(AllowDepositSchedule)))
 
-            params.Add(New SqlParameter("@allowInternalInvoices", Convert.ToInt16(AllowInternalInvoices)))
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveUserInvite", params.ToArray)
+                ID = DT.Rows(0).Item("id") 'refresh if new record
+            Else
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@id", ID))
+                params.Add(New SqlParameter("@username", SessionBasket.CurrentVisitor.User.Username))
+                params.Add(New SqlParameter("@fname", SessionBasket.CurrentVisitor.User.Fname))
+                params.Add(New SqlParameter("@lname", SessionBasket.CurrentVisitor.User.Lname))
+                params.Add(New SqlParameter("@allowTransfer", Convert.ToInt16(AllowTransfer)))
+                params.Add(New SqlParameter("@allowProfiles", Convert.ToInt16(AllowProfiles)))
+                params.Add(New SqlParameter("@AllowRecipient", Convert.ToInt16(AllowRecipient)))
+                params.Add(New SqlParameter("@allowInvoices", Convert.ToInt16(AllowInvoices)))
+                params.Add(New SqlParameter("@allowUsers", Convert.ToInt16(AllowUsers)))
+                params.Add(New SqlParameter("@allowDepositSchedule", Convert.ToInt16(AllowDepositSchedule)))
 
-            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
-            ID = DT.Rows(0).Item("id") 'refresh if new record
+                params.Add(New SqlParameter("@allowInternalInvoices", Convert.ToInt16(AllowInternalInvoices)))
 
-            DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID), New SqlParameter("@userid", ID)})
-            Dim rows As DataRow() = DT.Select("id=" & ID)
-            If rows.Count > 0 Then
-                Response.Write(BuildGridRow(rows(0), True))
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+                ID = DT.Rows(0).Item("id") 'refresh if new record
+
+                DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID), New SqlParameter("@userid", ID)})
+                Dim rows As DataRow() = DT.Select("id=" & ID)
+                If rows.Count > 0 Then
+                    Response.Write(BuildGridRow(rows(0), True))
+                End If
             End If
 
             Return True

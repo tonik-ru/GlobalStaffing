@@ -9,6 +9,14 @@ Public Class Login
     Protected qrNeeded As Boolean = False
     Const loginAttempts As Integer = 1
 
+    Enum eTab
+        Login = 0
+        Password = 1
+        Authonticate = 2
+        AccountList = 3
+        Register = 4
+    End Enum
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
             If String.IsNullOrEmpty(Request.Params("action")) = False Then
@@ -21,16 +29,28 @@ Public Class Login
             If SessionBasket.IsVisitorBlocked Then
                 LoginShowError("Your access was restricted due to excessive login attempts")
                 butLogin.Visible = False
-                mvLogin.ActiveViewIndex = 0
+                mvLogin.ActiveViewIndex = eTab.Login
                 altStylePage_wrp.Attributes("class") &= " login"
                 gsLogo.Attributes("class") &= " lg"
             ElseIf IsPostBack = False Then
-                If Request.QueryString("authonticate") = "1" Then
+                If Request.QueryString("invite") <> "" Then
+                    Dim inviteData As String
+                    Try
+                        inviteData = Common.Decrypt(Request.QueryString("invite"))
+                        mvLogin.ActiveViewIndex = eTab.Register
+                    Catch ex As Exception
+                        LoginShowError("Invitation not available")
+                        butLogin.Visible = False
+                        mvLogin.ActiveViewIndex = eTab.Login
+                        altStylePage_wrp.Attributes("class") &= " login"
+                        gsLogo.Attributes("class") &= " lg"
+                    End Try
+                ElseIf Request.QueryString("authonticate") = "1" Then
                     RenderCode(SessionBasket.CurrentVisitor)
-                    mvLogin.ActiveViewIndex = 2
+                    mvLogin.ActiveViewIndex = eTab.Authonticate
                     LoginShowError("Additional Authentication Required")
                 ElseIf Request.QueryString("passreset") = "1" Then
-                    mvLogin.ActiveViewIndex = 1
+                    mvLogin.ActiveViewIndex = eTab.Password
                     LoginShowError("Password Reset Required")
                 ElseIf SessionBasket.CurrentVisitor?.User IsNot Nothing AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer Is Nothing Then
                     CheckCompany()
@@ -40,7 +60,7 @@ Public Class Login
                     ElseIf Request.QueryString("timeout") = "1" Then
                         LoginShowError("Session Expired.")
                     End If
-                    mvLogin.ActiveViewIndex = 0
+                    mvLogin.ActiveViewIndex = eTab.Login
                     altStylePage_wrp.Attributes("class") &= " login"
                     gsLogo.Attributes("class") &= " lg"
                 End If
@@ -85,10 +105,10 @@ Public Class Login
             If errors = "" Then
                 Session("loginAttempts") = ""
                 If V.User.ResetPassRequired Then
-                    mvLogin.ActiveViewIndex = 1
+                    mvLogin.ActiveViewIndex = eTab.Password
                 ElseIf V.DeviceAuthorized = False Then
                     RenderCode(V)
-                    mvLogin.ActiveViewIndex = 2
+                    mvLogin.ActiveViewIndex = eTab.Authonticate
                 Else
                     CheckCompany()
                 End If
@@ -137,7 +157,7 @@ Public Class Login
 
                 If V.DeviceAuthorized = False Then
                     RenderCode(V)
-                    mvLogin.ActiveViewIndex = 2
+                    mvLogin.ActiveViewIndex = eTab.Authonticate
                 Else
                     CheckCompany()
                 End If
@@ -246,7 +266,7 @@ Public Class Login
 
         If V.DeviceAuthorized = False Then
             RenderCode(V)
-            mvLogin.ActiveViewIndex = 2
+            mvLogin.ActiveViewIndex = eTab.Authonticate
         ElseIf V.User IsNot Nothing AndAlso V.ActiveCustomer Is Nothing Then
             If V.Customers.Count = 1 Then
                 V.ActiveCustomer = V.Customers(0)
@@ -262,7 +282,7 @@ Public Class Login
                 For Each C As Customer In V.Customers
                     optCompnay.Items.Add(New ListItem With {.Text = C.Name, .Value = C.ID, .Selected = C.PreferedCustomer})
                 Next
-                mvLogin.ActiveViewIndex = 3
+                mvLogin.ActiveViewIndex = eTab.AccountList
             End If
         ElseIf V.ActiveCustomer IsNot Nothing Then
             If SessionBasket.WaitingURL = "" Then

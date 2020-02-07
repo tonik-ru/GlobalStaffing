@@ -48,13 +48,17 @@
                 gridEditSave(this, 3, document.forms[0].id, 'changeMaster')
             }
         }
+
+        function inviteComplete() {
+            popIt('message', 'success', 350, 'User Invite', 'User Invite was created and sent');
+        }
     </script>
 
     <div class="container page_main">
         <div Class="grid_regular borderRadius shadow-normal">
             <div class="title-withbtn">
                 <h2><%: Title %></h2>
-                <a href="javascript:void(0)" onclick="gridEditRow(this, -1, 0)" data-title="Add User" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add User</a>
+                <a href="javascript:void(0)" onclick="gridEditRow(this, -1, 0, 600,'inviteComplete()')" data-title="Invite User" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Invite User</a>
             </div>
 
             <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
