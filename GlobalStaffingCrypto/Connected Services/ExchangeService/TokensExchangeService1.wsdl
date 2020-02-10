@@ -30,6 +30,9 @@
       <xsd:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd0" namespace="http://tempuri.org/" />
       <xsd:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
       <xsd:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" />
+      <xsd:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd3" namespace="http://schemas.datacontract.org/2004/07/TokensExchange.Service.BitPayApi" />
+      <xsd:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd4" namespace="http://schemas.microsoft.com/2003/10/Serialization/Arrays" />
+      <xsd:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd5" namespace="http://schemas.datacontract.org/2004/07/System" />
     </xsd:schema>
   </wsdl:types>
   <wsdl:message name="ITokensExchangeService_CreateExchangeTask_InputMessage">
@@ -122,6 +125,30 @@
   <wsdl:message name="ITokensExchangeService_CancelTask_OutputMessage">
     <wsdl:part name="parameters" element="tns:CancelTaskResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_EstimateTransfer_InputMessage">
+    <wsdl:part name="parameters" element="tns:EstimateTransfer" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_EstimateTransfer_OutputMessage">
+    <wsdl:part name="parameters" element="tns:EstimateTransferResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_LinkBitpayCard_InputMessage">
+    <wsdl:part name="parameters" element="tns:LinkBitpayCard" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_LinkBitpayCard_OutputMessage">
+    <wsdl:part name="parameters" element="tns:LinkBitpayCardResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_ListBitpayCards_InputMessage">
+    <wsdl:part name="parameters" element="tns:ListBitpayCards" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_ListBitpayCards_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ListBitpayCardsResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetBitPayCardTransactionHistory_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetBitPayCardTransactionHistory" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetBitPayCardTransactionHistory_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetBitPayCardTransactionHistoryResponse" />
+  </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
@@ -182,6 +209,22 @@
     <wsdl:operation name="CancelTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CancelTask" message="tns:ITokensExchangeService_CancelTask_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/CancelTaskResponse" message="tns:ITokensExchangeService_CancelTask_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="EstimateTransfer">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/EstimateTransfer" message="tns:ITokensExchangeService_EstimateTransfer_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/EstimateTransferResponse" message="tns:ITokensExchangeService_EstimateTransfer_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="LinkBitpayCard">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/LinkBitpayCard" message="tns:ITokensExchangeService_LinkBitpayCard_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/LinkBitpayCardResponse" message="tns:ITokensExchangeService_LinkBitpayCard_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ListBitpayCards">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/ListBitpayCards" message="tns:ITokensExchangeService_ListBitpayCards_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/ListBitpayCardsResponse" message="tns:ITokensExchangeService_ListBitpayCards_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="GetBitPayCardTransactionHistory">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetBitPayCardTransactionHistory" message="tns:ITokensExchangeService_GetBitPayCardTransactionHistory_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetBitPayCardTransactionHistoryResponse" message="tns:ITokensExchangeService_GetBitPayCardTransactionHistory_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpsBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -315,6 +358,42 @@
     </wsdl:operation>
     <wsdl:operation name="CancelTask">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/CancelTask" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="EstimateTransfer">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/EstimateTransfer" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="LinkBitpayCard">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/LinkBitpayCard" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListBitpayCards">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/ListBitpayCards" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetBitPayCardTransactionHistory">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetBitPayCardTransactionHistory" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

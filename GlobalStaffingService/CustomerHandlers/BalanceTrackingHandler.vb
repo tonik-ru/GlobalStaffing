@@ -192,7 +192,7 @@ Public Class BalanceTrackingHandler
         Try
             Dim ec As New GlobalStaffing.ExchangeService.TokensExchangeServiceClient()
             Dim res As GlobalStaffing.ExchangeService.GetTransactionHistoryResponse = ec.GetBitPayCardTransactionHistory(New GlobalStaffing.ExchangeService.GetBitPayCardTransactionHistoryRequest _
-                                                                With {.[If] = W.App.cardExternalID,
+                                                                With {.Id = W.App.cardExternalID,
                                                                         .RawData = W.App.apiKey,
                                                                         .StartDate = Today.AddDays(-1),
                                                                         .EndDate = Today})

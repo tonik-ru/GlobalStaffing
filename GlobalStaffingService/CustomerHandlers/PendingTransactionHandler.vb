@@ -206,8 +206,13 @@ Public Class PendingTransactionHandler
                     ElseIf Wto.typeID = GlobalStaffing.eAccountType.Exchange Then
                         'wallet to exchange
                         If Wfrom.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse Wfrom.typeID = GlobalStaffing.eAccountType.StorageWallet Then
+                            Dim taskDestination As Integer = 0 'auto
+                            If Wto.App.exchangeID = ExchangeService.Exchange.Binance Then
+                                taskDestination = 4 'exchange1
+                            End If
+
                             Dim amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
-                            Dim res = Await Crypto.Exchange(Wfrom.address, Wfrom.PrivateKey, Nothing, fromCoin, toCoin, Now.AddHours(4), 0, amount, 0, Nothing, Nothing, False, "", False, "", "", "", 0, Wto.App.apiKey, Wto.App.SecretKey, Wto.App.proxy, 0, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", Wto.App.exchangeID, "T" + T.id.ToString()).ConfigureAwait(False)
+                            Dim res = Await Crypto.Exchange(Wfrom.address, Wfrom.PrivateKey, Nothing, fromCoin, toCoin, Now.AddHours(4), 0, amount, 0, Nothing, Nothing, False, "", False, "", "", "", 0, Wto.App.apiKey, Wto.App.SecretKey, Wto.App.proxy, 0, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", Wto.App.exchangeID, "T" + T.id.ToString(), taskDestination).ConfigureAwait(False)
                             If res IsNot Nothing Then
                                 If Not String.IsNullOrEmpty(res.LastError) Then
                                     Throw New Exception(res.LastError)
@@ -226,7 +231,7 @@ Public Class PendingTransactionHandler
                         'exchange to wallet
                         If Wto.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse Wto.typeID = GlobalStaffing.eAccountType.StorageWallet Then
                             Dim amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
-                            Dim res = Await Crypto.Exchange(Nothing, Nothing, Wto.address, fromCoin, toCoin, Now.AddHours(4), 0, 0, amount, Nothing, Nothing, False, "", False, "", "", "", 0, Wfrom.App.apiKey, Wfrom.App.SecretKey, Wfrom.App.proxy, 0, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", Wfrom.App.exchangeID, "T" + T.id.ToString()).ConfigureAwait(False)
+                            Dim res = Await Crypto.Exchange(Nothing, Nothing, Wto.address, fromCoin, toCoin, Now.AddHours(4), 0, 0, amount, Nothing, Nothing, False, "", False, "", "", "", 0, Wfrom.App.apiKey, Wfrom.App.SecretKey, Wfrom.App.proxy, 0, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", Wfrom.App.exchangeID, "T" + T.id.ToString(), 0).ConfigureAwait(False)
                             If res IsNot Nothing Then
                                 If Not String.IsNullOrEmpty(res.LastError) Then
                                     Throw New Exception(res.LastError)
@@ -284,7 +289,11 @@ Public Class PendingTransactionHandler
                             Await ReplenishGasIfNeeded(If(Wfrom.address = IncomingAddress, EthReplenishment, IntermediateReplenishment), Wfrom.address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), T.fromCoinCode).ConfigureAwait(False)
                         End If
                         If fromCoin.CoinCode <> toCoin.CoinCode OrElse fromCoin.CoinCode.ToLower = "btc" Then
-                            Dim res = Await Crypto.Exchange(Wfrom.address, Wfrom.PrivateKey, Wto.address, fromCoin, toCoin, Now.AddHours(4), 0, amount, -1, Nothing, Nothing, False, "", False, PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.EthReplenishment.PrivateKey, "", 0, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, 0, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", 1, "T" + T.id.ToString()).ConfigureAwait(False)
+                            Dim taskDestination As Integer = 0 'auto
+                            If Wto.App.exchangeID = ExchangeService.Exchange.Binance Then
+                                taskDestination = 4 'exchange1
+                            End If
+                            Dim res = Await Crypto.Exchange(Wfrom.address, Wfrom.PrivateKey, Wto.address, fromCoin, toCoin, Now.AddHours(4), 0, amount, -1, Nothing, Nothing, False, "", False, PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.EthReplenishment.PrivateKey, "", 0, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, 0, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", 1, "T" + T.id.ToString(), taskDestination).ConfigureAwait(False)
                             If res IsNot Nothing Then
                                 If Not String.IsNullOrEmpty(res.LastError) Then
                                     Throw New Exception(res.LastError)
@@ -432,6 +441,7 @@ Public Class PendingTransactionHandler
                     Dim exchangeSecret = ExchangeSecretKey
                     Dim ExchangeApiKeyLocal = ExchangeApiKey
                     Dim ExchangeProxyLocal = ExchangeProxy
+                    Dim TaskDestination As Integer = 0 'auto
                     If P.Type = 5 Then
                         amount = amount - T.inv.NetworkFee
                         outputAmount = T.inv.TotalNoFees
@@ -449,12 +459,14 @@ Public Class PendingTransactionHandler
                     End If
                     If P.Type = 4 AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower Then
                         exchangeID = 0 'none
+                    ElseIf T.toAddress.StartsWith("debitCard:") Then
+                        TaskDestination = 7 'debit cards
                     End If
                     If isEthReplenishmentAvailable Then
                         Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", amount, 0)
                         Await ReplenishGasIfNeeded(EthReplenishment, IncomingAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), fromCoin.CoinCode).ConfigureAwait(False)
                     End If
-                    Dim result = Await Crypto.Exchange(T.fromAddress, PrivateKey, T.toAddress, fromCoin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKeyLocal, exchangeSecret, ExchangeProxyLocal, T.replenishAmountFiat, P.BankSettings, IntermediateSegmentID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID, "T" + T.id.ToString()).ConfigureAwait(False)
+                    Dim result = Await Crypto.Exchange(T.fromAddress, PrivateKey, T.toAddress, fromCoin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKeyLocal, exchangeSecret, ExchangeProxyLocal, T.replenishAmountFiat, P.BankSettings, IntermediateSegmentID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID, "T" + T.id.ToString(), TaskDestination).ConfigureAwait(False)
                     pList.Add(New SqlParameter("@exchangeTicketID", result.TaskID))
                 End If
 
@@ -1034,6 +1046,7 @@ Public Class PendingTransactionHandler
                                 Dim withdrawExchangeID As Integer = P.withdrawExchangeID
                                 Dim WithdrawToBank As Boolean = True
                                 Dim exchangeSecret = ExchangeSecretKey
+                                Dim TaskDestination As Integer = 0
                                 If P.Type = 5 Then
                                     outputAmount = amount
                                     exchangeID = withdrawExchangeID
@@ -1050,7 +1063,10 @@ Public Class PendingTransactionHandler
                                 End If
                                 Dim result As ExchangeTaskResult = Nothing
                                 Try
-                                    result = Await Crypto.Exchange(ip.entryWallet, ip.privateKey, destAddress, coin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKey, exchangeSecret, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, IntermediateSegmentID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID, "T" + T.id.ToString()).ConfigureAwait(False)
+                                    If T.toAddress.StartsWith("debitCard:") Then
+                                        TaskDestination = 7 'debit cards
+                                    End If
+                                    result = Await Crypto.Exchange(ip.entryWallet, ip.privateKey, destAddress, coin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKey, exchangeSecret, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, IntermediateSegmentID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID, "T" + T.id.ToString(), TaskDestination).ConfigureAwait(False)
                                     pList.Add(New SqlParameter("@exchangeTicketID", result.TaskID))
                                 Catch ex As Exception
                                     If ex.ToString.Contains("TES: Validation errors") = False Then

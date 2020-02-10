@@ -95,7 +95,7 @@ Public Class Crypto
                                           withdrawProxy As String, bankExchange As Integer, ExchangeApiKey As String, ExchangeApiSecret As String,
                                           ExchangeProxy As String, replenishAmountFiat As Decimal, BankSettings As BankSettings,
                                           ClientID As Integer, interWallets As IEnumerable(Of WalletAccount), withdrawDelay As TimeSpan,
-                                          splitCount As Integer, RefundWallet As String, exchangeID As Integer, taskID As String) As Task(Of ExchangeTaskResult)
+                                          splitCount As Integer, RefundWallet As String, exchangeID As Integer, taskID As String, TaskDestination As Integer) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim bankInfo As ExchangeService.ExchangeApi = Nothing
         If withdrawToBank AndAlso Not String.IsNullOrEmpty(withdrawAPI) Then
@@ -175,7 +175,8 @@ Public Class Crypto
             .WithdrawDelay = withdrawDelay,
             .WithdrawalsCount = splitCount,
             .ChangeAddress = RefundWallet,
-            .ExternalTaskId = taskID
+            .ExternalTaskId = taskID,
+            .TaskDestination = TaskDestination
             }
         'Newtonsoft.Json.JsonConvert.SerializeObject(req)
         Dim res = Await ec.CreateExchangeTaskAsync(req).ConfigureAwait(False)
