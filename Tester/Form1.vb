@@ -50,7 +50,7 @@ Public Class Form1
 
 
 
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 33)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 32)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler))
 
         'Dim c As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient

@@ -81,8 +81,8 @@ Public Class PendingTransactionHandler
                 Next
                 currentTransaction = Nothing
             End If
-            DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", 1)}).ConfigureAwait(False)
 
+            DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", 1)}).ConfigureAwait(False)
             If DT.Rows.Count > 0 Then
                 Dim reserve As Decimal = 0
                 Dim transactions = DT.Select("type<>8").Select(Function(x) New Transaction(CN, x))
@@ -459,7 +459,8 @@ Public Class PendingTransactionHandler
                     End If
                     If P.Type = 4 AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower Then
                         exchangeID = 0 'none
-                    ElseIf T.toAddress.StartsWith("debitCard:") Then
+                    End If
+                    If T.toAddress.StartsWith("debitCard:") Then
                         TaskDestination = 7 'debit cards
                     End If
                     If isEthReplenishmentAvailable Then

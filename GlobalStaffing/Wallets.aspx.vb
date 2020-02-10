@@ -118,23 +118,28 @@ Public Class Wallets
         Dim PublicInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
         Dim PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
 
+        Dim totalAmount As Decimal = Request.Params("txtAmount")
+        Dim allFees As Dictionary(Of String, Decimal) = SessionBasket.GetTransferFee(Profile("id"), 0)
+        Dim fees As Decimal = Math.Max(allFees("NetworkFee"), allFees("MinFee"))
+
+
         PrivateInvoice.AddressID = Profile.Item("addressID")
         PrivateInvoice.ExchangeFee = 0
-        PrivateInvoice.NetworkFee = 0
+        PrivateInvoice.NetworkFee = 2
         Dim newItem As New InvoiceItem
         newItem.Item = Profile("name")
-        newItem.Price = Request.Params("txtAmount")
+        newItem.Price = totalAmount - fees
         newItem.Qty = 1
         newItem.Description = ""
         PrivateInvoice.Items.Add(newItem)
 
 
         PublicInvoice.AddressID = Profile.Item("publicAddressID")
-        PublicInvoice.ExchangeFee = Request.Params("hExchangeFee")
-        PublicInvoice.NetworkFee = Request.Params("hNetworkFee")
+        PublicInvoice.ExchangeFee = 0 'Request.Params("hExchangeFee")
+        PublicInvoice.NetworkFee = 2 'Request.Params("hNetworkFee")
         newItem = New InvoiceItem
         newItem.Item = Profile("name")
-        newItem.Price = Request.Params("txtAmount")
+        newItem.Price = totalAmount - fees
         newItem.Qty = 1
         newItem.Description = ""
         PublicInvoice.Items.Add(newItem)
@@ -150,7 +155,7 @@ Public Class Wallets
         params.Add(New SqlParameter("@toWallet", Profile("destinationWallet").ToString))
         params.Add(New SqlParameter("@fromCoinCode", "USDC"))
         params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))
-        params.Add(New SqlParameter("@fromAmountFiat", Request.Params("txtAmount"))) 'TOTAL 
+        params.Add(New SqlParameter("@fromAmountFiat", totalAmount))
         params.Add(New SqlParameter("@fromAmount", 0))
         params.Add(New SqlParameter("@confirmStatus", 1))
         params.Add(New SqlParameter("@confirmDate", Now))
