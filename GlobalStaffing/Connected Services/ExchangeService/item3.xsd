@@ -28,6 +28,7 @@
       <xs:element minOccurs="0" name="OutputContractAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ReplenishmentWallet" nillable="true" type="tns:WalletAccount" />
       <xs:element minOccurs="0" name="SendWyreBankPaymentMethod" nillable="true" type="tns:BankPaymentMethodInfo" />
+      <xs:element minOccurs="0" name="TaskDestination" type="tns:TaskDestination" />
       <xs:element minOccurs="0" name="ToAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Urgency" type="tns:ExchangeUrgency" />
       <xs:element minOccurs="0" name="WalletPrivateKey" nillable="true" type="xs:string" />
@@ -160,6 +161,19 @@
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="BeneficiaryType" nillable="true" type="tns:BeneficiaryType" />
+  <xs:simpleType name="TaskDestination">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Auto" />
+      <xs:enumeration value="Wallet" />
+      <xs:enumeration value="Bank" />
+      <xs:enumeration value="BitpayInvoice" />
+      <xs:enumeration value="Exchange1" />
+      <xs:enumeration value="Exchange2" />
+      <xs:enumeration value="OtherBinanceAccount" />
+      <xs:enumeration value="DebitCard" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="TaskDestination" nillable="true" type="tns:TaskDestination" />
   <xs:simpleType name="ExchangeUrgency">
     <xs:restriction base="xs:string">
       <xs:enumeration value="Level1">
@@ -726,7 +740,7 @@
   <xs:complexType name="GetBitPayCardTransactionHistoryRequest">
     <xs:sequence>
       <xs:element minOccurs="0" name="EndDate" type="xs:dateTime" />
-      <xs:element minOccurs="0" name="If" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Id" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="RawData" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="StartDate" type="xs:dateTime" />
     </xs:sequence>

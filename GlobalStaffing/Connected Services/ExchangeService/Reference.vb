@@ -103,6 +103,9 @@ Namespace ExchangeService
         Private SendWyreBankPaymentMethodField As ExchangeService.BankPaymentMethodInfo
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private TaskDestinationField As ExchangeService.TaskDestination
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ToAddressField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -454,6 +457,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.SendWyreBankPaymentMethodField, value) <> true) Then
                     Me.SendWyreBankPaymentMethodField = value
                     Me.RaisePropertyChanged("SendWyreBankPaymentMethod")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property TaskDestination() As ExchangeService.TaskDestination
+            Get
+                Return Me.TaskDestinationField
+            End Get
+            Set
+                If (Me.TaskDestinationField.Equals(value) <> true) Then
+                    Me.TaskDestinationField = value
+                    Me.RaisePropertyChanged("TaskDestination")
                 End If
             End Set
         End Property
@@ -1366,6 +1382,35 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         ETH = 6
+    End Enum
+    
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="TaskDestination", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
+    Public Enum TaskDestination As Integer
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        [Auto] = 0
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Wallet = 1
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Bank = 2
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        BitpayInvoice = 3
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Exchange1 = 4
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Exchange2 = 5
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        OtherBinanceAccount = 6
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        DebitCard = 7
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -4474,7 +4519,7 @@ Namespace ExchangeService
         Private EndDateField As Date
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private IfField As String
+        Private IdField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private RawDataField As String
@@ -4506,14 +4551,14 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property [If]() As String
+        Public Property Id() As String
             Get
-                Return Me.IfField
+                Return Me.IdField
             End Get
             Set
-                If (Object.ReferenceEquals(Me.IfField, value) <> true) Then
-                    Me.IfField = value
-                    Me.RaisePropertyChanged("If")
+                If (Object.ReferenceEquals(Me.IdField, value) <> true) Then
+                    Me.IdField = value
+                    Me.RaisePropertyChanged("Id")
                 End If
             End Set
         End Property
