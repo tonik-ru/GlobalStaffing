@@ -390,8 +390,7 @@ Public Class Accounts
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                     <div class='gs_cmw animated fadeIn animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
-                                        <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>
-                                        <a class='gs_cm_item' id='lnkAppClone" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app-1', " & R("id") & ", 700)"" data-load='accountsEditProp()'>Clone</a>
+                                        <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'debit" & R("id") & "', 0, 600)"" data-load='accountsEditProp()'>Edit</a>
                                         <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'app" & R("id") & "')"">Remove</a>
                                     </div>
                                  </div>", "") &
@@ -960,6 +959,7 @@ Public Class Accounts
         End If
 
         If errors.Count = 0 Then
+            Dim extKey As String = ""
             If Delete = False AndAlso String.IsNullOrEmpty(txtSecretKey) = False Then
                 Dim vault As New DataManager(Nothing) With {
                         .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
@@ -968,7 +968,7 @@ Public Class Accounts
 
                 If ID > 0 Then
                     Dim R As DataRow = SessionBasket.Apps.Select("id = " & ID)(0)
-                    Dim extKey As String = R("SecretKeyID").ToString
+                    extKey = R("SecretKeyID").ToString
                     If String.IsNullOrEmpty(extKey) = False Then
                         vault.RemoveData(New StorageKey(extKey))
                     End If
@@ -976,6 +976,9 @@ Public Class Accounts
 
                 Dim temp As IStorageKey = vault.AddString(txtSecretKey)
                 txtSecretKey = temp.EncodedKey
+            ElseIf Delete Then
+                Dim R As DataRow = SessionBasket.Apps.Select("id = " & ID)(0)
+                extKey = R("SecretKeyID").ToString
             End If
 
             Dim BankName As String = ""
@@ -1031,18 +1034,14 @@ Public Class Accounts
                 End If
             End If
 
-            If Delete Then
+            If Delete AndAlso String.IsNullOrEmpty(extKey) = False Then
                 Dim vault As New DataManager(Nothing) With {
                             .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                             .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
                             .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
                 If ID > 0 Then
-                    Dim R As DataRow = SessionBasket.Apps.Select("id = " & ID)(0)
-                    Dim extKey As String = R("SecretKeyID").ToString
-                    If String.IsNullOrEmpty(extKey) = False Then
-                        vault.RemoveData(New StorageKey(extKey))
-                    End If
+                    vault.RemoveData(New StorageKey(extKey))
                 End If
             End If
 
