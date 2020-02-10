@@ -18,6 +18,7 @@
       <xs:element minOccurs="0" name="ExchangeApiSecret" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ExchangeProxy" nillable="true" type="tns:ProxyAccount" />
       <xs:element minOccurs="0" name="ExchangeRule" nillable="true" type="tns:ExchangeRule" />
+      <xs:element minOccurs="0" name="ExternalTaskId" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="FromAddress" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="InputCoin" type="tns:Asset" />
       <xs:element minOccurs="0" name="InputContractAddress" nillable="true" type="xs:string" />
@@ -72,6 +73,7 @@
     <xs:restriction base="xs:string">
       <xs:enumeration value="UseSpecified" />
       <xs:enumeration value="UseCarousel" />
+      <xs:enumeration value="UseMultiCarousel" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="ExchangeAccountUseType" nillable="true" type="tns:ExchangeAccountUseType" />
@@ -137,6 +139,8 @@
       <xs:element minOccurs="0" name="FirstNameOnAccount" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="LastNameOnAccount" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="NameOnAccount" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="PaymentMethodType" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="PaymentType" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="RoutingNumber" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="SwiftBic" nillable="true" type="xs:string" />
     </xs:sequence>
@@ -206,6 +210,7 @@
       <xs:element minOccurs="0" name="LeftAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="LockedAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="ProcessedAmount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="PurchasedGiftCard" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="ResumeWaitFor" type="tns:ResumeWaitFor" />
       <xs:element minOccurs="0" name="SentAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="State" type="tns:ExchangeTaskState" />
@@ -227,10 +232,31 @@
   <xs:simpleType name="ExchangeTaskState">
     <xs:restriction base="xs:string">
       <xs:enumeration value="New" />
+      <xs:enumeration value="DirectNew">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">2</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="AwaitingChildTasks">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">5</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="ReadyForWalletTransfer">
         <xs:annotation>
           <xs:appinfo>
             <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">10</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="SendingToExchange">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">15</EnumerationValue>
           </xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
@@ -570,4 +596,140 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="ForceWithdrawChangeResult" nillable="true" type="tns:ForceWithdrawChangeResult" />
+  <xs:complexType name="EstimateTransferRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
+      <xs:element minOccurs="0" name="Input" nillable="true" type="tns:AssetAmount" />
+      <xs:element minOccurs="0" name="NeedSameAssetExchange" type="xs:boolean" />
+      <xs:element minOccurs="0" name="NeedWalletTransfer" type="xs:boolean" />
+      <xs:element minOccurs="0" name="Output" nillable="true" type="tns:AssetOutput" />
+      <xs:element minOccurs="0" name="WithdrawToBank" type="xs:boolean" />
+      <xs:element minOccurs="0" name="WithdrawToBankExchangeInfo" nillable="true" type="tns:WithdrawToBankInfo" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="EstimateTransferRequest" nillable="true" type="tns:EstimateTransferRequest" />
+  <xs:complexType name="ExchangeAccountAuth">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Credentials" nillable="true" type="tns:ExchangeApi" />
+      <xs:element minOccurs="0" name="Exchange" type="tns:Exchange" />
+      <xs:element minOccurs="0" name="ExchangeAccountToUse" type="tns:ExchangeAccountUseType" />
+      <xs:element minOccurs="0" name="Proxy" nillable="true" type="tns:ProxyAccount" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ExchangeAccountAuth" nillable="true" type="tns:ExchangeAccountAuth" />
+  <xs:complexType name="AssetAmount">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="Asset" nillable="true" type="tns:AssetInfo" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="AssetAmount" nillable="true" type="tns:AssetAmount" />
+  <xs:complexType name="AssetInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Asset" type="tns:Asset" />
+      <xs:element minOccurs="0" name="ContractAddress" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="AssetInfo" nillable="true" type="tns:AssetInfo" />
+  <xs:complexType name="AssetOutput">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Amount" nillable="true" type="tns:AssetAmount" />
+      <xs:element minOccurs="0" name="NominatedIn" nillable="true" type="tns:AssetInfo" />
+      <xs:element minOccurs="0" name="OutputAddress" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="AssetOutput" nillable="true" type="tns:AssetOutput" />
+  <xs:complexType name="WithdrawToBankInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="BankAccountId" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
+      <xs:element minOccurs="0" name="SendWyreBankPaymentMethod" nillable="true" type="tns:BankPaymentMethodInfo" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="WithdrawToBankInfo" nillable="true" type="tns:WithdrawToBankInfo" />
+  <xs:complexType name="EstimateTransferResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Fees" nillable="true" type="tns:ArrayOfFee" />
+      <xs:element minOccurs="0" name="InputAmount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="OutputAmount" type="xs:decimal" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="EstimateTransferResponse" nillable="true" type="tns:EstimateTransferResponse" />
+  <xs:complexType name="ArrayOfFee">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="Fee" nillable="true" type="tns:Fee" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfFee" nillable="true" type="tns:ArrayOfFee" />
+  <xs:complexType name="Fee">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="AmountUSD" type="xs:decimal" />
+      <xs:element minOccurs="0" name="FeeType" type="tns:FeeType" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="Fee" nillable="true" type="tns:Fee" />
+  <xs:simpleType name="FeeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Network">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">1</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="Conversion">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">2</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="Withdraw">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">3</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="FeeType" nillable="true" type="tns:FeeType" />
+  <xs:complexType name="LinkBitPayCardResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="RawData" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="LinkBitPayCardResponse" nillable="true" type="tns:LinkBitPayCardResponse" />
+  <xs:complexType name="ListBitPayCardsResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Cards" nillable="true" type="tns:ArrayOfDebitCardInfo" />
+      <xs:element minOccurs="0" name="Facade" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ListBitPayCardsResponse" nillable="true" type="tns:ListBitPayCardsResponse" />
+  <xs:complexType name="ArrayOfDebitCardInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="DebitCardInfo" nillable="true" type="tns:DebitCardInfo" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfDebitCardInfo" nillable="true" type="tns:ArrayOfDebitCardInfo" />
+  <xs:complexType name="DebitCardInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Country" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Currency" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Id" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="LastFourDigits" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Provider" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="DebitCardInfo" nillable="true" type="tns:DebitCardInfo" />
+  <xs:complexType name="GetBitPayCardTransactionHistoryRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="EndDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="If" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="RawData" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="StartDate" type="xs:dateTime" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="GetBitPayCardTransactionHistoryRequest" nillable="true" type="tns:GetBitPayCardTransactionHistoryRequest" />
 </xs:schema>

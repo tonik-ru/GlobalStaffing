@@ -9,6 +9,75 @@
 
 
     <script>
+        function prepareFundCard(x, id) {
+            loading ? loading.classList.add("visible") : void 0;
+            var content = "";
+
+            postAjax(window.location.pathname, { action: 'prepareFundCard', id: id }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' data-2fa='<%=securityType%>' data-validate='frmEdit' data-2farun='initiateFundCard(" + id + ", ~token~)' onclick='show2fa(this);' class='btn btn-primary'>Fund Card</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                overlayBox.setup({
+                    content: content,
+                    width: 400,
+                    customclass: "transferFunds text-center",
+                    mobileSleek: true,
+                    padding:"0px",
+                    modal: true,
+                    onOpen: function () {
+                        //qTipLoad();
+                    },
+                    onClose: function () {
+                
+                    }
+                });
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                var errorData = "";
+                if (data.responseText == undefined) {
+                    errorData = JSON.parse(data)[0].Value;
+                } else {
+                    errorData = JSON.parse(data.responseText)[0].Value;
+                }
+                ajaxErrorSingle(errorData, true);
+            });
+
+        }
+
+        function initiateFundCard(id,token) {
+            loading ? loading.classList.add("visible") : void 0;
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "?action=initiateFundCard&id=" + id + "&token=" + token,
+                    data: $(document.forms['frmEdit']).serialize(),
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        //window.location.reload();
+                        //qTipLoad();
+                        overlayBox.setup({
+                            content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>Transfer Initiated</h4><a href='/Wallets' class='btn btn-primary round mt-2'>Close</a></div>",
+                            width: 400,
+                            customclass: "editModule gridEdit text-center",
+                            modal: true,
+                            mobileSleek: true,
+                            onOpen: function () {
+                                //qTipLoad();
+                            },
+                            onClose: function () {
+                                //localStorage.setItem('scrollpos', window.scrollY);
+                                //window.location.reload();
+                            }
+                        });
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var errorData = JSON.parse(data.responseText);
+                        ajaxErrorMulti(errorData, true);
+                    }
+                });
+            });
+        }
+
         function prepareTransfer(x, id) {
             loading ? loading.classList.add("visible") : void 0;
             var content = "";
@@ -193,6 +262,10 @@
                 txtAmount.value = txtAmount.getAttribute("max");
                 calcTransferAmount(txtAmount);
             }
+        }
+
+        function showDebitCardActivity(el, id) {
+            alert('not implemented yet')
         }
 
         /* ON DOC READY */

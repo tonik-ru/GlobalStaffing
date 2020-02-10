@@ -65,11 +65,11 @@ Public Class Transfer
 
                 Dim rows As DataRow() = Nothing
                 If screenMode = "bill" Then
-                    rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) in (0)", "name")
+                    rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card:%' and isnull(destinationWallet,'') not like 'debitCard:%' and isnull(withdrawExchangeID,0) in (0)", "name")
                 ElseIf screenMode = "wire" Then
-                    rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) in (5)", "name")
+                    rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card:%' and isnull(destinationWallet,'') not like 'debitCard:%' and isnull(withdrawExchangeID,0) in (5)", "name")
                 ElseIf screenMode = "withdraw" Then
-                    rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) not in (0,5)", "name")
+                    rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card:%' and isnull(destinationWallet,'') not like 'debitCard:%' and isnull(withdrawExchangeID,0) not in (0,5)", "name")
                 End If
 
                 For Each R As DataRow In rows
@@ -710,13 +710,13 @@ Public Class Transfer
             Dim rows As DataRow() = Nothing
             If screenMode = "bill" Then
                 Me.Title = "Pay Bill"
-                rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) in (0)", "lastTransaction desc,  name")
+                rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card:%' and isnull(destinationWallet,'') not like 'debitCard:%' and isnull(withdrawExchangeID,0) in (0)", "lastTransaction desc,  name")
             ElseIf screenMode = "wire" Then
                 Me.Title = "Send Wire Transfer"
-                rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) in (5)", "lastTransaction desc,  name")
+                rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card:%' and isnull(destinationWallet,'') not like 'debitCard:%' and isnull(withdrawExchangeID,0) in (5)", "lastTransaction desc,  name")
             ElseIf screenMode = "withdraw" Then
                 Me.Title = "Withdraw To Bank"
-                rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and name not like 'gift card%' and isnull(withdrawExchangeID,0) not in (0,5)", "lastTransaction desc,  name")
+                rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card:%' and isnull(destinationWallet,'') not like 'debitCard:%' and isnull(withdrawExchangeID,0) not in (0,5)", "lastTransaction desc,  name")
             End If
 
             For Each R As DataRow In rows.Take(6)

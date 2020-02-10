@@ -189,7 +189,7 @@ Public Class PendingTransactionHandler
                                                            End If
                                                        End Function)
                     Dim Wto = Wallets.FirstOrDefault(Function(x)
-                                                         If T.fromAddress.StartsWith("accID:") Then
+                                                         If T.toAddress.StartsWith("accID:") Then
                                                              Return x.ID = T.toAddress.Replace("accID:", "")
                                                          Else
                                                              Return x.address.ToLower = T.toAddress.ToLower
@@ -199,7 +199,10 @@ Public Class PendingTransactionHandler
                         pList.Add(New SqlParameter("@lastError", "Source wallet is unknown. Need private key to complete transaction."))
                         pList.Add(New SqlParameter("@confirmDate", Now))
                         newConfirmStatus = 3
-
+                    ElseIf Wto Is Nothing Then
+                        pList.Add(New SqlParameter("@lastError", "Destination wallet is unknown. Need private key to complete transaction."))
+                        pList.Add(New SqlParameter("@confirmDate", Now))
+                        newConfirmStatus = 3
                     ElseIf Wto.typeID = GlobalStaffing.eAccountType.Exchange Then
                         'wallet to exchange
                         If Wfrom.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse Wfrom.typeID = GlobalStaffing.eAccountType.StorageWallet Then
@@ -563,7 +566,7 @@ Public Class PendingTransactionHandler
         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
         Dim errText As String = ""
         Dim newConfirmStatus As Integer
-        If T.fromCoinCode = T.toCoinCode AndAlso T.ProfileType = 1 Then
+        If T.fromCoinCode = T.toCoinCode AndAlso T.ProfileType = 1 AndAlso T.txID <> "" Then  'same coin, wallet to wallet, and NOT wallet to exchange
             If coin IsNot Nothing Then
                 Dim pList As New List(Of SqlParameter)
                 newConfirmStatus = Await Crypto.GetTransactionStatusAsync(T.txID, coin).ConfigureAwait(False)

@@ -27,6 +27,14 @@ Public Class Wallets
                     Response.Clear()
                     Response.Write(BuildTransferPopup(Request.Params("id")))
                     Response.End()
+                Case "prepareFundCard"
+                    Response.Clear()
+                    Response.Write(BuildFundCardPopup(Request.Params("id")))
+                    Response.End()
+                Case "initiateFundCard"
+                    Response.Clear()
+                    FundCard()
+                    Response.End()
                 Case "validate"
                     Response.Clear()
                     StartTransferValidate()
@@ -96,6 +104,168 @@ Public Class Wallets
             Master.ShowSystemError(ex)
         End Try
     End Sub
+
+    Private Function FundCard() As String
+        If Common.IsAuthonticated(Request, Response) = False Then
+            Return False
+        End If
+
+        Dim Profile As DataRow = GetProfile()
+
+        Dim DT As DataTable
+        Dim params As List(Of SqlParameter)
+
+        Dim PublicInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+        Dim PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+
+        PrivateInvoice.AddressID = Profile.Item("addressID")
+        PrivateInvoice.ExchangeFee = 0
+        PrivateInvoice.NetworkFee = 0
+        Dim newItem As New InvoiceItem
+        newItem.Item = Profile("name")
+        newItem.Price = Request.Params("txtAmount")
+        newItem.Qty = 1
+        newItem.Description = ""
+        PrivateInvoice.Items.Add(newItem)
+
+
+        PublicInvoice.AddressID = Profile.Item("publicAddressID")
+        PublicInvoice.ExchangeFee = Request.Params("hExchangeFee")
+        PublicInvoice.NetworkFee = Request.Params("hNetworkFee")
+        newItem = New InvoiceItem
+        newItem.Item = Profile("name")
+        newItem.Price = Request.Params("txtAmount")
+        newItem.Qty = 1
+        newItem.Description = ""
+        PublicInvoice.Items.Add(newItem)
+
+
+
+        params = New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", 0))
+        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+        params.Add(New SqlParameter("@type", 5))
+        params.Add(New SqlParameter("@destinationProfileID", Profile("id")))
+        params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
+        params.Add(New SqlParameter("@toWallet", Profile("destinationWallet").ToString))
+        params.Add(New SqlParameter("@fromCoinCode", "USDC"))
+        params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))
+        params.Add(New SqlParameter("@fromAmountFiat", Request.Params("txtAmount"))) 'TOTAL 
+        params.Add(New SqlParameter("@fromAmount", 0))
+        params.Add(New SqlParameter("@confirmStatus", 1))
+        params.Add(New SqlParameter("@confirmDate", Now))
+        params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+        params.Add(New SqlParameter("@transactionSpeeed", 0))
+
+
+        DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+        Dim transactionID As Integer = DT.Rows(0).Item("id")
+
+        PrivateInvoice.Save(CN, 1, transactionID)
+        PublicInvoice.Save(CN, 2, transactionID)
+
+        Return True
+    End Function
+    Private Function GetProfile() As DataRow
+        Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Request.Params("cboFrom"))
+        Dim WalletTo As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Request.Params("cboTo"))
+
+        Dim rows As DataRow()
+        Dim defaultProfile As String = "BitPay Debit " & WalletTo.DisplayName
+        rows = SessionBasket.Profiles.Select("name='" & defaultProfile & "'")
+
+        If rows.Count > 0 Then
+            Return rows(0)
+        Else
+            Dim App As DataRow = SessionBasket.Apps.Select("id = " & WalletTo.AppID)(0)
+
+            Dim privateAddressID As Integer = 0
+            Dim publicAddressID As Integer = 0
+            Dim params As List(Of SqlParameter)
+            Dim DT As DataTable
+            Dim addressCreated As Boolean = False
+
+            rows = SessionBasket.Addresses.Select("type=1 and name = 'BitPay Debit'")
+            If rows.Count > 0 Then
+                privateAddressID = rows(0)("id")
+            Else
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@company", "BitPay Debit"))
+                params.Add(New SqlParameter("@address1", ""))
+                params.Add(New SqlParameter("@address2", ""))
+                params.Add(New SqlParameter("@city", ""))
+                params.Add(New SqlParameter("@state", ""))
+                params.Add(New SqlParameter("@zip", ""))
+                params.Add(New SqlParameter("@country", ""))
+                params.Add(New SqlParameter("@name", "BitPay Debit"))
+                params.Add(New SqlParameter("@emailAddress", ""))
+                params.Add(New SqlParameter("@phone", ""))
+                params.Add(New SqlParameter("@type", 1))
+                params.Add(New SqlParameter("@accountingVendor", ""))
+                params.Add(New SqlParameter("@accountingCategory", ""))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+
+                DT = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+                privateAddressID = DT.Rows(0).Item("id")
+                addressCreated = True
+            End If
+
+            rows = SessionBasket.Addresses.Select("type=2 and name = 'BitPay Debit'")
+            If rows.Count > 0 Then
+                publicAddressID = rows(0)("id")
+            Else
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@company", "BitPay Debit"))
+                params.Add(New SqlParameter("@address1", ""))
+                params.Add(New SqlParameter("@address2", ""))
+                params.Add(New SqlParameter("@city", ""))
+                params.Add(New SqlParameter("@state", ""))
+                params.Add(New SqlParameter("@zip", ""))
+                params.Add(New SqlParameter("@country", ""))
+                params.Add(New SqlParameter("@name", "BitPay Debit"))
+                params.Add(New SqlParameter("@emailAddress", ""))
+                params.Add(New SqlParameter("@phone", ""))
+                params.Add(New SqlParameter("@type", 2))
+                params.Add(New SqlParameter("@accountingVendor", ""))
+                params.Add(New SqlParameter("@accountingCategory", ""))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+
+                DT = DB.ExecuteDT(CN, "spSaveAddress", params.ToArray)
+                publicAddressID = DT.Rows(0).Item("id")
+                addressCreated = True
+            End If
+
+            If addressCreated Then
+                SessionBasket.Addresses = Nothing
+            End If
+
+
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", -1))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@name", defaultProfile))
+            params.Add(New SqlParameter("@description", ""))
+            params.Add(New SqlParameter("@AddressID", privateAddressID))
+            params.Add(New SqlParameter("@PublicAddressID", publicAddressID))
+            params.Add(New SqlParameter("@Type", 4))
+            params.Add(New SqlParameter("@destinationWallet", "debitCard:bitpay:" & App("cardExternalID") & ":" & App("apiKey")))
+            params.Add(New SqlParameter("@toCoinCode", "USDC"))
+            params.Add(New SqlParameter("@useIntermediate", 1))
+            params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+
+            DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
+            ID = DT.Rows(0).Item("id")
+
+            SessionBasket.Profiles = Nothing
+            rows = SessionBasket.Profiles.Select("id=" & ID)
+            Return rows(0)
+        End If
+    End Function
 
     Private Function RecentTransactions() As String
         Dim html As New StringBuilder
@@ -198,12 +368,15 @@ Public Class Wallets
                 wIconClass = "saving"
             End If
         End If
+
         If W.Type = eAccountType.Bank OrElse W.Type = eAccountType.Exchange Then
             wIconClass = "bank"
             If W.Type = eAccountType.Exchange Then
                 wIconClass = "connector"
             End If
             activityURL = ""
+        ElseIf W.Type = eAccountType.DebitCard Then
+            activityURL = "#' onclick='showDebitCardActivity(this," & W.ID & ");"
         ElseIf W.PrivateKeyID <> "" Then
             activityURL = "/Transactions?w=" & W.Address
         Else
@@ -236,15 +409,19 @@ Public Class Wallets
                 html.Append("    <a href='/GiftCards' class='gs_cm_item'>Buy Gift Cards</a>")
                 countTopLinks += 1
             End If
-        End If
-        If W.Type = eAccountType.StorageWallet Then
+        ElseIf W.Type = eAccountType.StorageWallet Then
             html.Append("    <a href='javascript:void(0)' onclick='quickDeposit(""" & W.Address.ToString & """)' class='gs_cm_item'>Deposit Funds</a>")
             countTopLinks += 1
         End If
+
         If (SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer) AndAlso W.IsTransferAllowed Then
             html.Append("    <a href='javascript:void(prepareTransfer(this," & W.ID & "))' class='gs_cm_item" & transferLock & "'>Transfer Funds</a>")
             countTopLinks += 1
+        ElseIf (SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer) AndAlso W.Type = eAccountType.DebitCard Then
+            html.Append("    <a href='javascript:void(prepareFundCard(this," & W.ID & "))' class='gs_cm_item'>Fund Card</a>")
+            countTopLinks += 1
         End If
+
         If activityURL <> "" Then
             html.Append("    <a href='" & activityURL & "' class='gs_cm_item'>Account Activity</a>")
             countTopLinks += 1
@@ -263,7 +440,7 @@ Public Class Wallets
             html.Append("    <hr>")
         End If
 
-        If W.Type <> eAccountType.Bank AndAlso W.Type <> eAccountType.Exchange Then
+        If W.Type <> eAccountType.Bank AndAlso W.Type <> eAccountType.Exchange AndAlso W.Type <> eAccountType.DebitCard Then
             html.Append("    <a href='https://etherscan.io/address/" & W.Address & "' class='gs_cm_item' target='_blank'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> View Blockchain</a>")
         End If
         If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
@@ -272,7 +449,7 @@ Public Class Wallets
         html.Append("</div>")
         html.Append("</div>") 'end gsContextMenu
 
-        If balance = 0 Then
+        If balance = 0 AndAlso W.Type <> eAccountType.DebitCard Then
             If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
                 If W.Type = eAccountType.StorageWallet OrElse W.Type = eAccountType.IncomeWallet Then
                     html.Append("                   <a href='javascript:void(0)' onclick='quickDeposit(""" & W.Address.ToString & """)' class='w_tr_lnk db fr cn'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg> Deposit</a>")
@@ -300,7 +477,7 @@ Public Class Wallets
                 html.Append("<div class='w_c_br'>")
                 html.Append("                <div Class='w_cline'>     <a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "', '<small>" & W.TypeName & " Account</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" data-wa='" & W.Address & "' data-tooltip='Show Account Address' class='dashShowAddrbtn'><img src='/Content/icons/app/qr.svg' /></a>        </div>")
                 html.Append("</div>")
-            Case eAccountType.Bank
+            Case eAccountType.Bank, eAccountType.DebitCard
                 html.Append("<div class='w_c_bl'>")
                 html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6' id='bankBalance" & W.ID & "'>" & If(W.BalanceLastCheckDt = DateTime.MinValue, "--", FormatCurrency(balance)) & "</span> <span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
                 html.Append("</div>")
@@ -309,7 +486,7 @@ Public Class Wallets
                 html.Append("</div>")
             Case eAccountType.Exchange
                 html.Append("<div class='w_c_bl'>")
-                html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span> <span style='padding-left:10px; font-size:14px;' class='muted'>(combined)</span> <span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
+                html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & If(W.BalanceLastCheckDt = DateTime.MinValue, "--", FormatCurrency(balance)) & "</span> <span style='padding-left:10px; font-size:14px;' class='muted'>(combined)</span> <span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
                 html.Append("</div>")
                 html.Append("<div class='w_c_br'>")
                 html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb '>" & If(W.BalanceLastCheckDt = DateTime.MinValue, "--", W.BalanceLastCheckDt.ToShortDateString) & "</span><span class='fl cb muted'>Last Check</span></div>")
@@ -360,6 +537,48 @@ Public Class Wallets
         SessionBasket.Visitor = SessionBasket.Visitor
 
         Return True
+    End Function
+
+    Private Function BuildFundCardPopup(ID As Integer) As String
+        Dim errors As String = ""
+        Dim html As New StringBuilder
+
+        If errors = "" Then
+            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
+        Else
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+        End If
+
+        html.Append("<img src='/Content/icons/app/transfer-icon.svg' alt='Transfer Funds' style='width:45px; height:45px;' class='mSleek_appIcon' />")
+        html.Append("<h2 class='mSleek_title'>Fund Debit Card</h2>")
+        html.Append("<span class='transferFunds_lbl'>From Account</span>")
+        html.Append("<div class='input_frontSymb'> Primary Checking " & FormatCurrency(SessionBasket.AvailableFunds) & "</div>")
+        html.Append("<input type='hidden' id='cboFrom' name='cboFrom' value='" & SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.ID & "'/>")
+
+        html.Append("<span class='transferFunds_lbl'>To Account</span>")
+        html.Append("<div class='gsContextMenu transferFundsDD to' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboTo'>
+            <span>Select account</span>
+            <div Class='gs_cmw animated fadeIn animated-fast'>")
+
+        Dim toOpt As String = ""
+        For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
+            If X.Type = eAccountType.DebitCard Then
+                toOpt &= ("<option value='" & X.ID & "' data-view=''>" & X.DisplayName & "</Option>")
+                html.Append("<span class='gs_cm_item' value='" & X.ID & "'><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba trans_fund_available'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
+            End If
+        Next
+        html.Append("</div></div>") 'end gs_cmw and gsContextMenu
+        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none'><option value disabled>To Account</option>" & toOpt & "</select>")
+
+        html.Append("<span class='transferFunds_lbl'>Amount</span>")
+        html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeypress='calcTransferAmount(this)'/> </div>")
+        html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Estimated Total Amount</span><span class='transferFunds_estimate'>$0.00</span></div>")
+
+        html.Append("<input type='hidden' id='hNetworkFee' name='hNetworkFee' value='0'/>")
+        html.Append("<input type='hidden' id='hExchangeFee' name='hExchangeFee' value='0'/>")
+
+
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
     End Function
 
     Private Function StartTransferValidate() As Boolean

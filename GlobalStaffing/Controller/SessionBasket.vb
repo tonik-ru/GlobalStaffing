@@ -710,6 +710,7 @@ Public Class SessionBasket
                     Dim params As New List(Of SqlParameter)
                     params.Add(New SqlParameter("@customerID", CustomerID))
                     params.Add(New SqlParameter("@walletAddress", WalletAddress))
+                    params.Add(New SqlParameter("@coinCode", CoinCode))
                     Dim CN As SqlConnection = SessionBasket.CN
                     Using CN
                         Dim DT = DB.ExecuteDT(CN, "spGetAvailable", params.ToArray)
@@ -1939,7 +1940,7 @@ Public Class SessionBasket
                 If Profile("type") = 4 _
                         AndAlso Common.ConvertBoolean(Profile("useIntermediate")) = False _
                         AndAlso Profile("toCoinCode") = "USDC" _
-                        AndAlso Profile("destinationWallet").ToString.StartsWith("card:") Then  'bitpay USDC gift card
+                        AndAlso (Profile("destinationWallet").ToString.StartsWith("card:") OrElse Profile("destinationWallet").ToString.StartsWith("debitCard:")) Then  'bitpay USDC gift card
                     output.Item("ExchangeFee") = 0
                     output.Item("NetworkFee") = 1.95 + If(Val(Profile("exchangeSplit").ToString) = 0, 0, Val(Profile("exchangeSplit").ToString) * 1)
                     output.Item("MinFee") = 2

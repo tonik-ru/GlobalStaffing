@@ -19,6 +19,7 @@
                     <a class="switch_tab <%=If(hTabActive.Value = "Accounts", "active", "")%>" data-id="sw_Account" href="javascript:void(search(1))">Accounts</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "Wallets", "active", "")%>" data-id="sw_Wallet" href="javascript:void(search(4))">Wallet</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "App", "active", "")%>" data-id="sw_App" href="javascript:void(search(2))">Apps</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_Debit" href="javascript:void(search(5))">Debit cards</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "Bank", "active", "")%>" data-id="sw_Bank" href="javascript:void(search(3))">Banks</a>
                 </div>
             </div>
@@ -80,6 +81,22 @@
                                 <img src="/Content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
                                 <span class="messageTitle">No apps available.</span>
                                 <span class="messageText">Please add an app by clicking on the "Add App" button.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="sw_Debit" class="switch_tab_box <%=If(hTabActive.Value = "Debit", "active", "")%>">
+                        <div class="grid_regular borderRadius shadow-normal">
+                            <div class="title-withbtn">
+                                <h2>Debit Cards</h2>
+                                <a href="javascript:void(0)" id="butAddNewDebit" onclick="addBitPayCard(this)" data-title="Add Debit Card" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Debit Card</a>
+                            </div>
+                            <div id="divResultDebit" class="trans_results wSearch"></div>
+
+                            <div class="missingDataMessage mis_payee" id="noDebitMsg" runat="server" visible="false">
+                                <img src="/Content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
+                                <span class="messageTitle">No Debit Cards available.</span>
+                                <span class="messageText">Please add an debit card by clicking on the "Add Debit Card" button.</span>
                             </div>
                         </div>
                     </div>
@@ -150,6 +167,9 @@
                                 document.getElementById("butAddNewWallet").click();
                                 localStorage.removeItem("newWallet");
                             }
+                        } else if (type == 5) {
+                            document.getElementById("divResultDebit").innerHTML = data;
+                            document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
                         }
                         qTipLoad();
                     },
@@ -172,6 +192,8 @@
                     search(3)
             <%  Case "Wallets"%>    
                     search(4)
+            <%  Case "Debit"%>    
+                    search(5)
             <%End Select%>
         });
 
@@ -450,6 +472,10 @@
                         if (id.indexOf("app") > -1 && id.indexOf("-1") > -1) {
                             id = "-1";
                         }
+                        /* apps id */
+                        if (id.indexOf("debit") > -1 && id.indexOf("-1") > -1) {
+                            id = "-1";
+                        }
                         /* links id */
                         if (id.indexOf("link") > -1 && id.indexOf("-1") > -1) {
                             id = "-1";
@@ -701,6 +727,27 @@
             });
         }
 
+        function addBitPayCard(el) {
+            var url = prompt("Enter BitPay URL");
+            loading ? loading.classList.add("visible") : void 0;
+
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: window.location.pathname + "/?action=getBitPayCode&key=" + encodeURIComponent(url),
+                    data: "",
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        gridEditRow(el, 'debit-1', data, 600, '', 'Add Debit Card');
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        var errorData = JSON.parse(data.responseText);
+                        ajaxErrorMulti(errorData, true);
+                    }
+                });
+            });
+        }
 
         function cboAppChange() {
             var cboApp = document.getElementById("cboApp");
@@ -720,6 +767,7 @@
                     '   <a href="javascript:void(0)" onclick="gridEditRow(this,\'accountW-1\', 0, 600,\'\',\'Add Saving Account\')"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Saving Account</a>' +
                     '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountB-1\', 0, 600,\'\',\'Add Bank\')"><svg class="icon-university"><use xlink:href="/content/icons/icons.svg#icon-university"></use></svg>Bank</a>' +
                     '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 600,\'\',\'Add Connect\')"><svg class="icon-plug"><use xlink:href="/content/icons/icons.svg#icon-plug"></use></svg>Connect</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountD-1\', 0, 600,\'\',\'Add Connect\')"><svg class="icon-plug"><use xlink:href="/content/icons/icons.svg#icon-plug"></use></svg>Debit Card</a>' +
                     "</div>";
                 content = "<div class='editModuleBody'>" + accSelect + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
@@ -798,6 +846,9 @@
                         } else if (localStorage.search == "4") {
                             switchTabsClick("sw_Wallet");
                             search(4);
+                        } else if (localStorage.search == "5") {
+                            switchTabsClick("sw_Debit");
+                            search(5);
                         }
                         localStorage.removeItem("search");
                     } else {

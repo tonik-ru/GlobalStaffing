@@ -16,6 +16,8 @@
         updateBy = GlobalStaffing.Common.ConvertInteger(R("updateBy"))
         locked = GlobalStaffing.Common.ConvertBoolean(R("locked"))
         autoReplinish = GlobalStaffing.Common.ConvertBoolean(R("autoReplinish"))
+        plaidID = GlobalStaffing.Common.ConvertInteger(R("plaidID"))
+        cardExternalID = GlobalStaffing.Common.ConvertString(R("cardExternalID"))
 
         InvestTypeID = GlobalStaffing.Common.ConvertInteger(R("investTypeID"))
         InvestAccountID = GlobalStaffing.Common.ConvertString(R("investAccountID"))
@@ -41,6 +43,8 @@
     Public Property updateBy As Integer
     Public Property locked As Boolean
     Public Property autoReplinish As Boolean
+    Public Property plaidID As Integer
+    Public Property cardExternalID As String
 
     Public Property InvestTypeID As Integer
     Public Property InvestAccountID As String

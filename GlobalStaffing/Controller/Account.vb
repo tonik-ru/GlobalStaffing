@@ -27,6 +27,7 @@ Public Class Account
                 Case 3 : Return "Money Market"
                 Case 4 : Return "Bank"
                 Case 5 : Return "Connector"
+                Case 6 : Return "Debit Card"
                 Case Else : Return "Unknown"
             End Select
         End Get
@@ -117,4 +118,5 @@ Public Enum eAccountType
     InterestWalet = 3
     Bank = 4
     Exchange = 5
+    DebitCard = 6
 End Enum

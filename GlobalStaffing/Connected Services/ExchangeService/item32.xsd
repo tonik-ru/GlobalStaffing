@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xs:schema xmlns:tns="http://tempuri.org/" elementFormDefault="qualified" targetNamespace="http://tempuri.org/" xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" />
+  <xs:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd3" namespace="http://schemas.datacontract.org/2004/07/TokensExchange.Service.BitPayApi" />
   <xs:element name="CreateExchangeTask">
     <xs:complexType>
       <xs:sequence>
@@ -198,6 +199,62 @@
   <xs:element name="CancelTaskResponse">
     <xs:complexType>
       <xs:sequence />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="EstimateTransfer">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q19="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q19:EstimateTransferRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="EstimateTransferResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q20="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="EstimateTransferResult" nillable="true" type="q20:EstimateTransferResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="LinkBitpayCard">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="secret" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="LinkBitpayCardResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q21="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="LinkBitpayCardResult" nillable="true" type="q21:LinkBitPayCardResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ListBitpayCards">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="rawData" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ListBitpayCardsResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q22="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="ListBitpayCardsResult" nillable="true" type="q22:ListBitPayCardsResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetBitPayCardTransactionHistory">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q23="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="req" nillable="true" type="q23:GetBitPayCardTransactionHistoryRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetBitPayCardTransactionHistoryResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q24="http://schemas.datacontract.org/2004/07/TokensExchange.Service.BitPayApi" minOccurs="0" name="GetBitPayCardTransactionHistoryResult" nillable="true" type="q24:GetTransactionHistoryResponse" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
 </xs:schema>

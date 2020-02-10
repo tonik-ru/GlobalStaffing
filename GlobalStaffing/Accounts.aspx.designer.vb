@@ -86,6 +86,15 @@ Partial Public Class Accounts
     Protected WithEvents noAppsMsg As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
+    '''noDebitMsg control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents noDebitMsg As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''noAccountsSrchMsg control.
     '''</summary>
     '''<remarks>

@@ -25,6 +25,10 @@ Public Class BalanceTrackingHandler
                         If W.balanceLastCheckDt.AddHours(1) < Now Then
                             Await ProcessExchange(CustomerID, W, CN).ConfigureAwait(False)
                         End If
+                    Case GlobalStaffing.eAccountType.DebitCard
+                        If W.balanceLastCheckDt.AddHours(1) < Now Then
+                            Await ProcessDebitCard(CustomerID, W, CN).ConfigureAwait(False)
+                        End If
                 End Select
             Next
 
@@ -182,67 +186,50 @@ Public Class BalanceTrackingHandler
         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBalanceResult", pList.ToArray()).ConfigureAwait(False)
 
     End Function
-    'Private Async Function ProcessTracker(T As BalanceTracker) As Task
-    'Dim errText As String = Nothing
-    'Try
-    '    If (T.sendWyreID = 0 OrElse T.plaidID = 0) AndAlso Not String.IsNullOrEmpty(T.wallet) Then
-    '        For Each coin In Coins
-    '            Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(T.wallet, coin).ConfigureAwait(False)
-    '            Dim entry As New BalanceTrackerEntry With {
-    '            .ID = -1,
-    '            .createDate = Today,
-    '            .currency = coin.CoinCode,
-    '            .trackerID = T.ID,
-    '            .amount = CDec(B) / CDec(Math.Pow(10, coin.Decimals)),
-    '            .pending = False
-    '            }
-    '            Await SaveEntry(entry).ConfigureAwait(False)
-    '        Next
-    '    ElseIf (T.sendWyreID > 0 AndAlso T.plaidID > 0) Then
-    '        Dim sendWyre = Deposits.FirstOrDefault(Function(x) x.ID = T.sendWyreID)
-    '        If sendWyre IsNot Nothing Then
-    '            Dim plaid = PlaidTokens.FirstOrDefault(Function(x) x.ID = T.plaidID AndAlso x.sendWyreID = T.sendWyreID)
-    '            If plaid IsNot Nothing Then
-    '                Dim c As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient
-    '                Dim req As New GlobalStaffingCrypto.ExchangeService.GetBalancesRequest With {
-    '                    .Exchange = GlobalStaffingCrypto.ExchangeService.Exchange.SendWyre,
-    '                    .ExchangeApi = New GlobalStaffingCrypto.ExchangeService.ExchangeApi With {
-    '                        .ApiKey = sendWyre.sendWyreApiKey,
-    '                        .ApiSecret = sendWyre.sendWyreSecretKey
-    '                    },
-    '                    .Proxy = If(String.IsNullOrEmpty(sendWyre.sendWyreProxy), Nothing, New GlobalStaffingCrypto.ExchangeService.ProxyAccount With {.RawData = sendWyre.sendWyreProxy})
-    '                }
 
-    '                Dim B = Await c.GetBalancesAsync(req).ConfigureAwait(False)
-    '                If B IsNot Nothing AndAlso B.Balances IsNot Nothing Then
-    '                    Dim Groups = B.Balances.GroupBy(Function(x) x.Asset)
-    '                    For Each G In Groups
-    '                        Dim entry As New BalanceTrackerEntry With {
-    '                            .ID = -1,
-    '                            .createDate = Now,
-    '                            .trackerID = T.ID,
-    '                            .currency = G.Key,
-    '                            .amount = G.Sum(Function(x) x.Balance),
-    '                            .pending = False
-    '                            }
-    '                        Await SaveEntry(entry).ConfigureAwait(False)
-    '                    Next
+    Friend Async Function ProcessDebitCard(CustomerID As Integer, W As CustomerAccount, CN As SqlConnection) As Task
+        Dim errText As String = Nothing
+        Try
+            Dim ec As New GlobalStaffing.ExchangeService.TokensExchangeServiceClient()
+            Dim res As GlobalStaffing.ExchangeService.GetTransactionHistoryResponse = ec.GetBitPayCardTransactionHistory(New GlobalStaffing.ExchangeService.GetBitPayCardTransactionHistoryRequest _
+                                                                With {.[If] = W.App.cardExternalID,
+                                                                        .RawData = W.App.apiKey,
+                                                                        .StartDate = Today.AddDays(-1),
+                                                                        .EndDate = Today})
+            Dim changesMade As Boolean = False
+            Dim dateStamp As DateTime = Now
+            Dim currentBalance As Decimal = res.Data.CurrentCardBalance
+            Dim entry As New BalanceTrackerEntry With {
+                        .ID = -1,
+                        .createDate = dateStamp,
+                        .currency = "USD",
+                        .accountID = W.ID,
+                        .amount = currentBalance,
+                        .pending = False
+                        }
 
-    '                End If
-    '            End If
-    '        End If
-    '    End If
-    'Catch ex As Exception
-    '    errText = ex.ToString()
-    'End Try
-    'Dim pList As New List(Of SqlParameter)
-    'pList.Add(New SqlParameter("@id", T.ID))
-    'pList.Add(New SqlParameter("@lastCheckDt", Now))
-    'If Not String.IsNullOrEmpty(errText) Then
-    '    pList.Add(New SqlParameter("@lastError", errText))
-    'End If
-    'Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveBalanceTracker", pList.ToArray()).ConfigureAwait(False)
-    'End Function
+            Dim DT As DataTable = Await SaveEntry(CustomerID, entry, CN).ConfigureAwait(False)
+            If DT.Rows(0).Item("changed") = 1 Then
+                changesMade = True
+            End If
+
+            If changesMade Then
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(W.App.apiKey, W.CoinCode)
+            End If
+        Catch ex As Exception
+            errText = ex.ToString()
+        End Try
+
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@id", W.ID))
+        pList.Add(New SqlParameter("@lastCheckDt", Now))
+        If Not String.IsNullOrEmpty(errText) Then
+            pList.Add(New SqlParameter("@lastError", errText))
+        End If
+        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBalanceResult", pList.ToArray()).ConfigureAwait(False)
+
+    End Function
+
 
     Private Shared Async Function SaveEntry(CustomerID As Integer, entry As BalanceTrackerEntry, CN As SqlConnection) As Task(Of DataTable)
         Dim pList As New List(Of SqlParameter)

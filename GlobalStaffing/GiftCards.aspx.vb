@@ -230,7 +230,7 @@ Public Class GiftCards
             ID = DT.Rows(0).Item("id")
 
             SessionBasket.Profiles = Nothing
-            rows = DT.Select("id=" & ID)
+            rows = SessionBasket.Profiles.Select("id=" & ID)
             Return rows(0)
         End If
     End Function

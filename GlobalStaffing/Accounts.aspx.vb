@@ -35,10 +35,16 @@ Public Class Accounts
                 noWalletsSrchMsg.Visible = False
             End If
 
+            'if no debit cards
+            If SessionBasket.Apps.Select("isnull(cardExternalID,'') <> ''").Count = 0 Then
+                noDebitMsg.Visible = True
+            End If
+
             'if no banks
             If SessionBasket.Plaids.Tables("Plaid").Rows.Count = 0 Then
                 noBanksMsg.Visible = True
             End If
+
 
             If Page.IsPostBack = False Then
                 If SessionBasket.Apps.Rows.Count > 0 Then
@@ -75,11 +81,15 @@ Public Class Accounts
                             Response.Write(BuildEditLink(id.Replace("link", "")))
                         ElseIf id.StartsWith("app") Then
                             Response.Write(BuildEditApp(id.Replace("app", "")))
+                        ElseIf id.StartsWith("debit") Then
+                            Response.Write(BuildEditDebit(id.Replace("debit", "")))
                         ElseIf id.StartsWith("wallet") Then
                             Response.Write(BuildEditWalletPopup(id.Replace("wallet", "")))
                         ElseIf id.StartsWith("accountW") Then
                             Response.Write(BuildEditAccountPopup(id))
                         ElseIf id.StartsWith("accountC") Then
+                            Response.Write(BuildEditAccountPopup(id))
+                        ElseIf id.StartsWith("accountD") Then
                             Response.Write(BuildEditAccountPopup(id))
                         ElseIf id.StartsWith("accountB") Then
                             Response.Write(BuildEditAccountPopup(id))
@@ -90,6 +100,8 @@ Public Class Accounts
                         Dim id As String = Request.Params("id")
                         If id.StartsWith("link") Then
                             SaveLinkName(False, id.Replace("link", ""))
+                        ElseIf id.StartsWith("debit") Then
+                            SaveApp(False, id)
                         ElseIf id.StartsWith("app") Then
                             SaveApp(False, id)
                         ElseIf id.StartsWith("wallet") Then
@@ -97,6 +109,8 @@ Public Class Accounts
                         ElseIf id.StartsWith("accountW") Then
                             SaveAccount(False, id)
                         ElseIf id.StartsWith("accountC") Then
+                            SaveAccount(False, id)
+                        ElseIf id.StartsWith("accountD") Then
                             SaveAccount(False, id)
                         ElseIf id.StartsWith("accountB") Then
                             SaveAccount(False, id)
@@ -115,7 +129,7 @@ Public Class Accounts
                             SaveApp(True, id)
                         ElseIf id.StartsWith("accountW") Then
                             SaveAccount(True, id)
-                        ElseIf id.StartsWith("accountC") OrElse id.StartsWith("accountW") OrElse id.StartsWith("accountB") Then
+                        ElseIf id.StartsWith("accountC") OrElse id.StartsWith("accountD") OrElse id.StartsWith("accountW") OrElse id.StartsWith("accountB") Then
                             SaveAccount(True, id)
                         End If
                         Response.End()
@@ -159,6 +173,12 @@ Public Class Accounts
                             Response.Write(output)
                             Response.End()
                         End If
+                    Case "getBitPayCode"
+                        Response.Clear()
+                        Dim client As New ExchangeService.TokensExchangeServiceClient
+                        Dim res As ExchangeService.LinkBitPayCardResponse = client.LinkBitpayCard(Request.Params("key"))
+                        Response.Write(res.RawData)
+                        Response.End()
                 End Select
 
                 Context.Items("ajaxProcessed") = 1
@@ -206,7 +226,7 @@ Public Class Accounts
                         "        <tbody>")
 
                 Dim DT As DataTable = SessionBasket.Apps
-                For Each R As DataRow In DT.Select("isnull(exchangeID,0)=0 and isnull(plaidID,0)=0")
+                For Each R As DataRow In DT.Select("isnull(exchangeID,0)=0 and isnull(plaidID,0)=0 and isnull(cardExternalID,'') = ''")
                     html.Append(BuildWalletRow(R, True))
                 Next
 
@@ -252,6 +272,26 @@ Public Class Accounts
                 html.Append(
                         "        </tbody>" &
                         "    </table>")
+            Case 5 'Bitpay Debit Card
+                html.Append(
+                        "    <Table id='appsTable2' Class=""cell-valignMiddle tlf"">" &
+                        "        <thead>" &
+                        "            <th Class=""d-none d-sm-table-cell"">Name</th>" &
+                        "            <th Class=""d-none d-sm-table-cell"">Type</th>" &
+                        "            <th Class=""d-none d-sm-table-cell"">Number</th>" &
+                        "            <th Class=""d-none d-sm-table-cell"">Usage</th>" &
+                        "            <th Class=""action""></th>" &
+                        "        </thead>" &
+                        "        <tbody>")
+
+                Dim DT As DataTable = SessionBasket.Apps
+                For Each R As DataRow In DT.Select("cardExternalID is not null")
+                    html.Append(BuildDebitRow(R, True))
+                Next
+
+                html.Append(
+                        "        </tbody>" &
+                        "    </table>")
         End Select
 
         Return html.ToString
@@ -264,6 +304,8 @@ Public Class Accounts
                 aID = "accountW" & A.ID
             Case eAccountType.Exchange
                 aID = "accountC" & A.ID
+            Case eAccountType.DebitCard
+                aID = "accountD" & A.ID
             Case eAccountType.Bank
                 aID = "accountB" & A.ID
         End Select
@@ -272,7 +314,7 @@ Public Class Accounts
         Select Case A.Type
             Case eAccountType.Exchange, eAccountType.Bank
                 balances = If(A.CheckBalance, "activated", "disabled")
-            Case eAccountType.IncomeWallet, eAccountType.InterestWalet, eAccountType.StorageWallet
+            Case eAccountType.IncomeWallet, eAccountType.InterestWalet, eAccountType.StorageWallet, eAccountType.DebitCard
                 balances = "activated"
         End Select
         Return _
@@ -336,6 +378,26 @@ Public Class Accounts
             If(IncludeRow, "</tr>", "")
     End Function
 
+    Private Function BuildDebitRow(R As DataRow, IncludeRow As Boolean) As String
+        Return _
+            If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
+            "                <td class='wrap'>" & R("name").ToString & "</td>" &
+            "                <td class='nowrap'>Debit Card " & R("bankName").ToString & "</td>" &
+            "                <td class='wrap'>" & R("bankID").ToString & "</td>" &
+            "                <td class='nowrap'>Profiles: " & R("profileCount").ToString & "<br>Accounts: " & R("accountCount").ToString & "<br>Deposits: " & R("depositCount").ToString & "</td>" &
+            "                <td Class=""action"">" &
+            If(Common.ConvertBoolean(R("locked")) = False,
+            "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                                    <div class='gs_cmw animated fadeIn animated-fast'>
+                                        <span class='gs_cm_title'>ID: " & R("id") & "</span>
+                                        <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>
+                                        <a class='gs_cm_item' id='lnkAppClone" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app-1', " & R("id") & ", 700)"" data-load='accountsEditProp()'>Clone</a>
+                                        <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'app" & R("id") & "')"">Remove</a>
+                                    </div>
+                                 </div>", "") &
+            "                </td>" &
+            If(IncludeRow, "</tr>", "")
+    End Function
     Private Function BuildWalletRow(R As DataRow, IncludeRow As Boolean) As String
         Dim ExchangeID As ExchangeService.Exchange = Val(R("exchangeID").ToString)
         Dim url As String = If(R("bankName").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("bankID")
@@ -445,6 +507,11 @@ Public Class Accounts
             ID = ID.Replace("accountC", "")
             whereClause = "exchangeID is not null and exchangeID <> 5"
             appName = "Connector"
+        ElseIf ID.StartsWith("accountD") Then
+            mode = "accountD"
+            ID = ID.Replace("accountD", "")
+            whereClause = "cardExternalID is not null"
+            appName = "Debit Card"
         ElseIf ID.StartsWith("accountB") Then
             mode = "accountB"
             ID = ID.Replace("accountB", "")
@@ -462,6 +529,9 @@ Public Class Accounts
                 W.Favorite = True
             ElseIf mode = "accountB" Then
                 W.Type = eAccountType.Bank
+            ElseIf mode = "accountD" Then
+                W.Type = eAccountType.DebitCard
+                W.Favorite = True
             Else
                 W.Type = eAccountType.Exchange
             End If
@@ -512,6 +582,8 @@ Public Class Accounts
             html.Append("       <option value ='1'" & If(W.ID > 0 AndAlso W.AutoInvest, " selected ", "") & ">Yes</option></select>")
             html.Append("   <span class='w_editAutoInvest infoEditRowTxt fl cn'>* In Accordance With <a href='javascript:void(0)' onclick='walletAutoEarn(true)'>Terms Of Contract</a></span>")
             html.Append("</div></div>")
+        ElseIf W.Type = eAccountType.DebitCard Then
+            html.Append("<input type='hidden' id='chkBalance' name='chkBalance' value='1'/>")
         End If
         If W.Type <> eAccountType.IncomeWallet AndAlso W.Type <> eAccountType.InterestWalet Then
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Pin on Dashbard:</label>")
@@ -534,6 +606,59 @@ Public Class Accounts
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
     End Function
 
+    Private Function BuildEditDebit(ID As String) As String
+        Dim newRow As Boolean = False
+        Dim errors As String = ""
+        Dim html As New StringBuilder
+
+        Dim DT As DataTable = SessionBasket.Apps
+        Dim R As DataRow = Nothing
+        If ID <> "-1" AndAlso ID <> "" Then
+            R = DT.Select("id=" & ID)(0)
+        End If
+        If R Is Nothing Then
+            R = DT.NewRow
+            R("id") = -1
+            newRow = True
+        End If
+
+        If errors = "" Then
+            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
+        Else
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+        End If
+
+        html.Append("<div class='row gEditPopMainRow'>")
+        html.Append("<div class='col-lg-12 col-sm-12'>")
+
+        If newRow Then
+            html.Append("<input type='hidden' id='txtAPIkey' name='txtAPIkey' value='" & Request.Params("cloneFromId") & "'/>")
+            Dim client As New ExchangeService.TokensExchangeServiceClient
+            Dim res As ExchangeService.ListBitPayCardsResponse = client.ListBitpayCards(Request.Params("cloneFromId"))
+
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Card:</label><div class='col-sm-9'><select id='cboBank' name='cboBank' class='form-control'><option value=''>Select One</option>")
+            For Each card As ExchangeService.DebitCardInfo In res.Cards
+                html.Append("<option value='" & card.Id & "~" & card.LastFourDigits & "~" & "USD' >Visa ****-****-****- " & card.LastFourDigits & "</Option>")
+            Next
+            html.Append("</select></div></div>")
+        Else
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Card:</label><div class='col-sm-9'> <input id='txtCard' name='txtCard' class='form-control' readonly='readonly' disabled value='" & R("bankID") & "' /> </div></div>")
+        End If
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='Card Name' value='" & R("name") & "' /> </div></div>")
+        If newRow Then
+            html.Append("<div class='form-group row'><Label Class='col-3 col-form-label'>Create a New Account:</label>")
+            html.Append("<div class='col-9'>")
+            html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkNewAcc' name='chkNewAcc' value='0' data-runafter='bridgeNewAccount()'/><label for='chkNewAcc'></label></div>")
+            html.Append("</div></div>")
+        End If
+        html.Append("</div>") 'end col-lg-6 col-sm-12
+        'html.Append("<div class='col-lg-6 col-sm-12'>")
+        'html.Append("</div>") 'end col-lg-6 col-sm-12
+        html.Append("</div>") 'end gEditPopMainRow
+
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "<div class='profileBankAccWrp'></div></form>"
+    End Function
 
     Private Function BuildEditApp(ID As String) As String
         Dim secretKey As String = ""
@@ -765,7 +890,6 @@ Public Class Accounts
 
     End Sub
 
-
     Private Function SaveApp(Delete As Boolean, ID As String) As String
         Dim mode As String = ""
         If ID.StartsWith("app") Then
@@ -774,6 +898,9 @@ Public Class Accounts
         ElseIf ID.StartsWith("wallet") Then
             mode = "wallet"
             ID = ID.Replace("wallet", "")
+        ElseIf ID.StartsWith("debit") Then
+            mode = "debit"
+            ID = ID.Replace("debit", "")
         End If
 
 
@@ -785,6 +912,7 @@ Public Class Accounts
         Dim txtProxy = Common.ConvertString(Request.Params("txtProxy"))
         Dim txtAppName = Common.ConvertString(Request.Params("txtAppName"))
         Dim autoReplenish = Val(Request.Form("chkReplenish"))
+        Dim cardExternalID As String = ""
 
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = ID = -1
@@ -825,6 +953,8 @@ Public Class Accounts
                 If SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and apiKey = '" & txtAPIkey & "'").Count > 0 Then
                     errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Another App with this API key already exists"})
                 End If
+            ElseIf mode = "debit" Then
+                If newRow AndAlso cboBank.Trim = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Card is required"})
             End If
 
         End If
@@ -851,8 +981,14 @@ Public Class Accounts
             Dim BankName As String = ""
             If cboBank <> "" AndAlso cboBank.Contains("~") Then
                 Dim parts As String() = Split(cboBank, "~")
-                cboBank = parts(0)
-                BankName = parts(1)
+                If mode = "debit" Then
+                    cardExternalID = parts(0)
+                    cboBank = parts(1)
+                    BankName = parts(2)
+                Else 'exchange app
+                    cboBank = parts(0)
+                    BankName = parts(1)
+                End If
             ElseIf mode = "wallet" Then
                 BankName = cboCoin
             End If
@@ -868,6 +1004,7 @@ Public Class Accounts
             If String.IsNullOrEmpty(txtSecretKey) = False Then params.Add(New SqlParameter("@SecretKeyID", txtSecretKey))
             If cboBank <> "" Then params.Add(New SqlParameter("@BankID", cboBank))
             params.Add(New SqlParameter("@BankName", BankName))
+            If cardExternalID <> "" Then params.Add(New SqlParameter("@cardExternalID", cardExternalID))
             params.Add(New SqlParameter("@Proxy", txtProxy))
             If mode = "wallet" Then params.Add(New SqlParameter("@autoReplenish", autoReplenish))
 
@@ -883,19 +1020,14 @@ Public Class Accounts
                 If rows.Count > 0 Then
                     If mode = "app" Then
                         Response.Write(BuildAppRow(rows(0), True))
+                    ElseIf mode = "debit" Then
+                        Response.Write(BuildAppRow(rows(0), True))
                     Else
                         Response.Write(BuildWalletRow(rows(0), True))
                     End If
 
-                    If CInt(rows(0)("profileCount").ToString) > 0 Then
-                        SessionBasket.Profiles = Nothing
-                    End If
-                    If CInt(rows(0)("accountCount").ToString) > 0 Then
-
-                    End If
-                    If CInt(rows(0)("depositCount").ToString) > 0 Then
-                        SessionBasket.DepositSchedule = Nothing
-                    End If
+                    SessionBasket.Profiles = Nothing
+                    SessionBasket.DepositSchedule = Nothing
                 End If
             End If
 
@@ -1032,6 +1164,9 @@ Public Class Accounts
         ElseIf ID.StartsWith("accountC") Then
             mode = "accountC"
             ID = ID.Replace("accountC", "")
+        ElseIf ID.StartsWith("accountD") Then
+            mode = "accountD"
+            ID = ID.Replace("accountD", "")
         ElseIf ID.StartsWith("accountB") Then
             mode = "accountB"
             ID = ID.Replace("accountB", "")
@@ -1054,6 +1189,8 @@ Public Class Accounts
                 syncWallet = True
             ElseIf mode = "accountC" Then
                 W.Type = eAccountType.Exchange
+            ElseIf mode = "accountD" Then
+                W.Type = eAccountType.DebitCard
             Else
                 W.Type = eAccountType.Bank
             End If
