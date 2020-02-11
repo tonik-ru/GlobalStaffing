@@ -126,13 +126,14 @@ Public Class PendingTransactionHandler
             If lastException.ToString.Contains("TES: Validation errors") Then 'crypto.exchange can throw validation error
                 pList.Add(New SqlParameter("@exchangeTicketID", -2)) 'treat as cancel, because Exchange rejected to accept
                 pList.Add(New SqlParameter("@lastError", lastException.Message))
+            Else
+                pList.Add(New SqlParameter("@lastError", "Unexpected error: " & lastException.Message))
             End If
 
             Try
                 pList.Add(New SqlParameter("@id", currentTransaction.id))
                 pList.Add(New SqlParameter("@customerID", CustomerID))
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                pList.Add(New SqlParameter("@lastError", "Unexpected error: " & lastException.Message))
                 Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
             Catch ex As Exception
                 Logger.Log("PendingTransactionHandler.RunAsync.ExceptionHandler", ex)
@@ -453,14 +454,19 @@ Public Class PendingTransactionHandler
                         ExchangeApiKeyLocal = P.withdrawApiKey
                         exchangeSecret = P.withdrawSecretKey
                         ExchangeProxyLocal = P.withdrawProxy
-                    ElseIf interWallets Is Nothing AndAlso P.Type = 4 AndAlso (toCoin.CoinCode.ToLower = "eth" OrElse toCoin.CoinCode.ToLower = "usdc") Then
-                        interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
-                        Await PrepareIntermediateForExchangeAsync(interWallets, 1, toCoin.CoinCode, Nothing).ConfigureAwait(False)
                     End If
+
                     If P.Type = 4 AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower Then
                         exchangeID = 0 'none
                     End If
-                    If T.toAddress.StartsWith("debitCard:") Then
+
+                    'only send intermidiate wallets if binance is used
+                    If interWallets Is Nothing AndAlso exchangeID > 0 AndAlso P.Type = 4 AndAlso (toCoin.CoinCode.ToLower = "eth" OrElse toCoin.CoinCode.ToLower = "usdc") Then
+                        interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
+                        Await PrepareIntermediateForExchangeAsync(interWallets, 1, toCoin.CoinCode, Nothing).ConfigureAwait(False)
+                    End If
+
+                    If T.toAddress.StartsWith("DebitCard:") Then
                         TaskDestination = 7 'debit cards
                     End If
                     If isEthReplenishmentAvailable Then
@@ -1064,7 +1070,7 @@ Public Class PendingTransactionHandler
                                 End If
                                 Dim result As ExchangeTaskResult = Nothing
                                 Try
-                                    If T.toAddress.StartsWith("debitCard:") Then
+                                    If T.toAddress.StartsWith("DebitCard:") Then
                                         TaskDestination = 7 'debit cards
                                     End If
                                     result = Await Crypto.Exchange(ip.entryWallet, ip.privateKey, destAddress, coin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKey, exchangeSecret, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, IntermediateSegmentID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID, "T" + T.id.ToString(), TaskDestination).ConfigureAwait(False)

@@ -258,7 +258,7 @@ Public Class Wallets
             params.Add(New SqlParameter("@AddressID", privateAddressID))
             params.Add(New SqlParameter("@PublicAddressID", publicAddressID))
             params.Add(New SqlParameter("@Type", 4))
-            params.Add(New SqlParameter("@destinationWallet", "debitCard:bitpay:" & App("cardExternalID") & ":" & App("apiKey")))
+            params.Add(New SqlParameter("@destinationWallet", "DebitCard:" & App("cardExternalID") & ":" & App("apiKey")))
             params.Add(New SqlParameter("@toCoinCode", "USDC"))
             params.Add(New SqlParameter("@useIntermediate", 1))
             params.Add(New SqlParameter("@versionStamp", DBNull.Value))
