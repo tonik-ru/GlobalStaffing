@@ -221,7 +221,7 @@
                                     <%If AllowTransfer Then %><a class="dropdown-item" href="/Accounts">Accounts</a><%End if%>
                                     <%If AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '4')">Wallets</a><%End if%>
                                     <%If AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '2')">Apps</a><%End if%>
-                                    <%If AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '5')">Cards</a><%End if%>
+                                    <%If AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '5')">Debit Cards</a><%End if%>
                                     <%If AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '3')">Banks</a><%End if%>
                                     
                                 </div>
@@ -328,7 +328,7 @@
                                 <%If AllowTransfer Then %><a href="/Accounts">Accounts</a><%End if%>
                                 <%If AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '4')">Wallets</a><%End if%>
                                 <%If AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '2')">Apps</a><%End if%>
-                                <%If AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '5')">Cards</a><%End if%>
+                                <%If AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '5')">Debit Cards</a><%End if%>
                                 <%If AllowTransfer Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '3')">Banks</a><%End if%>
                             </div>
                         </div>

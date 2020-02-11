@@ -228,6 +228,7 @@ input[type="number"] { -moz-appearance: textfield; }
 .modCheckBox > label { display: block; position: relative; cursor: pointer; font-size: 13px; line-height: 25px; margin-bottom: 0; }
 .modCheckBox > label:before { width: 42px; height: 25px; background: #E1E1E1; border-radius: 90px; display: block; content: ""; float: right; clear: none; margin: 0 0 0 9px; }
 .modCheckBox > label:after { width: 21px; height: 21px; display: block; content: ""; background: white; position: absolute; top: 2px; right: 19px; transition: all 0.3s ease; border-radius: 50%; }
+.modCheckBox > label:empty:before { margin-left: 0; }
 .modCheckBox > input[type="checkbox"]:checked + label:before { background: #71C462; }
 .modCheckBox > input[type="checkbox"]:checked + label:after { right: 2px; }
 
@@ -328,6 +329,15 @@ input.copied:focus { outline: none !important; }
 .grid_regular table tr td.action svg { fill: black; }
 
 .grid_regular table tr.deactive { color: #ababab; }
+
+.grid_regular table.tiny { font-size:13px;}
+.grid_regular table.tiny th { padding: 8px 5px;}
+.grid_regular table.tiny th:first-of-type { padding-left: 20px; }
+.grid_regular table.tiny th:last-of-type { padding-right: 20px; width: 60px; }
+.grid_regular table.tiny tr td { padding: 8px 8px;font-size: 13px; line-height: 14px; }
+.grid_regular table.tiny tr td > input.form-control { font-size: 12px; line-height: 12px; padding: 7px; height:32px; }
+.grid_regular table.tiny tr td:first-of-type { padding-left: 20px; }
+.grid_regular table.tiny tr td:last-of-type { padding-right: 20px; }
 
 .grid_regular td.multiline > span { display: block; }
 .grid_regular td.multiline > span.svgIcon-small { position: relative; padding-left: 22px; }
