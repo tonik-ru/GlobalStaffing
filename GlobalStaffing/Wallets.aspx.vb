@@ -568,7 +568,7 @@ Public Class Wallets
         Dim toOpt As String = ""
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
             If X.Type = eAccountType.DebitCard Then
-                toOpt &= ("<option value='" & X.ID & "' data-view=''>" & X.DisplayName & "</Option>")
+                toOpt &= ("<option value='" & X.ID & "' " & If(ID = X.ID, " selected ", "") & " data-view=''>" & X.DisplayName & "</Option>")
                 html.Append("<span class='gs_cm_item' value='" & X.ID & "'><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba trans_fund_available'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
             End If
         Next

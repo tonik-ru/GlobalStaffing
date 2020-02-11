@@ -118,14 +118,22 @@ Public Class Eth
                 Return Await web3.Eth.GetEtherTransferService().TransferEtherAsync(toAddress, amount / CDec(Math.Pow(10, coin.Decimals)), CDec(RecommendedGasPrice(gasSpeed)) / 1000000000D).ConfigureAwait(False) '15 gwei
             Else
                 Dim service As New StandardTokenService(web3, coin.ContractAddress)
-
-                Dim func As New TransferFunction With {
-                .[To] = toAddress,
-                .Value = New BigInteger(amount),
-                .GasPrice = RecommendedGasPrice(gasSpeed),
-                .Nonce = Nonce
-                }
-                Return Await service.TransferRequestAsync(func).ConfigureAwait(False)
+                Dim func As TransferFunction
+                If Nonce > 0 Then
+                    func = New TransferFunction With {
+                        .[To] = toAddress,
+                        .Value = New BigInteger(amount),
+                        .GasPrice = RecommendedGasPrice(gasSpeed),
+                        .Nonce = Nonce
+                    }
+                Else
+                    func = New TransferFunction With {
+                        .[To] = toAddress,
+                        .Value = New BigInteger(amount),
+                        .GasPrice = RecommendedGasPrice(gasSpeed)
+                    }
+                End If
+                Return Await service.TransferRequestAsync(Func).ConfigureAwait(False)
             End If
         Catch ex As Exception
             If ex.Message.IndexOf("nonce too low") >= 0 AndAlso tryCount > 1 Then
