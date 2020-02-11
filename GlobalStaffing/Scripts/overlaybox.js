@@ -2,7 +2,7 @@
 
 /* Universal Function Call to Close the OverlayBox */
 function overlayBoxClose() {
-    $('body, html').removeClass('hideScrollBar');
+    $('body, html').removeClass('overlayBoxBlurBG hideScrollBar mobileSleek');
 
     $('.OverlayBoxBG').stop().fadeOut(200, function () {
         $('.OverlayBoxBG').remove();
@@ -14,7 +14,6 @@ function overlayBoxClose() {
         $('.OverlayBoxWrapper').remove();
     });
 
-    $('body, html').removeClass('overlayBoxBlurBG');
 
     if ($('.DiscountNotificationWrap').length > 0) {
         $('.DiscountNotificationWrap').removeClass('floating');
@@ -110,6 +109,8 @@ var overlayBox = {
 
         if (settings.mobileSleek == true) {
             $('body, html').addClass('mobileSleek');
+        } else {
+            $('body, html').removeClass('mobileSleek');
         }
 
         var wFx = "";
@@ -267,7 +268,7 @@ var overlayBox = {
             if (settings.modal == true && $(this).hasClass('OverlayBoxBG')) {
                 return
             }
-            $('body, html').removeClass('hideScrollBar');
+            $('body, html').removeClass('hideScrollBar mobileSleek');
 
             if (settings.showOverlay) {
                 $('.OverlayBoxBG').stop().fadeOut(200, function () {

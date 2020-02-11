@@ -327,7 +327,7 @@ Public Class Wallets
                     "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
                     "                <td Class=""d-none d-sm-table-cell"">" & W.DisplayName & "</td>" &
                     "                <td Class=""d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
-                    "                <td Class=""d-none d-lg-table-cell nowrap text-right"">" & amount & "</td>" &
+                    "                <td Class=""d-none d-lg-table-cell nowrap text-right""><span>" & amount & "</span></td>" &
                     "           </tr>")
 
                 If count > 13 Then
@@ -554,24 +554,29 @@ Public Class Wallets
             html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
         End If
 
-        html.Append("<img src='/Content/icons/app/transfer-icon.svg' alt='Transfer Funds' style='width:45px; height:45px;' class='mSleek_appIcon' />")
+        html.Append("<svg class='icon-credit-card mSleek_appIcon' style='fill:#214ee2;'><use xlink:href='/content/icons/icons.svg#icon-credit-card'></use></svg>")
         html.Append("<h2 class='mSleek_title'>Fund Debit Card</h2>")
         html.Append("<span class='transferFunds_lbl'>From Account</span>")
-        html.Append("<div class='input_frontSymb'> Primary Checking " & FormatCurrency(SessionBasket.AvailableFunds) & "</div>")
+        html.Append("<div class='transFunds_noddsel'><span class='tf_bn'>Primary Checking</span><span class='tf_ba'>" & FormatCurrency(SessionBasket.AvailableFunds) & "</span></div>")
         html.Append("<input type='hidden' id='cboFrom' name='cboFrom' value='" & SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.ID & "'/>")
 
         html.Append("<span class='transferFunds_lbl'>To Account</span>")
-        html.Append("<div class='gsContextMenu transferFundsDD to' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboTo'>
-            <span>Select account</span>
-            <div Class='gs_cmw animated fadeIn animated-fast'>")
-
+        html.Append("<div class='gsContextMenu transferFundsDD to' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboTo'>")
         Dim toOpt As String = ""
+        Dim toOpt2 As String = ""
+        Dim selected As String = "Select account"
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
             If X.Type = eAccountType.DebitCard Then
-                toOpt &= ("<option value='" & X.ID & "' " & If(ID = X.ID, " selected ", "") & " data-view=''>" & X.DisplayName & "</Option>")
-                html.Append("<span class='gs_cm_item' value='" & X.ID & "'><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba trans_fund_available'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
+                toOpt &= "<option value='" & X.ID & "' " & If(ID = X.ID, " selected ", "") & " data-view=''>" & X.DisplayName & "</Option>"
+                toOpt2 &= "<span class='gs_cm_item' value='" & X.ID & "'><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba trans_fund_available'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>"
+                If ID = X.ID Then
+                    selected = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span>"
+                End If
             End If
         Next
+        html.Append("<span>" & selected & "</span>")
+        html.Append("<div class='gs_cmw animated fadeIn animated-fast'>")
+        html.Append(toOpt2)
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
         html.Append("<select id='cboTo' name='cboTo' class='form-control d-none'><option value disabled>To Account</option>" & toOpt & "</select>")
 

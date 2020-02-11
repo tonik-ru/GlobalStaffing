@@ -52,7 +52,7 @@
                             <div class="login2FAManual d-none">
                                 <span class="h4">Copy the Code</span>
                                 <p>Use this code in your Google Authenticator App to generate a token.</p>
-                                <input type="text" readonly value="" runat="server" id="lblManualSecret" class="lblManualSecret form-control" onclick="clipBoard(this)" />
+                                <input type="text" readonly value="" runat="server" id="lblManualSecret" class="lblManualSecret form-control" />
                             </div>
                             <a href="javascript:void(0)" onclick="twofaManualSet(1)" id="2faQR" class="btn btn-xs btn-primary black round wire d-none AlignCenter">Scan QR Code</a>
                         </div>

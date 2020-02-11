@@ -1,4 +1,5 @@
-﻿/* 2FA POPUP */
+﻿
+/* 2FA POPUP */
 .s2fa_bg { background: #0000004f; left: 0; position: fixed; top: 0; z-index: 1000; transition: all 0.1s ease-in-out; width: 100%; height: 100%; }
 .s2fa_box { background:white; border-radius:5px; position:fixed; z-index:1001; top:0px; left:50%;}
 .s2fa_content  {padding:40px; display:table; width:100%;}
@@ -14,3 +15,36 @@
 .s2fa_foot a.btn-danger:hover { background: black; color: white; border-color: black !important; }
 .s2fa_foot a.btn:last-of-type { margin-bottom: 0; }
 .s2fa_foot a.btn-danger:hover, .s2fa_foot a.btn-danger:not(:disabled):not(.disabled):active, .s2fa_foot a.btn-danger:not(:disabled):not(.disabled).active { color: white; background: black; }
+
+
+/* TRANSFER FUNDS POPUP */
+.transferFunds_lbl { font-size: 14px; line-height: 15px; font-weight: 600; display: block; text-align: center; margin: 22px auto 10px; }
+#divAmount { display: block; min-height: 70px; padding-top: 22px; }
+#divAmount .transferFunds_lbl { margin: 0 auto 10px; font-size: 12px; font-weight: 400; }
+#divAmount .transferFunds_estimate { display: block; font-size: 22px; line-height: 22px; font-weight: 600; }
+.transferFunds .input_frontSymb { max-width: 200px; margin: 0 auto; }
+.transferFunds.card .input_frontSymb { max-width:250px; }
+.transferFunds.card .gsContextMenu { max-width: 250px; margin-left:auto; margin-right:auto;}
+.transferFunds .input_frontSymb input { width: 100% !important; text-align: center; }
+.transferFunds .gs_cm_item { border-bottom: 1px solid #dedede; padding-top: 15px; }
+.transferFunds .gs_cm_item.selected { background: #f3f3f3; }
+.transferFundsDD .gs_cmw.wScroll .scroll-content { padding: 0; }
+.transferFunds .gs_cm_item:last-of-type { border-bottom: none; }
+.tf_bn { display: block; font-size: 16px; margin-bottom: 7px; }
+.tf_ba { display: block; font-size: 13px; color: #7e818e; }
+
+.transferFundsDD > span .tf_bn { margin: -2px 0 2px 0; position: relative; line-height: 15px; }
+.transferFundsDD > span .tf_ba { margin-bottom: 0; line-height: 15px; }
+
+.transFunds_noddsel > span.tf_bn { margin: 5px 0 5px 0; position: relative; font-size: 14px; line-height: 15px; }
+.transFunds_noddsel > span.tf_ba { margin-bottom: 5px; line-height: 15px; }
+
+.viewOnlyWarning { font-size: 12px; line-height: 16px; display: block; max-width: 195px; margin: -11px auto 0 auto; color: #475a6b; position: relative; font-weight: 400; }
+.transBlncAll { position: absolute; top: 50%; right: 5px; transform: translate(0, -50%); border-radius: 5px; }
+
+
+/* accounts */
+.newAccTypeBox { display: table; width: 100%; max-width: 530px; margin: 10px auto 10px; }
+.newAccTypeBox a { display: block; padding: 15px; font-size: 16px; line-height: 16px; text-decoration: none !important; border-radius: 5px; color: black; border: 3px solid #efefef; float: left; clear: none; width: calc(50% - 12px); margin: 6px; }
+.newAccTypeBox a:hover { border-color: #91b99a; font-weight: 600; }
+.newAccTypeBox a svg { display: table; margin: 5px auto 15px; fill: #9da1ca; width: 30px; height: 30px; }

@@ -19,7 +19,7 @@
                 overlayBox.setup({
                     content: content,
                     width: 400,
-                    customclass: "transferFunds text-center",
+                    customclass: "transferFunds card text-center",
                     mobileSleek: true,
                     padding:"0px",
                     modal: true,

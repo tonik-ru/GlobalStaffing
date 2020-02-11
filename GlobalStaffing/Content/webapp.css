@@ -39,6 +39,8 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .align-vt {vertical-align:top;}
 .align-vm {vertical-align:middle;}
 .align-vb {vertical-align:bottom;}
+.flex-vm { align-items: center; justify-content: center; }
+
 
 .w100 { width: 100% }
 .w95 { width: 95% }
@@ -101,6 +103,10 @@ svg.svg-16 {width:16px; height:16px;}
 svg.svg-17 { width: 17px; height: 17px; }
 svg.svg-18 { width: 18px; height: 18px; }
 svg.svg-20 { width: 20px; height: 20px; }
+svg.svg-40 { width:40px; height:40px;}
+
+
+
 
 .tlf { table-layout:fixed; }
 
@@ -164,6 +170,7 @@ td > span.muted.smaller { display: inline-block; background: #efefef; color: #52
 
 .border-round { border-radius:50px;}
 input.fancy, input.form-control.fancy { padding: 13px; height: 50px; font-size: 17px; font-weight: 600; width: auto; line-height: 16px; border: none; box-shadow: 0 8px 14px -7px rgba(11,41,75,0.16); border: 1px solid #e8e8e8; color: black; }
+input.fancy.w100, input.form-control.fancy.w100 { width:100%; }
 
 input.match_context_dd, input.form-control.match_context_dd { padding: 10px 25px 10px 25px; border: 1px solid #ced4da; width: 100%; background: white; border-radius: 5px; font-size: 14px; line-height: 23px; height: 45px; }
 
@@ -195,6 +202,7 @@ option.dataUnusable { color: #a7a7a7; font-style: italic; }
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 input[type="number"] { -moz-appearance: textfield; }
+
 
 /* UNIVERSAL LOADER LOADING ANIMATION*/
 .loadingAnimationSmall, .loadingAnimation, .CheckoutMainPanel #loadingOverlay { width: 100%; height: 100%; position: fixed; top: 0; left: 0; z-index: 9999; background-color: rgba(255, 255, 255, 0.7); background-position: center center; }
@@ -784,25 +792,6 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 .payBill_confirm.successful .editModuleFooter.widget a.btn { min-width: 240px;}
 .paybill-close { color: #13171E; text-decoration:underline;}
 
-/* TRANSFER FUNDS POPUP */
-.transferFunds_lbl { font-size: 14px; line-height: 15px; font-weight: 600; display: block; text-align: center; margin: 22px auto 10px; }
-#divAmount { display:block; min-height:70px; padding-top:22px;}
-#divAmount .transferFunds_lbl { margin: 0 auto 10px; font-size: 12px; font-weight: 400; }
-#divAmount .transferFunds_estimate { display: block; font-size: 22px; line-height: 22px; font-weight: 600; }
-.transferFunds .input_frontSymb { max-width: 200px; margin: 0 auto; }
-.transferFunds .input_frontSymb input { width: 100% !important; text-align: center; }
-.transferFunds .gs_cm_item { border-bottom: 1px solid #dedede; padding-top: 15px; }
-.transferFunds .gs_cm_item.selected { background: #f3f3f3;}
-.transferFundsDD .gs_cmw.wScroll .scroll-content { padding:0;}
-.transferFunds .gs_cm_item:last-of-type { border-bottom:none;}
-.tf_bn { display: block; font-size: 16px; margin-bottom: 7px; }
-.tf_ba { display: block; font-size: 13px; color: #7e818e; }
-
-.transferFundsDD > span .tf_bn { margin: -2px 0 2px 0; position:relative; line-height: 15px;}
-.transferFundsDD > span .tf_ba { margin-bottom: 0; line-height: 15px; }
-
-.viewOnlyWarning { font-size: 12px; line-height: 16px; display: block; max-width: 195px; margin: -11px auto 0 auto; color: #475a6b; position: relative; font-weight: 400; }
-.transBlncAll { position: absolute; top: 50%; right: 5px; transform: translate(0, -50%); border-radius: 5px; }
 
 /* transactions*/
 .scheduleBoxWrp { max-width: 700px; }
@@ -950,10 +939,6 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .homeInfoBoxBtns a.btn { margin: 5px; border-radius: 30px; padding-left: 30px; padding-right: 20px; text-align: center; min-width: 120px; }
 
 /* accounts */
-.newAccTypeBox a { display: block; padding: 15px; font-size: 16px; line-height: 16px; text-decoration: none !important; border-radius: 5px; color: black; border: 3px solid #efefef; float: left; clear: none; width: calc(33% - 12px); margin: 6px; }
-.newAccTypeBox a:hover { border-color: #91b99a; font-weight:600; }
-.newAccTypeBox a svg { display: table; margin: 5px auto 15px; fill: #9da1ca; width: 30px; height: 30px; }
-.newAccTypeBox { margin-top:10px; display:table; width:100%;}
 
 .app_sort_hndl { display: block; width: 29px; height: 20px; cursor: move; cursor: -webkit-grabbing; }
 .app_sort_hndl svg { width: 12px; height: 12px; fill: #989898; margin-top:3px;}
@@ -1019,6 +1004,7 @@ body.mobileSleek .overlayBoxTitle { display: none; }
 h2.mSleek_title { font-size: 29px; line-height: 33px; text-align: center; margin-bottom: 20px; display: block; }
 body.mobileSleek .OverlayBox .gsContextMenu[data-dropdown] .gs_cmw { max-height: 250px; }
 body.mobileSleek .OverlayBox .mSleek_appIcon { width: 50px; height: 50px; text-align: center; float: none; margin: 0 auto 20px auto; display: block; }
+svg.mSleek_appIcon { width: 45px; height: 45px; text-align: center; float: none; margin: 0 auto 20px auto; }
 
 .OverlayBox iframe { border: none; width: 100%; height: 100%; }
 .OverlayBox iframe body { width: 100%; height: 100%; }
@@ -1032,8 +1018,11 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 
 /* POPIT OVERLAYBOX*/
 .OverlayBoxWrapper.popIt .editModuleBody > p { margin-bottom:0;}
-.OverlayBoxWrapper.popIt.type-form .editModuleBody > h3 {margin-bottom:20px;}
+.OverlayBoxWrapper.popIt .editModuleBody p.popIt_text { font-size:16px; }
+.OverlayBoxWrapper.popIt.type-form .editModuleBody > h3 { margin-bottom: 20px; }
 .OverlayBoxWrapper.popIt.type-form .popIt_form { display: table; width: 100%; margin: 20px 0 10px; }
+.OverlayBoxWrapper.popIt.type-form .popIt_form .form-group.row:last-of-type { margin-bottom:0;}
+.popItSVGIcon svg { width:45px; height:45px;}
 
 /* FULL OVERLAYBOX - TABLET SEARCH POPUP */
 .OverlayBoxWrapper.full { background: rgba(0, 0, 0, 0.8); }
@@ -1329,7 +1318,8 @@ a.usrGC_stat:before {left:5px;}
 .w_recenttbl .gridRow td {background:White; }
 .w_recenttbl .gridRow.pending td { background:none;}
 .w_recenttbl .gridRow.pending td { position:relative;}
-.w_recenttbl .gridRow.pending td:last-child:before { content: "Pending"; background: #e1e1e8; font-size: 10px; line-height:10px; font-weight: 600; padding: 3px 5px;white-space: nowrap; clear:both; display:block;}
+.w_recenttbl .gridRow.pending td:last-child:before { content: "Pending"; background: #e1e1e8; font-size: 10px; line-height:10px; font-weight: 600; padding: 3px 5px;white-space: nowrap; float:right; clear:both; display:block; border-radius:5px; text-align:center;}
+.w_recenttbl .gridRow.pending td:last-child span { float:right; clear:both; text-align:right;}
 .w_recenttbl table th { background: #ececec; }
 /* footer */
 footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40px; color: #828992; }

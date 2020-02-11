@@ -127,7 +127,7 @@
 
         /* global function to get queryselectorall anywhere // function x() shorthand function x0() */
         x = ex => (document.querySelectorAll(ex));
-        x0 = ex => (document.querySelector(ex));
+        x0 = ex => (document.querySelector(ex) || 0);
 
         head.load({ jquery: "https://code.jquery.com/jquery-2.2.4.min.js" }, { bootstrap: "/Scripts/bootstrap.min.js" }, { qtip: "https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.js" }, function () { });
 

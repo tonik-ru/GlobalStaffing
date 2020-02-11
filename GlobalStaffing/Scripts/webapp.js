@@ -19,14 +19,129 @@ function postAjax(url, data, success, error) {
 // example request with data object
 //postAjax('http://foo.bar/', { p1: 1, p2: 'Hello World' }, function (data) { console.log(data); });
 
+function execute(event) {
+    var element = "";
+    var dataF = "";
+    var dataP = "";
+
+    if (event.srcElement != undefined) {
+        // is DOM element
+        element = event.srcElement;
+        //element.classList.add("ex__targcls");
+        dataF = element.getAttribute("data-f");
+        dataP = element.getAttribute("data-p");
+    } else {
+        // object parameters
+        dataF = event.dataF;
+        dataP = event.dataP;
+    }
+
+    var fnstring = dataF;
+    var fnparams = "";
+
+    if (Array.isArray(dataP)) {
+        fnparams = dataP;
+    } else {
+        if (dataP.toString().indexOf(",") > -1) {
+            fnparams = dataP.split(",");
+        } else {
+            fnparams = [dataP];
+        }
+    }
+
+    /* auto convert "this" from onclick to DOM object, will only convert it you pass "this" as a part of parameters */
+    fnparams = fnparams.map(string => string.trim());
+    for (var i = 0; i < fnparams.length; i++) {
+        if (fnparams[i] == "this") {
+            fnparams[i] = event.srcElement;
+        }
+    }
+
+    // find object
+    var fn = window[fnstring];
+
+    // is object a function?
+    if (typeof fn === "function") fn.apply(null, fnparams);
+}
+
+function executePost(options) {
+    const send = options.send || "";
+    const success = options.success || "";
+    var sendData = "";
+    if (typeof send == "object") {
+        var a = send[0];
+        var c = 0;
+        for (var key in a) {
+            if (c > 0) {
+                sendData += "&";
+            }
+            c += 1;
+            sendData += key + "=" + a[key];
+        }
+    } else {
+        sendData = options.send
+    }
+    if (window.location.search == "") {
+        sendData = window.location.pathname + "?" + sendData;
+    } else {
+        sendData = window.location.href + "&" + sendData;
+    }
+
+    loading ? loading.classList.add("visible") : void 0;
+    head.ready(["jquery"], function () {
+        $.ajax({
+            type: "POST",
+            url: sendData ,       //?action=getBitPayCode&key=" + encodeURIComponent(url),
+            data: "",
+            success: function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                if (typeof success == "object") {
+                    for (var i = 0; i < success.length; i++) {
+                        var a = success[i];
+                        for (var key in a) {
+                            var b = a[key];
+                            if (b.indexOf(",") > -1) {
+                                b = b.split(",");
+                            }
+                            b = b.map(string => string.trim());
+                            for (var i = 0; i < b.length; i++) {
+                                if (b[i] == "data") {
+                                    b[i] = data;
+                                }
+                            }
+                            execute({ dataF: key, dataP: b });
+                        }
+                    }
+                } else {
+                }
+            },
+            error: function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                var errorData = JSON.parse(data.responseText);
+                ajaxErrorMulti(errorData, true);
+            }
+        });
+    });
+}
+
+function executeStoreEl(element) {
+    x(".ex__rememberbtn").forEach(elem => elem.classList.remove("ex__rememberbtn"));
+    element.classList.add("ex__rememberbtn");
+}
 
 var loading = document.querySelector(".loadingAnimation");
 function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTitle, redirectAfterSave) {
     loading ? loading.classList.add("visible") : void 0;
-    var el = element;
+    var el = "";
+    if (element && element != undefined && element != null && element != "null") {
+        el = element;
+    }
+    if (el == "ex__rememberbtn") {
+        el = x0(".ex__rememberbtn");
+    }
     var title = "";
     var content = "";
-    var redirect = "";
+    var redirect = null;
     if (redirectAfterSave && redirectAfterSave != null) {
         redirect = redirectAfterSave.toString();
     }
@@ -65,9 +180,10 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
     } else {
         title = customTitle;
     }
+
     postAjax(window.location.pathname, { action: 'edit', id: id, cloneFromId: cloneFromId }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
-        content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this,\"" + id + "\",null,null,\"" + chainFunctionCall + "\", \"" + redirect+ "\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+        content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='execute(event)' data-f='gridEditSave' data-p='this," + id + ",null,null," + chainFunctionCall + "," + redirect + "' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
         overlayBox.setup({
             content: content,
             width: popSize,
@@ -78,9 +194,8 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
                 if (el != -1) {
                     var load = el.getAttribute("data-load");
                     if (load != undefined && load != null) {
-                        if (load.indexOf("()") > -1) {
-                            eval(load);
-                        }
+                        var fn = window[load];
+                        if (typeof fn === "function") fn.apply(null);
                     }
                 }
                 qTipLoad();
@@ -106,6 +221,195 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
         ajaxErrorSingle(errorData, true);
     });
 }
+
+function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSave) {
+    var popupLoading = "<div class='loadingAnimation popup d-block'></div>";
+    var popup = document.querySelector(".OverlayBoxWrapper");
+
+    var isGrid = true;
+    if ((formID != undefined && formID != "" && formID != null && formID != "null") || (action != undefined && action != "" && action != null && action != "null")) {
+        isGrid = false;
+    }
+
+    var redirect = "";
+    if (redirectAfterSave && redirectAfterSave != null && redirectAfterSave != "null") {
+        redirect = redirectAfterSave.toString();
+    }
+
+    var isNew = false;
+    if (id.toString().endsWith("-1")) {
+        isNew = true;
+    }
+
+    if (!formID || formID == undefined || formID == "null" || formID == null) {
+        formID = 'frmEdit';
+    }
+    if (!action || action == undefined || action == "null" || action == null)
+        action = 'save';
+
+    var frm = document.forms[formID];
+    var pos = document.querySelector("table.editing tbody");
+    if (frm) {
+        document.forms[formID].querySelectorAll(".form-control").forEach((el) => el.classList.remove("error"));
+
+        head.ready(["jquery"], function () {
+            $.ajax({
+                type: "POST",
+                url: window.location.pathname + "?action=" + action + "&id=" + id,
+                data: $(document.forms[formID]).serialize(),
+                beforeSend: function () {
+                    if (popup) {
+                        $(popup).append(popupLoading);
+                    }
+                },
+                success: function (data) {
+                    /* redirect back to a previous page also get rowid if present */
+                    var rowID = "";
+                    if (data.match(/data-rowid="(\d+)/)) {
+                        rowID = data.match(/data-rowid="(\d+)/)[1];
+                    }
+                    if (redirect != "") {
+                        loading ? loading.classList.add("visible") : void 0;
+                        window.location.replace(redirect + rowID);
+                        return true;
+                    }
+
+                    /* reopen previous popup */
+                    var popLoad = "";
+                    if (popup) {
+                        popLoad = popup.querySelector(".loadingAnimation");
+                    }
+                    var r = false;
+                    if (chainFunctionCall != "undefined" && chainFunctionCall != null && chainFunctionCall != "null" && chainFunctionCall != "") {
+                        //chainFunctionCall opens additional popup | scheduled deposits links add
+                        var fn = window[chainFunctionCall];
+                        if (typeof fn === "function") fn.apply(null);
+
+                        //eval(chainFunctionCall.replace(/~/g, '"'));
+                        if (popLoad != "") {
+                            popLoad.remove();
+                        }
+                        r = true;
+                    }
+
+                    if (isNew) {
+                        if ($(".missingDataMessage:visible").length > 0 && !r) {
+                            window.location.reload();
+                            return true;
+                        }
+                    }
+
+                    if (action && action == "2fa") {
+                        popIt("message", "success", 400, "Two-factor Authentication Restarted.");
+                        return true;
+                    }
+
+                    /* accounts id */
+                    if (id.toString().endsWith("-1")) {
+                        id = "-1";
+                    }
+
+                    if (isGrid && !r) {
+                        if (id != null && id != "null" && id != -1 && id != "-1") {
+                            var trOrig = document.querySelector(".gridRow.editing");
+                            if (trOrig) {
+                                trOrig.innerHTML = data;
+                                flashRow(trOrig);
+                            }
+                        } else {
+                            if (pos) {
+                                pos.innerHTML += data;
+                            }
+                        }
+                    }
+                    if (!r) {
+                        var runAfter = document.querySelector("[data-runafter]");
+                        if (runAfter && runAfter.checked) {
+                            eval(runAfter.getAttribute("data-runafter"));
+                        }
+                        if (popLoad != "") {
+                            popLoad.remove();
+                        }
+                        if (popup) {
+                            overlayBox.setsize();
+                            overlayBoxClose();
+                        }
+                    }
+                    qTipLoad();
+                },
+                error: function (data) {
+
+                    if (popup && popup.querySelector(".loadingAnimation")) {
+                        popup.querySelector(".loadingAnimation").remove();
+                    }
+                    var errorData = JSON.parse(data.responseText);
+                    ajaxErrorMulti(errorData, true);
+                    return false;
+                    overlayBox.setsize();
+                }
+            });
+        });
+    }
+}
+
+function gridRowRemove(x, id, arg1, arg2) {
+    mark = x;
+    if (arg1 == undefined)
+        var arg1 = '';
+    if (arg2 == undefined)
+        var arg2 = '';
+
+    var title = "Wallet Removal";
+    if (id && id.toString().startsWith("app")) {
+        title = "App Removal";
+    } else if (id && id.toString().startsWith("link")) {
+        title = "Bank Removal";
+    }
+    console.log(id)
+
+    var content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div> <div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to remove it?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridRowRemoveCall(\"" + id + "\", \"" + arg1 + "\", \"" + arg2 + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+    overlayBox.setup({
+        content: content,
+        width: 500,
+        customclass: "editModule text-center",
+        title: title,
+        modal: false
+    });
+}
+
+function gridRowRemoveCall(id, arg1, arg2) {
+    head.ready(["jquery"], function () {
+        $.ajax({
+            type: "POST",
+            url: window.location.pathname + "?action=remove&id=" + id,
+            data: { arg1: arg1, arg2: arg2 },
+            success: function (data) {
+                var tbl = mark.closest("table");
+                mark.closest("tr.gridRow").remove();
+                if (tbl && tbl.querySelectorAll("tr.gridRow").length <= 0) {
+                    tbl.style.display = "none";
+                }
+                overlayBoxClose();
+            },
+            error: function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                var errorData = "";
+                if (data.responseText == undefined) {
+                    errorData = JSON.parse(data)[0].Value;
+                } else {
+                    errorData = JSON.parse(data.responseText)[0].Value;
+                }
+                ajaxErrorSingle(errorData, true);
+            }
+        });
+    });
+}
+
+function flashRow(x) {
+    x.classList.add("flash");
+    setTimeout(function () { x.classList.remove("flash"); }, 2000);
+}
+
 
 function profilesEditXtra(x) {
 
@@ -191,203 +495,6 @@ function depositsTo(x) {
     }
 }
 
-function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSave) {
-    var popupLoading = "<div class='loadingAnimation popup d-block'></div>";
-    var popup = document.querySelector(".OverlayBoxWrapper");
-
-    var isGrid = true;
-    if ((formID != undefined && formID != "" && formID != null) || (action != undefined && action != "" && action != null)) {
-        isGrid = false;
-    }
-
-    var redirect = "";
-    if (redirectAfterSave && redirectAfterSave != null) {
-        redirect = redirectAfterSave.toString();
-    }
-
-    var isNew = false;
-    if (id.toString().endsWith("-1")) {
-        isNew = true;
-    }
-
-    if (!formID || formID == undefined) {
-        formID = 'frmEdit';
-    }
-    if (!action || action == undefined)
-        action = 'save';
-
-    var frm = document.forms[formID];
-    var pos = document.querySelector("table.editing tbody");
-    if (frm) {
-        document.forms[formID].querySelectorAll(".form-control").forEach((el) => el.classList.remove("error"));
-
-        head.ready(["jquery"], function () {
-            $.ajax({
-                type: "POST",
-                url: window.location.pathname + "?action=" + action + "&id=" + id,
-                data: $(document.forms[formID]).serialize(),
-                beforeSend: function () {
-                    if (popup) {
-                        $(popup).append(popupLoading);
-                    }
-                },
-                success: function (data) {
-
-                    /* redirect back to a previous page also get rowid if present */
-                    var rowID = "";
-                    if (data.match(/data-rowid="(\d+)/)) {
-                        rowID = data.match(/data-rowid="(\d+)/)[1];
-                    }
-                    if (redirect != "") {
-                        loading ? loading.classList.add("visible") : void 0;
-                        window.location.replace(redirect + rowID);
-                        return true;
-                    }
-
-                    /* reopen previous popup */
-                    var popLoad = "";
-                    if (popup) {
-                        popLoad = popup.querySelector(".loadingAnimation");
-                    }
-                    var r = false;
-                    if (chainFunctionCall != "undefined" && chainFunctionCall != null && chainFunctionCall != "null" && chainFunctionCall != "") {
-                        //chainFunctionCall opens additional popup | scheduled deposits links add
-                        eval(chainFunctionCall.replace(/~/g, '"'));
-                        if (popLoad != "") {
-                            popLoad.remove();
-                        }
-                        r = true;
-                    }
-
-                    if (isNew) {
-                        if ($(".missingDataMessage:visible").length > 0 && !r) {
-                            window.location.reload();
-                            return true;
-                        }
-                    }
-
-                    if (action && action == "2fa") {
-                        popIt("message", "success", 400, "Two-factor Authentication Restarted.");
-                        return true;
-                    }
-
-                    /* accounts id */
-                    if (id.toString().endsWith("-1")) {
-                        id = "-1";
-                    }
-                    
-                    if (isGrid && !r) {
-                        if (id != null && id != -1 && id != "-1") {
-                            var trOrig = document.querySelector(".gridRow.editing");
-                            if (trOrig) {
-                                trOrig.innerHTML = data;
-                                flashRow(trOrig);
-                            }
-                        } else {
-                            if (pos) {
-                                pos.innerHTML += data;
-                            }
-                        }
-                    }
-                    if (!r) {
-                        var runAfter = document.querySelector("[data-runafter]");
-                        if (runAfter && runAfter.checked) {
-                            eval(runAfter.getAttribute("data-runafter")); 
-                        }
-                        if (popLoad != "") {
-                            popLoad.remove();
-                        }
-                        if (popup) {
-                            overlayBox.setsize();
-                            overlayBoxClose();
-                        }
-                    }
-                    qTipLoad();
-                },
-                error: function (data) {
-                    if (popup && popup.querySelector(".loadingAnimation")) {
-                        popup.querySelector(".loadingAnimation").remove();
-                    }
-                    var error = JSON.parse(data.responseText);
-                    var errorBox = popup.querySelector("#errorMessage");
-                    if (!errorBox) { errorBox = popup.querySelector(".popupError")}
-                    if (errorBox) { errorBox.innerHTML = ""; errorBox.style.display = 'block';}
-                    error.forEach(function (el) {
-                        if (el != null && el.ID != "critical") {
-                            document.getElementById(el.ID).classList.add("error");
-                            if (errorBox) {
-                                errorBox.innerHTML += "<span>" + el.Value + "</span>";
-                            }
-                        }
-                        else if (el != null && el.ID == "critical") {
-                            alert(el.Value);
-                        }
-
-                    });
-                    overlayBox.setsize();
-                }
-            });
-        });
-    }
-}
-
-function gridRowRemove(x, id, arg1, arg2) {
-    mark = x;
-    if (arg1 == undefined)
-        var arg1 = '';
-    if (arg2 == undefined)
-        var arg2 = '';
-
-    var title = "Wallet Removal";
-    if (id && id.toString().startsWith("app")) {
-        title = "App Removal";
-    } else if (id && id.toString().startsWith("link")) {
-        title = "Bank Removal";
-    }
-    console.log(id)
-
-    var content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div> <div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to remove it?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridRowRemoveCall(\"" + id + "\", \"" + arg1 + "\", \"" + arg2 + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
-    overlayBox.setup({
-        content: content,
-        width: 500,
-        customclass: "editModule text-center",
-        title: title,
-        modal: false
-    });
-}
-
-function gridRowRemoveCall(id, arg1, arg2) {
-    head.ready(["jquery"], function () {
-        $.ajax({
-            type: "POST",
-            url: window.location.pathname + "?action=remove&id=" + id,
-            data: { arg1: arg1, arg2: arg2 },
-            success: function (data) {
-                var tbl = mark.closest("table");
-                mark.closest("tr.gridRow").remove();
-                if (tbl && tbl.querySelectorAll("tr.gridRow").length <= 0) {
-                    tbl.style.display = "none";
-                }
-                overlayBoxClose();
-            },
-            error: function (data) {
-                loading ? loading.classList.remove("visible") : void 0;
-                var errorData = "";
-                if (data.responseText == undefined) {
-                    errorData = JSON.parse(data)[0].Value;
-                } else {
-                    errorData = JSON.parse(data.responseText)[0].Value;
-                }
-                ajaxErrorSingle(errorData, true);
-            }
-        });
-    });
-}
-
-function flashRow(x) {
-    x.classList.add("flash");
-    setTimeout(function () { x.classList.remove("flash"); }, 2000);
-}
 
 //function gridAddRow(id, x) {
 //    //populate fields variable with ajax
@@ -1849,6 +1956,7 @@ function showLoading() {
 function popIt(type, style, size, title, content) {
     var editModCls = "";
     var cc = "";
+    var target = "";
 
     var modal = false;
     if (type != "message") {
@@ -1873,9 +1981,6 @@ function popIt(type, style, size, title, content) {
     } else if (style == "danger") {
         icon = "<div class='dt AlignCenter mb-3 mt-4'><svg style='width:40px; height:40px;' class='icon-exclamation-triangle text-danger'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></div>";
     }
-    if (icon == "") {
-        editModCls = "ptopadd";
-    }
 
     var pTitle = "";
     if (title && title != "" && title != null) {
@@ -1890,6 +1995,13 @@ function popIt(type, style, size, title, content) {
     if (content && content != "" && content != null && typeof content != "object") {
         pMes = "<p class='popIt_text'>" + content + "</p>";
     } else if (content && typeof content == "object") {
+        if (content.icon && content.icon != "") {
+            if (content.icon.toString().startsWith("<svg")) {
+                icon = "<div class='dt AlignCenter mb-3 mt-4 popItSVGIcon'>" + content.icon.toString() +"</div>";
+            } else {
+                icon = "<div class='dt AlignCenter mb-3 mt-4'><img style='width:40px; height:40px;' src='" + content.icon.toString() +"' alt='icon' /></div>";
+            }
+        }
         if (content.text && content.text != "") {
             pMes += "<p class='popIt_text'>" + content.text + "</p>";   
         }
@@ -1901,7 +2013,17 @@ function popIt(type, style, size, title, content) {
                 const ph = el.placeholder || "";
                 const cls = el.class || "form-control";
                 const style = el.style || "";
-                pMes += "<input type='text' id='" + id +"' value='"+ val +"' placeholder='"+ ph +"' class='"+ cls +"' style='"+ style +"' />"
+                const label = el.label || "";
+                const fancy = el.fancy || false;
+                var col2 = "col-sm-12";
+                var lbl = "";
+                var fncy = "";
+                if (fancy) { fncy = "fancy"; }
+                if (label != "") {
+                    col2 = "col-sm-9";
+                    lbl = "<label class='col-sm-3 col-form-label " + fncy + "'>" + label +"</label>";
+                } 
+                pMes += "<div class='form-group row flex-vm'>" + lbl + "<div class='" + col2 + "'><input type='text' id='" + id + "' value='" + val + "' placeholder='" + ph + "' class='" + cls + " " + fncy +"' style='"+ style +"' /></div></div>"
             });
             pMes += "</div>";
         }
@@ -1936,6 +2058,12 @@ function popIt(type, style, size, title, content) {
         if (content.passObject) {
             popItPassObject = content.passObject;
         }
+    }
+
+
+
+    if (icon == "") {
+        editModCls = "ptopadd";
     }
     var output = "<div class='editModuleBody " + editModCls +"'><div id='popupProfileEditError' class='popupError' style='display:none'></div>" + icon + pTitle + pMes + "</div><div class='editModuleFooter widget'> "+ pFoot +"</div>"; 
 

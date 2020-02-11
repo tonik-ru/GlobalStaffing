@@ -214,8 +214,8 @@ Public Class Users
         If newRow = False Then
             html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Username:</label><div class='col-sm-8'><input type='text' id='txtUsername' name='txtUsername' class='form-control' " & readonlyMode & " value='" & R("username").ToString & "'/></div></div>")
         Else
-            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Expire After:</label><div class='col-sm-8'>
-                                <select id='cboExpire' name='cboExpire'>
+            html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Invite Expires After:</label><div class='col-sm-8'>
+                                <select id='cboExpire' name='cboExpire' class='form-control'>
                                     <option value='15'>15 min</option>
                                     <option value='30'>30 min</option>
                                     <option value='60'>1 hour</option>

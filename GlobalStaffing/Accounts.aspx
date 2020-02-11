@@ -19,7 +19,7 @@
                     <a class="switch_tab <%=If(hTabActive.Value = "Accounts", "active", "")%>" data-id="sw_Account" href="javascript:void(search(1))">Accounts</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "Wallets", "active", "")%>" data-id="sw_Wallet" href="javascript:void(search(4))">Wallet</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "App", "active", "")%>" data-id="sw_App" href="javascript:void(search(2))">Apps</a>
-                    <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_Debit" href="javascript:void(search(5))">Debit cards</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_Debit" href="javascript:void(search(5))">Debit Cards</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "Bank", "active", "")%>" data-id="sw_Bank" href="javascript:void(search(3))">Banks</a>
                 </div>
             </div>
@@ -88,15 +88,15 @@
                     <div id="sw_Debit" class="switch_tab_box <%=If(hTabActive.Value = "Debit", "active", "")%>">
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn">
-                                <h2>Debit Cards</h2>
-                                <a href="javascript:void(0)" id="butAddNewDebit" onclick="addBitPayCard(this)" data-title="Add Debit Card" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Debit Card</a>
+                                <h2>Linked Debit Cards</h2>
+                                <a href="javascript:void(0)" id="butAddNewDebit" onclick="addBitPayCard(this)" data-title="Link New Debit Card" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Link New Debit Card</a>
                             </div>
                             <div id="divResultDebit" class="trans_results wSearch"></div>
 
                             <div class="missingDataMessage mis_payee" id="noDebitMsg" runat="server" visible="false">
                                 <img src="/Content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
                                 <span class="messageTitle">No Debit Cards available.</span>
-                                <span class="messageText">Please add an debit card by clicking on the "Add Debit Card" button.</span>
+                                <span class="messageText">Please link your debit cards by clicking on the "Link New Debit Card" button.</span>
                             </div>
                         </div>
                     </div>
@@ -331,7 +331,6 @@
         function markExistingWallet(box) {
 
             overlayBoxInnerPopup("<p class='text-center'>Please enter a private key of a wallet you would like to import.</p> <input id='importWKey' class='form-control fancy text-center mt-4 mb-4' style='width:100%;' placeholder='Private key' />" + "<div class='profileNewBankAction'><button id='lnkSave' class='btn btn-primary round btn-wide' onclick='importWKey()'>Done</button></div>", "Private Key", false, 185, true);
-
 
             //var val = prompt("Enter Private Key");
             //if (val == null || val == '')
@@ -727,27 +726,31 @@
             });
         }
 
-        function addBitPayCard(el) {
-            var url = prompt("Enter BitPay URL");
-            loading ? loading.classList.add("visible") : void 0;
-
-            head.ready(["jquery"], function () {
-                $.ajax({
-                    type: "POST",
-                    url: window.location.pathname + "/?action=getBitPayCode&key=" + encodeURIComponent(url),
-                    data: "",
-                    success: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        gridEditRow(el, 'debit-1', data, 600, '', 'Add Debit Card');
-                    },
-                    error: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        var errorData = JSON.parse(data.responseText);
-                        ajaxErrorMulti(errorData, true);
-                    }
-                });
+        function addBitPayCard(x) {
+            popIt('form', 'single', 450, 'Link Debit Card', {
+                icon: "<svg class='icon-credit-card' style='fill:#214ee2;'><use xlink:href='/content/icons/icons.svg#icon-credit-card'></use></svg>",
+                text: "Please enter a BitPay Card URL to add your card.",
+                input: [{ id: "bcCardUrl", class: "form-control AlignCenter w100 required ", placeholder: "BitPay Card URL...", fancy: true }],
+                footlink: [{ name: "OK", onclick: "BPCardCreate()" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });
+
         }
+
+        function BPCardCreate() {
+            const e1 = document.getElementById("bcCardUrl");
+            const url = e1 ? e1.value : void 0;
+            executeStoreEl(document.getElementById("butAddNewDebit"));
+            if (url != "") {
+                executePost({
+                    send: [{ action: "getBitPayCode", key: encodeURIComponent(url) }],
+                    success: [{"gridEditRow": "ex__rememberbtn, debit-1, data, 600, '', New Debit Card" }]
+                });
+            } else {
+                e1 ? e1.classList.add("error") : void 0;
+                return false;
+            }
+        }
+
 
         function cboAppChange() {
             var cboApp = document.getElementById("cboApp");
@@ -764,17 +767,18 @@
         function addAccount() {
             head.ready(["jquery"], function () {
                 var accSelect = "<div class='newAccTypeBox'>" +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this,\'accountW-1\', 0, 600,\'\',\'Add Saving Account\')"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Saving Account</a>' +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountB-1\', 0, 600,\'\',\'Add Bank\')"><svg class="icon-university"><use xlink:href="/content/icons/icons.svg#icon-university"></use></svg>Bank</a>' +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 600,\'\',\'Add Connect\')"><svg class="icon-plug"><use xlink:href="/content/icons/icons.svg#icon-plug"></use></svg>Connect</a>' +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountD-1\', 0, 600,\'\',\'Add Connect\')"><svg class="icon-plug"><use xlink:href="/content/icons/icons.svg#icon-plug"></use></svg>Debit Card</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this,\'accountW-1\', 0, 600,\'\',\'New Saving Account\')"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Saving Account</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountB-1\', 0, 600,\'\',\'New Bank Link\')"><svg class="icon-university"><use xlink:href="/content/icons/icons.svg#icon-university"></use></svg>Bank</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 600,\'\',\'New Connector\')"><svg class="icon-plug"><use xlink:href="/content/icons/icons.svg#icon-plug"></use></svg>Connect</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountD-1\', 0, 600,\'\',\'New Debit Card\')"><svg class="icon-credit-card"><use xlink:href="/content/icons/icons.svg#icon-credit-card"></use></svg>Debit Card</a>' +
                     "</div>";
-                content = "<div class='editModuleBody'>" + accSelect + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                content = "<div class='editModuleBody widget text-center'><h2 class='mSleek_title'>Select Account Type</h2>" + accSelect + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
                     content: content,
-                    width: 700,
+                    width: 650,
                     customclass: "editModule text-center newAccountType",
                     title: "Select Account Type",
+                    mobileSleek: true,
                     modal: true,
                     onOpen: function () {
                         
