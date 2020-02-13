@@ -106,7 +106,7 @@ Public Class Wallets
     End Sub
 
     Private Function FundCard() As String
-        If SessionBasket.IsAuthonticated(Request, Response) = False Then
+        If SessionBasket.IsAuthenticated(Request, Response) = False Then
             Return False
         End If
 
@@ -617,7 +617,7 @@ Public Class Wallets
     End Function
 
     Private Function StartTransfer() As Boolean
-        If SessionBasket.IsAuthonticated(Request, Response) = False Then
+        If SessionBasket.IsAuthenticated(Request, Response) = False Then
             Return False
         End If
 

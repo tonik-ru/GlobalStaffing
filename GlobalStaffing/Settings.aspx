@@ -51,7 +51,7 @@
             document.getElementById("<%=hAction.ClientID %>").value = "2fa";
             __doPostBack('<%= updUsers.ClientID  %>', '');
 
-            window.location.href='/Login?authonticate=1'
+            window.location.href='/Login?authenticate=1'
         }
         function saveUser() {
             if (document.getElementById("divError"))

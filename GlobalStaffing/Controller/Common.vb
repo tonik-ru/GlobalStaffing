@@ -365,7 +365,7 @@ Public Class CommonOld
         End If
     End Function
 
-    Public Shared Function IsAuthonticated(Request As HttpRequest, Response As HttpResponse) As Boolean
+    Public Shared Function Isauthenticated(Request As HttpRequest, Response As HttpResponse) As Boolean
         If SessionBasket.CurrentVisitor.User.SecurityType = "none" Then
             Return True
         End If

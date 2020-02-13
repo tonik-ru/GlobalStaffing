@@ -12,7 +12,7 @@ Public Class Login
     Enum eTab
         Login = 0
         Password = 1
-        Authonticate = 2
+        Authenticate = 2
         AccountList = 3
         Register = 4
     End Enum
@@ -64,9 +64,9 @@ Public Class Login
                         altStylePage_wrp.Attributes("class") &= " login"
                         gsLogo.Attributes("class") &= " lg"
                     End Try
-                ElseIf Request.QueryString("authonticate") = "1" Then
+                ElseIf Request.QueryString("Authenticate") = "1" Then
                     RenderCode(SessionBasket.CurrentVisitor)
-                    mvLogin.ActiveViewIndex = eTab.Authonticate
+                    mvLogin.ActiveViewIndex = eTab.Authenticate
                     LoginShowError("Additional Authentication Required")
                 ElseIf Request.QueryString("passreset") = "1" Then
                     mvLogin.ActiveViewIndex = eTab.Password
@@ -86,7 +86,7 @@ Public Class Login
             ElseIf Request.Form("g-Recaptcha-Response") <> "" Then
                 butLogin_Click(sender, e)
             Else
-                If Request.QueryString("authonticate") = "1" Then
+                If Request.QueryString("Authenticate") = "1" Then
                 ElseIf Request.QueryString("passreset") = "1" Then
                 ElseIf SessionBasket.CurrentVisitor?.User IsNot Nothing AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer Is Nothing Then
                 Else
@@ -152,7 +152,7 @@ Public Class Login
                     mvLogin.ActiveViewIndex = eTab.Password
                 ElseIf V.DeviceAuthorized = False Then
                     RenderCode(V)
-                    mvLogin.ActiveViewIndex = eTab.Authonticate
+                    mvLogin.ActiveViewIndex = eTab.Authenticate
                 Else
                     CheckCompany()
                 End If
@@ -201,7 +201,7 @@ Public Class Login
 
                 If V.DeviceAuthorized = False Then
                     RenderCode(V)
-                    mvLogin.ActiveViewIndex = eTab.Authonticate
+                    mvLogin.ActiveViewIndex = eTab.Authenticate
                 Else
                     CheckCompany()
                 End If
@@ -260,7 +260,7 @@ Public Class Login
 
     End Sub
 
-    Private Sub butAuthonticate_Click(sender As Object, e As EventArgs) Handles butAuthonticate.Click
+    Private Sub butAuthenticate_Click(sender As Object, e As EventArgs) Handles butauthenticate.Click
         Try
             Dim authenticator As New TwoFactorAuthenticator
             Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.User.TwoFactorKey, txtToken.Text, New TimeSpan(0, 0, 60))
@@ -310,7 +310,7 @@ Public Class Login
 
         If V.DeviceAuthorized = False Then
             RenderCode(V)
-            mvLogin.ActiveViewIndex = eTab.Authonticate
+            mvLogin.ActiveViewIndex = eTab.Authenticate
         ElseIf V.User IsNot Nothing AndAlso V.ActiveCustomer Is Nothing Then
             If V.Customers.Count = 1 Then
                 V.ActiveCustomer = V.Customers(0)

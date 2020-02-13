@@ -68,7 +68,7 @@ Public Class Global_asax
                             Exit Sub
                         ElseIf SessionBasket.CurrentVisitor.DeviceAuthorized = False Then
                             SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
-                            Response.Redirect("~/Login?authonticate=1", True)
+                            Response.Redirect("~/Login?authenticate=1", True)
                             Exit Sub
                         End If
 

@@ -118,7 +118,7 @@ Public Class Transfer
 
     End Sub
 
-    Private Sub Authonticate()
+    Private Sub Authenticate()
         If SessionBasket.CurrentVisitor.User.Pin <> Request.Params("txtPin") Then
             Response.StatusCode = 300
             Response.Write("Invalid Pin")
@@ -554,7 +554,7 @@ Public Class Transfer
         Dim T As NewTransfer = SessionBasket.PendingTransfer
         Dim Profile As DataRow = Nothing
 
-        If SessionBasket.IsAuthonticated(Request, Response) = False Then
+        If SessionBasket.IsAuthenticated(Request, Response) = False Then
             Return False
         End If
 

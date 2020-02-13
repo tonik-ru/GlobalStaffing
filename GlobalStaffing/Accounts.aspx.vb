@@ -161,7 +161,7 @@ Public Class Accounts
                         Response.End()
                     Case "export"
 
-                        If SessionBasket.IsAuthonticated(Request, Response) Then
+                        If SessionBasket.IsAuthenticated(Request, Response) Then
                             Dim ID As String = Request.Params("id")
                             Dim vault As New VaultClient.DataManager(Nothing) With {
                                 .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),

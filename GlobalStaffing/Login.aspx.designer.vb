@@ -149,13 +149,13 @@ Partial Public Class Login
     Protected WithEvents butPass As Global.System.Web.UI.WebControls.Button
     
     '''<summary>
-    '''viewAuthonticate control.
+    '''viewauthenticate control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents viewAuthonticate As Global.System.Web.UI.WebControls.View
+    Protected WithEvents viewauthenticate As Global.System.Web.UI.WebControls.View
     
     '''<summary>
     '''imgQR control.
@@ -185,13 +185,13 @@ Partial Public Class Login
     Protected WithEvents txtToken As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''butAuthonticate control.
+    '''butauthenticate control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents butAuthonticate As Global.System.Web.UI.WebControls.Button
+    Protected WithEvents butauthenticate As Global.System.Web.UI.WebControls.Button
     
     '''<summary>
     '''lnkRetry control.

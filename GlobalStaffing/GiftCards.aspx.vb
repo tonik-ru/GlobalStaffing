@@ -236,7 +236,7 @@ Public Class GiftCards
     End Function
 
     Private Function CreateTransaction() As Boolean
-        If SessionBasket.IsAuthonticated(Request, Response) = False Then
+        If SessionBasket.IsAuthenticated(Request, Response) = False Then
             Return False
         End If
 
