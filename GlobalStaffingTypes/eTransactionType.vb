@@ -1,12 +1,12 @@
 ﻿Public Enum eTransactionType As Integer
     Unknown = 0
-    Incoming
-    ServiceFee
-    ServiceTax
-    ExchangeFee
-    Vendor
-    Taxable
-    NonTaxable
-    Refund
-    Transfer
+    Incoming = 1
+    ServiceFee = 2
+    ServiceTax = 3
+    ExchangeFee = 4
+    Vendor = 5
+    Taxable = 6
+    NonTaxable = 7
+    Refund = 8
+    Transfer = 9
 End Enum
