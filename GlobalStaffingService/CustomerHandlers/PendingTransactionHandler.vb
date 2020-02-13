@@ -179,7 +179,7 @@ Public Class PendingTransactionHandler
             Await ReplenishGasIfNeeded(EthReplenishment, IncomingAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), fromCoin.CoinCode).ConfigureAwait(False)
         End If
 
-        If T.fromCoinCode = T.toCoinCode AndAlso Not P.useIntermediate AndAlso P.Type = eDewstinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 Then
+        If T.fromCoinCode = T.toCoinCode AndAlso Not P.useIntermediate AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 Then
             'Send coins to destination wallet
             Dim te = Await Crypto.SendAsync(T.fromAddress, PrivateKey, T.toAddress, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
@@ -462,7 +462,7 @@ Public Class PendingTransactionHandler
                 If amount <= 0 Then Return
                 Dim pList As New List(Of SqlParameter)
                 If P.useIntermediate AndAlso fromCoin.CoinCode.ToLower <> "btc" Then
-                    If P.Type = eDewstinationProfileType.Withdraw Then
+                    If P.Type = eDestinationProfileType.Withdraw Then
                         amount = amount - T.inv.NetworkFee
                     End If
 
@@ -499,7 +499,7 @@ Public Class PendingTransactionHandler
                     Dim ExchangeApiKeyLocal = ExchangeApiKey
                     Dim ExchangeProxyLocal = ExchangeProxy
                     Dim TaskDestination As Integer = 0 'auto
-                    If P.Type = eDewstinationProfileType.Withdraw Then
+                    If P.Type = eDestinationProfileType.Withdraw Then
                         amount = amount - T.inv.NetworkFee
                         outputAmount = T.inv.TotalNoFees
                         exchangeID = withdrawExchangeID
@@ -512,12 +512,12 @@ Public Class PendingTransactionHandler
                         ExchangeProxyLocal = P.withdrawProxy
                     End If
 
-                    If P.Type = eDewstinationProfileType.BitPay AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower Then
+                    If P.Type = eDestinationProfileType.BitPay AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower Then
                         exchangeID = 0 'none
                     End If
 
                     'only send intermidiate wallets if binance is used
-                    If interWallets Is Nothing AndAlso exchangeID > 0 AndAlso P.Type = eDewstinationProfileType.BitPay AndAlso (toCoin.CoinCode.ToLower = "eth" OrElse toCoin.CoinCode.ToLower = "usdc") Then
+                    If interWallets Is Nothing AndAlso exchangeID > 0 AndAlso P.Type = eDestinationProfileType.BitPay AndAlso (toCoin.CoinCode.ToLower = "eth" OrElse toCoin.CoinCode.ToLower = "usdc") Then
                         interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
                         Await PrepareIntermediateForExchangeAsync(interWallets, 1, toCoin.CoinCode, Nothing).ConfigureAwait(False)
                     End If
@@ -1092,7 +1092,7 @@ Public Class PendingTransactionHandler
                                 Dim amount As Decimal = T.fromAmount
 
                                 If T.type > 4 Then
-                                    If P.Type = eDewstinationProfileType.Withdraw Then
+                                    If P.Type = eDestinationProfileType.Withdraw Then
                                         amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat - T.inv.NetworkFee).ConfigureAwait(False), 2)
                                     Else
                                         amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
@@ -1114,7 +1114,7 @@ Public Class PendingTransactionHandler
                                 Dim WithdrawToBank As Boolean = True
                                 Dim exchangeSecret = ExchangeSecretKey
                                 Dim TaskDestination As Integer = 0
-                                If P.Type = eDewstinationProfileType.Withdraw Then
+                                If P.Type = eDestinationProfileType.Withdraw Then
                                     outputAmount = amount
                                     exchangeID = withdrawExchangeID
                                     withdrawExchangeID = 0
@@ -1124,7 +1124,7 @@ Public Class PendingTransactionHandler
                                     ExchangeApiKey = P.withdrawApiKey
                                     exchangeSecret = P.withdrawSecretKey
                                     ExchangeProxy = P.withdrawProxy
-                                ElseIf P.Type = eDewstinationProfileType.BitPay AndAlso (toCoin.CoinCode.ToLower = "eth" OrElse toCoin.CoinCode.ToLower = "usdc") Then
+                                ElseIf P.Type = eDestinationProfileType.BitPay AndAlso (toCoin.CoinCode.ToLower = "eth" OrElse toCoin.CoinCode.ToLower = "usdc") Then
                                     interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
                                     Await PrepareIntermediateForExchangeAsync(interWallets, 1, toCoin.CoinCode, Nothing).ConfigureAwait(False)
                                 End If

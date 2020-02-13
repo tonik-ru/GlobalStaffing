@@ -32,7 +32,7 @@ Public Class DestinationProfile
     Public Property ID As Integer
     Public Property addressID As Integer
     Public Property publicAddressID As Integer
-    Public Property Type As eDewstinationProfileType
+    Public Property Type As eDestinationProfileType
     Public Property withdrawApiKey As String
 
     Private withdrawSecretKeyID As String

@@ -80,7 +80,7 @@
     <Compile Include="DepositTransaction.vb" />
     <Compile Include="DestinationProfile.vb" />
     <Compile Include="eAccountType.vb" />
-    <Compile Include="eDewstinationProfileType.vb" />
+    <Compile Include="eDestinationProfileType.vb" />
     <Compile Include="eInvestAccountType.vb" />
     <Compile Include="eInvestTransactionType.vb" />
     <Compile Include="eInvoiceType.vb" />
