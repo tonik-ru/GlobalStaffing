@@ -46,7 +46,7 @@ namespace CoinLoanApi
             byte[] sign;
             using (var signer = new HMACSHA256(secretKey))
             {
-                sign = signer.ComputeHash(System.Text.Encoding.UTF8.GetBytes(ts + method + path + content));
+                sign = signer.ComputeHash(System.Text.Encoding.UTF8.GetBytes(ts + method + path.ToLower() + content));
             }
             var hdr = string.Join("", sign.Select((x) => x.ToString("x2")));
 

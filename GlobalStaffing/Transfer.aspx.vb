@@ -24,7 +24,7 @@ Public Class Transfer
                     Dim invoice As New Invoice
                     invoice.Load(CN, 0, Request.Params("profileID"))
                     Response.Clear()
-                    Response.Write(invoice.RenderHTML(Invoice.eInvoiceType.Private, Request.Params(FindKey("hReplenishAmount"))))
+                    Response.Write(invoice.RenderHTML(eInvoiceType.Private, Request.Params(FindKey("hReplenishAmount"))))
                     Response.End()
                 Case "save"
                     Save()
@@ -173,20 +173,20 @@ Public Class Transfer
             Dim invName As String = ""
 
             Select Case invCount
-                Case Invoice.eInvoiceType.Private
+                Case eInvoiceType.Private
                     If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice = False Then
                         invName = "Invoice"
                     Else
                         invName = "Private Invoice"
                     End If
                     invoice = T.PrivateInvoice
-                Case Invoice.eInvoiceType.Public
+                Case eInvoiceType.Public
                     invName = "Public Invoice"
                     invoice = T.PublicInvoice
-                Case Invoice.eInvoiceType.Sale
+                Case eInvoiceType.Sale
                     invName = "Sale Invoice"
                     invoice = T.SaleInvoice
-                Case Invoice.eInvoiceType.Internal
+                Case eInvoiceType.Internal
                     invName = "Internal Invoice"
                     invoice = T.InternalInvoice
                     If SessionBasket.CurrentVisitor.ActiveCustomer.Permission.AllowInternalInvoices = False Then
@@ -554,7 +554,7 @@ Public Class Transfer
         Dim T As NewTransfer = SessionBasket.PendingTransfer
         Dim Profile As DataRow = Nothing
 
-        If Common.IsAuthonticated(Request, Response) = False Then
+        If SessionBasket.IsAuthonticated(Request, Response) = False Then
             Return False
         End If
 
@@ -627,9 +627,9 @@ Public Class Transfer
             Dim transactionID As Integer = DT.Rows(0).Item("id")
 
 
-            T.PrivateInvoice.Save(CN, 1, transactionID)
-            If T.PublicInvoice.Items.Count > 0 Then T.PublicInvoice.Save(CN, 2, transactionID)
-            If T.SaleInvoice.Items.Count > 0 Then T.SaleInvoice.Save(CN, 3, transactionID)
+            T.PrivateInvoice.Save(CN, 1, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            If T.PublicInvoice.Items.Count > 0 Then T.PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            If T.SaleInvoice.Items.Count > 0 Then T.SaleInvoice.Save(CN, 3, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
 
         End If
 

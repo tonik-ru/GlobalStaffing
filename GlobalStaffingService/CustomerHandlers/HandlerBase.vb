@@ -2,6 +2,8 @@
 Imports System.Data.SqlClient
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingService
+Imports GlobalStaffing
+Imports System.Linq
 
 Public MustInherit Class HandlerBase
 
@@ -102,6 +104,7 @@ Public MustInherit Class HandlerBase
         RefundWallet = GlobalStaffing.Common.ConvertString(R("refundWallet"))
         refundWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("refundWalletPrivateKeyID"))
         RefundWalletLastBlock = GlobalStaffing.Common.ConvertLong(R("refundWalletLastBlock"))
+        reserveID = GlobalStaffing.Common.ConvertLong(R("reserveID"))
 
         Dim ds = GlobalStaffing.SessionBasket.Plaids(CustomerID)
         Plaids = ds.Tables(1).Select.Select(Function(x) New PlaidAccount(x)).ToList()
@@ -115,6 +118,7 @@ Public MustInherit Class HandlerBase
 
     Protected MustOverride Async Function RunAsync() As Task
 
+    Property reserveID As Integer
     Property Plaids As List(Of PlaidAccount)
     Property PlaidTokens As List(Of PlaidToken)
     Property CustomerID As Integer
@@ -135,7 +139,7 @@ Public MustInherit Class HandlerBase
         Get
             If String.IsNullOrEmpty(_ServiceKey) Then
                 Try
-                    _ServiceKey = Service1.GetVaultString(serviceKeyID)
+                    _ServiceKey = Common.GetVaultString(serviceKeyID)
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception("Wrong data in serviceKeyID column of customer table for record with customerID=" & CustomerID.ToString())
@@ -171,7 +175,7 @@ Public MustInherit Class HandlerBase
         Get
             If String.IsNullOrEmpty(_TempWalletPrivateKey) Then
                 Try
-                    _TempWalletPrivateKey = Service1.GetVaultString(tempWalletPrivateKeyID)
+                    _TempWalletPrivateKey = Common.GetVaultString(tempWalletPrivateKeyID)
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception("Wrong data in tempWalletPrivateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
@@ -198,7 +202,7 @@ Public MustInherit Class HandlerBase
         Get
             If String.IsNullOrEmpty(_apiSecretKey) Then
                 Try
-                    _apiSecretKey = Service1.GetVaultString(secretKeyID)
+                    _apiSecretKey = Common.GetVaultString(secretKeyID)
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception("Wrong data in secretKeyID column of customer table for record with customerID=" & CustomerID.ToString())
@@ -226,7 +230,7 @@ Public MustInherit Class HandlerBase
         Get
             If String.IsNullOrEmpty(_ExchangeSecretKey) Then
                 Try
-                    _ExchangeSecretKey = Service1.GetVaultString(exchangeSecretKeyID)
+                    _ExchangeSecretKey = Common.GetVaultString(exchangeSecretKeyID)
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception("Wrong data in exchangeSecretKeyID column of customer table for record with customerID=" & CustomerID.ToString())
@@ -246,7 +250,7 @@ Public MustInherit Class HandlerBase
         Get
             If String.IsNullOrEmpty(_RefundWalletPrivateKey) Then
                 Try
-                    _RefundWalletPrivateKey = Service1.GetVaultString(refundWalletPrivateKeyID)
+                    _RefundWalletPrivateKey = Common.GetVaultString(refundWalletPrivateKeyID)
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception("Wrong data in refundWalletPrivateKeyID column of customer table for record with customerID=" & CustomerID.ToString())

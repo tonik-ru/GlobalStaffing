@@ -142,33 +142,20 @@
     <Compile Include="CommonHandlers\CommonHandlerBase.vb" />
     <Compile Include="CommonHandlers\DailyProxyHandler.vb" />
     <Compile Include="Attributes\DailyStartTimeAttribute.vb" />
+    <Compile Include="CustomerHandlers\InterestWalletHandler.vb" />
     <Compile Include="CustomerHandlers\ReplenishmentHandler.vb" />
     <Compile Include="CustomerHandlers\BalanceTrackingHandler.vb" />
     <Compile Include="CustomerHandlers\DepositScheduleHandler.vb" />
     <Compile Include="CustomerHandlers\RefundWalletHandler.vb" />
-    <Compile Include="DTO\BalanceTracker.vb" />
-    <Compile Include="DTO\BalanceTrackerEntry.vb" />
-    <Compile Include="DTO\CustomerAccount.vb" />
-    <Compile Include="DTO\CustomerApp.vb" />
-    <Compile Include="DTO\DepositSchedule.vb" />
-    <Compile Include="DTO\DepositTransaction.vb" />
-    <Compile Include="DTO\DestinationProfile.vb" />
     <Compile Include="CommonHandlers\GasPriceHandler.vb" />
     <Compile Include="CustomerHandlers\HandlerBase.vb" />
     <Compile Include="CustomerHandlers\IncomingTransactionHandler.vb" />
-    <Compile Include="DTO\InvestBalance.vb" />
-    <Compile Include="DTO\InvestTransaction.vb" />
-    <Compile Include="DTO\IntermediateProfile.vb" />
-    <Compile Include="DTO\IntermediateTransaction.vb" />
-    <Compile Include="DTO\PlaidAccount.vb" />
-    <Compile Include="DTO\PlaidToken.vb" />
     <Compile Include="Logger.vb" />
     <Compile Include="My Project\Application.Designer.vb">
       <AutoGen>True</AutoGen>
       <DependentUpon>Application.myapp</DependentUpon>
     </Compile>
     <Compile Include="CustomerHandlers\PendingTransactionHandler.vb" />
-    <Compile Include="DTO\NetworkTransaction.vb" />
     <Compile Include="ProjectInstaller.Designer.vb">
       <DependentUpon>ProjectInstaller.vb</DependentUpon>
     </Compile>
@@ -196,7 +183,6 @@
     </Compile>
     <Compile Include="CustomerHandlers\TempWalletHandler.vb" />
     <Compile Include="Attributes\WorkingPeriodAttribute.vb" />
-    <Compile Include="DTO\Transaction.vb" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="My Project\Resources.resx">
@@ -242,6 +228,10 @@
       <Project>{FE0C44E2-D944-4A6F-8E8A-D63759CDF301}</Project>
       <Name>GlobalStaffingCrypto</Name>
     </ProjectReference>
+    <ProjectReference Include="..\GlobalStaffingTypes\GlobalStaffingTypes.vbproj">
+      <Project>{29f74fb4-772a-4f00-88de-69b3eea0c683}</Project>
+      <Name>GlobalStaffingTypes</Name>
+    </ProjectReference>
     <ProjectReference Include="..\GlobalStaffing\GlobalStaffing.vbproj">
       <Project>{cd8e53d2-b177-494b-ae08-1ceef98e43d7}</Project>
       <Name>GlobalStaffing</Name>
@@ -266,6 +256,9 @@
       <ProductName>.NET Framework 3.5 SP1</ProductName>
       <Install>false</Install>
     </BootstrapperPackage>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="DTO\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
 </Project>

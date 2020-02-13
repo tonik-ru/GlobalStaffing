@@ -2019,4 +2019,32 @@ Public Class SessionBasket
                 Return "unknown"
         End Select
     End Function
+
+    Public Shared Function IsAuthonticated(Request As HttpRequest, Response As HttpResponse) As Boolean
+        If SessionBasket.CurrentVisitor.User.SecurityType = "none" Then
+            Return True
+        End If
+
+        Dim lastHash As DataItem = SessionBasket.LastAuthontication
+        Dim errors As New List(Of DataItem)
+        If lastHash Is Nothing OrElse lastHash.ID <> Request.Params("token") Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Validation required"})
+        ElseIf lastHash IsNot Nothing AndAlso CDate(lastHash.Value).AddSeconds(30) < Now Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Validation expired"})
+        End If
+
+        If errors.Count = 0 Then
+            Return True
+        Else
+            Response.Clear()
+            Dim js As New System.Web.Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(errors))
+            Response.StatusCode = 300
+            Response.End()
+
+            Return False
+        End If
+    End Function
+
 End Class

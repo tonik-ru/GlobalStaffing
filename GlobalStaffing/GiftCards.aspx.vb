@@ -236,7 +236,7 @@ Public Class GiftCards
     End Function
 
     Private Function CreateTransaction() As Boolean
-        If Common.IsAuthonticated(Request, Response) = False Then
+        If SessionBasket.IsAuthonticated(Request, Response) = False Then
             Return False
         End If
 
@@ -312,8 +312,8 @@ Public Class GiftCards
         Dim transactionID As Integer = DT.Rows(0).Item("id")
 
 
-        PrivateInvoice.Save(CN, 1, transactionID)
-        PublicInvoice.Save(CN, 2, transactionID)
+        PrivateInvoice.Save(CN, 1, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+        PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
 
         Return True
     End Function

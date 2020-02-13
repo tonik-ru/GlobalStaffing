@@ -1,6 +1,7 @@
 ﻿
 Imports System.Data.SqlClient
 Imports System.Web.Script.Serialization
+Imports GlobalStaffing
 
 <DailyStartTime("1 am")>
 Public Class DailyAgreementHandler

@@ -8,6 +8,6 @@ namespace CoinLoanApi.Models
 {
     public class CreateAccountResponse
     {
-        public string account_id;
+        public string account_id { get; set; }
     }
 }

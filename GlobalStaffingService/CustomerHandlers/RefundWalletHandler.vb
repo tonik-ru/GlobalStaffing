@@ -1,6 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net
 Imports System.Web.Script.Serialization
+Imports GlobalStaffing
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingService
 

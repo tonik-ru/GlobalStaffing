@@ -1,6 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Threading
 Imports GlobalStaffingCrypto
+Imports GlobalStaffing
 
 Public Class Form1
     Private mainThread As Thread
@@ -49,8 +50,28 @@ Public Class Form1
         'result.ToString()
 
 
+        'Dim api As New CoinLoanApi.ApiClient("25ccadf387c0a0f47af56905f271b262", "623f37e4827f79ccece6abd9acf6915315041f048c664387197ac4b1ad111cda", "coinloan", "fH33avstOkRzhp8Qc8")
+        'Dim Res = Await api.GetAccountList().ConfigureAwait(False)
+        'Dim result = Await api.DepositAddress("usdc").ConfigureAwait(False)
+        ''Dim res = Await api.PaymentWithdrawal(result, 20000, "usdc").ConfigureAwait(False)
+        'Try
+        '    Dim result2 = Await api.GetTransaction("O4W1MEYMC7W4").ConfigureAwait(False)
+        '    result2.ToString()
+        'Catch ex As Exception
+        '    Res.ToString()
+        'End Try
+        'Try
+        '    Dim result3 = Await api.PaymentList().ConfigureAwait(False)
+        '    result3.ToString()
+        'Catch ex As Exception
+        '    Res.ToString()
+        'End Try
 
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 12)
+        'Dim result1 = Await api.Balances().ConfigureAwait(False)
+        'result.ToString()
+
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 1)
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 33)
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler))
 
         'Dim c As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient
@@ -100,6 +121,10 @@ Public Class Form1
     End Sub
 
     Private Async Sub Refund_Click(sender As Object, e As EventArgs) Handles btnRefund.Click
+
+        ' Please always comment out this code to prevent unwanted refund on accidental button pressing
+
+
         'Dim keyID = "neFFMjd/IVoPVRoRih/sJjyFm9n+Fv3+vaAtq0E27fKhuRrs390feJfIqpHJExddvol9RkX3fKdOmbe7/auovtIZsYyV0wJS9i0AhXG2DPJ8ET717AQ8MG9KJ3M83kgtkHaY0I1Cxo8L0lbVWUpzqngh57vSvvdCIgh3tZqSY8jsV6suaAPlVEKg6oMRAppn"
         'Dim toAddress = "0x90B81da55e1ad4135216de1ddaD21C2EEDc796b4"
         'Dim amount = 5052D
@@ -146,13 +171,13 @@ Public Class Form1
 
     Private Sub Button3_Click(sender As Object, e As EventArgs) Handles Button3.Click
         Dim keyID As String = InputBox("Key ID")
-        Dim pK = GlobalStaffingService.Service1.GetVaultString(keyID)
+        Dim pK = GlobalStaffing.Common.GetVaultString(keyID)
         txtSecretKeyID.Text = pK
     End Sub
 
     Private Sub Button5_Click(sender As Object, e As EventArgs) Handles Button5.Click
         Dim key As String = InputBox("Key")
-        Dim id = GlobalStaffingService.Service1.SaveVaultString(key)
+        Dim id = GlobalStaffing.Common.SaveVaultString(key)
         txtSecretKeyID.Text = id.EncodedKey
     End Sub
 End Class

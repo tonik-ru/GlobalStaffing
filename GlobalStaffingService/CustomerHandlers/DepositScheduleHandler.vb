@@ -1,5 +1,6 @@
 ﻿
 Imports System.Data.SqlClient
+Imports GlobalStaffing
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingService
 
@@ -10,7 +11,7 @@ Public Class DepositScheduleHandler
     'Protected PlaidAccounts As IEnumerable(Of PlaidAccount)
     'Protected PlaidTokens As IEnumerable(Of PlaidToken)
     'Protected Deposits As IEnumerable(Of SendWyreDeposit)
-    Protected Schedules As IEnumerable(Of DepositSchedule)
+    Protected Schedules As IEnumerable(Of GlobalStaffingType.DepositSchedule)
     Private Shared LastSchedulingTime As New Dictionary(Of Integer, Date)
     Private AccountsCache As Dictionary(Of String, PlaidApiClient.Models.ListAccountsResponse)
     Private Shared SessionBasketSync As New Threading.SemaphoreSlim(1, 1)
@@ -32,7 +33,7 @@ Public Class DepositScheduleHandler
             'PlaidAccounts = dsDeposits.Tables(2).Select.Select(Function(x) New PlaidAccount(x))
             'PlaidTokens = dsDeposits.Tables(1).Select.Select(Function(x) New PlaidToken(x, PlaidAccounts))
             'Deposits = dsDeposits.Tables(0).Select.Select(Function(x) New SendWyreDeposit(x, PlaidTokens))
-            Schedules = dtSchedules.Select.Select(Function(x) New DepositSchedule(x, Apps, PlaidTokens))
+            Schedules = dtSchedules.Select.Select(Function(x) New GlobalStaffingType.DepositSchedule(x, Apps, PlaidTokens))
             AccountsCache = New Dictionary(Of String, PlaidApiClient.Models.ListAccountsResponse)
 
             'In Progress
@@ -62,7 +63,7 @@ Public Class DepositScheduleHandler
         End Try
     End Function
 
-    Private Function isWalletSource(s As DepositSchedule) As Boolean
+    Private Function isWalletSource(s As GlobalStaffingType.DepositSchedule) As Boolean
         Dim fromCoin = CoinList.FirstOrDefault(Function(x) x.CoinCode = s.fromApp.bankName)
         If fromCoin Is Nothing Then Return False
         Dim toCoin = CoinList.FirstOrDefault(Function(x) x.CoinCode = s.toApp.bankName)
@@ -71,7 +72,7 @@ Public Class DepositScheduleHandler
         Return Not String.IsNullOrEmpty(s.fromApp.secretKeyID)
     End Function
 
-    Private Function isBankSource(s As DepositSchedule) As Boolean
+    Private Function isBankSource(s As GlobalStaffingType.DepositSchedule) As Boolean
         Return s.fromApp IsNot Nothing AndAlso s.fromPlaid IsNot Nothing AndAlso Not String.IsNullOrEmpty(s.fromPlaid.accessToken)
     End Function
 
@@ -213,7 +214,7 @@ Public Class DepositScheduleHandler
 
     End Function
 
-    Private Async Function ProcessItemAsync(S As DepositSchedule) As Task
+    Private Async Function ProcessItemAsync(S As GlobalStaffingType.DepositSchedule) As Task
         Dim lastError As Exception = Nothing
 
         Try

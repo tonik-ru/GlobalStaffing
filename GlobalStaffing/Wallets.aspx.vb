@@ -106,7 +106,7 @@ Public Class Wallets
     End Sub
 
     Private Function FundCard() As String
-        If Common.IsAuthonticated(Request, Response) = False Then
+        If SessionBasket.IsAuthonticated(Request, Response) = False Then
             Return False
         End If
 
@@ -166,8 +166,8 @@ Public Class Wallets
         DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
         Dim transactionID As Integer = DT.Rows(0).Item("id")
 
-        PrivateInvoice.Save(CN, 1, transactionID)
-        PublicInvoice.Save(CN, 2, transactionID)
+        PrivateInvoice.Save(CN, 1, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+        PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
 
         Return True
     End Function
@@ -617,7 +617,7 @@ Public Class Wallets
     End Function
 
     Private Function StartTransfer() As Boolean
-        If Common.IsAuthonticated(Request, Response) = False Then
+        If SessionBasket.IsAuthonticated(Request, Response) = False Then
             Return False
         End If
 

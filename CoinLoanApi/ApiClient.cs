@@ -17,7 +17,7 @@ namespace CoinLoanApi
         private string secretKey;
         public NetworkCredential credential;
 
-        public ApiClient(string accessKey, string secretKey, string username=null, string password=null)
+        public ApiClient(string accessKey, string secretKey, string username = null, string password = null)
         {
             this.accessKey = accessKey;
             this.secretKey = secretKey;
@@ -60,12 +60,12 @@ namespace CoinLoanApi
             throw new ApplicationException($"Response code: {res.StatusCode} {res.Content}");
         }
 
-        public async Task<AccountList> GetAccountList(string currency=null, string sub_id=null, int pageNum = 0, int pageSize = 0)
+        public async Task<AccountList> GetAccountList(string currency = null, string sub_id = null, int pageNum = 0, int pageSize = 0)
         {
             var req = new RestRequest("/api/interest-account/accounts", Method.GET, DataFormat.Json);
             if (pageNum > 0) req.AddQueryParameter("page", pageNum.ToString());
             if (pageSize > 0) req.AddQueryParameter("page_size", pageSize.ToString());
-            if (!string.IsNullOrEmpty(currency)) req.AddQueryParameter("currency", currency);
+            if (!string.IsNullOrEmpty(currency)) req.AddQueryParameter("currency", currency.ToLower());
             if (!string.IsNullOrEmpty(sub_id)) req.AddQueryParameter("sub_id", sub_id);
             var res = await ExecuteRequestAsync<AccountList>(req).ConfigureAwait(false);
             return res;
@@ -78,12 +78,12 @@ namespace CoinLoanApi
             return res;
         }
 
-        public async Task<TransactionList> GetTransactionList(string account_id=null, string currency = null, string sub_id = null, string type=null, string status=null, DateTime? dtMin=null, DateTime? dtMax=null, int pageNum = 0, int pageSize = 0)
+        public async Task<TransactionList> GetTransactionList(string account_id = null, string currency = null, string sub_id = null, string type = null, string status = null, DateTime? dtMin = null, DateTime? dtMax = null, int pageNum = 0, int pageSize = 0)
         {
             var req = new RestRequest("/api/interest-account/transactions", Method.GET, DataFormat.Json);
             if (pageNum > 0) req.AddQueryParameter("page", pageNum.ToString());
             if (pageSize > 0) req.AddQueryParameter("page_size", pageSize.ToString());
-            if (!string.IsNullOrEmpty(currency)) req.AddQueryParameter("currency", currency);
+            if (!string.IsNullOrEmpty(currency)) req.AddQueryParameter("currency", currency.ToLower());
             if (!string.IsNullOrEmpty(sub_id)) req.AddQueryParameter("sub_id", sub_id);
             if (!string.IsNullOrEmpty(account_id)) req.AddQueryParameter("account_id", account_id);
             if (!string.IsNullOrEmpty(type)) req.AddQueryParameter("type", type);
@@ -101,10 +101,11 @@ namespace CoinLoanApi
             return res;
         }
 
-        public async Task<string> CreateAccount(string sub_id, string currency)
+        public async Task<string> CreateAccount(string sub_id, string curr)
         {
             var req = new RestRequest("/api/interest-account/create", Method.POST, DataFormat.Json);
-            req.AddJsonBody(new { sub_id, currency });
+            var currency = curr.ToLower();
+            req.AddJsonBody(new { sub_id, currency});
             var res = await ExecuteRequestAsync<CreateAccountResponse>(req).ConfigureAwait(false);
             return res.account_id;
         }
@@ -119,7 +120,7 @@ namespace CoinLoanApi
         public async Task<string> Deposit(string account_id, decimal amnt)
         {
             var req = new RestRequest("/api/interest-account/deposit", Method.POST, DataFormat.Json);
-            string amount = amnt.ToString();
+            string amount = amnt.ToString("F8",System.Globalization.CultureInfo.GetCultureInfo("en-US"));
             req.AddJsonBody(new { account_id, amount });
             var res = await ExecuteRequestAsync<NewTransactionResponse>(req).ConfigureAwait(false);
             return res.transaction_id;
@@ -128,7 +129,7 @@ namespace CoinLoanApi
         public async Task<string> Withdrawal(string account_id, decimal amnt)
         {
             var req = new RestRequest("/api/interest-account/withdrawal ", Method.POST, DataFormat.Json);
-            string amount = amnt.ToString();
+            string amount = amnt.ToString("F8", System.Globalization.CultureInfo.GetCultureInfo("en-US"));
             req.AddJsonBody(new { account_id, amount });
             var res = await ExecuteRequestAsync<NewTransactionResponse>(req).ConfigureAwait(false);
             return res.transaction_id;
@@ -143,22 +144,24 @@ namespace CoinLoanApi
 
         public async Task<string> DepositAddress(string currency)
         {
-            var req = new RestRequest("/api/crypto-deposit/" + currency, Method.GET, DataFormat.Json);
+            var req = new RestRequest("/api/crypto-deposit/" + currency.ToLower(), Method.GET, DataFormat.Json);
             var res = await ExecuteRequestAsync<DepositAddressResponse>(req).ConfigureAwait(false);
             return res.deposit_address;
         }
 
-        public async Task<string> PaymentWithdrawal(string wallet_address, decimal amount, string currency)
+        public async Task<string> PaymentWithdrawal(string wallet, decimal amount, string curr)
         {
             var req = new RestRequest("/api/crypto-withdrawal", Method.POST, DataFormat.Json);
-            req.AddJsonBody(new { amount, currency, wallet_address });
+            var recipient_details = new { wallet_address = wallet };
+            var currency = curr.ToLower();
+            req.AddJsonBody(new { amount, currency, recipient_details });
             var res = await ExecuteRequestAsync<PaymentWithdrawalResponse>(req).ConfigureAwait(false);
             return res.payment_id;
         }
 
         public async Task<Dictionary<string, decimal>> Balances()
         {
-            var req = new RestRequest("/api/balances ", Method.GET, DataFormat.Json);
+            var req = new RestRequest("/api/balances", Method.GET, DataFormat.Json);
             var res = await ExecuteRequestAsync(req).ConfigureAwait(false);
             var ro = Newtonsoft.Json.JsonConvert.DeserializeObject(res);
             return null;

@@ -87,7 +87,7 @@ Public Class Transactions
         Dim errors As New List(Of DataItem)
 
         Dim startTotal As Decimal = Val(Request.Params("hAmount"))
-        Dim type As Invoice.eInvoiceType = Val(Request.Params("hType"))
+        Dim type As eInvoiceType = Val(Request.Params("hType"))
         Dim transactionID As Integer = Val(Request.Params("hTransaction"))
 
         Dim ID As Integer = type
@@ -118,7 +118,7 @@ Public Class Transactions
 
 
         If startTotal = invoice.Total Then
-            invoice.Save(CN, type, transactionID)
+            invoice.Save(CN, type, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
 
             Return Nothing
         Else

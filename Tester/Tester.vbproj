@@ -166,6 +166,10 @@
       <Project>{070ff608-450e-474b-9777-9fa4d2325236}</Project>
       <Name>GlobalStaffingService</Name>
     </ProjectReference>
+    <ProjectReference Include="..\GlobalStaffingTypes\GlobalStaffingTypes.vbproj">
+      <Project>{29f74fb4-772a-4f00-88de-69b3eea0c683}</Project>
+      <Name>GlobalStaffingTypes</Name>
+    </ProjectReference>
     <ProjectReference Include="..\GlobalStaffing\GlobalStaffing.vbproj">
       <Project>{cd8e53d2-b177-494b-ae08-1ceef98e43d7}</Project>
       <Name>GlobalStaffing</Name>

@@ -8,7 +8,7 @@ namespace CoinLoanApi.Models
 {
     public class PaymentHistoryResponse
     {
-        public int count;
+        public int count { get; set; }
         public List<PaymentHistory> records { get; set; }
     }
 }

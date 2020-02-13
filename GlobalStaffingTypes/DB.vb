@@ -1,4 +1,5 @@
 ﻿Imports System.Data.SqlClient
+Imports System.Text
 Imports System.Threading.Tasks
 
 Public Class DB
@@ -10,7 +11,7 @@ Public Class DB
                 Case DbType.Date, DbType.DateTime, DbType.DateTime2, DbType.Guid, DbType.String, DbType.StringFixedLength
                     Return X.ParameterName & "= '" & Common.ConvertString(X.Value) & "'"
                 Case Else
-                    Return X.ParameterName & "= " & Val(X.Value).ToString 
+                    Return X.ParameterName & "= " & Val(X.Value).ToString
             End Select
         End If
     End Function

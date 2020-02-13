@@ -74,7 +74,7 @@ Public Class DepositSchedule
                         SaveDepositActiveFlag(Request.Params("id"), Request.Params("flag"))
                         Response.End()
                     Case "download"
-                        download
+                        Download()
                 End Select
 
                 Context.Items("ajaxProcessed") = 1

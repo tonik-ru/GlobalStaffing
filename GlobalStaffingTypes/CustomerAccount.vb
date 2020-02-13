@@ -1,0 +1,63 @@
+﻿Public Class CustomerAccount
+    Public Sub New(R As DataRow, AppList As List(Of CustomerApp), PlaidList As List(Of PlaidAccount))
+        ID = GlobalStaffing.Common.ConvertInteger(R("id"))
+        customerID = GlobalStaffing.Common.ConvertInteger(R("customerID"))
+        typeID = GlobalStaffing.Common.ConvertInteger(R("typeID"))
+        name = GlobalStaffing.Common.ConvertString(R("name"))
+        lastBlock = GlobalStaffing.Common.ConvertLong(R("lastBlock"))
+        investAPR = GlobalStaffing.Common.ConvertDecimal(R("investAPR"))
+        autoInvest = GlobalStaffing.Common.ConvertBoolean(R("autoInvest"))
+        autoInvestStartDate = GlobalStaffing.Common.ConvertDate(R("autoInvestStartDate"))
+        favorite = GlobalStaffing.Common.ConvertBoolean(R("favorite"))
+        appID = GlobalStaffing.Common.ConvertInteger(R("appID"))
+        plaidID = GlobalStaffing.Common.ConvertInteger(R("plaidID"))
+        coinCode = GlobalStaffing.Common.ConvertString(R("coinCode"))
+        checkBalance = GlobalStaffing.Common.ConvertBoolean(R("checkBalance"))
+        balanceLastCheckDt = GlobalStaffing.Common.ConvertDate(R("balanceLastCheckDt"))
+        balanceLastError = GlobalStaffing.Common.ConvertString(R("balanceLastError"))
+        If String.IsNullOrEmpty(CoinCode) Then CoinCode = "USDC"
+
+        App = AppList.FirstOrDefault(Function(x) x.ID = appID)
+        Plaid = PlaidList.FirstOrDefault(Function(x) x.ID = plaidID)
+    End Sub
+
+    Public Property ID As Integer
+    Public Property customerID As Integer
+    Public Property typeID As GlobalStaffing.eAccountType
+    Public Property name As String
+
+
+    Public Property investAPR As Decimal
+    Public Property autoInvest As Boolean
+    Public Property autoInvestStartDate As DateTime
+    Public Property lastBlock As ULong
+    Public Property favorite As Boolean
+    Public Property appID As Integer
+    Public Property plaidID As Integer
+    Public Property CoinCode As String
+    Public Property checkBalance As Boolean
+    Public Property balanceLastCheckDt As DateTime
+    Public Property balanceLastError As String
+
+    Public Property App As CustomerApp
+    Public Property Plaid As PlaidAccount
+
+    Public ReadOnly Property address As String
+        Get
+            Return App?.bankID
+        End Get
+    End Property
+
+    Public ReadOnly Property PrivateKey As String
+        Get
+            Return App?.SecretKey
+        End Get
+    End Property
+
+    Public ReadOnly Property SignerKey As String
+        Get
+            Return App?.SignerKey
+        End Get
+    End Property
+
+End Class

@@ -128,27 +128,5 @@ Public Class Service1
         End If
     End Sub
 
-    Public Shared Function GetVaultString(keyID As String) As String
-        If String.IsNullOrEmpty(keyID) = False Then
-            Dim vault As New DataManager(Nothing) With {
-                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-
-
-            Return vault.GetString(0, New StorageKey(keyID))
-        Else
-            Return ""
-        End If
-    End Function
-
-    Public Shared Function SaveVaultString(data As String) As IStorageKey
-        If String.IsNullOrEmpty(data) Then Return Nothing
-        Dim vault As New DataManager(Nothing) With {
-                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-        Return vault.AddString(data)
-    End Function
 
 End Class

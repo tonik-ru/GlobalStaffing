@@ -1,0 +1,94 @@
+﻿Public Class Transaction
+    Public Sub New()
+
+    End Sub
+    Public Sub New(CN As SqlClient.SqlConnection, R As DataRow)
+        id = GlobalStaffing.Common.ConvertInteger(R("id"))
+        ScheduleID = GlobalStaffing.Common.ConvertInteger(R("scheduleID"))
+        ParentTxID = GlobalStaffing.Common.ConvertInteger(R("parentTransactionID"))
+        profileID = GlobalStaffing.Common.ConvertInteger(R("destinationProfileID"))
+        fromAddress = GlobalStaffing.Common.ConvertString(R("fromWallet"))
+        toAddress = GlobalStaffing.Common.ConvertString(R("toWallet"))
+        fromCoinCode = GlobalStaffing.Common.ConvertString(R("fromCoinCode"))
+        toCoinCode = GlobalStaffing.Common.ConvertString(R("toCoinCode"))
+        fromAmount = GlobalStaffing.Common.ConvertDecimal(R("fromAmount"))
+        fromAmountFiat = GlobalStaffing.Common.ConvertDecimal(R("fromAmountFiat"))
+        toAmount = GlobalStaffing.Common.ConvertDecimal(R("toAmount"))
+        toAmountFiat = GlobalStaffing.Common.ConvertDecimal(R("toAmountFiat"))
+        txID = GlobalStaffing.Common.ConvertString(R("txID"))
+        confirmStatus = GlobalStaffing.Common.ConvertInteger(R("confirmStatus"))
+        confirmDate = GlobalStaffing.Common.ConvertDate(R("confirmDate"))
+        type = GlobalStaffing.Common.ConvertInteger(R("type"))
+        createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
+        notes = GlobalStaffing.Common.ConvertString(R("notes"))
+        externalPrivateInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalPrivateInvoiceID"))
+        externalPublicInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalPublicInvoiceID"))
+        externalSalesInvoiceID = GlobalStaffing.Common.ConvertInteger(R("externalSalesInvoiceID"))
+        internalInvoiceID = GlobalStaffing.Common.ConvertInteger(R("internalInvoiceID"))
+        If R.Table.Columns.Contains("name") Then
+            name = GlobalStaffing.Common.ConvertString(R("name"))
+        End If
+        invoice = GlobalStaffing.Common.ConvertString(R("invoice"))
+        po = GlobalStaffing.Common.ConvertString(R("po"))
+        transactionSpeed = GlobalStaffing.Common.ConvertInteger(R("transactionSpeeed"))
+        If R.Table.Columns.Contains("profileType") Then
+            ProfileType = GlobalStaffing.Common.ConvertInteger(R("profileType"))
+        End If
+        replenishAmountFiat = GlobalStaffing.Common.ConvertDecimal(R("replenishAmountFiat"))
+        exchangeTicketID = GlobalStaffing.Common.ConvertInteger(R("exchangeTicketID"))
+        agreementID = GlobalStaffing.Common.ConvertInteger(R("agreementID"))
+        If R.Table.Columns.Contains("networkID") Then
+            NetworkTransactionID = GlobalStaffing.Common.ConvertInteger(R("networkID"))
+        End If
+        WithdrawInvoiceID = GlobalStaffing.Common.ConvertString(R("withdrawInvoiceID"))
+        exchangePauseReason = GlobalStaffing.Common.ConvertInteger(R("exchangePauseReason"))
+        refundTxID = GlobalStaffing.Common.ConvertString(R("refundTxID"))
+        'txAfter = GlobalStaffing.Common.ConvertDecimal(R("txAfter"))
+        inv = Nothing
+        If externalPrivateInvoiceID > 0 Then
+            inv = New GlobalStaffing.InvoiceBase()
+            inv.Load(CN, externalPrivateInvoiceID, 0)
+        End If
+
+    End Sub
+    Public Property id As Integer
+    Public Property ScheduleID As Integer
+    Public Property ParentTxID As Integer
+    Public Property profileID As Integer
+    Public Property fromAddress As String
+    Public Property toAddress As String
+    Public Property fromCoinCode As String
+    Public Property toCoinCode As String
+    Public Property fromAmount As Decimal
+    Public Property fromAmountFiat As Decimal
+    Public Property toAmount As Decimal
+    Public Property toAmountFiat As Decimal
+    Public Property txID As String
+    Public Property confirmStatus As eTransactionStatus
+    Public Property confirmDate As Date
+    Public Property type As eTransactionType
+    Public Property createDate As Date
+    Public Property notes As String
+    Public Property externalPrivateInvoiceID As Integer
+    Public Property externalPublicInvoiceID As Integer
+    Public Property externalSalesInvoiceID As Integer
+    Public Property internalInvoiceID As Integer
+    Public Property name As String
+    Public Property invoice As String
+    Public Property po As String
+    Public Property transactionSpeed As eTransferSpeed
+    Public Property ProfileType As Integer
+    Public Property replenishAmountFiat As Decimal
+    Public Property inv As InvoiceBase
+    Public Property exchangeTicketID As Integer
+    Public Property agreementID As Integer
+    Public Property NetworkTransactionID As Integer
+    Public Property WithdrawInvoiceID As String
+    Public Property exchangePauseReason As Integer
+    Public Property refundTxID As String
+    Public Property txAfter As Decimal
+
+    Public Overrides Function ToString() As String
+        Return id.ToString & " " & fromAmount
+    End Function
+End Class

@@ -90,7 +90,7 @@ Public Class Crypto
 
     Public Shared Async Function Exchange(fromAddress As String, privateKey As String, toAddress As String, fromCoin As CryptoCoin,
                                           toCoin As CryptoCoin, deadline As Date, urgency As Integer, amount As Decimal, outputAmount As Decimal,
-                                          withdrawAPI As String, withdrawSecrent As String, withdrawToBank As Boolean, bankAccountID As String,
+                                          withdrawAPI As String, withdrawSecret As String, withdrawToBank As Boolean, bankAccountID As String,
                                           useIntermediate As Boolean, replenishmentAddress As String, replenishmentPrivateKey As String,
                                           withdrawProxy As String, bankExchange As Integer, ExchangeApiKey As String, ExchangeApiSecret As String,
                                           ExchangeProxy As String, replenishAmountFiat As Decimal, BankSettings As BankSettings,
@@ -101,7 +101,7 @@ Public Class Crypto
         If withdrawToBank AndAlso Not String.IsNullOrEmpty(withdrawAPI) Then
             bankInfo = New ExchangeService.ExchangeApi With {
                 .ApiKey = withdrawAPI,
-                .ApiSecret = withdrawSecrent
+                .ApiSecret = withdrawSecret
             }
         End If
         Dim accountToUse As ExchangeService.ExchangeAccountUseType = If(useIntermediate, ExchangeService.ExchangeAccountUseType.UseCarousel, If(Not String.IsNullOrEmpty(ExchangeApiKey), ExchangeService.ExchangeAccountUseType.UseSpecified, ExchangeService.ExchangeAccountUseType.UseCarousel))

@@ -1,0 +1,61 @@
+﻿Public Class IntermediateProfile
+    Public Sub New(R As DataRow)
+        ID = GlobalStaffing.Common.ConvertInteger(R("id"))
+        name = GlobalStaffing.Common.ConvertString(R("name"))
+        company = GlobalStaffing.Common.ConvertString(R("company"))
+        address1 = GlobalStaffing.Common.ConvertString(R("address1"))
+        address2 = GlobalStaffing.Common.ConvertString(R("address2"))
+        city = GlobalStaffing.Common.ConvertString(R("city"))
+        state = GlobalStaffing.Common.ConvertString(R("state"))
+        zip = GlobalStaffing.Common.ConvertString(R("zip"))
+        country = GlobalStaffing.Common.ConvertString(R("country"))
+        phone = GlobalStaffing.Common.ConvertString(R("phone"))
+        gender = GlobalStaffing.Common.ConvertString(R("gender"))
+        emailAddress = GlobalStaffing.Common.ConvertString(R("emailAddress"))
+        entryWallet = GlobalStaffing.Common.ConvertString(R("entryWallet"))
+        privateKeyID = GlobalStaffing.Common.ConvertString(R("privateKeyID"))
+    End Sub
+
+    Public Sub CreateWallet(coinCode As String)
+        If String.IsNullOrEmpty(entryWallet) Then
+            Dim wallet = GlobalStaffingCrypto.Crypto.CreateWallet(coinCode)
+            Dim key = Common.SaveVaultString(wallet.privateKey)
+            _privateKey = wallet.privateKey
+            privateKeyID = key.EncodedKey
+            entryWallet = wallet.address
+        End If
+    End Sub
+
+    Public Property ID As Integer
+    Public Property name As String
+    Public Property company As String
+    Public Property address1 As String
+    Public Property address2 As String
+    Public Property city As String
+    Public Property state As String
+    Public Property zip As String
+    Public Property country As String
+    Public Property phone As String
+    Public Property gender As String
+    Public Property emailAddress As String
+    Public Property entryWallet As String
+
+    Public privateKeyID As String
+    Private _privateKey As String
+    Public ReadOnly Property privateKey As String
+        Get
+            If String.IsNullOrEmpty(_privateKey) Then
+                Try
+                    _privateKey = Common.GetVaultString(privateKeyID)
+                Catch ex As Security.Cryptography.CryptographicException
+                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                        Throw New Exception("Wrong data in withdrawSecretKeyID column of destinationProfile table for record with id=" & ID.ToString())
+                    End If
+                    Throw New Exception("Unexpected error.", ex)
+                End Try
+            End If
+            Return _privateKey
+        End Get
+    End Property
+
+End Class

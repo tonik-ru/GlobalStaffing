@@ -1,5 +1,6 @@
 ﻿Imports System.Configuration
 Imports System.Data.SqlClient
+Imports GlobalStaffing
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingService
 
@@ -33,7 +34,7 @@ Public Class ScheduleHandler
                     Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.CoinCode)
                     If coin Is Nothing Then Return
                     Dim balance As Decimal = 0
-                    If P.Type = 1 Then
+                    If P.Type = eDewstinationProfileType.Wallet Then
                         Dim B = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, coin).ConfigureAwait(False)
                         balance = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, FiatCode, CDec(B) / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
                     End If
@@ -41,7 +42,7 @@ Public Class ScheduleHandler
                     '    Await GlobalStaffingCrypto.Crypto.GetCoinDecimalsAsync(coin)
                     'End If
 
-                    If P.Type > 1 OrElse balance >= S.Amount Then
+                    If P.Type > eDewstinationProfileType.Wallet OrElse balance >= S.Amount Then
 
                         Dim pList As New List(Of SqlParameter)
                         pList.Add(New SqlParameter("@id", -1))

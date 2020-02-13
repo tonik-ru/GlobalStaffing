@@ -1,5 +1,6 @@
 ﻿
 Imports System.Data.SqlClient
+Imports GlobalStaffing
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingService
 
@@ -64,7 +65,7 @@ Public Class InterestWalletHandler
                             Accounts.Add(acc)
                         End If
                         Select Case W.App.InvestTypeID
-                            Case 1
+                            Case eInvestAccountType.CoinLoan
                                 Await UpdateBalanceCoinLoan(W, acc).ConfigureAwait(False)
                         End Select
                     End If
@@ -90,7 +91,7 @@ Public Class InterestWalletHandler
 
     Private Async Function ProcessTransaction(T As InvestTransaction, A As CustomerApp) As Task
         Select Case A.InvestTypeID
-            Case 1
+            Case eInvestAccountType.CoinLoan
                 Await ProcessCoinLoan(T, A).ConfigureAwait(False)
             Case Else
                 Await CancelTransactionWithError(T, A, Nothing, "Unknown interest market type").ConfigureAwait(False)
@@ -100,7 +101,7 @@ Public Class InterestWalletHandler
 
     Private Async Function ProcessTransaction4(T As InvestTransaction, A As CustomerApp) As Task
         Select Case A.InvestTypeID
-            Case 1
+            Case eInvestAccountType.CoinLoan
                 Await ProcessCoinLoan4(T, A).ConfigureAwait(False)
             Case Else
                 Await CancelTransactionWithError(T, A, Nothing, "Unknown interest market type").ConfigureAwait(False)
@@ -110,7 +111,7 @@ Public Class InterestWalletHandler
 
     Private Async Function ProcessTransaction5(T As InvestTransaction, A As CustomerApp) As Task
         Select Case A.InvestTypeID
-            Case 1
+            Case eInvestAccountType.CoinLoan
                 Await ProcessCoinLoan5(T, A).ConfigureAwait(False)
             Case Else
                 Await CancelTransactionWithError(T, A, Nothing, "Unknown interest market type").ConfigureAwait(False)
@@ -143,7 +144,7 @@ Public Class InterestWalletHandler
 
     Private Async Function ProcessCoinLoan(T As InvestTransaction, A As CustomerApp) As Task
         Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey, A.InvestUsername, A.InvestPassword)
-        If T.typeID = 1 Then
+        If T.typeID = eInvestTransactionType.Deposit Then
             Dim address = Await api.DepositAddress(T.coinCode).ConfigureAwait(False)
             Dim W = Wallets.FirstOrDefault(Function(x) x.address = T.fromWallet)
             If W Is Nothing Then
@@ -171,7 +172,7 @@ Public Class InterestWalletHandler
                 pList.Add(New SqlParameter("@confirmDate", Now))
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray).ConfigureAwait(False)
             End If
-        ElseIf T.typeID = 2 Then
+        ElseIf T.typeID = eInvestTransactionType.Withdrawal Then
             Dim acc = Await api.GetAccount(A.InvestAccountID).ConfigureAwait(False)
             If acc IsNot Nothing Then
                 If acc.balance >= T.amount Then
@@ -199,7 +200,7 @@ Public Class InterestWalletHandler
         Dim pList As New List(Of SqlParameter)
         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.coinCode.ToLower)
         Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey, A.InvestUsername, A.InvestPassword)
-        If T.typeID = 1 Then
+        If T.typeID = eInvestTransactionType.Deposit Then
             newConfirmStatus = Await Crypto.GetTransactionStatusAsync(T.txID, coin).ConfigureAwait(False)
             If newConfirmStatus <> 4 Then
                 pList.Add(New SqlParameter("@id", T.id))
@@ -225,7 +226,7 @@ Public Class InterestWalletHandler
                 pList.Add(New SqlParameter("@confirmDate", Now))
                 Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray()).ConfigureAwait(False)
             End If
-        ElseIf T.typeID = 2 Then
+        ElseIf T.typeID = eInvestTransactionType.Withdrawal Then
             Dim mtx = Await api.GetTransaction(T.marketTxID).ConfigureAwait(False)
             If mtx.completed_at > #1/1/2000# Then
                 T.marketTxID = Await api.PaymentWithdrawal(T.toWallet, mtx.amount, T.coinCode).ConfigureAwait(False)
@@ -245,10 +246,10 @@ Public Class InterestWalletHandler
 
     Private Async Function ProcessCoinLoan5(T As InvestTransaction, A As CustomerApp) As Task
         Dim pList As New List(Of SqlParameter)
-        Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.investSecretKey, A.InvestUsername, A.InvestPassword)
-        If T.typeID = 1 Then
+        Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey, A.InvestUsername, A.InvestPassword)
+        If T.typeID = eInvestTransactionType.Deposit Then
             Await CancelTransactionWithError(T, A, Nothing, "Wrong transaction processing step for CoinLoan").ConfigureAwait(False)
-        ElseIf T.typeID = 2 Then
+        ElseIf T.typeID = eInvestTransactionType.Withdrawal Then
             Dim list = Await api.PaymentList().ConfigureAwait(False)
             Dim ph = list.FirstOrDefault(Function(x) x.id = T.marketTxID)
             If ph IsNot Nothing Then
