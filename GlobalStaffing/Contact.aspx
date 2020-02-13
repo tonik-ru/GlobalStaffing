@@ -1,7 +1,7 @@
 ﻿<%@ Page Title="Contact Us" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Contact.aspx.vb" Inherits="GlobalStaffing.Contact" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="container page_main">
+    <div class="container page_main clearfix">
         <div class="form_regular borderRadius shadow-normal">
             <h5 class="mb-4"><%: Title %></h5>
             <div class="form-group">

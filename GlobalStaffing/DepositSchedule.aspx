@@ -18,7 +18,7 @@
             </div>
         </div>
 
-        <div class="container page_main">
+        <div class="container page_main clearfix">
             <div class="switch_tabs_component">
                 <div class="switch_tabs_content">
                     <div id="sw_Deposits" class="switch_tab_box <%=If(hTabActive.Value = "Deposits", "active", "")%>">

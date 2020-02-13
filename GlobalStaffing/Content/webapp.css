@@ -259,6 +259,8 @@ input.copied:focus { outline: none !important; }
 
 .container.page_main {margin-top:40px;}
 .pageWrap { height:100%; width:100%;}
+body.notReady .container.errorboxCont { display: none; }
+
 /* context menu */
 .gsContextMenu { position: relative; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; background: #eaebec; }
 .gsContextMenu:before  { content: ""; width: 40px; height: 40px; background: url(/Content/icons/menu-dots.svg) center center no-repeat; background-size: 20px 20px; position: absolute; top: 0px; left: 0; transform: rotate(0); display:block; }

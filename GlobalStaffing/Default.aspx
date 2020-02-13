@@ -8,7 +8,7 @@
         <p id="hpLogin" runat="server"><a href="/Login" class="btn btn-primary btn-lg">Login &raquo;</a></p>
     </div>--%>
 
-    <div class="container page_main">
+    <div class="container page_main clearfix">
         <div class="row homeInfoBoxes animated fadeIn">
             <div class="col-md-4 col">
                 <div class="homeInfoBox">

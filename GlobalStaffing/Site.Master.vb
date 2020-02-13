@@ -286,6 +286,14 @@ Public Class SiteMaster
     Public Sub ShowInfo(text As String)
         divError.Controls.Add(New LiteralControl("<div class='alert alert-success alert-dismissible fade show' role='alert'>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
     End Sub
+    Public Sub PopError(style As Boolean, title As String, text As String)
+        Dim st As String = "danger"
+        If style Then
+            st = "success"
+        End If
+        'ScriptManager.RegisterStartupScript(Me, Page.GetType, "Script", "popIt('message', " & style & ", 450, " & title & ", " & text & ");", True)
+        ScriptManager.RegisterClientScriptBlock(Page, Page.GetType, "Script", "popIt('message', '" & st & "', 450, '" & title & "', '" & text & "');", True)
+    End Sub
 
     Private Sub SiteMaster_PreRender(sender As Object, e As EventArgs) Handles Me.PreRender
         'If Context.Items.Contains("ajaxHTML") Then

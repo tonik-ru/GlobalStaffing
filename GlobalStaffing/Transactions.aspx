@@ -36,7 +36,7 @@
             </div>
         </div>
 
-        <div class="container page_main">
+        <div class="container page_main clearfix">
             <div class="switch_tabs_component">
 
                 <div class="switch_tabs_content">
@@ -451,8 +451,9 @@
 
 
         function editNote(note, id, x) {
+            var prevNote = x.closest("tr").querySelector(".tdTransNote").innerHTML;
             document.getElementById("<%=hTransactionID.ClientID %>").value = id;
-            document.getElementById("txtNote").value = note;
+            document.getElementById("txtNote").value = prevNote;
 
             openModal("note");
 

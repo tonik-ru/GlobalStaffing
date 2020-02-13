@@ -1,7 +1,7 @@
 ﻿<%@ Page Title="Proxies" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Proxies.aspx.vb" Inherits="GlobalStaffing.Proxies" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="container page_main">
+    <div class="container page_main clearfix">
         <div Class="grid_regular borderRadius shadow-normal">
             <div class="title-withbtn">
                     <h2><%: Title %></h2>

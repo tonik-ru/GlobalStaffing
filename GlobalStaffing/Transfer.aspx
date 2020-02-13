@@ -1,6 +1,6 @@
 ﻿<%@ Page Title="Transfer" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Transfer.aspx.vb" Inherits="GlobalStaffing.Transfer" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="container page_main">
+    <div class="container page_main clearfix">
         <div class="content_title m2 ns">
             <h2 class="fl cl"><%=Me.Title %></h2>
             <div class="paySteps fr cr">

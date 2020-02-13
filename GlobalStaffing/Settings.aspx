@@ -63,7 +63,7 @@
 
         var prm = Sys.WebForms.PageRequestManager.getInstance();
         prm.add_endRequest(function (s, e) {
-            console.log(document.getElementById("<%=hRedirect.ClientID %>").value);
+
             if (document.getElementById("<%=hRedirect.ClientID%>").value != '') {
                 window.open(document.getElementById("<%=hRedirect.ClientID%>").value);
                 document.getElementById("<%=hRedirect.ClientID%>").value = '';
@@ -95,7 +95,7 @@
             </div>
         </div>
 
-        <div class="container page_main">
+        <div class="container page_main clearfix">
             <div class="switch_tabs_component">
                 <div class="switch_tabs_content">
                     <div id="security" class="switch_tab_box active">
@@ -117,21 +117,21 @@
                             <input id="butPassword" type="button" value="Change Password" onclick="resetPssword()" class="btn btn-primary btn-wide btn-glow fl cl" />
                         </div>
                         <div class="form_regular fl cb borderRadius shadow-normal">
-                            <h5 class="mb-4">Pin code</h5>
-                            <div class="form-group">
-                                <label for="txtPinOld">Old Pin</label>
+                            <h5 class="mb-4">PIN code</h5>
+                            <div class="form-group" id="oldPINF" runat="server">
+                                <label for="txtPinOld">Old PIN</label>
                                 <asp:TextBox ID="txtPinOld" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
                             </div>
                             <div class="form-group">
-                                <label for="txtPinNew">New Pin</label>
+                                <label for="txtPinNew">New PIN</label>
                                 <asp:TextBox ID="txtPinNew" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled" MaxLength="10"></asp:TextBox>
                             </div>
                             <div class="form-group">
-                                <label for="txtPinNew">Confirm Pin</label>
+                                <label for="txtPinNew">Confirm PIN</label>
                                 <asp:TextBox ID="txtPinConfirm" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
                             </div>
 
-                            <input id="butPin" type="button" value="Change Pin" onclick="resetPin()" class="btn btn-primary btn-wide btn-glow fl cl" />
+                            <input id="butPin" type="button" runat="server" onclick="resetPin()" class="btn btn-primary btn-wide btn-glow fl cl" />
                         </div>
 
                         <div class="form_regular fl cb borderRadius shadow-normal">

@@ -78,11 +78,11 @@ Public Class Settings
                             SessionBasket.Visitor.IsDirty = True
                             SessionBasket.Visitor = SessionBasket.Visitor
                         Else
-                            Master.ShowError("Company is required")
+                            Master.PopError(False, "Company information is required", "")
                         End If
                     Case "qbReset"
                         SessionBasket.ResetQbCache()
-                        Master.ShowInfo("Cache was cleared")
+                        Master.PopError(True, "Cache was cleared", "")
                     Case "newIncomeCategory"
                         Dim comp As String = ""
                         Dim token As String = ""
@@ -104,17 +104,17 @@ Public Class Settings
                         Try
                             client.CreateCategory(qbClient, QbOnline.QbMain.eAccountType.Income, hActionValue2.Value, QbOnline.QbMain.eAccountClassification.Revenue)
                             SessionBasket.ResetQbCache()
-                            Master.ShowInfo("Income Category saved")
+                            Master.PopError(True, "Income category saved", "")
                         Catch ex As Exception
                             Master.ShowError(ex.ToString)
                         End Try
                     Case "password"
                         If SavePassword() Then
-                            Master.ShowInfo("Password changed successfully")
+                            Master.PopError(True, "Password changed successfully", "")
                         End If
                     Case "pin"
                         If SavePin() Then
-                            Master.ShowInfo("Pin changed successfully")
+                            Master.PopError(True, "PIN Created Successfully", "")
                         End If
                     Case "2fa"
                         Dim params As New List(Of SqlParameter)
@@ -130,7 +130,7 @@ Public Class Settings
                         SessionBasket.Visitor = SessionBasket.Visitor
                     Case "user"
                         If SaveUser Then
-                            Master.ShowInfo("User Information saved successfully")
+                            Master.PopError(True, "User Information saved successfully", "")
                         End If
                 End Select
 
@@ -173,15 +173,15 @@ Public Class Settings
 
     Private Function SavePassword() As Boolean
         If Encryptor.EncryptString128Bit(txtPassOld.Text, Common.Key) <> txtPassOld.Text Then
-            Master.ShowError("Old Password is incorrect")
+            Master.PopError(False, "Old password is incorrect", "")
             Return False
         End If
         If txtPassNew.Text <> txtPassConfirm.Text Then
-            Master.ShowError("Password didn't match")
+            Master.PopError(False, "Password didn't match", "")
             Return False
         End If
         If Common.ValidatePassword(txtPassNew.Text) = False Then
-            Master.ShowError("Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit")
+            Master.PopError(False, "Bad password", "Password must be at least 8 characters long and include at least one Upper Case, Lower Case, Digit.")
             Return False
         End If
 
@@ -201,11 +201,11 @@ Public Class Settings
     End Function
     Private Function SavePin() As Boolean
         If SessionBasket.CurrentVisitor.User.Pin <> txtPinOld.Text Then
-            Master.ShowError("Old Pin is incorrect")
+            Master.PopError(False, "Old PIN is incorrect", "")
             Return False
         End If
         If txtPinNew.Text <> txtPinConfirm.Text Then
-            Master.ShowError("Pin didn't match")
+            Master.PopError(False, "PIN didn't match", "")
             Return False
         End If
 
@@ -220,6 +220,7 @@ Public Class Settings
         SessionBasket.CurrentVisitor.User.Pin = txtPinNew.Text
         SessionBasket.CurrentVisitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor
+
         Return True
     End Function
 
@@ -278,7 +279,11 @@ Public Class Settings
         txtUserMobile.Text = U.Mobile
 
         txtPinOld.Enabled = (SessionBasket.CurrentVisitor.User.Pin <> "")
-
+        butPin.Value = "Change PIN"
+        If SessionBasket.CurrentVisitor.User.Pin = "" Then
+            oldPINF.Attributes("class") &= " d-none"
+            butPin.Value = "Create PIN"
+        End If
         PopulateQBO()
     End Sub
 

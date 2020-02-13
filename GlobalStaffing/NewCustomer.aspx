@@ -11,7 +11,7 @@
 
     </script>
 
-    <div class="container page_main">
+    <div class="container page_main clearfix">
         <div class="content_title m2">
             <h2><%: Title %></h2>
         </div>

@@ -258,9 +258,9 @@
             </div>
             <%End If %>
             <div class="w100 body-content">
-                <asp:UpdatePanel runat="server" >
+                <asp:UpdatePanel runat="server">
                     <ContentTemplate>
-                        <div class="container">
+                        <div class="container errorboxCont animated animated-fast fadeIn">
                             <div runat="server" id="divError" class="divError"></div>
                         </div>
                     </ContentTemplate> 
@@ -378,6 +378,25 @@
 
     <link href="/Scripts/tiny-date-picker.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.css" />
+
+    <script>
+        function moveErrorBox() {
+            var eb = x0(".errorboxCont");
+            var pc = x0(".container.page_main");
+            var pwt = x0(".page_top_wTabs");
+            if (eb && pc && pwt) {
+                pc.parentNode.insertBefore(eb, pc);
+            }
+        }
+            moveErrorBox();
+
+        var prm = Sys.WebForms.PageRequestManager.getInstance();
+        prm.add_endRequest(EndRequest);
+
+        function EndRequest(sender, args) {
+            moveErrorBox();
+        }
+    </script>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
     <script src="/Scripts/overlaybox.js"></script>

@@ -104,6 +104,15 @@ Partial Public Class Settings
     Protected WithEvents txtPassConfirm As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''oldPINF control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents oldPINF As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''txtPinOld control.
     '''</summary>
     '''<remarks>
@@ -129,6 +138,15 @@ Partial Public Class Settings
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtPinConfirm As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''butPin control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents butPin As Global.System.Web.UI.HtmlControls.HtmlInputButton
     
     '''<summary>
     '''txtFirst control.
