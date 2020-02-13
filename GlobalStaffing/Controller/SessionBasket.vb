@@ -2020,7 +2020,7 @@ Public Class SessionBasket
         End Select
     End Function
 
-    Public Shared Function IsAuthonticated(Request As HttpRequest, Response As HttpResponse) As Boolean
+    Public Shared Function IsAuthenticated(Request As HttpRequest, Response As HttpResponse) As Boolean
         If SessionBasket.CurrentVisitor.User.SecurityType = "none" Then
             Return True
         End If
