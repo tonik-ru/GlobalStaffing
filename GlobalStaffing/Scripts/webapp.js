@@ -1,4 +1,8 @@
-﻿
+﻿Math.fixRounding = function fixRounding(value, precision) {
+    var power = Math.pow(10, precision || 0);
+    return Math.round(value * power) / power;
+}
+
 function postAjax(url, data, success, error) {
     var params = typeof data == 'string' ? data : Object.keys(data).map(
         function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]) }
@@ -866,7 +870,7 @@ function traInvoiceAmountCalc(x) {
                 var minFee = parseFloat(document.getElementById("hMinFee").value) || 0;
                 var exFeeValue = Math.floor((parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee) / 100;
                 //exFeeValue = Math.round(exFeeValue * 100) / 100;
-                exFeeValue = Math.floor(exFeeValue * 100) / 100;
+                exFeeValue = Math.floor(Math.fixRounding(exFeeValue * 100,2)) / 100;
 
                 if (exFeeValue + netFee < minFee) {//anton needs for fees
                     netFee = minFee; //netFee + minFee - exFeeValue;
@@ -926,7 +930,7 @@ function traInvoiceAmountCalc(x) {
             var minFee = parseFloat(document.getElementById("hMinFee").value) || 0; 
             var exFeeValue = Math.floor((parseFloat(subTotal) + parseFloat(tax) + parseFloat(shipping) - parseFloat(discount)) * exFee) / 100;
             //exFeeValue = Math.round(exFeeValue * 100) / 100;
-            exFeeValue = Math.floor(exFeeValue * 100) / 100;
+            exFeeValue = Math.floor(Math.fixRounding(exFeeValue * 100,2)) / 100;
 
             if (exFeeValue + netFee < minFee) { //anton needs for fees
                 netFee = minFee;//netFee + minFee - exFeeValue;

@@ -2003,11 +2003,18 @@ Public Class SessionBasket
 
                 Dim withdrawBankID As String = If(CType(Profile.withdrawExchangeID, GlobalStaffing.ExchangeService.Exchange) = GlobalStaffing.ExchangeService.Exchange.BitPay, "", Profile.withdrawBankID)
                 Dim bankInfo As ExchangeService.ExchangeAccountAuth = Nothing
-                If WithdrawToBank AndAlso Not String.IsNullOrEmpty(Profile.withdrawApiKey) Then
-                    'bankInfo = New ExchangeService.ExchangeAccountAuth With {
-                    '    .ApiKey = Profile.withdrawApiKey,
-                    '    .ApiSecret = Profile.withdrawSecretKey
-                    '}
+                If Not String.IsNullOrEmpty(Profile.withdrawApiKey) Then
+                    Dim exchangeID As Integer = 1 'Binance
+
+                    bankInfo = New ExchangeService.ExchangeAccountAuth With {
+                        .Exchange = Profile.withdrawExchangeID,
+                        .Proxy = New ExchangeService.ProxyAccount() With {.RawData = Profile.withdrawProxy},
+                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                        .Credentials = New ExchangeService.ExchangeApi With {
+                             .ApiKey = Profile.withdrawApiKey,
+                            .ApiSecret = Profile.withdrawSecretKey
+                            }
+                    }
                 End If
 
                 Dim BankPaymentMethodInfo As ExchangeService.BankPaymentMethodInfo = Nothing

@@ -325,163 +325,173 @@ Public Class Transactions
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
 
-
-                html.Append(
-                    "    <Table Class=""cell-valignMiddle"">" &
-                    "        <thead>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Invoice</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">PO</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Recipient</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Status</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Sent</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Received</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Fees</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Coin</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Balance</th>" &
-                    "            <th Class=""text-center d-none d-lg-table-cell"">Note</th>" &
-                    "            <th Class=""action""></th>" &
-                    "        </thead>" &
-                    "        <tbody>")
-
-
-                For Each R As DataRow In DT.Rows
-                    Dim status As String
-
-                    Dim inputNeeded As Boolean = False
-                    Dim inputResetNeeded As Boolean = False
-
-                    If Common.ConvertInteger(R("confirmStatus")) <> 3 Then 'not cancelled
-                        inputNeeded = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
-                        inputResetNeeded = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString <> "" AndAlso R("lastError").ToString <> ""
-                    End If
-
-                    If CDate(R("createDate")) > Now Then
-                        status = "Scheduled in " & Common.DateText(CDate(R("createDate")), 2)
-                        inputNeeded = True
-                    ElseIf inputNeeded Then
-                        status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & "," & R("exchangeTicketID") & ")' style=""display:block;"">Enter Bitpay URL</a>"
-                    ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 OrElse Common.ConvertInteger(R("confirmStatus")) = 5) AndAlso R("exchangeState").ToString <> "" Then 'processing
-                        status = SessionBasket.ProcessingState(Val(R("exchangeState").ToString))
-                    Else
-                        status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value
-                    End If
-                    If inputNeeded OrElse inputResetNeeded Then
-                        status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("exchangeTicketID") & ")' style=""display:block;"">Cancel Invoice</a>"
-                    End If
-                    If inputResetNeeded Then '
-                        status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusReset(" & R("id") & ")' style=""display:block;"">Reset Invoice</a>"
-                    End If
-                    If R("lastError").ToString <> "" Then
-                        status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
-                    End If
+                If DT.Rows.Count = 0 Then
+                    html.Append(
+                        "    <Table Class=""cell-valignMiddle"">
+                                <thead>
+                                <tbody>
+                                    <th>No records were found</th>
+                                </tbody>
+                            </table>")
+                Else
+                    html.Append(
+                        "    <Table Class=""cell-valignMiddle"">" &
+                        "        <thead>" &
+                        "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">Invoice</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">PO</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">Recipient</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">Status</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">Sent</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">Received</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">Fees</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">Coin</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">Balance</th>" &
+                        "            <th Class=""text-center d-none d-lg-table-cell"">Note</th>" &
+                        "            <th Class=""action""></th>" &
+                        "        </thead>" &
+                        "        <tbody>")
 
 
-                    If Common.ConvertInteger(R("confirmStatus")) = 2 Then 'complete
-                        If R("publicInvoiceStatus").ToString = "error" OrElse R("salesInvoiceStatus").ToString = "error" OrElse R("privateInvoiceStatus").ToString = "error" Then
-                            status &= "<span class='gridErrorSymb' data-tooltip='QBO Sync Error'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
-                        ElseIf R("withdrawBankName").ToString <> "" AndAlso R("type") <> 8 Then
-                            status &= "<span class='icon-exclamation-triangle' style='height:13px' data-tooltip='" & R("withdrawBankName").ToString & "'><svg class='icon-exclamation-triangle' style='height:13px' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span>"
-                        ElseIf R("profileType") = 4 Then 'wallet / bitpay
-                            If R("exchangeData").ToString <> "" Then
-                                status &= "<a href='javascript:void(0)' class='copyClipSmall' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg>Card To Clipoard</a>"
+                    For Each R As DataRow In DT.Rows
+                        Dim status As String
+
+                        Dim inputNeeded As Boolean = False
+                        Dim inputResetNeeded As Boolean = False
+
+                        If Common.ConvertInteger(R("confirmStatus")) <> 3 Then 'not cancelled
+                            inputNeeded = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
+                            inputResetNeeded = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString <> "" AndAlso R("lastError").ToString <> ""
+                        End If
+
+                        If CDate(R("createDate")) > Now Then
+                            status = "Scheduled in " & Common.DateText(CDate(R("createDate")), 2)
+                            inputNeeded = True
+                        ElseIf inputNeeded Then
+                            status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & "," & R("exchangeTicketID") & ")' style=""display:block;"">Enter Bitpay URL</a>"
+                        ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 OrElse Common.ConvertInteger(R("confirmStatus")) = 5) AndAlso R("exchangeState").ToString <> "" Then 'processing
+                            status = SessionBasket.ProcessingState(Val(R("exchangeState").ToString))
+                        Else
+                            status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value
+                        End If
+                        If inputNeeded OrElse inputResetNeeded Then
+                            status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("exchangeTicketID") & ")' style=""display:block;"">Cancel Invoice</a>"
+                        End If
+                        If inputResetNeeded Then '
+                            status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusReset(" & R("id") & ")' style=""display:block;"">Reset Invoice</a>"
+                        End If
+                        If R("lastError").ToString <> "" Then
+                            status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
+                        End If
+
+
+                        If Common.ConvertInteger(R("confirmStatus")) = 2 Then 'complete
+                            If R("publicInvoiceStatus").ToString = "error" OrElse R("salesInvoiceStatus").ToString = "error" OrElse R("privateInvoiceStatus").ToString = "error" Then
+                                status &= "<span class='gridErrorSymb' data-tooltip='QBO Sync Error'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
+                            ElseIf R("withdrawBankName").ToString <> "" AndAlso R("type") <> 8 Then
+                                status &= "<span class='icon-exclamation-triangle' style='height:13px' data-tooltip='" & R("withdrawBankName").ToString & "'><svg class='icon-exclamation-triangle' style='height:13px' ><use xlink:href='/content/icons/icons.svg#icon-usd'></use></svg></span>"
+                            ElseIf R("profileType") = 4 Then 'wallet / bitpay
+                                If R("exchangeData").ToString <> "" Then
+                                    status &= "<a href='javascript:void(0)' class='copyClipSmall' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg>Card To Clipoard</a>"
+                                End If
                             End If
                         End If
-                    End If
 
-                    Dim ExchangeID As ExchangeService.Exchange = Common.ConvertInteger(R("withdrawExchangeID"))
-                    Dim openSendWyre As String = ""
+                        Dim ExchangeID As ExchangeService.Exchange = Common.ConvertInteger(R("withdrawExchangeID"))
+                        Dim openSendWyre As String = ""
 
-                    If inputNeeded = False AndAlso Val(R("timeToComplete").ToString) > 0 Then
-                        Select Case Common.ConvertInteger(R("confirmStatus"))
-                            Case 2, 3  'cancelled complete
-                            Case Else
-                                If Val(R("exchangeState").ToString) = GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated Then
-                                    Dim span As New TimeSpan(Now.Ticks)
-                                    span = span.Subtract(New TimeSpan(CDate(R("createDate")).Ticks))
-                                    If span.TotalDays >= 1 Then
-                                        status &= "<br/>Started:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hr ago"
-                                    ElseIf span.TotalHours >= 1 Then
-                                        status &= "<br/>Started:" & Math.Floor(span.TotalHours) & " hr " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " min ago"
-                                    ElseIf span.TotalMinutes >= 0 Then
-                                        status &= "<br/>Started:" & Math.Floor(span.TotalMinutes) & " min"
+                        If inputNeeded = False AndAlso Val(R("timeToComplete").ToString) > 0 Then
+                            Select Case Common.ConvertInteger(R("confirmStatus"))
+                                Case 2, 3  'cancelled complete
+                                Case Else
+                                    If Val(R("exchangeState").ToString) = GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated Then
+                                        Dim span As New TimeSpan(Now.Ticks)
+                                        span = span.Subtract(New TimeSpan(CDate(R("createDate")).Ticks))
+                                        If span.TotalDays >= 1 Then
+                                            status &= "<br/>Started:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hr ago"
+                                        ElseIf span.TotalHours >= 1 Then
+                                            status &= "<br/>Started:" & Math.Floor(span.TotalHours) & " hr " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " min ago"
+                                        ElseIf span.TotalMinutes >= 0 Then
+                                            status &= "<br/>Started:" & Math.Floor(span.TotalMinutes) & " min"
+                                        Else
+                                            status &= "<br/>Just started"
+                                        End If
                                     Else
-                                        status &= "<br/>Just started"
+                                        Dim span As New TimeSpan(CLng(R("timeToComplete").ToString))
+                                        Dim d As DateTime = CDate(R("createDate")).Add(span)
+                                        span = d.Subtract(Now)
+                                        If span.TotalDays >= 1 Then
+                                            status &= "<br/>ETA:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hours"
+                                        ElseIf span.TotalHours >= 1 Then
+                                            status &= "<br/>ETA:" & Math.Floor(span.TotalHours) & " hours " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " minutes"
+                                        ElseIf span.TotalMinutes >= 0 Then
+                                            status &= "<br/>ETA:" & Math.Floor(span.TotalMinutes) & " minutes"
+                                        Else
+                                            status &= "<br/>ETA: EXPIRED"
+                                        End If
                                     End If
-                                Else
-                                    Dim span As New TimeSpan(CLng(R("timeToComplete").ToString))
-                                    Dim d As DateTime = CDate(R("createDate")).Add(span)
-                                    span = d.Subtract(Now)
-                                    If span.TotalDays >= 1 Then
-                                        status &= "<br/>ETA:" & Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hours"
-                                    ElseIf span.TotalHours >= 1 Then
-                                        status &= "<br/>ETA:" & Math.Floor(span.TotalHours) & " hours " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " minutes"
-                                    ElseIf span.TotalMinutes >= 0 Then
-                                        status &= "<br/>ETA:" & Math.Floor(span.TotalMinutes) & " minutes"
-                                    Else
-                                        status &= "<br/>ETA: EXPIRED"
+
+                                    If (ExchangeID = ExchangeService.Exchange.SendWyre OrElse ExchangeID = ExchangeService.Exchange.SendWyreExternal) Then
+                                        openSendWyre = R("exchangeTicketID").ToString
                                     End If
-                                End If
+                            End Select
+                        End If
 
-                                If (ExchangeID = ExchangeService.Exchange.SendWyre OrElse ExchangeID = ExchangeService.Exchange.SendWyreExternal) Then
-                                    openSendWyre = R("exchangeTicketID").ToString
-                                End If
-                        End Select
-                    End If
+                        Dim type As String = SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value
+                        If R("Type") <> 9 AndAlso R("toWallet").ToString <> "" AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False Then
+                            type &= "<br/>( " & Right(R("toWallet"), 4) & " )"
+                        End If
 
-                    Dim type As String = SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value
-                    If R("Type") <> 9 AndAlso R("toWallet").ToString <> "" AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False Then
-                        type &= "<br/>( " & Right(R("toWallet"), 4) & " )"
-                    End If
-
-                    Dim HasPublicInvoice As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice
-                    html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
-                    "                <td>" & CDate(R("createDate")).ToShortDateString & "<br/>" & CDate(R("createDate")).ToShortTimeString & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & type & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("invoice").ToString & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("PO").ToString & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & status & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("subTotal").ToString)) & "</td>" &
-                    "                <td Class=""d-none d-lg-table-cell nowrap"">T: " & FormatCurrency(Val(R("networkFee").ToString)) & "<br/>E: " & FormatCurrency(Math.Floor(Val(R("exchangeFee").ToString) / 100 * Val(R("subTotal").ToString) * 100) / 100) & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & Math.Floor(Val(R("toAmount").ToString) * 10000) / 10000 & " " & R("toCoinCode").ToString & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell tdTransBalance"">" & FormatCurrency(Val(R("runningBalance").ToString)) & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell tdTransNote"">" & R("notes").ToString & "</td>" &
-                    "                <td Class=""action"">" &
-                    "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                        Dim HasPublicInvoice As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice
+                        html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
+                        "                <td>" & CDate(R("createDate")).ToShortDateString & "<br/>" & CDate(R("createDate")).ToShortTimeString & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell"">" & type & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell"">" & R("invoice").ToString & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell"">" & R("PO").ToString & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell"">" & status & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("fromAmountFiat").ToString)) & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & FormatCurrency(Val(R("subTotal").ToString)) & "</td>" &
+                        "                <td Class=""d-none d-lg-table-cell nowrap"">T: " & FormatCurrency(Val(R("networkFee").ToString)) & "<br/>E: " & FormatCurrency(Math.Floor(Val(R("exchangeFee").ToString) / 100 * Val(R("subTotal").ToString) * 100) / 100) & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell nowrap"">" & Math.Floor(Val(R("toAmount").ToString) * 10000) / 10000 & " " & R("toCoinCode").ToString & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell tdTransBalance"">" & FormatCurrency(Val(R("runningBalance").ToString)) & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell tdTransNote"">" & R("notes").ToString & "</td>" &
+                        "                <td Class=""action"">" &
+                        "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                             <div class='gs_cmw animated fadeIn animated-fast'>
                                                 <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                                 <a href = ""javascript:void(0)"" class='gs_cm_item' onclick='editNote(""" & R("notes").ToString.Replace("'", "\'").Replace("""", "\""") & """, " & R("ID") & ", this)'>Edit Note</a>" &
-                    If(U.AllowInvoices, "<hr/><a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(1," & Val(R("externalPrivateInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Receipt" & If(HasPublicInvoice, " (private)", "") & "</a>", "") &
-                    If(U.AllowInvoices AndAlso HasPublicInvoice, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(2," & Val(R("externalPublicInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Receipt" & If(HasPublicInvoice, " (public)", "") & "</a>", "") &
-                    If(U.AllowInvoices AndAlso HasPublicInvoice, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(3," & Val(R("externalSalesInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Sales Invoice</a>", "") &
-                    If(U.AllowInternalInvoices, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(4," & Val(R("internalInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Internal Invoice</a>", "") &
-                    "                            <hr/>" &
-                    If(R("txID").ToString <> "", "<a class='gs_cm_item' href = """ & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/tx/", "https://etherscan.io/tx/") & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
-                    "                            <a class='gs_cm_item' href = 'https://etherscan.io/address/" & R("fromWallet") & "' target='_blank'>Source Wallet</a>" &
-                    If((R("toCoinCode").ToString = "BTC" OrElse R("toCoinCode").ToString = "ETH") AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False, " <a class='gs_cm_item' href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>", "") &
-                    If(openSendWyre <> "", "     <a class='gs_cm_item' href = ""javascript:void(0)"" onclick='transferStatus(""" & openSendWyre & """, " & R("ID") & ", this)'>SendWyre Status</a>", "") &
-                    "                            <hr/>" &
-                    If(R("exchangeTicketID").ToString <> "", "<a class='gs_cm_item'>Exchange ID: " & R("exchangeTicketID") & "</a>", "") &
-                    If(R("createByName").ToString <> "", "<a class='gs_cm_item'>Created by: " & R("createByName").ToString & "</a>", "") &
-                    "                       </div>
+                        If(U.AllowInvoices, "<hr/><a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(1," & Val(R("externalPrivateInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Receipt" & If(HasPublicInvoice, " (private)", "") & "</a>", "") &
+                        If(U.AllowInvoices AndAlso HasPublicInvoice, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(2," & Val(R("externalPublicInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Receipt" & If(HasPublicInvoice, " (public)", "") & "</a>", "") &
+                        If(U.AllowInvoices AndAlso HasPublicInvoice, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(3," & Val(R("externalSalesInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Sales Invoice</a>", "") &
+                        If(U.AllowInternalInvoices, "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(4," & Val(R("internalInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Internal Invoice</a>", "") &
+                        "                            <hr/>" &
+                        If(R("txID").ToString <> "", "<a class='gs_cm_item' href = """ & If(R("toCoinCode").ToString = "BTC", "https://www.blockchain.com/btc/tx/", "https://etherscan.io/tx/") & R("txID").ToString & """ target=""_blank"">Transaction Details</a>", "") &
+                        "                            <a class='gs_cm_item' href = 'https://etherscan.io/address/" & R("fromWallet") & "' target='_blank'>Source Wallet</a>" &
+                        If((R("toCoinCode").ToString = "BTC" OrElse R("toCoinCode").ToString = "ETH") AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False, " <a class='gs_cm_item' href = '" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("toWallet") & "' target='_blank'>Destination Wallet</a>", "") &
+                        If(openSendWyre <> "", "     <a class='gs_cm_item' href = ""javascript:void(0)"" onclick='transferStatus(""" & openSendWyre & """, " & R("ID") & ", this)'>SendWyre Status</a>", "") &
+                        "                            <hr/>" &
+                        If(R("exchangeTicketID").ToString <> "", "<a class='gs_cm_item'>Exchange ID: " & R("exchangeTicketID") & "</a>", "") &
+                        If(R("createByName").ToString <> "", "<a class='gs_cm_item'>Created by: " & R("createByName").ToString & "</a>", "") &
+                        "                       </div>
                                          </div>" &
-                    "                </td>" &
-                    "           </tr>")
+                        "                </td>" &
+                        "           </tr>")
 
-                    totalTransactions += 1
-                    If R("Type") = 1 Then
-                        totalMoney += If(R.IsNull("toAmountFiat"), 0D, R("toAmountFiat"))
-                    Else
-                        totalMoney2 += If(R.IsNull("toAmountFiat"), 0D, R("toAmountFiat"))
-                    End If
-                Next
+                        totalTransactions += 1
+                        If R("Type") = 1 Then
+                            totalMoney += If(R.IsNull("toAmountFiat"), 0D, R("toAmountFiat"))
+                        Else
+                            totalMoney2 += If(R.IsNull("toAmountFiat"), 0D, R("toAmountFiat"))
+                        End If
+                    Next
 
-                html.Append(
-                      "        </tbody>" &
-                      "    </table>")
+                    html.Append(
+                          "        </tbody>" &
+                          "    </table>")
+                End If
+
 
 
                 Return "<div Class='grid_regular borderRadius shadow-normal'>" &
@@ -509,7 +519,16 @@ Public Class Transactions
         Dim res As PlaidApiClient.Models.ListTransactionsResponse = client.ListTransactions(Plaid.accessToken, fromDate, toDate)
 
         Dim html As New StringBuilder
-        html.Append(
+        If res.Transactions.Count = 0 Then
+            html.Append(
+                        "    <Table Class=""cell-valignMiddle"">
+                                <thead>
+                                <tbody>
+                                    <th>No records were found</th>
+                                </tbody>
+                            </table>")
+        Else
+            html.Append(
                     "    <Table Class=""cell-valignMiddle"">" &
                     "        <thead>" &
                     "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
@@ -519,20 +538,21 @@ Public Class Transactions
                     "        </thead>" &
                     "        <tbody>")
 
-        For Each x As PlaidApiClient.Models.Transaction In res.Transactions
-            Dim dt As DateTime = x.Date
-            Dim type As String = If(Val(x.Amount) > 0, "Debit", "Credit")
-            html.Append("<tr Class=""gridRow"">" &
+            For Each x As PlaidApiClient.Models.Transaction In res.Transactions
+                Dim dt As DateTime = x.Date
+                Dim type As String = If(Val(x.Amount) > 0, "Debit", "Credit")
+                html.Append("<tr Class=""gridRow"">" &
                     "                <td>" & dt.ToShortDateString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & type & "</td>" &
                     "                <td Class=""d-none d-lg-table-cell"">" & x.Name & "<br/><span class='muted'>" & Join(x.Category.ToArray, " / ") & "</span></td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Math.Abs(Val(x.Amount))) & "</td>" &
                     "           </tr>")
-        Next
+            Next
 
-        html.Append(
+            html.Append(
          "        </tbody>" &
          "    </table>")
+        End If
 
         Return "<div Class='grid_regular borderRadius shadow-normal'>" &
             html.ToString &
@@ -557,7 +577,17 @@ Public Class Transactions
                                                                         .EndDate = toDate})
 
         Dim html As New StringBuilder
-        html.Append(
+
+        If res.Data.TransactionList.Count = 0 Then
+            html.Append(
+                        "    <Table Class=""cell-valignMiddle"">
+                                <thead>
+                                <tbody>
+                                    <th>No records were found</th>
+                                </tbody>
+                            </table>")
+        Else
+            html.Append(
                     "    <Table Class=""cell-valignMiddle"">" &
                     "        <thead>" &
                     "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
@@ -569,10 +599,10 @@ Public Class Transactions
                     "        </thead>" &
                     "        <tbody>")
 
-        For Each x As GlobalStaffing.ExchangeService.TransactionInfo1 In res.Data.TransactionList
-            Dim dt As DateTime = x.Timestamp.DateTime.AddHours(3)
-            Dim type As String = If(Val(x.Amount) < 0, "Debit", "Credit")
-            html.Append("<tr Class=""gridRow"">" &
+            For Each x As GlobalStaffing.ExchangeService.TransactionInfo1 In res.Data.TransactionList
+                Dim dt As DateTime = x.Timestamp.DateTime.AddHours(3)
+                Dim type As String = If(Val(x.Amount) < 0, "Debit", "Credit")
+                html.Append("<tr Class=""gridRow"">" &
                     "                <td>" & dt.ToShortDateString & "<br/>" & dt.ToShortTimeString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & type & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & x.Status & "</td>" &
@@ -580,10 +610,11 @@ Public Class Transactions
                     "                <td Class=""d-none d-lg-table-cell"">" & x.Merchant.Name & "<br/><span class='muted'>" & x.Merchant.City & " " & x.Merchant.State & "</span></td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Math.Abs(Val(x.Amount))) & "</td>" &
                     "           </tr>")
-        Next
-        html.Append(
+            Next
+            html.Append(
              "        </tbody>" &
              "    </table>")
+        End If
 
         Return "<div Class='grid_regular borderRadius shadow-normal'>" &
             html.ToString &

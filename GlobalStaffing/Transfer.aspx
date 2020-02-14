@@ -443,6 +443,7 @@
 
         function getWalletAddress() {
             content = "<div class='editModuleBody'>" +
+                  "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
                   "<form name='frmWallet' id='frmWallet'>" +
                   "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Destination Address:</label><div class='col-sm-8'><input type='text' id='txtWallet' name='txtWallet' class='form-control' placeholder='Wallet Address' value=''/></div></div>" +
                     "</form>" +
