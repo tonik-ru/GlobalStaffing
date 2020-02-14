@@ -122,7 +122,7 @@ Public Class BalanceTrackingHandler
                         GlobalStaffing.SessionBasket.ResetAvailableFunds("plaid" & W.plaidID.ToString, W.CoinCode)
                     End If
                 End If
-                IO.File.AppendAllText("c:\log\plaidHit.txt", Now & " - balanceTracker - " & CustomerID & ": " & W.name)
+                IO.File.AppendAllText("c:\log\plaidHit.txt", Now & " - balanceTracker - " & CustomerID & ": " & W.name & vbCrLf)
             End If
         Catch ex As Exception
             errText = ex.ToString()

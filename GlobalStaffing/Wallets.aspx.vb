@@ -374,14 +374,14 @@ Public Class Wallets
             End If
         End If
 
-        If W.Type = eAccountType.Bank OrElse W.Type = eAccountType.Exchange Then
-            wIconClass = "bank"
-            If W.Type = eAccountType.Exchange Then
-                wIconClass = "connector"
-            End If
+        If W.Type = eAccountType.Exchange Then
+            wIconClass = "connector"
             activityURL = ""
+        ElseIf W.Type = eAccountType.Bank Then
+            wIconClass = "bank"
+            activityURL = "/Transactions?aid=" & W.ID
         ElseIf W.Type = eAccountType.DebitCard Then
-            activityURL = "#' onclick='showDebitCardActivity(this," & W.ID & ");"
+            activityURL = "/Transactions?aid=" & W.ID
         ElseIf W.PrivateKeyID <> "" Then
             activityURL = "/Transactions?w=" & W.Address
         Else

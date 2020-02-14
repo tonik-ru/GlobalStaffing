@@ -227,7 +227,7 @@ Public Class DepositScheduleHandler
                     'accounts = Await client.ListAccountsAsync(S.fromPlaid.accessToken).ConfigureAwait(False)
                     accounts = client.GetBalances(S.fromPlaid.accessToken)
                     AccountsCache(S.fromPlaid.accessToken) = accounts
-                    IO.File.AppendAllText("c:\log\plaidHit.txt", Now & " - depositSchedule - " & CustomerID & ": " & S.ID)
+                    IO.File.AppendAllText("c:\log\plaidHit.txt", Now & " - depositSchedule - " & CustomerID & ": " & S.ID & vbCrLf)
                 End If
                 If accounts IsNot Nothing Then
                     Dim match = System.Text.RegularExpressions.Regex.Match(S.fromApp.bankName, "^(.*)(?'mask'\d\d\d\d)$")

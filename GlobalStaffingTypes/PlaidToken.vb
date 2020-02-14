@@ -8,7 +8,9 @@
         accessToken = GlobalStaffing.Common.ConvertString(R("accessToken"))
         deleteDate = GlobalStaffing.Common.ConvertDate(R("deleteDate"))
 
-        Accounts = List.Where(Function(x) x.tokenID = ID)
+        If List IsNot Nothing Then
+            Accounts = List.Where(Function(x) x.tokenID = ID)
+        End If
     End Sub
     Public Property ID As Integer
     'Public Property sendWyreID As Integer

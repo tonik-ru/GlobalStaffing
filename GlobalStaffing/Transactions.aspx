@@ -9,6 +9,7 @@
         
         <asp:HiddenField ID="hTabActive" runat="server" />
         <asp:HiddenField ID="hWallet" runat="server" ClientIDMode="Static" />
+        <asp:HiddenField ID="hAccount" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="hAction" runat="server" EnableViewState="False" />
         <asp:HiddenField ID="hActionValue" runat="server" EnableViewState="False" />
         

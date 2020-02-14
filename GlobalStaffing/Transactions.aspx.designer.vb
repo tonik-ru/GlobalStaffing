@@ -41,6 +41,15 @@ Partial Public Class Transactions
     Protected WithEvents hWallet As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''hAccount control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hAccount As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''hAction control.
     '''</summary>
     '''<remarks>

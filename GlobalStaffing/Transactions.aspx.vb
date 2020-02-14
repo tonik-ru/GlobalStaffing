@@ -70,6 +70,7 @@ Public Class Transactions
 
                 hTabActive.Value = "Debit"
                 hWallet.Value = targetWalletAddress
+                hAccount.Value = Request.Params("aid")
             End If
 
             hAction.Value = ""
@@ -246,7 +247,6 @@ Public Class Transactions
         End Select
         html.Append("<div class='trans_resLine right'><a href=""javascript:void(download('" & Request.Params("type") & "'))"" class='btn btn-secondary btn-sm black wire downloadCSV'>Download</a></div>")
         html.AppendLine("</div>")
-
 
         Select Case Request.Params("type")
             Case 1 'schedule
@@ -492,6 +492,103 @@ Public Class Transactions
         End Select
     End Function
 
+    Function BankTransaction(account As Account) As String
+        Dim fromDate As DateTime
+        Dim toDate As DateTime
+        If DateTime.TryParse(Request.Params(FindKey("txtFromDate")), fromDate) = False Then
+            fromDate = Today.AddMonths(-1)
+        End If
+        If DateTime.TryParse(Request.Params(FindKey("txtToDate")), toDate) = False Then
+            toDate = Today
+        End If
+
+        Dim app As CustomerApp = SessionBasket.Apps.Select("id = " & account.AppID).Select(Function(x) New CustomerApp(x))(0)
+        Dim Plaid As PlaidToken = SessionBasket.Plaids.Tables(0).Select("id = " & app.plaidID).Select(Function(x) New PlaidToken(x, Nothing))(0)
+
+        Dim client As New PlaidApiClient.ApiClient(GlobalStaffing.PlaidTokenController.PlaidEnv, GlobalStaffing.PlaidTokenController.client_id, GlobalStaffing.PlaidTokenController.Secret, GlobalStaffing.PlaidTokenController.PLAID_PUBLIC_KEY)
+        Dim res As PlaidApiClient.Models.ListTransactionsResponse = client.ListTransactions(Plaid.accessToken, fromDate, toDate)
+
+        Dim html As New StringBuilder
+        html.Append(
+                    "    <Table Class=""cell-valignMiddle"">" &
+                    "        <thead>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
+                    "            <th Class=""d-none d-lg-table-cell"">Description</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Amount</th>" &
+                    "        </thead>" &
+                    "        <tbody>")
+
+        For Each x As PlaidApiClient.Models.Transaction In res.Transactions
+            Dim dt As DateTime = x.Date
+            Dim type As String = If(Val(x.Amount) > 0, "Debit", "Credit")
+            html.Append("<tr Class=""gridRow"">" &
+                    "                <td>" & dt.ToShortDateString & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & type & "</td>" &
+                    "                <td Class=""d-none d-lg-table-cell"">" & x.Name & "<br/><span class='muted'>" & Join(x.Category.ToArray, " / ") & "</span></td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Math.Abs(Val(x.Amount))) & "</td>" &
+                    "           </tr>")
+        Next
+
+        html.Append(
+         "        </tbody>" &
+         "    </table>")
+
+        Return "<div Class='grid_regular borderRadius shadow-normal'>" &
+            html.ToString &
+            "</div>"
+    End Function
+    Function DebitCardTransaction(account As Account) As String
+        Dim fromDate As DateTime
+        Dim toDate As DateTime
+        If DateTime.TryParse(Request.Params(FindKey("txtFromDate")), fromDate) = False Then
+            fromDate = Today.AddMonths(-1)
+        End If
+        If DateTime.TryParse(Request.Params(FindKey("txtToDate")), toDate) = False Then
+            toDate = Today
+        End If
+
+        Dim app As CustomerApp = SessionBasket.Apps.Select("id = " & account.AppID).Select(Function(x) New CustomerApp(x))(0)
+        Dim ec As New GlobalStaffing.ExchangeService.TokensExchangeServiceClient()
+        Dim res As GlobalStaffing.ExchangeService.GetTransactionHistoryResponse = ec.GetBitPayCardTransactionHistory(New GlobalStaffing.ExchangeService.GetBitPayCardTransactionHistoryRequest _
+                                                                With {.Id = app.cardExternalID,
+                                                                        .RawData = app.apiKey,
+                                                                        .StartDate = fromDate,
+                                                                        .EndDate = toDate})
+
+        Dim html As New StringBuilder
+        html.Append(
+                    "    <Table Class=""cell-valignMiddle"">" &
+                    "        <thead>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Type</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Status</th>" &
+                    "            <th Class=""d-none d-lg-table-cell"">Description</th>" &
+                    "            <th Class=""d-none d-lg-table-cell"">Marchant</th>" &
+                    "            <th Class=""d-none d-lg-table-cell"">Amount</th>" &
+                    "        </thead>" &
+                    "        <tbody>")
+
+        For Each x As GlobalStaffing.ExchangeService.TransactionInfo1 In res.Data.TransactionList
+            Dim dt As DateTime = x.Timestamp.DateTime.AddHours(3)
+            Dim type As String = If(Val(x.Amount) < 0, "Debit", "Credit")
+            html.Append("<tr Class=""gridRow"">" &
+                    "                <td>" & dt.ToShortDateString & "<br/>" & dt.ToShortTimeString & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & type & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & x.Status & "</td>" &
+                    "                <td Class=""d-none d-lg-table-cell"">" & x.Description(0) & "</td>" &
+                    "                <td Class=""d-none d-lg-table-cell"">" & x.Merchant.Name & "<br/><span class='muted'>" & x.Merchant.City & " " & x.Merchant.State & "</span></td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Math.Abs(Val(x.Amount))) & "</td>" &
+                    "           </tr>")
+        Next
+        html.Append(
+             "        </tbody>" &
+             "    </table>")
+
+        Return "<div Class='grid_regular borderRadius shadow-normal'>" &
+            html.ToString &
+            "</div>"
+    End Function
 
     Private Function GetMissingTransactions() As String
         Dim fromDt As DateTime = Now.AddMonths(-1)
@@ -612,7 +709,25 @@ Public Class Transactions
 
                 Select Case Request.Params("action")
                     Case "search"
-                        Dim html As String = Search()
+                        Dim html As String = ""
+                        If Request.Params(FindKey("hAccount")) <> "" Then
+                            Dim account As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Request.Params(FindKey("hAccount")))
+                            If account.Type = eAccountType.DebitCard Then
+                                html = DebitCardTransaction(account)
+                            ElseIf account.Type = eAccountType.Bank Then
+                                Try
+                                    html = BankTransaction(account)
+                                Catch ex As Exception
+                                    If ex.ToString.Contains("PRODUCT_NOT_READY") Then
+                                        Master.ShowError("Connection with your bank being prepared.  Please try again in few min")
+                                    Else
+                                        Throw
+                                    End If
+                                End Try
+                            End If
+                        Else
+                            html = Search()
+                        End If
                         Controls.Clear()
                         Response.Clear()
                         Response.Write(html)
