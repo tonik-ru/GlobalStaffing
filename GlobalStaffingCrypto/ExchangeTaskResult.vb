@@ -5,7 +5,7 @@
     Public ReadOnly Property txID As String
         Get
             Dim ret = Withdrawals?.FirstOrDefault()?.TxId
-            If ret Is Nothing Then
+            If String.IsNullOrEmpty(ret) Then
                 ret = outTxID
             End If
             Return ret
@@ -16,7 +16,9 @@
     Public Property SentAmount As Decimal
     Public ReadOnly Property ExchangeAmount As Decimal
         Get
-            Return Withdrawals?.Sum(Function(x) x.Amount)
+            Dim ret = Withdrawals?.Sum(Function(x) x.Amount)
+            If ret Is Nothing OrElse Not ret.HasValue Then Return 0
+            Return ret
         End Get
     End Property
     Public Property LeftAmount As Decimal
