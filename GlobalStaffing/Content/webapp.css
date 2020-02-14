@@ -266,8 +266,11 @@ input.copied:focus { outline: none !important; }
 
 .container.page_main {margin-top:40px;}
 .pageWrap { height: 100%; width: 100%; min-height: 100vh; }
-body.altStyle .pageWrap { display: table; }
 body.notReady .container.errorboxCont { display: none; }
+
+/* altstyle */
+body.altStyle .pageWrap { display: table; min-height: 100vh; height: 100vh; }
+body.altStyle form { min-height:100vh; height:100vh;}
 
 /* context menu */
 .gsContextMenu { position: relative; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; background: #eaebec; }
@@ -881,9 +884,9 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .btn.signup_btn {  background: White !important; border-color: white !important; color: #214ee2 !important; box-shadow: 0 4px 7px -2px rgba(0, 0, 0, 0.09); margin-top: 15px; transform: translate(0,0);}
 .btn.login_btn:hover, .btn.signup_btn:hover { transform: translate(0,-4px); }
 
-.altStylePage_wrp .divError { display: table; width: 100%; max-width: 900px; margin: 0 auto; }
+.altStylePage_wrp .divError { display: table; width: 100%; max-width: 900px; margin: 0 auto; overflow: visible; word-break: break-all;}
 .altStylePage_wrp .divError.qrNotNeededError { max-width:500px;}
-.altStylePage_wrp.login .divError { display: table; width: 100%; max-width: 400px; margin: 0 auto; }
+.altStylePage_wrp.login .divError { display: table; width: 100%; max-width: 400px; margin: 0 auto;  }
 .altStylePage_wrp .divError > .alert { margin-bottom:20px; font-size:12px;}
 .altStylePage_wrp .divError > .alert:first-of-type { margin-top: 0; }
 
