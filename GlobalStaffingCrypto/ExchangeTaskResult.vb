@@ -4,7 +4,11 @@
     Public Property PercentDone As Double
     Public ReadOnly Property txID As String
         Get
-            Return Withdrawals?.FirstOrDefault()?.TxId
+            Dim ret = Withdrawals?.FirstOrDefault()?.TxId
+            If ret Is Nothing Then
+                ret = outTxID
+            End If
+            Return ret
         End Get
     End Property
     Public Property outTxID As String
