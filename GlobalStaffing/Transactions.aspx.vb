@@ -541,11 +541,15 @@ Public Class Transactions
             For Each x As PlaidApiClient.Models.Transaction In res.Transactions
                 Dim dt As DateTime = x.Date
                 Dim type As String = If(Val(x.Amount) > 0, "Debit", "Credit")
+                Dim amount As String = FormatCurrency(Math.Abs(Val(x.Amount)))
+                If x.Amount < 0 Then
+                    amount = "<span class='text-primary'>" & amount & "</span>"
+                End If
                 html.Append("<tr Class=""gridRow"">" &
                     "                <td>" & dt.ToShortDateString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & type & "</td>" &
                     "                <td Class=""d-none d-lg-table-cell"">" & x.Name & "<br/><span class='muted'>" & Join(x.Category.ToArray, " / ") & "</span></td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Math.Abs(Val(x.Amount))) & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & amount & "</td>" &
                     "           </tr>")
             Next
 
@@ -602,13 +606,17 @@ Public Class Transactions
             For Each x As GlobalStaffing.ExchangeService.TransactionInfo1 In res.Data.TransactionList
                 Dim dt As DateTime = x.Timestamp.DateTime.AddHours(3)
                 Dim type As String = If(Val(x.Amount) < 0, "Debit", "Credit")
+                Dim amount As String = FormatCurrency(Math.Abs(Val(x.Amount)))
+                If x.Amount > 0 Then
+                    amount = "<span class='text-primary'>" & amount & "</span>"
+                End If
                 html.Append("<tr Class=""gridRow"">" &
                     "                <td>" & dt.ToShortDateString & "<br/>" & dt.ToShortTimeString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & type & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & x.Status & "</td>" &
                     "                <td Class=""d-none d-lg-table-cell"">" & x.Description(0) & "</td>" &
                     "                <td Class=""d-none d-lg-table-cell"">" & x.Merchant.Name & "<br/><span class='muted'>" & x.Merchant.City & " " & x.Merchant.State & "</span></td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(Math.Abs(Val(x.Amount))) & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"" style='font-weight:600'>" & amount & "</td>" &
                     "           </tr>")
             Next
             html.Append(

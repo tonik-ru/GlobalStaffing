@@ -251,7 +251,7 @@ Public Class Transfer
             If errors.Count = 0 Then
                 If T.Amount = 0 Then
                     errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount Is required"})
-                ElseIf T.Amount < 10 Then
+                ElseIf T.Amount < 11 Then
                     errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal Or greater than 10"})
                 End If
             End If
