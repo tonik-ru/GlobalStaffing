@@ -481,9 +481,11 @@
                             el.classList.remove("error");
                         });
 
+                        var hash = Date.now() + Math.random();
                         show2faPopup.setup({
                             type: "<%=securityType%>",
-                            script: "initiateTransfer(~token~)"
+                            script: "initiateTransfer(~token~)",
+                            hash: hash.toString()
                         });
                     },
                     error: function (data) {

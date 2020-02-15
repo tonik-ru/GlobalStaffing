@@ -37,10 +37,23 @@ function execute(event) {
     } else {
         // object parameters
         dataF = event.dataF;
-        dataP = event.dataP;
+        if (event.dataP != undefined) {
+            dataP = event.dataP;
+        } else {
+            dataP = "";
+            if (dataF.indexOf("(") > -1) {
+                //function('asdasd')
+                ndataF = dataF.split("(")[0];
+                ndataP = dataF.split("(")[1].split(")")[0];
+                dataF = ndataF;
+                dataP = ndataP;
+            }
+        }
     }
 
     var fnstring = dataF;
+    var fn = window[fnstring];
+
     var fnparams = "";
 
     if (Array.isArray(dataP)) {
@@ -61,16 +74,14 @@ function execute(event) {
         }
     }
 
-    // find object
-    var fn = window[fnstring];
-
     // is object a function?
     if (typeof fn === "function") fn.apply(null, fnparams);
 }
 
 function executePost(options) {
     const send = options.send || "";
-    const success = options.success || "";
+    const data = options.data || "";
+    const successful = options.success || "";
     var sendData = "";
     if (typeof send == "object") {
         var a = send[0];
@@ -96,21 +107,23 @@ function executePost(options) {
         $.ajax({
             type: "POST",
             url: sendData ,       //?action=getBitPayCode&key=" + encodeURIComponent(url),
-            data: "",
+            data: data,
             success: function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                if (typeof success == "object") {
-                    for (var i = 0; i < success.length; i++) {
-                        var a = success[i];
+                if (typeof successful == "object") {
+                    for (var i = 0; i < successful.length; i++) {
+                        var a = successful[i];
                         for (var key in a) {
                             var b = a[key];
-                            if (b.indexOf(",") > -1) {
-                                b = b.split(",");
-                            }
-                            b = b.map(string => string.trim());
-                            for (var i = 0; i < b.length; i++) {
-                                if (b[i] == "data") {
-                                    b[i] = data;
+                            if (b != "") {
+                                if (b.indexOf(",") > -1) {
+                                    b = b.split(",");
+                                }
+                                b = b.map(string => string.trim());
+                                for (var i = 0; i < b.length; i++) {
+                                    if (b[i] == "data") {
+                                        b[i] = data;
+                                    }
                                 }
                             }
                             execute({ dataF: key, dataP: b });
@@ -121,8 +134,7 @@ function executePost(options) {
             },
             error: function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                var errorData = JSON.parse(data.responseText);
-                ajaxErrorMulti(errorData, true);
+                ajaxErrorMulti(data, true);
             }
         });
     });
@@ -731,12 +743,29 @@ function ajaxErrorMulti(data, scroll) {
 
     if (errorBox) {
         var text = "";
-        for (let i = 0; i < errorData.length; i++) {
-            text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
-            var eID = errorData[i].ID;
-            if (eID != null && eID != "critical") {
-                document.getElementsByName(eID)[0].classList.add("error");
+        if (errorData.toString().indexOf("[") > -1 && errorData.length > 0 && errorData[0].ID != undefined) {
+            for (let i = 0; i < errorData.length; i++) {
+                text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+                var eID = errorData[i].ID;
+                if (eID != null && eID != "critical") {
+                    document.getElementsByName(eID)[0].classList.add("error");
+                }
             }
+        } else {
+            if (errorData.responseText != undefined && errorData.responseText.toString().indexOf("[") > -1) {
+                errorData = JSON.parse(errorData.responseText);
+                for (let i = 0; i < errorData.length; i++) {
+                    text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
+                    var eID = errorData[i].ID;
+                    if (eID != null && eID != "critical") {
+                        document.getElementsByName(eID)[0].classList.add("error");
+                    }
+                }
+            } else if (errorData.responseText != undefined && errorData.responseText.toString().indexOf("[") < 0) {
+                text = errorData.responseText.toString();
+            } else {
+                text = errorData.toString();
+            } 
         }
         errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + text + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
         if (isPopup) {
@@ -1680,7 +1709,7 @@ var show2faPopup = {
                 script: null,
                 hash: null,
                 data: null,
-                width: 350,
+                width: 400,
                 onOpen: null,
                 onClose: function (run) {
                     loading ? loading.classList.add("visible") : void 0;
@@ -1693,12 +1722,10 @@ var show2faPopup = {
             }, options);
 
             const type = set2fa.type || "";
-            //const script = set2fa.script || "";
-            //const hash = set2fa.hash || "";
 
             if (type != "none") {
                 var text = "<h2>Two-Factor Authentication</h2><p>Please enter your token key.</p>";
-                var form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token...' value='' autocomplete='off'/>";
+                var form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Token...' value='' autocomplete='off'/>";
 
                 /* hide overlaybox */
                 $(".OverlayBoxBG").addClass("d-none");
@@ -1706,21 +1733,21 @@ var show2faPopup = {
 
                 if (type == "password") {
                     text = "<h2>Password Required</h2><p>Please enter your password.</p>";
-                    form = "<input type='password' id='txtPass' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Password' value='' autocomplete='off'/>";
+                    form = "<input type='password' id='txtPass' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Password' value='' autocomplete='off'/>";
                 } else if (type == "pin") {
                     text = "<h2>Pin Required</h2><p>Please enter your PIN code.</p>";
-                    form = "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
+                    form = "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Pin Code' value='' autocomplete='off'/>";
                 } else if (type == "2fa-pin") {
                     text = "<h2>Authentication Needed</h2><p>Please enter your two-Factor authentication token and your PIN code.</p>";
-                    form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                        "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' placeholder='Pin Code' value='' autocomplete='off'/>";
+                    form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                        "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Pin Code' value='' autocomplete='off'/>";
                 }
 
                 content = "<div class='s2fa_content text-center'>" +
                     "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
                     "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />" +
                     text +
-                    "<form name='frm2fa' id='frm2fa'>" +
+                    "<form name='frm2fa' id='frm2fa' autocomplete='new-password'>" +
                     form +
                     "</form>" +
                     "</div>" +
@@ -1774,42 +1801,49 @@ var show2faPopup = {
             });
         }
     }, run: function () {
+        $('body, html').removeClass('hideScrollBar');
         $("#popupProfileEditError").html("");
         $("#popupProfileEditError").hide();
-
-        $.ajax({
-            type: "POST",
-            url: "/?action=2fa&type=" + set2fa.type + "&h=" + set2fa.hash,
+        executePost({
+            send: [{ action: "2fa", type: set2fa.type, h: set2fa.hash }],
             data: $(document.forms['frm2fa']).serialize(),
-            success: function () {
-                loading ? loading.classList.remove("visible") : void 0;
-                if (set2fa.type != "none") {
-                    var script = set2fa.script.replace(/~token~/g, "'" + set2fa.hash + "'");
-                    if (script != "") {
-                        eval(script);
-                    }
-
-                    $(".OverlayBoxBG").removeClass("d-none");
-                    $(".OverlayBoxWrapper").removeClass("d-none");
-                    if ($(".OverlayBox").length > 0) {
-                        overlayBox.setsize();
-                    }
-
-                    $(".s2fa_bg").remove();
-                    $(".s2fa_box").remove();
-                }
-                return true;
-            },
-            error: function (data) {
-                loading ? loading.classList.remove("visible") : void 0;
-                //$("#txtCode").addClass("error");
-                //$("#txtPin").addClass("error");
-                var errorData = JSON.parse(data.responseText);
-                ajaxErrorMulti(errorData, true);
-                return false;
-            }
+            success: [{ "set2faSuccess": "" + set2fa.type + "," + set2fa.script + "," + set2fa.hash + "" }]
         });
+
+        //$.ajax({
+        //    type: "POST",
+        //    url: "/?action=2fa&type=" + set2fa.type + "&h=" + set2fa.hash,
+        //    data: $(document.forms['frm2fa']).serialize() ,
+        //    success: function () {
+        //        loading ? loading.classList.remove("visible") : void 0;
+        //        if (set2fa.type != "none") {
+        //            var script = set2fa.script.replace(/~token~/g, "'" + set2fa.hash + "'");
+        //            if (script != "") {
+        //                eval(script);
+        //            }
+
+        //            $(".OverlayBoxBG").removeClass("d-none");
+        //            $(".OverlayBoxWrapper").removeClass("d-none");
+        //            if ($(".OverlayBox").length > 0) {
+        //                overlayBox.setsize();
+        //            }
+
+        //            $(".s2fa_bg").remove();
+        //            $(".s2fa_box").remove();
+        //        }
+        //        return true;
+        //    },
+        //    error: function (data) {
+        //        loading ? loading.classList.remove("visible") : void 0;
+        //        //$("#txtCode").addClass("error");
+        //        //$("#txtPin").addClass("error");
+        //        var errorData = JSON.parse(data.responseText);
+        //        ajaxErrorMulti(errorData, true);
+        //        return false;
+        //    }
+        //});
     }, norun: function () {
+        $('body, html').removeClass('hideScrollBar');
         loading ? loading.classList.remove("visible") : void 0;
         $(".OverlayBoxBG").removeClass("d-none");
         $(".OverlayBoxWrapper").removeClass("d-none");
@@ -1822,10 +1856,31 @@ var show2faPopup = {
     }
 }
 
+function set2faSuccess(type, script, hash) {
+
+    if (type != "none") {
+        var script = script.replace(/~token~/g, "'" + hash + "'");
+        if (script != "") {
+            execute({
+                dataF: script
+            });
+        }
+        $(".OverlayBoxBG").removeClass("d-none");
+        $(".OverlayBoxWrapper").removeClass("d-none");
+        if ($(".OverlayBox").length > 0) {
+            overlayBox.setsize();
+        }
+        $(".s2fa_bg").remove();
+        $(".s2fa_box").remove();
+    }
+
+}
+
 function close2fa(run) {
     if ($.isFunction(set2fa.onClose)) {
         set2fa.onClose.call(this, run);
     }
+    $('body, html').removeClass('hideScrollBar');
     $(window).unbind("resize.s2faResizing");
     $(window).unbind("scroll.s2faScroll");
 }
