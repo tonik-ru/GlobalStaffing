@@ -601,7 +601,7 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 .divError > .alert {margin-bottom:0; margin-top:10px;}
 .divError > .alert:first-of-type { margin-top: 40px; }
 .divError.floating > .alert { position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; border-radius: 0px !important; max-height: 350px; overflow-y: auto; margin-top:0;}
-.container.errorboxCont { position:relative; z-index:1000;}
+.container.errorboxCont { position:relative; z-index:99;}
 /* page */
 .page_top_wTabs { background: White; padding-top: 30px; box-shadow: 0 -6px 20px rgba(11, 37, 76, 0.23); user-select: none; }
 /* toolbars */
