@@ -556,9 +556,9 @@ Public Class Accounts
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & appName & ":</label><div class='col-sm-9'><select id='cboApp' name='cboApp' class='form-control' onchange='cboAppChange()' " & readOnlyMode & "><option value=''>None</option>")
         For Each aR In SessionBasket.Apps.Select(whereClause)
             If mode = "accountW" AndAlso Len(aR("name")) > 7 Then
-                html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & " data-name='" & Left(aR("name"), Len(aR("name")) - 6) & "'>" & aR("name") & "</Option>")
+                html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & " data-name='" & Left(aR("name"), Len(aR("name")) - 6) & "' data-transfer='" & If(aR("secretKeyID").ToString <> "", "allow", "restrict") & "'>" & aR("name") & "</Option>")
             Else
-                html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & " data-name='" & aR("name") & "'>" & aR("name") & "</Option>")
+                html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & " data-name='" & aR("name") & "' data-transfer='" & If(aR("secretKeyID").ToString <> "", "allow", "restrict") & "'>" & aR("name") & "</Option>")
             End If
         Next
         html.Append("</select></div></div>")
@@ -570,7 +570,7 @@ Public Class Accounts
         '    html.Append("</select></div></div>")
         'End If
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='Account Name' value='" & W.Name & "' /> </div></div>")
-        If W.Type = eAccountType.StorageWallet Then
+        If W.Type = eAccountType.StorageWallet AndAlso (W.ID <= 0 OrElse W.PrivateKeyID <> "") Then
             html.Append("<input type='hidden' id='chkBalance' name='chkBalance' value='1'/>")
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Earn Interest:</label>")
             html.Append("<div class='col-sm-9'>")
@@ -789,6 +789,11 @@ Public Class Accounts
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow
+
+        If Val(Request.Params("clonefromid")) > 0 Then
+            html.Append("<script>getProfileBankAccounts(""" & Request.Params("id") & """);</script>")
+        End If
+
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & html2.ToString & "<div class='profileBankAccWrp'></div></form>"
     End Function
@@ -1210,7 +1215,7 @@ Public Class Accounts
             If mode = "accountW" AndAlso cboApp <> "" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID <> ID AndAlso x.AppID = cboApp) IsNot Nothing Then
                 errors.Add(New DataItem With {.ID = "cboApp", .Value = "Another Account already mapped to this wallet"})
             End If
-            If W.Type = eAccountType.StorageWallet AndAlso chkInvest = "" Then errors.Add(New DataItem With {.ID = "cboInterest", .Value = "Earn Intrest selection is required"})
+            If W.Type = eAccountType.StorageWallet AndAlso W.PrivateKeyID <> "" AndAlso chkInvest = "" Then errors.Add(New DataItem With {.ID = "cboInterest", .Value = "Earn Intrest selection is required"})
         End If
 
         If errors.Count = 0 Then
@@ -1223,7 +1228,7 @@ Public Class Accounts
             params.Add(New SqlParameter("@name", txtWalletName))
             If cboApp <> "" Then params.Add(New SqlParameter("@appID", cboApp))
             If cboBank <> "" Then params.Add(New SqlParameter("@plaidID", cboBank))
-            params.Add(New SqlParameter("@autoInvest", chkInvest))
+            If chkInvest <> "" Then params.Add(New SqlParameter("@autoInvest", chkInvest))
             If W.Type <> eAccountType.InterestWalet AndAlso W.Type <> eAccountType.IncomeWallet Then params.Add(New SqlParameter("@favorite", chkPinned))
             If W.Type <> eAccountType.InterestWalet AndAlso W.Type <> eAccountType.IncomeWallet Then params.Add(New SqlParameter("@checkBalance", chkBalance))
 
@@ -1239,6 +1244,7 @@ Public Class Accounts
                 W.AutoInvest = If(chkInvest = "1", True, False)
                 W.AppID = cboApp
                 W.CoinCode = rows(0)("bankName").ToString
+                W.PrivateKeyID = rows(0)("secretKeyID").ToString
                 If cboBank <> "" Then W.PlaidID = cboBank
                 W.Favorite = chkPinned = "1"
                 W.CheckBalance = chkBalance = "1"

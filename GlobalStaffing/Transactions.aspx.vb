@@ -607,13 +607,17 @@ Public Class Transactions
                 Dim dt As DateTime = x.Timestamp.DateTime.AddHours(3)
                 Dim type As String = If(Val(x.Amount) < 0, "Debit", "Credit")
                 Dim amount As String = FormatCurrency(Math.Abs(Val(x.Amount)))
+                Dim status As String = x.Status
                 If x.Amount > 0 Then
                     amount = "<span class='text-primary'>" & amount & "</span>"
                 End If
-                html.Append("<tr Class=""gridRow"">" &
+                If status = "PENDING" Then
+                    status = "<span class='muted'>" & status & "</span>"
+                End If
+                html.Append("<tr Class=""gridRow " & If(x.Status = "PENDING", "pending", "") & """>" &
                     "                <td>" & dt.ToShortDateString & "<br/>" & dt.ToShortTimeString & "</td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & type & "</td>" &
-                    "                <td Class=""text-center d-none d-lg-table-cell"">" & x.Status & "</td>" &
+                    "                <td Class=""text-center d-none d-lg-table-cell"">" & status & "</td>" &
                     "                <td Class=""d-none d-lg-table-cell"">" & x.Description(0) & "</td>" &
                     "                <td Class=""d-none d-lg-table-cell"">" & x.Merchant.Name & "<br/><span class='muted'>" & x.Merchant.City & " " & x.Merchant.State & "</span></td>" &
                     "                <td Class=""text-center d-none d-lg-table-cell"" style='font-weight:600'>" & amount & "</td>" &
@@ -624,7 +628,7 @@ Public Class Transactions
              "    </table>")
         End If
 
-        Return "<div Class='grid_regular borderRadius shadow-normal'>" &
+        Return "<div Class='grid_regular w_recenttbl borderRadius shadow-normal'>" &
             html.ToString &
             "</div>"
     End Function

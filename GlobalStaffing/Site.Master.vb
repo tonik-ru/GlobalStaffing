@@ -120,35 +120,25 @@ Public Class SiteMaster
                     Response.End()
                     Exit Sub
                 Case "2fa"
-                    Dim pinPassed As Boolean = False
-                    Dim codePassed As Boolean = False
+                    Dim errors As New List(Of DataItem)
+
                     Response.Clear()
 
                     If Request.Params("type") = "pin" OrElse Request.Params("type") = "2fa-pin" Then
                         If SessionBasket.CurrentVisitor.User.Pin <> Request.Params("txtPin") Then
-                            Response.StatusCode = 300
-                            Response.Write("Invalid Pin")
-                        Else
-                            pinPassed = True
+                            errors.Add(New DataItem With {.ID = "critical", .Value = "Pin Validation failed"})
                         End If
                     End If
 
                     If Request.Params("type") = "2fa" OrElse Request.Params("type") = "2fa-pin" Then
                         Dim authenticator As New Google.Authenticator.TwoFactorAuthenticator
                         Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.User.TwoFactorKey, Request.Params("txtCode"), New TimeSpan(0, 0, 60))
-                        Response.Clear()
                         If Not IsValid Then
-                            Response.StatusCode = 300
-                            Response.Write("Invalid Code")
-                        Else
-                            codePassed = True
+                            errors.Add(New DataItem With {.ID = "critical", .Value = "Token Validation failed"})
                         End If
                     End If
 
-                    If codePassed = False AndAlso pinPassed = False AndAlso Request.Params("type") <> "none" Then
-                        Dim errors As New List(Of DataItem)
-                        errors.Add(New DataItem With {.ID = "critical", .Value = "Validation not defined"})
-                        Response.Clear()
+                    If errors.Count > 0 AndAlso Request.Params("type") <> "none" Then
                         Dim js As New Script.Serialization.JavaScriptSerializer()
                         js.RecursionLimit = 500
                         Response.Write(js.Serialize(errors))

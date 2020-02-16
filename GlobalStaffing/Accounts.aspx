@@ -766,7 +766,8 @@
 
         function addAccount() {
             head.ready(["jquery"], function () {
-                var accSelect = "<div class='newAccTypeBox'>" +
+                var accSelect = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
+                    "<div class='newAccTypeBox'>" +
                     '   <a href="javascript:void(0)" onclick="gridEditRow(this,\'accountW-1\', 0, 600,\'\',\'New Saving Account\')"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Saving Account</a>' +
                     '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountB-1\', 0, 600,\'\',\'New Bank Link\')"><svg class="icon-university"><use xlink:href="/content/icons/icons.svg#icon-university"></use></svg>Bank</a>' +
                     '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 600,\'\',\'New Connector\')"><svg class="icon-plug"><use xlink:href="/content/icons/icons.svg#icon-plug"></use></svg>Connect</a>' +
