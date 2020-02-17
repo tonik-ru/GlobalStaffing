@@ -1486,6 +1486,18 @@ function qTipLoad() {
     if (!isMobile) {
         head.ready(["qtip"], function () {
             $('[data-tooltip!=""]').qtip({ // Grab all elements with a non-blank data-tooltip attr.
+                events: {
+                    render: function (event, api) {
+                        let $el = $(api.elements.target[0]);
+                        const fixed = $($el[0]).attr("data-tfixed") || true;
+                        if (fixed == "false") {
+                            $el.qtip().set({
+                                'hide.fixed': false,
+                                'hide.delay': 0
+                            });
+                        }
+                    }
+                },
                 content: {
                     attr: 'data-tooltip' // Tell qTip2 to look inside this attr for its content
                 },

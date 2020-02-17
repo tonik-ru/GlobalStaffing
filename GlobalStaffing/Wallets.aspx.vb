@@ -76,12 +76,12 @@ Public Class Wallets
                 Next
                 TotalBalance = FormatCurrency(total)
                 html.Append("   <div class='w_totalAccBln fr cr'><span class='fr cb'>" & TotalBalance & "</span><span class='fr cb muted'>Total Accounts Balance</span></div>")
-                'html.Append("   <div class='gsContextMenu dashScrope' onclick='gsContextMenu(this,event)'data-customicon >")
-                'html.Append("   <svg class='icon-filter'><use xlink:href='/content/icons/icons.svg#icon-filter'></use></svg>")
-                'html.Append("<div class='gs_cmw animated fadeIn animated-fast'>")
-                'Join(SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Select(Function(x) "<span class='gs_cm_item'>" & x.TypeName & "</span>").Distinct.ToArray, " ")
-                'html.Append("       </div>")
-                'html.Append("</div>") 'end gsContextMenu
+                html.Append("   <div class='gsContextMenu dashScrope' onclick='gsContextMenu(this,event)'data-customicon >")
+                html.Append("   <svg class='icon-filter'><use xlink:href='/content/icons/icons.svg#icon-filter'></use></svg>")
+                html.Append("<div class='gs_cmw animated fadeIn animated-fast'>")
+                html.Append(Join(SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Select(Function(x) "<span class='gs_cm_item'>" & x.TypeName & "</span>").Distinct.ToArray, " "))
+                html.Append("       </div>")
+                html.Append("</div>") 'end gsContextMenu
                 html.Append("   </div>")
                 html.Append("</div>")
                 For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts

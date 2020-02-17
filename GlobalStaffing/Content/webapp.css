@@ -659,8 +659,19 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 .divCards.divPayees .gcBox .gcname { font-size: 15px; line-height: 15px; margin-bottom: 0; }
 .divCards.divPayees .gcBox .gcamount { font-weight: normal; font-size: 12px; color: #626b71; margin-top: 3px; }
 
-.gcBoxOptions { display: block; position: absolute; top: 5px; right: 5px; text-align: right; opacity:0; transition:opacity 0.2s ease; }
-.divCards .gcBox:hover .gcBoxOptions { opacity:1;}
+.divCards.tabular .gcBox { padding: 10px; min-height: 50px; margin-bottom: 1px; border-radius: 0; }
+.divCards.tabular .col:first-of-type .gcBox { border-top-left-radius: 5px; border-top-right-radius: 5px; }
+.divCards.tabular .col:last-of-type .gcBox { border-bottom-left-radius: 5px; border-bottom-right-radius: 5px; }
+.divCards.tabular .gcContent { display: table; table-layout: fixed; width: 100%; padding-left: 45px; top: auto; position: relative; transform: none; min-height: 27px; }
+.divCards.tabular .gcBox .gcname { margin-bottom: 0; width: 40%; display: table-cell; font-size: 14px; line-height: 21px; vertical-align: middle; white-space: nowrap; }
+.divCards.tabular .gcBox .payee-desc { width: 40%; display: table-cell; font-size: 13px; line-height: 21px; vertical-align: middle; white-space: nowrap; }
+.divCards.tabular .gcBox .gcamount { width: 20%; display: table-cell; color: #797c88; text-align: right; white-space: nowrap; font-weight: 400; font-size: 12px; line-height: 21px; vertical-align: middle; transition: all 0.2s ease; }
+
+.divCards.tabular .gcBox:hover .gcamount { transform:translate(-75px,0); }
+
+.gcBoxOptions { display: block; position: absolute; top: 5px; right: 5px; text-align: right; opacity:0; transition:opacity 0.2s ease;  z-index:10;}
+.divCards.tabular .gcBoxOptions { top:calc(50% - 16px);}
+.divCards .gcBox:hover .gcBoxOptions { opacity: 1; }
 .gcBoxOptions a { display: inline-block; padding: 4px 5px; border: 1px solid transparent; border-radius: 5px; transition: all 0.2s ease; }
 .gcBoxOptions a:hover { border-color: #214ee2; }
 .gcBoxOptions a:hover svg { fill: #214ee2;}
@@ -1182,14 +1193,6 @@ table.Institution tr:hover { background: #f9f9f9; }
 .divCards .gcBox .gcname {display:block; font-size:18px; line-height:22px; font-weight:600; margin-bottom:5px;}
 .divCards .gcBox .gcamount {display:block; font-size:13px; line-height:17px; font-weight:600;}
 .divCards .gcBox .gcamount span {display:block; font-size:12px; font-weight:400; margin-bottom:2px;}
-
-.divCards.tabular .gcBox {padding:10px; min-height:50px; margin-bottom:1px; border-radius:0;}
-.divCards.tabular .col:first-of-type .gcBox { border-top-left-radius: 5px; border-top-right-radius: 5px; }
-.divCards.tabular .col:last-of-type .gcBox { border-bottom-left-radius: 5px; border-bottom-right-radius: 5px; }
-.divCards.tabular .gcContent { display: table; table-layout:fixed; width: 100%; padding-left: 45px; top: auto; position: relative; transform: none; min-height:27px;}
-.divCards.tabular .gcBox .gcname { margin-bottom: 0; width: 40%; display: table-cell; font-size: 14px; line-height: 21px; vertical-align:middle; white-space:nowrap;}
-.divCards.tabular .gcBox .payee-desc { width: 40%; display: table-cell; font-size: 13px; line-height: 21px; vertical-align: middle; white-space: nowrap; }
-.divCards.tabular .gcBox .gcamount { width: 20%; display: table-cell; color: #797c88; text-align: right; white-space: nowrap; font-weight: 400; font-size: 12px; line-height: 21px; vertical-align: middle; }
 
 .cardCreateInfo { display: none; }
 .OverlayBox .cardCreateInfo {display:block;}

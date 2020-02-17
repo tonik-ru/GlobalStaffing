@@ -768,8 +768,8 @@ Public Class Transfer
         payeesHTML.Append("<div class='" & colClass & "'>")
         payeesHTML.Append("<div class='gcBox payeeBox' onclick='selectProfile(" & R("id") & ", event)' data-id='" & R("id") & "' data-name='" & R("name").replace("'", "") & "'>")
         payeesHTML.Append("<div class='gcBoxOptions'>")
-        payeesHTML.Append("<a href='javascript:void(0)' onclick='quickPay(" & R("id") & ")' data-tooltip='Quick Pay'><svg class='icon-bolt'><use xlink:href='/content/icons/icons.svg#icon-bolt'></use></svg></a>")
-        payeesHTML.Append("<a href='javascript:void(0)' onclick='payeeEdit(" & R("id") & ")' data-tooltip='Edit'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>")
+        payeesHTML.Append("<a href='javascript:void(0)' onclick='quickPay(" & R("id") & ")' data-tooltip='Quick Pay' data-tfixed='false'><svg class='icon-bolt'><use xlink:href='/content/icons/icons.svg#icon-bolt'></use></svg></a>")
+        payeesHTML.Append("<a href='javascript:void(0)' onclick='payeeEdit(" & R("id") & ")' data-tooltip='Edit' data-tfixed='false'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>")
         payeesHTML.Append("</div>") 'end gcBoxOptions
         payeesHTML.Append("<div class='gcContent'>")
 
