@@ -518,7 +518,6 @@
         }
 
         function initiateTransfer(token) {
-            debugger
             loading ? loading.classList.add("visible") : void 0;
             head.ready(["jquery"], function () {
                 $.ajax({
