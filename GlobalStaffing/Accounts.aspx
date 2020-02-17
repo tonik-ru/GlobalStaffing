@@ -560,6 +560,7 @@
         }
 
         function getProfileBankAccounts(profileID, bankBox, callback) {
+            
             var frm = document.forms['frmEdit'];
             var btnAddBank = document.getElementById("btnAddBank");
             if (btnAddBank) {
@@ -584,7 +585,6 @@
                         url: window.location.pathname + "?action=bankAccount&id=" + profileID,
                         data: $(document.forms['frmEdit']).serialize(),
                         success: function (data) {
-                            console.log(data)
                             if (btnAddBank) {
                                 btnAddBank.innerHTML = "Add New";
                             }
@@ -618,6 +618,8 @@
                                     }
                                 }
                             }
+
+                            showDescriptor();
                     
                             if (callback != null) {
                                 callback();
@@ -674,8 +676,10 @@
                         url: window.location.pathname + "?action=wyreBank&id=" + profileID,
                         data: $(document.forms['frmEdit']).serialize(),
                         success: function (data) {
+                            overlayBoxInnerPopupClose();
                             btn.removeAttribute("disabled");
                             btn.innerHTML = "Save";
+                            $(".loadingAnimation.popup").remove();
                             getProfileBankAccounts(profileID)
                         },
                         error: function (data) {

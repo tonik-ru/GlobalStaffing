@@ -285,7 +285,7 @@ Public Class Recipient
                                     <div class='gs_cmw animated fadeIn animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                         <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, " & R("id") & ", 0,800)"">Edit</a>
-                                        <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(document.getElementById('butAddNew'), -1 , " & R("id") & ")"">Clone</a>" &
+                                        <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, -1 , " & R("id") & ", 800,'','Add Recipient')"">Clone</a>" &
             If(Common.ConvertBoolean(R("locked")), "", "<a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ")"">Remove</a>") &
             "                       </div>" &
             "                    </div>" &

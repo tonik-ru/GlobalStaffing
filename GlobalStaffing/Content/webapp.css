@@ -625,7 +625,7 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 #errorMessage span:first-of-type { margin-top: 10px; }
 #errorMessage span { font-size: 12px; line-height: 15px; display: block; margin-bottom: 8px; color: #d26363; }
 
-.errorBoxLine { display: block; }
+.errorBoxLine { display: block; word-break:break-all; white-space:normal; }
 
 /* GENERAL MISSING DATA SCREEN */
 .missingDataMessage { padding:30px; display:table; margin:0 auto;}

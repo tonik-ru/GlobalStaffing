@@ -25,7 +25,7 @@
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn">
                                 <h2>Deposits</h2>
-                                <a href="javascript:void(0)" id="butAddNewDeposit" onclick="gridEditRow(this, '-1', 0, 600);" data-title="Add Deposit" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Deposit</a>
+                                <a href="javascript:void(0)" id="butAddNewDeposit" onclick="gridEditRow(this, '-1', 0, 600, '', 'Add New Deposit');" data-title="Add Deposit" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Deposit</a>
                             </div>
                             <div class="recSearchWrp">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
