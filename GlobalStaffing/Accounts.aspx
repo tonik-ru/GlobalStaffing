@@ -759,7 +759,14 @@
         function cboAppChange() {
             var cboApp = document.getElementById("cboApp");
             var txtWalletName = document.getElementById("txtWalletName");
+            var rowEarnIntr = document.querySelector(".rowEarnIntr");
             txtWalletName.value = cboApp.options[cboApp.selectedIndex].getAttribute("data-name");
+            const transfer = cboApp.options[cboApp.selectedIndex].getAttribute("data-transfer") || "";
+            if (transfer == "restrict") {
+                rowEarnIntr.classList.add("disabled");
+            } else {
+                rowEarnIntr.classList.remove("disabled");
+            }
         }
 
         function cboExchangeChange() {

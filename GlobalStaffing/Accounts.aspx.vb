@@ -572,7 +572,7 @@ Public Class Accounts
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtWalletName' name='txtWalletName' class='form-control' placeholder='Account Name' value='" & W.Name & "' /> </div></div>")
         If W.Type = eAccountType.StorageWallet AndAlso (W.ID <= 0 OrElse W.PrivateKeyID <> "") Then
             html.Append("<input type='hidden' id='chkBalance' name='chkBalance' value='1'/>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Earn Interest:</label>")
+            html.Append("<div class='form-group row rowEarnIntr'><Label Class='col-sm-3 col-form-label'>Earn Interest:</label>")
             html.Append("<div class='col-sm-9'>")
             'html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkInvest' onChange='walletAutoEarn()' name='chkInvest' value='1'" & If(W.AutoInvest, " checked='checked' ", "") & "/><label for='chkInvest'></label></div>")
             html.Append("   <select id='cboInterest' name='cboInterest' class='form-control' onchange='walletAutoEarn()'>")
