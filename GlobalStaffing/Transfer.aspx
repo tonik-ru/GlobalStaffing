@@ -823,7 +823,7 @@
                 <span class="gcTotalNum">$0.00</span>
             </div>
 
-            <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow big gcCardCreate" onclick="sendCardCreate()">Create a Card</button>
+            <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow big gcCardCreate" data-2fa="2fa" data-validate="frmEdit" data-2farun="initiateQuickPay(1, ~token~)" onclick="show2fa(this);">Create a Card</button>
              */
 
             overlayBox.setup({
