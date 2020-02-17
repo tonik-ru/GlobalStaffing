@@ -659,7 +659,14 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 .divCards.divPayees .gcBox .gcname { font-size: 15px; line-height: 15px; margin-bottom: 0; }
 .divCards.divPayees .gcBox .gcamount { font-weight: normal; font-size: 12px; color: #626b71; margin-top: 3px; }
 
-.payee_box_info { padding: 20px;width:100%; background:white; margin-bottom:10px;}
+.gcBoxOptions { display: block; position: absolute; top: 5px; right: 5px; text-align: right; opacity:0; transition:opacity 0.2s ease; }
+.divCards .gcBox:hover .gcBoxOptions { opacity:1;}
+.gcBoxOptions a { display: inline-block; padding: 4px 5px; border: 1px solid transparent; border-radius: 5px; transition: all 0.2s ease; }
+.gcBoxOptions a:hover { border-color: #214ee2; }
+.gcBoxOptions a:hover svg { fill: #214ee2;}
+.gcBoxOptions a svg { display: block; width: 20px; height: 20px; fill: #75818c; }
+
+.payee_box_info { padding: 20px; width: 100%; background: white; margin-bottom: 10px; }
 .payee_title { font-size: 12px; line-height: 12px; color: #A4AAB4; display: block; margin-bottom: 10px; }
 .selPayee_name { font-size: 16px; line-height: 17px; }
 .selPayee_desc { font-size:13px; margin-top:2px;}
