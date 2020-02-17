@@ -1805,9 +1805,9 @@ var show2faPopup = {
         $("#popupProfileEditError").html("");
         $("#popupProfileEditError").hide();
         executePost({
-            send: [{ action: "2fa", type: set2fa.type, h: set2fa.hash }],
+            send: [{ action: "2fa", type: set2fa.type, h: set2fa.hash.toString().replace(/'/g, '') }],
             data: $(document.forms['frm2fa']).serialize(),
-            success: [{ "set2faSuccess": "" + set2fa.type + "," + set2fa.script + "," + set2fa.hash + "" }]
+            success: [{ "set2faSuccess": "" + set2fa.type + "," + set2fa.script + "," + set2fa.hash.toString().replace(/'/g, '') + "" }]
         });
 
         //$.ajax({
@@ -1857,9 +1857,8 @@ var show2faPopup = {
 }
 
 function set2faSuccess(type, script, hash) {
-
     if (type != "none") {
-        var script = script.replace(/~token~/g, "'" + hash + "'");
+        var script = script.replace(/~token~/g, "" + hash + "");
         if (script != "") {
             execute({
                 dataF: script
@@ -2012,7 +2011,7 @@ function showLoading() {
     loading ? loading.classList.add("visible") : void 0;
 }
 
-function popIt(type, style, size, title, content) {
+function popIt(type, style, size, title, content, extra) {
     var editModCls = "";
     var cc = "";
     var target = "";
@@ -2134,6 +2133,15 @@ function popIt(type, style, size, title, content) {
         modal: modal,
         mobileSleek: true,
         onClose: function () {
+            if (extra && typeof extra == "object") {
+                const onclose = extra.onclose || "";
+                if (onclose != "") {
+                    var f = new Function(onclose);
+                    if (typeof f == "function") {
+                        f.apply(this, []);
+                    }
+                }
+            }
             delete popItPassObject;
         }
     });

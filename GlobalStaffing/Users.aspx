@@ -50,7 +50,9 @@
         }
 
         function inviteComplete() {
-            popIt('message', 'success', 350, 'User Invite', 'User Invite was created and sent');
+            popIt('message', 'success', 350, 'User Invite', 'User Invite was created and sent', {
+                onclose: "window.location.reload()"
+            });
         }
     </script>
 
