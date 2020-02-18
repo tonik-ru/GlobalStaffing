@@ -5,6 +5,7 @@ Imports VaultClient
 Public Class DestinationProfile
     Public Sub New(R As DataRow)
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
+        Name = GlobalStaffing.Common.ConvertString(R("name"))
         addressID = GlobalStaffing.Common.ConvertInteger(R("addressID"))
         publicAddressID = GlobalStaffing.Common.ConvertInteger(R("publicAddressID"))
         Type = GlobalStaffing.Common.ConvertInteger(R("type"))
@@ -30,6 +31,7 @@ Public Class DestinationProfile
         End If
     End Sub
     Public Property ID As Integer
+    Public Property Name As String
     Public Property addressID As Integer
     Public Property publicAddressID As Integer
     Public Property Type As eDestinationProfileType

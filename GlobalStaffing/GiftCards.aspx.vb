@@ -313,7 +313,9 @@ Public Class GiftCards
 
 
         PrivateInvoice.Save(CN, 1, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
-        PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+        If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
+            PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+        End If
 
         Return True
     End Function

@@ -136,6 +136,8 @@ Public Class Transfer
         Dim errors As String = ""
         Dim html As New StringBuilder
 
+        Dim profile As DestinationProfile = SessionBasket.Profiles.Select("id = " & ID).Select(Function(x) New DestinationProfile(x))(0)
+
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         Else
@@ -154,9 +156,12 @@ Public Class Transfer
                 <input type='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onchange='calculateTotal(this)' onkeyup='calculateTotal(this)' min='1' max='" & SessionBasket.AvailableFunds() & "' style='display: block;'>
                 <select id='gcAmountDropdown' Class='form-control' onchange='gcAmountDD()' style='display: none;'></Select>
             </div>
-
+            " & If(profile.toAddress = "", "Destination Address <input type='text' id='txtToAddress' name='txtToAddress'/>", "") & "
             <div Class='gc-additional d-none'>
                 <input type='hidden' id='hProfileID' value='" & ID & "'/>
+                <input type='hidden' id='hNetworkFee' value='0'/>
+                <input type='hidden' id='hExchangeFee' value='0'/>
+               
                 HIDDEN DIV WHERE YOU CAN PLACE ANY SERVER INPUT BOXES If NEEDED
             </div>
 
@@ -592,15 +597,30 @@ Public Class Transfer
 
     Private Function InitiateQuickPay() As Boolean
         Dim errors As New List(Of DataItem)
-        Dim T As NewTransfer = SessionBasket.PendingTransfer
-        Dim Profile As DataRow = Nothing
 
         If SessionBasket.IsAuthenticated(Request, Response) = False Then
             Return False
         End If
 
-        If T Is Nothing Then
-            errors.Add(New DataItem With {.ID = "", .Value = "Time expired.  Please try again"})
+        Dim profileRow As DataRow = SessionBasket.Profiles.Select("id = " & Request.Params("hProfileID"))(0)
+        Dim Profile As DestinationProfile = New DestinationProfile(profileRow)
+        Dim toAddress As String = ""
+        Dim amount As Decimal = Val(Request.Params("txtAmount"))
+
+        If Profile.toAddress = "" AndAlso Request.Params("txtToAddress") = "" Then
+            errors.Add(New DataItem With {.ID = "txtToAddress", .Value = "Destination Wallet is required"})
+        ElseIf Profile.toAddress <> "" Then
+            toAddress = Profile.toAddress
+        Else
+            toAddress = Request.Params("txtToAddress")
+            If toAddress <> "123" AndAlso Profile.Type <> eDestinationProfileType.BitPay AndAlso Common.isValidCoinAddress(Profile.toCoinCode, toAddress) = False Then
+                errors.Add(New DataItem With {.ID = FindKey("txtToAddress"), .Value = "Destination Wallet is not valid"})
+            End If
+        End If
+        If amount = 0 Then
+            errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount Is required"})
+        ElseIf Amount < 11 Then
+            errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal Or greater than 10"})
         End If
 
         If errors.Count = 0 Then
@@ -608,57 +628,27 @@ Public Class Transfer
             Dim DT As DataTable
             Dim params As List(Of SqlParameter)
 
-            Profile = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
-
-            If T.FrequencyID > 0 Then
-                'create schedule
-
-                params = New List(Of SqlParameter)
-                params.Add(New SqlParameter("@id", 0))
-                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
-                params.Add(New SqlParameter("@destinationProfileID", T.ProfileID))
-                params.Add(New SqlParameter("@startDate", Today))
-                params.Add(New SqlParameter("@interval", T.FrequencyID))
-                params.Add(New SqlParameter("@coinCode", T.FromCoinCode))
-                params.Add(New SqlParameter("@amount", T.Amount))
-                params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
-
-                DT = DB.ExecuteDT(CN, "spSaveSchedule", params.ToArray)
-                scheduleID = DT.Rows(0).Item("id")
-                SessionBasket.Schedules = Nothing
-            End If
-
-            If T.DestinationWallet = "123" Then
-                T.DestinationWallet = ""
-            End If
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", 0))
             params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-            params.Add(New SqlParameter("@type", T.TypeID))
-            If scheduleID > 0 Then params.Add(New SqlParameter("@scheduleID", scheduleID))
-            params.Add(New SqlParameter("@destinationProfileID", T.ProfileID))
+            params.Add(New SqlParameter("@type", 5)) 'vendor
+            params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
             params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
-            params.Add(New SqlParameter("@toWallet", T.DestinationWallet))
-            params.Add(New SqlParameter("@fromCoinCode", T.FromCoinCode))
-            params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))
-            params.Add(New SqlParameter("@fromAmountFiat", T.Amount))
+            params.Add(New SqlParameter("@toWallet", toAddress))
+            params.Add(New SqlParameter("@fromCoinCode", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode))
+            params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
+            params.Add(New SqlParameter("@fromAmountFiat", amount))
             params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
             params.Add(New SqlParameter("@confirmStatus", 1))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
-            params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
-
-            If T.ExecuteDate > Now Then params.Add(New SqlParameter("@createDate", T.ExecuteDate))
-            If T.ReplenishAmount > 0 Then params.Add(New SqlParameter("@replenishAmountFiat", T.ReplenishAmount))
-            If T.WithdrawInvoiceID <> "" Then params.Add(New SqlParameter("@withdrawInvoiceID", T.WithdrawInvoiceID))
-
+            params.Add(New SqlParameter("@transactionSpeeed", 0))
 
             Dim client As New ExchangeService.TokensExchangeServiceClient
-            Dim res As DateTime = client.GetEstimatedFinishDate(T.Amount, Val(Request.Params("urgency") + 1))
+            Dim res As DateTime = client.GetEstimatedFinishDate(amount, Val(Request.Params("urgency") + 1))
             Dim span As New TimeSpan(res.Ticks)
             span = span.Subtract(New TimeSpan(Now.Ticks))
-            If Common.ConvertBoolean(Profile.Item("useIntermediate")) Then
+            If Common.ConvertBoolean(Profile.useIntermediate) Then
                 span = span.Add(New TimeSpan(0, 30, 0))
             End If
             params.Add(New SqlParameter("@timeToComplete", span.Ticks))
@@ -668,9 +658,34 @@ Public Class Transfer
             Dim transactionID As Integer = DT.Rows(0).Item("id")
 
 
-            T.PrivateInvoice.Save(CN, 1, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
-            If T.PublicInvoice.Items.Count > 0 Then T.PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
-            If T.SaleInvoice.Items.Count > 0 Then T.SaleInvoice.Save(CN, 3, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            Dim PublicInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+            Dim PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+
+            PrivateInvoice.AddressID = Profile.addressID
+            PrivateInvoice.ExchangeFee = Request.Params("hExchangeFee")
+            PrivateInvoice.NetworkFee = Request.Params("hNetworkFee")
+            Dim newItem As New InvoiceItem
+            newItem.Item = Profile.Name
+            newItem.Price = amount
+            newItem.Qty = 1
+            newItem.Description = ""
+            PrivateInvoice.Items.Add(newItem)
+
+
+            PublicInvoice.AddressID = Profile.publicAddressID
+            PublicInvoice.ExchangeFee = Request.Params("hExchangeFee")
+            PublicInvoice.NetworkFee = Request.Params("hNetworkFee")
+            newItem = New InvoiceItem
+            newItem.Item = Profile.Name
+            newItem.Price = amount
+            newItem.Qty = 1
+            newItem.Description = ""
+            PublicInvoice.Items.Add(newItem)
+
+            PrivateInvoice.Save(CN, 1, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
+                PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            End If
 
         End If
 
@@ -678,13 +693,13 @@ Public Class Transfer
             SessionBasket.PendingTransfer = Nothing
             SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, "USDC")
 
-            Profile("lastTransaction") = Now
-            Profile("fiatLimit7day") = Common.ConvertDecimal(Profile("fiatLimit7day")) + T.Amount
-            Profile("fiatLimit30day") = Common.ConvertDecimal(Profile("fiatLimit30day")) + T.Amount
+            profileRow("lastTransaction") = Now
+            profileRow("fiatLimit7day") = Common.ConvertDecimal(profileRow("fiatLimit7day")) + amount
+            profileRow("fiatLimit30day") = Common.ConvertDecimal(profileRow("fiatLimit30day")) + amount
             SessionBasket.Profiles = SessionBasket.Profiles
 
             'Dim data As String = "[{""wallet"":""" & T.DestinationWallet & """,""walletname"":""" & Profile("name").ToString & """, ""walletdesc"":""" & Left(Profile("description").ToString, 25) & """, ""amount"":""" & FormatCurrency(T.Amount) & """}]"
-            Dim out As New Confirmation With {.wallet = T.DestinationWallet, .walletname = Profile("name").ToString, .walletdesc = Left(Profile("description").ToString, 25), .amount = FormatCurrency(T.Amount), .sourcewallet = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, .blockchain = "https://etherscan.io/address/" & SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address}
+            Dim out As New Confirmation With {.wallet = toAddress, .walletname = Profile.Name, .walletdesc = Left(profileRow("description").ToString, 25), .amount = FormatCurrency(amount), .sourcewallet = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, .blockchain = "https://etherscan.io/address/" & SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address}
             Dim js As New JavaScriptSerializer()
             Response.Clear()
             Response.Write(js.Serialize(out))
