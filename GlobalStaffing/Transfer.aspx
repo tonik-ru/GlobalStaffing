@@ -797,6 +797,7 @@
                 width: 460,
                 customclass: "gc-popup quickpay",
                 modal: true,
+                mobileSleek: true,
                 onOpen: function () {
                     paintPayees();
                 },

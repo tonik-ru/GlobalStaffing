@@ -178,10 +178,24 @@ Public Class Transfer
         html.Append("</div>") 'end gcCardInfo
 
         html.Append("<div class='gc-popenter'>")
-        html.Append(If(profile.toAddress = "", "<label class='db text-center cb'>Destination Address</label><input type='text' id='txtToAddress' name='txtToAddress' class='form-control req'/>", ""))
-        html.Append("<input type ='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onchange='calculateTotal(this)' onkeyup='calculateTotal(this)' min='1' max='" & SessionBasket.AvailableFunds() & "' style='display: block;'>
+        html.Append(If(profile.toAddress <> "", "<label class='db text-center cb'>Destination Address</label><input type='text' id='txtToAddress' name='txtToAddress' class='form-control req'/>", ""))
+
+        Dim dd As String = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
+                <span>$</span>
+                <div class='gs_cmw animated fadeIn animated-fast'>
+                    <span class='gs_cm_title'>Select a Currency</span>
+                    <a href='#' class='gs_cm_item' value='1'>USDC</a>
+                    <a href='#' class='gs_cm_item' value='2'>BCD</a>
+                    <a href='#' class='gs_cm_item' value='3'>ETH</a>
+                    <a href='#' class='gs_cm_item' value='3'>ETH2</a>
+                    <a href='#' class='gs_cm_item' value='3'>ETH3</a>
+                </div>
+            </div>"
+
+        html.Append("<div class='mod_input_w_dd fancy'>" & dd & "<input type ='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onchange='calculateTotal(this)' onkeyup='calculateTotal(this)'></div>
             </div>")
         html.Append("<div Class='gc-additional'>
+                <input type='hidden' name='cboCurrency' id='cboCurrency' value='1'/>
                 <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
                 <input type='hidden' name='hNetworkFee' id='hNetworkFee' value='0'/>
                 <input type='hidden' name='hExchangeFee' id='hExchangeFee' value='0'/>

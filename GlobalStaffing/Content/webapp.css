@@ -305,10 +305,11 @@ body.altStyle form { min-height:100vh; height:100vh;}
 .gsContextMenu[data-dropdown] > span:after { position: absolute; display: block; content: ""; top: 0; right: 0; width: 26px; height: 100%; background: white; z-index: 1; }
 .gsContextMenu[data-dropdown]:before { background: none; width: 0; height: 0; z-index: 10; border-style: solid; border-width: 6px 4px 0 4px; border-color: #000000 transparent transparent transparent; right: 10px; left: auto; top: calc(50% - 2px); }
 .gsContextMenu[data-dropdown]:after { right: 7px; left: auto; z-index:11; width: 16px; height: 16px; top: calc(50% - 7px); }
-.gsContextMenu[data-dropdown] .gs_cmw { right: 0; left: 0; top: calc(100% + 2px); position: absolute !important; width: 100%; min-width: 100%; max-height: 50vh; box-shadow: 0 9px 26px rgba(7, 17, 51, 0.12); user-select: none; overflow: hidden !important; }
+.gsContextMenu[data-dropdown] .gs_cmw { right: 0; left: 0; top: calc(100% + 2px); position: absolute !important; width: 100%; min-width: 200px; max-height: 50vh; box-shadow: 0 9px 26px rgba(7, 17, 51, 0.12); user-select: none; overflow: hidden !important; }
 .gsContextMenu[data-dropdown] .gs_cmw[data-scrollbar] { display:none !important;}
 .gsContextMenu[data-dropdown].active .gs_cmw[data-scrollbar] { display: block !important; }
 .gsContextMenu[data-dropdown] .scrollbar-track { opacity: 1; }
+.gsContextMenu[data-dropdown] .wScroll .gs_cm_title { position: relative; margin-top: -15px; }
 /* custom context menus */
 /*.gsContextMenu.profileRecent { width: 35px; height: 35px; margin-left: 10px; }
 .gsContextMenu.profileRecent .gs_cmw { width: 450px; }
@@ -316,9 +317,8 @@ body.altStyle form { min-height:100vh; height:100vh;}
 .gsContextMenu.profileRecent .gs_cm_item:last-of-type { border-bottom:none;}
 .gsContextMenu.profileRecent .gs_cm_item span { display: block; }
 .gsContextMenu.profileRecent .gs_cm_item small { font-size:85%;}*/
-
 /* context in data table */
-.grid_regular .gsContextMenu, td.action .gsContextMenu { width:40px; height:30px; background:none; border-radius:5px; margin-left:5px;}
+.grid_regular .gsContextMenu, td.action .gsContextMenu { width: 40px; height: 30px; background: none; border-radius: 5px; margin-left: 5px; }
 .grid_regular .gsContextMenu:hover, td.action .gsContextMenu:hover, .grid_regular .gsContextMenu.active, td.action .gsContextMenu.active { background: #eaebec; }
 .grid_regular .gsContextMenu:before, td.action .gsContextMenu:before { width: 40px; height: 30px; }
 .grid_regular .gsContextMenu:after, td.action .gsContextMenu:after { width: 40px; height: 30px; }
@@ -839,6 +839,8 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 /* QUICK PAY POPUP */
 .quickpay .lpiWrp { font-size:12px;}
 
+
+
 /* transactions*/
 .scheduleBoxWrp { max-width: 700px; }
 .trans_results { margin: 20px 0 0 0; }
@@ -1120,6 +1122,10 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 .mod_toolbar { display:flex; width:100%; margin-bottom:30px;}
 .mod_toolbar > .toolbar_item { position: relative; -webkit-box-flex: 1; -ms-flex: 1 1 auto; flex: 1 1 auto; width: 1%; margin-bottom: 0; }
 .mod_toolbar > .btn { font-size:15px; line-height:22px;}
+
+/* MOD INPUT WITH DROPDOWN FIELD */
+.mod_input_w_dd { display:flex; }
+.mod_input_w_dd .gsContextMenu { width:80px;}
 /* DEPOSIT SCREEN */
 .form_regular.deposit { max-width: 480px; text-align: center; }
 .dep_widget_funds { display: table; width: 100%; max-width: 250px; margin: 40px auto; border: 1px solid #ccc; padding: 5px 10px; border-radius: 5px; }
@@ -1500,7 +1506,7 @@ body .growl-notification__image { min-width: 28px;}
 
     /* context menu */
     .gsContextMenu.active:before, .grid_regular .gsContextMenu.active:before, td.action .gsContextMenu.active:before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: 100; background: black; opacity: 0.3; display: block; }
-    .gs_cmw {position:fixed; min-height:35vh; top:auto; left:0 !important; right:auto !important; bottom:0 !important; width:100% !important; max-width:85vh; -webkit-overflow-scrolling:touch; border-radius:0 !important;}
+    .gs_cmw, .gsContextMenu[data-dropdown] .gs_cmw, body.mobileSleek .OverlayBox .gsContextMenu[data-dropdown] .gs_cmw { position: fixed !important; min-height: 35vh !important; top: auto !important; left: 0 !important; right: auto !important; bottom: 0 !important; width: 100% !important; max-width: 85vh !important; max-height: auto !important; -webkit-overflow-scrolling: touch !important; border-radius: 0 !important; overflow:visible !important; }
     .gs_cmw:before {display:none;}
     #gs_mob_close { width: 50px; height: 30px; position: absolute; top: -40px; right: 0; background: url(/Content/icons/close-white.svg) center center no-repeat; background-size: 20px 20px; }
     .gs_cm_item { padding: 15px; }

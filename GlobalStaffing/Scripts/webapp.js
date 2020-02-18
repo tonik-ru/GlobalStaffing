@@ -1274,7 +1274,6 @@ function toggleActive(a, b, c, d) {
 
 /* CONTEXT MENU */
 function gsContextMenu(x, e) {
-
     head.ready(["jquery"], function () {
         var t = $(e.target);
         var cb = $(x);
@@ -1302,9 +1301,13 @@ function gsContextMenu(x, e) {
             cb.removeClass("active");
             $("#gs_mob_close").remove();
             jQuery.event.trigger('gsContextMenuClose');
-            $("body").removeClass("hideScrollBar");
+            if ($(".OverlayBoxWrapper").length == 0) {
+                $("body").removeClass("hideScrollBar");
+            }
+            $("body").unbind("click.toggleActiveFunction");
         } else {
             $(".gsContextMenu.active").removeClass("active");
+            $("body").unbind("click.toggleActiveFunction");
             cb.addClass("active");
             if (!isMobile && !isDropDown) {
                 setTimeout(function () {
@@ -1325,6 +1328,13 @@ function gsContextMenu(x, e) {
                     context.prepend("<div id='gs_mob_close'></div>");
                     $("body").addClass("hideScrollBar");
                 } else {
+                    if (isDropDown) {
+                        const position = cb.attr("data-open-pos") || "";
+                        if (position.indexOf("right") > -1) {
+                            context.css({ "left": "calc(100% - 15px)", "top": "-" + ((context.height() / 2) - (cb.height() / 2)) + "px"})
+                        }
+
+                    }
                     if (typeof cb.attr("data-scrollto") != "undefined") {
                         $('html, body').animate({
                             scrollTop: cb.offset().top - 30
@@ -1347,11 +1357,18 @@ function gsContextMenu(x, e) {
         setTimeout(function () {
             $("body").unbind("click.toggleActiveFunction").bind("click.toggleActiveFunction", function (e) {
                 var target = $(e.target);
-                if (target != cb && target.closest(".gsContextMenu").length <= 0 || target.attr("id") == "gs_mob_close") {
+                let selectclose = false;
+                if (cb.attr("data-selectclose") != undefined) {
+                    selectclose = true;
+                }
+                if ((target != cb && target.closest(".gsContextMenu").length <= 0 || target.attr("id") == "gs_mob_close") || (selectclose && target.closest(".gsContextMenu").length > 0)) {
                     cb.removeClass("active");
                     $("#gs_mob_close").remove();
                     $("body").unbind("click.toggleActiveFunction");
                     jQuery.event.trigger('gsContextMenuClose');
+                    if ($(".OverlayBoxWrapper").length == 0) {
+                        $("body").removeClass("hideScrollBar");
+                    }
                 }
                 if (runUpdate) {
                     var value = "";
@@ -1363,13 +1380,19 @@ function gsContextMenu(x, e) {
                     if (value != "") {
                         var generic = cb.attr("data-update");
                         var gControl = $("#" + generic);
-                        var selOption = gControl.find("option[value='" + value + "']");
-                        var fancyOption = cb.find(".gs_cm_item[value='" + value + "']");
-                        cb.children("span").html(fancyOption.html());
-                        gControl.find("option").prop('selected', false).removeAttr("selected");
-                        selOption.prop('selected', true);
-                        gControl.change();
-                        gControl.click();
+                        if (gControl[0] && gControl[0].nodeName == "SELECT") {
+                            let selOption = gControl.find("option[value='" + value + "']");
+                            let fancyOption = cb.find(".gs_cm_item[value='" + value + "']");
+                            cb.children("span").html(fancyOption.html());
+                            gControl.find("option").prop('selected', false).removeAttr("selected");
+                            selOption.prop('selected', true);
+                            gControl.change();
+                            gControl.click();
+                        } else {
+                            gControl.val(value);
+                            let fancyOption = cb.find(".gs_cm_item[value='" + value + "']");
+                            cb.children("span").html(fancyOption.html());
+                        }
 
                     }
                 }
