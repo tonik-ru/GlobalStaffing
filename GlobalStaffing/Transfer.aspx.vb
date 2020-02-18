@@ -145,7 +145,7 @@ Public Class Transfer
         End If
 
         html.Append("     
-            <div id='gcCardInfo' class='gcCardInfo'><img src='https://steemitimages.com/0x0/https://steemitimages.com/DQmX8VenRUmsAwyVqQzPQZi92fcBDzm8MRzn7NxKp2m4krD/Bitpay%20Card.JPG'>
+            <div id='gcCardInfo' class='gcCardInfo'>
                 <div>
                     <span class='h3'>Profile name</span>
                     <span class='h5'>
