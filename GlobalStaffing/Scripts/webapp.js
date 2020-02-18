@@ -27,7 +27,6 @@ function execute(event) {
     var element = "";
     var dataF = "";
     var dataP = "";
-
     if (event.srcElement != undefined) {
         // is DOM element
         element = event.srcElement;
@@ -64,6 +63,11 @@ function execute(event) {
         } else {
             fnparams = [dataP];
         }
+    }
+
+    // replaces !!~!! with comma from executePost data to avoid comma parameter split issue
+    for (var i = 0; i < fnparams.length; i++) {
+        fnparams[i] = fnparams[i].replace(/!!~!!/g, ',');
     }
 
     /* auto convert "this" from onclick to DOM object, will only convert it you pass "this" as a part of parameters */
@@ -109,6 +113,10 @@ function executePost(options) {
             url: sendData ,       //?action=getBitPayCode&key=" + encodeURIComponent(url),
             data: data,
             success: function (data) {
+                // replace commas with !!~!! to avoid comma parameter split issue
+                if (typeof data == "string") {
+                    data = data.replace(/,/g, '!!~!!')
+                }
                 loading ? loading.classList.remove("visible") : void 0;
                 if (typeof successful == "object") {
                     for (var i = 0; i < successful.length; i++) {
