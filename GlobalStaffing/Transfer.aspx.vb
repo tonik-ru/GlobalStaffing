@@ -178,13 +178,13 @@ Public Class Transfer
         html.Append("</div>") 'end gcCardInfo
 
         html.Append("<div class='gc-popenter'>")
-        html.Append(If(profile.toAddress = "", "<label>Destination Address<label><input type='text' id='txtToAddress' name='txtToAddress' class='form-control req'/>", ""))
+        html.Append(If(profile.toAddress = "", "<label class='db text-center cb'>Destination Address</label><input type='text' id='txtToAddress' name='txtToAddress' class='form-control req'/>", ""))
         html.Append("<input type ='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onchange='calculateTotal(this)' onkeyup='calculateTotal(this)' min='1' max='" & SessionBasket.AvailableFunds() & "' style='display: block;'>
             </div>")
-        html.Append("<div Class='gc-additional d-none'>
-                <input type='hidden' id='hProfileID' value='" & ID & "'/>
-                <input type='hidden' id='hNetworkFee' value='0'/>
-                <input type='hidden' id='hExchangeFee' value='0'/>
+        html.Append("<div Class='gc-additional'>
+                <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
+                <input type='hidden' name='hNetworkFee' id='hNetworkFee' value='0'/>
+                <input type='hidden' name='hExchangeFee' id='hExchangeFee' value='0'/>
         </div>")
 
         html.Append("<div class='dt w100 cb'>")

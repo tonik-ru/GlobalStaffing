@@ -59,7 +59,8 @@ function execute(event) {
         fnparams = dataP;
     } else {
         if (dataP.toString().indexOf(",") > -1) {
-            fnparams = dataP.split(",");
+            /* split by comma ONLY OUTSIDE parenthesis */
+            fnparams = dataP.split(/\,\s?(?![^\(]*\))/);
         } else {
             fnparams = [dataP];
         }
@@ -125,7 +126,8 @@ function executePost(options) {
                             var b = a[key];
                             if (b != "") {
                                 if (b.indexOf(",") > -1) {
-                                    b = b.split(",");
+                                    /* split by comma ONLY OUTSIDE parenthesis */
+                                    b = b.split(/\,\s?(?![^\(]*\))/);
                                     b = b.map(string => string.trim());
 
                                     for (var i = 0; i < b.length; i++) {
@@ -1661,8 +1663,10 @@ function show2fa(x) {
                 if (validateO.length <= 0) {
                     validateO = $("." + validate);
                 }
-                if (validateO[0].tagName == "FORM") {
-                    valData = validateO.serialize();
+                if (validateO) {
+                    if (validateO[0].tagName == "FORM") {
+                        valData = validateO.serialize();
+                    }
                 }
             }
 
@@ -1830,42 +1834,9 @@ var show2faPopup = {
         $("#popupProfileEditError").hide();
         executePost({
             send: [{ action: "2fa", type: set2fa.type, h: set2fa.hash.toString().replace(/'/g, '') }],
-            data: $(document.forms['frmEdit']).serialize(),
+            data: $(document.forms['frm2fa']).serialize(),
             success: [{ "set2faSuccess": "" + set2fa.type + "," + set2fa.script + "," + set2fa.hash.toString().replace(/'/g, '') + "" }]
         });
-
-        //$.ajax({
-        //    type: "POST",
-        //    url: "/?action=2fa&type=" + set2fa.type + "&h=" + set2fa.hash,
-        //    data: $(document.forms['frm2fa']).serialize() ,
-        //    success: function () {
-        //        loading ? loading.classList.remove("visible") : void 0;
-        //        if (set2fa.type != "none") {
-        //            var script = set2fa.script.replace(/~token~/g, "'" + set2fa.hash + "'");
-        //            if (script != "") {
-        //                eval(script);
-        //            }
-
-        //            $(".OverlayBoxBG").removeClass("d-none");
-        //            $(".OverlayBoxWrapper").removeClass("d-none");
-        //            if ($(".OverlayBox").length > 0) {
-        //                overlayBox.setsize();
-        //            }
-
-        //            $(".s2fa_bg").remove();
-        //            $(".s2fa_box").remove();
-        //        }
-        //        return true;
-        //    },
-        //    error: function (data) {
-        //        loading ? loading.classList.remove("visible") : void 0;
-        //        //$("#txtCode").addClass("error");
-        //        //$("#txtPin").addClass("error");
-        //        var errorData = JSON.parse(data.responseText);
-        //        ajaxErrorMulti(errorData, true);
-        //        return false;
-        //    }
-        //});
     }, norun: function () {
         $('body, html').removeClass('hideScrollBar');
         loading ? loading.classList.remove("visible") : void 0;
