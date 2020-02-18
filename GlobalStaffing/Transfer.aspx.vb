@@ -185,12 +185,10 @@ Public Class Transfer
                 <input type='hidden' id='hProfileID' value='" & ID & "'/>
                 <input type='hidden' id='hNetworkFee' value='0'/>
                 <input type='hidden' id='hExchangeFee' value='0'/>
-               
-                HIDDEN DIV WHERE YOU CAN PLACE ANY SERVER INPUT BOXES If NEEDED
-            </div>")
+        </div>")
 
-        'html.Append("<div class='dt w100 cb'>
-        '        <div class='dt AlignCenter gcTotalBreakdown'>
+        html.Append("<div class='dt w100 cb'>")
+        'html.append("<div class='dt AlignCenter gcTotalBreakdown'>
         '            <div class='fl cn'>
         '                <span Class='gcTotalTitle'>Fee</span>
         '                <span Class='gcTotalFee'>$0.00</span>
@@ -199,14 +197,13 @@ Public Class Transfer
         'html.Append("   <span Class='gcTotalTitle'>Reserve <a href='javascript:void(0)' onclick=""overlayBoxInnerPopup('Due to volatility of crypto market we might need extra funds in order to cover conversion of crypto coin into fiat currency.  Reserve is used to possibly cover any conversion loss.  Any money not used will be refunded back right away.', 'Refundable Reserve')""><svg class='icon-help-circled-1 svg-18'><use xlink:href='/content/icons/icons.svg#icon-help-circled-1'></use></svg></a></span>")
         'html.Append("   <span Class='gcTotalReserve'>$0.00</span>")
         'html.Append("</div>")
-        html.Append("</div>") 'end gcTotalBreakdown
+        'html.Append("</div>") 'end gcTotalBreakdown
         html.Append("<span Class='gcTotalTitle'>Total</span>
                 <span Class='gcTotalNum'>$0.00</span>
             </div>")
         html.Append("<Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-2Fa='2fa' data-validate='frmEdit' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")
-        html.Append("</div>")
 
-        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
+        Return "<form name='frmEditQP' id='frmEditQP'>" & html.ToString & "</form>"
 
     End Function
 

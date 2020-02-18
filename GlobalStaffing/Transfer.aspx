@@ -808,7 +808,7 @@
         function initiateQuickPay(token) {
             executePost({
                 send: [{ action: "initiateQuickPay", token: token }],
-                data: $(document.forms['frmEdit']).serialize(),
+                data: $(document.forms['frmEditQP']).serialize(),
                 success: [{ "paymentConfirmation": "data" }]
             });
         }
