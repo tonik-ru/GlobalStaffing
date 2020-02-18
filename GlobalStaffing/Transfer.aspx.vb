@@ -182,7 +182,7 @@ Public Class Transfer
                         <span Class='gcTotalFee'>$0.00</span>
                     </div>")
         html.Append("<div Class='fl cn ml-4'>")
-        html.Append("   <span Class='gcTotalTitle'>Reserve <a href='javascript:void(0)' onclick=""overlayBoxInnerPopup('Due to volatility of crypto market we might need extra funds in order to cover conversion of crypto coin into fiat currency.  Reserve is used to possibly cover any conversion loss.  Any money not used will be refunded back right away.', 'test')""><svg class='icon-help-circled-1 svg-18'><use xlink:href='/content/icons/icons.svg#icon-help-circled-1'></use></svg></a></span>")
+        html.Append("   <span Class='gcTotalTitle'>Reserve <a href='javascript:void(0)' onclick=""overlayBoxInnerPopup('Due to volatility of crypto market we might need extra funds in order to cover conversion of crypto coin into fiat currency.  Reserve is used to possibly cover any conversion loss.  Any money not used will be refunded back right away.', 'Refundable Reserve')""><svg class='icon-help-circled-1 svg-18'><use xlink:href='/content/icons/icons.svg#icon-help-circled-1'></use></svg></a></span>")
         html.Append("   <span Class='gcTotalReserve'>$0.00</span>")
         html.Append("</div>")
         html.Append("</div>") 'end gcTotalBreakdown
