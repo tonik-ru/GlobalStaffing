@@ -177,10 +177,10 @@ Public Class Transfer
         html.Append("   </div>")
         html.Append("</div>") 'end gcCardInfo
 
-        html.Append("<div class='gc-popenter'>
-                <input type='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onchange='calculateTotal(this)' onkeyup='calculateTotal(this)' min='1' max='" & SessionBasket.AvailableFunds() & "' style='display: block;'>
+        html.Append("<div class='gc-popenter'>")
+        html.Append(If(profile.toAddress = "", "<label>Destination Address<label><input type='text' id='txtToAddress' name='txtToAddress' class='form-control req'/>", ""))
+        html.Append("<input type ='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onchange='calculateTotal(this)' onkeyup='calculateTotal(this)' min='1' max='" & SessionBasket.AvailableFunds() & "' style='display: block;'>
             </div>")
-        html.Append(If(profile.toAddress = "", "Destination Address <input type='text' id='txtToAddress' name='txtToAddress'/>", ""))
         html.Append("<div Class='gc-additional d-none'>
                 <input type='hidden' id='hProfileID' value='" & ID & "'/>
                 <input type='hidden' id='hNetworkFee' value='0'/>
@@ -201,7 +201,7 @@ Public Class Transfer
         html.Append("<span Class='gcTotalTitle'>Total</span>
                 <span Class='gcTotalNum'>$0.00</span>
             </div>")
-        html.Append("<Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-2Fa='2fa' data-validate='frmEdit' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")
+        html.Append("<Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")
 
         Return "<form name='frmEditQP' id='frmEditQP'>" & html.ToString & "</form>"
 
