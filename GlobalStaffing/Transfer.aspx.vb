@@ -660,6 +660,7 @@ Public Class Transfer
 
             Dim PublicInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
             Dim PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+            Dim SalesInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
 
             PrivateInvoice.AddressID = Profile.addressID
             PrivateInvoice.ExchangeFee = Request.Params("hExchangeFee")
@@ -682,9 +683,21 @@ Public Class Transfer
             newItem.Description = ""
             PublicInvoice.Items.Add(newItem)
 
+            SalesInvoice.AddressID = Profile.publicAddressID
+            SalesInvoice.ExchangeFee = Request.Params("hExchangeFee")
+            SalesInvoice.NetworkFee = Request.Params("hNetworkFee")
+            newItem = New InvoiceItem
+            newItem.Item = Profile.Name
+            newItem.Price = amount
+            newItem.Qty = 1
+            newItem.Description = ""
+            SalesInvoice.Items.Add(newItem)
+
+
             PrivateInvoice.Save(CN, 1, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
             If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
                 PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+                SalesInvoice.Save(CN, 3, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
             End If
 
         End If

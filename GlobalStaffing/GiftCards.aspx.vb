@@ -247,6 +247,7 @@ Public Class GiftCards
 
         Dim PublicInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
         Dim PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
+        Dim SalesInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
 
         PrivateInvoice.AddressID = Profile.Item("addressID")
         PrivateInvoice.ExchangeFee = Request.Params("hExchangeFee")
@@ -277,6 +278,20 @@ Public Class GiftCards
         newItem.Description = ""
         PublicInvoice.Items.Add(newItem)
 
+
+        SalesInvoice.AddressID = Profile.Item("publicAddressID")
+        SalesInvoice.ExchangeFee = Request.Params("hExchangeFee")
+        SalesInvoice.NetworkFee = Request.Params("hNetworkFee")
+        newItem = New InvoiceItem
+        If Request.Params("txtPublic") = "" Then
+            newItem.Item = Profile("name")
+        Else
+            newItem.Item = Request.Params("txtPublic")
+        End If
+        newItem.Price = Request.Params("txtAmount")
+        newItem.Qty = 1
+        newItem.Description = ""
+        SalesInvoice.Items.Add(newItem)
 
 
         params = New List(Of SqlParameter)
@@ -315,6 +330,7 @@ Public Class GiftCards
         PrivateInvoice.Save(CN, 1, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
         If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
             PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            SalesInvoice.Save(CN, 3, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
         End If
 
         Return True
