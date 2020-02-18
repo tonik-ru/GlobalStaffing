@@ -804,6 +804,10 @@
         }
 
         function initiateQuickPay(token) {
+            executePost({
+                send: [{ action: "initiateQuickPay", token: token }],
+                success: [{ "paymentConfirmation": "data" }]
+            });
         }
 
         head.ready(["jquery"], function () {
