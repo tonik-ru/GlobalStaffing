@@ -126,8 +126,9 @@ function executePost(options) {
                                         }
                                     }
                                 }
-                                else if (b == "data")
+                                else if (b == "data") {
                                     b = data;
+                                }
                             }
                             execute({ dataF: key, dataP: b });
                         }

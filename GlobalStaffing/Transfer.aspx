@@ -792,22 +792,18 @@
         }
 
         function quickPayGenerate(data) {
-
             overlayBox.setup({
                 content: data,
                 width: 460,
-                customclass: "gc-popup",
+                customclass: "gc-popup quickpay",
                 onOpen: function () {
-                    
                 },
                 onClose: function () {
-                    
                 }
             });
         }
 
-        function initiateQuickPay() {
-
+        function initiateQuickPay(token) {
         }
 
         head.ready(["jquery"], function () {

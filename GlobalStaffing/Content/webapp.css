@@ -834,6 +834,8 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 .payBill_confirm.successful .editModuleFooter.widget a.btn { min-width: 240px;}
 .paybill-close { color: #13171E; text-decoration:underline;}
 
+/* QUICK PAY POPUP */
+.quickpay .lpiWrp { font-size:12px;}
 
 /* transactions*/
 .scheduleBoxWrp { max-width: 700px; }

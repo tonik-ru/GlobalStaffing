@@ -145,43 +145,52 @@ Public Class Transfer
         End If
 
         html.Append("     
-            <div id='gcCardInfo' class='gcCardInfo'><img src='https:/bitpay.com/gift-cards/assets/amazoncom/card2.png'>
-            <div>
-                <span class='h3'>Amazon.com</span><span class='h5'>
-                <span class='gcAvAmounts'><span>Available amount:</span>From: $1.00 – $2,000.00</span></span>
-            </div>
-            <a href='javascript:Void(0)' onclick='gcPopupMoreInfo()' class='btn btn-xs black wire'>More Information</a>
-            <a href='https://www.amazon.com' target='_blank' class='btn btn-xs black wire'>Website</a></div>
-            <div class='gc-popenter'>
+            <div id='gcCardInfo' class='gcCardInfo'><img src='https://steemitimages.com/0x0/https://steemitimages.com/DQmX8VenRUmsAwyVqQzPQZi92fcBDzm8MRzn7NxKp2m4krD/Bitpay%20Card.JPG'>
+                <div>
+                    <span class='h3'>Profile name</span>
+                    <span class='h5'>
+                        <span class='gcAvAmounts'><span>Wallet / Wallet</span></span>
+                    </span>")
+        html.Append("<table class='lpiWrp AlignCenter'>")
+        html.Append("<tr>
+                        <td>Last Paid Date: <span class='lblLastPaidDate lpiamt'>2/17/2020</span></td>
+                        <td>Anonymous: <span class='lpiamt'>No</span></td>
+                    </tr>")
+        html.Append("<tr>
+                        <td>Last Paid Amount: <span class='lpiamt'>$69.00</span></td>
+                    </tr>")
+        html.Append("</table>")
+        html.Append("   </div>")
+        html.Append("</div>") 'end gcCardInfo
+
+        html.Append("<div class='gc-popenter'>
                 <input type='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onchange='calculateTotal(this)' onkeyup='calculateTotal(this)' min='1' max='" & SessionBasket.AvailableFunds() & "' style='display: block;'>
-                <select id='gcAmountDropdown' Class='form-control' onchange='gcAmountDD()' style='display: none;'></Select>
-            </div>
-            " & If(profile.toAddress = "", "Destination Address <input type='text' id='txtToAddress' name='txtToAddress'/>", "") & "
-            <div Class='gc-additional d-none'>
+            </div>")
+        html.Append(If(profile.toAddress = "", "Destination Address <input type='text' id='txtToAddress' name='txtToAddress'/>", ""))
+        html.Append("<div Class='gc-additional d-none'>
                 <input type='hidden' id='hProfileID' value='" & ID & "'/>
                 <input type='hidden' id='hNetworkFee' value='0'/>
                 <input type='hidden' id='hExchangeFee' value='0'/>
                
                 HIDDEN DIV WHERE YOU CAN PLACE ANY SERVER INPUT BOXES If NEEDED
-            </div>
+            </div>")
 
-            <div Class='form-group row mb-1'>
-                <div Class='dt AlignCenter gcTotalBreakdown'>
-                    <div Class='fl cn'>
+        html.Append("<div class='dt w100 cb'>
+                <div class='dt AlignCenter gcTotalBreakdown'>
+                    <div class='fl cn'>
                         <span Class='gcTotalTitle'>Fee</span>
                         <span Class='gcTotalFee'>$0.00</span>
-                    </div>
-                    <div Class='fl cn ml-4'>
-                        <span Class='gcTotalTitle'>Reserve <a href='javascript:void(0)' onclick='overlayBoxInnerPopup('Due to volatility of crypto market we might need extra funds in order to cover conversion of crypto coin into fiat currency.  Reserve is used to possibly cover any conversion loss.  Any money not used will be refunded back right away.', 'Refundable Reserve');'><svg class='icon-help-circled-1 svg-18'><use xlink:href='/content/icons/icons.svg#icon-help-circled-1'></use></svg></a></span>
-                        <span Class='gcTotalReserve'>$0.00</span>
-                    </div>
-                </div>
-                <span Class='gcTotalTitle'>Total</span>
+                    </div>")
+        html.Append("<div Class='fl cn ml-4'>")
+        html.Append("   <span Class='gcTotalTitle'>Reserve <a href='javascript:void(0)' onclick=""overlayBoxInnerPopup('Due to volatility of crypto market we might need extra funds in order to cover conversion of crypto coin into fiat currency.  Reserve is used to possibly cover any conversion loss.  Any money not used will be refunded back right away.')""><svg class='icon-help-circled-1 svg-18'><use xlink:href='/content/icons/icons.svg#icon-help-circled-1'></use></svg></a></span>")
+        html.Append("   <span Class='gcTotalReserve'>$0.00</span>")
+        html.Append("</div>")
+        html.Append("</div>") 'end gcTotalBreakdown
+        html.Append("<span Class='gcTotalTitle'>Total</span>
                 <span Class='gcTotalNum'>$0.00</span>
-            </div>
-
-            <Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-2Fa='2fa' data-validate='frmEdit' data-2Farun='initiateQuickPay(1, ~token~)' onclick='show2fa(this);'>Create a Card</button>
-        ")
+            </div>")
+        html.Append("<Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-2Fa='2fa' data-validate='frmEdit' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")
+        html.Append("</div>")
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
 
