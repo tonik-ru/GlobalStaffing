@@ -1830,7 +1830,7 @@ var show2faPopup = {
         $("#popupProfileEditError").hide();
         executePost({
             send: [{ action: "2fa", type: set2fa.type, h: set2fa.hash.toString().replace(/'/g, '') }],
-            data: $(document.forms['frm2fa']).serialize(),
+            data: $(document.forms['frmEdit']).serialize(),
             success: [{ "set2faSuccess": "" + set2fa.type + "," + set2fa.script + "," + set2fa.hash.toString().replace(/'/g, '') + "" }]
         });
 
