@@ -144,10 +144,24 @@ Public Class Transfer
             html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
         End If
 
+        Dim name As String = profile.Name.ToString.Replace("[", "").Replace("(", "").Replace("'", "").Replace("-", "")
+
         html.Append("     
-            <div id='gcCardInfo' class='gcCardInfo'>
-                <div>
-                    <span class='h3'>Profile name</span>
+            <div id='gcCardInfo' class='gcCardInfo payeeBox' data-name='" & name & "'>
+                <div>")
+        html.Append("<div class='payee_circle'>")
+        html.Append("<span>")
+        If name.Split(" ").Length > 1 Then
+            html.Append(Left(Split(name, " ")(0), 1))
+            html.Append(Left(Split(name, " ")(1), 1))
+        Else
+            html.Append(Left(Split(name, " ")(0), 1))
+            html.Append(Split(name, " ")(0).Substring(1, 1))
+        End If
+        html.Append("</span>")
+        html.Append("<div></div>")
+        html.Append("</div>") 'end payee_circle
+        html.Append("<span class='h3'>" & name & "</span>
                     <span class='h5'>
                         <span class='gcAvAmounts'><span>Wallet / Wallet</span></span>
                     </span>")
@@ -175,16 +189,16 @@ Public Class Transfer
                 HIDDEN DIV WHERE YOU CAN PLACE ANY SERVER INPUT BOXES If NEEDED
             </div>")
 
-        html.Append("<div class='dt w100 cb'>
-                <div class='dt AlignCenter gcTotalBreakdown'>
-                    <div class='fl cn'>
-                        <span Class='gcTotalTitle'>Fee</span>
-                        <span Class='gcTotalFee'>$0.00</span>
-                    </div>")
-        html.Append("<div Class='fl cn ml-4'>")
-        html.Append("   <span Class='gcTotalTitle'>Reserve <a href='javascript:void(0)' onclick=""overlayBoxInnerPopup('Due to volatility of crypto market we might need extra funds in order to cover conversion of crypto coin into fiat currency.  Reserve is used to possibly cover any conversion loss.  Any money not used will be refunded back right away.', 'Refundable Reserve')""><svg class='icon-help-circled-1 svg-18'><use xlink:href='/content/icons/icons.svg#icon-help-circled-1'></use></svg></a></span>")
-        html.Append("   <span Class='gcTotalReserve'>$0.00</span>")
-        html.Append("</div>")
+        'html.Append("<div class='dt w100 cb'>
+        '        <div class='dt AlignCenter gcTotalBreakdown'>
+        '            <div class='fl cn'>
+        '                <span Class='gcTotalTitle'>Fee</span>
+        '                <span Class='gcTotalFee'>$0.00</span>
+        '            </div>")
+        'html.Append("<div Class='fl cn ml-4'>")
+        'html.Append("   <span Class='gcTotalTitle'>Reserve <a href='javascript:void(0)' onclick=""overlayBoxInnerPopup('Due to volatility of crypto market we might need extra funds in order to cover conversion of crypto coin into fiat currency.  Reserve is used to possibly cover any conversion loss.  Any money not used will be refunded back right away.', 'Refundable Reserve')""><svg class='icon-help-circled-1 svg-18'><use xlink:href='/content/icons/icons.svg#icon-help-circled-1'></use></svg></a></span>")
+        'html.Append("   <span Class='gcTotalReserve'>$0.00</span>")
+        'html.Append("</div>")
         html.Append("</div>") 'end gcTotalBreakdown
         html.Append("<span Class='gcTotalTitle'>Total</span>
                 <span Class='gcTotalNum'>$0.00</span>

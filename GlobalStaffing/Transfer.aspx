@@ -796,7 +796,9 @@
                 content: data,
                 width: 460,
                 customclass: "gc-popup quickpay",
+                modal: true,
                 onOpen: function () {
+                    paintPayees();
                 },
                 onClose: function () {
                 }
@@ -806,6 +808,7 @@
         function initiateQuickPay(token) {
             executePost({
                 send: [{ action: "initiateQuickPay", token: token }],
+                data: $(document.forms['frmEdit']).serialize(),
                 success: [{ "paymentConfirmation": "data" }]
             });
         }
@@ -830,7 +833,7 @@
             return "00000".substring(0, 6 - c.length) + c;
         }
 
-        (function() {
+    function paintPayees(){
 
             var payeeBox = document.querySelectorAll(".payeeBox");
             var elID = "";
@@ -847,8 +850,9 @@
                     el.querySelector(".payee_circle span").style.color = "#" + intToRGB(hashCode(elID));
                 }, count);
             });
+    }
 
-        })();
+    paintPayees();
 
     </script>
 </asp:Content>

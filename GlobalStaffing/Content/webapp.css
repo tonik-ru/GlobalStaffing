@@ -650,9 +650,11 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 .payeeGroupL { font-weight: 600; font-size: 14px; line-height: 13px; margin: 21px 0 6px; color: #a9a9a9; }
 
 /* gc version mod for pay a bill screen */
-.divCards .gcContent > div.payee_circle { position: absolute; top: calc(50% - 30px); left: 0; width: 60px; height: 60px; opacity: 0.6; }
-.divCards .gcContent > div.payee_circle span { position: relative; z-index: 2; text-transform: uppercase; font-size: 21px; line-height: 60px; width: 100%; text-align: center; display: block; font-weight: 600; color: white; transition: all 0.7s ease; }
-.divCards .gcContent > div.payee_circle div { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; border-radius: 50%; border: 3px solid white; transition: all 0.7s ease; }
+.divCards .gcContent > div.payee_circle, .quickpay div.payee_circle { position: absolute; top: calc(50% - 30px); left: 0; width: 60px; height: 60px; opacity: 0.6; }
+.quickpay div.payee_circle { position:relative; margin:0 auto 20px auto; opacity:0.6; width:85px; height:85px;}
+.divCards .gcContent > div.payee_circle span, .quickpay div.payee_circle span { position: relative; z-index: 2; text-transform: uppercase; font-size: 21px; line-height: 60px; width: 100%; text-align: center; display: block; font-weight: 600; color: white; transition: all 0.7s ease; }
+.quickpay div.payee_circle span { line-height:85px; font-size:28px;}
+.divCards .gcContent > div.payee_circle div, .quickpay div.payee_circle div { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; border-radius: 50%; border: 3px solid white; transition: all 0.7s ease; }
 .divCards.tabular .gcContent > div.payee_circle { width: 30px; height: 30px; top: calc(50% - 15px); }
 .divCards.tabular .gcContent > div.payee_circle span { font-size: 12px; line-height: 32px; }
 .divCards.tabular .gcContent > div.payee_circle div { border:2px solid white;}
