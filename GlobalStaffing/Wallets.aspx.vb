@@ -391,7 +391,11 @@ Public Class Wallets
         ElseIf W.PrivateKeyID <> "" Then
             activityURL = "/Transactions?w=" & W.Address
         Else
-            activityURL = "https://etherscan.io/address/" & W.Address & "' target='_blank"
+            If W.CoinCode = "BTC" Then
+                activityURL = "https://www.blockchain.com/btc/address/" & W.Address & "' target='_blank"
+            Else
+                activityURL = "https://etherscan.io/address/" & W.Address & "' target='_blank"
+            End If
         End If
 
         html.Append("    <div Class='w100 dt'>")
@@ -452,7 +456,7 @@ Public Class Wallets
         End If
 
         If W.Type <> eAccountType.Bank AndAlso W.Type <> eAccountType.Exchange AndAlso W.Type <> eAccountType.DebitCard Then
-            html.Append("    <a href='https://etherscan.io/address/" & W.Address & "' class='gs_cm_item' target='_blank'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> View Blockchain</a>")
+            html.Append("    <a href='" & activityURL & "' class='gs_cm_item'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> View Blockchain</a>")
         End If
         If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
             html.Append("    <a href='/Accounts' class='gs_cm_item'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Account</a>")

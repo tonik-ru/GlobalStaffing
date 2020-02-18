@@ -785,49 +785,16 @@
             const pID = id || "";
             if (pID != "") {
                 executePost({
-                    send: [{ action: "quickpay", id: pID }],
+                    send: [{ action: "prepareQuickpay", id: pID }],
                     success: [{ "quickPayGenerate": "data" }]
                 });
             }
         }
 
         function quickPayGenerate(data) {
-            const d = data || "TESTING 123";
-            
-            /* REMOVE THIS AFTER SERVER PIECE IS DONE
-            SERVER SHOULD RETURN THE FOLLOWING HTML STRUCTURE WITH  
-
-            <div id="gcCardInfo" class="gcCardInfo"><img src="https://bitpay.com/gift-cards/assets/amazoncom/card2.png"><div><span class="h3">Amazon.com</span><span class="h5"><span class="gcAvAmounts"><span>Available amount:</span>From: $1.00 – $2,000.00</span></span></div><a href="javascript:void(0)" onclick="gcPopupMoreInfo()" class="btn btn-xs black wire">More Information</a><a href="https://www.amazon.com" target="_blank" class="btn btn-xs black wire">Website</a></div>
-
-            <div class="gc-popenter">
-                <input type="number" name="txtAmount" id="txtAmount" class="form-control req" placeholder="Enter amount" onchange="calculateTotal(this)" onkeyup="calculateTotal(this)" "="" min="1" max="2000" style="display: block;">
-                <select id="gcAmountDropdown" class="form-control" onchange="gcAmountDD()" style="display: none;"></select>
-            </div>
-
-            <div class="gc-additional d-none">
-                HIDDEN DIV WHERE YOU CAN PLACE ANY SERVER INPUT BOXES IF NEEDED
-            </div>
-
-            <div class="form-group row mb-1">
-                <div class="dt AlignCenter gcTotalBreakdown">
-                    <div class="fl cn">
-                        <span class="gcTotalTitle">Fee</span>
-                        <span class="gcTotalFee">$0.00</span>
-                    </div>
-                    <div class="fl cn ml-4">
-                        <span class="gcTotalTitle">Reserve <a href="javascript:void(0)" onclick="overlayBoxInnerPopup('Due to volatility of crypto market we might need extra funds in order to cover conversion of crypto coin into fiat currency.  Reserve is used to possibly cover any conversion loss.  Any money not used will be refunded back right away.', 'Refundable Reserve');"><svg class="icon-help-circled-1 svg-18"><use xlink:href="/content/icons/icons.svg#icon-help-circled-1"></use></svg></a></span>
-                        <span class="gcTotalReserve">$0.00</span>
-                    </div>
-                </div>
-                <span class="gcTotalTitle">Total</span>
-                <span class="gcTotalNum">$0.00</span>
-            </div>
-
-            <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow big gcCardCreate" data-2fa="2fa" data-validate="frmEdit" data-2farun="initiateQuickPay(1, ~token~)" onclick="show2fa(this);">Create a Card</button>
-             */
 
             overlayBox.setup({
-                content: d,
+                content: data,
                 width: 460,
                 customclass: "gc-popup",
                 onOpen: function () {
@@ -837,6 +804,10 @@
                     
                 }
             });
+        }
+
+        function initiateQuickPay() {
+
         }
 
         head.ready(["jquery"], function () {

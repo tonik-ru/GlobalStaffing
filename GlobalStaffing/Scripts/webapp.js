@@ -119,12 +119,15 @@ function executePost(options) {
                                 if (b.indexOf(",") > -1) {
                                     b = b.split(",");
                                     b = b.map(string => string.trim());
-                                }
-                                for (var i = 0; i < b.length; i++) {
-                                    if (b[i] == "data") {
-                                        b[i] = data;
+
+                                    for (var i = 0; i < b.length; i++) {
+                                        if (b[i] == "data") {
+                                            b[i] = data;
+                                        }
                                     }
                                 }
+                                else if (b == "data")
+                                    b = data;
                             }
                             execute({ dataF: key, dataP: b });
                         }

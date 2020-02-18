@@ -30,7 +30,10 @@ Public Class Transfer
                     Save()
                     Response.End()
                 Case "initiate"
-                    Initiate()
+                    InitiatePayment()
+                    Response.End()
+                Case "initiateQuickPay"
+                    InitiateQuickPay()
                     Response.End()
                 Case "transferETA"
                     Response.Clear()
@@ -53,6 +56,10 @@ Public Class Transfer
                         Response.StatusCode = 300
                         Response.Write("Invalid Data")
                     End If
+                    Response.End()
+                Case "prepareQuickpay"
+                    Response.Clear()
+                    Response.Write(BuildQuickPayPopup(Request.Params("id")))
                     Response.End()
             End Select
             If String.IsNullOrEmpty(Request.Params("action")) = False Then
@@ -118,28 +125,62 @@ Public Class Transfer
 
     End Sub
 
-    Private Sub Authenticate()
-        If SessionBasket.CurrentVisitor.User.Pin <> Request.Params("txtPin") Then
-            Response.StatusCode = 300
-            Response.Write("Invalid Pin")
-            Exit Sub
-        End If
-
-        Dim authenticator As New Google.Authenticator.TwoFactorAuthenticator
-        Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.User.TwoFactorKey, Request.Params("txtCode"), New TimeSpan(0, 0, 60))
-        Response.Clear()
-        If Not IsValid Then
-            Response.StatusCode = 300
-            Response.Write("Invalid Code")
-        End If
-    End Sub
-
     Private Sub ScreenControl()
         txtAmount.Enabled = True
         cboType.Enabled = cboProfile.SelectedValue <> ""
         cboFromCoin.Enabled = cboProfile.SelectedValue <> ""
         cboSpeed.Enabled = cboProfile.SelectedValue <> ""
     End Sub
+
+    Private Function BuildQuickPayPopup(ID As Integer) As String
+        Dim errors As String = ""
+        Dim html As New StringBuilder
+
+        If errors = "" Then
+            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
+        Else
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+        End If
+
+        html.Append("     
+            <div id='gcCardInfo' class='gcCardInfo'><img src='https:/bitpay.com/gift-cards/assets/amazoncom/card2.png'>
+            <div>
+                <span class='h3'>Amazon.com</span><span class='h5'>
+                <span class='gcAvAmounts'><span>Available amount:</span>From: $1.00 – $2,000.00</span></span>
+            </div>
+            <a href='javascript:Void(0)' onclick='gcPopupMoreInfo()' class='btn btn-xs black wire'>More Information</a>
+            <a href='https://www.amazon.com' target='_blank' class='btn btn-xs black wire'>Website</a></div>
+            <div class='gc-popenter'>
+                <input type='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onchange='calculateTotal(this)' onkeyup='calculateTotal(this)' min='1' max='" & SessionBasket.AvailableFunds() & "' style='display: block;'>
+                <select id='gcAmountDropdown' Class='form-control' onchange='gcAmountDD()' style='display: none;'></Select>
+            </div>
+
+            <div Class='gc-additional d-none'>
+                <input type='hidden' id='hProfileID' value='" & ID & "'/>
+                HIDDEN DIV WHERE YOU CAN PLACE ANY SERVER INPUT BOXES If NEEDED
+            </div>
+
+            <div Class='form-group row mb-1'>
+                <div Class='dt AlignCenter gcTotalBreakdown'>
+                    <div Class='fl cn'>
+                        <span Class='gcTotalTitle'>Fee</span>
+                        <span Class='gcTotalFee'>$0.00</span>
+                    </div>
+                    <div Class='fl cn ml-4'>
+                        <span Class='gcTotalTitle'>Reserve <a href='javascript:void(0)' onclick='overlayBoxInnerPopup('Due to volatility of crypto market we might need extra funds in order to cover conversion of crypto coin into fiat currency.  Reserve is used to possibly cover any conversion loss.  Any money not used will be refunded back right away.', 'Refundable Reserve');'><svg class='icon-help-circled-1 svg-18'><use xlink:href='/content/icons/icons.svg#icon-help-circled-1'></use></svg></a></span>
+                        <span Class='gcTotalReserve'>$0.00</span>
+                    </div>
+                </div>
+                <span Class='gcTotalTitle'>Total</span>
+                <span Class='gcTotalNum'>$0.00</span>
+            </div>
+
+            <Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-2Fa='2fa' data-validate='frmEdit' data-2Farun='initiateQuickPay(1, ~token~)' onclick='show2fa(this);'>Create a Card</button>
+        ")
+
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
+
+    End Function
 
     Private Sub RenderInvoice()
         Dim T As NewTransfer = SessionBasket.PendingTransfer
@@ -549,7 +590,117 @@ Public Class Transfer
         End Try
     End Sub
 
-    Private Function Initiate() As Boolean
+    Private Function InitiateQuickPay() As Boolean
+        Dim errors As New List(Of DataItem)
+        Dim T As NewTransfer = SessionBasket.PendingTransfer
+        Dim Profile As DataRow = Nothing
+
+        If SessionBasket.IsAuthenticated(Request, Response) = False Then
+            Return False
+        End If
+
+        If T Is Nothing Then
+            errors.Add(New DataItem With {.ID = "", .Value = "Time expired.  Please try again"})
+        End If
+
+        If errors.Count = 0 Then
+            Dim scheduleID As Integer = 0
+            Dim DT As DataTable
+            Dim params As List(Of SqlParameter)
+
+            Profile = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
+
+            If T.FrequencyID > 0 Then
+                'create schedule
+
+                params = New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", 0))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@destinationProfileID", T.ProfileID))
+                params.Add(New SqlParameter("@startDate", Today))
+                params.Add(New SqlParameter("@interval", T.FrequencyID))
+                params.Add(New SqlParameter("@coinCode", T.FromCoinCode))
+                params.Add(New SqlParameter("@amount", T.Amount))
+                params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
+
+                DT = DB.ExecuteDT(CN, "spSaveSchedule", params.ToArray)
+                scheduleID = DT.Rows(0).Item("id")
+                SessionBasket.Schedules = Nothing
+            End If
+
+            If T.DestinationWallet = "123" Then
+                T.DestinationWallet = ""
+            End If
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", 0))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@type", T.TypeID))
+            If scheduleID > 0 Then params.Add(New SqlParameter("@scheduleID", scheduleID))
+            params.Add(New SqlParameter("@destinationProfileID", T.ProfileID))
+            params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
+            params.Add(New SqlParameter("@toWallet", T.DestinationWallet))
+            params.Add(New SqlParameter("@fromCoinCode", T.FromCoinCode))
+            params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))
+            params.Add(New SqlParameter("@fromAmountFiat", T.Amount))
+            params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
+            params.Add(New SqlParameter("@confirmStatus", 1))
+            params.Add(New SqlParameter("@confirmDate", Now))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
+
+            If T.ExecuteDate > Now Then params.Add(New SqlParameter("@createDate", T.ExecuteDate))
+            If T.ReplenishAmount > 0 Then params.Add(New SqlParameter("@replenishAmountFiat", T.ReplenishAmount))
+            If T.WithdrawInvoiceID <> "" Then params.Add(New SqlParameter("@withdrawInvoiceID", T.WithdrawInvoiceID))
+
+
+            Dim client As New ExchangeService.TokensExchangeServiceClient
+            Dim res As DateTime = client.GetEstimatedFinishDate(T.Amount, Val(Request.Params("urgency") + 1))
+            Dim span As New TimeSpan(res.Ticks)
+            span = span.Subtract(New TimeSpan(Now.Ticks))
+            If Common.ConvertBoolean(Profile.Item("useIntermediate")) Then
+                span = span.Add(New TimeSpan(0, 30, 0))
+            End If
+            params.Add(New SqlParameter("@timeToComplete", span.Ticks))
+
+
+            DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
+            Dim transactionID As Integer = DT.Rows(0).Item("id")
+
+
+            T.PrivateInvoice.Save(CN, 1, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            If T.PublicInvoice.Items.Count > 0 Then T.PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            If T.SaleInvoice.Items.Count > 0 Then T.SaleInvoice.Save(CN, 3, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+
+        End If
+
+        If errors.Count = 0 Then
+            SessionBasket.PendingTransfer = Nothing
+            SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, "USDC")
+
+            Profile("lastTransaction") = Now
+            Profile("fiatLimit7day") = Common.ConvertDecimal(Profile("fiatLimit7day")) + T.Amount
+            Profile("fiatLimit30day") = Common.ConvertDecimal(Profile("fiatLimit30day")) + T.Amount
+            SessionBasket.Profiles = SessionBasket.Profiles
+
+            'Dim data As String = "[{""wallet"":""" & T.DestinationWallet & """,""walletname"":""" & Profile("name").ToString & """, ""walletdesc"":""" & Left(Profile("description").ToString, 25) & """, ""amount"":""" & FormatCurrency(T.Amount) & """}]"
+            Dim out As New Confirmation With {.wallet = T.DestinationWallet, .walletname = Profile("name").ToString, .walletdesc = Left(Profile("description").ToString, 25), .amount = FormatCurrency(T.Amount), .sourcewallet = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, .blockchain = "https://etherscan.io/address/" & SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address}
+            Dim js As New JavaScriptSerializer()
+            Response.Clear()
+            Response.Write(js.Serialize(out))
+            'Response.Write(data)
+            Return True
+        Else
+            Response.Clear()
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(errors))
+            Response.StatusCode = 300
+            Return False
+        End If
+    End Function
+
+    Private Function InitiatePayment() As Boolean
         Dim errors As New List(Of DataItem)
         Dim T As NewTransfer = SessionBasket.PendingTransfer
         Dim Profile As DataRow = Nothing
