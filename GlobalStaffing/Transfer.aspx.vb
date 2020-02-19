@@ -170,7 +170,7 @@ Public Class Transfer
         dd = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
                 <span>USDC</span>
                 <div class='gs_cmw animated fadeIn animated-fast'>
-                    <span class='gs_cm_title'>Select a Asset</span>" & dd & "
+                    <span class='gs_cm_title'>Select an Asset</span>" & dd & "
                 </div>
               </div>"
 
@@ -199,10 +199,10 @@ Public Class Transfer
             </div>
 
             <div class='gc-popenter'>
-                " & If(ProfileRow("destinationWallet").ToString = "", "<label class='db text-center cb'>Destination Address</label><input type='text' id='txtToAddress' name='txtToAddress' class='form-control req'/>", "") & "
+                " & If(ProfileRow("destinationWallet").ToString <> "", "<input type='text' id='txtToAddress' name='txtToAddress' placeholder='Destination Address' class='form-control fancy req' style='max-width:270px; width:100%; margin-bottom:15px; font-weight:400;'/>", "") & "
                 <div class='mod_input_w_dd fancy'>
                     " & dd & "
-                    <input type ='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onchange='estimateTotal(this)' onkeyup='estimateTotal(this)'>
+                    <input type ='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onkeyup='estimateTotal(this)'>
                 </div>
             </div>
 
@@ -215,7 +215,7 @@ Public Class Transfer
 
             <div class='dt w100 cb'>
                 <span Class='gcTotalTitle'>Total</span>
-                <span Class='gcTotalNum'>$0.00</span>
+                <span Class='gcTotalNum mb-3'>$0.00</span>
             </div>
             
             <Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")

@@ -300,16 +300,20 @@ body.altStyle form { min-height:100vh; height:100vh;}
 .gsContextMenu .gs_cmw > hr { margin:6px 0;}
 /* context custom dropdown mode */
 .gsContextMenu[data-dropdown] { width: 100%; position: relative; height: auto; margin-bottom: 20px; }
-.gsContextMenu[data-dropdown] > span, .gsContextMenu.active[data-dropdown] > span, .gsContextMenu.active[data-dropdown] > span:hover { display: block; padding: 10px 25px 10px 25px; border: 1px solid #ced4da; width: 100%; background: white; border-radius: 5px; transition: all 0.2s ease; box-shadow: none; white-space: nowrap; overflow: hidden; position: relative; z-index: 5; font-size: 14px; line-height: 23px; height: 45px; }
+.gsContextMenu[data-dropdown] > span { display: block; padding: 10px 25px 10px 25px; border: 1px solid #ced4da; width: 100%; background: white; border-radius: 5px; transition: all 0.2s ease; box-shadow: none; white-space: nowrap; overflow: hidden; position: relative; z-index: 5; font-size: 14px; line-height: 23px; height: 45px; }
+.gsContextMenu.active[data-dropdown] > span, .gsContextMenu.active[data-dropdown] > span:hover { }
 .gsContextMenu[data-dropdown] > span:hover { box-shadow: 0 5px 15px rgba(7, 17, 51, 0.10); }
 .gsContextMenu[data-dropdown] > span:after { position: absolute; display: block; content: ""; top: 0; right: 0; width: 26px; height: 100%; background: white; z-index: 1; }
-.gsContextMenu[data-dropdown]:before { background: none; width: 0; height: 0; z-index: 10; border-style: solid; border-width: 6px 4px 0 4px; border-color: #000000 transparent transparent transparent; right: 10px; left: auto; top: calc(50% - 2px); }
-.gsContextMenu[data-dropdown]:after { right: 7px; left: auto; z-index:11; width: 16px; height: 16px; top: calc(50% - 7px); }
+.gsContextMenu[data-dropdown]:before { background: none; width: 0; height: 0; z-index: 10; border-style: solid; border-width: 6px 4px 0 4px; border-color: #000000 transparent transparent transparent; right: 10px; left: auto; top: calc(50% - 3px); }
+.gsContextMenu[data-dropdown]:after { right: 7px; left: auto; z-index:11; width: 16px; height: 16px; top: calc(50% - 8px); }
 .gsContextMenu[data-dropdown] .gs_cmw { right: 0; left: 0; top: calc(100% + 2px); position: absolute !important; width: 100%; min-width: 200px; max-height: 50vh; box-shadow: 0 9px 26px rgba(7, 17, 51, 0.12); user-select: none; overflow: hidden !important; }
 .gsContextMenu[data-dropdown] .gs_cmw[data-scrollbar] { display:none !important;}
 .gsContextMenu[data-dropdown].active .gs_cmw[data-scrollbar] { display: block !important; }
 .gsContextMenu[data-dropdown] .scrollbar-track { opacity: 1; }
 .gsContextMenu[data-dropdown] .wScroll .gs_cm_title { position: relative; margin-top: -15px; }
+
+.gsContextMenu[data-open-pos] .gs_cmw { overflow: visible !important; box-shadow: 0 9px 46px rgba(7, 17, 51, 0.22); }
+.gsContextMenu[data-open-pos='right middle'] .gs_cmw:before { display: block; position: absolute; top: calc(50% - 9px); left: -14px; z-index: 10; content: ""; width: 0; height: 0; border-style: solid; border-width: 9px 14px 9px 0; border-color: transparent #fff transparent transparent; }
 /* custom context menus */
 /*.gsContextMenu.profileRecent { width: 35px; height: 35px; margin-left: 10px; }
 .gsContextMenu.profileRecent .gs_cmw { width: 450px; }
@@ -661,6 +665,14 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 .divCards.divPayees .gcBox .gcname { font-size: 15px; line-height: 15px; margin-bottom: 0; }
 .divCards.divPayees .gcBox .gcamount { font-weight: normal; font-size: 12px; color: #626b71; margin-top: 3px; }
 
+.quickpay .lpiWrp { font-size: 12px; }
+.quickpay .gc-popenter .mod_input_w_dd.fancy { max-width:270px; margin:0 auto;}
+.quickpay .gc-popenter .mod_input_w_dd.fancy input.form-control { padding-right:20px; padding-left:0; text-align:center; font-weight:400;}
+.quickpay .gc-popenter > input { font-size:17px;}
+
+
+
+
 .divCards.tabular .gcBox { padding: 10px; min-height: 50px; margin-bottom: 1px; border-radius: 0; }
 .divCards.tabular .col:first-of-type .gcBox { border-top-left-radius: 5px; border-top-right-radius: 5px; }
 .divCards.tabular .col:last-of-type .gcBox { border-bottom-left-radius: 5px; border-bottom-right-radius: 5px; }
@@ -835,10 +847,6 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 .payeeInfo_cp .payeeInfo_a { display: block; color: #13171E; font-size: 27px; line-height: 27px; text-align: center; font-weight: bold; }
 .payBill_confirm.successful .editModuleFooter.widget a.btn { min-width: 240px;}
 .paybill-close { color: #13171E; text-decoration:underline;}
-
-/* QUICK PAY POPUP */
-.quickpay .lpiWrp { font-size:12px;}
-
 
 
 /* transactions*/
@@ -1124,8 +1132,17 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 .mod_toolbar > .btn { font-size:15px; line-height:22px;}
 
 /* MOD INPUT WITH DROPDOWN FIELD */
-.mod_input_w_dd { display:flex; }
-.mod_input_w_dd .gsContextMenu { width:80px;}
+.mod_input_w_dd { display:flex; width:100%; }
+.mod_input_w_dd .gsContextMenu { width:100px; height: 38px; margin-bottom: 0; border-right: none; }
+.mod_input_w_dd .gsContextMenu[data-dropdown] > span { padding: 7px 20px 7px 15px; height:38px; border-right:none; border-top-right-radius:0; border-bottom-right-radius:0; text-align:center; }
+.mod_input_w_dd input.form-control {flex:1; border-left: none; border-top-left-radius: 0; border-bottom-left-radius: 0;  padding-left:6px; outline:none; box-shadow:none;}
+.mod_input_w_dd input.form-control:focus { border-color: #ced4da; }
+/* fancy style*/
+.mod_input_w_dd.fancy { box-shadow: 0 8px 14px -7px rgba(11,41,75,0.16); width:13px; border: 1px solid #e8e8e8; width:100%; }
+.mod_input_w_dd.fancy .gsContextMenu { height: 50px; width:100px; }
+.mod_input_w_dd.fancy input.form-control { padding: 13px; height: 50px; font-size: 17px; line-height: 16px; border:none; color: black; }
+.mod_input_w_dd.fancy .gsContextMenu[data-dropdown] > span { height:50px; font-size:15px; line-height:23px; padding:13px 23px 13px 15px; border:none;}
+
 /* DEPOSIT SCREEN */
 .form_regular.deposit { max-width: 480px; text-align: center; }
 .dep_widget_funds { display: table; width: 100%; max-width: 250px; margin: 40px auto; border: 1px solid #ccc; padding: 5px 10px; border-radius: 5px; }
@@ -1224,8 +1241,8 @@ table.Institution tr:hover { background: #f9f9f9; }
 .gcCardInfo .h5 > span > span {display:block; font-size:13px; font-weight:normal;}
 .gcCardInfo > a.btn {margin:0 3px;}
 .gc-popenter {padding:30px 30px 0; width:100%;}
-.gc-popenter input {height:50px; padding:15px; font-size:22px; text-align:center; color:black; max-width:300px; margin:0 auto;}
-.gc-popenter select { height:50px; max-width:300px; margin:0 auto;}
+.gc-popenter > input {height:50px; padding:15px; font-size:22px; text-align:center; color:black; max-width:300px; margin:0 auto;}
+.gc-popenter > select { height:50px; max-width:300px; margin:0 auto;}
 #gcAmountDropdown {display:none;}
 #txtTotal {display:none;}
 .gcTotalTitle { display: block; font-size: 14px; text-align: center; line-height: 28px; width: 100%; margin-top: 13px; }

@@ -814,12 +814,21 @@
             });
         }
 
+        var ettmr;
         function estimateTotal(el) {
-            executePost({
-                send: [{ action: "estimateTotal"}],
-                data: $(document.forms['frmEditQP']).serialize(),
-                success: [{ "renderTotal": "data" }]
-            });
+            clearTimeout(ettmr);
+            ettmr = setTimeout(function () {
+                let v = Math.fixRounding(parseFloat(el.value).toFixed(2), 2);
+                el.value = v;
+                if (el.value != "") {
+                    executePost({
+                        send: [{ action: "estimateTotal"}],
+                        data: $(document.forms['frmEditQP']).serialize(),
+                        success: [{ "renderTotal": "data" }]
+                    });
+                }
+            }, 400);
+
         }
 
         function renderTotal(data) {

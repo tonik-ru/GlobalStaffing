@@ -3,6 +3,7 @@
     return Math.round(value * power) / power;
 }
 
+
 function postAjax(url, data, success, error) {
     var params = typeof data == 'string' ? data : Object.keys(data).map(
         function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]) }
@@ -1331,7 +1332,7 @@ function gsContextMenu(x, e) {
                     if (isDropDown) {
                         const position = cb.attr("data-open-pos") || "";
                         if (position.indexOf("right") > -1) {
-                            context.css({ "left": "calc(100% - 15px)", "top": "-" + ((context.height() / 2) - (cb.height() / 2)) + "px"})
+                            context.css({ "left": "calc(100% - 15px)", "top": "-" + ((context.outerHeight() / 2) - (cb.outerHeight() / 2)) + "px"})
                         }
 
                     }
