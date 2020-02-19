@@ -1742,7 +1742,16 @@ Public Class SessionBasket
         End If
     End Function
 
-
+    Public Shared Function NetworkFee(CoinCode As String) As Decimal
+        Select Case CoinCode.ToLower
+            Case "usdc", "usdt", "dai"
+                Return RecommendedGasPrice() * 50000 * 3
+            Case "eth"
+                Return RecommendedGasPrice() * 25000 * 3
+            Case Else
+                Return 0
+        End Select
+    End Function
     Public Shared Function RecommendedGasPrice() As Decimal
         Dim key As String = "RecommendedGasPrice"
 
@@ -1799,8 +1808,8 @@ Public Class SessionBasket
 
                 End Try
                 If String.IsNullOrEmpty(fieldName) OrElse d.ContainsKey(fieldName) = False Then fieldName = "average"
-                Dim ethAmount As Decimal = Convert.ToDecimal(d(fieldName)) / 10000000000 * 100000
-                Dim usdAmount As Decimal = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USD", ethAmount).ConfigureAwait(False))
+                Dim ethAmount As Decimal = Convert.ToDecimal(d(fieldName))
+                Dim usdAmount As Decimal = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USDC", ethAmount).ConfigureAwait(False)) / CDec(10000000000)
                 Dim dict As New Dictionary(Of String, Decimal)
                 dict("recommended") = usdAmount
                 Return dict
@@ -1924,8 +1933,8 @@ Public Class SessionBasket
         Select Case type
             Case 1, 5  'wallet to wallet   or wallet / withdrawal
                 output.Item("ExchangeFee") = 0 + (speed * 0.5)
-                Dim gasPrice As Decimal = Math.Floor(SessionBasket.RecommendedGasPrice * 100) / 100
-                output.Item("NetworkFee") = gasPrice * If(Common.ConvertBoolean(Profile("useIntermediate")), 3, 2)
+                Dim gasPrice As Decimal = Math.Floor(NetworkFee(CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode) * 100) / 100
+                output.Item("NetworkFee") = gasPrice * If(Common.ConvertBoolean(Profile("useIntermediate")), 2, 1)
                 output.Item("MinFee") = 2
                 output.Item("ReserveP") = 0
                 output.Item("ReserveD") = 0
@@ -2147,7 +2156,7 @@ Public Class SessionBasket
                 output.Item(eFeeType.Network) = output.Item(eFeeType.Network) + Math.Floor(usdcAmount * CurrentVisitor.ActiveCustomer.ExchangeFee * 100) / 100
             End If
         ElseIf ProfileID > 0 Then
-            output.Item(eFeeType.Network) = 1.95
+            output.Item(eFeeType.Network) = Math.Floor(NetworkFee(CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode) * 100) / 100
         End If
 
         Return output
