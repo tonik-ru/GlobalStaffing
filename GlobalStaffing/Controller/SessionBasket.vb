@@ -2145,16 +2145,21 @@ Public Class SessionBasket
                 .WithdrawToBankExchangeInfo = WithdrawToBankExchangeInfo
             }
 
-            Dim res As ExchangeService.EstimateTransferResponse = client.EstimateTransfer(req)
+            Try
+                Dim res As ExchangeService.EstimateTransferResponse = client.EstimateTransfer(req)
 
 
-            For Each fee In res.Fees
-                output.Item(fee.FeeType) = fee.AmountUSD
-            Next
+                For Each fee In res.Fees
+                    output.Item(fee.FeeType) = fee.AmountUSD
+                Next
 
-            If CurrentVisitor.ActiveCustomer.ExchangeFee > 0 Then
-                output.Item(eFeeType.Network) = output.Item(eFeeType.Network) + Math.Floor(usdcAmount * CurrentVisitor.ActiveCustomer.ExchangeFee * 100) / 100
-            End If
+                If CurrentVisitor.ActiveCustomer.ExchangeFee > 0 Then
+                    output.Item(eFeeType.Network) = output.Item(eFeeType.Network) + Math.Floor(usdcAmount * CurrentVisitor.ActiveCustomer.ExchangeFee * 100) / 100
+                End If
+            Catch ex As Exception
+                Debug.Print(ex.ToString)
+            End Try
+
         ElseIf ProfileID > 0 Then
             output.Item(eFeeType.Network) = Math.Floor(NetworkFee(CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode) * 100) / 100
         End If
