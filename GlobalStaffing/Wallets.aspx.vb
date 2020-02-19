@@ -749,8 +749,30 @@ Public Class Wallets
 
         html.Append("<span class='viewOnlyWarning d-none'>Transfering to <strong>""view only""</strong> wallet. Funds can't be retrieved.</span>")
 
+        Dim max As String = "<a href='javascript:void(0)' class='btn btn-xxs btn-default transBlncAll' data-tooltip='Transfer all available account funds.' onclick='transBlncAll()'>Max</a>"
+
         html.Append("<span class='transferFunds_lbl'>Amount</span>")
-        html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeypress='calcTransferAmount(this)'/> <a href='javascript:void(0)' class='btn btn-xxs btn-default transBlncAll' data-tooltip='Transfer all available account funds.' onclick='transBlncAll()'>Max</a> </div>")
+        If 1 = 2 Then
+            html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeypress='calcTransferAmount(this)'/> " & max & " </div>")
+        Else
+            Dim dd As String = ""
+            For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
+                dd &= "<a href='#' class='gs_cm_item' value='" & Coin.Key & "' onclick='calcTransferAmount()'>" & Coin.Key & "</a>"
+            Next
+            dd = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
+                <span>USDC</span>
+                <div class='gs_cmw animated fadeIn animated-fast'>
+                    <span class='gs_cm_title'>Select an Asset</span>" & dd & "
+                </div>
+              </div>"
+
+            html.Append("<div class='mod_input_w_dd AlignCenter fancy match_context_dd'>
+                    " & dd & "
+                    <input type ='number' name='txtAmount' id='txtAmount' class='form-control text-center req' min='10' step='0.01' style='padding-left:1px; padding-right:60px;' placeholder='Amount' onkeyup='calcTransferAmount(this)'>
+                    " & max & "
+                </div>")
+            html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='USDC'/>")
+        End If
         html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Estimated Total Amount</span><span class='transferFunds_estimate'>$0.00</span></div>")
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"

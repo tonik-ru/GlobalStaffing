@@ -26,10 +26,10 @@
 .transferFunds.card .input_frontSymb { max-width:250px; }
 .transferFunds.card .gsContextMenu { max-width: 250px; margin-left:auto; margin-right:auto;}
 .transferFunds .input_frontSymb input { width: 100% !important; text-align: center; }
-.transferFunds .gs_cm_item { border-bottom: 1px solid #dedede; padding-top: 15px; }
-.transferFunds .gs_cm_item.selected { background: #f3f3f3; }
-.transferFundsDD .gs_cmw.wScroll .scroll-content { padding: 0; }
-.transferFunds .gs_cm_item:last-of-type { border-bottom: none; }
+.transferFunds .transferFundsDD .gs_cm_item { border-bottom: 1px solid #dedede; padding-top: 15px; }
+.transferFunds .transferFundsDD .gs_cm_item.selected { background: #f3f3f3; }
+.transferFundsDD .transferFundsDD .gs_cmw.wScroll .scroll-content { padding: 0; }
+.transferFunds .transferFundsDD .gs_cm_item:last-of-type { border-bottom: none; }
 .tf_bn { display: block; font-size: 16px; margin-bottom: 7px; }
 .tf_ba { display: block; font-size: 13px; color: #7e818e; }
 

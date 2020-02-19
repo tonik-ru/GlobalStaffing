@@ -782,6 +782,12 @@
         }
 
         function quickPay(id) {
+            let acb = document.querySelectorAll(".payeeBox.active");
+            if (acb) {
+                acb.forEach((el) => {
+                    el.classList.remove("active");
+                });
+            }
             const pID = id || "";
             if (pID != "") {
                 executePost({
@@ -837,7 +843,7 @@
             if (d != "") {
                 let f = JSON.parse(d).fees;
                 if (f > 0) {
-                    document.querySelector(".feeTermEst").innerText = "Estimated fees: " + formatter.format(f);
+                    document.querySelector(".feeTermEst").innerText = "Estimated fee: " + formatter.format(f);
                 }
             }
         }

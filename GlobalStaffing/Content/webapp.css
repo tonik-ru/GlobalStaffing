@@ -665,7 +665,7 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 .divCards.divPayees .gcBox .gcname { font-size: 15px; line-height: 15px; margin-bottom: 0; }
 .divCards.divPayees .gcBox .gcamount { font-weight: normal; font-size: 12px; color: #626b71; margin-top: 3px; }
 
-.quickpay .lpiWrp { font-size: 12px; }
+.quickpay .lpiWrp { font-size: 12px; text-align:left;}
 .quickpay .gc-popenter .mod_input_w_dd.fancy { max-width:270px; margin:0 auto;}
 .quickpay .gc-popenter .mod_input_w_dd.fancy input.form-control { padding-right:20px; padding-left:0; text-align:center; font-weight:400;}
 .quickpay .gc-popenter > input { font-size:17px;}
@@ -1133,17 +1133,21 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 .mod_toolbar > .btn { font-size:15px; line-height:22px;}
 
 /* MOD INPUT WITH DROPDOWN FIELD */
-.mod_input_w_dd { display:flex; width:100%; }
+.mod_input_w_dd { display:flex; width:100%; position:relative; }
 .mod_input_w_dd .gsContextMenu { width:100px; height: 38px; margin-bottom: 0; border-right: none; }
 .mod_input_w_dd .gsContextMenu[data-dropdown] > span { padding: 7px 20px 7px 15px; height:38px; border-right:none; border-top-right-radius:0; border-bottom-right-radius:0; text-align:center; }
-.mod_input_w_dd input.form-control {flex:1; border-left: none; border-top-left-radius: 0; border-bottom-left-radius: 0;  padding-left:6px; outline:none; box-shadow:none;}
+.mod_input_w_dd input.form-control { flex: 1; margin-right: 3px; border-left: none; border-top-left-radius: 0; border-bottom-left-radius: 0; padding-left: 6px; outline: none; box-shadow: none; }
 .mod_input_w_dd input.form-control:focus { border-color: #ced4da; }
 /* fancy style*/
-.mod_input_w_dd.fancy { box-shadow: 0 8px 14px -7px rgba(11,41,75,0.16); width:13px; border: 1px solid #e8e8e8; width:100%; }
-.mod_input_w_dd.fancy .gsContextMenu { height: 50px; width:100px; }
-.mod_input_w_dd.fancy input.form-control { padding: 13px; height: 50px; font-size: 17px; line-height: 16px; border:none; color: black; }
-.mod_input_w_dd.fancy .gsContextMenu[data-dropdown] > span { height:50px; font-size:15px; line-height:23px; padding:13px 23px 13px 15px; border:none;}
-
+.mod_input_w_dd.fancy { box-shadow: 0 8px 14px -7px rgba(11,41,75,0.16); width:13px; border: 1px solid #e8e8e8; width:100%; border-radius:5px;}
+.mod_input_w_dd.fancy .gsContextMenu { height: 50px; width:100px; border-radius:0;}
+.mod_input_w_dd.fancy input.form-control { padding: 13px; height: 50px; font-size: 17px; line-height: 16px; border:none; color: black; border-radius:3px; }
+.mod_input_w_dd.fancy .gsContextMenu[data-dropdown] > span { height:50px; font-size:15px; line-height:23px; padding:13px 23px 13px 15px; border:none; border-top-left-radius:3px; border-bottom-left-radius:3px;}
+/* fancy match dd default */
+.mod_input_w_dd.fancy.match_context_dd { box-shadow: none; border: 1px solid #ced4da; }
+.mod_input_w_dd.fancy.match_context_dd .gsContextMenu { height:45px;}
+.mod_input_w_dd.fancy input.form-control { height: 45px; }
+.mod_input_w_dd.fancy .gsContextMenu[data-dropdown] > span { height: 45px; padding: 11px 23px 11px 15px;}
 /* DEPOSIT SCREEN */
 .form_regular.deposit { max-width: 480px; text-align: center; }
 .dep_widget_funds { display: table; width: 100%; max-width: 250px; margin: 40px auto; border: 1px solid #ccc; padding: 5px 10px; border-radius: 5px; }

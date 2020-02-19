@@ -93,7 +93,7 @@
                     padding:"0px",
                     modal: true,
                     onOpen: function () {
-                        //qTipLoad();
+                        transFundsMaxAmount();
                     },
                     onClose: function () {
                 
@@ -173,20 +173,22 @@
             clearTimeout(t1);
             t1 = setTimeout(function () {
 
-                var input = x;
-                var inMax = input.getAttribute("max");
-                var inMin = input.getAttribute("min");
-                var inV = parseFloat(parseFloat(x.value).toFixed(2));
-                if (inMin && inMin != "") {
-                    var inMinimum = parseFloat(parseFloat(inMin).toFixed(2));
-                    if (inV < inMinimum) {
-                        input.value = inMinimum;
+                const input = x || "";
+                if (input != "") {
+                    var inMax = input.getAttribute("max");
+                    var inMin = input.getAttribute("min");
+                    var inV = parseFloat(parseFloat(x.value).toFixed(2));
+                    if (inMin && inMin != "") {
+                        var inMinimum = parseFloat(parseFloat(inMin).toFixed(2));
+                        if (inV < inMinimum) {
+                            input.value = inMinimum;
+                        }
                     }
-                }
-                if (inMax && inMax != "") {
-                    var inM = parseFloat(parseFloat(inMax).toFixed(2));
-                    if (inV > inM) {
-                        input.value = inM;
+                    if (inMax && inMax != "") {
+                        var inM = parseFloat(parseFloat(inMax).toFixed(2));
+                        if (inV > inM) {
+                            input.value = inM;
+                        }
                     }
                 }
 
@@ -206,7 +208,7 @@
                         }
                     });
                 });
-            }, 700);
+            }, 500);
         }
 
         function forceBalanceRefresh(el, id) {
