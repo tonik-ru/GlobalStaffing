@@ -1985,7 +1985,10 @@ Public Class SessionBasket
         Return output
     End Function
 
-    Public Shared Function GetTransferFee(FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin) As Dictionary(Of String, Decimal)
+    Public Shared Function GetTransferFee(FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdcAmount As Decimal) As Dictionary(Of eFeeType, Decimal)
+        Dim output As New Dictionary(Of eFeeType, Decimal)
+        Dim RequestRequired As Boolean = False
+
         Dim outputAmountAsset As ExchangeService.Asset
         Dim inputAsset As ExchangeService.Asset
         Dim outputAsset As ExchangeService.Asset
@@ -1994,11 +1997,23 @@ Public Class SessionBasket
         Dim WithdrawToBank As Boolean = False
         Dim WithdrawToBankExchangeInfo As ExchangeService.WithdrawToBankInfo = Nothing
 
+        For Each x In [Enum].GetValues(GetType(eFeeType))
+            output.Add(x, 0)
+        Next
+
+
+
         If ProfileID > 0 Then
-            Dim Profile As DestinationProfile = SessionBasket.Profiles.Select("id = " & ProfileID).Select(Function(x) New DestinationProfile(x))
+            Dim Profile As DestinationProfile = SessionBasket.Profiles.Select("id = " & ProfileID).Select(Function(x) New DestinationProfile(x))(0)
             NeedSameAssetExchange = Profile.useIntermediate OrElse Profile.exchangeSplit > 0
             NeedWalletTransfer = True
+
+            If NeedSameAssetExchange OrElse Profile.toCoinCode <> InputCoin.CoinCode Then
+                RequestRequired = True
+            End If
+
             If Profile.withdrawExchangeID > 0 Then
+                RequestRequired = True
                 WithdrawToBank = True
 
                 Dim withdrawBankID As String = If(CType(Profile.withdrawExchangeID, GlobalStaffing.ExchangeService.Exchange) = GlobalStaffing.ExchangeService.Exchange.BitPay, "", Profile.withdrawBankID)
@@ -2046,74 +2061,96 @@ Public Class SessionBasket
                                                                                           .ExchangeInfo = bankInfo,
                                                                                           .SendWyreBankPaymentMethod = BankPaymentMethodInfo}
             End If
-        Else
-            Select Case FromAccount.Type
-                Case eAccountType.Exchange, eAccountType.Bank
-                    NeedWalletTransfer = False
-                Case Else
-                    NeedWalletTransfer = True
-            End Select
 
-            Select Case ToAccount.Type
-                Case eAccountType.Exchange
-                    WithdrawToBank = False
-                Case eAccountType.Bank
-                    WithdrawToBank = True
-                    'WithdrawToBankExchangeInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId =
-                    '                                                                      , .ExtensionData =
-                    '                                                                      , .SendWyreBankPaymentMethod = }
-                Case Else
-                    WithdrawToBank = False
-            End Select
+        Else
+            If FromAccount.CoinCode <> ToAccount.CoinCode Then
+                Select Case FromAccount.Type
+                    Case eAccountType.Exchange, eAccountType.Bank
+                        NeedWalletTransfer = False
+                    Case Else
+                        NeedWalletTransfer = True
+                End Select
+
+                Select Case ToAccount.Type
+                    Case eAccountType.Exchange
+                        WithdrawToBank = False
+                    Case eAccountType.Bank
+                        WithdrawToBank = True
+                        'WithdrawToBankExchangeInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId =
+                        '                                                                      , .ExtensionData =
+                        '                                                                      , .SendWyreBankPaymentMethod = }
+                    Case Else
+                        WithdrawToBank = False
+                End Select
+
+                RequestRequired = True
+            End If
         End If
 
 
-        Select Case (OutputCoin.CoinCode.ToLower)
-            Case "btc"
-                outputAsset = ExchangeService.Asset.BTC
-            Case "eth"
-                outputAsset = ExchangeService.Asset.ETH
-            Case Else
-                outputAsset = ExchangeService.Asset.ERC20Token
-        End Select
-        Select Case (InputCoin.CoinCode.ToLower)
-            Case "btc"
-                inputAsset = ExchangeService.Asset.BTC
-            Case "eth"
-                inputAsset = ExchangeService.Asset.ETH
-            Case Else
-                inputAsset = ExchangeService.Asset.ERC20Token
-        End Select
-        Select Case (OutputAmountCurrency.CoinCode.ToLower)
-            Case "btc"
-                outputAmountAsset = ExchangeService.Asset.BTC
-            Case "eth"
-                outputAmountAsset = ExchangeService.Asset.ETH
-            Case Else
-                outputAmountAsset = ExchangeService.Asset.ERC20Token
-        End Select
+        If RequestRequired Then
+            Select Case (OutputCoin.CoinCode.ToLower)
+                Case "btc"
+                    outputAsset = ExchangeService.Asset.BTC
+                Case "eth"
+                    outputAsset = ExchangeService.Asset.ETH
+                Case Else
+                    outputAsset = ExchangeService.Asset.ERC20Token
+            End Select
+            Select Case (InputCoin.CoinCode.ToLower)
+                Case "btc"
+                    inputAsset = ExchangeService.Asset.BTC
+                Case "eth"
+                    inputAsset = ExchangeService.Asset.ETH
+                Case Else
+                    inputAsset = ExchangeService.Asset.ERC20Token
+            End Select
+            Select Case (OutputAmountCurrency.CoinCode.ToLower)
+                Case "btc"
+                    outputAmountAsset = ExchangeService.Asset.BTC
+                Case "eth"
+                    outputAmountAsset = ExchangeService.Asset.ETH
+                Case Else
+                    outputAmountAsset = ExchangeService.Asset.ERC20Token
+            End Select
 
-        Dim client As New ExchangeService.TokensExchangeServiceClient
-        Dim req As New ExchangeService.EstimateTransferRequest With {
-            .Input = New ExchangeService.AssetAmount With {.Amount = 0,
-                                                            .Asset = New ExchangeService.AssetInfo With {
-                                                                                                .Asset = inputAsset,
-                                                                                                .ContractAddress = InputCoin.ContractAddress}
-                                                            },
-            .Output = New ExchangeService.AssetOutput With {.Amount = New ExchangeService.AssetAmount With {.Amount = OutputAmount,
-                                                                                                            .Asset = New ExchangeService.AssetInfo With {
-                                                                                                                                    .Asset = outputAmountAsset,
-                                                                                                                                    .ContractAddress = OutputAmountCurrency.ContractAddress}
-                                                            },
-                                                            .NominatedIn = New ExchangeService.AssetInfo With {
-                                                                                                .Asset = outputAsset,
-                                                                                                .ContractAddress = OutputCoin.ContractAddress}
-                                                            },
-            .NeedSameAssetExchange = NeedSameAssetExchange,
-            .NeedWalletTransfer = NeedWalletTransfer,
-            .WithdrawToBank = WithdrawToBank,
-            .WithdrawToBankExchangeInfo = WithdrawToBankExchangeInfo
-        }
+            Dim client As New ExchangeService.TokensExchangeServiceClient
+            Dim req As New ExchangeService.EstimateTransferRequest With {
+                .Input = New ExchangeService.AssetAmount With {.Amount = 0,
+                                                                .Asset = New ExchangeService.AssetInfo With {
+                                                                                                    .Asset = inputAsset,
+                                                                                                    .ContractAddress = InputCoin.ContractAddress}
+                                                                },
+                .Output = New ExchangeService.AssetOutput With {.Amount = New ExchangeService.AssetAmount With {.Amount = OutputAmount,
+                                                                                                                .Asset = New ExchangeService.AssetInfo With {
+                                                                                                                                        .Asset = outputAmountAsset,
+                                                                                                                                        .ContractAddress = OutputAmountCurrency.ContractAddress}
+                                                                },
+                                                                .NominatedIn = New ExchangeService.AssetInfo With {
+                                                                                                    .Asset = outputAsset,
+                                                                                                    .ContractAddress = OutputCoin.ContractAddress}
+                                                                },
+                .NeedSameAssetExchange = NeedSameAssetExchange,
+                .NeedWalletTransfer = NeedWalletTransfer,
+                .WithdrawToBank = WithdrawToBank,
+                .WithdrawToBankExchangeInfo = WithdrawToBankExchangeInfo
+            }
+
+            Dim res As ExchangeService.EstimateTransferResponse = client.EstimateTransfer(req)
+
+
+            For Each fee In res.Fees
+                output.Item(fee.FeeType) = fee.AmountUSD
+            Next
+
+            If CurrentVisitor.ActiveCustomer.ExchangeFee > 0 Then
+                output.Item(eFeeType.Network) = output.Item(eFeeType.Network) + Math.Floor(usdcAmount * CurrentVisitor.ActiveCustomer.ExchangeFee * 100) / 100
+            End If
+        ElseIf ProfileID > 0 Then
+            output.Item(eFeeType.Network) = 1.95
+        End If
+
+        Return output
     End Function
 
     Public Shared Function ProcessingState(State As GlobalStaffingCrypto.ExchangeTaskState) As String

@@ -81,6 +81,7 @@
     <Compile Include="DestinationProfile.vb" />
     <Compile Include="eAccountType.vb" />
     <Compile Include="eDestinationProfileType.vb" />
+    <Compile Include="eFeeType.vb" />
     <Compile Include="eInvestAccountType.vb" />
     <Compile Include="eInvestTransactionType.vb" />
     <Compile Include="eInvoiceType.vb" />

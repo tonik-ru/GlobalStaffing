@@ -61,6 +61,10 @@ Public Class Transfer
                     Response.Clear()
                     Response.Write(BuildQuickPayPopup(Request.Params("id")))
                     Response.End()
+                Case "estimateTotal"
+                    Response.Clear()
+                    Response.Write(EstimateTotal())
+                    Response.End()
             End Select
             If String.IsNullOrEmpty(Request.Params("action")) = False Then
                 Exit Sub
@@ -136,7 +140,8 @@ Public Class Transfer
         Dim errors As String = ""
         Dim html As New StringBuilder
 
-        Dim profile As DestinationProfile = SessionBasket.Profiles.Select("id = " & ID).Select(Function(x) New DestinationProfile(x))(0)
+        Dim ProfileRow As DataRow = SessionBasket.Profiles.Select("id = " & ID)(0)
+        Dim profile As DestinationProfile = New DestinationProfile(ProfileRow)
 
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
@@ -145,80 +150,118 @@ Public Class Transfer
         End If
 
         Dim name As String = profile.Name.ToString.Replace("[", "").Replace("(", "").Replace("'", "").Replace("-", "")
+        Dim Initials As String
+        If name.Split(" ").Length > 1 Then
+            Initials = Left(Split(name, " ")(0), 1)
+            Initials = Left(Split(name, " ")(1), 1)
+        Else
+            Initials = Left(Split(name, " ")(0), 1)
+            Initials = Split(name, " ")(0).Substring(1, 1)
+        End If
+        Dim desc As String = Left(ProfileRow("description").ToString, 25)
+        If desc = "" Then
+            desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = ProfileRow("type")).Value
+        End If
+
+        Dim dd As String =""
+        For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
+            dd &= "<a href='#' class='gs_cm_item' value='" & Coin.Key & "'>" & Coin.Key & "</a>"
+        Next
+        dd = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
+                <span>USDC</span>
+                <div class='gs_cmw animated fadeIn animated-fast'>
+                    <span class='gs_cm_title'>Select a Asset</span>" & dd & "
+                </div>
+              </div>"
 
         html.Append("     
             <div id='gcCardInfo' class='gcCardInfo payeeBox' data-name='" & name & "'>
-                <div>")
-        html.Append("<div class='payee_circle'>")
-        html.Append("<span>")
-        If name.Split(" ").Length > 1 Then
-            html.Append(Left(Split(name, " ")(0), 1))
-            html.Append(Left(Split(name, " ")(1), 1))
-        Else
-            html.Append(Left(Split(name, " ")(0), 1))
-            html.Append(Split(name, " ")(0).Substring(1, 1))
-        End If
-        html.Append("</span>")
-        html.Append("<div></div>")
-        html.Append("</div>") 'end payee_circle
-        html.Append("<span class='h3'>" & name & "</span>
+                <div>
+                    <div class='payee_circle'>
+                        <span>" & Initials & "</span>
+                        <div></div>
+                    </div>
+
+                    <span Class='h3'>" & name & "</span>
                     <span class='h5'>
-                        <span class='gcAvAmounts'><span>Wallet / Wallet</span></span>
-                    </span>")
-        html.Append("<table class='lpiWrp AlignCenter'>")
-        html.Append("<tr>
-                        <td>Last Paid Date: <span class='lblLastPaidDate lpiamt'>2/17/2020</span></td>
-                        <td>Anonymous: <span class='lpiamt'>No</span></td>
-                    </tr>")
-        html.Append("<tr>
-                        <td>Last Paid Amount: <span class='lpiamt'>$69.00</span></td>
-                    </tr>")
-        html.Append("</table>")
-        html.Append("   </div>")
-        html.Append("</div>") 'end gcCardInfo
-
-        html.Append("<div class='gc-popenter'>")
-        html.Append(If(profile.toAddress <> "", "<label class='db text-center cb'>Destination Address</label><input type='text' id='txtToAddress' name='txtToAddress' class='form-control req'/>", ""))
-
-        Dim dd As String = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
-                <span>$</span>
-                <div class='gs_cmw animated fadeIn animated-fast'>
-                    <span class='gs_cm_title'>Select a Currency</span>
-                    <a href='#' class='gs_cm_item' value='1'>USDC</a>
-                    <a href='#' class='gs_cm_item' value='2'>BCD</a>
-                    <a href='#' class='gs_cm_item' value='3'>ETH</a>
-                    <a href='#' class='gs_cm_item' value='3'>ETH2</a>
-                    <a href='#' class='gs_cm_item' value='3'>ETH3</a>
+                        <span class='gcAvAmounts'><span>" & desc & "</span></span>
+                    </span>
+                    <table class='lpiWrp AlignCenter'>
+                    <tr>
+                        <td>Last Paid Date: <span class='lblLastPaidDate lpiamt'>" & If(ProfileRow("lastTransaction").ToString <> "", CDate(ProfileRow("lastTransaction")).ToShortDateString, "n/a") & "</span></td>
+                        <td>Anonymous: <span class='lpiamt'>" & If(Common.ConvertBoolean(ProfileRow("useIntermediate")), "Yes", "No") & "</span></td>
+                    </tr>
+                    <tr>
+                        <td>Last Paid Amount: <span class='lpiamt'>" & If(ProfileRow("lastTransaction").ToString <> "", FormatCurrency(ProfileRow("lastAmount")), "n/a") & "</span></td>
+                    </tr>
+                    </table>
                 </div>
-            </div>"
+            </div>
 
-        html.Append("<div class='mod_input_w_dd fancy'>" & dd & "<input type ='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onchange='calculateTotal(this)' onkeyup='calculateTotal(this)'></div>
-            </div>")
-        html.Append("<div Class='gc-additional'>
-                <input type='hidden' name='cboCurrency' id='cboCurrency' value='1'/>
+            <div class='gc-popenter'>
+                " & If(ProfileRow("destinationWallet").ToString = "", "<label class='db text-center cb'>Destination Address</label><input type='text' id='txtToAddress' name='txtToAddress' class='form-control req'/>", "") & "
+                <div class='mod_input_w_dd fancy'>
+                    " & dd & "
+                    <input type ='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onchange='estimateTotal(this)' onkeyup='estimateTotal(this)'>
+                </div>
+            </div>
+
+            <div Class='gc-additional'>
+                <input type='hidden' name='cboCurrency' id='cboCurrency' value='USDC'/>
                 <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
                 <input type='hidden' name='hNetworkFee' id='hNetworkFee' value='0'/>
                 <input type='hidden' name='hExchangeFee' id='hExchangeFee' value='0'/>
-        </div>")
+            </div>
 
-        html.Append("<div class='dt w100 cb'>")
-        'html.append("<div class='dt AlignCenter gcTotalBreakdown'>
-        '            <div class='fl cn'>
-        '                <span Class='gcTotalTitle'>Fee</span>
-        '                <span Class='gcTotalFee'>$0.00</span>
-        '            </div>")
-        'html.Append("<div Class='fl cn ml-4'>")
-        'html.Append("   <span Class='gcTotalTitle'>Reserve <a href='javascript:void(0)' onclick=""overlayBoxInnerPopup('Due to volatility of crypto market we might need extra funds in order to cover conversion of crypto coin into fiat currency.  Reserve is used to possibly cover any conversion loss.  Any money not used will be refunded back right away.', 'Refundable Reserve')""><svg class='icon-help-circled-1 svg-18'><use xlink:href='/content/icons/icons.svg#icon-help-circled-1'></use></svg></a></span>")
-        'html.Append("   <span Class='gcTotalReserve'>$0.00</span>")
-        'html.Append("</div>")
-        'html.Append("</div>") 'end gcTotalBreakdown
-        html.Append("<span Class='gcTotalTitle'>Total</span>
+            <div class='dt w100 cb'>
+                <span Class='gcTotalTitle'>Total</span>
                 <span Class='gcTotalNum'>$0.00</span>
-            </div>")
-        html.Append("<Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")
+            </div>
+            
+            <Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")
 
         Return "<form name='frmEditQP' id='frmEditQP'>" & html.ToString & "</form>"
 
+    End Function
+
+    Private Function EstimateTotal()
+        Dim inputWallet As Account = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet
+        Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = inputWallet.CoinCode).Value
+        Dim inputCoin = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = inputWallet.CoinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+
+        coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Request.Params("cboCurrency")).Value
+        Dim outputCoin = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = Request.Params("cboCurrency"), .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+
+        Dim usdcAmount As Decimal
+        If Request.Params("cboCurrency") = "USDC" Then
+            usdcAmount = Request.Params("txtAmount")
+        Else
+            usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(Request.Params("cboCurrency"), "USDC", Request.Params("txtAmount"))).GetAwaiter.GetResult())
+        End If
+
+        Dim fees As Dictionary(Of eFeeType, Decimal) = SessionBasket.GetTransferFee(
+                                        inputWallet,
+                                        Nothing,
+                                        Request.Params("hProfileID"),
+                                        inputCoin,
+                                        Request.Params("txtAmount"),
+                                        outputCoin,
+                                        outputCoin,
+                                        usdcAmount)
+
+
+        Dim output As New Dictionary(Of String, Decimal)
+        Dim totalFee As Decimal = 0
+        For Each key As eFeeType In fees.Keys
+            totalFee += fees(key)
+        Next
+
+        output.Add("amount", usdcAmount)
+        output.Add("fees", totalFee)
+        output.Add("total", usdcAmount + totalFee)
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        js.RecursionLimit = 500
+        Return js.Serialize(output)
     End Function
 
     Private Sub RenderInvoice()
@@ -641,7 +684,7 @@ Public Class Transfer
         Dim toAddress As String = ""
         Dim amount As Decimal = Val(Request.Params("txtAmount"))
 
-        If Profile.toAddress = "" AndAlso Request.Params("txtToAddress") = "" Then
+        If profileRow("destinationWallet").ToString = "" AndAlso Request.Params("txtToAddress") = "" Then
             errors.Add(New DataItem With {.ID = "txtToAddress", .Value = "Destination Wallet is required"})
         ElseIf Profile.toAddress <> "" Then
             toAddress = Profile.toAddress
@@ -671,7 +714,14 @@ Public Class Transfer
             params.Add(New SqlParameter("@toWallet", toAddress))
             params.Add(New SqlParameter("@fromCoinCode", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode))
             params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
-            params.Add(New SqlParameter("@fromAmountFiat", amount))
+            If Request.Params("cboCurrency") = "USDC" Then
+                params.Add(New SqlParameter("@fromAmountFiat", amount))
+            Else
+                Dim usdcAmount As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(Request.Params("cboCurrency"), "USDC", amount)).GetAwaiter.GetResult())
+                params.Add(New SqlParameter("@fromAmountFiat", usdcAmount))
+                params.Add(New SqlParameter("@toAmount", amount))
+                params.Add(New SqlParameter("@toAmountFixed", 1))
+            End If
             params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
             params.Add(New SqlParameter("@confirmStatus", 1))
             params.Add(New SqlParameter("@confirmDate", Now))

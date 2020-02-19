@@ -814,6 +814,19 @@
             });
         }
 
+        function estimateTotal(el) {
+            executePost({
+                send: [{ action: "estimateTotal"}],
+                data: $(document.forms['frmEditQP']).serialize(),
+                success: [{ "renderTotal": "data" }]
+            });
+        }
+
+        function renderTotal(data) {
+
+        }
+
+
         head.ready(["jquery"], function () {
             $(document).bind('gsContextMenuClose', function () { payeeToggle(0); });
         });
