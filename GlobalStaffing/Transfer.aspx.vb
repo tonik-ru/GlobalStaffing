@@ -165,7 +165,7 @@ Public Class Transfer
 
         Dim dd As String =""
         For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
-            dd &= "<a href='#' class='gs_cm_item' value='" & Coin.Key & "'>" & Coin.Key & "</a>"
+            dd &= "<a href='#' class='gs_cm_item' value='" & Coin.Key & "' onclick='estimateTotal()'>" & Coin.Key & "</a>"
         Next
         dd = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
                 <span>USDC</span>
@@ -214,8 +214,8 @@ Public Class Transfer
             </div>
 
             <div class='dt w100 cb'>
-                <span Class='gcTotalTitle'>Total</span>
-                <span Class='gcTotalNum mb-3'>$0.00</span>
+                <span class='feeTerm'>*Processing fees will apply.</span>
+                <span class='feeTermEst'></span>
             </div>
             
             <Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")

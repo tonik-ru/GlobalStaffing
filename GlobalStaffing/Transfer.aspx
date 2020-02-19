@@ -815,9 +815,10 @@
         }
 
         var ettmr;
-        function estimateTotal(el) {
+        function estimateTotal() {
             clearTimeout(ettmr);
             ettmr = setTimeout(function () {
+                let el = document.getElementById("txtAmount");
                 let v = Math.fixRounding(parseFloat(el.value).toFixed(2), 2);
                 el.value = v;
                 if (el.value != "") {
@@ -832,7 +833,13 @@
         }
 
         function renderTotal(data) {
-
+            const d = data || "";
+            if (d != "") {
+                let f = JSON.parse(d).fees;
+                if (f > 0) {
+                    document.querySelector(".feeTermEst").innerText = "Estimated fees: " + formatter.format(f);
+                }
+            }
         }
 
 
