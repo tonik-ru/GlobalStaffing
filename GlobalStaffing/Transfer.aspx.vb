@@ -694,9 +694,15 @@ Public Class Transfer
                 errors.Add(New DataItem With {.ID = FindKey("txtToAddress"), .Value = "Destination Wallet is not valid"})
             End If
         End If
-        If amount = 0 Then
+
+        Dim usdcAmount As Decimal = amount
+        If Request.Params("cboCurrency") <> "USDC" Then
+            usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(Request.Params("cboCurrency"), "USDC", amount)).GetAwaiter.GetResult())
+        End If
+
+        If usdcAmount = 0 Then
             errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount Is required"})
-        ElseIf Amount < 11 Then
+        ElseIf usdcAmount < 11 Then
             errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal Or greater than 10"})
         End If
 
@@ -717,7 +723,6 @@ Public Class Transfer
             If Request.Params("cboCurrency") = "USDC" Then
                 params.Add(New SqlParameter("@fromAmountFiat", amount))
             Else
-                Dim usdcAmount As Decimal = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(Request.Params("cboCurrency"), "USDC", amount)).GetAwaiter.GetResult())
                 params.Add(New SqlParameter("@fromAmountFiat", usdcAmount))
                 params.Add(New SqlParameter("@toAmount", amount))
                 params.Add(New SqlParameter("@toAmountFixed", 1))
@@ -729,7 +734,7 @@ Public Class Transfer
             params.Add(New SqlParameter("@transactionSpeeed", 0))
 
             Dim client As New ExchangeService.TokensExchangeServiceClient
-            Dim res As DateTime = client.GetEstimatedFinishDate(amount, Val(Request.Params("urgency") + 1))
+            Dim res As DateTime = client.GetEstimatedFinishDate(usdcAmount, Val(Request.Params("urgency") + 1))
             Dim span As New TimeSpan(res.Ticks)
             span = span.Subtract(New TimeSpan(Now.Ticks))
             If Common.ConvertBoolean(Profile.useIntermediate) Then
@@ -751,7 +756,7 @@ Public Class Transfer
             PrivateInvoice.NetworkFee = Request.Params("hNetworkFee")
             Dim newItem As New InvoiceItem
             newItem.Item = Profile.Name
-            newItem.Price = amount
+            newItem.Price = usdcAmount
             newItem.Qty = 1
             newItem.Description = ""
             PrivateInvoice.Items.Add(newItem)
@@ -762,7 +767,7 @@ Public Class Transfer
             PublicInvoice.NetworkFee = Request.Params("hNetworkFee")
             newItem = New InvoiceItem
             newItem.Item = Profile.Name
-            newItem.Price = amount
+            newItem.Price = usdcAmount
             newItem.Qty = 1
             newItem.Description = ""
             PublicInvoice.Items.Add(newItem)
@@ -772,7 +777,7 @@ Public Class Transfer
             SalesInvoice.NetworkFee = Request.Params("hNetworkFee")
             newItem = New InvoiceItem
             newItem.Item = Profile.Name
-            newItem.Price = amount
+            newItem.Price = usdcAmount
             newItem.Qty = 1
             newItem.Description = ""
             SalesInvoice.Items.Add(newItem)
@@ -791,12 +796,16 @@ Public Class Transfer
             SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, "USDC")
 
             profileRow("lastTransaction") = Now
-            profileRow("fiatLimit7day") = Common.ConvertDecimal(profileRow("fiatLimit7day")) + amount
-            profileRow("fiatLimit30day") = Common.ConvertDecimal(profileRow("fiatLimit30day")) + amount
+            profileRow("fiatLimit7day") = Common.ConvertDecimal(profileRow("fiatLimit7day")) + usdcAmount
+            profileRow("fiatLimit30day") = Common.ConvertDecimal(profileRow("fiatLimit30day")) + usdcAmount
             SessionBasket.Profiles = SessionBasket.Profiles
 
+            Dim disclaimer As String = ""
+            If Request.Params("cboCurrency") <> "USDC" Then
+                disclaimer = "<br/><span class='muted smaller'>(estimated based on " & amount & " " & Request.Params("cboCurrency") & ")</span>"
+            End If
             'Dim data As String = "[{""wallet"":""" & T.DestinationWallet & """,""walletname"":""" & Profile("name").ToString & """, ""walletdesc"":""" & Left(Profile("description").ToString, 25) & """, ""amount"":""" & FormatCurrency(T.Amount) & """}]"
-            Dim out As New Confirmation With {.wallet = toAddress, .walletname = Profile.Name, .walletdesc = Left(profileRow("description").ToString, 25), .amount = FormatCurrency(amount), .sourcewallet = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, .blockchain = "https://etherscan.io/address/" & SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address}
+            Dim out As New Confirmation With {.wallet = toAddress, .walletname = Profile.Name, .walletdesc = Left(profileRow("description").ToString, 25), .amount = FormatCurrency(usdcAmount) & disclaimer, .sourcewallet = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, .blockchain = "https://etherscan.io/address/" & SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address}
             Dim js As New JavaScriptSerializer()
             Response.Clear()
             Response.Write(js.Serialize(out))

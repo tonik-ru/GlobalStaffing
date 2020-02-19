@@ -2017,7 +2017,7 @@ Public Class SessionBasket
             NeedSameAssetExchange = Profile.useIntermediate OrElse Profile.exchangeSplit > 0
             NeedWalletTransfer = True
 
-            If NeedSameAssetExchange OrElse Profile.toCoinCode <> InputCoin.CoinCode Then
+            If NeedSameAssetExchange OrElse OutputAmountCurrency.CoinCode <> InputCoin.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
                 RequestRequired = True
             End If
 
@@ -2072,7 +2072,7 @@ Public Class SessionBasket
             End If
 
         Else
-            If FromAccount.CoinCode <> ToAccount.CoinCode Then
+            If InputCoin.CoinCode <> OutputAmountCurrency.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
                 Select Case FromAccount.Type
                     Case eAccountType.Exchange, eAccountType.Bank
                         NeedWalletTransfer = False
