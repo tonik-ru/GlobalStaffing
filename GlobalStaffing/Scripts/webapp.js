@@ -1675,6 +1675,28 @@ function show2fa(x) {
         const type = el.getAttribute("data-2fa") || "none";
         const script = el.getAttribute("data-2farun") || "";
         const validate = el.getAttribute("data-validate") || "";
+        const validateBefore = el.getAttribute("data-validateBefore") || "";
+
+        if (validateBefore != "") {
+            let frm = $("#" + validateBefore);
+            if (frm.length <= 0) {
+                frm = $("." + validateBefore);
+            }
+            if (frm.length > 0) {
+                let frmFields = frm.find(".req");
+                let pass = true;
+                frmFields.each(function () {
+                    let f = $(this);
+                    if (f.val() == "") {
+                        f.addClass("error");
+                        pass = false;
+                    }
+                });
+                if (!pass) {
+                    return false;
+                }
+            }
+        }
 
         if (validate != "") {
             loading ? loading.classList.add("visible") : void 0;

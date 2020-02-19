@@ -218,7 +218,7 @@ Public Class Transfer
                 <span Class='gcTotalNum mb-3'>$0.00</span>
             </div>
             
-            <Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")
+            <Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")
 
         Return "<form name='frmEditQP' id='frmEditQP'>" & html.ToString & "</form>"
 
