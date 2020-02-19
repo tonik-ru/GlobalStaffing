@@ -199,7 +199,7 @@ Public Class Transfer
             </div>
 
             <div class='gc-popenter'>
-                " & If(ProfileRow("destinationWallet").ToString <> "", "<input type='text' id='txtToAddress' name='txtToAddress' placeholder='Destination Address' class='form-control fancy req' style='max-width:270px; width:100%; margin-bottom:15px; font-weight:400;'/>", "") & "
+                " & If(ProfileRow("destinationWallet").ToString = "", "<input type='text' id='txtToAddress' name='txtToAddress' placeholder='Destination Address' class='form-control fancy req' style='max-width:270px; width:100%; margin-bottom:15px; font-weight:400;'/>", "") & "
                 <div class='mod_input_w_dd fancy'>
                     " & dd & "
                     <input type ='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onkeyup='estimateTotal(this)'>
