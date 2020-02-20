@@ -2005,6 +2005,11 @@ Public Class SessionBasket
         Dim NeedWalletTransfer As Boolean = False
         Dim WithdrawToBank As Boolean = False
         Dim WithdrawToBankExchangeInfo As ExchangeService.WithdrawToBankInfo = Nothing
+        Dim SendAnonymously As Boolean = False
+        Dim ReserveExists As Boolean = False
+        Dim splits As Integer = 0
+        Dim taskDestination As Integer = 0
+
 
         For Each x In [Enum].GetValues(GetType(eFeeType))
             output.Add(x, 0)
@@ -2014,11 +2019,24 @@ Public Class SessionBasket
 
         If ProfileID > 0 Then
             Dim Profile As DestinationProfile = SessionBasket.Profiles.Select("id = " & ProfileID).Select(Function(x) New DestinationProfile(x))(0)
-            NeedSameAssetExchange = Profile.useIntermediate OrElse Profile.exchangeSplit > 0
+            splits = Profile.exchangeSplit
+            NeedSameAssetExchange = Profile.useIntermediate OrElse splits > 0
             NeedWalletTransfer = True
 
             If NeedSameAssetExchange OrElse OutputAmountCurrency.CoinCode <> InputCoin.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
                 RequestRequired = True
+            End If
+            If Profile.useIntermediate Then
+                SendAnonymously = True
+                RequestRequired = True
+            End If
+            If Profile.Type = eDestinationProfileType.BitPay Then
+                RequestRequired = True
+                splits += 1
+            End If
+            If Profile.toAddress.StartsWith("DebitCard:") Then
+                RequestRequired = True
+                taskDestination = 7 'debit cards
             End If
 
             If Profile.withdrawExchangeID > 0 Then
@@ -2069,6 +2087,8 @@ Public Class SessionBasket
                 WithdrawToBankExchangeInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId = If(Profile.withdrawExchangeID <> ExchangeService.Exchange.SendWyreExternal AndAlso withdrawBankID <> "", withdrawBankID, Nothing),
                                                                                           .ExchangeInfo = bankInfo,
                                                                                           .SendWyreBankPaymentMethod = BankPaymentMethodInfo}
+            Else
+                ReserveExists = True
             End If
 
         Else
@@ -2091,6 +2111,11 @@ Public Class SessionBasket
                     Case Else
                         WithdrawToBank = False
                 End Select
+
+                Dim App As DataRow = Apps.Select("id = " & ToAccount.AppID)(0)
+                If Common.ConvertInteger(App("exchangeID")) = GlobalStaffingCrypto.ExchangeService.Exchange.Binance Then
+                    taskDestination = 4 'exchange1
+                End If
 
                 RequestRequired = True
             End If
@@ -2142,7 +2167,12 @@ Public Class SessionBasket
                 .NeedSameAssetExchange = NeedSameAssetExchange,
                 .NeedWalletTransfer = NeedWalletTransfer,
                 .WithdrawToBank = WithdrawToBank,
-                .WithdrawToBankExchangeInfo = WithdrawToBankExchangeInfo
+                .WithdrawToBankExchangeInfo = WithdrawToBankExchangeInfo,
+                .EnoughReserve = ReserveExists AndAlso usdcAmount < 10000,
+                .ReserveExists = ReserveExists,
+                .SendAnonymously = SendAnonymously,
+                .IntermediateWallets = splits,
+                .TaskDestination = taskDestination
             }
 
             Try

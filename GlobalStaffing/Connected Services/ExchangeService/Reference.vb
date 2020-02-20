@@ -1382,6 +1382,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         ETH = 6
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        XMR = 7
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
@@ -1407,7 +1410,7 @@ Namespace ExchangeService
         Exchange2 = 5
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        OtherBinanceAccount = 6
+        SameExchangeOtherAccount = 6
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         DebitCard = 7
@@ -3617,10 +3620,16 @@ Namespace ExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private EnoughReserveField As Boolean
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ExchangeInfoField As ExchangeService.ExchangeAccountAuth
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private InputField As ExchangeService.AssetAmount
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private IntermediateWalletsField As Integer
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private NeedSameAssetExchangeField As Boolean
@@ -3630,6 +3639,15 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private OutputField As ExchangeService.AssetOutput
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private ReserveExistsField As Boolean
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private SendAnonymouslyField As Boolean
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private TaskDestinationField As ExchangeService.TaskDestination
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private WithdrawToBankField As Boolean
@@ -3644,6 +3662,19 @@ Namespace ExchangeService
             End Get
             Set
                 Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property EnoughReserve() As Boolean
+            Get
+                Return Me.EnoughReserveField
+            End Get
+            Set
+                If (Me.EnoughReserveField.Equals(value) <> true) Then
+                    Me.EnoughReserveField = value
+                    Me.RaisePropertyChanged("EnoughReserve")
+                End If
             End Set
         End Property
         
@@ -3669,6 +3700,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.InputField, value) <> true) Then
                     Me.InputField = value
                     Me.RaisePropertyChanged("Input")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property IntermediateWallets() As Integer
+            Get
+                Return Me.IntermediateWalletsField
+            End Get
+            Set
+                If (Me.IntermediateWalletsField.Equals(value) <> true) Then
+                    Me.IntermediateWalletsField = value
+                    Me.RaisePropertyChanged("IntermediateWallets")
                 End If
             End Set
         End Property
@@ -3708,6 +3752,45 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.OutputField, value) <> true) Then
                     Me.OutputField = value
                     Me.RaisePropertyChanged("Output")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property ReserveExists() As Boolean
+            Get
+                Return Me.ReserveExistsField
+            End Get
+            Set
+                If (Me.ReserveExistsField.Equals(value) <> true) Then
+                    Me.ReserveExistsField = value
+                    Me.RaisePropertyChanged("ReserveExists")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property SendAnonymously() As Boolean
+            Get
+                Return Me.SendAnonymouslyField
+            End Get
+            Set
+                If (Me.SendAnonymouslyField.Equals(value) <> true) Then
+                    Me.SendAnonymouslyField = value
+                    Me.RaisePropertyChanged("SendAnonymously")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property TaskDestination() As ExchangeService.TaskDestination
+            Get
+                Return Me.TaskDestinationField
+            End Get
+            Set
+                If (Me.TaskDestinationField.Equals(value) <> true) Then
+                    Me.TaskDestinationField = value
+                    Me.RaisePropertyChanged("TaskDestination")
                 End If
             End Set
         End Property
@@ -4280,7 +4363,10 @@ Namespace ExchangeService
         Conversion = 2
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        Withdraw = 3
+        Withdrawal = 3
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ReplenishmentWithdrawal = 4
     End Enum
     
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _
