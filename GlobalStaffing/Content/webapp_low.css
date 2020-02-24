@@ -33,6 +33,8 @@
 .tf_bn { display: block; font-size: 16px; margin-bottom: 7px; }
 .tf_ba { display: block; font-size: 13px; color: #7e818e; }
 
+.transferFundsDD .gs_cmw.wScroll .scroll-content {padding-top:0; padding-bottom:0;}
+
 .transferFundsDD > span .tf_bn { margin: -2px 0 2px 0; position: relative; line-height: 15px; }
 .transferFundsDD > span .tf_ba { margin-bottom: 0; line-height: 15px; }
 
