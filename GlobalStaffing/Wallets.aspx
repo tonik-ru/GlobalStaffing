@@ -198,6 +198,7 @@
                         url: window.location.pathname + "?action=calcTransferAmount",
                         data: $(document.forms['frmEdit']).serialize(),
                         success: function (data) {
+                            if (data < 0) { data = 0;}
                             loading ? loading.classList.remove("visible") : void 0;
                             document.getElementById('divAmount').innerHTML = "<span class='transferFunds_lbl'>Estimated Total Amount</span><span class='transferFunds_estimate'>" + formatter.format(data) + "</span>";
                         },
