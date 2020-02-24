@@ -67,21 +67,24 @@ Public Class Wallets
                 html.Append("<div class='row wallets_wrp'>")
                 html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-7'>")
                 Dim total As Decimal
-                html.Append("<div class='w100 dt'>")
+                html.Append("<div class='w100 dt mpr mmt--1 mmb-1'>")
                 html.Append("   <div class='dt w100 wallets_topbar'>")
-                html.Append("   <span class='h6 t-6 fl cl'>My Accounts</span>")
-                html.Append("   <a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""nw"", 1)' id='butAddNew' data-title='Add Account' class='walletsAddBtn btn btn-primary btn-glow round btn-sm'><svg class='icon-plus-1'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg>Add Account</a>")
+                html.Append("   <div class='wallets_twrp fl cl mmt-1'>")
+                html.Append("       <span class='h5 t-6 fl cl mmb-0'>My Accounts</span>")
+                'html.Append("       <a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""nw"", 1)' id='butAddNew' data-title='Add Account' class='walletsAddBtn btn btn-primary btn-glow round btn-sm'><svg class='icon-plus-1 mmr-0'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg><span class='mdn'>Add Account</span></a>")
+                html.Append("   </div>")
                 For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
                     total += SessionBasket.AvailableFunds(W.Address, W.CoinCode)
                 Next
                 TotalBalance = FormatCurrency(total)
-                html.Append("   <div class='w_totalAccBln fr cr'><span class='fr cb'>" & TotalBalance & "</span><span class='fr cb muted'>Total Accounts Balance</span></div>")
-                html.Append("   <div class='gsContextMenu dashScrope d-none' onclick='gsContextMenu(this,event)'data-customicon >")
+                html.Append("   <div class='gsContextMenu hasTitle dashScrope fr cr ss' onclick='gsContextMenu(this,event)'data-customicon>")
                 html.Append("   <svg class='icon-filter'><use xlink:href='/content/icons/icons.svg#icon-filter'></use></svg>")
                 html.Append("<div class='gs_cmw animated fadeIn animated-fast'>")
-                html.Append(Join(SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Select(Function(x) "<span class='gs_cm_item'>" & x.TypeName & "</span>").Distinct.ToArray, " "))
+                html.Append("<span class='gs_cm_title'>Filter Accounts</span>")
+                html.Append(Join(SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Select(Function(x) "<span class='gs_cm_item' data-bn='" & x.TypeName.ToString.ToLower.Replace(" ", "") & "' onclick=""dashFilterAcc('" & x.TypeName.ToString.ToLower.Replace(" ", "") & "', this)"">" & x.TypeName & "</span>").Distinct.ToArray, " "))
                 html.Append("       </div>")
                 html.Append("</div>") 'end gsContextMenu
+                html.Append("   <div class='w_totalAccBln fr cn'><span class='fr cb mfr mcb mdb'>" & TotalBalance & "</span><span class='fr cb muted mfr mcb mdb'>Total Accounts Balance</span></div>")
                 html.Append("   </div>")
                 html.Append("</div>")
                 For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
@@ -368,7 +371,7 @@ Public Class Wallets
             interest = W.InvestAPR & "%"
             earned = "$0"
             walletIcon = "<svg class='icon-invest'><use xlink:href='/content/icons/icons.svg#icon-invest'></use></svg>"
-            wIconClass = "invest"
+            wIconClass = "moneymarket"
         ElseIf W.PrivateKeyID = "" Then
             interest = "n/a"
         Else
@@ -388,6 +391,7 @@ Public Class Wallets
             activityURL = "/Transactions?aid=" & W.ID
         ElseIf W.Type = eAccountType.DebitCard Then
             activityURL = "/Transactions?aid=" & W.ID
+            wIconClass = "debitcard"
         ElseIf W.PrivateKeyID <> "" Then
             activityURL = "/Transactions?w=" & W.Address
         Else
@@ -398,7 +402,7 @@ Public Class Wallets
             End If
         End If
 
-        html.Append("    <div Class='w100 dt'>")
+        html.Append("    <div Class='dashAcc w100 dt " & wIconClass & "'>")
         html.Append("        <div Class='walletBox " & wIconClass & "'>")
         html.Append("            <div Class='title-bar dt w100'>")
         html.Append("                <div Class='dtc text-left align-vm'>")
@@ -713,11 +717,13 @@ Public Class Wallets
         Dim fromOpt As String = ""
         Dim fromOpt2 As String = ""
         Dim initTitle As String = "Select account"
+        Dim fromCurrency As String = ""
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
             If X.IsTransferAllowed Then
-                fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-av='" & SessionBasket.AvailableFunds(X.Address, X.CoinCode) & "'>" & X.DisplayName & "</Option>")
+                fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & X.CoinCode & "' data-av='" & SessionBasket.AvailableFunds(X.Address, X.CoinCode) & "'>" & X.DisplayName & "</Option>")
                 fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "selected", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
                 If X.ID = ID Then
+                    fromCurrency = X.CoinCode
                     initTitle = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span>"
                 End If
             End If
@@ -726,7 +732,7 @@ Public Class Wallets
         html.Append("<div Class='gs_cmw animated fadeIn animated-fast'>")
         html.Append(fromOpt2)
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
-        html.Append("<select id='cboFrom' name='cboFrom' class='form-control d-none' onchange='transFundsMaxAmount()'><option value disabled>Select account</option>" & fromOpt & "</select>")
+        html.Append("<select id='cboFrom' name='cboFrom' class='form-control d-none' onchange='transFundsMaxAmount(); matchOut()'><option value disabled>Select account</option>" & fromOpt & "</select>")
 
         html.Append("<span class='transferFunds_lbl'>To Account</span>")
         html.Append("<div class='gsContextMenu transferFundsDD to' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboTo'>
@@ -745,34 +751,31 @@ Public Class Wallets
             End If
         Next
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
-        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none' onchange='viewOnlyCheck()'><option value disabled>To Account</option>" & toOpt & "</select>")
+        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none' onchange='viewOnlyCheck(); matchOut()'><option value disabled>To Account</option>" & toOpt & "</select>")
 
         html.Append("<span class='viewOnlyWarning d-none'>Transfering to <strong>""view only""</strong> wallet. Funds can't be retrieved.</span>")
 
         Dim max As String = "<a href='javascript:void(0)' class='btn btn-xxs btn-default transBlncAll' data-tooltip='Transfer all available account funds.' onclick='transBlncAll()'>Max</a>"
 
         html.Append("<span class='transferFunds_lbl'>Amount</span>")
-        If 1 = 2 Then
-            html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeypress='calcTransferAmount(this)'/> " & max & " </div>")
-        Else
-            Dim dd As String = ""
-            For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
-                dd &= "<a href='#' class='gs_cm_item' value='" & Coin.Key & "' onclick='calcTransferAmount()'>" & Coin.Key & "</a>"
-            Next
-            dd = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
+        'html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeypress='calcTransferAmount(this)'/> " & max & " </div>")
+        Dim dd As String = ""
+        For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
+            dd &= "<a href='#' class='gs_cm_item' value='" & Coin.Key & "' onclick='calcTransferAmount()'>" & Coin.Key & "</a>"
+        Next
+        dd = "<div class='gsContextMenu transAssetsMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
                 <span>USDC</span>
-                <div class='gs_cmw animated fadeIn animated-fast'>
+                <div class='gs_cmw animated fadeIn animated-fast transAssetsOpt'>
                     <span class='gs_cm_title'>Select an Asset</span>" & dd & "
                 </div>
               </div>"
 
-            html.Append("<div class='mod_input_w_dd AlignCenter fancy match_context_dd'>
+        html.Append("<div class='mod_input_w_dd AlignCenter fancy match_context_dd'>
                     " & dd & "
                     <input type ='number' name='txtAmount' id='txtAmount' class='form-control text-center req' min='10' step='0.01' style='padding-left:1px; padding-right:60px;' placeholder='Amount' onkeyup='calcTransferAmount(this)'>
                     " & max & "
                 </div>")
-            html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='USDC'/>")
-        End If
+        html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "'/>")
         html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Estimated Total Amount</span><span class='transferFunds_estimate'>$0.00</span></div>")
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"

@@ -841,9 +841,13 @@
         function renderTotal(data) {
             const d = data || "";
             if (d != "") {
-                let f = JSON.parse(d).fees;
+                let f = JSON.parse(d).fees
+                let b = document.querySelector(".feeTermEst");
                 if (f > 0) {
-                    document.querySelector(".feeTermEst").innerText = "Estimated fee: " + formatter.format(f);
+                    b.classList.remove("d-none");
+                    b.innerText = "Estimated fee: " + formatter.format(f);
+                } else {
+                    b.classList.add("d-none");
                 }
             }
         }

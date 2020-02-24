@@ -239,11 +239,50 @@
         }
 
         function transFundsMaxAmount() {
-            var txtAmount = document.getElementById("txtAmount");
+            let txtAmount = document.getElementById("txtAmount");
+            let cboFrom = document.getElementById("cboFrom");
             txtAmount.removeAttribute("max");
-            var cboFrom = document.getElementById("cboFrom");
-            var max = cboFrom.options[cboFrom.selectedIndex].getAttribute("data-av");
+            let max = cboFrom.options[cboFrom.selectedIndex].getAttribute("data-av");
             txtAmount.setAttribute("max", parseFloat(max).toFixed(2));
+        }
+
+        function matchOut() {
+            let cboFrom = document.getElementById("cboFrom");
+            let cboFromSV = cboFrom.options[cboFrom.selectedIndex].value;
+            let cboFromAst = cboFrom.options[cboFrom.selectedIndex].getAttribute("data-asset");
+            let cboTo = document.getElementById("cboTo");
+            let cboToSV = cboTo.options[cboTo.selectedIndex].value;
+            let cboToAst = cboTo.options[cboTo.selectedIndex].getAttribute("data-asset");
+            let assets = document.querySelectorAll(".transAssetsOpt a[value]");
+            let txtAmount = document.getElementById("txtAmount");
+            let transAssetsCurLbl = document.querySelector(".transAssetsMenu > span");
+            let cboCurrency = document.getElementById("cboCurrency");
+            transAssetsCurLbl.innerHTML = cboFromAst;
+            cboCurrency.value = cboFromAst;
+
+            if (cboFromSV != "" && cboToSV != "") {
+                if (cboFromAst == "USDC" && cboToAst == "USDC") {
+                    assets.forEach(function (el) {
+                        el.classList.add("d-none");
+                        document.querySelector(".transAssetsOpt a[value='USDC']").classList.remove("d-none");
+                    });
+                } else {
+                    assets.forEach(function (el) {
+                        el.classList.add("d-none");
+                        document.querySelector(".transAssetsOpt a[value='" + cboFromAst + "']").classList.remove("d-none");
+                        document.querySelector(".transAssetsOpt a[value='" + cboToAst + "']").classList.remove("d-none");
+                    });
+                }
+                document.querySelector(".transAssetsOpt a[value='USDC']").classList.remove("d-none");
+                if (txtAmount != "") {
+                    calcTransferAmount();
+                }
+            } else {
+                assets.forEach(function (el) {
+                    el.classList.add("d-none");
+                });
+                document.querySelector(".transAssetsOpt a[value='" + cboFromAst +"']").classList.remove("d-none");
+            }
         }
 
         function viewOnlyCheck() {
@@ -268,6 +307,35 @@
 
         function showDebitCardActivity(el, id) {
             alert('not implemented yet')
+        }
+
+        function dashFilterAcc(a, x) {
+            const ac = a || "";
+            const f = document.querySelector(".dashScrope") || null;
+            var fo = f.querySelectorAll(".gs_cmw > span.active");
+
+            if (x.classList.contains("active")) {
+                x.classList.remove("active");
+                fo = f.querySelectorAll(".gs_cmw > span.active");
+                if (fo && fo.length == 0) {
+                    document.querySelectorAll(".dashAcc").forEach(function (acc) { acc.classList.remove("d-none"); });
+                } else {
+                    document.querySelectorAll(".dashAcc").forEach(function (acc) { acc.classList.add("d-none"); });
+                    fo.forEach(function (el) {
+                        let fon = el.getAttribute("data-bn");
+                        document.querySelectorAll(".dashAcc." + fon).forEach(function (acc) { acc.classList.remove("d-none"); });
+                    });
+                }
+            } else {
+                x.classList.add("active");
+                fo = f.querySelectorAll(".gs_cmw > span.active");
+                document.querySelectorAll(".dashAcc").forEach(function (acc) { acc.classList.add("d-none"); });
+                fo.forEach(function (el) {
+                    let fon = el.getAttribute("data-bn");
+                    document.querySelectorAll(".dashAcc." + fon).forEach(function (acc) { acc.classList.remove("d-none"); });
+                });
+            }
+
         }
 
         /* ON DOC READY */
