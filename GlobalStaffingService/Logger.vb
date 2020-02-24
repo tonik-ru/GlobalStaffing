@@ -19,6 +19,7 @@
         If e.Message.IndexOf("timeout", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
            e.Message.IndexOf("channel timed out", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
            e.Message.IndexOf("VaultWCF.svc is unavailable", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
+           e.Message.IndexOf("There was no endpoint listening at https:", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
            e.Message.IndexOf("HTTP request to https://www.scevault.com/VaultWCF.svc", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
            e.Message.IndexOf("ServerTooBusyException: Server 'https://www.scevault.com/VaultWCF.svc", StringComparison.InvariantCultureIgnoreCase) < 0 AndAlso
            e.Message.IndexOf("An unsecured or incorrectly secured fault", StringComparison.InvariantCultureIgnoreCase) < 0 Then

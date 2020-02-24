@@ -2005,6 +2005,7 @@ Public Class SessionBasket
         Dim NeedWalletTransfer As Boolean = False
         Dim WithdrawToBank As Boolean = False
         Dim WithdrawToBankExchangeInfo As ExchangeService.WithdrawToBankInfo = Nothing
+        Dim ExchangeInfo As ExchangeService.ExchangeAccountAuth = Nothing
         Dim SendAnonymously As Boolean = False
         Dim ReserveExists As Boolean = False
         Dim splits As Integer = 0
@@ -2030,7 +2031,9 @@ Public Class SessionBasket
                 SendAnonymously = True
                 RequestRequired = True
             End If
-            If Profile.Type = eDestinationProfileType.BitPay Then
+            If Profile.Type = eDestinationProfileType.Exchange Then
+                RequestRequired = True
+            ElseIf Profile.Type = eDestinationProfileType.BitPay Then
                 RequestRequired = True
                 splits += 1
             End If
@@ -2091,6 +2094,22 @@ Public Class SessionBasket
                 ReserveExists = True
             End If
 
+            If Profile.Type = eDestinationProfileType.Withdraw Then
+                ExchangeInfo = WithdrawToBankExchangeInfo.ExchangeInfo
+                WithdrawToBankExchangeInfo = Nothing
+            ElseIf Profile.Type = eDestinationProfileType.BitPay AndAlso InputCoin.CoinCode.ToLower = OutputCoin.CoinCode.ToLower Then
+                ExchangeInfo = New ExchangeService.ExchangeAccountAuth With {
+                                                        .Exchange = ExchangeService.Exchange.None
+                                                        }
+            End If
+
+            If RequestRequired AndAlso ExchangeInfo Is Nothing Then
+                ExchangeInfo = New ExchangeService.ExchangeAccountAuth With {
+                                                        .Exchange = ExchangeService.Exchange.Binance,
+                                                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
+                                                        }
+
+            End If
         Else
             If InputCoin.CoinCode <> OutputAmountCurrency.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
                 Select Case FromAccount.Type
@@ -2117,12 +2136,23 @@ Public Class SessionBasket
                     taskDestination = 4 'exchange1
                 End If
 
+                ExchangeInfo = New ExchangeService.ExchangeAccountAuth With {
+                                                        .Exchange = ExchangeService.Exchange.Binance,
+                                                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
+                                                        }
+
                 RequestRequired = True
             End If
         End If
 
 
         If RequestRequired Then
+            If ExchangeInfo Is Nothing Then
+                ExchangeInfo = New ExchangeService.ExchangeAccountAuth With {
+                                        .Exchange = ExchangeService.Exchange.None
+                                        }
+            End If
+
             Select Case (OutputCoin.CoinCode.ToLower)
                 Case "btc"
                     outputAsset = ExchangeService.Asset.BTC
@@ -2164,6 +2194,7 @@ Public Class SessionBasket
                                                                                                     .Asset = outputAsset,
                                                                                                     .ContractAddress = OutputCoin.ContractAddress}
                                                                 },
+                .ExchangeInfo = ExchangeInfo,
                 .NeedSameAssetExchange = NeedSameAssetExchange,
                 .NeedWalletTransfer = NeedWalletTransfer,
                 .WithdrawToBank = WithdrawToBank,
@@ -2180,11 +2211,19 @@ Public Class SessionBasket
 
 
                 For Each fee In res.Fees
-                    output.Item(fee.FeeType) = fee.AmountUSD
+                    If fee.FeeType = ExchangeService.FeeType.ReplenishmentWithdrawal Then
+                        If usdcAmount >= 3000 Then
+                            output.Item(fee.FeeType) = fee.AmountUSD
+                        Else
+                            output.Item(fee.FeeType) = fee.AmountUSD / 3000 * usdcAmount
+                        End If
+                    Else
+                        output.Item(fee.FeeType) = fee.AmountUSD
+                    End If
                 Next
 
                 If CurrentVisitor.ActiveCustomer.ExchangeFee > 0 Then
-                    output.Item(eFeeType.Network) = output.Item(eFeeType.Network) + Math.Floor(usdcAmount * CurrentVisitor.ActiveCustomer.ExchangeFee * 100) / 100
+                    output.Item(eFeeType.Network) = output.Item(eFeeType.Network) + Math.Floor(usdcAmount * CurrentVisitor.ActiveCustomer.ExchangeFee) / 100
                 End If
             Catch ex As Exception
                 Debug.Print(ex.ToString)
