@@ -41,6 +41,12 @@
   <wsdl:message name="ITokensExchangeService_CreateExchangeTask_OutputMessage">
     <wsdl:part name="parameters" element="tns:CreateExchangeTaskResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_CreateExchangeTaskV2_InputMessage">
+    <wsdl:part name="parameters" element="tns:CreateExchangeTaskV2" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_CreateExchangeTaskV2_OutputMessage">
+    <wsdl:part name="parameters" element="tns:CreateExchangeTaskV2Response" />
+  </wsdl:message>
   <wsdl:message name="ITokensExchangeService_GetExchangeTaskStatus_InputMessage">
     <wsdl:part name="parameters" element="tns:GetExchangeTaskStatus" />
   </wsdl:message>
@@ -154,6 +160,10 @@
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTaskResponse" message="tns:ITokensExchangeService_CreateExchangeTask_OutputMessage" />
     </wsdl:operation>
+    <wsdl:operation name="CreateExchangeTaskV2">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTaskV2" message="tns:ITokensExchangeService_CreateExchangeTaskV2_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTaskV2Response" message="tns:ITokensExchangeService_CreateExchangeTaskV2_OutputMessage" />
+    </wsdl:operation>
     <wsdl:operation name="GetExchangeTaskStatus">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatus" message="tns:ITokensExchangeService_GetExchangeTaskStatus_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetExchangeTaskStatusResponse" message="tns:ITokensExchangeService_GetExchangeTaskStatus_OutputMessage" />
@@ -232,6 +242,15 @@
     <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
     <wsdl:operation name="CreateExchangeTask">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CreateExchangeTaskV2">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/CreateExchangeTaskV2" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

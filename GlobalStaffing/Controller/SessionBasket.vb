@@ -2,6 +2,7 @@
 Imports System.Net
 Imports System.Threading.Tasks
 Imports Soss.Client
+Imports GlobalStaffingCrypto
 
 <Serializable()>
 Public Class SessionBasket
@@ -2046,7 +2047,7 @@ Public Class SessionBasket
                 RequestRequired = True
                 WithdrawToBank = True
 
-                Dim withdrawBankID As String = If(CType(Profile.withdrawExchangeID, GlobalStaffing.ExchangeService.Exchange) = GlobalStaffing.ExchangeService.Exchange.BitPay, "", Profile.withdrawBankID)
+                Dim withdrawBankID As String = If(CType(Profile.withdrawExchangeID, GlobalStaffingCrypto.ExchangeService.Exchange) = ExchangeService.Exchange.BitPay, "", Profile.withdrawBankID)
                 Dim bankInfo As ExchangeService.ExchangeAccountAuth = Nothing
                 If Not String.IsNullOrEmpty(Profile.withdrawApiKey) Then
                     Dim exchangeID As Integer = 1 'Binance

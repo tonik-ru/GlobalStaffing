@@ -1,6 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Web.Script.Serialization
 Imports VaultClient
+Imports GlobalStaffingCrypto
 
 Public Class Accounts
     Inherits PageBase

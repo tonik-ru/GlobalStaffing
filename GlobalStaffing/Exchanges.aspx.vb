@@ -1,4 +1,6 @@
-﻿Public Class Exchanges
+﻿Imports GlobalStaffingCrypto
+
+Public Class Exchanges
     Inherits PageBase
 
     Public replenishMain As String
@@ -59,7 +61,7 @@
                         Dim reqItem As New ExchangeService.WithdrawFundsItem
 
                         If dict.ContainsKey(apiKey) = False Then
-                            reqItem = New ExchangeService.WithdrawFundsItem With {.ApiKey = apiKey, .ToAddress = hWithdrawWallet.Value}
+                            reqItem = New ExchangeService.WithdrawFundsItem With {.apiKey = apiKey, .ToAddress = hWithdrawWallet.Value}
                             dict.Add(apiKey, reqItem)
                         Else
                             reqItem = dict(apiKey)
@@ -69,7 +71,7 @@
                         If reqItem.Assets IsNot Nothing Then
                             list.AddRange(reqItem.Assets)
                         End If
-                        list.Add(New ExchangeService.WithdrawFundsAsset With {.Asset = asset, .Amount = coins})
+                        list.Add(New ExchangeService.WithdrawFundsAsset With {.asset = asset, .Amount = coins})
 
                         reqItem.Assets = list.ToArray
                     Next

@@ -1,5 +1,6 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Web.Script.Serialization
+Imports GlobalStaffingCrypto
 
 Public Class Transactions
     Inherits PageBase
@@ -573,8 +574,8 @@ Public Class Transactions
         End If
 
         Dim app As CustomerApp = SessionBasket.Apps.Select("id = " & account.AppID).Select(Function(x) New CustomerApp(x))(0)
-        Dim ec As New GlobalStaffing.ExchangeService.TokensExchangeServiceClient()
-        Dim res As GlobalStaffing.ExchangeService.GetTransactionHistoryResponse = ec.GetBitPayCardTransactionHistory(New GlobalStaffing.ExchangeService.GetBitPayCardTransactionHistoryRequest _
+        Dim ec As New ExchangeService.TokensExchangeServiceClient()
+        Dim res As ExchangeService.GetTransactionHistoryResponse = ec.GetBitPayCardTransactionHistory(New ExchangeService.GetBitPayCardTransactionHistoryRequest _
                                                                 With {.Id = app.cardExternalID,
                                                                         .RawData = app.apiKey,
                                                                         .StartDate = fromDate,
@@ -603,7 +604,7 @@ Public Class Transactions
                     "        </thead>" &
                     "        <tbody>")
 
-            For Each x As GlobalStaffing.ExchangeService.TransactionInfo1 In res.Data.TransactionList
+            For Each x As ExchangeService.TransactionInfo1 In res.Data.TransactionList
                 Dim dt As DateTime = x.Timestamp.DateTime.AddHours(3)
                 Dim type As String = If(Val(x.Amount) < 0, "Debit", "Credit")
                 Dim amount As String = FormatCurrency(Math.Abs(Val(x.Amount)))

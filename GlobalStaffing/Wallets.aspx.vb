@@ -1,6 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Web.Script.Serialization
 Imports VaultClient
+Imports GlobalStaffingCrypto
 
 Public Class Wallets
     Inherits PageBase
@@ -81,7 +82,7 @@ Public Class Wallets
                 html.Append("   <svg class='icon-filter'><use xlink:href='/content/icons/icons.svg#icon-filter'></use></svg>")
                 html.Append("<div class='gs_cmw animated fadeIn animated-fast'>")
                 html.Append("<span class='gs_cm_title'>Filter Accounts</span>")
-                html.Append(Join(SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Select(Function(x) "<span class='gs_cm_item' data-bn='" & x.TypeName.ToString.ToLower.Replace(" ", "") & "' onclick=""dashFilterAcc('" & x.TypeName.ToString.ToLower.Replace(" ", "") & "', this)"">" & x.TypeName & "</span>").Distinct.ToArray, " "))
+                html.Append(Join(SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x) x.Favorite).Select(Function(x) "<span class='gs_cm_item' data-bn='" & x.TypeName.ToString.ToLower.Replace(" ", "") & "' onclick=""dashFilterAcc('" & x.TypeName.ToString.ToLower.Replace(" ", "") & "', this)"">" & x.TypeName & "</span>").Distinct.ToArray, " "))
                 html.Append("       </div>")
                 html.Append("</div>") 'end gsContextMenu
                 html.Append("   <div class='w_totalAccBln fr cn'><span class='fr cb mfr mcb mdb'>" & TotalBalance & "</span><span class='fr cb muted mfr mcb mdb'>Total Accounts Balance</span></div>")
