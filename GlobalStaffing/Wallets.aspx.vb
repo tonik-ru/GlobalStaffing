@@ -804,7 +804,7 @@ Public Class Wallets
 
             Dim usdcAmount As Decimal
             If Request.Params("cboCurrency") = "USDC" Then
-                usdcAmount = Request.Params("txtAmount")
+                usdcAmount = Val(Request.Params("txtAmount"))
             Else
                 usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(Request.Params("cboCurrency"), "USDC", Request.Params("txtAmount"))).GetAwaiter.GetResult())
             End If
@@ -832,9 +832,12 @@ Public Class Wallets
 
             Return True
         Catch ex As Exception
+            Dim errors As New List(Of DataItem)
+            errors.Add(New DataItem With {.ID = "txtAmount", .Value = ex.ToString})
+
             Dim js As New JavaScriptSerializer()
             js.RecursionLimit = 500
-            Response.Write(js.Serialize(New DataItem With {.ID = "txtAmount", .Value = ex.ToString}))
+            Response.Write(js.Serialize(errors))
             Response.StatusCode = 300
             Return False
         End Try

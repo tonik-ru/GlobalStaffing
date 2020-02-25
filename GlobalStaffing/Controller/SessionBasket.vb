@@ -2234,7 +2234,7 @@ Public Class SessionBasket
                 Debug.Print(ex.ToString)
             End Try
 
-        ElseIf ProfileID > 0 Then
+        Else
             output = Customer.TotalFee(Customer.eFee.Wallet, NetworkFee(Customer.EntryWallet.CoinCode), usdcAmount)
         End If
 
