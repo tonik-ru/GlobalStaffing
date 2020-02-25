@@ -243,13 +243,7 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
         });
     }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
-        var errorData = "";
-        if (data.responseText == undefined) {
-            errorData = JSON.parse(data)[0].Value;
-        } else {
-            errorData = JSON.parse(data.responseText)[0].Value;
-        }
-        ajaxErrorSingle(errorData, true);
+        ajaxErrorSingle(data, true);
     });
 }
 
@@ -424,13 +418,7 @@ function gridRowRemoveCall(id, arg1, arg2) {
             },
             error: function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                var errorData = "";
-                if (data.responseText == undefined) {
-                    errorData = JSON.parse(data)[0].Value;
-                } else {
-                    errorData = JSON.parse(data.responseText)[0].Value;
-                }
-                ajaxErrorSingle(errorData, true);
+                ajaxErrorSingle(data, true);
             }
         });
     });
@@ -661,69 +649,6 @@ function overlayBoxInnerPopupClose() {
     }, 700);
 }
 
-function ajaxErrorSingle(data, scroll) {
-    var errorData = data;
-    var overlaybox = document.querySelector(".OverlayBox");
-    var innerPopup = document.querySelector(".innerPopup");
-    var s2fapop = document.querySelector(".s2fa_box");
-    var isPopup = false;
-
-    var isOverlaybox = overlaybox && overlaybox.offsetWidth > 0 && overlaybox.offsetHeight > 0;
-    var is2fapop = s2fapop && s2fapop.offsetWidth > 0 && s2fapop.offsetHeight > 0
-
-    if (isOverlaybox || is2fapop) {
-        isPopup = true;
-        if (isOverlaybox) {
-            var prevErFields = overlaybox.querySelectorAll(".error");
-            var errorBox = overlaybox.querySelector("#popupProfileEditError");
-        } else {
-            var prevErFields = s2fapop.querySelectorAll(".error");
-            var errorBox = s2fapop.querySelector("#popupProfileEditError");
-        }
-
-        if (innerPopup && innerPopup.offsetWidth > 0 && innerPopup.offsetHeight > 0) {
-            var errorBox = document.getElementById("innerPopupErrorBox");
-            var prevErFields = overlaybox.querySelectorAll(".error");
-        }
-    } else {
-        var errorBox = document.querySelector(".divError");
-        var prevErFields = document.querySelectorAll(".error");
-    }
-    if (prevErFields) {
-        prevErFields.forEach((el) => {
-            el.classList.remove("error");
-        });
-    }
-
-    if (errorBox) {
-        errorBox.innerHTML = "<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errorData + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>";
-        if (isPopup) {
-            errorBox.style.display = 'block';
-            if (isOverlaybox) {
-                overlayBox.setsize();
-                if (typeof jQuery != "undefined") {
-                    $('.popupError .alert').on('closed.bs.alert', function () {
-                        overlayBox.setsize();
-                    });
-                }
-            }
-            if (is2fapop) {
-                show2faPopup.setsize();
-                if (typeof jQuery != "undefined") {
-                    $('.popupError .alert').on('closed.bs.alert', function () {
-                        show2faPopup.setsize();
-                    });
-                }
-            }
-        }
-    }
-    if (scroll && !isPopup) {
-        setTimeout(function () {
-            errorBox.scrollIntoView({ behavior: 'smooth' });
-        }, 100);
-    }
-}
-
 function ajaxErrorMulti(data, scroll) {
     var errorData = data;
     var overlaybox = document.querySelector(".OverlayBox");
@@ -736,17 +661,51 @@ function ajaxErrorMulti(data, scroll) {
 
     if (isOverlaybox || is2fapop) {
         isPopup = true;
+        let popType = 0;
         if (isOverlaybox) {
             var prevErFields = overlaybox.querySelectorAll(".error");
             var errorBox = overlaybox.querySelector("#popupProfileEditError");
+            popType = 1;
         } else {
             var prevErFields = s2fapop.querySelectorAll(".error");
             var errorBox = s2fapop.querySelector("#popupProfileEditError");
+            popType = 2;
         }
 
         if (innerPopup && innerPopup.offsetWidth > 0 && innerPopup.offsetHeight > 0) {
             var errorBox = document.getElementById("innerPopupErrorBox");
             var prevErFields = overlaybox.querySelectorAll(".error");
+            popType = 3;
+        }
+
+        if (!errorBox) {
+            head.ready(["jquery"], function () {
+                let eb = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>";
+                switch (popType) {
+                    case 1:
+                        let form = $(".OverlayBox form:visible");
+                        let oedit = $(".OverlayBox .editModuleBody");
+                        if (form.length > 0) {
+                            form.prepend(eb);
+                            errorBox = overlaybox.querySelector("#popupProfileEditError");
+                        } else if (oedit.length > 0) {
+                            oedit.prepend(eb);
+                            errorBox = overlaybox.querySelector("#popupProfileEditError");
+                        } else {
+                            $(".OverlayBox").prepend(eb);
+                            errorBox = overlaybox.querySelector("#popupProfileEditError");
+                        }
+                        break;
+                    case 2:
+                        $(".s2fa_content").prepend(eb);
+                        errorBox = s2fapop.querySelector("#popupProfileEditError");
+                        break;
+                    case 3:
+                        $(".inr_pop_content").insertBefore("<div id='innerPopupErrorBox' class='innerPopupErrorBox'></div>");
+                        errorBox = document.getElementById("innerPopupErrorBox");
+                        break;
+                }
+            });
         }
     } else {
         var errorBox = document.querySelector(".divError");

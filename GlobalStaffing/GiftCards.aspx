@@ -30,10 +30,7 @@
 
                         <div class="gc-server d-none">
                             <input type="hidden" id="hCard" name="hCard" />
-                            <input type="hidden" id="hNetworkFee" name="hNetworkFee" />
-                            <input type="hidden" id="hExchangeFee" name="hExchangeFee" />
-                            <input type="hidden" id="hReserveD" name="hReserveD" />
-                            <input type="hidden" id="hReserveP" name="hReserveP" />
+                            <input type="hidden" id="hFee" name="hFee" />
                             <input type="hidden" id="hTotal" name="hTotal" />
                         </div>
 
@@ -65,40 +62,14 @@
                                         <input type="text" placeholder="< default >" class="form-control" id="txtPublic" name="txtPublic" />
                                     </div>
                                 </div>
-
-                                <div class="form-group row mb-1 d-none">
-                                    <label class="col-sm-5 col-form-label pr-0">Network Fees:</label>
-                                    <div class="col-sm-7 pl-0">
-                                        <input type="text" readonly class="form-control form-control-sm" id="txtNetFeeVis" />
-                                    </div>
-                                </div>
-                                <div class="form-group row mb-1 d-none">
-                                    <label class="col-sm-5 col-form-label pr-0">Exchange Fees:</label>
-                                    <div class="col-sm-7 pl-0">
-                                        <input type="text" readonly class="form-control form-control-sm" id="txtExchangeFeeVis" />
-                                    </div>
-                                </div>
-                                <div class="form-group row mb-1">
-                                    <label class="col-sm-5 col-form-label pr-0">Fees:</label>
-                                    <div class="col-sm-7 pl-0">
-                                        <input type="text" readonly class="form-control form-control-sm" id="txtFeesVis" />
-                                    </div>
-                                </div>
                             </div>
 
                             <div class="form-group row mb-1">
-                                <div class="dt AlignCenter gcTotalBreakdown">
-                                    <div class="fl cn">
-                                        <span class="gcTotalTitle">Fee</span>
-                                        <span class="gcTotalFee">$0.00</span>
-                                    </div>
-                                    <div class="fl cn ml-4">
-                                        <span class="gcTotalTitle">Reserve <a href="javascript:void(0)" onclick="overlayBoxInnerPopup('Due to volatility of crypto market we might need extra funds in order to cover conversion of crypto coin into fiat currency.  Reserve is used to possibly cover any conversion loss.  Any money not used will be refunded back right away.', 'Refundable Reserve');"><svg class="icon-help-circled-1 svg-18"><use xlink:href="/content/icons/icons.svg#icon-help-circled-1"></use></svg></a></span>
-                                        <span class="gcTotalReserve">$0.00</span>
-                                    </div>
+                                <div id="divAmount" class="dt AlignCenter">
+                                    <span class="transferFunds_lbl">Estimated Total Amount</span>
+                                    <span class="transferFunds_estimate">$0.00</span>
                                 </div>
-                                <span class="gcTotalTitle">Total</span>
-                                <span class="gcTotalNum">$0.00</span>
+
                             </div>
 
                             <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow big gcCardCreate" onclick='sendCardCreate()'>Create a Card</button>
@@ -223,7 +194,6 @@
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
                     var gcData = JSON.parse(data);
-                    console.log(gcData);
 
                     element.classList.add("active");
 
@@ -271,15 +241,8 @@
                     document.getElementById("gcCardInfo").innerHTML = "<img src='" + gcData.cardImage + "' /><div><span class='h3'>" + gcData.name + "</span><span class='h5'>" + avAmount + "</span></div>";
                     document.getElementById("gcCardInfo").innerHTML += "<a href='javascript:void(0)' onclick='gcPopupMoreInfo()' class='btn btn-xs black wire'>More Information</a><a href='https://www."+ gcData.website +"' target='_blank' class='btn btn-xs black wire'>Website</a>";
 
-                    var gcTotalNum = document.querySelector(".gcTotalNum");
-                    if (gcTotalNum) { gcTotalNum.innerHTML = "$0.00"; }
-
-                    var gcTotalReserve = document.querySelector(".gcTotalReserve");
-                    if (gcTotalReserve) { gcTotalReserve.innerHTML = "$0.00"; }
-
-                    var gcTotalFee = document.querySelector(".gcTotalFee");
-                    if (gcTotalFee) { gcTotalFee.innerHTML = "$0.00"; }
-                    
+                    const total = x0(".gcTotalNum");
+                    if (total) { total.innerHTML = "$0.00"; }
                     
                     overlayBox.setup({
                         content: "",
@@ -344,9 +307,6 @@
 
             input.setAttribute("checkedValue", input.value);
 
-            var subTotal = parseFloat(document.getElementById('txtAmount').value);
-            var profileID = document.getElementById('cboProfile').options[document.getElementById('cboProfile').selectedIndex].value;
-
             head.ready(["jquery"], function () {
                 loading ? loading.classList.add("visible") : void 0;
 
@@ -357,44 +317,7 @@
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         var feeData = JSON.parse(data);
-
-                        var txtReserveD = document.getElementById("hReserveD");
-                        var txtReserveP = document.getElementById("hReserveP");
-                        var txtNetFee = document.getElementById("hNetworkFee");
-                        var txtNetFeeVis = document.getElementById("txtNetFeeVis");
-                        var txtExchangeFee = document.getElementById("hExchangeFee");
-                        var txtExchangeFeeVis = document.getElementById("txtExchangeFeeVis");
-                        var txtFeesVis = document.getElementById("txtFeesVis");
-                        var txtTotal = document.getElementById("hTotal");
-                        var gcTotalNum = document.querySelector(".gcTotalNum");
-                        var gcTotalFee = document.querySelector(".gcTotalFee");
-                        var gcTotalReserve = document.querySelector(".gcTotalReserve");
-                        var txtAmount = document.getElementById("txtAmount");
-
-                        var exchangeValue = Math.floor(subTotal * feeData.ExchangeFee) / 100;
-                        var reserveValue = Math.floor(subTotal * feeData.ReserveP) / 100 + feeData.ReserveD;
-
-                        if (txtAmount.value != "") {
-                            txtReserveD.value = feeData.ReserveD;
-                            txtReserveP.value = feeData.ReserveP;
-
-                            txtNetFeeVis.value = formatter.format(feeData.NetworkFee);
-                            txtNetFee.value = feeData.NetworkFee;
-
-                            txtExchangeFeeVis.value = exchangeValue.toString() + '%';
-                            txtExchangeFee.value = feeData.ExchangeFee;
-
-                            txtFeesVis.value = formatter.format(feeData.NetworkFee + exchangeValue);
-                            var total = subTotal + feeData.NetworkFee + exchangeValue;
-                            txtTotal.value = total;
-                            gcTotalNum.innerHTML = formatter.format(total);
-                            gcTotalReserve.innerHTML = formatter.format(reserveValue);
-                            gcTotalFee.innerHTML = formatter.format(total - subTotal - reserveValue);
-                        } else {
-                            gcTotalNum.innerHTML = "$0.00";
-                            gcTotalReserve.innerHTML = "$0.00";
-                            gcTotalFee.innerHTML = "$0.00";
-                        }
+                        debugger
 
                     },
                     error: function (data) {

@@ -32,13 +32,7 @@
                 });
             }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                var errorData = "";
-                if (data.responseText == undefined) {
-                    errorData = JSON.parse(data)[0].Value;
-                } else {
-                    errorData = JSON.parse(data.responseText)[0].Value;
-                }
-                ajaxErrorSingle(errorData, true);
+                ajaxErrorSingle(data, true);
             });
 
         }
@@ -101,13 +95,7 @@
                 });
             }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                var errorData = "";
-                if (data.responseText == undefined) {
-                    errorData = JSON.parse(data)[0].Value;
-                } else {
-                    errorData = JSON.parse(data.responseText)[0].Value;
-                }
-                ajaxErrorSingle(errorData, true);
+                ajaxErrorSingle(data, true);
             });
 
         }
@@ -230,13 +218,7 @@
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        var errorData = "";
-                        if (data.responseText == undefined) {
-                            errorData = JSON.parse(data)[0].Value;
-                        } else {
-                            errorData = JSON.parse(data.responseText)[0].Value;
-                        }
-                        ajaxErrorSingle(errorData, true);
+                        ajaxErrorSingle(data, true);
                     }
                 });
             });

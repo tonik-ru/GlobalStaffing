@@ -379,7 +379,7 @@
                                 document.getElementById("txtSecretKey").value = key;
                             }, error: function (data) {
                                 loading ? loading.classList.remove("visible") : void 0;
-                                ajaxErrorSingle("Error retrieving wallet address");
+                                ajaxErrorMulti("Error retrieving wallet address");
                             }
                         });
                     }
@@ -437,13 +437,7 @@
                 });
             }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                var errorData = "";
-                if (data.responseText == undefined) {
-                    errorData = JSON.parse(data)[0].Value;
-                } else {
-                    errorData = JSON.parse(data.responseText)[0].Value;
-                }
-                ajaxErrorSingle(errorData, true);
+                ajaxErrorMulti(data, true);
             });
         }
 
@@ -524,13 +518,7 @@
                 window.location.reload();
             }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                var errorData = "";
-                if (data.responseText == undefined) {
-                    errorData = JSON.parse(data)[0].Value;
-                } else {
-                    errorData = JSON.parse(data.responseText)[0].Value;
-                }
-                ajaxErrorSingle(errorData, true);
+                ajaxErrorMulti(data, true);
             });
         }
 
@@ -723,8 +711,7 @@
                         //console.log(data)
                     },
                     error: function (data) {
-                        var errorData = JSON.parse(data.responseText);
-                        ajaxErrorSingle(errorData, true);
+                        ajaxErrorMulti(data, true);
                     }
                 });
             });
@@ -838,8 +825,7 @@
                         //console.log(data)
                     },
                     error: function (data) {
-                        var errorData = JSON.parse(data.responseText);
-                        ajaxErrorSingle(errorData, true);
+                        ajaxErrorSingle(data, true);
                     }
                 });
             });

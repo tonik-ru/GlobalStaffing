@@ -369,8 +369,7 @@
                         replenishToggle();
                     },
                     error: function (data) {
-                        var errorData = JSON.parse(data.responseText);
-                        ajaxErrorSingle(errorData, true);
+                        ajaxErrorSingle(data, true);
                     }
                 });
             });
@@ -849,7 +848,7 @@
                     document.getElementById("hFee").value = f;
                 } else {
                     b.classList.add("d-none");
-                    document.getElementById("hFee").value = 0;
+                    document.getElementById("hFee").value = f;
                 }
             }
         }
