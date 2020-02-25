@@ -266,6 +266,21 @@ Public Class Settings
         txtSignerEmail.Text = C.SignerEmail
         txtSignerName.Text = C.SignerName
 
+        txtExFee.Text = C.feeExchange
+        txtExMin.Text = C.feeExchangeMin
+        txtExMax.Text = C.feeExchangeMax
+        cboExType.SelectedIndex = C.feeExchangeType
+        txtWalletFee.Text = C.feeWallet
+        txtWalletMax.Text = C.feeWalletMax
+        txtWalletMin.Text = C.feeWalletMin
+        cboWalletType.SelectedIndex = C.feeWalletType
+        txtAnonymousFee.Text = C.feeAnonymous
+        txtAnonymousMin.Text = C.feeAnonymousMin
+        txtAnonymousMax.Text = C.feeAnonymousMax
+        cboAnonymous.SelectedIndex = C.feeAnonymousType
+        txtCardFee.Text = C.feeCard
+        cboCard.SelectedIndex = C.feeCardType
+
         chkOutgoinAgreement.Checked = C.OutgoingAgreements
 
 
@@ -371,12 +386,27 @@ Public Class Settings
         params.Add(New SqlParameter("@emailSecurityCode", txtEmailSecretCode.Text.Trim))
         params.Add(New SqlParameter("@emailAddress", txtEmail.Text.Trim))
         params.Add(New SqlParameter("@phoneMobile", txtMobile.Text.Trim))
+        params.Add(New SqlParameter("@feeExchange", Val(txtExFee.Text)))
+        params.Add(New SqlParameter("@feeExchangeMin", Val(txtExMin.Text)))
+        params.Add(New SqlParameter("@feeExchangeMax", Val(txtExMax.Text)))
+        params.Add(New SqlParameter("@feeExchangeType", Val(cboExType.SelectedValue)))
+        params.Add(New SqlParameter("@feeWallet", Val(txtWalletFee.Text)))
+        params.Add(New SqlParameter("@feeWalletMax", Val(txtWalletMax.Text)))
+        params.Add(New SqlParameter("@feeWalletMin", Val(txtWalletMin.Text)))
+        params.Add(New SqlParameter("@feeWalletType", Val(cboWalletType.SelectedValue)))
+        params.Add(New SqlParameter("@feeAnonymous", Val(txtAnonymousFee.Text)))
+        params.Add(New SqlParameter("@feeAnonymousMin", Val(txtAnonymousMin.Text)))
+        params.Add(New SqlParameter("@feeAnonymousMax", Val(txtAnonymousMax.Text)))
+        params.Add(New SqlParameter("@feeAnonymousType", Val(cboAnonymous.SelectedValue)))
+        params.Add(New SqlParameter("@feeCard", Val(txtCardFee.Text)))
+        params.Add(New SqlParameter("@feeCardType", Val(cboCard.SelectedValue)))
 
         If chkOutgoinAgreement.Checked Then
             params.Add(New SqlParameter("@outgoingAgreements", 1))
         Else
             params.Add(New SqlParameter("@outgoingAgreements", 0))
         End If
+
 
         C.EntryWallet.Address = txtWallet.Text
         C.TempWallet = txtTempWallet.Text

@@ -210,8 +210,7 @@ Public Class Transfer
             <div Class='gc-additional'>
                 <input type='hidden' name='cboCurrency' id='cboCurrency' value='USDC'/>
                 <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
-                <input type='hidden' name='hNetworkFee' id='hNetworkFee' value='0'/>
-                <input type='hidden' name='hExchangeFee' id='hExchangeFee' value='0'/>
+                <input type='hidden' name='hFee' id='hFee' value='0'/>
             </div>
 
             <div class='dt w100 cb'>
@@ -240,7 +239,8 @@ Public Class Transfer
             usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(Request.Params("cboCurrency"), "USDC", Request.Params("txtAmount"))).GetAwaiter.GetResult())
         End If
 
-        Dim fees As Dictionary(Of eFeeType, Decimal) = SessionBasket.GetTransferFee(
+        Dim fees As Decimal = SessionBasket.GetTransferFee(
+                                        SessionBasket.CurrentVisitor.ActiveCustomer,
                                         inputWallet,
                                         Nothing,
                                         Request.Params("hProfileID"),
@@ -252,14 +252,10 @@ Public Class Transfer
 
 
         Dim output As New Dictionary(Of String, Decimal)
-        Dim totalFee As Decimal = 0
-        For Each key As eFeeType In fees.Keys
-            totalFee += fees(key)
-        Next
 
         output.Add("amount", usdcAmount)
-        output.Add("fees", totalFee)
-        output.Add("total", usdcAmount + totalFee)
+        output.Add("fees", fees)
+        output.Add("total", usdcAmount + fees)
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
         Return js.Serialize(output)
@@ -742,6 +738,7 @@ Public Class Transfer
                 span = span.Add(New TimeSpan(0, 30, 0))
             End If
             params.Add(New SqlParameter("@timeToComplete", span.Ticks))
+            params.Add(New SqlParameter("@estimateFee", Val(Request.Params("hFee"))))
 
 
             DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)

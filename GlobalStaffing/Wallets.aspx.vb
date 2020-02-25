@@ -687,6 +687,7 @@ Public Class Wallets
             Dim span As New TimeSpan(res.Ticks)
             span = span.Subtract(New TimeSpan(Now.Ticks))
             params.Add(New SqlParameter("@timeToComplete", span.Ticks))
+            params.Add(New SqlParameter("@estimateFee", Val(Request.Params("hFee"))))
 
 
             Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
@@ -777,6 +778,7 @@ Public Class Wallets
                     " & max & "
                 </div>")
         html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "'/>")
+        html.Append("<input type='hidden' name='hFee' id='hFee' value='0'/>")
         html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Estimated Total Amount</span><span class='transferFunds_estimate'>$0.00</span></div>")
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
@@ -789,11 +791,45 @@ Public Class Wallets
             Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Request.Params("cboFrom"))
             Dim WalletTo As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Request.Params("cboTo"))
 
-            If WalletFrom.CoinCode = WalletTo.CoinCode Then
-                Response.Write(amount)
+
+
+            Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
+            Dim CoinFrom = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = WalletFrom.CoinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+
+            coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletTo.CoinCode).Value
+            Dim CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = WalletTo.CoinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+
+            coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Request.Params("cboCurrency")).Value
+            Dim CoinCurrency = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = Request.Params("cboCurrency"), .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+
+            Dim usdcAmount As Decimal
+            If Request.Params("cboCurrency") = "USDC" Then
+                usdcAmount = Request.Params("txtAmount")
             Else
-                Response.Write(amount * 0.99 - 1.6)
+                usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(Request.Params("cboCurrency"), "USDC", Request.Params("txtAmount"))).GetAwaiter.GetResult())
             End If
+
+            Dim fees As Decimal = SessionBasket.GetTransferFee(
+                                        SessionBasket.CurrentVisitor.ActiveCustomer,
+                                        WalletFrom,
+                                        WalletTo,
+                                        0,
+                                        CoinFrom,
+                                        amount,
+                                        CoinCurrency,
+                                        CoinTo,
+                                        usdcAmount)
+
+
+            Dim output As New Dictionary(Of String, Decimal)
+
+            output.Add("amount", usdcAmount)
+            output.Add("fees", fees)
+            output.Add("total", usdcAmount + fees)
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(output))
+
             Return True
         Catch ex As Exception
             Dim js As New JavaScriptSerializer()

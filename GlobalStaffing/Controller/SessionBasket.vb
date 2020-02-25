@@ -1746,9 +1746,9 @@ Public Class SessionBasket
     Public Shared Function NetworkFee(CoinCode As String) As Decimal
         Select Case CoinCode.ToLower
             Case "usdc", "usdt", "dai"
-                Return RecommendedGasPrice() * 50000 * 3
+                Return RecommendedGasPrice() * 50000
             Case "eth"
-                Return RecommendedGasPrice() * 25000 * 3
+                Return RecommendedGasPrice() * 25000
             Case Else
                 Return 0
         End Select
@@ -1934,7 +1934,7 @@ Public Class SessionBasket
         Select Case type
             Case 1, 5  'wallet to wallet   or wallet / withdrawal
                 output.Item("ExchangeFee") = 0 + (speed * 0.5)
-                Dim gasPrice As Decimal = Math.Floor(NetworkFee(CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode) * 100) / 100
+                Dim gasPrice As Decimal = Math.Floor(NetworkFee(CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode) * 3 * 100) / 100
                 output.Item("NetworkFee") = gasPrice * If(Common.ConvertBoolean(Profile("useIntermediate")), 2, 1)
                 output.Item("MinFee") = 2
                 output.Item("ReserveP") = 0
@@ -1995,8 +1995,8 @@ Public Class SessionBasket
         Return output
     End Function
 
-    Public Shared Function GetTransferFee(FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdcAmount As Decimal) As Dictionary(Of eFeeType, Decimal)
-        Dim output As New Dictionary(Of eFeeType, Decimal)
+    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdcAmount As Decimal) As Decimal
+        Dim output As Decimal = 0
         Dim RequestRequired As Boolean = False
 
         Dim outputAmountAsset As ExchangeService.Asset
@@ -2011,12 +2011,7 @@ Public Class SessionBasket
         Dim ReserveExists As Boolean = False
         Dim splits As Integer = 0
         Dim taskDestination As Integer = 0
-
-
-        For Each x In [Enum].GetValues(GetType(eFeeType))
-            output.Add(x, 0)
-        Next
-
+        Dim cardFill As Boolean = False
 
 
         If ProfileID > 0 Then
@@ -2036,10 +2031,12 @@ Public Class SessionBasket
                 RequestRequired = True
             ElseIf Profile.Type = eDestinationProfileType.BitPay Then
                 RequestRequired = True
+                cardFill = True
                 splits += 1
             End If
             If Profile.toAddress.StartsWith("DebitCard:") Then
                 RequestRequired = True
+                cardFill = True
                 taskDestination = 7 'debit cards
             End If
 
@@ -2210,28 +2207,35 @@ Public Class SessionBasket
             Try
                 Dim res As ExchangeService.EstimateTransferResponse = client.EstimateTransfer(req)
 
-
+                Dim tempFees As Decimal = 0
                 For Each fee In res.Fees
                     If fee.FeeType = ExchangeService.FeeType.ReplenishmentWithdrawal Then
                         If usdcAmount >= 3000 Then
-                            output.Item(fee.FeeType) = fee.AmountUSD
+                            tempFees += fee.AmountUSD
                         Else
-                            output.Item(fee.FeeType) = fee.AmountUSD / 3000 * usdcAmount
+                            tempFees += fee.AmountUSD / 3000 * usdcAmount
                         End If
                     Else
-                        output.Item(fee.FeeType) = fee.AmountUSD
+                        tempFees += fee.AmountUSD
                     End If
                 Next
 
-                If CurrentVisitor.ActiveCustomer.ExchangeFee > 0 Then
-                    output.Item(eFeeType.Network) = output.Item(eFeeType.Network) + Math.Floor(usdcAmount * CurrentVisitor.ActiveCustomer.ExchangeFee) / 100
+                If Customer.ExchangeFee > 0 Then
+                    output = Math.Floor(usdcAmount * Customer.ExchangeFee) / 100
+                End If
+                If SendAnonymously AndAlso Customer.feeAnonymous > 0 Then
+                    output += Customer.TotalFee(Customer.eFee.Anonymous, tempFees, usdcAmount)
+                ElseIf cardFill Then
+                    output += Customer.TotalFee(Customer.eFee.Card, tempFees, usdcAmount)
+                Else
+                    output += Customer.TotalFee(Customer.eFee.Exchange, tempFees, usdcAmount)
                 End If
             Catch ex As Exception
                 Debug.Print(ex.ToString)
             End Try
 
         ElseIf ProfileID > 0 Then
-            output.Item(eFeeType.Network) = Math.Floor(NetworkFee(CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode) * 100) / 100
+            output = Customer.TotalFee(Customer.eFee.Wallet, NetworkFee(Customer.EntryWallet.CoinCode), usdcAmount)
         End If
 
         Return output

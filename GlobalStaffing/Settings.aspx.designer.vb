@@ -356,24 +356,6 @@ Partial Public Class Settings
     Protected WithEvents txtTaxFee As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''cboFeeType control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents cboFeeType As Global.System.Web.UI.WebControls.DropDownList
-    
-    '''<summary>
-    '''txtExchangeFee control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtExchangeFee As Global.System.Web.UI.WebControls.TextBox
-    
-    '''<summary>
     '''txtSignerName control.
     '''</summary>
     '''<remarks>
@@ -399,4 +381,139 @@ Partial Public Class Settings
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents chkOutgoinAgreement As Global.System.Web.UI.WebControls.CheckBox
+    
+    '''<summary>
+    '''txtExchangeFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtExchangeFee As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''cboWalletType control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboWalletType As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtWalletFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtWalletFee As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtWalletMin control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtWalletMin As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtWalletMax control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtWalletMax As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''cboExType control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboExType As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtExFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtExFee As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtExMin control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtExMin As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtExMax control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtExMax As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''cboAnonymous control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboAnonymous As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtAnonymousFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtAnonymousFee As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtAnonymousMin control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtAnonymousMin As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtAnonymousMax control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtAnonymousMax As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''cboCard control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboCard As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtCardFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtCardFee As Global.System.Web.UI.WebControls.TextBox
 End Class

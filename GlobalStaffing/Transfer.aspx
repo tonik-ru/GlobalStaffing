@@ -846,8 +846,10 @@
                 if (f > 0) {
                     b.classList.remove("d-none");
                     b.innerText = "Estimated fee: " + formatter.format(f);
+                    document.getElementById("hFee").value = f;
                 } else {
                     b.classList.add("d-none");
+                    document.getElementById("hFee").value = 0;
                 }
             }
         }
