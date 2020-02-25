@@ -198,9 +198,12 @@
                         url: window.location.pathname + "?action=calcTransferAmount",
                         data: $(document.forms['frmEdit']).serialize(),
                         success: function (data) {
-                            if (data < 0) { data = 0;}
+                            let total = JSON.parse(data).total;
+                            let fees = JSON.parse(data).total;
+                            let hFee = document.getElementById("hFee");
+                            hFee.value = fees;
                             loading ? loading.classList.remove("visible") : void 0;
-                            document.getElementById('divAmount').innerHTML = "<span class='transferFunds_lbl'>Estimated Total Amount</span><span class='transferFunds_estimate'>" + formatter.format(data) + "</span>";
+                            document.getElementById('divAmount').innerHTML = "<span class='transferFunds_lbl'>Estimated Total Amount</span><span class='transferFunds_estimate'>" + formatter.format(total) + "</span>";
                         },
                         error: function (data) {
                             loading ? loading.classList.remove("visible") : void 0;
@@ -275,7 +278,7 @@
                     });
                 }
                 document.querySelector(".transAssetsOpt a[value='USDC']").classList.remove("d-none");
-                if (txtAmount != "") {
+                if (txtAmount.value != "") {
                     calcTransferAmount();
                 }
             } else {
