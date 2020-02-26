@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Deposits" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Deposits.aspx.vb" Inherits="GlobalStaffing.Deposits" %>
+﻿<%@ Page Title="Onetime Deposit" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Deposits.aspx.vb" Inherits="GlobalStaffing.Deposits" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
@@ -16,7 +16,6 @@
             <div class="container">
                 <div class="content_title wBtn">
                     <h2><%: Title %></h2>
-                    <a href="/DepositSchedule" class="btn btn-primary btn-sm wire round">Recurring Deposit</a>
                 </div>
                 <div class="switch_tabs">
                     <a class="switch_tab <%=If(hTabActive.Value = "DepositW", "active", "")%>" data-id="sw_depositw">Wallet Deposit</a>

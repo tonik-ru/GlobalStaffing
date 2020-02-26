@@ -495,8 +495,7 @@
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         var errorBox = document.querySelector(".divError");
-                        var errorData = JSON.parse(data.responseText);
-                        ajaxErrorMulti(errorData, false);
+                        ajaxErrorMulti(data, false);
                         setTimeout(function () {
                             var erH = errorBox.clientHeight;
                             errorBox.style.height = erH +"px";
@@ -534,8 +533,7 @@
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        var errorData = JSON.parse(data.responseText);
-                        ajaxErrorMulti(errorData, true);
+                        ajaxErrorMulti(data, true);
                     }
                 });
             });
@@ -821,8 +819,10 @@
 
         var ettmr;
         function estimateTotal() {
+            body.classList.add("pc");
             clearTimeout(ettmr);
             ettmr = setTimeout(function () {
+                body.classList.remove("pc");
                 let el = document.getElementById("txtAmount");
                 let v = Math.fixRounding(parseFloat(el.value).toFixed(2), 2);
                 el.value = v;

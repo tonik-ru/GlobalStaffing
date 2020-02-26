@@ -128,6 +128,7 @@
         /* global function to get queryselectorall anywhere // function x() shorthand function x0() */
         x = ex => (document.querySelectorAll(ex));
         x0 = ex => (document.querySelector(ex) || 0);
+        
 
         head.load({ jquery: "https://code.jquery.com/jquery-2.2.4.min.js" }, { bootstrap: "/Scripts/bootstrap.min.js" }, { qtip: "https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.js" }, function () { });
 
@@ -137,6 +138,7 @@
 
 </head>
 <body id="Body" runat="server">
+    <script>body = x0("body");</script>
      <div class="loadingAnimation"></div>
     <form runat="server">
         <script>
@@ -206,12 +208,12 @@
                                 <a href="javascript:void(0)">Deposit <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
                                     <%If AllowTransfer Then %><a class="dropdown-item" href="/Deposits">Onetime Deposit</a><%end if%>
-                                    <%If AllowDepositSchedule Then %><a class="dropdown-item" href="/DepositSchedule">Recurring Deposit</a><%End if%>
+                                    <%If AllowDepositSchedule Then %><a class="dropdown-item" href="/DepositSchedule">Recurring Deposits</a><%End if%>
                                 </div>
                             </div>
                             <%End if%>
                             <div class="nav_item">
-                                <a href="javascript:void(0)">Account Management <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
+                                <a href="javascript:void(0)">Manage <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
                                     <%If AllowRecipient Then %><a class="dropdown-item" href="/Recipient">Address Book</a><%End if%>
                                     <%If AllowProfiles Then %><a class="dropdown-item" href="/Profile/Vendor">Payees</a><%End if%>
@@ -234,7 +236,7 @@
                             <div class="nav_item">
                                 <a href="javascript:void(0)">Settings <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
-                                    <%If AllowCustomerProfile Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Profile</a><%End if%>
+                                    <%If AllowCustomerProfile Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Customer Information</a><%End if%>
                                     <%If AllowUsers Then %><a class="dropdown-item" href="/Users">User Permissions</a><%End if%>
                                     <%If AllowNotifications Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'notify')">Notifications</a><%End if%>
                                     <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'qb')">QuickBooks</a>
@@ -313,12 +315,12 @@
                             <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)">Deposit</a>
                             <div class="hm_mC animated animated-fast slideInDown">
                                 <%If AllowTransfer Then %><a href="/Deposits">Onetime Deposit</a><%End if%>
-                                <%If AllowDepositSchedule Then %><a href="/DepositSchedule">Recurring Deposit</a><%End if%>
+                                <%If AllowDepositSchedule Then %><a href="/DepositSchedule">Recurring Deposits</a><%End if%>
                             </div>
                         </div>
                         <%End if%>
                         <div class="hm_mP">
-                            <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)">Account Management</a>
+                            <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)">Manage</a>
                             <div class="hm_mC animated animated-fast slideInDown">
                                 <%If AllowRecipient Then %><<a href="/Recipient">Address Book</a><%End if%>
                                 <%If AllowProfiles Then %><a href="/Profile/Vendor">Payees</a><%End if%>
@@ -340,7 +342,7 @@
                         <div class="hm_mP">
                             <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)">Settings</a>
                             <div class="hm_mC animated animated-fast slideInDown">
-                                <%If AllowCustomerProfile Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Profile</a><%end if%>
+                                <%If AllowCustomerProfile Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Customer Information</a><%end if%>
                                 <%If AllowUsers Then %><a class="force_nosub" href="/Users">User Permissions</a><%End if%>
                                 <%If AllowNotifications Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'notify')">Notifications</a><%End if%>
                                 <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'qb')">QuickBooks</a>

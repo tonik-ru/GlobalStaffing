@@ -89,7 +89,7 @@
                 <div class="switch_tabs">
                     <a class="switch_tab active" data-id="security">Security</a>
                     <a class="switch_tab" data-id="qb">QuickBooks</a>
-                    <a class="switch_tab" data-id="cus" id="lnkCustomer" runat="server">Customer</a>
+                    <a class="switch_tab" data-id="cus" id="lnkCustomer" runat="server">Customer Information</a>
                     <a class="switch_tab" data-id="notify" id="lnkNotify" runat="server">Notifications</a>
                 </div>
             </div>
@@ -99,7 +99,7 @@
             <div class="switch_tabs_component">
                 <div class="switch_tabs_content">
                     <div id="security" class="switch_tab_box active">
-                        <div class="form_regular fl cb borderRadius shadow-normal" style="max-width:800px;">
+                        <div class="form_regular fl cb borderRadius shadow-normal">
                             <h5 class="mb-4">Password</h5>
                             <div class="form-group">
                                 <label for="txtPassOld">Old Password</label>
@@ -223,7 +223,6 @@
                         <div id="divCustomer" runat="server" class="w100">
 
                             <div class="form_regular fl cb borderRadius shadow-normal">        
-                                <h5 class="mb-4">Customer Info</h5>
                                 <div class='row gEditPopMainRow'>
                                 <div class='col-lg-6 col-sm-12'>
                                     <div class="form-group">

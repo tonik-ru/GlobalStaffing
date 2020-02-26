@@ -3,7 +3,6 @@
     return Math.round(value * power) / power;
 }
 
-
 function postAjax(url, data, success, error) {
     var params = typeof data == 'string' ? data : Object.keys(data).map(
         function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]) }
@@ -160,6 +159,15 @@ function executeStoreEl(element) {
     element.classList.add("ex__rememberbtn");
 }
 
+//const inp = document.querySelectorAll('input:not([type="textarea"])');
+
+//inp.addEventListener('focus', (event) => {
+//    console.log(event)
+//});
+
+//inp.addEventListener('blur', (event) => {
+//});
+
 var loading = document.querySelector(".loadingAnimation");
 function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTitle, redirectAfterSave) {
     loading ? loading.classList.add("visible") : void 0;
@@ -225,8 +233,7 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
                 if (el != -1) {
                     var load = el.getAttribute("data-load");
                     if (load != undefined && load != null) {
-                        var fn = window[load];
-                        if (typeof fn === "function") fn.apply(null);
+                        execute({ dataF: load });
                     }
                 }
                 qTipLoad();
@@ -1740,7 +1747,7 @@ var show2faPopup = {
             set2fa = $.extend({
                 type: null,
                 script: null,
-                hash: null,
+                hash: '',
                 data: null,
                 width: 400,
                 onOpen: null,

@@ -5,7 +5,7 @@
     <div class="container page_main clearfix">
         <div Class="grid_regular borderRadius shadow-normal">
             <div class="title-withbtn">
-                <h2><%: Title %></h2>
+                <h2>Address Book</h2>
                 <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 800)" data-title="Add Receiptant" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Recipient</a>
             </div>
 

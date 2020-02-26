@@ -316,8 +316,9 @@
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        var feeData = JSON.parse(data);
-                        debugger
+                        let d = JSON.parse(data);
+                        let fees = d.fees;
+                        x0("#hFee").value = fees;
 
                     },
                     error: function (data) {

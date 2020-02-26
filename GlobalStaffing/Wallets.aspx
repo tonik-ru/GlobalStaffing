@@ -157,10 +157,11 @@
 
         var t1;
         function calcTransferAmount(x) {
-            
+            body.classList.add("pc");
             clearTimeout(t1);
             t1 = setTimeout(function () {
-
+                body.classList.remove("pc");
+                loading ? loading.classList.add("visible") : void 0;
                 const input = x || "";
                 if (input != "") {
                     var inMax = input.getAttribute("max");

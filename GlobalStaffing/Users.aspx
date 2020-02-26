@@ -59,7 +59,7 @@
     <div class="container page_main clearfix">
         <div Class="grid_regular borderRadius shadow-normal">
             <div class="title-withbtn">
-                <h2><%: Title %></h2>
+                <h2>User Permissions</h2>
                 <a href="javascript:void(0)" onclick="execute(event)" data-f="gridEditRow" data-p="this, -1, 0, 600,inviteComplete(), New Invitation"  data-title="Invite User" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Invite User</a>
             </div>
 

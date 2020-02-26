@@ -603,6 +603,8 @@ Public Class Wallets
 
         html.Append("<input type='hidden' id='hNetworkFee' name='hNetworkFee' value='0'/>")
         html.Append("<input type='hidden' id='hExchangeFee' name='hExchangeFee' value='0'/>")
+        html.Append("<input type='hidden' id='cboCurrency' name='cboCurrency' value='USDC'/>")
+        html.Append("<input type='hidden' id='hFee' name='hFee' value='0'/>")
 
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
