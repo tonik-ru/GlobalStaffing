@@ -188,7 +188,7 @@
                         data: $(document.forms['frmEdit']).serialize(),
                         success: function (data) {
                             let total = JSON.parse(data).total;
-                            let fees = JSON.parse(data).total;
+                            let fees = JSON.parse(data).fees;
                             let hFee = document.getElementById("hFee");
                             hFee.value = fees;
                             loading ? loading.classList.remove("visible") : void 0;
