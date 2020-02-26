@@ -15,11 +15,11 @@
                 <label>Subtotal:</label>
                 <input id="txtSubTotal~id~" name="txtSubTotal~id~" value="~subTotal~" type="text" class="tra_invoice_subtotal form-control" disabled />
             </div>
-            <div class="tra_invSum_line exFee">
+            <div class="tra_invSum_line exFee d-none">
                 <label>Exchange Fee: %<small>In USD: <span class="exFeeInUSD"></span></small></label>
                 <input id="txtExchange~id~" name="txtExchange~id~" type="number" class="tra_invoice_exfee form-control" step="any" value="~exchange~" ~exchangeControl~ />
             </div>
-            <div class="tra_invSum_line netFee">
+            <div class="tra_invSum_line netFee d-none">
                 <label>Transfer Fee: $<small id="additionalFee" class="d-none"></small></label>
                 <input id="txtNetword~id~" name="txtNetword~id~" type="number" class="tra_invoice_netfee form-control" step="any" value="~network~" ~networkControl~ />
             </div>

@@ -848,8 +848,8 @@ function traInvoiceAmountCalc(x) {
                     boxAmount.innerHTML = formatter.format(itemCalc);
 
                     /* convert btc */
-                    var hBTCPr = document.getElementById("hBTCprice");
-                    var hBTCc = document.getElementById("hBTCcoin");
+                    var hBTCPr = document.getElementById("hToPrice");
+                    var hBTCc = document.getElementById("hToCoin");
                     if (hBTCPr) {
                         var bv = hBTCPr.value;
                         if (bv != "") {
@@ -908,8 +908,8 @@ function traInvoiceAmountCalc(x) {
                 boxAmount.innerHTML = formatter.format(itemCalc);
 
                 /* convert btc */
-                var hBTCPr = document.getElementById("hBTCprice");
-                var hBTCc = document.getElementById("hBTCcoin");
+                var hBTCPr = document.getElementById("hToPrice");
+                var hBTCc = document.getElementById("hToCoin");
                 if (hBTCPr) {
                     var bv = hBTCPr.value;
                     if (bv != "") {
@@ -1072,16 +1072,19 @@ function enterTotalAmount(x) {
         if (x.value == "") {
             c.innerHTML = "n/a";
         } else {
-            var amount = x.value;
-            var urgency = document.getElementById("cboSpeed").value;
+            let coin = x0("#hToCoin").value;
+            let profile = x0(".cboProfile").value;
             head.ready(["jquery"], function () {
                 if (c) {
                     $.ajax({
                         type: "POST",
                         url: window.location.pathname + "?action=transferETA",
-                        data: { amount: amount, urgency: urgency },
+                        data: "txtAmount=" + x.value + "&cboCurrency=" + coin + "&hProfileID=" + profile,
                         success: function (data) {
-                            c.innerHTML = data;
+                            let d = JSON.parse(data);
+                            let comp = d.eta;
+                            c.innerHTML = comp;
+                            x0(".trEstimateTotal").innerHTML = "Estimated Fee: " + d.fees;
                         },
                         error: function (data) {
                             c.innerHTML = "Can't Calculate";

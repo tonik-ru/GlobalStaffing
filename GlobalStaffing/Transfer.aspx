@@ -130,7 +130,7 @@
                             <div class="form-group row d-none">
 	                            <label for="colFormLabel" class="col-sm-2 col-form-label">From:</label>
 	                            <div class="col-sm-10">
-                                    <asp:DropDownList ID="cboFromCoin" runat="server" CssClass="form-control"></asp:DropDownList>
+                                    <asp:DropDownList ID="cboFromCoin" runat="server" CssClass="form-control" ClientIDMode="static"></asp:DropDownList>
 	                            </div>
                             </div>
 
@@ -283,6 +283,7 @@
                         </asp:UpdatePanel>
 
                         <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow" onclick="saveTransfer()">Initiate Transfer</button>
+                        <span id="trEstimateTotal"></span>
                         <span class="tra_btm_estTransComp">Estimated Transfer Completion: <asp:Label ID="lblTransferComplete" runat="server" Text="n/a" CssClass="lblTransferComplete badge badge-secondary"></asp:Label></span>
                     </div>
                 </div>
@@ -828,7 +829,7 @@
                 el.value = v;
                 if (el.value != "") {
                     executePost({
-                        send: [{ action: "estimateTotal"}],
+                        send: [{ action: "transferETA"}],
                         data: $(document.forms['frmEditQP']).serialize(),
                         success: [{ "renderTotal": "data" }]
                     });
@@ -840,11 +841,13 @@
         function renderTotal(data) {
             const d = data || "";
             if (d != "") {
-                let f = JSON.parse(d).fees
+                let z = JSON.parse(d);
+                let f = z.fees;
+                let eta = z.eta;
                 let b = document.querySelector(".feeTermEst");
                 if (f > 0) {
                     b.classList.remove("d-none");
-                    b.innerText = "Estimated fee: " + formatter.format(f);
+                    b.innerText = "Estimated fee: " + formatter.format(f) + "<br>Completion ETA: " + eta;
                     document.getElementById("hFee").value = f;
                 } else {
                     b.classList.add("d-none");
