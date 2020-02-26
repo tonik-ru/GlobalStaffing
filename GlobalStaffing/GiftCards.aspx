@@ -194,7 +194,6 @@
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
                     var gcData = JSON.parse(data);
-
                     element.classList.add("active");
 
                     var avAmount = "";
@@ -313,7 +312,7 @@
                 $.ajax({
                     type: "POST",
                     url: window.location.pathname + "?action=getFees",
-                    data: $(document.forms[0]).serialize(),
+                    data: "txtAmount=" + input.value,
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         let d = JSON.parse(data);

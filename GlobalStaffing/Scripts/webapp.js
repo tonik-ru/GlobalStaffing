@@ -1800,6 +1800,8 @@ var show2faPopup = {
                 show2faPopup.resize();
                 show2faPopup.setsize();
 
+                catchEnterKey(true);
+
             } else {
                 close2fa(true);
             }
@@ -1884,6 +1886,7 @@ function close2fa(run) {
     $('body, html').removeClass('hideScrollBar');
     $(window).unbind("resize.s2faResizing");
     $(window).unbind("scroll.s2faScroll");
+    catchEnterKey(false);
 }
 
 function selectAll() {
