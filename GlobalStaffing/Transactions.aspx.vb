@@ -871,7 +871,7 @@ Public Class Transactions
                         Dim ID As String = status.WithdrawalToBank.ExchangeWithdrawId
 
                         If String.IsNullOrEmpty(ID) Then
-                            Throw New Exception("ID not available")
+                            Throw New Exception("ID was not available")
                         End If
 
                         Response.Write("https://dash.sendwyre.com/track/" & ID)

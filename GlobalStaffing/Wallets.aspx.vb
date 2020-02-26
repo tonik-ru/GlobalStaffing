@@ -129,16 +129,16 @@ Public Class Wallets
         Dim PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
 
         Dim totalAmount As Decimal = Request.Params("txtAmount")
-        Dim allFees As Dictionary(Of String, Decimal) = SessionBasket.GetTransferFee(Profile("id"), 0)
-        Dim fees As Decimal = Math.Max(allFees("NetworkFee"), allFees("MinFee"))
+        'Dim allFees As Dictionary(Of String, Decimal) = SessionBasket.GetTransferFee(Profile("id"), 0)
+        'Dim fees As Decimal = Math.Max(allFees("NetworkFee"), allFees("MinFee"))
 
 
         PrivateInvoice.AddressID = Profile.Item("addressID")
         PrivateInvoice.ExchangeFee = 0
-        PrivateInvoice.NetworkFee = 2
+        PrivateInvoice.NetworkFee = 0
         Dim newItem As New InvoiceItem
         newItem.Item = Profile("name")
-        newItem.Price = totalAmount - fees
+        newItem.Price = totalAmount
         newItem.Qty = 1
         newItem.Description = ""
         PrivateInvoice.Items.Add(newItem)
@@ -146,10 +146,10 @@ Public Class Wallets
 
         PublicInvoice.AddressID = Profile.Item("publicAddressID")
         PublicInvoice.ExchangeFee = 0 'Request.Params("hExchangeFee")
-        PublicInvoice.NetworkFee = 2 'Request.Params("hNetworkFee")
+        PublicInvoice.NetworkFee = 0 'Request.Params("hNetworkFee")
         newItem = New InvoiceItem
         newItem.Item = Profile("name")
-        newItem.Price = totalAmount - fees
+        newItem.Price = totalAmount
         newItem.Qty = 1
         newItem.Description = ""
         PublicInvoice.Items.Add(newItem)
@@ -171,6 +171,8 @@ Public Class Wallets
         params.Add(New SqlParameter("@confirmDate", Now))
         params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
         params.Add(New SqlParameter("@transactionSpeeed", 0))
+        params.Add(New SqlParameter("@estimateFee", Request.Params("hFee")))
+
 
 
         DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
@@ -601,8 +603,6 @@ Public Class Wallets
         html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeypress='calcTransferAmount(this)'/> </div>")
         html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Estimated Total Amount</span><span class='transferFunds_estimate'>$0.00</span></div>")
 
-        html.Append("<input type='hidden' id='hNetworkFee' name='hNetworkFee' value='0'/>")
-        html.Append("<input type='hidden' id='hExchangeFee' name='hExchangeFee' value='0'/>")
         html.Append("<input type='hidden' id='cboCurrency' name='cboCurrency' value='USDC'/>")
         html.Append("<input type='hidden' id='hFee' name='hFee' value='0'/>")
 

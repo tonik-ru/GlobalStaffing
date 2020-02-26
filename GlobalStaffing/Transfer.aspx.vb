@@ -38,25 +38,7 @@ Public Class Transfer
                     Response.End()
                 Case "transferETA"
                     Response.Clear()
-                    Dim client As New ExchangeService.TokensExchangeServiceClient
-                    Dim res As String = client.GetEstimatedFinishDate(Request.Params("amount"), Val(Request.Params("urgency") + 1))
-                    Dim dt As DateTime
-                    If DateTime.TryParse(res, dt) Then
-                        Dim span As New TimeSpan(dt.Ticks)
-                        span = span.Subtract(New TimeSpan(Now.Ticks))
-
-                        Response.Clear()
-                        If span.TotalDays >= 1 Then
-                            Response.Write(Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hours")
-                        ElseIf span.TotalHours >= 1 Then
-                            Response.Write((Math.Floor(span.TotalHours) & " hours " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " minutes"))
-                        Else
-                            Response.Write(Math.Floor(span.TotalMinutes) & " minutes")
-                        End If
-                    Else
-                        Response.StatusCode = 300
-                        Response.Write("Invalid Data")
-                    End If
+                    Response.Write(EstimateTotal(True))
                     Response.End()
                 Case "prepareQuickpay"
                     Response.Clear()
@@ -64,7 +46,7 @@ Public Class Transfer
                     Response.End()
                 Case "estimateTotal"
                     Response.Clear()
-                    Response.Write(EstimateTotal())
+                    Response.Write(EstimateTotal(False))
                     Response.End()
             End Select
             If String.IsNullOrEmpty(Request.Params("action")) = False Then
@@ -224,7 +206,7 @@ Public Class Transfer
 
     End Function
 
-    Private Function EstimateTotal()
+    Private Function EstimateTotal(IncludeETA As Boolean)
         Dim inputWallet As Account = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet
         Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = inputWallet.CoinCode).Value
         Dim inputCoin = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = inputWallet.CoinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
@@ -256,6 +238,30 @@ Public Class Transfer
         output.Add("amount", usdcAmount)
         output.Add("fees", fees)
         output.Add("total", usdcAmount + fees)
+
+        If IncludeETA Then
+            Dim client As New ExchangeService.TokensExchangeServiceClient
+            Dim res As String = client.GetEstimatedFinishDate(usdcAmount, 1)
+            Dim dt As DateTime
+            If DateTime.TryParse(res, dt) Then
+                Dim span As New TimeSpan(dt.Ticks)
+                span = span.Subtract(New TimeSpan(Now.Ticks))
+
+                Response.Clear()
+                If span.TotalDays >= 1 Then
+                    output.Add("eta", Math.Floor(span.TotalDays) & " days " & Math.Floor(span.TotalHours - Math.Floor(span.TotalDays) * 24) & " hours")
+                ElseIf span.TotalHours >= 1 Then
+                    output.Add("eta", Math.Floor(span.TotalHours) & " hours " & Math.Floor(span.TotalMinutes - Math.Floor(span.TotalHours) * 60) & " minutes")
+                Else
+                    output.Add("eta", Math.Floor(span.TotalMinutes) & " minutes")
+                End If
+            Else
+                output.Add("eta", "NOT VALID")
+            End If
+        Else
+            output.Add("eta", "")
+        End If
+
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
         Return js.Serialize(output)
@@ -313,8 +319,8 @@ Public Class Transfer
                         Continue For
                     End If
             End Select
-            invoice.ExchangeFee = Val(hExchangeFee.Value)
-            invoice.NetworkFee = Val(hNetworkFee.Value)
+            invoice.ExchangeFee = 0 'Val(hExchangeFee.Value)
+            invoice.NetworkFee = 0 'Val(hNetworkFee.Value)
 
             output &= invoice.RenderHTML(invCount, Request.Params(FindKey("hReplenishAmount")))
         Next
@@ -494,8 +500,8 @@ Public Class Transfer
         End Select
 
         Invoice.Memo = Request.Params(FindKey("txtMemo" & ID))
-        Invoice.ExchangeFee = Request.Params(FindKey("txtExchange" & ID))
-        Invoice.NetworkFee = Request.Params(FindKey("txtNetword" & ID))
+        Invoice.ExchangeFee = 0 ' Request.Params(FindKey("txtExchange" & ID))
+        Invoice.NetworkFee = 0 'Request.Params(FindKey("txtNetword" & ID))
         Invoice.Discount = Request.Params(FindKey("txtDiscount" & ID))
         Invoice.Shipping = Request.Params(FindKey("txtShipping" & ID))
         Invoice.Tax = Request.Params(FindKey("txtTax" & ID))
@@ -658,11 +664,11 @@ Public Class Transfer
 
     Private Sub cboSpeed_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboSpeed.SelectedIndexChanged
         Try
-            Dim fees As Dictionary(Of String, Decimal) = SessionBasket.GetTransferFee(cboProfile.SelectedValue, cboSpeed.SelectedValue)
-            hExchangeFee.Value = fees("ExchangeFee")
-            hNetworkFee.Value = fees("NetworkFee")
-            hMinFee.Value = fees("MinFee")
-            hReplenishAmount.Value = fees("ReplenishAmount")
+            'Dim fees As Dictionary(Of String, Decimal) = SessionBasket.GetTransferFee(cboProfile.SelectedValue, cboSpeed.SelectedValue)
+            hExchangeFee.Value = 0 'fees("ExchangeFee")
+            hNetworkFee.Value = 0 'fees("NetworkFee")
+            hMinFee.Value = 0 'fees("MinFee")
+            hReplenishAmount.Value = 0 'fees("ReplenishAmount")
 
         Catch ex As Exception
             Master.ShowSystemError(ex)
@@ -750,8 +756,8 @@ Public Class Transfer
             Dim SalesInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
 
             PrivateInvoice.AddressID = Profile.addressID
-            PrivateInvoice.ExchangeFee = Request.Params("hExchangeFee")
-            PrivateInvoice.NetworkFee = Request.Params("hNetworkFee")
+            PrivateInvoice.ExchangeFee = 0 'Request.Params("hExchangeFee")
+            PrivateInvoice.NetworkFee = 0 'Request.Params("hNetworkFee")
             Dim newItem As New InvoiceItem
             newItem.Item = Profile.Name
             newItem.Price = usdcAmount
@@ -761,8 +767,8 @@ Public Class Transfer
 
 
             PublicInvoice.AddressID = Profile.publicAddressID
-            PublicInvoice.ExchangeFee = Request.Params("hExchangeFee")
-            PublicInvoice.NetworkFee = Request.Params("hNetworkFee")
+            PublicInvoice.ExchangeFee = 0 'Request.Params("hExchangeFee")
+            PublicInvoice.NetworkFee = 0 'Request.Params("hNetworkFee")
             newItem = New InvoiceItem
             newItem.Item = Profile.Name
             newItem.Price = usdcAmount
@@ -771,8 +777,8 @@ Public Class Transfer
             PublicInvoice.Items.Add(newItem)
 
             SalesInvoice.AddressID = Profile.publicAddressID
-            SalesInvoice.ExchangeFee = Request.Params("hExchangeFee")
-            SalesInvoice.NetworkFee = Request.Params("hNetworkFee")
+            SalesInvoice.ExchangeFee = 0 'Request.Params("hExchangeFee")
+            SalesInvoice.NetworkFee = 0 'Request.Params("hNetworkFee")
             newItem = New InvoiceItem
             newItem.Item = Profile.Name
             newItem.Price = usdcAmount
@@ -877,6 +883,7 @@ Public Class Transfer
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
+            params.Add(New SqlParameter("@estimateFee", Request.Params("hFee")))
 
             If T.ExecuteDate > Now Then params.Add(New SqlParameter("@createDate", T.ExecuteDate))
             If T.ReplenishAmount > 0 Then params.Add(New SqlParameter("@replenishAmountFiat", T.ReplenishAmount))

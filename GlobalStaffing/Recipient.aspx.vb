@@ -69,7 +69,7 @@ Public Class Recipient
                 If sortColumn <> "" AndAlso sortDirection <> "" Then
                     rows = DT.Select("", sortColumn & " " & sortDirection)
                 Else
-                    rows = DT.Select
+                    rows = DT.Select("", "name")
                 End If
                 For Each R As DataRow In rows
                     If R("type") = 3 AndAlso SessionBasket.CurrentVisitor.User.SuperUser = False Then

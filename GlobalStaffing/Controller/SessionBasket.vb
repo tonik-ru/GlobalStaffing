@@ -1921,6 +1921,7 @@ Public Class SessionBasket
         Return cards
     End Function
 
+    <Obsolete("v1 fees not being used anymore", True)>
     Public Shared Function GetTransferFee(ProfileID As Integer, speed As Integer) As Dictionary(Of String, Decimal)
         Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & ProfileID)(0)
         Dim output As New Dictionary(Of String, Decimal)
