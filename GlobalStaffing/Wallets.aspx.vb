@@ -796,8 +796,9 @@ Public Class Wallets
             Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
             Dim CoinFrom = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = WalletFrom.CoinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
 
-            coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletTo.CoinCode).Value
-            Dim CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = WalletTo.CoinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+            Dim coinCode As String = If(WalletTo.CoinCode = "USD", "USDC", WalletTo.CoinCode)  'needed for debit Visa card, as its USD
+            coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = coinCode).Value
+            Dim CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
 
             coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Request.Params("cboCurrency")).Value
             Dim CoinCurrency = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = Request.Params("cboCurrency"), .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
