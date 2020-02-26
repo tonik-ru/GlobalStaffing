@@ -557,13 +557,14 @@ Public Class Transfer
                 lnkWalletAddress.Visible = (lnkWalletAddress.HRef <> "")
 
                 If pRow("toCoinCode") = "BTC" Then
-                    hBTCprice.Value = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("BTC", "USD", 1)).GetAwaiter.GetResult())
-                    hBTCcoin.Value = "BTC"
+                    hToPrice.Value = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("BTC", "USD", 1)).GetAwaiter.GetResult())
+                    hToCoin.Value = "BTC"
                 ElseIf pRow("toCoinCode") = "ETH" Then
-                    hBTCprice.Value = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USD", 1)).GetAwaiter.GetResult())
-                    hBTCcoin.Value = "ETH"
+                    hToPrice.Value = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USD", 1)).GetAwaiter.GetResult())
+                    hToCoin.Value = "ETH"
                 Else
-                    hBTCprice.Value = ""
+                    hToPrice.Value = ""
+                    hToCoin.Value = "USDC"
                 End If
 
                 'If pRow("withdrawExchangeID").ToString <> "" Then

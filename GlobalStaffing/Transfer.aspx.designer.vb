@@ -176,22 +176,22 @@ Partial Public Class Transfer
     Protected WithEvents hReceipientPublic As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
-    '''hBTCprice control.
+    '''hToPrice control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents hBTCprice As Global.System.Web.UI.WebControls.HiddenField
+    Protected WithEvents hToPrice As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
-    '''hBTCcoin control.
+    '''hToCoin control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents hBTCcoin As Global.System.Web.UI.WebControls.HiddenField
+    Protected WithEvents hToCoin As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
     '''divCoin control.

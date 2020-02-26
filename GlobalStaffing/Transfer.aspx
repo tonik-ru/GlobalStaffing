@@ -88,8 +88,8 @@
 
                         <asp:HiddenField ID="hReceipientPrivate" Value="" runat="server" ClientIDMode="Static" />
                         <asp:HiddenField ID="hReceipientPublic" Value="" runat="server" ClientIDMode="Static" />
-                        <asp:HiddenField ID="hBTCprice" Value="" ClientIDMode="Static" runat="server" />
-                        <asp:HiddenField ID="hBTCcoin" Value="" ClientIDMode="Static" runat="server" />
+                        <asp:HiddenField ID="hToPrice" Value="" ClientIDMode="Static" runat="server" />
+                        <asp:HiddenField ID="hToCoin" Value="" ClientIDMode="Static" runat="server" />
 
                         <div class="tra_b2">
                             <div class="selectedPayeeWrp dt w100">
