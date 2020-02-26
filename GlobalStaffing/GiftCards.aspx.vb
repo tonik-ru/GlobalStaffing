@@ -32,7 +32,7 @@ Public Class GiftCards
 
                     Dim js As New Script.Serialization.JavaScriptSerializer()
                     js.RecursionLimit = 500
-                    Response.Write(js.Serialize(EstimateTotal))
+                    Response.Write(EstimateTotal)
                     Response.End()
                 Case "inititate"
                     Response.Clear()
@@ -134,7 +134,7 @@ Public Class GiftCards
         End Try
     End Sub
 
-    Private Function EstimateTotal()
+    Private Function EstimateTotal() As String
         Dim inputWallet As Account = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet
         Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = inputWallet.CoinCode).Value
         Dim inputCoin = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = inputWallet.CoinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
