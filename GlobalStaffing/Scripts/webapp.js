@@ -27,9 +27,13 @@ function execute(event) {
     var element = "";
     var dataF = "";
     var dataP = "";
-    if (event.srcElement != undefined) {
+    if (event.srcElement != undefined || event.target != undefined) {
         // is DOM element
-        element = event.srcElement;
+        if (event.srcElement != undefined) {
+            element = event.srcElement;
+        } else if (event.target != undefined) {
+            element = event.target;
+        }
         //element.classList.add("ex__targcls");
         dataF = element.getAttribute("data-f");
         dataP = element.getAttribute("data-p");
@@ -158,15 +162,6 @@ function executeStoreEl(element) {
     x(".ex__rememberbtn").forEach(elem => elem.classList.remove("ex__rememberbtn"));
     element.classList.add("ex__rememberbtn");
 }
-
-//const inp = document.querySelectorAll('input:not([type="textarea"])');
-
-//inp.addEventListener('focus', (event) => {
-//    console.log(event)
-//});
-
-//inp.addEventListener('blur', (event) => {
-//});
 
 var loading = document.querySelector(".loadingAnimation");
 function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTitle, redirectAfterSave) {
@@ -2460,6 +2455,22 @@ function client() {
     };
 
     return cl;
+}
+
+function catchEnterKey(f) {
+    const flag = f || false;
+    if (f) {
+        $(".OverlayBox, .s2fa_box, .innerPopup").unbind("keypress.catch").bind("keypress.catch", function (e) {
+            if (typeof e.target != "undefined" && typeof e.target.tagName != "undefined") {
+                if (e.keyCode == 13 && e.target.tagName.toLowerCase() != "textarea") {
+                    $(".OverlayBox, .s2fa_box, .innerPopup").find(".btn-primary:visible").click();
+                    return false;
+                }
+            }
+        });
+    } else {
+        $(".OverlayBox, .s2fa_box, .innerPopup").unbind("keypress.catch");
+    }
 }
 
 /* DOCUMENT READY */

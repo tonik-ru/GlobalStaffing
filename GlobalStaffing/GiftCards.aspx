@@ -65,7 +65,7 @@
                             </div>
 
                             <div class="form-group row mb-1">
-                                <div id="divAmount" class="dt AlignCenter">
+                                <div id="divAmount" class="dt AlignCenter mb-3">
                                     <span class="transferFunds_lbl">Estimated Total Amount</span>
                                     <span class="transferFunds_estimate">$0.00</span>
                                 </div>
@@ -317,9 +317,8 @@
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         let d = JSON.parse(data);
-                        let fees = d.fees;
-                        x0("#hFee").value = fees;
-
+                        x0("#hFee").value = d.fees;
+                        x0(".transferFunds_estimate").innerHTML = formatter.format(d.total);
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;

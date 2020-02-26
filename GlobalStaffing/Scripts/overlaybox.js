@@ -40,6 +40,8 @@ function overlayBoxClose() {
     if (typeof winScr != "undefined") {
         $(window).scrollTop(winScr);
     }
+
+    catchEnterKey(false);
 }
 
 var overlayBox = {
@@ -319,6 +321,8 @@ var overlayBox = {
                 $(window).scrollTop(winScr);
             }
 
+            catchEnterKey(false);
+
         });
 
         /* Universal Link to Close the Overlaybox */
@@ -326,6 +330,8 @@ var overlayBox = {
             event.preventDefault();
             overlayBoxClose();
         });
+
+        catchEnterKey(true);
 
     },
     setsize: function (width) {

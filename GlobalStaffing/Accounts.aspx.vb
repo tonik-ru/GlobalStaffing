@@ -786,7 +786,7 @@ Public Class Accounts
         html.Append(banks)
         html.Append("   </select>")
         html.Append("</div>")
-        html.Append("<button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-primary d-none ml-1'>Add New</button></div> </div></div>")
+        html.Append("<button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-secondary d-none ml-1'>Add New</button></div> </div></div>")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow
