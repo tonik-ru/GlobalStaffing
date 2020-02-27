@@ -117,10 +117,6 @@ Public Class Accounts
                             SaveAccount(False, id)
                         End If
                         Response.End()
-                    Case "sort"
-                        Response.Clear()
-                        SortAccounts
-                        Response.End()
                     Case "remove"
                         Response.Clear()
                         Dim id As String = Request.Params("id")
@@ -1281,47 +1277,6 @@ Public Class Accounts
         End If
 
     End Function
-
-    Private Sub SortAccounts()
-        Dim changed As Boolean = False
-        Dim prevOrder As Integer = 0
-        Dim idOrder As String() = Split(Request.Params("ids"), ",")
-
-        Try
-            With SessionBasket.CurrentVisitor.ActiveCustomer
-                For counter As Integer = 0 To idOrder.Count - 1
-                    Dim W As Account = .Accounts(counter)
-                    If W.ID <> idOrder(counter) Then
-                        Dim z As Integer = counter
-                        W = .Accounts.FirstOrDefault(Function(x) x.ID = idOrder(z))
-                        W.DisplayOrder = prevOrder + 1
-                        changed = True
-
-                        Dim params As List(Of SqlParameter)
-                        params = New List(Of SqlParameter)
-                        params.Add(New SqlParameter("@id", W.ID))
-                        params.Add(New SqlParameter("@customerID", .ID))
-                        params.Add(New SqlParameter("@displayOrder", W.DisplayOrder))
-                        DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
-                    End If
-                    prevOrder = W.DisplayOrder
-                Next
-
-                If changed Then
-                    .Accounts.Sort()
-                    SessionBasket.Visitor.IsDirty = True
-                    SessionBasket.Visitor = SessionBasket.Visitor
-                End If
-            End With
-        Catch ex As Exception
-            Dim js As New JavaScriptSerializer()
-            js.RecursionLimit = 500
-            Response.Write(js.Serialize(ex.ToString))
-            Response.StatusCode = 300
-        End Try
-
-
-    End Sub
 
     Private Function GetBankAccountsString(ExchangeID As ExchangeService.Exchange, apiK As String, secretK As String, Proxy As String, ID As String, SelectedValue As String) As String
         Dim output As String = ""

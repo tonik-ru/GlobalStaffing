@@ -56,10 +56,6 @@ Public Class Wallets
                     Response.Clear()
                     ForceBalanceRefresh()
                     Response.End()
-                Case "accountList"
-                    Response.Clear()
-                    Response.Write(BuildAccountList)
-                    Response.End()
                 Case "sort"
                     Response.Clear()
                     SortAccounts()
@@ -100,10 +96,10 @@ Public Class Wallets
                 html.Append("</div>")
 
                 html.Append("<div class='dashAccountsList'>")
-                For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
-                    If W.Type = eAccountType.IncomeWallet OrElse W.Type = eAccountType.InterestWalet OrElse W.Favorite Then
-                        html.Append(WalletBox(W))
-                    End If
+                For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet _
+                                                                                                            OrElse x.Type = eAccountType.InterestWalet _
+                                                                                                            OrElse x.Favorite)
+                    html.Append(WalletBox(W))
                 Next
                 html.Append("</div>")
 
@@ -127,26 +123,6 @@ Public Class Wallets
         End Try
     End Sub
 
-    Private Function BuildAccountList() As String
-        Dim html As New StringBuilder
-        html.Append("<table>")
-        For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
-            Dim pinned As Boolean = (W.Type = eAccountType.IncomeWallet OrElse W.Type = eAccountType.InterestWalet OrElse W.Favorite)
-
-            html.Append(
-                    "<tr data-rowid=""" & W.ID & """ Class=""gridRow"" data-id='" & W.ID & "' data-pinned='" & pinned & "'  onclick=""gridToggleRow(this)"">
-                            <td class='nowrap text-center'><div class='app_sort_hndl'><svg class='icon-braille'><use xlink:href='/content/icons/icons.svg#icon-braille'></use></svg></div></td>
-                            <td class='nowrap'>" & W.DisplayName & "</td>
-                            <td class='nowrap'>" & W.TypeName & "</td>
-                    </tr>")
-            html.Append(WalletBox(W))
-
-        Next
-        html.Append("</table>")
-
-        Return html.ToString
-    End Function
-
     Private Sub SortAccounts()
         Dim changed As Boolean = False
         Dim prevOrder As Integer = 0
@@ -154,8 +130,11 @@ Public Class Wallets
 
         Try
             With SessionBasket.CurrentVisitor.ActiveCustomer
+                Dim list As List(Of Account) = .Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet _
+                                                                            OrElse x.Type = eAccountType.InterestWalet _
+                                                                            OrElse x.Favorite).ToList
                 For counter As Integer = 0 To idOrder.Count - 1
-                    Dim W As Account = .Accounts(counter)
+                    Dim W As Account = list(counter)
                     If W.ID <> idOrder(counter) Then
                         Dim z As Integer = counter
                         W = .Accounts.FirstOrDefault(Function(x) x.ID = idOrder(z))
