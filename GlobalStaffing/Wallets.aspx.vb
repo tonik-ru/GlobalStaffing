@@ -84,7 +84,7 @@ Public Class Wallets
                 Next
                 TotalBalance = FormatCurrency(total)
                 html.Append("<a href='javascript:void(0)' onclick='dashAccReorder()' title='Reorder Accounts' class='dashSort fr cn ss'><svg class='icon-sort'><use xlink:href='/content/icons/icons.svg#icon-sort'></use></svg></a>")
-                html.Append("<div class='gsContextMenu hasTitle dashScrope fr cn ss' title='Filter Accounts' onclick='gsContextMenu(this,event)'data-customicon>")
+                html.Append("<div class='gsContextMenu hasTitle dashScrope fr cn ss' title='Filter Accounts' onclick='gsContextMenu(this,event); dashAccReorder(false)'data-customicon>")
                 html.Append("   <svg class='icon-filter'><use xlink:href='/content/icons/icons.svg#icon-filter'></use></svg>")
                 html.Append("<div class='gs_cmw animated fadeIn animated-fast'>")
                 html.Append("<span class='gs_cm_title'>Filter Accounts <a href='javascript:void(0)' onclick='dashFilterAccReset()' class='fr cn small text-default'>Clear all</a></span>")

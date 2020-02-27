@@ -333,19 +333,29 @@
             gsContextMenuClose();
         }
 
-        function dashAccReorder() {
+        function dashAccReorder(b) {
             let dashList = x0(".dashAccountsList");
             let dashAcc = x(".dashAcc");
             let dashSort = x0(".dashSort");
-            if (dashList.classList.contains("reodering")) {
+            var srt = true;
+
+            if (b != null) {
+                srt = b;
+            }
+
+            if (dashList.classList.contains("reodering") || !srt) {
                 dashSort.classList.remove("active");
                 dashList.classList.remove("anim");
                 dashAcc
                 setTimeout(function () {
                     dashList.classList.remove("reodering");
                 }, 200);
+                if (typeof accSort != "undefined") {
+                    accSort.destroy();
+                    delete accSort;
+                }
             } else {
-                dashFilterAccReset() 
+                dashFilterAccReset();
                 dashSort.classList.add("active");
                 dashList.classList.add("anim");
                 setTimeout(function () {
@@ -353,11 +363,12 @@
 
                     head.load({ sortable: "Scripts/Sortable.min.js" }, function () {
                         if (typeof accSort != "undefined") {
+                            accSort.destroy();
                             delete accSort;
                         }
                         var el = document.querySelector(".dashAccountsList");
                         if (el) {
-                            var accSort = Sortable.create(el, {
+                            accSort = Sortable.create(el, {
                                 animation: 150,
                                 onStart: function () {
                                     if (acSrtTmr != undefined) {
