@@ -369,8 +369,12 @@ Public Class GiftCards
     End Function
 
     Private Function Manage() As String
+        Dim DT As DataTable = SessionBasket.Profiles
+        Dim rows As DataRow() = DT.Select("destinationWallet like 'card:%'", "active desc,  name")
         Dim html As New StringBuilder
-        html.Append(
+
+        If rows.Count > 0 Then
+            html.Append(
             "<div class='grid_regular borderRadius shadow-normal'>" &
             "    <Table id='profilesTable' Class=""cell-valignMiddle"">" &
             "        <thead>" &
@@ -383,14 +387,21 @@ Public Class GiftCards
             "        </thead>" &
             "        <tbody>" &
             "</div>")
-        Dim DT As DataTable = SessionBasket.Profiles
-        For Each R As DataRow In DT.Select("destinationWallet like 'card:%'", "active desc,  name")
-            html.Append(BuildProfileRow(R, True))
-        Next
 
-        html.Append(
+            For Each R As DataRow In DT.Select("destinationWallet like 'card:%'", "active desc,  name")
+                html.Append(BuildProfileRow(R, True))
+            Next
+
+            html.Append(
             "        </tbody>" &
             "    </table>")
+        Else
+            html.Append("<div class='missingDataMessage mis_payee' id='noManageMsg'>
+                            <img src='/Content/images/modules/missingPayees@2x.png' width='105' alt='Missing Cards' />
+                            <span class='messageTitle'>No Cards available.</span>
+                            <span class='messageText'>At least one gift card has to be created.</span>
+                        </div>")
+        End If
 
         Return html.ToString
     End Function
@@ -570,7 +581,11 @@ Public Class GiftCards
         html.Append("<div class='userGiftCards'>")
 
         If DT.Rows.Count = 0 Then
-            html.Append("<div class='AlignLeft text-left fl cl' style='padding-left:26px;'><b>No Cards Found</b></div>")
+            html.Append("<div class='missingDataMessage mis_payee' id='noManageMsg'>
+                            <img src='/Content/images/modules/missingPayees@2x.png' width='105' alt='Missing Cards' />
+                            <span class='messageTitle'>No Cards available.</span>
+                            <span class='messageText'>At least one gift card has to be created.</span>
+                        </div>")
         End If
 
         For Each R As DataRow In DT.Rows
