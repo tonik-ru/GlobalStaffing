@@ -214,18 +214,25 @@
                             <%End if%>
                             <div class="nav_item">
                                 <a href="javascript:void(0)">Manage <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
-                                <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
-                                    <%If AllowRecipient Then %><a class="dropdown-item" href="/Recipient">Address Book</a><%End if%>
-                                    <%If AllowProfiles Then %><a class="dropdown-item" href="/Profile/Vendor">Payees</a><%End if%>
-                                    <%If AllowProfiles Then %><a class="dropdown-item" href="/Profile/Income">Customers</a><%End if%>
-                                    <%If AllowProfiles Then %><a class="dropdown-item" href="/Profile/Bank">Bank Withdrawal</a><%End if%>
-                                    <%If AllowProfiles Then %><a class="dropdown-item" href="/Profile/Wire">Wire Transfer</a><%End if%>
-                                    <%If AllowTransfer Then %><a class="dropdown-item" href="/Accounts">Accounts</a><%End if%>
-                                    <%If AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '4')">Wallets</a><%End if%>
-                                    <%If AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '2')">Apps</a><%End if%>
-                                    <%If AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '5')">Debit Cards</a><%End if%>
-                                    <%If AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '3')">Banks</a><%End if%>
-                                    
+                                <div class="nav_itemMega borderRadius animated animated-fast fadeIn col-2">
+                                    <div class="dt w100">
+                                        <div class="fl cl w50">
+                                            <label>Recipients</label>
+                                            <%If AllowRecipient Then %><a class="dropdown-item" href="/Recipient">Address Book</a><%End if%>
+                                            <%If AllowProfiles Then %><a class="dropdown-item" href="/Profile/Vendor">Payees</a><%End if%>
+                                            <%If AllowProfiles Then %><a class="dropdown-item" href="/Profile/Income">Customers</a><%End if%>
+                                            <%If AllowProfiles Then %><a class="dropdown-item" href="/Profile/Bank">Bank Withdrawal</a><%End if%>
+                                            <%If AllowProfiles Then %><a class="dropdown-item" href="/Profile/Wire">Wire Transfer</a><%End if%>
+                                        </div>
+                                        <div class="fl cr w50"">
+                                            <label>Accounts</label>
+                                            <%If AllowTransfer Then %><a class="dropdown-item" href="/Accounts">Accounts</a><%End if%>
+                                            <%If AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '4')">Wallets</a><%End if%>
+                                            <%If AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '2')">Apps</a><%End if%>
+                                            <%If AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '5')">Debit Cards</a><%End if%>
+                                            <%If AllowTransfer Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/Accounts', 'search', '3')">Banks</a><%End if%>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <%If AllowProfiles AndAlso AllowTransfer Then %>
@@ -322,7 +329,7 @@
                         <div class="hm_mP">
                             <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)">Manage</a>
                             <div class="hm_mC animated animated-fast slideInDown">
-                                <%If AllowRecipient Then %><<a href="/Recipient">Address Book</a><%End if%>
+                                <%If AllowRecipient Then %><a href="/Recipient">Address Book</a><%End if%>
                                 <%If AllowProfiles Then %><a href="/Profile/Vendor">Payees</a><%End if%>
                                 <%If AllowProfiles Then %><a href="/Profile/Income">Customers</a><%End if%>
                                 <%If AllowProfiles Then %><a href="/Profile/Bank">Bank Withdrawal</a><%End if%>

@@ -484,9 +484,11 @@ a.gclink .gcamount {display:block; color:#13171E; font-size:12px; margin-bottom:
 .nav_item:hover > a { background: #214ee2; }
 .nav_itemMega { display: none; position: absolute; background: white;  padding:10px 0;; box-shadow: 0 3px 40px rgba(0,0,0,0.25); z-index: 100; }
 .nav_item:hover .nav_itemMega { display: block; width: 280px; top: 49px; left: 0; border-top-left-radius:0; border-top-right-radius:0;}
+.nav_item:hover .nav_itemMega.col-2 { display:table; width:400px;}
 .main_nav .nav_itemMega .dropdown-item { padding: 7px 20px; }
 .main_nav .nav_itemMega .dropdown-item:hover, .main_nav .nav_itemMega .dropdown-item:focus { font-weight: 600; color: #214ee2;}
 .main_nav .nav_itemMega .dropdown-item:focus { color: white; background: #214ee2;}
+.main_nav .nav_itemMega  label { font-weight:800; padding:7px 20px 5px; font-size:13px;}
 
 .main_nav_wrp { display: table; width: 100%; background: #323165; }
 
@@ -549,7 +551,8 @@ a.hamTgl_v2:hover { background: #214ee2; }
 .hm_mP a.force_nosub:after { display:none !important;}
 .hm_mP a:hover, .hm_mP.active > a { background: #110D42; }
 .hm_mP.active a[onclick]:after { transform: rotate(180deg); }
-.hm_mC { display: none; background: #201C4E;}
+.hm_mP label { color: #9a9db1; font-size: 14px; line-height: 18px; width: 100%; padding: 10px 40px; display: block; margin: 0; font-weight: 600; }
+.hm_mC { display: none; background: #201C4E; }
 .hm_mC a { padding-left: 40px; }
 .hm_mP.active .hm_mC {display:block;}
 
@@ -690,6 +693,7 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 .divCards.tabular .gcBoxOptions { top:calc(50% - 16px);}
 .divCards .gcBox:hover .gcBoxOptions { opacity: 1; }
 .gcBoxOptions a { display: inline-block; padding: 4px 5px; border: 1px solid transparent; border-radius: 5px; transition: all 0.2s ease; }
+.gcBoxOptions a[data-tooltip='Edit'] { display:none;}
 .gcBoxOptions a:hover { border-color: #214ee2; }
 .gcBoxOptions a:hover svg { fill: #214ee2;}
 .gcBoxOptions a svg { display: block; width: 20px; height: 20px; fill: #75818c; }
