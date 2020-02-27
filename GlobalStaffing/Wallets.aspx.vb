@@ -56,6 +56,15 @@ Public Class Wallets
                     Response.Clear()
                     ForceBalanceRefresh()
                     Response.End()
+                Case "accountList"
+                    Response.Clear()
+                    Response.Write(BuildAccountList)
+                    Response.End()
+                Case "sort"
+                    Response.Clear()
+                    SortAccounts()
+                    Response.End()
+
             End Select
             If String.IsNullOrEmpty(Request.Params("action")) = False Then
                 Exit Sub
@@ -113,6 +122,67 @@ Public Class Wallets
         Catch ex As Exception
             Master.ShowSystemError(ex)
         End Try
+    End Sub
+
+    Private Function BuildAccountList() As String
+        Dim html As New StringBuilder
+        html.Append("<table>")
+        For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
+            Dim pinned As Boolean = (W.Type = eAccountType.IncomeWallet OrElse W.Type = eAccountType.InterestWalet OrElse W.Favorite)
+
+            html.Append(
+                    "<tr data-rowid=""" & W.ID & """ Class=""gridRow"" data-id='" & W.ID & "' data-pinned='" & pinned & "'  onclick=""gridToggleRow(this)"">
+                            <td class='nowrap text-center'><div class='app_sort_hndl'><svg class='icon-braille'><use xlink:href='/content/icons/icons.svg#icon-braille'></use></svg></div></td>
+                            <td class='nowrap'>" & W.DisplayName & "</td>
+                            <td class='nowrap'>" & W.TypeName & "</td>
+                    </tr>")
+            html.Append(WalletBox(W))
+
+        Next
+        html.Append("</table>")
+
+        Return html.ToString
+    End Function
+
+    Private Sub SortAccounts()
+        Dim changed As Boolean = False
+        Dim prevOrder As Integer = 0
+        Dim idOrder As String() = Split(Request.Params("ids"), ",")
+
+        Try
+            With SessionBasket.CurrentVisitor.ActiveCustomer
+                For counter As Integer = 0 To idOrder.Count - 1
+                    Dim W As Account = .Accounts(counter)
+                    If W.ID <> idOrder(counter) Then
+                        Dim z As Integer = counter
+                        W = .Accounts.FirstOrDefault(Function(x) x.ID = idOrder(z))
+                        W.DisplayOrder = prevOrder + 1
+                        changed = True
+
+                        Dim params As List(Of SqlParameter)
+                        params = New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@id", W.ID))
+                        params.Add(New SqlParameter("@customerID", .ID))
+                        params.Add(New SqlParameter("@displayOrder", W.DisplayOrder))
+                        DB.ExecuteDT(CN, "spSaveCustomerAccount", params.ToArray)
+                    End If
+                    prevOrder = W.DisplayOrder
+                Next
+
+                If changed Then
+                    .Accounts.Sort()
+                    SessionBasket.Visitor.IsDirty = True
+                    SessionBasket.Visitor = SessionBasket.Visitor
+                End If
+            End With
+        Catch ex As Exception
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(ex.ToString))
+            Response.StatusCode = 300
+        End Try
+
+
     End Sub
 
     Private Function FundCard() As String
