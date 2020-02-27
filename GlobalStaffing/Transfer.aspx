@@ -11,7 +11,6 @@
 
         <div id="divTransaction" runat="server" class="w100 dt divTransWrp">
 
-
             <div class="payStep step1">
                 <div class="gcListBoxWrp">
 

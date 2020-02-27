@@ -91,39 +91,18 @@
         }, 250);
     }
 
-    function gcPopupMoreInfo(card) {
+    function gcPopupMoreInfo() {
 
-        var gcBox = $(".gcBox.active");
-        var cardInstBox = $(".cardInstructonsBox");
-        cardInstBox.html("");
-        if (card == null || card == "") {
-            var ghtml = gcBox.parent().find(".gcInstructions").html().replace(/(?:\r\n|\r|\n)/g, '<br>');
-            cardInstBox.html(ghtml)
-            cardInstBox.addClass("d-block");
-        } else {
-            var ghtml = $(".gcInstructions[data-id='" + card + "']").html().replace(/(?:\r\n|\r|\n)/g, '<br>');
-            overlayBox.setup({
-                        content: "<div class='cardInstructonsBox-direct'>" + ghtml + "</div>",
-                        width: 460,
-                        customclass: "gc-popup",
-                        onOpen: function () {
-                           // $(".cardCreateInfo").contents().detach().appendTo(".OverlayBox");
-                        },
-                        onClose: function () {
-                            //$(".cardInstructonsBox").html("");
-                            //$(".cardInstructonsBox").removeClass("d-block");
-                            //$(".OverlayBox").contents().detach().appendTo(".cardCreateInfo");
-                            //$(".gcBox").removeClass("active");
-                        }
-                    });
-        }
+        let cardInstBox = $(".cardInstructonsBox");
+        let ghtml = $(".gcInstructions").html();
+        cardInstBox.html(ghtml)
+        cardInstBox.addClass("d-block");
     }
 
     function gcInfoClose() {
-        var cardInstBox = $(".cardInstructonsBox");
+        let cardInstBox = $(".cardInstructonsBox");
         cardInstBox.removeClass("slideInLeft");
         cardInstBox.addClass("slideOutLeft");
-        //cardInstBox.removeClass("d-block");
         setTimeout(function () {
             cardInstBox.removeClass("slideOutLeft");
             cardInstBox.addClass("slideInLeft");
@@ -132,8 +111,6 @@
     }
 
     function startCard(el, id) {
-        var element = el;
-
         head.ready(["jquery"], function () {
             loading ? loading.classList.add("visible") : void 0;
 
