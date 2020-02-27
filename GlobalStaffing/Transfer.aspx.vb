@@ -6,8 +6,9 @@ Public Class Transfer
     Inherits PageBase
 
     Public screenMode As String
-    Public recentCount As Integer = 0
     Public securityType As String
+    Public recentTitle As String
+    Public allTitle As String
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
@@ -983,9 +984,10 @@ Public Class Transfer
 
             Dim payeesHTMLRecent As New StringBuilder
             Dim payeesHTMLAZ As New StringBuilder
-            Dim count As Integer
 
             Dim rows As DataRow() = Nothing
+            Dim recentCount As Integer = 0
+
             If screenMode = "bill" Then
                 Me.Title = "Pay Bill"
                 rows = SessionBasket.Profiles.Select("active=1 and isnull(incomingTransfer,0)=0 and isnull(incomingWallet,'') = '' and isnull(destinationWallet,'') not like 'card:%' and isnull(destinationWallet,'') not like 'DebitCard:%' and isnull(withdrawExchangeID,0) in (0)", "lastTransaction desc,  name")
@@ -998,23 +1000,43 @@ Public Class Transfer
             End If
 
             For Each R As DataRow In rows.Take(6)
-                If (R("lastTransaction").ToString <> "") Then
+                If rows.Count <= 6 OrElse R("lastTransaction").ToString <> "" Then
                     payeesHTMLRecent.Append(ProfileBox(R, True))
                     recentCount += 1
                 End If
             Next
 
-            Dim prevLetter As String = ""
-            For Each R As DataRow In rows.OrderBy(Function(x) x.Item("name").ToString)
-                If prevLetter.ToLower <> Left(R("name").ToString, 1).ToLower Then
-                    prevLetter = Left(R("name").ToString, 1).ToUpper
-                    payeesHTMLAZ.Append("<span class='col col-12 payeeGroupL'>" & prevLetter & "</span>")
-                End If
-                payeesHTMLAZ.Append(ProfileBox(R, False))
-                count += 1
-            Next
+            If rows.Count > 6 Then
+                Dim prevLetter As String = ""
+                For Each R As DataRow In rows.OrderBy(Function(x) x.Item("name").ToString)
+                    If prevLetter.ToLower <> Left(R("name").ToString, 1).ToLower Then
+                        prevLetter = Left(R("name").ToString, 1).ToUpper
+                        payeesHTMLAZ.Append("<span class='col col-12 payeeGroupL'>" & prevLetter & "</span>")
+                    End If
+                    payeesHTMLAZ.Append(ProfileBox(R, False))
+                Next
 
-            If count < 1 Then
+                If screenMode = "bill" Then
+                    recentTitle = "Recently Paid"
+                    allTitle = "All Payees"
+                ElseIf screenMode = "wire" Then
+                    recentTitle = "Recent Wires"
+                    allTitle = "All Wires"
+                ElseIf screenMode = "withdraw" Then
+                    recentTitle = "Recent Withdrawals"
+                    allTitle = "All Withdrawals"
+                End If
+            ElseIf rows.Count > 0 Then
+                If screenMode = "bill" Then
+                    recentTitle = "All Payees"
+                ElseIf screenMode = "wire" Then
+                    recentTitle = "All Wires"
+                ElseIf screenMode = "withdraw" Then
+                    recentTitle = "All Withdrawals"
+                End If
+            End If
+
+            If rows.Count < 1 Then
                 payeeSearch.Visible = False
                 divPayeesWrp.Visible = False
                 divPayeesAZWrp.Visible = False

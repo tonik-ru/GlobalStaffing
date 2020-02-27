@@ -30,25 +30,13 @@
 
 
                     <div id="divPayeesWrp" class="divPayees divCards" runat="server">
-                        <%If recentCount > 0 Then %>
-                            <%If screenMode = "bill" Then%>
-                                <span class="h5">Recently Paid</span>
-                            <%else%>
-                                <span class="h5">Recent Withdrawals</span>
-                            <%End if%>
-                        <%End if%>
+                        <span class="h5"><%=recentTitle%></span>
                         <div class="row gCardsList">
                             <asp:PlaceHolder id="divPayees" runat="server"></asp:PlaceHolder>
                         </div>
                     </div>
                     <div id="divPayeesAZWrp" class="divPayeesAZ divCards tabular" runat="server">
-                        <%If recentCount > 0 Then %>
-                            <%If screenMode = "bill" Then%>
-                                <span class="h5">All Payees</span>
-                            <%else%>
-                                <span class="h5">All Banks</span>
-                            <%End if%>
-                        <%End if%>
+                        <span class="h5"><%=allTitle%></span>
                         <div class="row gCardsList">
                             <asp:PlaceHolder id="divPayeesAZ" runat="server"></asp:PlaceHolder>
                         </div>
@@ -61,10 +49,14 @@
                             <span class="messageTitle">No payees available.</span>
                             <span class="messageText">You can add them in the payees management settings<br>or by clicking the button below.</span>
                             <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Vendor','newpayee','1')" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg> Add a Payee</a>
+                        <%elseIf screenMode = "wire" Then%>
+                            <span class="messageTitle">No wires available.</span>
+                            <span class="messageText">You can add them in the payees management settings<br>or by clicking the button below.</span>
+                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Wire','newwire','1')" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg> Add a Wire</a>
                         <%else%>
-                        <span class="messageTitle">No withdrawal available.</span>
+                            <span class="messageTitle">No withdrawal available.</span>
                             <span class="messageText">You can create a link to your bank in the bank management settings<br>or by clicking the button below.</span>
-                        <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg> Add a Withdrawal</a>
+                            <a href="javascript:void(0)" onclick="redirectStorage('/Profile/bank','newbank','1')" class="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg> Add a Withdrawal</a>
                         <%End if%>
                     </div>
 
