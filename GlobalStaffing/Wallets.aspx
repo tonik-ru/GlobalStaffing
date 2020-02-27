@@ -345,6 +345,7 @@
                     dashList.classList.remove("reodering");
                 }, 200);
             } else {
+                dashFilterAccReset() 
                 dashSort.classList.add("active");
                 dashList.classList.add("anim");
                 setTimeout(function () {
