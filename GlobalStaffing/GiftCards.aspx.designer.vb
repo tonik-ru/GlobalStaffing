@@ -21,13 +21,4 @@ Partial Public Class GiftCards
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents divCards As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
-    '''<summary>
-    '''cboProfile control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents cboProfile As Global.System.Web.UI.WebControls.DropDownList
 End Class

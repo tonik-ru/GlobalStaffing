@@ -1250,7 +1250,6 @@ table.Institution tr:hover { background: #f9f9f9; }
 .gc-popenter {padding:30px 30px 0; width:100%;}
 .gc-popenter > input {height:50px; padding:15px; font-size:22px; text-align:center; color:black; max-width:300px; margin:0 auto;}
 .gc-popenter > select { height:50px; max-width:300px; margin:0 auto;}
-#gcAmountDropdown {display:none;}
 #txtTotal {display:none;}
 .gcTotalTitle { display: block; font-size: 14px; text-align: center; line-height: 28px; width: 100%; margin-top: 13px; }
 .gcTotalNum { display: block; font-size: 20px; font-weight: 600; text-align: center; width: 100%; margin-bottom: 12px; line-height: 20px; }

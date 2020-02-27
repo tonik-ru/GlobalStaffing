@@ -28,53 +28,6 @@
 
                         <div id="divCards" class="divCards" runat="server"></div>
 
-                        <div class="gc-server d-none">
-                            <input type="hidden" id="hCard" name="hCard" />
-                            <input type="hidden" id="hFee" name="hFee" />
-                            <input type="hidden" id="hTotal" name="hTotal" />
-                        </div>
-
-                        <div class="cardCreateInfo">
-                            <div class="cardInstructonsBox animated slideInLeft"></div>
-                            <div id="gcCardInfo" class="gcCardInfo"></div>
-
-                            <div class="gc-popenter">
-                                <input type="number" name="txtAmount" id="txtAmount" class="form-control req" placeholder="Enter amount" onchange="calculateTotal(this)" onkeyup="calculateTotal(this)"" />
-                                <select id="gcAmountDropdown" class="form-control" onchange="gcAmountDD()"></select>
-                            </div>
-
-                            <div class="gc-additional d-none">
-                                <div class="form-group row">
-                                    <label class="col-sm-5 col-form-label pr-0">Profile:</label>
-                                    <div class="col-sm-7 pl-0">
-                                        <asp:DropDownList ID="cboProfile" runat="server" CssClass="form-control" ClientIDMode="Static" onchange="calculateTotal()"></asp:DropDownList>
-                                    </div>
-                                </div>
-                                <div class="form-group row">
-                                    <label class="col-sm-5 col-form-label pr-0">Private Invoice:</label>
-                                    <div class="col-sm-7 pl-0">
-                                        <input type="text" placeholder="< default >" class="form-control" id="txtPrivate" name="txtPrivate" />
-                                    </div>
-                                </div>
-                                <div class="form-group row">
-                                    <label class="col-sm-5 col-form-label pr-0">Public Invoice:</label>
-                                    <div class="col-sm-7 pl-0">
-                                        <input type="text" placeholder="< default >" class="form-control" id="txtPublic" name="txtPublic" />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="form-group row mb-1">
-                                <div id="divAmount" class="dt AlignCenter mb-3">
-                                    <span class="transferFunds_lbl">Estimated Total Amount</span>
-                                    <span class="transferFunds_estimate">$0.00</span>
-                                </div>
-
-                            </div>
-
-                            <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow big gcCardCreate" onclick='sendCardCreate()'>Create a Card</button>
-                        </div>
-
                     </div>
                 </div>
                 <div id="sw_active" class="switch_tab_box">
@@ -179,7 +132,6 @@
     }
 
     function startCard(el, id) {
-        document.getElementById('hCard').value = id;
         var element = el;
 
         head.ready(["jquery"], function () {
@@ -190,76 +142,15 @@
             $.ajax({
                 type: "POST",
                 url: window.location.pathname + "?action=getCard",
-                data: $(document.forms[0]).serialize(),
+                data: "hCard=" + id,
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
-                    var gcData = JSON.parse(data);
-                    element.classList.add("active");
 
-                    var avAmount = "";
-                    var txtAmount = document.getElementById("txtAmount");
-                    var gcAmountDropdown = document.getElementById("gcAmountDropdown");
-                    var txtPrivate = document.getElementById("txtPrivate");
-                    var txtPublic = document.getElementById("txtPublic"); 
-
-                    txtAmount.value = "";
-                    txtPrivate.value = "";
-                    txtPublic.value = "";
-
-                    if (gcData.minAmount == 0 && gcData.maxAmount == 0) {
-                        /* amounts */
-                        avAmount = "<span class='gcAvAmounts'><span>Available amounts:</span>";
-                        var count = 0;
-                        gcAmountDropdown.innerHTML = "<option value='0' disabled selected>Select Amount...</option>";
-                        gcData.amount.forEach(function (arr) {
-                            count += 1;
-                            avAmount += formatter.format(arr);
-                            if (gcData.amount.length > count) {
-                                avAmount += ", ";
-                            }
-                            gcAmountDropdown.innerHTML += "<option value='"+ arr +"'>"+ formatter.format(arr) + "</option>";
-                        });
-                        avAmount += "</span>";
-
-                        txtAmount.style.display = "none";
-                        txtAmount.removeAttribute("min");
-                        txtAmount.removeAttribute("max");
-                        gcAmountDropdown.style.display = "block";
-                    } else {
-                        /* range */
-                        avAmount = "<span class='gcAvAmounts'><span>Available amount:</span>";
-                        avAmount += "From: " + formatter.format(gcData.minAmount) + " – " + formatter.format(gcData.maxAmount);
-                        avAmount += "</span>";
-
-                        txtAmount.style.display = "block";
-                        txtAmount.setAttribute("min", gcData.minAmount);
-                        txtAmount.setAttribute("max", gcData.maxAmount);
-                        gcAmountDropdown.style.display = "none";
-                    }
-
-                    document.getElementById("gcCardInfo").innerHTML = "<img src='" + gcData.cardImage + "' /><div><span class='h3'>" + gcData.name + "</span><span class='h5'>" + avAmount + "</span></div>";
-                    document.getElementById("gcCardInfo").innerHTML += "<a href='javascript:void(0)' onclick='gcPopupMoreInfo()' class='btn btn-xs black wire'>More Information</a><a href='https://www."+ gcData.website +"' target='_blank' class='btn btn-xs black wire'>Website</a>";
-
-                    const total = x0(".gcTotalNum");
-                    if (total) { total.innerHTML = "$0.00"; }
-                    
                     overlayBox.setup({
-                        content: "",
+                        content: data,
                         width: 460,
-                        customclass: "gc-popup",
-                        onOpen: function () {
-                            $(".cardCreateInfo").contents().detach().appendTo(".OverlayBox");
-                            document.getElementById("txtAmount").removeAttribute("checkedValue");
-                        },
-                        onClose: function () {
-                            $(".cardInstructonsBox").html("");
-                            $(".cardInstructonsBox").removeClass("d-block");
-                            $(".OverlayBox").contents().detach().appendTo(".cardCreateInfo");
-                            $(".gcBox").removeClass("active");
-                        }
+                        customclass: "gc-popup"
                     });
-
-
                 },
                 error: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;

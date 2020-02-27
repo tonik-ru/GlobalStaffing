@@ -15,21 +15,17 @@ Public Class GiftCards
             Select Case Request.Params("action")
                 Case "getCard"
                     Response.Clear()
-                    Dim card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = Request.Params("hcard"))
 
                     Dim defaultProfile As String = "Gift Card " & Request.Params("hcard")
                     If SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements AndAlso SessionBasket.Profiles.Select("name='" & defaultProfile & "'").Count = 0 Then
                         Throw New Exception("Please create profile for " & defaultProfile & " and try again")
                     Else
-                        Dim js As New Script.Serialization.JavaScriptSerializer()
-                        js.RecursionLimit = 500
-                        Response.Write(js.Serialize(card))
-                        Response.End()
+                        Response.Write(BuildCardBox)
                     End If
 
+                    Response.End()
                 Case "getFees"
                     Response.Clear()
-
                     Dim js As New Script.Serialization.JavaScriptSerializer()
                     js.RecursionLimit = 500
                     Response.Write(EstimateTotal)
@@ -99,22 +95,22 @@ Public Class GiftCards
                 html.Append("</span>")
                 'html.Append("</a>")
                 html.Append("</div>") 'end gcBox
-                html.Append("<div class='gcInstructions' data-id=""spanC" & Card.name & """>")
-                html.Append("   <a href='javascript:void(0)' class='gc-info-close' onclick='gcInfoClose()'><svg class='icon-angle-down r90'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg> Close</a>")
-                html.Append("   <a class='gcLnkToIss' target='_blank' href='http://" & Card.website & "'>" & Card.name & "</a>")
-                html.Append("   <div class='switch_tabs_component'>")
-                html.Append("       <div class='switch_tabs'>")
-                html.Append("           " & If(instructions, "<a class='switch_tab active' data-id='inst'>Instructions</a>", ""))
-                html.Append("           " & If(description, "<a class='switch_tab " & If(instructions = False, "active", "") & "' data-id='desc'>Description</a>", ""))
-                html.Append("           " & If(terms, "<a class='switch_tab " & If(instructions = False AndAlso description = False, "active", "") & "' data-id='term'>Terms</a>", ""))
-                html.Append("       </div>")
-                html.Append("       <div class='switch_tabs_content'>")
-                html.Append("           <div class='switch_tab_box " & If(instructions, "active", "") & "' id='inst'>" & If(Card.redeemUrl <> "", "Redeem at: " & Card.redeemUrl, Card.redeemInstructions) & "</div>")
-                html.Append("           <div class='switch_tab_box " & If(instructions = False AndAlso description, "active", "") & "' id='desc'>" & Card.description & "</div>")
-                html.Append("           <div class='switch_tab_box " & If(instructions = False AndAlso description = False AndAlso terms, "active", "") & "' id='term'>" & Card.terms & "</div>")
-                html.Append("       </div>")
-                html.Append("   </div>") 'end switch_tabs_component
-                html.Append("</div>")
+                'html.Append("<div class='gcInstructions' data-id=""spanC" & Card.name & """>")
+                'html.Append("   <a href='javascript:void(0)' class='gc-info-close' onclick='gcInfoClose()'><svg class='icon-angle-down r90'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg> Close</a>")
+                'html.Append("   <a class='gcLnkToIss' target='_blank' href='http://" & Card.website & "'>" & Card.name & "</a>")
+                'html.Append("   <div class='switch_tabs_component'>")
+                'html.Append("       <div class='switch_tabs'>")
+                'html.Append("           " & If(instructions, "<a class='switch_tab active' data-id='inst'>Instructions</a>", ""))
+                'html.Append("           " & If(description, "<a class='switch_tab " & If(instructions = False, "active", "") & "' data-id='desc'>Description</a>", ""))
+                'html.Append("           " & If(terms, "<a class='switch_tab " & If(instructions = False AndAlso description = False, "active", "") & "' data-id='term'>Terms</a>", ""))
+                'html.Append("       </div>")
+                'html.Append("       <div class='switch_tabs_content'>")
+                'html.Append("           <div class='switch_tab_box " & If(instructions, "active", "") & "' id='inst'>" & If(Card.redeemUrl <> "", "Redeem at: " & Card.redeemUrl, Card.redeemInstructions) & "</div>")
+                'html.Append("           <div class='switch_tab_box " & If(instructions = False AndAlso description, "active", "") & "' id='desc'>" & Card.description & "</div>")
+                'html.Append("           <div class='switch_tab_box " & If(instructions = False AndAlso description = False AndAlso terms, "active", "") & "' id='term'>" & Card.terms & "</div>")
+                'html.Append("       </div>")
+                'html.Append("   </div>") 'end switch_tabs_component
+                'html.Append("</div>")
                 html.Append("</div>")
 
             Next
@@ -122,18 +118,79 @@ Public Class GiftCards
 
             divCards.InnerHtml = html.ToString
 
-
-            If Page.IsPostBack = False Then
-                cboProfile.Items.Add("< default >")
-                For Each R As DataRow In SessionBasket.Profiles.Select("type=4") 'Binance / Bitpay
-                    cboProfile.Items.Add(New ListItem(R("name"), R("id")))
-                Next
-            End If
         Catch ex As Exception
             Master.ShowSystemError(ex)
         End Try
     End Sub
 
+    Private Function BuildCardBox()
+        Dim html As New StringBuilder
+        Dim card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = Request.Params("hcard"))
+
+        Dim amountBox As String
+        Dim amounts As String
+        If card.minAmount = 0 AndAlso card.maxAmount = 0 Then
+            amounts = "<span class='gcAvAmounts'><span>Available amounts:</span>" & Join(card.amount.Select(Function(x) FormatCurrency(x)).ToArray, ", ") & "</span>"
+            amountBox = "<select id='gcAmountDropdown' class='form-control' onchange='gcAmountDD()'>
+                    <option value='0' disabled selected>Select Amount...</option>
+                    " & Join(card.amount.Select(Function(x) "<option value='" & x & "'>" & FormatCurrency(x) & "</option>").ToArray, ", ") & "
+                </select>
+                <input type='hidden' id='txtAmount' name='txtAmount' value='' onchange='calculateTotal(this)'/>"
+        Else
+            amounts = "<span class='gcAvAmounts'><span>Available amount:</span>
+                            From: " + FormatCurrency(card.minAmount) & " – " & FormatCurrency(card.maxAmount) & "
+                       </span>"
+            amountBox = "<input type='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onchange='calculateTotal(this)' onkeyup='calculateTotal(this)' min='" & card.minAmount & "' max='" & card.maxAmount & "' />"
+        End If
+
+        Dim instructions As Boolean = card.redeemUrl <> "" OrElse card.redeemInstructions <> ""
+        Dim description As Boolean = card.description <> ""
+        Dim terms As Boolean = card.terms <> ""
+
+        html.Append("
+            <div class='cardCreateInfo'>
+                <div class='cardInstructonsBox animated slideInLeft'>
+                    <div class='gcInstructions' data-id=""spanC" & card.name & """>
+                       <a href='javascript:void(0)' class='gc-info-close' onclick='gcInfoClose()'><svg class='icon-angle-down r90'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg> Close</a>
+                       <a class='gcLnkToIss' target='_blank' href='http://" & card.website & "'>" & card.name & "</a>
+                       <div class='switch_tabs_component'>
+                           <div class='switch_tabs'>
+                               " & If(instructions, "<a class='switch_tab active' data-id='inst'>Instructions</a>", "") & "
+                               " & If(description, "<a class='switch_tab " & If(instructions = False, "active", "") & "' data-id='desc'>Description</a>", "") & "
+                               " & If(terms, "<a class='switch_tab " & If(instructions = False AndAlso description = False, "active", "") & "' data-id='term'>Terms</a>", "") & "
+                           </div>
+                           <div class='switch_tabs_content'>
+                               <div class='switch_tab_box " & If(instructions, "active", "") & "' id='inst'>" & If(card.redeemUrl <> "", "Redeem at: " & card.redeemUrl, card.redeemInstructions) & "</div>
+                               <div class='switch_tab_box " & If(instructions = False AndAlso description, "active", "") & "' id='desc'>" & card.description & "</div>
+                               <div class='switch_tab_box " & If(instructions = False AndAlso description = False AndAlso terms, "active", "") & "' id='term'>" & card.terms & "</div>
+                           </div>
+                       </div>
+                    </div>
+                </div>
+
+                <div id='gcCardInfo' class='gcCardInfo'>
+                    <img src='" + card.cardImage + "' /><div><span class='h3'>" + card.name + "</span><span class='h5'>" + amounts + "</span></div>
+                    <a href='javascript:void(0)' onclick='gcPopupMoreInfo()' class='btn btn-xs black wire'>More Information</a><a href='https://www." + card.website + "' target='_blank' class='btn btn-xs black wire'>Website</a>
+                </div>
+
+                <div class='gc-popenter'>
+                    " & amountBox & "
+                    <input type='hidden' id='hFee' name='hFee' />
+                </div>
+
+                <div class='form-group row mb-1'>
+                    <div id='divAmount' class='dt AlignCenter mb-3'>
+                        <span class='transferFunds_lbl'>Estimated Total Amount</span>
+                        <span class='transferFunds_estimate'>$0.00</span>
+                    </div>
+                </div>
+
+                <button type='button' id='initiateTransferBtn' class='btn AlignCenter btn-primary btn-glow big gcCardCreate' onclick='sendCardCreate()'>Create a Card</button>
+            </div>
+        ")
+
+        Return html.ToString
+    End Function
     Private Function EstimateTotal() As String
         Dim inputWallet As Account = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet
         Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = inputWallet.CoinCode).Value
@@ -149,7 +206,7 @@ Public Class GiftCards
                                         SessionBasket.CurrentVisitor.ActiveCustomer,
                                         inputWallet,
                                         Nothing,
-                                        GetProfile("id"),
+                                        GetProfile.Item("id"),
                                         inputCoin,
                                         Request.Params("txtAmount"),
                                         outputCoin,
@@ -272,6 +329,10 @@ Public Class GiftCards
             Return False
         End If
 
+        If Val(Request.Params("txtAmount")) <= 1 Then
+            Throw New Exception("Amount is missing")
+        End If
+
         Dim Profile As DataRow = GetProfile()
 
         Dim DT As DataTable
@@ -285,11 +346,7 @@ Public Class GiftCards
         PrivateInvoice.ExchangeFee = Request.Params("hExchangeFee")
         PrivateInvoice.NetworkFee = Request.Params("hNetworkFee")
         Dim newItem As New InvoiceItem
-        If Request.Params("txtPrivate") = "" Then
-            newItem.Item = Profile("name")
-        Else
-            newItem.Item = Request.Params("txtPrivate")
-        End If
+        newItem.Item = Profile("name")
         newItem.Price = Request.Params("txtAmount")
         newItem.Qty = 1
         newItem.Description = ""
@@ -300,11 +357,7 @@ Public Class GiftCards
         PublicInvoice.ExchangeFee = Request.Params("hExchangeFee")
         PublicInvoice.NetworkFee = Request.Params("hNetworkFee")
         newItem = New InvoiceItem
-        If Request.Params("txtPublic") = "" Then
-            newItem.Item = Profile("name")
-        Else
-            newItem.Item = Request.Params("txtPublic")
-        End If
+        newItem.Item = Profile("name")
         newItem.Price = Request.Params("txtAmount")
         newItem.Qty = 1
         newItem.Description = ""
@@ -335,7 +388,7 @@ Public Class GiftCards
         params.Add(New SqlParameter("@toWallet", Profile("destinationWallet").ToString))
         params.Add(New SqlParameter("@fromCoinCode", "USDC"))
         params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))
-        params.Add(New SqlParameter("@fromAmountFiat", Request.Params("hTotal"))) 'TOTAL 
+        params.Add(New SqlParameter("@fromAmountFiat", Request.Params("txtAmount"))) 'TOTAL 
         params.Add(New SqlParameter("@fromAmount", 0))
         params.Add(New SqlParameter("@confirmStatus", 1))
         params.Add(New SqlParameter("@confirmDate", Now))
@@ -346,13 +399,14 @@ Public Class GiftCards
 
 
         Dim client As New ExchangeService.TokensExchangeServiceClient
-        Dim res As DateTime = client.GetEstimatedFinishDate(Request.Params("hTotal"), 1) 'TOTAL 
+        Dim res As DateTime = client.GetEstimatedFinishDate(Request.Params("txtAmount"), 1) 'TOTAL 
         Dim span As New TimeSpan(res.Ticks)
         span = span.Subtract(New TimeSpan(Now.Ticks))
         If Common.ConvertBoolean(Profile.Item("useIntermediate")) Then
             span = span.Add(New TimeSpan(0, 30, 0))
         End If
         params.Add(New SqlParameter("@timeToComplete", span.Ticks))
+        params.Add(New SqlParameter("@estimateFee", Val(Request.Params("hFee"))))
 
 
         DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
