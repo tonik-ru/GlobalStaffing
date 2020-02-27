@@ -87,22 +87,25 @@ Public Class Wallets
                     total += SessionBasket.AvailableFunds(W.Address, W.CoinCode)
                 Next
                 TotalBalance = FormatCurrency(total)
-                html.Append("   <div class='gsContextMenu hasTitle dashScrope fr cr ss' onclick='gsContextMenu(this,event)'data-customicon>")
+                html.Append("<a href='javascript:void(0)' onclick='dashAccReorder()' title='Reorder Accounts' class='dashSort fr cn ss'><svg class='icon-sort'><use xlink:href='/content/icons/icons.svg#icon-sort'></use></svg></a>")
+                html.Append("<div class='gsContextMenu hasTitle dashScrope fr cn ss' title='Filter Accounts' onclick='gsContextMenu(this,event)'data-customicon>")
                 html.Append("   <svg class='icon-filter'><use xlink:href='/content/icons/icons.svg#icon-filter'></use></svg>")
                 html.Append("<div class='gs_cmw animated fadeIn animated-fast'>")
-                html.Append("<span class='gs_cm_title'>Filter Accounts</span>")
+                html.Append("<span class='gs_cm_title'>Filter Accounts <a href='javascript:void(0)' onclick='dashFilterAccReset()' class='fr cn small text-default'>Clear all</a></span>")
                 html.Append(Join(SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.InterestWalet OrElse x.Favorite).Select(Function(x) "<span class='gs_cm_item' data-bn='" & x.TypeName.ToString.ToLower.Replace(" ", "") & "' onclick=""dashFilterAcc('" & x.TypeName.ToString.ToLower.Replace(" ", "") & "', this)"">" & x.TypeName & "</span>").Distinct.ToArray, " "))
                 html.Append("       </div>")
                 html.Append("</div>") 'end gsContextMenu
                 html.Append("   <div class='w_totalAccBln fr cn'><span class='fr cb mfr mcb mdb'>" & TotalBalance & "</span><span class='fr cb muted mfr mcb mdb'>Total Accounts Balance</span></div>")
                 html.Append("   </div>")
                 html.Append("</div>")
+
+                html.Append("<div class='dashAccountsList'>")
                 For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
                     If W.Type = eAccountType.IncomeWallet OrElse W.Type = eAccountType.InterestWalet OrElse W.Favorite Then
                         html.Append(WalletBox(W))
                     End If
                 Next
-
+                html.Append("</div>")
 
                 html.Append("       <div Class='row wallets'>")
 
@@ -475,7 +478,7 @@ Public Class Wallets
             End If
         End If
 
-        html.Append("    <div Class='dashAcc w100 dt " & wIconClass & "'>")
+        html.Append("    <div Class='dashAcc w100 dt " & wIconClass & "' data-id='" & W.ID & "'>")
         html.Append("        <div Class='walletBox " & wIconClass & "'>")
         html.Append("            <div Class='title-bar dt w100'>")
         html.Append("                <div Class='dtc text-left align-vm'>")

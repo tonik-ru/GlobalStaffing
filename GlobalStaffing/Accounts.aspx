@@ -145,9 +145,6 @@
                         if (type == 1) {
                             document.getElementById("divResultAccounts").innerHTML = data;
                             document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
-                            setTimeout(function () {
-                                sortAccounts();
-                            }, 500);
                             if (localStorage.newAccount) {
                                 setTimeout(function () {
                                     addAccount();
@@ -784,48 +781,6 @@
                     },
                     onClose: function () {
                         
-                    }
-                });
-            });
-        }
-
-        function sortAccounts() {
-            head.load({ sortable: "Scripts/Sortable.min.js" }, function () {
-                if (typeof accSort != "undefined") {
-                    delete accSort;
-                }
-                var el = document.querySelector("#appsTable tbody");
-                if (el) {
-                    var accSort = Sortable.create(el, {
-                        easing: "cubic-bezier(1, 0, 0, 1)",
-                        animation: 150,
-                        handle: ".app_sort_hndl", 
-                        onSort: function () {
-                            updateAccSort();
-	                    },
-                    });
-                }
-            });
-        }
-
-        function updateAccSort() {
-            var ele = document.querySelector("#appsTable tbody");
-            var ids = [];
-            ele.querySelectorAll("tr").forEach(function (el) {
-                ids.push(el.getAttribute("data-id"));
-            });
-
-            /* call ajax here... */
-            head.ready(["jquery"], function () {
-                $.ajax({
-                    type: "POST",
-                    url: window.location.pathname + "/?action=sort&ids=" + ids.join(","),
-                    data: "",
-                    success: function (data) {
-                        //console.log(data)
-                    },
-                    error: function (data) {
-                        ajaxErrorSingle(data, true);
                     }
                 });
             });

@@ -1368,6 +1368,16 @@ function gsContextMenu(x, e) {
 
 }
 
+function gsContextMenuClose() {
+    $(".gsContextMenu").removeClass("active");
+    $("#gs_mob_close").remove();
+    jQuery.event.trigger('gsContextMenuClose');
+    if ($(".OverlayBoxWrapper").length == 0) {
+        $("body").removeClass("hideScrollBar");
+    }
+    $("body").unbind("click.toggleActiveFunction");
+}
+
 function ham() {
     head.ready(["jquery"], function () {
         var hamTgl = $(".hamTgl");

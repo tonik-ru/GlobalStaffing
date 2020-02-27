@@ -1375,6 +1375,17 @@ a.usrGC_stat:before {left:5px;}
 .dashScrope .gs_cm_item.active { position: relative; padding-left: 42px; }
 .dashScrope .gs_cm_item.active:before { content: ""; display: block; width: 16px; height: 16px; position: absolute; top: calc(50% - 8px); left: 15px; background: url(/Content/icons/check-black.svg) center center no-repeat; background-size: 16px; }
 
+.dashSort { background: white; border-radius: 5px; padding: 5px; width: 32px; height: 32px; position: relative; margin: -4px 0 0 7px; }
+.dashSort:hover, .dashSort.active { background: #d3d6e0; }
+.dashSort svg { width: 18px; height: 18px; top: calc(50% - 9px); left: calc(50% - 9px); fill:black; position:absolute;}
+
+.dashAccountsList.anim .dashAcc * { transition: all 0.2s ease; user-select:none; }
+.dashAccountsList.reodering .dashAcc { position:relative; cursor:move; cursor:-webkit-grab; }
+.dashAccountsList.reodering .dashAcc .wallet-content { display: none; }
+.dashAccountsList.reodering .dashAcc .walletBox { margin-bottom:0;}
+.dashAccountsList.reodering .w_top_right { display:none; }
+.dashAccountsList.reodering .walletBox .title-bar { padding:10px;}
+.dashAccountsList.reodering .dashAcc:after { content: "::"; font-size: 28px; line-height: 30px; color: #adb5bf; display: block; width: 20px; height: 35px; position: absolute; top: calc(50% - 20px); right: 15px; font-family: Georgia, serif; z-index: 10; text-align: center; letter-spacing: -1px; }
 /* recent transactions*/
 .grid_regular.w_recenttbl { background: none; }
 .grid_regular.w_recenttbl table { margin-bottom: 0; }

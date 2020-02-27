@@ -325,6 +325,73 @@
 
         }
 
+        function dashFilterAccReset() {
+            const f = document.querySelector(".dashScrope") || null;
+            var fo = f.querySelectorAll(".gs_cmw > span.active");
+            document.querySelectorAll(".dashAcc").forEach(function (acc) { acc.classList.remove("d-none"); });
+            fo.forEach(function (ff) { ff.classList.remove("active") });
+            gsContextMenuClose();
+        }
+
+        function dashAccReorder() {
+            let dashList = x0(".dashAccountsList");
+            let dashAcc = x(".dashAcc");
+            let dashSort = x0(".dashSort");
+            if (dashList.classList.contains("reodering")) {
+                dashSort.classList.remove("active");
+                dashList.classList.remove("anim");
+                dashAcc
+                setTimeout(function () {
+                    dashList.classList.remove("reodering");
+                }, 200);
+            } else {
+                dashSort.classList.add("active");
+                dashList.classList.add("anim");
+                setTimeout(function () {
+                    dashList.classList.add("reodering");
+
+                    head.load({ sortable: "Scripts/Sortable.min.js" }, function () {
+                        if (typeof accSort != "undefined") {
+                            delete accSort;
+                        }
+                        var el = document.querySelector(".dashAccountsList");
+                        if (el) {
+                            var accSort = Sortable.create(el, {
+                                animation: 150,
+                                onStart: function () {
+                                    if (acSrtTmr != undefined) {
+                                        clearTimeout(acSrtTmr);
+                                    }
+                                },
+                                onSort: function () {
+                                    updateAccSort();
+                                },
+                            });
+                        }
+                    });
+
+                }, 200);
+            }
+        }
+
+
+        var acSrtTmr;
+        function updateAccSort() {
+            let dashAcc = x(".dashAcc");
+            var ids = [];
+            dashAcc.forEach(function (el) {
+                ids.push(el.getAttribute("data-id"));
+            });
+
+            clearTimeout(acSrtTmr);
+            acSrtTmr = setTimeout(function () {
+                executePost({
+                    send: [{ action: "sort", ids: ids.join(",") }]
+                });
+            }, 1000);
+
+        }
+
         /* ON DOC READY */
         document.addEventListener('DOMContentLoaded', (event) => {
             head.ready(["jquery"], function () {
