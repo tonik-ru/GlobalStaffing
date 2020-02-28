@@ -1,10 +1,10 @@
 ﻿<%@ Page Title="Payees" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Profiles.aspx.vb" Inherits="GlobalStaffing.Profiles" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="container page_main clearfix">
-        <div Class="grid_regular borderRadius shadow-normal">
 
-            <div class="title-withbtn">
+    <div class="page_top_wTabs">
+        <div class="container">
+            <div class="content_title wBtn">
                 <%If screenMode = "vendor" Then %>
                 <h2>Payees</h2>
                 <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 600);" data-title="Add a Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Payee</a>
@@ -20,15 +20,34 @@
                 <%End if %>
             </div>
 
-            <div class="recSearchWrp">
-                <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('profilesTable')" onpaste="searchTable('profilesTable')" placeholder="Search...">
+            <div class="switch_tabs">
+                <a class="switch_tab" data-id="sw_ab" href="/Recipient">Address Book</a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/vendor"), "active", "") %>" data-id="sw_profile" href="/Profile/Vendor">Payees</a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/income"), "active", "") %>" data-id="sw_profile" href="/Profile/Income">Customers</a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/bank"), "active", "") %>" data-id="sw_profile" href="/Profile/Bank">Bank Withdrawal</a>
+                <a class="switch_tab <%=If(Request.Url.AbsoluteUri.ToLower.Contains("profile/wire"), "active", "") %>" data-id="sw_profile" href="/Profile/Wire">Wire Transfer</a>
             </div>
-
-            <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
-
         </div>
     </div>
+
+    <div class="container page_main clearfix">
+        <div class="switch_tabs_component">
+            <div class="switch_tabs_content">
+                <div id="sw_profileAll" class="switch_tab_box active">
+                    <div Class="grid_regular borderRadius shadow-normal">
+                        <div class="recSearchWrp mt-4">
+                            <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                            <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('profilesTable')" onpaste="searchTable('profilesTable')" placeholder="Search...">
+                        </div>
+
+                        <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
     <script>
         function prefillName(cbo) {
             if (document.getElementById("txtName").value == '' && cbo.options[cbo.selectedIndex].value != 'new')

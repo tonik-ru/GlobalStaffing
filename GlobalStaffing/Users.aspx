@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Users" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Users.aspx.vb" Inherits="GlobalStaffing.Users" %>
+﻿<%@ Page Title="Settings" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Users.aspx.vb" Inherits="GlobalStaffing.Users" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <script>
@@ -56,30 +56,45 @@
         }
     </script>
 
-    <div class="container page_main clearfix">
-        <div Class="grid_regular borderRadius shadow-normal">
-            <div class="title-withbtn">
-                <h2>User Permissions</h2>
+     <div class="page_top_wTabs">
+        <div class="container">
+            <div class="content_title wBtn">
+                <h2><%: Title %></h2>
                 <a href="javascript:void(0)" onclick="execute(event)" data-f="gridEditRow" data-p="this, -1, 0, 600,inviteComplete(), New Invitation"  data-title="Invite User" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Invite User</a>
             </div>
 
-            <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
-        </div>
-
-
-
-        <asp:UpdatePanel ID="updUsers" runat="server">
-        <ContentTemplate>
-        
-            <asp:HiddenField ID="hAction" runat="server" />
-            <asp:HiddenField ID="hActionValue" runat="server" />
-            <asp:HiddenField ID="hActionValue2" runat="server" />
-
-            <div id="divUsers" runat="server">
+            <div class="switch_tabs">
+                <a class="switch_tab" data-id="sw_ab" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Customer Information</a>
+                <a class="switch_tab active" data-id="sq_payees" href="/Users">User Permission</a>
+                <a class="switch_tab data-id="sw_customers" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'security')">Security</a>
+                <a class="switch_tab data-id="sw_bw" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'notify')">Notification</a>
+                <a class="switch_tab data-id="sw_wt" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'qb')">QuickBooks</a>
             </div>
+        </div>
+    </div>
 
-        </ContentTemplate>
-        </asp:UpdatePanel>
+     <div class="container page_main clearfix">
+        <div class="switch_tabs_component">
+            <div class="switch_tabs_content">
+                <div id="sw_ab" class="switch_tab_box active">
+                    <div Class="grid_regular borderRadius shadow-normal">
+                        <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
+                        <asp:UpdatePanel ID="updUsers" runat="server">
+                        <ContentTemplate>
+        
+                            <asp:HiddenField ID="hAction" runat="server" />
+                            <asp:HiddenField ID="hActionValue" runat="server" />
+                            <asp:HiddenField ID="hActionValue2" runat="server" />
+
+                            <div id="divUsers" runat="server">
+                            </div>
+
+                        </ContentTemplate>
+                        </asp:UpdatePanel>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
 </asp:Content>

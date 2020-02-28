@@ -1553,7 +1553,10 @@ function inputNumCheck(x) {
 /* SWITCH TABS */
 document.addEventListener('click', function (e) {
     if (e.target.classList.contains("switch_tab")) {
-        switchTabsClick(e.target);
+        if (e.target.getAttribute("onclick")) {
+            if (e.target.getAttribute("onclick").indexOf("switchTabsClick") > -1) { return false;}
+        } 
+       switchTabsClick(e.target);
     }
 });
 
@@ -1561,46 +1564,63 @@ function switchTabsClick(a) {
     var tab = "";
     localStorage.removeItem("switchTabsClick");
     if (typeof a != "string") {
-        var tabBox = a.getAttribute("data-id");
-        var tabs = a.closest(".switch_tabs");
-        var component = a.closest(".switch_tabs_component");
-        if (!component) {
-            var tbc = document.getElementById(tabBox);
-            component = tbc.closest(".switch_tabs_content");
+        if (a) {
+            var tabBox = a.getAttribute("data-id");
+            var tabs = a.closest(".switch_tabs");
+            if (tabs) {
+                var component = a.closest(".switch_tabs_component");
+                if (!component) {
+                    var tbc = document.getElementById(tabBox);
+                    if (tbc) {
+                        component = tbc.closest(".switch_tabs_content");
+                    }
+                    if (!component) { return false; }
+                }
+                tab = a;
+                if (tab == null) {
+                    return false;
+                }
+                if (tab.getAttribute("disabled")) {
+                    return false;
+                }
+                localStorage.setItem("switchTabsClick", tabBox);
+            } else { return false;}
         }
-        tab = a;
-        if (tab == null) {
-            return false;
-        }
-        if (tab.getAttribute("disabled")) {
-            return false;
-        }
-        localStorage.setItem("switchTabsClick", tabBox);
     } else {
         var tabBox = a;
         tab = document.querySelector("[data-id='" + a + "']");
-        if (tab == null) {
-            return false;
+        if (tab) {
+            var tabs = tab.closest(".switch_tabs");
+            if (tabs) {
+                var component = tabs.closest(".switch_tabs_component");
+                if (!component) {
+                    var tbc = document.getElementById(a);
+                    component = tbc.closest(".switch_tabs_content");
+                    if (!component) { return false; }
+                }
+            } else { return false;}
+            localStorage.setItem("switchTabsClick", a);
         }
-        var tabs = tab.closest(".switch_tabs");
-        var component = tabs.closest(".switch_tabs_component");
-        if (!component) {
-            var tbc = document.getElementById(a);
-            component = tbc.closest(".switch_tabs_content");
-        }
-        localStorage.setItem("switchTabsClick", a);
     }
-    
-    tabs.querySelectorAll(".switch_tab").forEach((el) => { el.classList.remove("active") });
-    tab.classList.add("active");
+
+    if (tabs) {
+        tabs.querySelectorAll(".switch_tab").forEach((el) => { el.classList.remove("active") });
+    }
+    if (tab) {
+        tab.classList.add("active");
+    }
     head.ready(["jquery"], function () {
-        component.querySelectorAll(".switch_tab_box").forEach((el) => {
-            if ($(el).parents(".switch_tab_box").length <= 0) {
-                el.classList.remove("active")
-            }
-        });
+        if (component) {
+            component.querySelectorAll(".switch_tab_box").forEach((el) => {
+                if ($(el).parents(".switch_tab_box").length <= 0) {
+                    el.classList.remove("active")
+                }
+            });
+        }
     });
-    component.querySelector("#" + tabBox).classList.add("active");
+    if (component) {
+        component.querySelector("#" + tabBox).classList.add("active");
+    }
 
 /* resize overlaybox if tabs are clicked within a popup */
     var overlaybox = document.querySelector(".OverlayBox");

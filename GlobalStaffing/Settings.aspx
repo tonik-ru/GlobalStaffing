@@ -87,10 +87,11 @@
                     <h2><%: Title %></h2>
                 </div>
                 <div class="switch_tabs">
-                    <a class="switch_tab active" data-id="security">Security</a>
-                    <a class="switch_tab" data-id="qb">QuickBooks</a>
                     <a class="switch_tab" data-id="cus" id="lnkCustomer" runat="server">Customer Information</a>
+                     <%If AllowUsers Then %><a class="switch_tab" data-id="cus" id="A1" href="/Users">User Permissions</a><%End if%>
+                    <a class="switch_tab active" data-id="security">Security</a>
                     <a class="switch_tab" data-id="notify" id="lnkNotify" runat="server">Notifications</a>
+                    <a class="switch_tab" data-id="qb">QuickBooks</a>
                 </div>
             </div>
         </div>
@@ -325,7 +326,20 @@
         </div>
         
 
+<script>
 
+    head.ready(["jquery"], function () {
+        $(document).ready(function () {
+            if (localStorage.length > 0) {
+                if (localStorage.switchTabsClick) {
+                    switchTabsClick(localStorage.switchTabsClick)
+                    localStorage.removeItem("switchTabsClick");
+                }
+            }
+        });
+
+    });
+</script>
 
 
     </ContentTemplate>

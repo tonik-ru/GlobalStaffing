@@ -451,9 +451,10 @@ Public Class GiftCards
             "    </table>")
         Else
             html.Append("<div class='missingDataMessage mis_payee' id='noManageMsg'>
-                            <img src='/Content/images/modules/missingPayees@2x.png' width='105' alt='Missing Cards' />
-                            <span class='messageTitle'>No Cards available.</span>
-                            <span class='messageText'>At least one gift card has to be created.</span>
+                            <img src='/Content/images/modules/missingGift@2x.png' width='104' alt='Missing Cards' />
+                            <span class='messageTitle'>Create Your First Gift Card.</span>
+                            <span class='messageText'>Click on ""Create a Card"" to create your first gift card.</span>
+                            <a href='javascript:switchTabsClick(""new"")' class='btn btn-primary btn-lg round btn-glow AlignCenter'>Create a Card</a>
                         </div>")
         End If
 
@@ -636,9 +637,10 @@ Public Class GiftCards
 
         If DT.Rows.Count = 0 Then
             html.Append("<div class='missingDataMessage mis_payee' id='noManageMsg'>
-                            <img src='/Content/images/modules/missingPayees@2x.png' width='105' alt='Missing Cards' />
-                            <span class='messageTitle'>No Cards available.</span>
-                            <span class='messageText'>At least one gift card has to be created.</span>
+                            <img src='/Content/images/modules/missingGift@2x.png' width='104' alt='Missing Cards' />
+                            <span class='messageTitle'>Create Your First Gift Card.</span>
+                            <span class='messageText'>Click on ""Create a Card"" to create your first gift card.</span>
+                            <a href='javascript:switchTabsClick(""new"")' class='btn btn-primary btn-lg round btn-glow AlignCenter'>Create a Card</a>
                         </div>")
         End If
 

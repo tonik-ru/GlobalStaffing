@@ -9,7 +9,7 @@
             
             <div class="missingDataMessage mis_payee" id="noSchPMsg" runat="server" visible="false">
                 <img src="/Content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
-                <span class="messageTitle">No scheduled payments.</span>
+                <span class="messageTitle">Create Scheduled Payments.</span>
                 <span class="messageText">To add a new scheduled payment, create an invoice and set a desired frequency of payments.</span>
                 <a href='/Pay/Bill' class="btn btn-lg btn-primary round btn-glow AlignCenter">Create a new invoice</a>
                 <br><br>

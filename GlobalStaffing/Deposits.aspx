@@ -76,7 +76,7 @@
 
                         <div class="missingDataMessage miss_coinbase <%=If(coinbaseAPI <> "", "d-none", "") %>" id="missingCoinbaseAccMsg">
                             <img src="/Content/images/modules/missingDataGeneral@2x.png" width="72.5" alt="Missing Payees" />
-                            <span class="messageTitle">No Coinbase acocunt available.</span>
+                            <span class="messageTitle">Add Your First Coinbase account.</span>
                             <span class="messageText">Please add a Coinbase account in order to make a deposit.</span>
                             <a href="javascript:void(0)" onclick="bridgeNewAccount()" class="btn btn-primary AlignCenter round btn-glow btn-lg">Add Account</a>
                             <br>

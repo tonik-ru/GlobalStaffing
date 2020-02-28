@@ -19,9 +19,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -212,8 +215,13 @@
     <Content Include="Content\images\home-banner-bg.png" />
     <Content Include="Content\images\home-bannerbg.png" />
     <Content Include="Content\images\loading.gif" />
+    <Content Include="Content\images\modules\missingApp%402x.png" />
+    <Content Include="Content\images\modules\missingBank%402x.png" />
+    <Content Include="Content\images\modules\missingCard%402x.png" />
     <Content Include="Content\images\modules\missingDataGeneral%402x.png" />
+    <Content Include="Content\images\modules\missingGift%402x.png" />
     <Content Include="Content\images\modules\missingPayees%402x.png" />
+    <Content Include="Content\images\modules\missingWallet%402x.png" />
     <Content Include="Content\money.mp3" />
     <Content Include="Content\webapp_low.css" />
     <Content Include="Deposits.aspx" />

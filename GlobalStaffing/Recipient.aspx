@@ -1,26 +1,41 @@
-﻿<%@ Page Title="Recipients" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Recipient.aspx.vb" Inherits="GlobalStaffing.Recipient" %>
+﻿<%@ Page Title="Address Book" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Recipient.aspx.vb" Inherits="GlobalStaffing.Recipient" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="container page_main clearfix">
-        <div Class="grid_regular borderRadius shadow-normal">
-            <div class="title-withbtn">
-                <h2>Address Book</h2>
+    <div class="page_top_wTabs">
+        <div class="container">
+            <div class="content_title wBtn">
+                <h2><%: Title %></h2>
                 <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 800)" data-title="Add Receiptant" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Recipient</a>
             </div>
 
-            <div class="recSearchWrp">
-                <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('recipientsTable')" onpaste="searchTable('recipientsTable')" placeholder="Search...">
+            <div class="switch_tabs">
+                <a class="switch_tab active" data-id="sw_ab" href="/Recipient">Address Book</a>
+                <a class="switch_tab" data-id="sq_payees" href="/Profile/Vendor">Payees</a>
+                <a class="switch_tab data-id="sw_customers" href="/Profile/Income">Customers</a>
+                <a class="switch_tab data-id="sw_bw" href="/Profile/Bank">Bank Withdrawal</a>
+                <a class="switch_tab data-id="sw_wt" href="/Profile/Wire">Wire Transfer</a>
             </div>
-
-            <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
-
         </div>
     </div>
 
+    <div class="container page_main clearfix">
+        <div class="switch_tabs_component">
+            <div class="switch_tabs_content">
+                <div id="sw_ab" class="switch_tab_box active">
+                    <div Class="grid_regular borderRadius shadow-normal">
+                        <div class="recSearchWrp mt-4">
+                            <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                            <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('recipientsTable')" onpaste="searchTable('recipientsTable')" placeholder="Search...">
+                        </div>
 
-   
+                        <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         function checkNewCat(box) {
             if (box.value == '-1') {

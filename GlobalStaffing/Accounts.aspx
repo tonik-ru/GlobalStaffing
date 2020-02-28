@@ -38,9 +38,10 @@
                             <div id="divResultBanks" class="trans_results wSearch"></div>
 
                             <div class="missingDataMessage mis_payee" id="noBanksMsg" runat="server" visible="false">
-                                <img src="/Content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
-                                <span class="messageTitle">No banks available.</span>
+                                <img src="/Content/images/modules/missingBank@2x.png" width="96" alt="Missing Payees" />
+                                <span class="messageTitle">Add Your Bank Account.</span>
                                 <span class="messageText">Please add a bank by clicking on the "Add Bank" button.</span>
+                                <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount('','')" data-title="Add Bank" class="btn btn-primary btn-glow AlignCenter round btn-lg gridAddRowBtn">Add Bank</a>
                             </div>
                         </div>
                     </div>
@@ -58,9 +59,10 @@
                             <div id="divResultWallets" class="trans_results wSearch"></div>
 
                             <div class="missingDataMessage mis_payee" id="noWalletsMsg" runat="server" visible="false">
-                                <img src="/Content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
-                                <span class="messageTitle">No wallets available.</span>
+                                <img src="/Content/images/modules/missingWallet@2x.png" width="102" alt="Missing Payees" />
+                                <span class="messageTitle">Add Your First Wallet.</span>
                                 <span class="messageText">Please add a wallet by clicking on the "Add Wallet" button.</span>
+                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 600, '', 'Add Wallet');" data-title="Add Wallet" data-load="accountsEditProp()" class="btn btn-primary btn-glow round btn-lg AlignCenter gridAddRowBtn">Add Wallet</a>
                             </div>
                         </div>
                     </div>
@@ -78,9 +80,10 @@
                             <div id="divResultApps" class="trans_results wSearch"></div>
 
                             <div class="missingDataMessage mis_payee" id="noAppsMsg" runat="server" visible="false">
-                                <img src="/Content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
-                                <span class="messageTitle">No apps available.</span>
+                                <img src="/Content/images/modules/missingApp@2x.png" width="72" alt="Missing Payees" />
+                                <span class="messageTitle">Add Your First App.</span>
                                 <span class="messageText">Please add an app by clicking on the "Add App" button.</span>
+                                <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 600, '', 'Add App');" data-title="Add App" class="btn btn-primary btn-glow round btn-lg AlignCenter gridAddRowBtn">Add App</a>
                             </div>
                         </div>
                     </div>
@@ -94,9 +97,10 @@
                             <div id="divResultDebit" class="trans_results wSearch"></div>
 
                             <div class="missingDataMessage mis_payee" id="noDebitMsg" runat="server" visible="false">
-                                <img src="/Content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
-                                <span class="messageTitle">No Debit Cards available.</span>
+                                <img src="/Content/images/modules/missingCard@2x.png" width="112" alt="Missing Payees" />
+                                <span class="messageTitle">Link Your Debit Card.</span>
                                 <span class="messageText">Please link your debit cards by clicking on the "Link New Debit Card" button.</span>
+                                <a href="javascript:void(0)" id="butAddNewDebit" onclick="addBitPayCard(this)" data-title="Link New Debit Card" class="btn btn-primary btn-glow round btn-lg AlignCenter gridAddRowBtn">Link New Debit Card</a>
                             </div>
                         </div>
                     </div>
@@ -105,7 +109,7 @@
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn">
                                 <h2>Accounts</h2>
-                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="Add Account" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add</a>
+                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="Add Account" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Account</a>
     <%--                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="walletEdit(this,'accountW-1');" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet</a>
                                 <a href="javascript:void(0)" id="butAddNewAccountC" onclick="gridEditRow(this, 'accountC-1', 0, 600);" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Connector</a>--%>
                             </div>
@@ -117,8 +121,9 @@
 
                             <div class="missingDataMessage mis_payee" id="noAccountsMsg" runat="server" visible="false">
                                 <img src="/Content/images/modules/missingPayees@2x.png" width="105" alt="Missing Payees" />
-                                <span class="messageTitle">No accounts available.</span>
-                                <span class="messageText">Please add an account by clicking on the "Add" button.</span>
+                                <span class="messageTitle">Add Your First Account.</span>
+                                <span class="messageText">Please add an account by clicking on the "Add an Account" button.</span>
+                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="Add Account" class="btn btn-primary btn-glow AlignCenter round btn-lg gridAddRowBtn">Add Account</a>
                             </div>
 
                         </div>

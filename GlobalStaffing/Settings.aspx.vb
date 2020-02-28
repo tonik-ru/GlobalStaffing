@@ -6,6 +6,7 @@ Public Class Settings
 
     Public Property HasPublicInvoice As Boolean
     Public Property CustomerID As Integer
+    Public AllowUsers As Boolean = False
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
@@ -19,6 +20,11 @@ Public Class Settings
 
             HasPublicInvoice = SessionBasket.CurrentVisitor?.ActiveCustomer?.HasPublicInvoice
             CustomerID = SessionBasket.CurrentVisitor?.ActiveCustomer?.ID
+
+            Dim U As User = SessionBasket.CurrentVisitor.User
+            If U IsNot Nothing AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
+                AllowUsers = SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission?.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser
+            End If
 
             If SessionBasket.CurrentVisitor.User?.SuperUser Then
                 divCustomer.Visible = True
