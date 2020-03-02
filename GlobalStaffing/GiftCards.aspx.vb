@@ -17,10 +17,12 @@ Public Class GiftCards
                     Response.Clear()
 
                     Dim defaultProfile As String = "Gift Card " & Request.Params("hcard")
-                    If SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements AndAlso SessionBasket.Profiles.Select("name='" & defaultProfile & "'").Count = 0 Then
+                    Dim profileExists As Boolean = SessionBasket.Profiles.Select("name='" & defaultProfile & "'").Count > 0
+
+                    If SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements AndAlso profileExists Then
                         Throw New Exception("Please create profile for " & defaultProfile & " and try again")
                     Else
-                        Response.Write(BuildCardBox)
+                        Response.Write(BuildCardBox(profileExists))
                     End If
 
                     Response.End()
@@ -123,10 +125,11 @@ Public Class GiftCards
         End Try
     End Sub
 
-    Private Function BuildCardBox()
+    Private Function BuildCardBox(profileExists As Boolean)
         Dim html As New StringBuilder
         Dim card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = Request.Params("hcard"))
 
+        Dim profileSettings As String
         Dim amountBox As String
         Dim amounts As String
         If card.minAmount = 0 AndAlso card.maxAmount = 0 Then
@@ -141,6 +144,18 @@ Public Class GiftCards
                             From: " + FormatCurrency(card.minAmount) & " – " & FormatCurrency(card.maxAmount) & "
                        </span>"
             amountBox = "<input type='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onchange='calculateTotal(this)' onkeyup='calculateTotal(this)' min='" & card.minAmount & "' max='" & card.maxAmount & "' />"
+        End If
+
+        If profileExists Then
+            profileSettings = ""
+        Else
+            profileSettings = "<div class='form-group row privacyTransfer'>
+                                  <div class='col-sm-12'>
+                                      <div class='dt tlf w100'>
+                                          <div class='dtc'><div Class='modCheckBox'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1'/><label for='chkIntermediate'>Anonymous:</label></div></div>
+                                      </div>
+                                  </div>
+                              </div>"
         End If
 
         Dim instructions As Boolean = card.redeemUrl <> "" OrElse card.redeemInstructions <> ""
@@ -174,6 +189,7 @@ Public Class GiftCards
                 </div>
 
                 <div class='gc-popenter'>
+                " & profileSettings & "
                     " & amountBox & "
                     <input type='hidden' id='hFee' name='hFee' />
                 </div>
@@ -312,7 +328,7 @@ Public Class GiftCards
             params.Add(New SqlParameter("@Type", 4))
             params.Add(New SqlParameter("@destinationWallet", "card:" & Request.Params("hcard")))
             params.Add(New SqlParameter("@toCoinCode", "USDC"))
-            params.Add(New SqlParameter("@useIntermediate", 1))
+            If Request.Params("chkIntermediate") = "1" Then params.Add(New SqlParameter("@useIntermediate", 1))
             params.Add(New SqlParameter("@versionStamp", DBNull.Value))
 
             DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)

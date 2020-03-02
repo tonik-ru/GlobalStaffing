@@ -141,17 +141,17 @@ Public Class BalanceTrackingHandler
     Friend Async Function ProcessExchange(CustomerID As Integer, W As CustomerAccount, CN As SqlConnection) As Task
         Dim errText As String = Nothing
         Try
-            Dim exchangeID As GlobalStaffing.ExchangeService.Exchange = W.App.exchangeID
+            Dim exchangeID As GlobalStaffingCrypto.ExchangeService.Exchange = W.App.exchangeID
 
-            Dim ec As New GlobalStaffing.ExchangeService.TokensExchangeServiceClient()
-            Dim res As GlobalStaffing.ExchangeService.GetBalancesResult = ec.GetBalances(New GlobalStaffing.ExchangeService.GetBalancesRequest _
+            Dim ec As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient()
+            Dim res As GlobalStaffingCrypto.ExchangeService.GetBalancesResult = ec.GetBalances(New GlobalStaffingCrypto.ExchangeService.GetBalancesRequest _
                                                                                                 With {.Exchange = exchangeID,
-                                                                                                      .ExchangeApi = New GlobalStaffing.ExchangeService.ExchangeApi With {.ApiKey = W.App.apiKey, .ApiSecret = W.App.SecretKey},
-                                                                                                      .Proxy = New GlobalStaffing.ExchangeService.ProxyAccount With {.RawData = W.App.proxy}
+                                                                                                      .ExchangeApi = New GlobalStaffingCrypto.ExchangeService.ExchangeApi With {.ApiKey = W.App.apiKey, .ApiSecret = W.App.SecretKey},
+                                                                                                      .Proxy = New GlobalStaffingCrypto.ExchangeService.ProxyAccount With {.RawData = W.App.proxy}
                                                                                                 })
             Dim changesMade As Boolean = False
             Dim dateStamp As DateTime = Now
-            For Each a As GlobalStaffing.ExchangeService.BalanceInfo In res.Balances
+            For Each a As GlobalStaffingCrypto.ExchangeService.BalanceInfo In res.Balances
                 Dim Coin As GlobalStaffingCrypto.CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = a.Asset)
                 If Coin IsNot Nothing Then
                     Dim currentBalance As Decimal = a.Balance
@@ -192,8 +192,8 @@ Public Class BalanceTrackingHandler
     Friend Async Function ProcessDebitCard(CustomerID As Integer, W As CustomerAccount, CN As SqlConnection) As Task
         Dim errText As String = Nothing
         Try
-            Dim ec As New GlobalStaffing.ExchangeService.TokensExchangeServiceClient()
-            Dim res As GlobalStaffing.ExchangeService.GetTransactionHistoryResponse = ec.GetBitPayCardTransactionHistory(New GlobalStaffing.ExchangeService.GetBitPayCardTransactionHistoryRequest _
+            Dim ec As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient()
+            Dim res As GlobalStaffingCrypto.ExchangeService.GetTransactionHistoryResponse = ec.GetBitPayCardTransactionHistory(New GlobalStaffingCrypto.ExchangeService.GetBitPayCardTransactionHistoryRequest _
                                                                 With {.Id = W.App.cardExternalID,
                                                                         .RawData = W.App.apiKey,
                                                                         .StartDate = Today.AddDays(-1),

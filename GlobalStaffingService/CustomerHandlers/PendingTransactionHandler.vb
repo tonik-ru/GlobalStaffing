@@ -491,7 +491,7 @@ Public Class PendingTransactionHandler
                         interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
                         Await PrepareIntermediateForExchangeAsync(interWallets, P.exchangeSplit, T.toCoinCode, Nothing).ConfigureAwait(False)
                     End If
-                    Dim withdrawBankID As String = If(CType(P.withdrawExchangeID, GlobalStaffing.ExchangeService.Exchange) = GlobalStaffing.ExchangeService.Exchange.BitPay, T.WithdrawInvoiceID, P.withdrawBankID)
+                    Dim withdrawBankID As String = If(CType(P.withdrawExchangeID, GlobalStaffingCrypto.ExchangeService.Exchange) = GlobalStaffingCrypto.ExchangeService.Exchange.BitPay, T.WithdrawInvoiceID, P.withdrawBankID)
                     Dim exchangeID As Integer = 1 'Binance
                     Dim withdrawExchangeID As Integer = P.withdrawExchangeID
                     Dim WithdrawToBank As Boolean = True
@@ -1108,7 +1108,7 @@ Public Class PendingTransactionHandler
                                     Await PrepareIntermediateForExchangeAsync(interWallets, P.exchangeSplit, T.toCoinCode, ip).ConfigureAwait(False)
                                 End If
 
-                                Dim withdrawBankID As String = If(CType(P.withdrawExchangeID, GlobalStaffing.ExchangeService.Exchange) = GlobalStaffing.ExchangeService.Exchange.BitPay, T.WithdrawInvoiceID, P.withdrawBankID)
+                                Dim withdrawBankID As String = If(CType(P.withdrawExchangeID, GlobalStaffingCrypto.ExchangeService.Exchange) = GlobalStaffingCrypto.ExchangeService.Exchange.BitPay, T.WithdrawInvoiceID, P.withdrawBankID)
                                 Dim exchangeID As Integer = 1 'Binance
                                 Dim withdrawExchangeID As Integer = P.withdrawExchangeID
                                 Dim WithdrawToBank As Boolean = True
