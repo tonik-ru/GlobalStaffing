@@ -2134,7 +2134,7 @@ Public Class SessionBasket
                                                         }
             End If
 
-            If RequestRequired AndAlso ExchangeInfo Is Nothing Then
+            If RequestRequired AndAlso (ExchangeInfo Is Nothing OrElse SendAnonymously) Then
                 ExchangeInfo = New ExchangeService.ExchangeAccountAuth With {
                                                         .Exchange = ExchangeService.Exchange.Binance,
                                                         .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
