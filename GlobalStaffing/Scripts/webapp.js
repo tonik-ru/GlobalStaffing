@@ -1463,7 +1463,7 @@ function refreshHeadAmount() {
                     head.load({ gs: "/Scripts/growl/growl-notification.min.js" }, { gc: "/Scripts/growl/light-theme.min.css" }, function () {
                         GrowlNotification.notify({
                             title: 'Balance Updated.',
-                            description: 'Your account balance: <b>' + newB + "</b>.",
+                            description: 'Your account balance: <b>' + formatter.format(data) + "</b>.",
                             type: 'alert',
                             image: {
                                 visible: true,
