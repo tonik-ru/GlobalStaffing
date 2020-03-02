@@ -1863,14 +1863,46 @@ Public Class SessionBasket
                                 Dim X As BitPayCard = Nothing
                                 For Each values As Dictionary(Of String, Object) In item.Value
                                     If X Is Nothing Then
+                                        Dim localPath As String = Web.HttpContext.Current.Server.MapPath("~\content\images\giftcards\")
+
+                                        Dim sourceURL As New Uri(values.FirstOrDefault(Function(z) z.Key = "cardImage").Value)
+                                        Dim sourceIconURL As New Uri(values.FirstOrDefault(Function(z) z.Key = "icon").Value)
+                                        Dim sourceLogoURL As New Uri(values.FirstOrDefault(Function(z) z.Key = "logo").Value)
+
+                                        Dim imageFile As String = sourceURL.Segments(sourceURL.Segments.Count - 2).Replace("/", "") & "-" & sourceURL.Segments(sourceURL.Segments.Count - 1)
+                                        Dim imageURL As String = "\content\images\giftcards\" & imageFile
+
+                                        Dim iconFile As String = sourceIconURL.Segments(sourceIconURL.Segments.Count - 2).Replace("/", "") & "-" & sourceIconURL.Segments(sourceIconURL.Segments.Count - 1)
+                                        Dim iconURL As String = "\content\images\giftcards\" & iconFile
+
+                                        Dim logoFile As String = sourceLogoURL.Segments(sourceLogoURL.Segments.Count - 2).Replace("/", "") & "-" & sourceLogoURL.Segments(sourceLogoURL.Segments.Count - 1)
+                                        Dim logoURL As String = "\content\images\giftcards\" & logoFile
+
+                                        If IO.File.Exists(localPath & imageFile) = False Then
+                                            Dim wc As New WebClient
+                                            wc.DownloadFile(sourceURL, localPath & imageFile)
+                                        End If
+                                        If IO.File.Exists(localPath & iconFile) = False Then
+                                            Dim wc As New WebClient
+                                            wc.DownloadFile(sourceIconURL, localPath & iconFile)
+                                        End If
+                                        If IO.File.Exists(localPath & logoFile) = False Then
+                                            Dim wc As New WebClient
+                                            Try
+                                                wc.DownloadFile(sourceLogoURL, localPath & logoFile)
+                                            Catch ex As Exception
+                                                logoFile = iconFile
+                                            End Try
+                                        End If
+
                                         X = New BitPayCard With {.name = item.Key,
-                                                            .cardImage = values.FirstOrDefault(Function(z) z.Key = "cardImage").Value,
+                                                            .cardImage = imageURL,
                                                             .currency = values.FirstOrDefault(Function(z) z.Key = "currency").Value,
                                                             .defaultClaimCodeType = values.FirstOrDefault(Function(z) z.Key = "defaultClaimCodeType").Value,
                                                             .description = values.FirstOrDefault(Function(z) z.Key = "description").Value,
                                                             .emailRequired = Common.ConvertBoolean(values.FirstOrDefault(Function(z) z.Key = "emailRequired").Value),
-                                                            .icon = values.FirstOrDefault(Function(z) z.Key = "icon").Value,
-                                                            .logo = values.FirstOrDefault(Function(z) z.Key = "logo").Value,
+                                                            .icon = iconURL,
+                                                            .logo = logoURL,
                                                             .logoBackgroundColor = values.FirstOrDefault(Function(z) z.Key = "logoBackgroundColor").Value,
                                                             .maxAmount = Val(values.FirstOrDefault(Function(z) z.Key = "maxAmount").Value),
                                                             .minAmount = Val(values.FirstOrDefault(Function(z) z.Key = "minAmount").Value),

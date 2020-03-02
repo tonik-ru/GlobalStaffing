@@ -1205,7 +1205,7 @@ Public Class Accounts
 
         If Delete = False Then
             If txtWalletName.Trim = "" Then errors.Add(New DataItem With {.ID = "txtWalletName", .Value = "Account Name is required"})
-            If cboApp = "" Then errors.Add(New DataItem With {.ID = "cboApp", .Value = "App is required"})
+            If W.Type <> eAccountType.IncomeWallet AndAlso cboApp = "" Then errors.Add(New DataItem With {.ID = "cboApp", .Value = "App is required"})
             'If W.Type = eAccountType.Exchange AndAlso cboBank = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Bank is required"})
             If mode = "accountW" AndAlso cboApp <> "" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID <> ID AndAlso x.AppID = cboApp) IsNot Nothing Then
                 errors.Add(New DataItem With {.ID = "cboApp", .Value = "Another Account already mapped to this wallet"})
@@ -1232,15 +1232,17 @@ Public Class Accounts
             ID = DT.Rows(0).Item("id") 'refresh if new record
 
             If Delete = False Then
-                Dim rows As DataRow() = SessionBasket.Apps.Select("id = " & cboApp)
+                If cboApp <> "" Then
+                    Dim rows As DataRow() = SessionBasket.Apps.Select("id = " & cboApp)
+                    W.Address = rows(0)("bankID").ToString
+                    W.AutoInvest = If(chkInvest = "1", True, False)
+                    W.AppID = cboApp
+                    W.CoinCode = rows(0)("bankName").ToString
+                    W.PrivateKeyID = rows(0)("secretKeyID").ToString
+                    If cboBank <> "" Then W.PlaidID = cboBank
+                End If
                 W.ID = ID
                 W.Name = txtWalletName
-                W.Address = rows(0)("bankID").ToString
-                W.AutoInvest = If(chkInvest = "1", True, False)
-                W.AppID = cboApp
-                W.CoinCode = rows(0)("bankName").ToString
-                W.PrivateKeyID = rows(0)("secretKeyID").ToString
-                If cboBank <> "" Then W.PlaidID = cboBank
                 W.Favorite = chkPinned = "1"
                 W.CheckBalance = chkBalance = "1"
                 If W.CoinCode = "" Then W.CoinCode = "USDC"
