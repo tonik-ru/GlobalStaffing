@@ -223,7 +223,8 @@ Public Class GiftCards
                                         Request.Params("txtAmount"),
                                         outputCoin,
                                         outputCoin,
-                                        usdcAmount)
+                                        usdcAmount,
+                                        True)
 
 
         Dim output As New Dictionary(Of String, Decimal)

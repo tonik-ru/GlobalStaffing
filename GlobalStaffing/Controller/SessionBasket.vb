@@ -2028,7 +2028,7 @@ Public Class SessionBasket
         Return output
     End Function
 
-    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdcAmount As Decimal) As Decimal
+    Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdcAmount As Decimal, IncludeProfit As Boolean) As Decimal
         Dim output As Decimal = 0
         Dim RequestRequired As Boolean = False
 
@@ -2239,39 +2239,58 @@ Public Class SessionBasket
 
             Try
                 Dim res As ExchangeService.EstimateTransferResponse = client.EstimateTransfer(req)
-
-                Dim tempFees As Decimal = 0
-                For Each fee In res.Fees
-                    If fee.FeeType = ExchangeService.FeeType.ReplenishmentWithdrawal Then
-                        If usdcAmount >= 3000 Then
-                            tempFees += fee.AmountUSD
-                        Else
-                            tempFees += fee.AmountUSD / 3000 * usdcAmount
-                        End If
-                    Else
-                        tempFees += fee.AmountUSD
-                    End If
-                Next
-
-                If Customer.ExchangeFee > 0 Then
-                    output = Math.Floor(usdcAmount * Customer.ExchangeFee) / 100
-                End If
-                If SendAnonymously AndAlso Customer.feeAnonymous > 0 Then
-                    output += Customer.TotalFee(Customer.eFee.Anonymous, tempFees, usdcAmount)
-                ElseIf cardFill Then
-                    output += Customer.TotalFee(Customer.eFee.Card, tempFees, usdcAmount)
+                If IncludeProfit Then
+                    output = GetTransferFeeWithProfit(Customer, res.Fees, usdcAmount, SendAnonymously, cardFill)
                 Else
-                    output += Customer.TotalFee(Customer.eFee.Exchange, tempFees, usdcAmount)
+                    output = GetTransferFeeWithProfit(Customer, res.Fees, 0, SendAnonymously, cardFill)
                 End If
             Catch ex As Exception
                 Debug.Print(ex.ToString)
             End Try
 
         Else
-            output = Customer.TotalFee(Customer.eFee.Wallet, NetworkFee(Customer.EntryWallet.CoinCode), usdcAmount)
+            If IncludeProfit Then
+                output = Customer.TotalFee(Customer.eFee.Wallet, NetworkFee(Customer.EntryWallet.CoinCode), usdcAmount)
+            Else
+                output = NetworkFee(Customer.EntryWallet.CoinCode)
+            End If
         End If
 
         Return output
+    End Function
+
+    Public Shared Function GetTransferFeeWithProfit(Customer As Customer, Fees As ExchangeService.Fee(), usdcAmount As Decimal, SendAnonymously As Boolean, CardFill As Boolean) As Decimal
+        Dim tempFees As Decimal = 0
+
+        For Each fee In Fees
+            If fee.FeeType = ExchangeService.FeeType.ReplenishmentWithdrawal Then
+                If usdcAmount >= 3000 Then '3000 is withdrawal trigger set in Anton's service
+                    tempFees += fee.AmountUSD
+                Else
+                    tempFees += fee.AmountUSD / 3000 * usdcAmount
+                End If
+            Else
+                tempFees += fee.AmountUSD
+            End If
+        Next
+
+        If usdcAmount = 0 Then 'show actual fees.  don't include profits
+            Return Math.Floor(tempFees * 100) / 100
+        Else
+            Dim output As Decimal
+            If Customer.ExchangeFee > 0 Then
+                output = Math.Floor(usdcAmount * Customer.ExchangeFee) / 100
+            End If
+            If SendAnonymously AndAlso Customer.feeAnonymous > 0 Then
+                output += Customer.TotalFee(Customer.eFee.Anonymous, tempFees, usdcAmount)
+            ElseIf CardFill Then
+                output += Customer.TotalFee(Customer.eFee.Card, tempFees, usdcAmount)
+            Else
+                output += Customer.TotalFee(Customer.eFee.Exchange, tempFees, usdcAmount)
+            End If
+
+            Return output
+        End If
     End Function
 
     Public Shared Function ProcessingState(State As GlobalStaffingCrypto.ExchangeTaskState) As String

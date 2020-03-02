@@ -231,7 +231,8 @@ Public Class Transfer
                                         Request.Params("txtAmount"),
                                         outputCoin,
                                         outputCoin,
-                                        usdcAmount)
+                                        usdcAmount,
+                                        True)
 
 
         Dim output As New Dictionary(Of String, String)

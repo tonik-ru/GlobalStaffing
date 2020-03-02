@@ -550,6 +550,10 @@ Public Class Wallets
                 html.Append("<div class='w_c_bl'>")
                 html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span>" & coin & "<span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
                 html.Append("</div>")
+                If W.Type = eAccountType.IncomeWallet Then
+                    html.Append(" <div Class='w_cline fl cb avFeeFnd'><span class='w_c_blncSml fl cl w_c_curr'><span class='dsh_coin' title='Banana Coin'><img src='/Content/icons/crypto/bnana.svg'></span>50</span><a href='#' class='btn btn-xxxs btn-default wire round fr cr p-r avFeeFndCrg'>Charge</a><span class='fl cb w_c_blnc muted'>Available Fee Funds 555</span></div>")
+                    html.Append("</div>")
+                End If
                 html.Append("<div class='w_c_br'>")
                 html.Append("                <div Class='w_cline'>     <a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "', '<small>" & W.TypeName & " Account</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" data-wa='" & W.Address & "' data-tooltip='Show Account Address' class='dashShowAddrbtn'><img src='/Content/icons/app/qr.svg' /></a>        </div>")
                 html.Append("</div>")
@@ -873,7 +877,8 @@ Public Class Wallets
                                         amount,
                                         CoinCurrency,
                                         CoinTo,
-                                        usdcAmount)
+                                        usdcAmount,
+                                        True)
 
 
             Dim output As New Dictionary(Of String, Decimal)
