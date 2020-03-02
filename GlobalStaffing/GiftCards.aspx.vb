@@ -163,6 +163,7 @@ Public Class GiftCards
         Dim terms As Boolean = card.terms <> ""
 
         html.Append("
+            <form name='frmEdit' action='post'>
             <div class='cardCreateInfo'>
                 <div class='cardInstructonsBox animated slideInLeft'>
                     <div class='gcInstructions' data-id=""spanC" & card.name & """>
@@ -203,6 +204,7 @@ Public Class GiftCards
 
                 <button type='button' id='initiateTransferBtn' class='btn AlignCenter btn-primary btn-glow big gcCardCreate' onclick='sendCardCreate()'>Create a Card</button>
             </div>
+            </form>
         ")
 
         Return html.ToString
@@ -682,7 +684,7 @@ Public Class GiftCards
 
             Dim inputNeeded As Boolean = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
             If CDate(R("createDate")) > Now Then
-                status = "<span Class='usrGC_stat scheduled'>Scheduled</span>"
+                status = "<span Class='usrGC_stat pending'>Scheduled</span>"
                 mrk &= "<span class='gs_cm_ni'>Card is pending</span>"
                 inputNeeded = True
             ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 OrElse Common.ConvertInteger(R("confirmStatus")) = 5) AndAlso R("exchangeState").ToString <> "" Then 'processing

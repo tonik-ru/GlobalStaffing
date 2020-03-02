@@ -222,7 +222,7 @@
             $.ajax({
                 type: "POST",
                 url: window.location.pathname + "?action=inititate&token=" + token,
-                data: $(document.forms[0]).serialize(),
+                data: $(document.forms['frmEdit']).serialize(),
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
                     txtAmount.classList.remove("error");
