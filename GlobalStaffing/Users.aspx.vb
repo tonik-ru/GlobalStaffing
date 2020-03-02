@@ -94,14 +94,21 @@ Public Class Users
 
                 If SessionBasket.CurrentVisitor.User.ID = SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID Then
                     html.Append(
-                        "<br/>
-                        <div>
-                            Change Master User To
-                            <select id='cboMaster' name='cboMaster'>
-                                <option>Select One</option>" _
-                                & optionList.ToString &
-                             "</select> 
-                            <input type='button' onclick='changeMaster()' value='Change'/>
+                        "<br/><br/>
+                        <div class='container'>
+                        <div class='db p30 borderRadius bg-lightgrey' style='max-width: 430px;'>
+                            <h5 class='mb-3'>Master User Settings</h5>
+                                <p style='margin-bottom: 10px;'>Change Master User to:</p>
+                            <div class='input-group' style='max-width:400px;'>
+                                <select id='cboMaster' name='cboMaster' class='form-control'>
+                                    <option>Select Master User</option>" _
+                                    & optionList.ToString &
+                                 "</select> 
+                                  <div class='input-group-append'>
+                                    <input type='button' onclick='changeMaster()' value='Change' class='btn btn-primary'/>
+                                  </div>
+                                </div>
+                        </div>
                         </div>
                         <br/>")
                 End If

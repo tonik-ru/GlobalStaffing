@@ -149,13 +149,7 @@ Public Class GiftCards
         If profileExists Then
             profileSettings = ""
         Else
-            profileSettings = "<div class='form-group row privacyTransfer'>
-                                  <div class='col-sm-12'>
-                                      <div class='dt tlf w100'>
-                                          <div class='dtc'><div Class='modCheckBox'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1'/><label for='chkIntermediate'>Anonymous:</label></div></div>
-                                      </div>
-                                  </div>
-                              </div>"
+            profileSettings = "<div Class='modCheckBox AlignCenter mt-3 small' style='display:table;'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1'/><label for='chkIntermediate'>Anonymous:</label></div>"
         End If
 
         Dim instructions As Boolean = card.redeemUrl <> "" OrElse card.redeemInstructions <> ""
@@ -190,14 +184,14 @@ Public Class GiftCards
                 </div>
 
                 <div class='gc-popenter'>
-                " & profileSettings & "
                     " & amountBox & "
+                " & profileSettings & "
                     <input type='hidden' id='hFee' name='hFee' />
                 </div>
 
                 <div class='form-group row mb-1'>
                     <div id='divAmount' class='dt AlignCenter mb-3'>
-                        <span class='transferFunds_lbl'>Estimated Total Amount</span>
+                        <span class='transferFunds_lbl muted'>Estimated Total Amount</span>
                         <span class='transferFunds_estimate'>$0.00</span>
                     </div>
                 </div>

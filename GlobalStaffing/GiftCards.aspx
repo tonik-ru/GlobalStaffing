@@ -215,8 +215,6 @@
     }
 
     function createCard(token) {
-        
-
         head.ready(["jquery"], function () {
             loading ? loading.classList.add("visible") : void 0;
             $.ajax({
