@@ -342,11 +342,11 @@ Public Class Common
             ElseIf ShowTime = 2 Then 'range
                 Dim range As TimeSpan = Dt.Subtract(Today)
                 If range.TotalHours > 2 Then
-                    Return "Today in " & range.TotalHours & " hrs"
+                    Return "Today in " & CInt(range.TotalHours) & " hrs"
                 ElseIf range.TotalHours > 0 Then
-                    Return "Today in " & range.TotalHours & " hrs " & range.TotalMinutes - (range.TotalHours * 60) & " min"
+                    Return "Today in " & CInt(range.TotalHours) & " hrs " & range.TotalMinutes - (range.TotalHours * 60) & " min"
                 Else
-                    Return "Today in " & range.TotalMinutes & " min"
+                    Return "Today in " & CInt(range.TotalMinutes) & " min"
                 End If
             Else
                 Return "Today"

@@ -367,7 +367,7 @@ Public Class Transactions
                         End If
 
                         If CDate(R("createDate")) > Now Then
-                            status = "Scheduled in " & Common.DateText(CDate(R("createDate")), 2)
+                            status = "Scheduled - " & Common.DateText(CDate(R("createDate")), 2)
                             inputNeeded = True
                         ElseIf inputNeeded Then
                             status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & "," & R("exchangeTicketID") & ")' style=""display:block;"">Enter Bitpay URL</a>"
