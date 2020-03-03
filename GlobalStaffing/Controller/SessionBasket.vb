@@ -2335,7 +2335,7 @@ Public Class SessionBasket
 
         If need = 0 Then
             output.Add("result", "success")
-        ElseIf need + transactionAmount <= SessionBasket.AvailableFunds() Then
+        ElseIf need + transactionAmount >= SessionBasket.AvailableFunds() Then
             output.Add("result", "fail")
         Else
             output.Add("result", "confirm")
