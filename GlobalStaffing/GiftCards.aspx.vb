@@ -156,6 +156,8 @@ Public Class GiftCards
         Dim description As Boolean = card.description <> ""
         Dim terms As Boolean = card.terms <> ""
 
+        securityType = SessionBasket.CurrentVisitor.User.SecurityType
+
         html.Append("
             <form name='frmEdit' action='post'>
             <div class='cardCreateInfo'>
@@ -188,6 +190,7 @@ Public Class GiftCards
                 " & profileSettings & "
                     <input type='hidden' id='hFee' name='hFee' />
                     <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />
+                    <input type='hidden' id='hTransactionAmount' name='hTransactionAmount' value='' />
                 </div>
 
                 <div class='form-group row mb-1'>
@@ -197,7 +200,7 @@ Public Class GiftCards
                     </div>
                 </div>
 
-                <button type='button' id='initiateTransferBtn' class='btn AlignCenter btn-primary btn-glow big gcCardCreate' onclick='sendCardCreate()'>Create a Card</button>
+                <button type='button' id='initiateTransferBtn' class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='cardCreateInfo' data-2Fa='" & securityType & "' data-2Farun='createCard(~token~)' onclick='show2fa(this, true);'>Create a Card</button>
             </div>
             </form>
         ")

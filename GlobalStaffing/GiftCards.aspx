@@ -185,6 +185,7 @@
                         loading ? loading.classList.remove("visible") : void 0;
                         let d = JSON.parse(data);
                         x0("#hFee").value = d.fees;
+                        x0("#hTransactionAmount").value = d.amount;
                         x0(".transferFunds_estimate").innerHTML = formatter.format(d.total);
                     },
                     error: function (data) {
@@ -197,7 +198,7 @@
         }, 500);
     }
 
-    function sendCardCreate() {
+<%--    function sendCardCreate() {
         var txtAmount = document.getElementById("txtAmount");
         var gcAmountDropdown = document.getElementById("gcAmountDropdown");
         if (txtAmount && txtAmount.value == "") {
@@ -212,7 +213,7 @@
             type: "<%=securityType%>",
             script: "createCard(~token~)"
         });
-    }
+    }--%>
 
     function createCard(token) {
         head.ready(["jquery"], function () {
@@ -223,13 +224,13 @@
                 data: $(document.forms['frmEdit']).serialize(),
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
-                    txtAmount.classList.remove("error");
-                    gcAmountDropdown.classList.remove("error");
+                    //txtAmount.classList.remove("error");
+                    //gcAmountDropdown.classList.remove("error");
 
-                    $(".cardInstructonsBox").html("");
-                    $(".cardInstructonsBox").removeClass("d-block");
-                    $(".OverlayBox").contents().detach().appendTo(".cardCreateInfo");
-                    $(".gcBox").removeClass("active");
+                    //$(".cardInstructonsBox").html("");
+                    //$(".cardInstructonsBox").removeClass("d-block");
+                    //$(".OverlayBox").contents().detach().appendTo(".cardCreateInfo");
+                    //$(".gcBox").removeClass("active");
 
                     overlayBoxClose();
                     searchCards(1);

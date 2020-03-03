@@ -1463,7 +1463,7 @@ function refreshHeadAmount() {
                     head.load({ gs: "/Scripts/growl/growl-notification.min.js" }, { gc: "/Scripts/growl/light-theme.min.css" }, function () {
                         GrowlNotification.notify({
                             title: 'Balance Updated.',
-                            description: 'Your account balance: <b>' + formatter.format(data) + "</b>.",
+                            description: 'Your account balance: <b>' + newB + "</b>.",
                             type: 'alert',
                             image: {
                                 visible: true,
@@ -1660,16 +1660,63 @@ function showAddressQR(address, displayname) {
     return false
 }
 
-/* AUTHENTIFICATION */
-function show2fa(x) {
+function feeValidate(a) {
     head.ready(["jquery"], function () {
-        var el = x;
-        var hash = Date.now() + Math.random();
+        const d = JSON.parse(a) || "";
+        const btn = $("*[onclick^='show2fa']:visible")[0];
+        const hFeeReplenish = document.getElementById("hFeeReplenish");
+        hFeeReplenish.value = d.needed;
 
-        const type = el.getAttribute("data-2fa") || "none";
-        const script = el.getAttribute("data-2farun") || "";
-        const validate = el.getAttribute("data-validate") || "";
-        const validateBefore = el.getAttribute("data-validateBefore") || "";
+        if (d.result == "success") {
+            show2fa(btn, "success");
+            return true;
+        } else if (d.result == "fail") {
+            popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. Please try again or contact our support.");
+        } else if (d.result == "confirm") {
+            popIt("form", "single", 400, "Fee Charge Confirmation", {
+                icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
+                text: "<span class='db text-center'>Please confirm a fee charge of <b>" + formatter.format(d.needed) + "</b> from your account for this transaction.</span>",
+                footlink: [{ name: "Confirm", onclick: "show2fa(\"popItPassObject\")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                passObject: btn.dataset
+            });
+        }
+
+    });
+}
+
+/* AUTHENTIFICATION */
+function show2fa(x, feeCheck) {
+    head.ready(["jquery"], function () {
+        var hash = Date.now() + Math.random();
+        var el = "";
+        let type = "none";
+        let script = "";
+        let validate = "";
+        let validateBefore = "";
+
+        feeChk = false;
+        if (feeCheck != undefined && feeCheck != null) {
+            feeChk = feeCheck;
+        }
+
+        if (x == "popItPassObject") {
+            type = popItPassObject["2fa"] || "none";
+            script = popItPassObject["2farun"] || "";
+            validate = ""; // hardcoded to "" blank because it's a second run, validation should already be done
+            validateBefore = "";
+        } else {
+            if (typeof x == "object") {
+                el = x;
+            } else {
+                el = $("*[onclick^='show2fa']:visible")[0];
+            }
+            type = el.getAttribute("data-2fa") || "none";
+            script = el.getAttribute("data-2farun") || "";
+            if (feeCheck != "success") {
+                validate = el.getAttribute("data-validate") || "";
+                validateBefore = el.getAttribute("data-validateBefore") || "";
+            }
+        }
 
         if (validateBefore != "") {
             let frm = $("#" + validateBefore);
@@ -1690,9 +1737,9 @@ function show2fa(x) {
                     return false;
                 }
             }
-        }
+        }        
 
-        if (validate != "") {
+        if (validate != "" && feeChk != "success") {
             loading ? loading.classList.add("visible") : void 0;
             var validateO = "";
             var valData = "";
@@ -1716,6 +1763,19 @@ function show2fa(x) {
                 data: valData,
                 success: function () {
                     loading ? loading.classList.remove("visible") : void 0;
+
+                    /* RUN FEE CHECK BEFORE RUNNING 2FA FUNCTION AGAIN */
+                    if (feeChk && feeChk != "success") {
+                        const fee = document.getElementById("hFee").value || "";
+                        const amount = document.getElementById("hTransactionAmount").value || "";
+                        executePost({
+                            send: [{ action: "availableFee" }],
+                            data: "fees=" + fee + "&amount=" + amount,
+                            success: [{ "feeValidate": "data" }]
+                        });
+                        return;
+                    }
+
                     if (type == "none") {
                         show2faPopup.setup({
                             type: type
@@ -1737,9 +1797,23 @@ function show2fa(x) {
                 }
             });
         } else {
+            /* RUN FEE CHECK BEFORE RUNNING 2FA FUNCTION AGAIN */
+            if (feeChk && feeChk != "success") {
+                const fee = document.getElementById("hFee").value || "";
+                const amount = document.getElementById("hTransactionAmount").value || "";
+                executePost({
+                    send: [{ action: "availableFee" }],
+                    data: "fees=" + fee + "&amount=" + amount,
+                    success: [{ "feeValidate": "data" }]
+                });
+                return;
+            }
+
             if (type == "none") {
                 show2faPopup.setup({
-                    type: type
+                    type: type,
+                    script: script,
+                    hash: hash.toString()
                 });
             } else {
                 show2faPopup.setup({
@@ -1908,6 +1982,13 @@ function set2faSuccess(type, script, hash) {
         }
         $(".s2fa_bg").remove();
         $(".s2fa_box").remove();
+    } else {
+        var script = script.replace(/~token~/g, "" + hash + "");
+        if (script != "") {
+            execute({
+                dataF: script
+            });
+        }
     }
 
 }
@@ -2076,6 +2157,8 @@ function popIt(type, style, size, title, content, extra) {
         icon = "<div class='dt AlignCenter mb-3 mt-4'><svg style='width:40px; height:40px;' class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></div>";
     } else if (style == "danger") {
         icon = "<div class='dt AlignCenter mb-3 mt-4'><svg style='width:40px; height:40px;' class='icon-exclamation-triangle text-danger'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></div>";
+    } else {
+        cc += " style-info";
     }
 
     var pTitle = "";

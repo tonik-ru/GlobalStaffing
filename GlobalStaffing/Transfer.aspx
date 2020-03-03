@@ -82,6 +82,10 @@
                         <asp:HiddenField ID="hToPrice" Value="" ClientIDMode="Static" runat="server" />
                         <asp:HiddenField ID="hToCoin" Value="" ClientIDMode="Static" runat="server" />
 
+                        <asp:HiddenField ID="hFee" Value="" ClientIDMode="Static" runat="server" />
+                        <asp:HiddenField ID="hFeeReplenish" Value="" ClientIDMode="Static" runat="server" />
+                        <asp:HiddenField ID="hTransactionAmount" Value="" ClientIDMode="Static" runat="server" />
+
                         <div class="tra_b2">
                             <div class="selectedPayeeWrp dt w100">
                                 <div class="payee_box_info shadow-normal fl cb borderRadius">
@@ -831,19 +835,21 @@
 
         function renderTotal(data) {
             const d = data || "";
+            console.log(d)
             if (d != "") {
                 let z = JSON.parse(d);
                 let f = z.fees;
                 let eta = z.eta;
+                let amount = z.amount;
                 let b = document.querySelector(".feeTermEst");
                 if (f > 0) {
                     b.classList.remove("d-none");
-                    b.innerText = "Estimated fee: " + formatter.format(f) + "<br>Completion ETA: " + eta;
-                    document.getElementById("hFee").value = f;
+                    b.innerHTML = "Estimated fee: " + formatter.format(f) + "<br>Completion ETA: " + eta;
                 } else {
                     b.classList.add("d-none");
-                    document.getElementById("hFee").value = f;
                 }
+                document.getElementById("hFee").value = f;
+                document.getElementById("hTransactionAmount").value = amount;
             }
         }
 

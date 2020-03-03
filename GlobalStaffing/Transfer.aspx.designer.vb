@@ -194,6 +194,33 @@ Partial Public Class Transfer
     Protected WithEvents hToCoin As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''hFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hFee As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''hFeeReplenish control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hFeeReplenish As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''hTransactionAmount control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hTransactionAmount As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''divCoin control.
     '''</summary>
     '''<remarks>

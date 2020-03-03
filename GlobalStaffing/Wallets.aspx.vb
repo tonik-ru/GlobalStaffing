@@ -554,14 +554,12 @@ Public Class Wallets
         html.Append("            <div Class='wallet-content'>")
         Select Case W.Type
             Case eAccountType.IncomeWallet, eAccountType.StorageWallet
+                Dim avFeeInfo As String = "<a href='javascript:void(0)' onclick=""popIt('message', 'info', 550, 'Available Fee Funds', 'Lorem ipsum, or lipsum as it is sometimes known, is dummy text used in laying out print, graphic or web designs. The passage is attributed to an unknown typesetter in the 15th century who is thought to have scrambled parts of Ciceros De Finibus Bonorum et Malorum for use in a type specimen book.')""><svg class='icon-help svg-16 p-r'><use xlink:href='/content/icons/icons.svg#icon-help'></use></svg></a>"
                 html.Append("<div class='w_c_bl'>")
                 html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span>" & coin & "<span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
+                html.Append("                <div Class='w_cline fl cb avFeeFnd'><span class='w_c_blncSml fl cl w_c_curr'><span class='dsh_coin' title='Banana Coin'><img src='/Content/icons/crypto/bnana.svg'></span>50</span><a href='#' class='btn btn-xxxs btn-default wire round fr cr p-r avFeeFndCrg'>Charge</a><span class='fl cb w_c_blnc muted'>Available Fee Funds " & avFeeInfo & "</span></div>")
+                html.Append("<a href='#' onclick='prepareReplenishSettings(this)'>Settings</a>")
                 html.Append("</div>")
-                If W.Type = eAccountType.IncomeWallet Then
-                    html.Append("<div Class='w_cline fl cb avFeeFnd'><span class='w_c_blncSml fl cl w_c_curr'><span class='dsh_coin' title='Banana Coin'><img src='/Content/icons/crypto/bnana.svg'></span>50</span><a href='#' class='btn btn-xxxs btn-default wire round fr cr p-r avFeeFndCrg'>Charge</a><span class='fl cb w_c_blnc muted'>Available Fee Funds 555</span></div>")
-                    html.Append("<a href='#' onclick='prepareReplenishSettings(this)'>Settings</a>")
-                    html.Append("</div>")
-                End If
                 html.Append("<div class='w_c_br'>")
                 html.Append("                <div Class='w_cline'>     <a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "', '<small>" & W.TypeName & " Account</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" data-wa='" & W.Address & "' data-tooltip='Show Account Address' class='dashShowAddrbtn'><img src='/Content/icons/app/qr.svg' /></a>        </div>")
                 html.Append("</div>")
@@ -637,7 +635,7 @@ Public Class Wallets
             html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
         End If
 
-        html.Append("<svg class='icon-credit-card mSleek_appIcon' style='fill:#214ee2;'><use xlink:href='/content/icons/icons.svg#icon-credit-card'></use></svg>")
+        html.Append("<svg class='icon-giftcards mSleek_appIcon'><use xlink:href='/content/icons/icons.svg#icon-giftcards'></use></svg>")
         html.Append("<h2 class='mSleek_title'>Fund Debit Card</h2>")
         html.Append("<span class='transferFunds_lbl'>From Account</span>")
         html.Append("<div class='transFunds_noddsel'><span class='tf_bn'>Primary Checking</span><span class='tf_ba'>" & FormatCurrency(SessionBasket.AvailableFunds) & "</span></div>")
@@ -669,6 +667,7 @@ Public Class Wallets
 
         html.Append("<input type='hidden' id='cboCurrency' name='cboCurrency' value='USDC'/>")
         html.Append("<input type='hidden' id='hFee' name='hFee' value='0'/>
+                    <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
                      <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />")
 
 
@@ -846,6 +845,7 @@ Public Class Wallets
                 </div>")
         html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "'/>")
         html.Append("<input type='hidden' name='hFee' id='hFee' value='0'/>
+                     <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
                      <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />")
         html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Estimated Total Amount</span><span class='transferFunds_estimate'>$0.00</span></div>")
 

@@ -195,14 +195,17 @@ Public Class Transfer
                 <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
                 <input type='hidden' name='hFee' id='hFee' value='0'/>
                 <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />
+                <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
             </div>
 
             <div class='dt w100 cb'>
-                <span class='feeTerm'>*Processing fees will apply.</span>
+                <span class='feeTerm'>*Processing fee will apply.</span>
                 <span class='feeTermEst'></span>
             </div>
             
-            <Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")
+            <Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this, true);'>Pay</button>")
+        '<Button type ='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")
+
 
         Return "<form name='frmEditQP' id='frmEditQP'>" & html.ToString & "</form>"
 
