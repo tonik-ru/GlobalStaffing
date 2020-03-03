@@ -2259,9 +2259,9 @@ Public Class SessionBasket
         Return output
     End Function
 
-    Public Shared Property AvailableFeeFunds(Customer As Customer) As DataItem
+    Public Shared Property AvailableFeeFunds(CustomerID As Integer) As DataItem
         Get
-            Dim key As String = "AvailableFeeFunds" & Customer.ID
+            Dim key As String = "AvailableFeeFunds" & CustomerID
 
             Dim output As DataItem = Nothing
             If Web.HttpContext.Current IsNot Nothing Then
@@ -2281,7 +2281,13 @@ Public Class SessionBasket
                     cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
                     Try
-                        output = New DataItem() With {.Value = 0, .ID = "usdc"}
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@customerID", CustomerID))
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            Dim DT = DB.ExecuteDT(CN, "spGetAvailableFeeFunds", params.ToArray)
+                            output = New DataItem() With {.Value = DT.Rows(0)("amount"), .ID = "usdc"}
+                        End Using
 
                         cache.Insert(key, output, New CreatePolicy(3, True), True, False)
 
@@ -2304,7 +2310,7 @@ Public Class SessionBasket
 
         End Get
         Set(value As DataItem)
-            Dim key As String = "AvailableFeeFunds" & Customer.ID
+            Dim key As String = "AvailableFeeFunds" & CustomerID
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             If value Is Nothing Then
                 cache.Remove(key)
@@ -2313,6 +2319,31 @@ Public Class SessionBasket
             End If
         End Set
     End Property
+    Public Shared Function CheckFeeFunds(CustomerID As Integer, EstimateFees As Decimal, TransactionAmount As Decimal) As Dictionary(Of String, String)
+        Dim available As Decimal = SessionBasket.AvailableFeeFunds(CustomerID).Value
+        Dim output As New Dictionary(Of String, String)
+        Dim fees As Decimal = Math.Floor(EstimateFees * 1.15 * 100) / 100
+
+        Dim need As Decimal = 0
+        If available - fees < SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishMin Then
+            If fees >= SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishAmount Then
+                need = fees
+            Else
+                need = SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishAmount
+            End If
+        End If
+
+        If need = 0 Then
+            output.Add("result", "success")
+        ElseIf need + transactionAmount <= SessionBasket.AvailableFunds() Then
+            output.Add("result", "fail")
+        Else
+            output.Add("result", "confirm")
+        End If
+        output.Add("needed", need)
+
+        Return output
+    End Function
 
     Public Shared Function GetTransferFeeWithProfit(Customer As Customer, Fees As ExchangeService.Fee(), usdcAmount As Decimal, SendAnonymously As Boolean, CardFill As Boolean) As Decimal
         Dim tempFees As Decimal = 0

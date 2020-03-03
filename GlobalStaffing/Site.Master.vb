@@ -151,33 +151,13 @@ Public Class SiteMaster
                     Response.End()
                     Exit Sub
                 Case "availableFee"
-                    Dim available As Decimal = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer).Value
-                    Dim output As New Dictionary(Of String, String)
-                    Dim fees As Decimal = Math.Floor(Val(Request.Params("fees")) * 1.15 * 100) / 100
+                    Dim fees As Decimal = Val(Request.Params("fees"))
                     Dim transactionAmount As Decimal = Val(Request.Params("amount"))
+                    Dim output As Dictionary(Of String, String) = SessionBasket.CheckFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, fees, transactionAmount)
 
-                    Dim need As Decimal = 0
-                    If available - fees < SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishMin Then
-                        If fees >= SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishAmount Then
-                            need = fees
-                        Else
-                            need = SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishAmount
-                        End If
-                    End If
-
-                    If need = 0 Then
-                        output.Add("result", "success")
-                    ElseIf need + transactionAmount <= SessionBasket.AvailableFunds() Then
-                        output.Add("result", "fail")
-                    Else
-                        output.Add("result", "confirm")
-                    End If
-                    output.Add("needed", need)
-
+                    Response.Clear()
                     Dim js As New Script.Serialization.JavaScriptSerializer()
-                    js.RecursionLimit = 500
                     Response.Write(js.Serialize(output))
-                    Response.StatusCode = 300
                     Response.End()
             End Select
 

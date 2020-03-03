@@ -57,6 +57,70 @@ Public Class Customer
     Public Property feeReplenishMin As Decimal
     Public Property feeReplenishAmount As Decimal
 
+    Public Sub New()
+    End Sub
+    Public Sub New(R As DataRow)
+        With Me
+            .ID = R.Item("id")
+            .Name = R.Item("name").ToString
+            .TempWallet = R.Item("tempWallet").ToString
+            .TempWalletPrivateKeyID = R.Item("tempWalletPrivateKeyID").ToString
+            .RefundWallet = R.Item("refundWallet").ToString
+            .RefundWalletPrivateKeyID = R.Item("refundWalletPrivateKeyID").ToString
+            .ServiceWallet = R.Item("serviceWallet").ToString
+            .ServiceFee = Val(R.Item("serviceFee").ToString)
+            .TaxFee = Val(R.Item("taxFee").ToString)
+            .ExchangeFee = Val(R.Item("exchangeFee").ToString)
+            .feeWallet = Val(R.Item("feeWallet").ToString)
+            .feeWalletType = Val(R.Item("feeWalletType").ToString)
+            .feeWalletMin = Val(R.Item("feeWalletMin").ToString)
+            .feeWalletMax = Val(R.Item("feeWalletMax").ToString)
+            .feeExchange = Val(R.Item("feeExchange").ToString)
+            .feeExchangeType = Val(R.Item("feeExchangeType").ToString)
+            .feeExchangeMin = Val(R.Item("feeExchangeMin").ToString)
+            .feeExchangeMax = Val(R.Item("feeExchangeMax").ToString)
+            .feeAnonymous = Val(R.Item("feeAnonymous").ToString)
+            .feeAnonymousType = Val(R.Item("feeAnonymousType").ToString)
+            .feeAnonymousMin = Val(R.Item("feeAnonymousMin").ToString)
+            .feeAnonymousMax = Val(R.Item("feeAnonymousMax").ToString)
+            .feeCard = Val(R.Item("feeCard").ToString)
+            .feeCardType = Val(R.Item("feeCardType").ToString)
+            .feeReplenishAmount = Val(R.Item("feeReplenishAmount").ToString)
+            .feeReplenishMin = Val(R.Item("feeReplenishMin").ToString)
+            .fiatCode = R.Item("fiatCode").ToString
+            .StartDate = Common.ConvertDate(R.Item("startDate").ToString)
+            .AccountingTokenPublic = R.Item("accountingTokenPublic").ToString
+            .AccountingTokenPrivate = R.Item("accountingTokenPrivate").ToString
+            .AccountingCompanyPublic = R.Item("accountingCompanyPublic").ToString
+            .AccountingCompanyPrivate = R.Item("accountingCompanyPrivate").ToString
+            .AccountingProxyPublic = R.Item("accountingProxyPublic").ToString
+            .AccountingProxyPrivate = R.Item("accountingProxyPrivate").ToString
+            .APIKey = R.Item("apiKey").ToString
+            .SecretKeyID = R.Item("secretKeyID").ToString
+            .Proxy = R.Item("proxy").ToString
+            .SignerEmail = R.Item("SignerEmail").ToString
+            .SignerName = R.Item("SignerName").ToString
+            .BillToHTML = R.Item("billToHTML").ToString
+            .ExchangeApiKey = R.Item("exchangeApiKey").ToString
+            .ExchangeSecretKeyID = R.Item("exchangeSecretKeyID").ToString
+            .ExchangeProxy = R.Item("exchangeProxy").ToString
+            .OutgoingAgreements = Common.ConvertBoolean(R("outgoingAgreements"))
+            .PreferedCustomer = Common.ConvertBoolean(R.Item("PreferedCustomer"))
+            .Coins = New List(Of KeyValuePair(Of String, DataItem))
+            .HasPublicInvoice = Common.ConvertBoolean(R("publicInvoice"))
+            .MasterUserID = Common.ConvertInteger(R("masterUserID"))
+            .Permission = New UserPermission With {
+                .AllowInvoices = Common.ConvertBoolean(R.Item("AllowInvoices")),
+                .AllowProfiles = Common.ConvertBoolean(R.Item("AllowProfiles")),
+                .AllowRecipient = Common.ConvertBoolean(R.Item("allowRecipient")),
+                .AllowTransfer = Common.ConvertBoolean(R.Item("AllowTransfer")),
+                .AllowInternalInvoices = Common.ConvertBoolean(R.Item("allowInternalInvoices")),
+                .AllowUsers = Common.ConvertBoolean(R.Item("allowUsers")),
+                .AllowDepositSchedule = Common.ConvertBoolean(R.Item("allowDepositSchedule"))
+            }
+            .TimeStamp = R.Item("timeStamp").ToString
+        End With
+    End Sub
 
     Public ReadOnly Property IsAgreementNeeded As Boolean
         Get
