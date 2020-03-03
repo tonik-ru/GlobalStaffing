@@ -151,21 +151,28 @@ Public Class SiteMaster
                     Response.End()
                     Exit Sub
                 Case "availableFee"
-                    Dim item As DataItem = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer)
+                    Dim available As Decimal = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer).Value
                     Dim output As New Dictionary(Of String, String)
-                    Dim needed As Decimal = Math.Floor(Val(Request.Params("needed")) * 1.15 * 100) / 100
+                    Dim fees As Decimal = Math.Floor(Val(Request.Params("fees")) * 1.15 * 100) / 100
+                    Dim transactionAmount As Decimal = Val(Request.Params("amount"))
 
-                    If needed >= item.Value Then
-                        output.Add("result", "fail")
-                        If needed >= SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishAmount Then
-                            output.Add("needed", needed)
+                    Dim need As Decimal = 0
+                    If available - fees < SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishMin Then
+                        If fees >= SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishAmount Then
+                            need = fees
                         Else
-                            output.Add("needed", SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishAmount)
+                            need = SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishAmount
                         End If
-                    Else
-                        output.Add("result", "success")
-                        output.Add("needed", "0")
                     End If
+
+                    If need = 0 Then
+                        output.Add("result", "success")
+                    ElseIf need + transactionAmount <= SessionBasket.AvailableFunds() Then
+                        output.Add("result", "fail")
+                    Else
+                        output.Add("result", "confirm")
+                    End If
+                    output.Add("needed", need)
 
                     Dim js As New Script.Serialization.JavaScriptSerializer()
                     js.RecursionLimit = 500

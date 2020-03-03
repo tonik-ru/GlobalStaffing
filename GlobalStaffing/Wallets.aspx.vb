@@ -957,7 +957,7 @@ Public Class Wallets
     Private Function SaveFeeReplenish() As Boolean
         Response.Clear()
         Dim errors As New List(Of DataItem)
-        If Val(Request.Params("feeReplenishMin")) < 2 Then errors.Add(New DataItem With {.ID = "feeReplenishMin", .Value = "Minimum Replenishment cannot be less than $2"})
+        If Val(Request.Params("feeReplenishMin")) < -5 Then errors.Add(New DataItem With {.ID = "feeReplenishMin", .Value = "Minimum Replenishment cannot be less than -$5"})
         If Val(Request.Params("feeReplenishAmount")) < 10 Then errors.Add(New DataItem With {.ID = "feeReplenishAmount", .Value = "Minimum Replenishment Amount must be at least $10"})
 
         If errors.Count = 0 Then
