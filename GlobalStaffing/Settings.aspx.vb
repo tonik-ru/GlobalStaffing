@@ -426,6 +426,21 @@ Public Class Settings
         C.SignerEmail = txtSignerEmail.Text
         C.OutgoingAgreements = chkOutgoinAgreement.Checked
 
+        C.feeExchange = txtExFee.Text
+        C.feeExchangeMin = txtExMin.Text
+        C.feeExchangeMax = txtExMax.Text
+        C.feeExchangeType = cboExType.SelectedValue
+        C.feeWallet = txtWalletFee.Text
+        C.feeWalletMax = txtWalletMax.Text
+        C.feeWalletMin = txtWalletMin.Text
+        C.feeWalletType = cboWalletType.SelectedValue
+        C.feeAnonymous = txtAnonymousFee.Text
+        C.feeAnonymousMin = txtAnonymousMin.Text
+        C.feeAnonymousMax = txtAnonymousMax.Text
+        C.feeAnonymousType = cboAnonymous.SelectedValue
+        C.feeCard = txtCardFee.Text
+        C.feeCardType = cboCard.SelectedValue
+
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
         C.TimeStamp = DT.Rows(0).Item("timeStamp")
 

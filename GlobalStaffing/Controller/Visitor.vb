@@ -168,6 +168,8 @@ Public Class Visitor
                         .feeAnonymousMax = Val(R.Item("feeAnonymousMax").ToString),
                         .feeCard = Val(R.Item("feeCard").ToString),
                         .feeCardType = Val(R.Item("feeCardType").ToString),
+                        .feeReplenishAmount = Val(R.Item("feeReplenishAmount").ToString),
+                        .feeReplenishMin = Val(R.Item("feeReplenishMin").ToString),
                         .fiatCode = R.Item("fiatCode").ToString,
                         .StartDate = Common.ConvertDate(R.Item("startDate").ToString),
                         .AccountingTokenPublic = R.Item("accountingTokenPublic").ToString,

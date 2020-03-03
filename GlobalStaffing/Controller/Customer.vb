@@ -54,7 +54,8 @@ Public Class Customer
     Public Property feeAnonymousMax As Decimal
     Public Property feeCard As Decimal
     Public Property feeCardType As eFeeType
-
+    Public Property feeReplenishMin As Decimal
+    Public Property feeReplenishAmount As Decimal
 
 
     Public ReadOnly Property IsAgreementNeeded As Boolean

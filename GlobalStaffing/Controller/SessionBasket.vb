@@ -2259,6 +2259,61 @@ Public Class SessionBasket
         Return output
     End Function
 
+    Public Shared Property AvailableFeeFunds(Customer As Customer) As DataItem
+        Get
+            Dim key As String = "AvailableFeeFunds" & Customer.ID
+
+            Dim output As DataItem = Nothing
+            If Web.HttpContext.Current IsNot Nothing Then
+                output = CType(Web.HttpContext.Current.Items(key), DataItem)
+            End If
+
+            If output IsNot Nothing Then
+                Return output
+            End If
+
+
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            output = CType(cache.Retrieve(key, False), DataItem)
+
+            If output Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        output = New DataItem() With {.Value = 0, .ID = "usdc"}
+
+                        cache.Insert(key, output, New CreatePolicy(3, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    output = CType(PollForCachedObj(key), DataItem)
+                Catch ex As Exception
+                    Throw New Exception("Error getting AvailableFeeFunds", ex)
+                End Try
+            End If
+
+            If Web.HttpContext.Current IsNot Nothing Then
+                Web.HttpContext.Current.Items(key) = output
+            End If
+            Return output
+
+        End Get
+        Set(value As DataItem)
+            Dim key As String = "AvailableFeeFunds" & Customer.ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            If value Is Nothing Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(3, True), True, False)
+            End If
+        End Set
+    End Property
+
     Public Shared Function GetTransferFeeWithProfit(Customer As Customer, Fees As ExchangeService.Fee(), usdcAmount As Decimal, SendAnonymously As Boolean, CardFill As Boolean) As Decimal
         Dim tempFees As Decimal = 0
 

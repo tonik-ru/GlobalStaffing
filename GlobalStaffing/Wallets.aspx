@@ -9,6 +9,34 @@
 
 
     <script>
+        function prepareReplenishSettings(el) {
+            loading ? loading.classList.add("visible") : void 0;
+            var content = "";
+
+            postAjax(window.location.pathname, { action: 'editFeeReplenish'}, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' data-2fa='<%=securityType%>' data-validate='frmEdit' data-2farun='saveReplenishSettings()' onclick='show2fa(this);' class='btn btn-primary'>Fund Card</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                overlayBox.setup({
+                    content: content,
+                    width: 400,
+                    customclass: "transferFunds card text-center",
+                    mobileSleek: true,
+                    padding:"0px",
+                    modal: true,
+                    onOpen: function () {
+                        //qTipLoad();
+                    },
+                    onClose: function () {
+                
+                    }
+                });
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorSingle(data, true);
+            });
+        }
+        function saveReplenishSettings() { }
+
         function prepareFundCard(x, id) {
             loading ? loading.classList.add("visible") : void 0;
             var content = "";

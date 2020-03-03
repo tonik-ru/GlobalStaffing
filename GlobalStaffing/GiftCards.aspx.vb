@@ -187,6 +187,7 @@ Public Class GiftCards
                     " & amountBox & "
                 " & profileSettings & "
                     <input type='hidden' id='hFee' name='hFee' />
+                    <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />
                 </div>
 
                 <div class='form-group row mb-1'>

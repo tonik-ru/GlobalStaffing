@@ -60,7 +60,14 @@ Public Class Wallets
                     Response.Clear()
                     SortAccounts()
                     Response.End()
-
+                Case "saveFeeReplenish"
+                    Response.Clear()
+                    SaveFeeReplenish()
+                    Response.End()
+                Case "editFeeReplenish"
+                    Response.Clear()
+                    Response.Write(BuildFeeReplenishmentPopup)
+                    Response.End()
             End Select
             If String.IsNullOrEmpty(Request.Params("action")) = False Then
                 Exit Sub
@@ -551,7 +558,8 @@ Public Class Wallets
                 html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span>" & coin & "<span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
                 html.Append("</div>")
                 If W.Type = eAccountType.IncomeWallet Then
-                    html.Append(" <div Class='w_cline fl cb avFeeFnd'><span class='w_c_blncSml fl cl w_c_curr'><span class='dsh_coin' title='Banana Coin'><img src='/Content/icons/crypto/bnana.svg'></span>50</span><a href='#' class='btn btn-xxxs btn-default wire round fr cr p-r avFeeFndCrg'>Charge</a><span class='fl cb w_c_blnc muted'>Available Fee Funds 555</span></div>")
+                    html.Append("<div Class='w_cline fl cb avFeeFnd'><span class='w_c_blncSml fl cl w_c_curr'><span class='dsh_coin' title='Banana Coin'><img src='/Content/icons/crypto/bnana.svg'></span>50</span><a href='#' class='btn btn-xxxs btn-default wire round fr cr p-r avFeeFndCrg'>Charge</a><span class='fl cb w_c_blnc muted'>Available Fee Funds 555</span></div>")
+                    html.Append("<a href='#' onclick='prepareReplenishSettings(this)'>Settings</a>")
                     html.Append("</div>")
                 End If
                 html.Append("<div class='w_c_br'>")
@@ -660,7 +668,8 @@ Public Class Wallets
         html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Estimated Total Amount</span><span class='transferFunds_estimate'>$0.00</span></div>")
 
         html.Append("<input type='hidden' id='cboCurrency' name='cboCurrency' value='USDC'/>")
-        html.Append("<input type='hidden' id='hFee' name='hFee' value='0'/>")
+        html.Append("<input type='hidden' id='hFee' name='hFee' value='0'/>
+                     <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />")
 
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
@@ -836,7 +845,8 @@ Public Class Wallets
                     " & max & "
                 </div>")
         html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "'/>")
-        html.Append("<input type='hidden' name='hFee' id='hFee' value='0'/>")
+        html.Append("<input type='hidden' name='hFee' id='hFee' value='0'/>
+                     <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />")
         html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Estimated Total Amount</span><span class='transferFunds_estimate'>$0.00</span></div>")
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
@@ -918,5 +928,66 @@ Public Class Wallets
             Master.ShowSystemError(ex)
             Return False
         End Try
+    End Function
+
+    Private Function BuildFeeReplenishmentPopup() As String
+        Dim errors As String = ""
+        Dim html As New StringBuilder
+
+        If errors = "" Then
+            html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
+        Else
+            html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
+        End If
+
+        html.Append("<svg class='icon-credit-card mSleek_appIcon' style='fill:#214ee2;'><use xlink:href='/content/icons/icons.svg#icon-credit-card'></use></svg>")
+        html.Append("<h2 class='mSleek_title'>Fee Replenishment Settings</h2>")
+        html.Append("<span class='transferFunds_lbl'>When Amount drops below</span>")
+        html.Append("<div class='mod_input_w_dd AlignCenter fancy match_context_dd'>
+                    <input type ='number' name='txtAmount' id='txtAmount' class='form-control text-center req' min='10' step='0.01' style='padding-left:1px; padding-right:60px;' placeholder='Amount' onkeyup='calcTransferAmount(this)'>
+                   </div>")
+        html.Append("<span class='transferFunds_lbl'>Automatically Replinish with</span>")
+        html.Append("<div class='mod_input_w_dd AlignCenter fancy match_context_dd'>
+                    <input type ='number' name='txtAmount' id='txtAmount' class='form-control text-center req' min='10' step='0.01' style='padding-left:1px; padding-right:60px;' placeholder='Amount' onkeyup='calcTransferAmount(this)'>
+                   </div>")
+
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
+    End Function
+
+    Private Function SaveFeeReplenish() As Boolean
+        Response.Clear()
+        Dim errors As New List(Of DataItem)
+        If Val(Request.Params("feeReplenishMin")) < 2 Then errors.Add(New DataItem With {.ID = "feeReplenishMin", .Value = "Minimum Replenishment cannot be less than $2"})
+        If Val(Request.Params("feeReplenishAmount")) < 10 Then errors.Add(New DataItem With {.ID = "feeReplenishAmount", .Value = "Minimum Replenishment Amount must be at least $10"})
+
+        If errors.Count = 0 Then
+            Try
+                Dim params As New List(Of SqlParameter)
+                params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@feeReplenishMin", Request.Params("feeReplenishMin")))
+                params.Add(New SqlParameter("@feeReplenishAmount", Request.Params("feeReplenishAmount")))
+                params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@versionStamp", SessionBasket.CurrentVisitor.ActiveCustomer.TimeStamp))
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+
+                SessionBasket.CurrentVisitor.ActiveCustomer.TimeStamp = DT.Rows(0).Item("timeStamp")
+                SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishAmount = Request.Params("feeReplenishAmount")
+                SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishMin = Request.Params("feeReplenishMin")
+                SessionBasket.Visitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.Visitor
+
+                Return True
+            Catch ex As Exception
+                Master.ShowSystemError(ex)
+                Return False
+            End Try
+        Else
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Response.Write(js.Serialize(errors))
+            Response.StatusCode = 300
+            Return False
+        End If
+
     End Function
 End Class

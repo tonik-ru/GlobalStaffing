@@ -194,6 +194,7 @@ Public Class Transfer
                 <input type='hidden' name='cboCurrency' id='cboCurrency' value='USDC'/>
                 <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
                 <input type='hidden' name='hFee' id='hFee' value='0'/>
+                <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />
             </div>
 
             <div class='dt w100 cb'>
