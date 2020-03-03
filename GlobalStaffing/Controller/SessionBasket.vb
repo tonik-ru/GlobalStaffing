@@ -2319,23 +2319,23 @@ Public Class SessionBasket
             End If
         End Set
     End Property
-    Public Shared Function CheckFeeFunds(CustomerID As Integer, EstimateFees As Decimal, TransactionAmount As Decimal) As Dictionary(Of String, String)
-        Dim available As Decimal = SessionBasket.AvailableFeeFunds(CustomerID).Value
+    Public Shared Function CheckFeeFunds(Customer As Customer, EstimateFees As Decimal, TransactionAmount As Decimal) As Dictionary(Of String, String)
+        Dim available As Decimal = SessionBasket.AvailableFeeFunds(Customer.ID).Value
         Dim output As New Dictionary(Of String, String)
         Dim fees As Decimal = Math.Floor(EstimateFees * 1.15 * 100) / 100
 
         Dim need As Decimal = 0
-        If available - fees < SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishMin Then
-            If fees >= SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishAmount Then
+        If available - fees < Customer.feeReplenishMin Then
+            If fees >= Customer.feeReplenishAmount Then
                 need = fees
             Else
-                need = SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishAmount
+                need = Customer.feeReplenishAmount
             End If
         End If
 
-        If need = 0 Then
+        If need <= Customer.feeReplenishAmount Then
             output.Add("result", "success")
-        ElseIf need + transactionAmount >= SessionBasket.AvailableFunds() Then
+        ElseIf need + TransactionAmount >= SessionBasket.AvailableFunds() Then
             output.Add("result", "fail")
         Else
             output.Add("result", "confirm")

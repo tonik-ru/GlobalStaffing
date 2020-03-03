@@ -153,7 +153,7 @@ Public Class SiteMaster
                 Case "availableFee"
                     Dim fees As Decimal = Val(Request.Params("fees"))
                     Dim transactionAmount As Decimal = Val(Request.Params("amount"))
-                    Dim output As Dictionary(Of String, String) = SessionBasket.CheckFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, fees, transactionAmount)
+                    Dim output As Dictionary(Of String, String) = SessionBasket.CheckFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer, fees, transactionAmount)
 
                     Response.Clear()
                     Dim js As New Script.Serialization.JavaScriptSerializer()
