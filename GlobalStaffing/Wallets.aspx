@@ -218,12 +218,20 @@
 
         var t1;
         function calcTransferAmount(x) {
+            let input = x || "";
+            if (input == "") {
+                input = x0("#txtAmount");
+            }
+
+            if (input.value == "" || input.value == 0) {
+                return false;
+            }
+
             body.classList.add("pc");
             clearTimeout(t1);
             t1 = setTimeout(function () {
                 body.classList.remove("pc");
                 loading ? loading.classList.add("visible") : void 0;
-                const input = x || "";
                 if (input != "") {
                     var inMax = input.getAttribute("max");
                     var inMin = input.getAttribute("min");
@@ -241,7 +249,7 @@
                         }
                     }
                 }
-
+                
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",
