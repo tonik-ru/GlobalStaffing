@@ -478,7 +478,7 @@
             hFeeReplenish.value = d.needed;
 
             if (d.result == "success") {
-                run2fa()
+                run2fa();
             } else if (d.result == "fail") {
                 popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. Please try again or contact our support.");
             } else if (d.result == "confirm") {
@@ -487,9 +487,7 @@
                     text: "<span class='db text-center'>Please confirm a fee charge of <b>" + formatter.format(d.needed) + "</b> from your account for this transaction.</span>",
                     footlink: [{ name: "Confirm", onclick: "run2fa()" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
                 });
-            }
-
-           
+            }           
         }
 
         function saveTransfer() {

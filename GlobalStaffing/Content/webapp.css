@@ -418,8 +418,8 @@ body.altStyle form { min-height:100vh; height:100vh;}
 .OverlayBoxWrapper.gridEdit .form-group.row .btn { white-space: nowrap; }
 
 .OverlayBoxWrapper .popupError { display:block; max-width:100%; width:100%; overflow:auto;}
-.OverlayBoxWrapper .popupError .alert, .s2fa_box .popupError .alert { padding: 20px; }
-.OverlayBoxWrapper .errorBoxLine, .s2fa_box .errorBoxLine { overflow: auto; font-size: 13px; width: 100%; max-width: 100%; max-height: 200px; -webkit-overflow-scrolling: touch; }
+.OverlayBoxWrapper .popupError .alert, .s2fa_box .popupError .alert { padding: 20px; zoom:0.85; border-bottom-left-radius:0; border-bottom-right-radius:0; margin:0 0 5px 0; text-align:left !important; }
+.OverlayBoxWrapper .errorBoxLine, .s2fa_box .errorBoxLine { overflow: auto; font-size: 13px; width: 100%; max-width: 100%; max-height: 120px; -webkit-overflow-scrolling: touch; }
 .OverlayBoxWrapper .popupError > span { display: block; font-size: 12px; color: #7d0000; }
 
 .OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary { white-space: nowrap; font-size: 13px; height: 36px; line-height:21px; background: #57688e; border-color: #57688e; }
