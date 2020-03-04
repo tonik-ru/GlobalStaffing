@@ -191,6 +191,7 @@ Public Class GiftCards
                     <input type='hidden' id='hFee' name='hFee' />
                     <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />
                     <input type='hidden' id='hTransactionAmount' name='hTransactionAmount' value='' />
+                    <input type='hidden' id='hCard' name='hCard' value='" & card.name & "' />
                 </div>
 
                 <div class='form-group row mb-1'>
