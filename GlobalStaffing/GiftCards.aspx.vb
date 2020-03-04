@@ -389,11 +389,7 @@ Public Class GiftCards
         SalesInvoice.ExchangeFee = Request.Params("hExchangeFee")
         SalesInvoice.NetworkFee = Request.Params("hNetworkFee")
         newItem = New InvoiceItem
-        If Request.Params("txtPublic") = "" Then
-            newItem.Item = Profile("name")
-        Else
-            newItem.Item = Request.Params("txtPublic")
-        End If
+        newItem.Item = Profile("name")
         newItem.Price = Request.Params("txtAmount")
         newItem.Qty = 1
         newItem.Description = ""

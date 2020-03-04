@@ -554,11 +554,13 @@ Public Class Wallets
         html.Append("            <div Class='wallet-content'>")
         Select Case W.Type
             Case eAccountType.IncomeWallet, eAccountType.StorageWallet
-                Dim avFeeInfo As String = "<a href='javascript:void(0)' onclick=""popIt('message', 'info', 550, 'Available Fee Funds', 'Lorem ipsum, or lipsum as it is sometimes known, is dummy text used in laying out print, graphic or web designs. The passage is attributed to an unknown typesetter in the 15th century who is thought to have scrambled parts of Ciceros De Finibus Bonorum et Malorum for use in a type specimen book.')""><svg class='icon-help svg-16 p-r'><use xlink:href='/content/icons/icons.svg#icon-help'></use></svg></a>"
                 html.Append("<div class='w_c_bl'>")
-                html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span>" & coin & "<span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
-                html.Append("                <div Class='w_cline fl cb avFeeFnd'><span class='w_c_blncSml fl cl w_c_curr'><span class='dsh_coin' title='Banana Coin'><img src='/Content/icons/crypto/bnana.svg'></span>50</span><a href='#' class='btn btn-xxxs btn-default wire round fr cr p-r avFeeFndCrg'>Charge</a><span class='fl cb w_c_blnc muted'>Available Fee Funds " & avFeeInfo & "</span></div>")
-                html.Append("<a href='#' onclick='prepareReplenishSettings(this)'>Settings</a>")
+                html.Append("   <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span>" & coin & "<span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
+                If W.Type = eAccountType.IncomeWallet Then
+                    html.Append("<div Class='w_cline fl cb avFeeFnd'>
+                                    <a href='#' onclick='prepareReplenishSettings(this)'>Fee Account</a>
+                                </div>")
+                End If
                 html.Append("</div>")
                 html.Append("<div class='w_c_br'>")
                 html.Append("                <div Class='w_cline'>     <a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "', '<small>" & W.TypeName & " Account</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" data-wa='" & W.Address & "' data-tooltip='Show Account Address' class='dashShowAddrbtn'><img src='/Content/icons/app/qr.svg' /></a>        </div>")
@@ -940,16 +942,20 @@ Public Class Wallets
             html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
         End If
 
-        html.Append("<svg class='icon-credit-card mSleek_appIcon' style='fill:#214ee2;'><use xlink:href='/content/icons/icons.svg#icon-credit-card'></use></svg>")
-        html.Append("<h2 class='mSleek_title'>Fee Replenishment Settings</h2>")
-        html.Append("<span class='transferFunds_lbl'>When Amount drops below</span>")
-        html.Append("<div class='mod_input_w_dd AlignCenter fancy match_context_dd'>
-                    <input type ='number' name='txtAmount' id='txtAmount' class='form-control text-center req' min='10' step='0.01' style='padding-left:1px; padding-right:60px;' placeholder='Amount' onkeyup='calcTransferAmount(this)'>
-                   </div>")
-        html.Append("<span class='transferFunds_lbl'>Automatically Replinish with</span>")
-        html.Append("<div class='mod_input_w_dd AlignCenter fancy match_context_dd'>
-                    <input type ='number' name='txtAmount' id='txtAmount' class='form-control text-center req' min='10' step='0.01' style='padding-left:1px; padding-right:60px;' placeholder='Amount' onkeyup='calcTransferAmount(this)'>
-                   </div>")
+        html.Append("<svg class='icon-credit-card mSleek_appIcon' style='fill:#214ee2;'><use xlink:href='/content/icons/icons.svg#icon-credit-card'></use></svg>
+            <h2 Class='mSleek_title'>Fee Replenishment Settings</h2>
+            <div>In order to not to delay settlement of transactions, system needs to have available funds in this account, otherwise your transaction may be delayed or rejected.</div>
+            <span Class='transferFunds_lbl'>Current Balance: " & FormatCurrency(SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Value) & "
+            <a href='#' class='btn btn-xxxs btn-default wire round fr cr p-r avFeeFndCrg'>Fund Account</a>
+            </span>
+            <span Class='transferFunds_lbl'>When Amount drops below</span>
+            <div Class='mod_input_w_dd AlignCenter fancy match_context_dd'>
+                <input type ='number' name='feeReplenishMin' id='feeReplenishMin' value='" & SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishMin & "' class='form-control text-center req' min='10' step='0.01' style='padding-left:1px; padding-right:60px;' placeholder='Amount'>
+            </div>
+            <span class='transferFunds_lbl'>Automatically Replinish with</span>
+            <div Class='mod_input_w_dd AlignCenter fancy match_context_dd'>
+                <input type ='number' name='feeReplenishAmount' id='feeReplenishAmount' value='" & SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishAmount & "' class='form-control text-center req' min='10' step='0.01' style='padding-left:1px; padding-right:60px;' placeholder='Amount' />
+            </div>")
 
         Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>"
     End Function

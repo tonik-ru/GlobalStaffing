@@ -223,6 +223,8 @@ Public Class Crypto
         ret.LockedAmount = status.LockedAmount
         ret.ProcessedAmount = status.ProcessedAmount
         ret.outTxID = status.WalletTxId
+        ret.PurchasedGiftCard = status.PurchasedGiftCard
+
         If status.Withdrawals?.Count > 0 Then
             ret.Withdrawals = New List(Of ExchangeTaskResult.WithdrawalInfo)
             For Each W In status.Withdrawals
