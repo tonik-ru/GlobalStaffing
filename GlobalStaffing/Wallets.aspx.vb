@@ -834,7 +834,7 @@ Public Class Wallets
             dd &= "<a href='#' class='gs_cm_item' value='" & Coin.Key & "' onclick='calcTransferAmount()'>" & Coin.Key & "</a>"
         Next
         dd = "<div class='gsContextMenu transAssetsMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
-                <span>USDC</span>
+                <span>" & If(fromCurrency <> "", fromCurrency, "USDC") & "</span>
                 <div class='gs_cmw animated fadeIn animated-fast transAssetsOpt'>
                     <span class='gs_cm_title'>Select an Asset</span>" & dd & "
                 </div>

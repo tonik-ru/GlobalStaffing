@@ -147,12 +147,12 @@ Public Class Transfer
             desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = ProfileRow("type")).Value
         End If
 
-        Dim dd As String =""
-        For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
+        Dim dd As String = ""
+        For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins.Where(Function(x) x.Key = ProfileRow("toCoinCode"))
             dd &= "<a href='#' class='gs_cm_item' value='" & Coin.Key & "' onclick='estimateTotal()'>" & Coin.Key & "</a>"
         Next
         dd = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
-                <span>USDC</span>
+                <span>" & ProfileRow("toCoinCode") & "</span>
                 <div class='gs_cmw animated fadeIn animated-fast'>
                     <span class='gs_cm_title'>Select an Asset</span>" & dd & "
                 </div>
@@ -692,6 +692,7 @@ Public Class Transfer
         Dim profileRow As DataRow = SessionBasket.Profiles.Select("id = " & Request.Params("hProfileID"))(0)
         Dim Profile As DestinationProfile = New DestinationProfile(profileRow)
         Dim toAddress As String = ""
+        Dim toCoinCode As String = Request.Params("cboCurrency")
         Dim amount As Decimal = Val(Request.Params("txtAmount"))
 
         If profileRow("destinationWallet").ToString = "" AndAlso Request.Params("txtToAddress") = "" Then
@@ -700,14 +701,14 @@ Public Class Transfer
             toAddress = Profile.toAddress
         Else
             toAddress = Request.Params("txtToAddress")
-            If toAddress <> "123" AndAlso Profile.Type <> eDestinationProfileType.BitPay AndAlso Common.isValidCoinAddress(Profile.toCoinCode, toAddress) = False Then
+            If toAddress <> "123" AndAlso Profile.Type <> eDestinationProfileType.BitPay AndAlso Common.isValidCoinAddress(toCoinCode, toAddress) = False Then
                 errors.Add(New DataItem With {.ID = FindKey("txtToAddress"), .Value = "Destination Wallet is not valid"})
             End If
         End If
 
         Dim usdcAmount As Decimal = amount
-        If Request.Params("cboCurrency") <> "USDC" Then
-            usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(Request.Params("cboCurrency"), "USDC", amount)).GetAwaiter.GetResult())
+        If toCoinCode <> "USDC" Then
+            usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(toCoinCode, "USDC", amount)).GetAwaiter.GetResult())
         End If
 
         If usdcAmount = 0 Then
@@ -729,8 +730,8 @@ Public Class Transfer
             params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
             params.Add(New SqlParameter("@toWallet", toAddress))
             params.Add(New SqlParameter("@fromCoinCode", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode))
-            params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
-            If Request.Params("cboCurrency") = "USDC" Then
+            params.Add(New SqlParameter("@toCoinCode", toCoinCode))
+            If toCoinCode = "USDC" Then
                 params.Add(New SqlParameter("@fromAmountFiat", amount))
             Else
                 params.Add(New SqlParameter("@fromAmountFiat", usdcAmount))
@@ -874,6 +875,9 @@ Public Class Transfer
             If T.DestinationWallet = "123" Then
                 T.DestinationWallet = ""
             End If
+
+            Dim toCoinCode As String = Profile("toCoinCode").ToString
+
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", 0))
             params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
@@ -883,7 +887,7 @@ Public Class Transfer
             params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
             params.Add(New SqlParameter("@toWallet", T.DestinationWallet))
             params.Add(New SqlParameter("@fromCoinCode", T.FromCoinCode))
-            params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))
+            params.Add(New SqlParameter("@toCoinCode", toCoinCode))
             params.Add(New SqlParameter("@fromAmountFiat", T.Amount))
             params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
             params.Add(New SqlParameter("@confirmStatus", 1))
