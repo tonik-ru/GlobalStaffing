@@ -242,17 +242,13 @@ Public Class GiftCards
     End Function
 
     Private Function GetProfile() As DataRow
-        If Request.Params("hcard") = "" AndAlso Request.Params("cboProfile") = "" Then
+        If Request.Params("hcard") = "" Then
             Throw New Exception("Card is not defined")
         End If
 
         Dim rows As DataRow()
         Dim defaultProfile As String = "Gift Card " & Request.Params("hcard")
-        If Request.Params("cboProfile") <> "" Then
-            rows = SessionBasket.Profiles.Select("id=" & Request.Params("cboProfile"))
-        Else
-            rows = SessionBasket.Profiles.Select("name='" & defaultProfile & "'")
-        End If
+        rows = SessionBasket.Profiles.Select("name='" & defaultProfile & "'")
 
         If rows.Count > 0 Then
             Return rows(0)
