@@ -179,6 +179,8 @@ Public Class PendingTransactionHandler
     End Function
 
     Private Async Function ProcessStep1(T As Transaction) As Task
+        'starting of transaction through reserves
+
         Dim pList As New List(Of SqlParameter)
         Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
         Dim fromCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
@@ -660,6 +662,8 @@ Public Class PendingTransactionHandler
     End Function
 
     Private Async Function ProcessStep4(T As Transaction) As Task
+        'check wallet/wallet completion
+
         Dim resetCache As Boolean = False
         Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
@@ -1059,6 +1063,8 @@ Public Class PendingTransactionHandler
     End Function
 
     Private Async Function ProcessStep5(T As Transaction) As Task
+        'intermidiate ready.  start collecting reserves
+
         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
         Dim pList As New List(Of SqlParameter)
         Dim newConfirmStatus As eTransactionStatus = Await Crypto.GetTransactionStatusAsync(T.txID, coin).ConfigureAwait(False)
@@ -1158,8 +1164,12 @@ Public Class PendingTransactionHandler
                         If String.IsNullOrEmpty(ip.entryWallet) Then
                             Await CreateWallet(ip, T.toCoinCode)
                         End If
+                        Await ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, 0, T.toCoinCode).ConfigureAwait(False)
+
                         Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
                         For Each W In wallets
+                            Await ReplenishGasIfNeeded(IntermediateReplenishment, W.address, FiatCode, 0, toCoin.CoinCode).ConfigureAwait(False)
+
                             Dim amnt As Decimal
                             If W.Balance <= reserveAmount Then
                                 amnt = W.Balance
@@ -1175,7 +1185,7 @@ Public Class PendingTransactionHandler
                             rt.customerID = CustomerID
                             rt.parentTransactionID = T.id
                             rt.fromWallet = W.address
-                            rt.toWallet = info.ip.entryWallet
+                            rt.toWallet = ip.entryWallet
                             rt.coinCode = T.toCoinCode
                             rt.amount = amnt
                             rt.txID = te.TxID
@@ -1612,6 +1622,8 @@ Public Class PendingTransactionHandler
     End Function
 
     Private Async Function ProcessStep6(T As Transaction) As Task
+        'collect all reserves. need to send to exchange
+
         Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Step6
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -1630,7 +1642,7 @@ Public Class PendingTransactionHandler
             If rt.confirmStatus = eTransactionStatus.Complete Then
                 Dim details = Await Crypto.GetTransactionDetailsAsync(rt.txID, coin).ConfigureAwait(False)
                 Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
-                    Dim typeID As Integer = 1 'TODO check with Nick if we need to change type for this transaction fee
+                Dim typeID As Integer = 1 'TODO check with Nick if we need to change type for this transaction fee
                 Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, typeID, rt.txID, 0).ConfigureAwait(False)
             End If
         Next
@@ -1708,7 +1720,7 @@ Public Class PendingTransactionHandler
                         .amount = T.reserveAmount,
                         .coin = toCoin,
                         .privateKey = ip.privateKey,
-                        .Tag = "reserve " & ip.ID.ToString 
+                        .Tag = "reserve " & ip.ID.ToString
                         }
                     reserveWallets.Add(wa)
                 End If
@@ -1745,6 +1757,8 @@ Public Class PendingTransactionHandler
     End Function
 
     Private Async Function ProcessStep7(T As Transaction) As Task
+        'waiting for results from exhchange
+
         If T.confirmDate.AddMinutes(1) < Now Then
             Dim errText As String = Nothing
             Dim resetCache = False
@@ -1820,7 +1834,7 @@ Public Class PendingTransactionHandler
                         pList.Clear()
                         resetCache = True
                     End If
-                ElseIf result.status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
+                ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
                     newConfirmStatus = eTransactionStatus.Complete
                     pList.Add(New SqlParameter("@toAmount", result.ExchangeAmount))
                     T.toAmount = result.ExchangeAmount

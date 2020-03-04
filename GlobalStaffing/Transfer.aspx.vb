@@ -730,7 +730,7 @@ Public Class Transfer
             params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
             params.Add(New SqlParameter("@toWallet", toAddress))
             params.Add(New SqlParameter("@fromCoinCode", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode))
-            params.Add(New SqlParameter("@toCoinCode", toCoinCode))
+            params.Add(New SqlParameter("@toCoinCode", profileRow("toCoinCode").ToString))
             If toCoinCode = "USDC" Then
                 params.Add(New SqlParameter("@fromAmountFiat", amount))
             Else
