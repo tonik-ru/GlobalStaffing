@@ -732,6 +732,15 @@ Public Class Wallets
                 fromCoin = WalletFrom.CoinCode
             End If
 
+            Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Request.Params("cboCurrency")).Value
+            Dim CoinCurrency = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+            Dim usdcAmount As Decimal
+            If CoinCurrency.CoinCode = "USDC" Then
+                usdcAmount = Val(Request.Params("txtAmount"))
+            Else
+                usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", Request.Params("txtAmount"))).GetAwaiter.GetResult())
+            End If
+
             Dim Profile As DataRow = SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0)
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", 0))
@@ -871,13 +880,13 @@ Public Class Wallets
             Dim CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
 
             coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Request.Params("cboCurrency")).Value
-            Dim CoinCurrency = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = Request.Params("cboCurrency"), .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+            Dim CoinCurrency = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
 
             Dim usdcAmount As Decimal
-            If Request.Params("cboCurrency") = "USDC" Then
+            If CoinCurrency.CoinCode = "USDC" Then
                 usdcAmount = Val(Request.Params("txtAmount"))
             Else
-                usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(Request.Params("cboCurrency"), "USDC", Request.Params("txtAmount"))).GetAwaiter.GetResult())
+                usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", Request.Params("txtAmount"))).GetAwaiter.GetResult())
             End If
 
             Dim fees As Decimal = SessionBasket.GetTransferFee(
