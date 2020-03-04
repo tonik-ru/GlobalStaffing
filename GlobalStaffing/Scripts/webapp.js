@@ -1665,6 +1665,14 @@ function showAddressQR(address, displayname) {
 
 function feeValidate(a) {
     head.ready(["jquery"], function () {
+        formEdit = "";
+        if ($(document.forms).length > 1) {
+            if ($(document.forms['frmEdit']).length > 0) {
+                formEdit = $(document.forms['frmEdit']).serialize();
+            } else {
+                formEdit = $(document.forms[1]).serialize();
+            }
+        }
         const d = JSON.parse(a) || "";
         const btn = $("*[onclick^='show2fa']:visible")[0];
         const hFeeReplenish = document.getElementById("hFeeReplenish");
@@ -1679,9 +1687,9 @@ function feeValidate(a) {
             popIt("form", "single", 400, "Fee Charge Confirmation", {
                 icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
                 text: "<span class='db text-center'>Please confirm a fee charge of <b>" + formatter.format(d.needed) + "</b> from your account for this transaction.</span>",
-                footlink: [{ name: "Confirm", onclick: "show2fa(\"popItPassObject\")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                footlink: [{ name: "Confirm", onclick: "show2fa(\"popItPassObject\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }],
                 passObject: btn.dataset
-            });
+            }, "", true);
         }
 
     });
@@ -1851,6 +1859,8 @@ var show2faPopup = {
         head.ready(["jquery"], function () {
             set2fa = $.extend({
                 type: null,
+                content: "",
+                customclass: "",
                 script: null,
                 hash: '',
                 data: null,
@@ -1872,35 +1882,41 @@ var show2faPopup = {
                 var text = "<h2>Two-Factor Authentication</h2><p>Please enter your token key.</p>";
                 var form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Token...' value='' autocomplete='off'/>";
 
+                $(".s2fa_bg").remove();
+                $(".s2fa_box").remove();
+
                 /* hide overlaybox */
                 $(".OverlayBoxBG").addClass("d-none");
                 $(".OverlayBoxWrapper").addClass("d-none");
 
-                if (type == "password") {
-                    text = "<h2>Password Required</h2><p>Please enter your password.</p>";
-                    form = "<input type='password' id='txtPass' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Password' value='' autocomplete='off'/>";
-                } else if (type == "pin") {
-                    text = "<h2>Pin Required</h2><p>Please enter your PIN code.</p>";
-                    form = "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Pin Code' value='' autocomplete='off'/>";
-                } else if (type == "2fa-pin") {
-                    text = "<h2>Authentication Needed</h2><p>Please enter your two-Factor authentication token and your PIN code.</p>";
-                    form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
-                        "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Pin Code' value='' autocomplete='off'/>";
+                if (set2fa.content == "") {
+                    if (type == "password") {
+                        text = "<h2>Password Required</h2><p>Please enter your password.</p>";
+                        form = "<input type='password' id='txtPass' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Password' value='' autocomplete='off'/>";
+                    } else if (type == "pin") {
+                        text = "<h2>Pin Required</h2><p>Please enter your PIN code.</p>";
+                        form = "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Pin Code' value='' autocomplete='off'/>";
+                    } else if (type == "2fa-pin") {
+                        text = "<h2>Authentication Needed</h2><p>Please enter your two-Factor authentication token and your PIN code.</p>";
+                        form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
+                            "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Pin Code' value='' autocomplete='off'/>";
+                    }
+                    content = "<div class='s2fa_content text-center'>" +
+                        "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
+                        "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />" +
+                        text +
+                        "<form name='frm2fa' id='frm2fa' autocomplete='new-password'>" +
+                        form +
+                        "</form>" +
+                        "</div>" +
+                        "<div class='s2fa_foot'> <a href='javascript:void(0)' onclick='close2fa(true)' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
+                } else {
+                    content = set2fa.content;
                 }
-
-                content = "<div class='s2fa_content text-center'>" +
-                    "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
-                    "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />" +
-                    text +
-                    "<form name='frm2fa' id='frm2fa' autocomplete='new-password'>" +
-                    form +
-                    "</form>" +
-                    "</div>" +
-                    "<div class='s2fa_foot'> <a href='javascript:void(0)' onclick='close2fa(true)' class='btn btn-primary'>Confirm</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
 
 
                 var ob = "<div class='s2fa_bg'></div>";
-                var obc = "<div class='s2fa_box'>" +
+                var obc = "<div class='s2fa_box " + set2fa.customclass +"'>" +
                     "<div class='s2fa_boxinr'>" +
                     content +
                     "</div>";
@@ -1997,8 +2013,10 @@ function set2faSuccess(type, script, hash) {
 }
 
 function close2fa(run) {
+    let r = false;
+    if (run == true) { r = true; }
     if ($.isFunction(set2fa.onClose)) {
-        set2fa.onClose.call(this, run);
+        set2fa.onClose.call(this, r);
     }
     $('body, html').removeClass('hideScrollBar');
     $(window).unbind("resize.s2faResizing");
@@ -2133,10 +2151,14 @@ function showLoading() {
     loading ? loading.classList.add("visible") : void 0;
 }
 
-function popIt(type, style, size, title, content, extra) {
+function popIt(type, style, size, title, content, extra, inner) {
     var editModCls = "";
     var cc = "";
     var target = "";
+    let innerPop = false;
+    if (inner == true) {
+        innerPop = true;
+    }
 
     var modal = false;
     if (type != "message") {
@@ -2249,26 +2271,33 @@ function popIt(type, style, size, title, content, extra) {
     }
     var output = "<div class='editModuleBody " + editModCls +"'><div id='popupProfileEditError' class='popupError' style='display:none'></div>" + icon + pTitle + pMes + "</div><div class='editModuleFooter widget'> "+ pFoot +"</div>"; 
 
-
-    overlayBox.setup({
-        content: output,
-        width: pSize,
-        customclass: "editModule popIt text-center " + cc,
-        modal: modal,
-        mobileSleek: true,
-        onClose: function () {
-            if (extra && typeof extra == "object") {
-                const onclose = extra.onclose || "";
-                if (onclose != "") {
-                    var f = new Function(onclose);
-                    if (typeof f == "function") {
-                        f.apply(this, []);
+    if (!innerPop) {
+        overlayBox.setup({
+            content: output,
+            width: pSize,
+            customclass: "editModule popIt text-center " + cc,
+            modal: modal,
+            mobileSleek: true,
+            onClose: function () {
+                if (extra && typeof extra == "object") {
+                    const onclose = extra.onclose || "";
+                    if (onclose != "") {
+                        var f = new Function(onclose);
+                        if (typeof f == "function") {
+                            f.apply(this, []);
+                        }
                     }
                 }
+                delete popItPassObject;
             }
-            delete popItPassObject;
-        }
-    });
+        });
+    } else {
+        show2faPopup.setup({
+            content: output,
+            customclass: "editModule popIt text-center " + cc,
+            width: pSize
+        });
+    }
 }
 
 

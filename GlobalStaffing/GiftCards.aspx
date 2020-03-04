@@ -177,10 +177,12 @@
             head.ready(["jquery"], function () {
                 loading ? loading.classList.add("visible") : void 0;
 
+                let hCard = x0("#hCard").value;
+
                 $.ajax({
                     type: "POST",
                     url: window.location.pathname + "?action=getFees",
-                    data: "txtAmount=" + input.value,
+                    data: "txtAmount=" + input.value + "&hCard=" + hCard,
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         let d = JSON.parse(data);
