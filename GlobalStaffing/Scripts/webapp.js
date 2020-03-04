@@ -1665,14 +1665,6 @@ function showAddressQR(address, displayname) {
 
 function feeValidate(a) {
     head.ready(["jquery"], function () {
-        formEdit = "";
-        if ($(document.forms).length > 1) {
-            if ($(document.forms['frmEdit']).length > 0) {
-                formEdit = $(document.forms['frmEdit']).serialize();
-            } else {
-                formEdit = $(document.forms[1]).serialize();
-            }
-        }
         const d = JSON.parse(a) || "";
         const btn = $("*[onclick^='show2fa']:visible")[0];
         const hFeeReplenish = document.getElementById("hFeeReplenish");
