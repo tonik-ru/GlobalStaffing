@@ -462,6 +462,36 @@
             saveTransfer();
         }
 
+        function run2fa() {
+            var hash = Date.now() + Math.random();
+            show2faPopup.setup({
+                type: "<%=securityType%>",
+                    script: "initiateTransfer(~token~)",
+                    hash: hash.toString()
+                });
+        }
+
+        function invoiceFeeValidate(a) {
+
+            const d = JSON.parse(a) || "";
+            const hFeeReplenish = document.getElementById("hFeeReplenish");
+            hFeeReplenish.value = d.needed;
+
+            if (d.result == "success") {
+                run2fa()
+            } else if (d.result == "fail") {
+                popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. Please try again or contact our support.");
+            } else if (d.result == "confirm") {
+                popIt("form", "single", 400, "Fee Charge Confirmation", {
+                    icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
+                    text: "<span class='db text-center'>Please confirm a fee charge of <b>" + formatter.format(d.needed) + "</b> from your account for this transaction.</span>",
+                    footlink: [{ name: "Confirm", onclick: "run2fa()" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                });
+            }
+
+           
+        }
+
         function saveTransfer() {
             if (document.getElementById("hWalletAddress").value == '') {
                 getWalletAddress();
@@ -481,12 +511,14 @@
                             el.classList.remove("error");
                         });
 
-                        var hash = Date.now() + Math.random();
-                        show2faPopup.setup({
-                            type: "<%=securityType%>",
-                            script: "initiateTransfer(~token~)",
-                            hash: hash.toString()
+                        const fee = document.getElementById("hFee").value || "";
+                        const amount = document.getElementById("hTransactionAmount").value || "";
+                        executePost({
+                            send: [{ action: "availableFee" }],
+                            data: "fees=" + fee + "&amount=" + amount,
+                            success: [{ "invoiceFeeValidate": "data" }]
                         });
+                        
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;

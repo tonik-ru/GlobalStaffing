@@ -1082,9 +1082,12 @@ function enterTotalAmount(x) {
                         data: "txtAmount=" + x.value + "&cboCurrency=" + coin + "&hProfileID=" + profile,
                         success: function (data) {
                             let d = JSON.parse(data);
+                            console.log(d)
                             let comp = d.eta;
                             c.innerHTML = comp;
-                            x0(".trEstimateTotal").innerHTML = "Estimated Fee: " + d.fees;
+                            x0("#hFee").value = d.fees;
+                            x0("#hTransactionAmount").value = d.amount;
+                            x0("#trEstimateTotal").innerHTML = "Estimated Fee: <b>" + formatter.format(d.fees) + "</b>";
                         },
                         error: function (data) {
                             c.innerHTML = "Can't Calculate";
