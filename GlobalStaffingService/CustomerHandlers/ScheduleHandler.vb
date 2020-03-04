@@ -63,7 +63,7 @@ Public Class ScheduleHandler
                         Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                         Dim txID As Integer = dt.Rows(0)("id")
 
-                        Threading.Thread.Sleep(30000) 'make sure transactions will not have exact the same date if there are more than one schedule waiting to be executed
+                        Await Task.Delay(30000).ConfigureAwait(False) 'make sure transactions will not have exact the same date if there are more than one schedule waiting to be executed
 
 
                         'Dim bal = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, coin)

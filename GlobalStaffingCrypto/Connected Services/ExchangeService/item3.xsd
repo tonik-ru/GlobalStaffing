@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xs:schema xmlns:ser="http://schemas.microsoft.com/2003/10/Serialization/" xmlns:tns="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" xmlns:xs="http://www.w3.org/2001/XMLSchema">
-  <xs:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+  <xs:import schemaLocation="https://144.168.49.225:23605/TokensExchangeService/?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
   <xs:complexType name="CreateExchangeTaskRequest">
     <xs:sequence>
       <xs:element minOccurs="0" name="Addresses" nillable="true" type="tns:ArrayOfAddressInfo" />
@@ -314,6 +314,7 @@
       <xs:element minOccurs="0" name="DonePercent" type="xs:double" />
       <xs:element minOccurs="0" name="EstimatedFinishDate" type="xs:dateTime" />
       <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
+      <xs:element minOccurs="0" name="Fees" nillable="true" type="tns:ArrayOfFee" />
       <xs:element minOccurs="0" name="LastError" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="LeftAmount" type="xs:decimal" />
       <xs:element minOccurs="0" name="LockedAmount" type="xs:decimal" />
@@ -330,6 +331,59 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="ExchangeTaskStatus" nillable="true" type="tns:ExchangeTaskStatus" />
+  <xs:complexType name="ArrayOfFee">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="Fee" nillable="true" type="tns:Fee" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfFee" nillable="true" type="tns:ArrayOfFee" />
+  <xs:complexType name="Fee">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="AmountUSD" type="xs:decimal" />
+      <xs:element minOccurs="0" name="FeeType" type="tns:FeeType" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="Fee" nillable="true" type="tns:Fee" />
+  <xs:simpleType name="FeeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Network">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">1</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="Conversion">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">2</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="Withdrawal">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">3</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="ReplenishmentWithdrawal">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">4</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="Change">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">5</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="FeeType" nillable="true" type="tns:FeeType" />
   <xs:simpleType name="ResumeWaitFor">
     <xs:restriction base="xs:string">
       <xs:enumeration value="None" />
@@ -340,17 +394,26 @@
   <xs:simpleType name="ExchangeTaskState">
     <xs:restriction base="xs:string">
       <xs:enumeration value="New" />
-      <xs:enumeration value="DirectNew">
-        <xs:annotation>
-          <xs:appinfo>
-            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">2</EnumerationValue>
-          </xs:appinfo>
-        </xs:annotation>
-      </xs:enumeration>
+      <xs:enumeration value="NewV2" />
+      <xs:enumeration value="NewDirect" />
       <xs:enumeration value="AwaitingChildTasks">
         <xs:annotation>
           <xs:appinfo>
             <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">5</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="AwaitingClientWalletTask">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">7</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="ReadyForReplenishment">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">8</EnumerationValue>
           </xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
@@ -452,7 +515,14 @@
           </xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
-      <xs:enumeration value="Complete">
+      <xs:enumeration value="AwaitingFees">
+        <xs:annotation>
+          <xs:appinfo>
+            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">80</EnumerationValue>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="Completed">
         <xs:annotation>
           <xs:appinfo>
             <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">90</EnumerationValue>
@@ -737,59 +807,6 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="EstimateTransferResponse" nillable="true" type="tns:EstimateTransferResponse" />
-  <xs:complexType name="ArrayOfFee">
-    <xs:sequence>
-      <xs:element minOccurs="0" maxOccurs="unbounded" name="Fee" nillable="true" type="tns:Fee" />
-    </xs:sequence>
-  </xs:complexType>
-  <xs:element name="ArrayOfFee" nillable="true" type="tns:ArrayOfFee" />
-  <xs:complexType name="Fee">
-    <xs:sequence>
-      <xs:element minOccurs="0" name="AmountUSD" type="xs:decimal" />
-      <xs:element minOccurs="0" name="FeeType" type="tns:FeeType" />
-    </xs:sequence>
-  </xs:complexType>
-  <xs:element name="Fee" nillable="true" type="tns:Fee" />
-  <xs:simpleType name="FeeType">
-    <xs:restriction base="xs:string">
-      <xs:enumeration value="Network">
-        <xs:annotation>
-          <xs:appinfo>
-            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">1</EnumerationValue>
-          </xs:appinfo>
-        </xs:annotation>
-      </xs:enumeration>
-      <xs:enumeration value="Conversion">
-        <xs:annotation>
-          <xs:appinfo>
-            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">2</EnumerationValue>
-          </xs:appinfo>
-        </xs:annotation>
-      </xs:enumeration>
-      <xs:enumeration value="Withdrawal">
-        <xs:annotation>
-          <xs:appinfo>
-            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">3</EnumerationValue>
-          </xs:appinfo>
-        </xs:annotation>
-      </xs:enumeration>
-      <xs:enumeration value="ReplenishmentWithdrawal">
-        <xs:annotation>
-          <xs:appinfo>
-            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">4</EnumerationValue>
-          </xs:appinfo>
-        </xs:annotation>
-      </xs:enumeration>
-      <xs:enumeration value="Change">
-        <xs:annotation>
-          <xs:appinfo>
-            <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">5</EnumerationValue>
-          </xs:appinfo>
-        </xs:annotation>
-      </xs:enumeration>
-    </xs:restriction>
-  </xs:simpleType>
-  <xs:element name="FeeType" nillable="true" type="tns:FeeType" />
   <xs:complexType name="LinkBitPayCardResponse">
     <xs:sequence>
       <xs:element minOccurs="0" name="RawData" nillable="true" type="xs:string" />

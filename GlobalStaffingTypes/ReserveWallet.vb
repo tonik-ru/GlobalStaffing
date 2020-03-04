@@ -1,0 +1,58 @@
+﻿Public Class ReserveWallet
+    Public Sub New()
+
+    End Sub
+
+    Public Sub New(R As DataRow)
+        ID = Common.ConvertInteger(R("id"))
+        coinCode = Common.ConvertString(R("coinCode")).Trim
+        reserveID = Common.ConvertInteger(R("reserveID"))
+        address = Common.ConvertString(R("address"))
+        privateKeyID = Common.ConvertString(R("privateKeyID"))
+        signerKeyID = Common.ConvertString(R("signerKeyID"))
+        LockedFor = 0
+    End Sub
+
+    Public Property ID As Integer
+    Public Property coinCode As String
+    Public Property address As String
+    Public Property privateKeyID As String
+    Public Property signerKeyID As String
+    Public Property reserveID As Integer
+    Public Property Balance As Decimal
+    Public Property LockedFor As Integer
+
+    Private Property _SignerKey As String
+    Public ReadOnly Property SignerKey As String
+        Get
+            If String.IsNullOrEmpty(_SignerKey) Then
+                Try
+                    _SignerKey = Common.GetVaultString(signerKeyID)
+                Catch ex As Security.Cryptography.CryptographicException
+                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                        Throw New Exception($"Wrong data in signerKeyID column of reserve wallet table for record with ID={ID.ToString()}")
+                    End If
+                    Throw New Exception("Unexpected error.", ex)
+                End Try
+            End If
+            Return _SignerKey
+        End Get
+    End Property
+
+    Private Property _PrivateKey As String
+    Public ReadOnly Property PrivateKey As String
+        Get
+            If String.IsNullOrEmpty(_PrivateKey) Then
+                Try
+                    _PrivateKey = Common.GetVaultString(privateKeyID)
+                Catch ex As Security.Cryptography.CryptographicException
+                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                        Throw New Exception($"Wrong data in privateKeyID column of reserve wallet table for record with ID={ID.ToString()}")
+                    End If
+                    Throw New Exception("Unexpected error.", ex)
+                End Try
+            End If
+            Return _PrivateKey
+        End Get
+    End Property
+End Class

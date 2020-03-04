@@ -81,6 +81,7 @@
     <Compile Include="DestinationProfile.vb" />
     <Compile Include="eAccountType.vb" />
     <Compile Include="eDestinationProfileType.vb" />
+    <Compile Include="eExchangeType.vb" />
     <Compile Include="eFeeType.vb" />
     <Compile Include="eInvestAccountType.vb" />
     <Compile Include="eInvestTransactionType.vb" />
@@ -89,6 +90,7 @@
     <Compile Include="eTransactionStatus.vb" />
     <Compile Include="eTransactionType.vb" />
     <Compile Include="eTransferSpeed.vb" />
+    <Compile Include="IntermediateInfo.vb" />
     <Compile Include="IntermediateProfile.vb" />
     <Compile Include="IntermediateTransaction.vb" />
     <Compile Include="InvestBalance.vb" />
@@ -113,6 +115,9 @@
     <Compile Include="NetworkTransaction.vb" />
     <Compile Include="PlaidAccount.vb" />
     <Compile Include="PlaidToken.vb" />
+    <Compile Include="ReservePool.vb" />
+    <Compile Include="ReserveTransaction.vb" />
+    <Compile Include="ReserveWallet.vb" />
     <Compile Include="Transaction.vb" />
   </ItemGroup>
   <ItemGroup>

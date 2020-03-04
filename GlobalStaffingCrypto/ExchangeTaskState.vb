@@ -7,6 +7,7 @@
     MoneySentFromWalletNetConfirmed = 25
     MoneyArrivedToExchange = 30
     ExchangeDone = 40
+    ReadyForWithdrawal = 45
     WitdrawnFromExchange = 50
     AwaitingConsolidation = 55
     AwaitingMoneyAtBankWithdrawalExchange = 57

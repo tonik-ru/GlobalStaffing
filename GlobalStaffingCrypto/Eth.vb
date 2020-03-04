@@ -133,7 +133,7 @@ Public Class Eth
                         .GasPrice = RecommendedGasPrice(gasSpeed)
                     }
                 End If
-                Return Await service.TransferRequestAsync(Func).ConfigureAwait(False)
+                Return Await service.TransferRequestAsync(func).ConfigureAwait(False)
             End If
         Catch ex As Exception
             If ex.Message.IndexOf("nonce too low") >= 0 AndAlso tryCount > 1 Then
@@ -456,5 +456,48 @@ Public Class Eth
         wallet.privateKey = key.GetPrivateKey()
         wallet.address = key.GetPublicAddress()
         Return wallet
+    End Function
+
+    Public Shared Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of TransactionDetails)
+        If coin.CoinCode.ToLower = "btc" Then Return Nothing
+        If String.IsNullOrEmpty(txID) Then Throw New ArgumentException("Empty txID", "txID")
+        Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+        'Dim T = Await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txID).ConfigureAwait(False)
+        Dim T = Await web3.Eth.Transactions.GetTransactionByHash().SendRequestAsync(txID).ConfigureAwait(False)
+
+        If T IsNot Nothing Then
+            Dim ret As New TransactionDetails
+            Dim tr = Await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txID).ConfigureAwait(False)
+            If T.Value.Value.IsZero Then
+                ret.ContractAddress = tr.Logs(0)("address").ToString
+                T.Value = New HexBigInteger(tr.Logs(0)("data").ToString)
+            End If
+            ret.coinCode = coin.CoinCode
+            ret.txID = T.TransactionHash
+            ret.gasLimit = T.Gas.Value
+            ret.gasUsed = tr.GasUsed.Value
+            ret.gasPrice = T.GasPrice.Value
+            ret.blockNum = T.BlockNumber.Value
+            ret.Nonce = T.Nonce.Value
+            ret.amount = T.Value.Value
+            ret.From = T.From
+            ret.To = T.To
+            If ret.blockNum > 0 Then
+                Dim blocks = Await web3.Eth.Blocks.GetBlockNumber().SendRequestAsync().ConfigureAwait(False)
+                ret.Confirmations = blocks.Value - T.BlockNumber.Value
+            Else
+                ret.Confirmations = -1
+            End If
+            If ret.Confirmations < 0 Then
+                ret.ConfirmStatus = 1
+            ElseIf ret.Confirmations < 6 Then
+                ret.ConfirmStatus = 4
+            Else
+                ret.ConfirmStatus = 2
+            End If
+
+            Return ret
+        End If
+        Return Nothing
     End Function
 End Class

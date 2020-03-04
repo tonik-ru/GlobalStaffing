@@ -1,5 +1,6 @@
 ﻿Imports System.Numerics
 Imports GlobalStaffingCrypto
+Imports GlobalStaffingCrypto.ExchangeService
 
 Public Class Crypto
     Public Shared Async Function GetTransactionHistoryAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, endDate As Date) As Task(Of List(Of TransferEvent))
@@ -135,7 +136,7 @@ Public Class Crypto
                 Dim acc As New ExchangeService.WalletAccount
                 acc.PrivateKey = W.privateKey
                 acc.Address = Eth.GetWalletAddress(W.privateKey)
-                acc.AddressTag = W.profileID.ToString()
+                acc.AddressTag = W.Tag
                 intermediateWallets.Add(acc)
             Next
             splitCount = intermediateWallets.Count
@@ -223,6 +224,7 @@ Public Class Crypto
         ret.LockedAmount = status.LockedAmount
         ret.ProcessedAmount = status.ProcessedAmount
         ret.outTxID = status.WalletTxId
+        ret.Fees = status.Fees
         ret.PurchasedGiftCard = status.PurchasedGiftCard
 
         If status.Withdrawals?.Count > 0 Then
@@ -263,49 +265,16 @@ Public Class Crypto
         End If
         ret.LastError = status.LastError
         ret.ResumeWaitFor = status.ResumeWaitFor
+        ret.State = status.State
         Select Case status.State
             Case ExchangeService.ExchangeTaskState.New
                 ret.Status = ExchangeTaskStatus.StatusNew
-                ret.State = ExchangeTaskState.New
-            Case ExchangeService.ExchangeTaskState.ReadyForWalletTransfer
-                ret.Status = ExchangeTaskStatus.StatusInProgress
-                ret.State = ExchangeTaskState.ReadyForWalletTransfer
-            Case ExchangeService.ExchangeTaskState.MoneySentFromWallet
-                ret.State = ExchangeTaskState.MoneySentFromWallet
-                ret.Status = ExchangeTaskStatus.StatusInProgress
-            Case ExchangeService.ExchangeTaskState.MoneySentFromWalletNetConfirmed
-                ret.State = ExchangeTaskState.MoneySentFromWalletNetConfirmed
-                ret.Status = ExchangeTaskStatus.StatusInProgress
-            Case ExchangeService.ExchangeTaskState.MoneyArrivedToExchange
-                ret.State = ExchangeTaskState.MoneyArrivedToExchange
-                ret.Status = ExchangeTaskStatus.StatusInProgress
-            Case ExchangeService.ExchangeTaskState.ExchangeDone
-                ret.State = ExchangeTaskState.ExchangeDone
-                ret.Status = ExchangeTaskStatus.StatusInProgress
-            Case ExchangeService.ExchangeTaskState.WithdrawnFromExchange
-                ret.State = ExchangeTaskState.WitdrawnFromExchange
-                ret.Status = ExchangeTaskStatus.StatusInProgress
-            Case ExchangeService.ExchangeTaskState.AwaitingConsolidation
-                ret.State = ExchangeTaskState.AwaitingConsolidation
-                ret.Status = ExchangeTaskStatus.StatusInProgress
-            Case ExchangeService.ExchangeTaskState.AwaitingMoneyAtBankWithdrawalExchange
-                ret.State = ExchangeTaskState.AwaitingMoneyAtBankWithdrawalExchange
-                ret.Status = ExchangeTaskStatus.StatusInProgress
-            Case ExchangeService.ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
-                ret.State = ExchangeTaskState.MoneyArrivedToBankWithdrawalExchange
-                ret.Status = ExchangeTaskStatus.StatusInProgress
-            Case ExchangeService.ExchangeTaskState.ExchangeDoneOnBankWithdrawalExchange
-                ret.State = ExchangeTaskState.ExchangeDoneOnBankWithdrawalExchange
-                ret.Status = ExchangeTaskStatus.StatusInProgress
-            Case ExchangeService.ExchangeTaskState.WithdrawalToBankCreated
-                ret.State = ExchangeTaskState.WithdrawalToBankCreated
-                ret.Status = ExchangeTaskStatus.StatusInProgress
-            Case ExchangeService.ExchangeTaskState.Complete
-                ret.State = ExchangeTaskState.Complete
+            Case ExchangeService.ExchangeTaskState.Completed
                 ret.Status = ExchangeTaskStatus.StatusCompleted
             Case ExchangeService.ExchangeTaskState.Cancelled
-                ret.State = ExchangeTaskState.Cancelled
                 ret.Status = ExchangeTaskStatus.StatusCancelled
+            Case Else
+                ret.Status = ExchangeTaskStatus.StatusInProgress
         End Select
         Return ret
     End Function
@@ -390,6 +359,143 @@ Public Class Crypto
         ret.TaskID = res.ExchangeTaskId
         ret.EstimatedFinishDate = res.EstimatedFinishDate
         ret.State = ExchangeTaskState.New
+        Return ret
+    End Function
+
+    Public Shared Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of TransactionDetails)
+        If coin.CoinCode.ToLower = "btc" Then
+            Return Nothing
+        Else
+            Return Await Eth.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
+        End If
+    End Function
+
+    Public Shared Async Function ExchangeV2(fromWallet As WalletAccount, toWallet As String, amount As Decimal, outputAmount As Decimal, ClientID As Integer, fromCoin As CryptoCoin, toCoin As CryptoCoin, nominatedCoin As CryptoCoin, sendAnonymously As Boolean, ExchangeApiKey As String, ExchangeApiSecret As String, exchangeID As Integer, ExchangeProxy As String, ExchangeAccountToUse As ExchangeService.ExchangeAccountUseType, taskID As String, splitCount As Integer, interWallets As IEnumerable(Of WalletAccount), reservesAddress As String, reserveWallets As IEnumerable(Of WalletAccount), taskDestination As TaskDestination, urgency As ExchangeUrgency, withdrawToBank As Boolean, withdrawDelay As TimeSpan, bankAccountId As String, withdrawApiKey As String, withdrawApiSecret As String, withdrawExchangeID As Integer, withdrawAccountToUse As ExchangeService.ExchangeAccountUseType, withdrawProxy As String, SendWyreBankPaymentMethod As BankSettings) As Task(Of ExchangeTaskResult)
+        Dim client As New ExchangeService.TokensExchangeServiceClient()
+        Dim Addresses As New List(Of ExchangeService.AddressInfo)
+        Dim exchangeProxyAccount = If(String.IsNullOrEmpty(ExchangeProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = ExchangeProxy})
+        Dim ExchangeInfo As New ExchangeService.ExchangeAccountAuth With {
+            .Credentials = New ExchangeService.ExchangeApi() With {
+                .ApiKey = If(sendAnonymously, Nothing, ExchangeApiKey),
+                .ApiSecret = If(sendAnonymously, Nothing, ExchangeApiSecret)
+                },
+            .Exchange = exchangeID,
+            .ExchangeAccountToUse = ExchangeAccountToUse,
+            .Proxy = exchangeProxyAccount
+        }
+
+        Dim inputAmount As New AssetAmount With {
+            .Amount = amount,
+            .Asset = CreateAssetInfo(fromCoin)
+            }
+
+        Dim IntermediateWallets As List(Of ExchangeService.WalletAccount) = Nothing
+        If interWallets IsNot Nothing Then
+            IntermediateWallets = New List(Of ExchangeService.WalletAccount)()
+            For Each W In interWallets
+                Dim acc As New ExchangeService.WalletAccount
+                acc.PrivateKey = W.privateKey
+                acc.Address = Eth.GetWalletAddress(W.privateKey)
+                'acc.AddressTag = W.Tag
+                IntermediateWallets.Add(acc)
+                Addresses.Add(New AddressInfo With {.Address = acc.Address, .Tag = W.Tag})
+            Next
+            splitCount = IntermediateWallets.Count
+        End If
+        Dim output As New AssetOutput With {
+            .Amount = New AssetAmount With {
+                .Amount = outputAmount,
+                .Asset = CreateAssetInfo(If(nominatedCoin IsNot Nothing, nominatedCoin, toCoin))
+                },
+            .NominatedIn = CreateAssetInfo(toCoin), ' switched with output asset
+            .OutputAddress = toWallet
+            }
+        Dim rWallets As New List(Of WalletAssetAmount)
+        If reserveWallets IsNot Nothing Then
+
+            For Each rw In reserveWallets
+                Dim W As New WalletAssetAmount With {
+                    .Amount = New AssetAmount With {
+                        .Amount = rw.amount,
+                        .Asset = CreateAssetInfo(rw.coin)
+                        },
+                    .Type = WalletType.Reserve,
+                    .Wallet = New ExchangeService.WalletAccount With {
+                        .Address = rw.address,
+                        .PrivateKey = rw.privateKey
+                        }
+                    }
+                rWallets.Add(W)
+                Addresses.Add(New AddressInfo With {.Address = rw.address, .Tag = rw.Tag})
+            Next
+        End If
+
+        Dim source As New ExchangeService.WalletAccount With {
+            .Address = fromWallet.address,
+            .PrivateKey = fromWallet.privateKey
+            }
+        Addresses.Add(New AddressInfo With {.Address = fromWallet.address, .Tag = fromWallet.Tag})
+
+        Dim withdrawToBankExchangeInfo As New WithdrawToBankInfo With {
+            .BankAccountId = bankAccountId,
+            .ExchangeInfo = New ExchangeAccountAuth With {
+                .Credentials = New ExchangeApi With {
+                    .ApiKey = withdrawApiKey,
+                    .ApiSecret = withdrawApiSecret
+                    },
+                .Exchange = withdrawExchangeID,
+                .ExchangeAccountToUse = withdrawAccountToUse,
+                .Proxy = If(String.IsNullOrEmpty(withdrawProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = withdrawProxy})
+                },
+                .SendWyreBankPaymentMethod = SendWyreBankPaymentMethod
+            }
+
+        Dim req As New ExchangeService.CreateExchangeTaskRequestV2 With {
+            .Addresses = If(Addresses?.Count > 0, Addresses.ToArray, Nothing),
+            .ClientId = If(ClientID > 0, ClientID, Nothing),
+            .ExchangeInfo = ExchangeInfo,
+            .ExternalTaskId = taskID,
+            .Input = inputAmount,
+            .IntermediateWallets = If(IntermediateWallets?.Count > 0, IntermediateWallets.ToArray, Nothing),
+            .Output = output,
+            .ReservesAddress = reservesAddress,
+            .ReserveWallets = If(rWallets?.Count > 0, rWallets.ToArray, Nothing),
+            .SendAnonymously = sendAnonymously,
+            .TaskDestination = taskDestination,
+            .Urgency = urgency,
+            .WalletFundsSource = source,
+            .WithdrawDelay = withdrawDelay,
+            .WithdrawToBank = withdrawToBank,
+            .WithdrawToBankExchangeInfo = If(withdrawToBank, withdrawToBankExchangeInfo, Nothing)
+        }
+        'Newtonsoft.Json.JsonConvert.SerializeObject(req)
+        Dim res = Await client.CreateExchangeTaskV2Async(req).ConfigureAwait(False)
+        Dim ret As New ExchangeTaskResult
+        ret.TaskID = res.ExchangeTaskId
+        ret.EstimatedFinishDate = res.EstimatedFinishDate
+        ret.State = ExchangeTaskState.New
+        Return ret
+    End Function
+
+    Private Shared Function CreateAssetInfo(coin As CryptoCoin) As AssetInfo
+        Dim ret As New AssetInfo
+        Select Case coin.CoinCode.ToLower
+            Case "btc"
+                ret.Asset = Asset.BTC
+            Case "eth"
+                ret.Asset = Asset.ETH
+            Case "usdc"
+                ret.Asset = Asset.USDC
+            Case "usdt"
+                ret.Asset = Asset.USDT
+            Case "xmr"
+                ret.Asset = Asset.XMR
+            Case "usd"
+                ret.Asset = Asset.USD
+            Case Else
+                ret.Asset = Asset.ERC20Token
+                ret.ContractAddress = coin.ContractAddress
+        End Select
         Return ret
     End Function
 End Class

@@ -2298,6 +2298,9 @@ Namespace ExchangeService
         Private ExchangeTaskIdField As Integer
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private FeesField() As ExchangeService.Fee
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private LastErrorField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -2394,6 +2397,19 @@ Namespace ExchangeService
                 If (Me.ExchangeTaskIdField.Equals(value) <> true) Then
                     Me.ExchangeTaskIdField = value
                     Me.RaisePropertyChanged("ExchangeTaskId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Fees() As ExchangeService.Fee()
+            Get
+                Return Me.FeesField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.FeesField, value) <> true) Then
+                    Me.FeesField = value
+                    Me.RaisePropertyChanged("Fees")
                 End If
             End Set
         End Property
@@ -2752,6 +2768,69 @@ Namespace ExchangeService
         End Sub
     End Class
     
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="Fee", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class Fee
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AmountUSDField As Decimal
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private FeeTypeField As ExchangeService.FeeType
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property AmountUSD() As Decimal
+            Get
+                Return Me.AmountUSDField
+            End Get
+            Set
+                If (Me.AmountUSDField.Equals(value) <> true) Then
+                    Me.AmountUSDField = value
+                    Me.RaisePropertyChanged("AmountUSD")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property FeeType() As ExchangeService.FeeType
+            Get
+                Return Me.FeeTypeField
+            End Get
+            Set
+                If (Me.FeeTypeField.Equals(value) <> true) Then
+                    Me.FeeTypeField = value
+                    Me.RaisePropertyChanged("FeeType")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
      System.Runtime.Serialization.DataContractAttribute(Name:="ResumeWaitFor", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
     Public Enum ResumeWaitFor As Integer
@@ -2771,10 +2850,19 @@ Namespace ExchangeService
         [New] = 0
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        DirectNew = 2
+        NewV2 = 1
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        NewDirect = 2
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         AwaitingChildTasks = 5
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        AwaitingClientWalletTask = 7
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ReadyForReplenishment = 8
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         ReadyForWalletTransfer = 10
@@ -2819,7 +2907,10 @@ Namespace ExchangeService
         AwaitingBitpayConfirmation = 75
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        Complete = 90
+        AwaitingFees = 80
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Completed = 90
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         Cancelled = 100
@@ -2967,6 +3058,26 @@ Namespace ExchangeService
             End If
         End Sub
     End Class
+    
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="FeeType", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
+    Public Enum FeeType As Integer
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Network = 1
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Conversion = 2
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Withdrawal = 3
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        ReplenishmentWithdrawal = 4
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Change = 5
+    End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
      System.Runtime.Serialization.DataContractAttribute(Name:="WithdrawStatus", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
@@ -4684,89 +4795,6 @@ Namespace ExchangeService
             End If
         End Sub
     End Class
-    
-    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
-     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
-     System.Runtime.Serialization.DataContractAttribute(Name:="Fee", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
-     System.SerializableAttribute()>  _
-    Partial Public Class Fee
-        Inherits Object
-        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
-        
-        <System.NonSerializedAttribute()>  _
-        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
-        
-        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private AmountUSDField As Decimal
-        
-        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private FeeTypeField As ExchangeService.FeeType
-        
-        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
-        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
-            Get
-                Return Me.extensionDataField
-            End Get
-            Set
-                Me.extensionDataField = value
-            End Set
-        End Property
-        
-        <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property AmountUSD() As Decimal
-            Get
-                Return Me.AmountUSDField
-            End Get
-            Set
-                If (Me.AmountUSDField.Equals(value) <> true) Then
-                    Me.AmountUSDField = value
-                    Me.RaisePropertyChanged("AmountUSD")
-                End If
-            End Set
-        End Property
-        
-        <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property FeeType() As ExchangeService.FeeType
-            Get
-                Return Me.FeeTypeField
-            End Get
-            Set
-                If (Me.FeeTypeField.Equals(value) <> true) Then
-                    Me.FeeTypeField = value
-                    Me.RaisePropertyChanged("FeeType")
-                End If
-            End Set
-        End Property
-        
-        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
-        
-        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
-            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
-            If (Not (propertyChanged) Is Nothing) Then
-                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
-            End If
-        End Sub
-    End Class
-    
-    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
-     System.Runtime.Serialization.DataContractAttribute(Name:="FeeType", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
-    Public Enum FeeType As Integer
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        Network = 1
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        Conversion = 2
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        Withdrawal = 3
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        ReplenishmentWithdrawal = 4
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        Change = 5
-    End Enum
     
     <System.Diagnostics.DebuggerStepThroughAttribute(),  _
      System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _

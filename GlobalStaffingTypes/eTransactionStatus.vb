@@ -5,4 +5,6 @@
     Cancelled
     Processing
     ProcessingInt
+    Step6
+    Step7
 End Enum

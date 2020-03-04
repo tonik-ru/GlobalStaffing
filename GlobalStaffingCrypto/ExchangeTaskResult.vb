@@ -45,6 +45,7 @@
     Public Property ResumeWaitFor As Integer
     Public Property Withdrawals As List(Of WithdrawalInfo)
     Public Property Transactions As List(Of TransactionInfo)
+    Public Property Fees As ExchangeService.Fee()
     Public Property PurchasedGiftCard As String
 
     Public Class WithdrawalInfo

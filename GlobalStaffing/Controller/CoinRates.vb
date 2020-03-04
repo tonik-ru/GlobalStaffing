@@ -42,7 +42,7 @@ Public Class CoinRates
                 Try
                     Using client = New Net.WebClient()
 
-                        Dim url = "https://www.binance.com/api/v3/avgPrice?symbol=" + FromCurrency + ToCurrency
+                        Dim url = "https://www.binance.com/api/v3/avgPrice?symbol=" + FromCurrency.ToUpper + ToCurrency.ToUpper
                         Dim strResp = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
                         Dim jo = Newtonsoft.Json.JsonConvert.DeserializeObject(strResp)
                         If jo IsNot Nothing AndAlso Not String.IsNullOrEmpty(jo("price").ToString()) Then
