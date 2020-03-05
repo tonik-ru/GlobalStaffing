@@ -13,6 +13,7 @@
         toCoinCode = GlobalStaffing.Common.ConvertString(R("toCoinCode"))
         fromAmount = GlobalStaffing.Common.ConvertDecimal(R("fromAmount"))
         fromAmountFiat = GlobalStaffing.Common.ConvertDecimal(R("fromAmountFiat"))
+        fromAmountFixed = GlobalStaffing.Common.ConvertBoolean(R("fromAmountFixed"))
         toAmount = GlobalStaffing.Common.ConvertDecimal(R("toAmount"))
         toAmountFiat = GlobalStaffing.Common.ConvertDecimal(R("toAmountFiat"))
         toAmountFixed = GlobalStaffing.Common.ConvertBoolean(R("toAmountFixed"))
@@ -64,6 +65,7 @@
     Public Property toCoinCode As String
     Public Property fromAmount As Decimal
     Public Property fromAmountFiat As Decimal
+    Public Property fromAmountFixed As Boolean
     Public Property toAmount As Decimal
     Public Property toAmountFiat As Decimal
     Public Property toAmountFixed As Boolean

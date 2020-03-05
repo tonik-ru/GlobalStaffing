@@ -31,6 +31,7 @@ Public Class PendingTransactionHandler
 
     Const AnonymousReserve As Decimal = 0.015
     Const OutputReserve As Decimal = 0.04
+    Const OutputReserveMin As Decimal = 0.02
 
     Shared Property Rnd As Random
 
@@ -1093,7 +1094,29 @@ Public Class PendingTransactionHandler
                 If P.useIntermediate OrElse T.type = eTransactionType.Transfer OrElse withdrawToBank Then
                     Dim balance = CDec(Await Crypto.GetBalanceAsync(info.ip.entryWallet, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
                     Dim balanceFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, balance).ConfigureAwait(False)
-                    Dim amountFiat = T.fromAmountFiat * (1 + AnonymousReserve) 'TODO взять проценты из настроек у Ника
+                    Dim fromW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.fromAddress)
+                    Dim toW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.toAddress)
+                    Dim fromAccount As New Account With {.Type = fromW.typeID}
+                    Dim toAccount As New Account With {.AppID = toW.appID, .Type = toW.typeID}
+                    Dim outputAmount As Decimal
+                    Dim currency As CryptoCoin
+                    Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
+                    Dim amountFiat As Decimal
+                    If T.fromAmountFixed Then
+                        amountFiat = Await CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount)
+                        outputAmount = T.fromAmount
+                        currency = coin
+                    ElseIf T.toAmountFixed Then
+                        amountFiat = Await CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount)
+                        outputAmount = T.toAmount
+                        currency = toCoin
+                    Else
+                        amountFiat = T.fromAmountFiat
+                        outputAmount = amountFiat
+                        currency = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "usdc")
+                    End If
+                    Dim estimatedFee = SessionBasket.GetTransferFee(Customer, fromAccount, toAccount, T.profileID, coin, outputAmount, currency, toCoin, amountFiat, False)
+                    amountFiat = T.fromAmountFiat + estimatedFee * (1 + AnonymousReserve)
                     Dim reserveAmount = amountFiat - balanceFiat
                     If reserveAmount < 10 Then reserveAmount = 10
                     reserveAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, reserveAmount).ConfigureAwait(False)
@@ -1136,11 +1159,29 @@ Public Class PendingTransactionHandler
                     'TODO prepare output reserve wallet and send there the reserves
                     Dim outputAmount As Decimal = T.toAmount
                     If T.inv IsNot Nothing Then outputAmount = T.inv.TotalNoFees()
-                    Dim amountFiat = outputAmount * (1 + OutputReserve) 'TODO взять проценты из настроек у Ника
+                    Dim fromW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.fromAddress)
+                    Dim toW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.toAddress)
+                    Dim fromAccount As New Account With {.Type = fromW.typeID}
+                    Dim toAccount As New Account With {.AppID = toW.appID, .Type = toW.typeID}
+                    Dim currency As CryptoCoin
+                    Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
+                    Dim amountFiat As Decimal
+                    If T.fromAmountFixed Then
+                        amountFiat = Await CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount)
+                        currency = coin
+                    ElseIf T.toAmountFixed Then
+                        amountFiat = Await CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount)
+                        currency = toCoin
+                    Else
+                        amountFiat = T.fromAmountFiat
+                        currency = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "usdc")
+                    End If
+                    Dim estimatedFee = SessionBasket.GetTransferFee(Customer, fromAccount, toAccount, T.profileID, coin, outputAmount, coin, toCoin, outputAmount, False)
+                    amountFiat = outputAmount + estimatedFee * (1 + OutputReserve)
                     Dim reserveAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.toCoinCode, FiatCode, amountFiat).ConfigureAwait(False)
                     Dim wallets = SelectReserveWallets(T.toCoinCode, reserveAmount, T.id)
                     If wallets Is Nothing Then
-                        amountFiat = outputAmount * OutputReserve 'TODO взять проценты из настроек у Ника
+                        amountFiat = outputAmount * OutputReserveMin
                         reserveAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.toCoinCode, FiatCode, amountFiat).ConfigureAwait(False)
                         wallets = SelectReserveWallets(T.toCoinCode, reserveAmount, T.id)
                     End If
@@ -1171,7 +1212,7 @@ Public Class PendingTransactionHandler
                         End If
                         Await ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, 0, T.toCoinCode).ConfigureAwait(False)
 
-                        Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
+                        'Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
                         For Each W In wallets
                             Await ReplenishGasIfNeeded(IntermediateReplenishment, W.address, FiatCode, 0, toCoin.CoinCode).ConfigureAwait(False)
 
