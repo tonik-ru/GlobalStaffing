@@ -2167,7 +2167,13 @@ Public Class SessionBasket
                         WithdrawToBank = False
                 End Select
 
-                Dim App As DataRow = Apps.Select("id = " & ToAccount.AppID)(0)
+                Dim App As DataRow
+                If HttpContext.Current IsNot Nothing Then
+                    App = Apps.Select("id = " & ToAccount.AppID)(0)
+                Else
+                    App = Apps(Customer.ID).Select("id = " & ToAccount.AppID)(0)
+                End If
+
                 If Common.ConvertInteger(App("exchangeID")) = GlobalStaffingCrypto.ExchangeService.Exchange.Binance Then
                     taskDestination = 4 'exchange1
                 End If
