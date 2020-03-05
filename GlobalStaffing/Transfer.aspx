@@ -859,7 +859,7 @@
                         success: [{ "renderTotal": "data" }]
                     });
                 }
-            }, 400);
+            }, 800);
 
         }
 
