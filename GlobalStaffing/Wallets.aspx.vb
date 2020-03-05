@@ -685,8 +685,17 @@ Public Class Wallets
         If WalletFrom.ID = WalletTo.ID Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "Cannot transfer money to itself"})
         If WalletFrom.Type = eAccountType.Exchange AndAlso WalletTo.Type = eAccountType.Exchange Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "Cannot transfer money between Exchanges"})
         If errors.Count = 0 Then
+            Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Request.Params("cboCurrency")).Value
+            Dim CoinCurrency = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+            Dim usdcAmount As Decimal
+            If CoinCurrency.CoinCode = "USDC" Then
+                usdcAmount = amount
+            Else
+                usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", amount)).GetAwaiter.GetResult())
+            End If
+
             If SessionBasket.AvailableFunds(WalletFrom.Address, WalletFrom.CoinCode) < amount Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount is required"})
-            If amount < 11 Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount must be greater than $10"})
+            If usdcAmount < 11 Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount must be greater than $10"})
         End If
 
         If errors.Count = 0 Then
@@ -741,6 +750,7 @@ Public Class Wallets
             Else
                 usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", amount)).GetAwaiter.GetResult())
             End If
+
 
             Dim Profile As DataRow = SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0)
             Dim params As New List(Of SqlParameter)
