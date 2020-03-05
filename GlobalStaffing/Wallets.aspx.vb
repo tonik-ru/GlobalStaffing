@@ -735,10 +735,11 @@ Public Class Wallets
             Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Request.Params("cboCurrency")).Value
             Dim CoinCurrency = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
             Dim usdcAmount As Decimal
+            Dim amount As Decimal = Val(Request.Params("txtAmount"))
             If CoinCurrency.CoinCode = "USDC" Then
                 usdcAmount = Val(Request.Params("txtAmount"))
             Else
-                usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", Request.Params("txtAmount"))).GetAwaiter.GetResult())
+                usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", amount)).GetAwaiter.GetResult())
             End If
 
             Dim Profile As DataRow = SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0)
@@ -750,8 +751,16 @@ Public Class Wallets
             params.Add(New SqlParameter("@fromWallet", fromAddress))
             params.Add(New SqlParameter("@toWallet", toAddress))
             params.Add(New SqlParameter("@fromCoinCode", fromCoin))
+            If CoinCurrency.CoinCode = fromCoin Then
+                params.Add(New SqlParameter("@fromAmount", amount))
+                params.Add(New SqlParameter("@fromAmountFixed", 1))
+            ElseIf CoinCurrency.CoinCode = toCoin Then
+                params.Add(New SqlParameter("@toAmount", amount))
+                params.Add(New SqlParameter("@toAmountFixed", 1))
+            End If
+            params.Add(New SqlParameter("@fromAmountFiat", usdcAmount))
             params.Add(New SqlParameter("@toCoinCode", toCoin))
-            params.Add(New SqlParameter("@fromAmountFiat", Val(Request.Params("txtAmount"))))
+            params.Add(New SqlParameter("@fromAmountFiat", amount))
             params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
             params.Add(New SqlParameter("@confirmStatus", 1))
             params.Add(New SqlParameter("@confirmDate", Now))
@@ -760,7 +769,7 @@ Public Class Wallets
 
 
             Dim client As New ExchangeService.TokensExchangeServiceClient
-            Dim res As DateTime = client.GetEstimatedFinishDate(Val(Request.Params("txtAmount")), 1)
+            Dim res As DateTime = client.GetEstimatedFinishDate(usdcAmount, 1)
             Dim span As New TimeSpan(res.Ticks)
             span = span.Subtract(New TimeSpan(Now.Ticks))
             params.Add(New SqlParameter("@timeToComplete", span.Ticks))

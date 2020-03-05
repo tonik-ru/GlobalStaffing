@@ -105,19 +105,23 @@ Public Class Customer
             .ExchangeSecretKeyID = R.Item("exchangeSecretKeyID").ToString
             .ExchangeProxy = R.Item("exchangeProxy").ToString
             .OutgoingAgreements = Common.ConvertBoolean(R("outgoingAgreements"))
-            .PreferedCustomer = Common.ConvertBoolean(R.Item("PreferedCustomer"))
             .Coins = New List(Of KeyValuePair(Of String, DataItem))
             .HasPublicInvoice = Common.ConvertBoolean(R("publicInvoice"))
             .MasterUserID = Common.ConvertInteger(R("masterUserID"))
-            .Permission = New UserPermission With {
-                .AllowInvoices = Common.ConvertBoolean(R.Item("AllowInvoices")),
-                .AllowProfiles = Common.ConvertBoolean(R.Item("AllowProfiles")),
-                .AllowRecipient = Common.ConvertBoolean(R.Item("allowRecipient")),
-                .AllowTransfer = Common.ConvertBoolean(R.Item("AllowTransfer")),
-                .AllowInternalInvoices = Common.ConvertBoolean(R.Item("allowInternalInvoices")),
-                .AllowUsers = Common.ConvertBoolean(R.Item("allowUsers")),
-                .AllowDepositSchedule = Common.ConvertBoolean(R.Item("allowDepositSchedule"))
-            }
+
+            If R.Table.Columns.Contains("PreferedCustomer") Then
+                .PreferedCustomer = Common.ConvertBoolean(R.Item("PreferedCustomer"))
+                .Permission = New UserPermission With {
+                    .AllowInvoices = Common.ConvertBoolean(R.Item("AllowInvoices")),
+                    .AllowProfiles = Common.ConvertBoolean(R.Item("AllowProfiles")),
+                    .AllowRecipient = Common.ConvertBoolean(R.Item("allowRecipient")),
+                    .AllowTransfer = Common.ConvertBoolean(R.Item("AllowTransfer")),
+                    .AllowInternalInvoices = Common.ConvertBoolean(R.Item("allowInternalInvoices")),
+                    .AllowUsers = Common.ConvertBoolean(R.Item("allowUsers")),
+                    .AllowDepositSchedule = Common.ConvertBoolean(R.Item("allowDepositSchedule"))
+                }
+            End If
+
             .TimeStamp = R.Item("timeStamp").ToString
         End With
     End Sub
