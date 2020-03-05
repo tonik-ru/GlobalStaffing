@@ -191,7 +191,7 @@ Public Class Transfer
             </div>
 
             <div Class='gc-additional'>
-                <input type='hidden' name='cboCurrency' id='cboCurrency' value='USDC'/>
+                <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & ProfileRow("toCoinCode") & "'/>
                 <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
                 <input type='hidden' name='hFee' id='hFee' value='0'/>
                 <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />
