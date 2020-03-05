@@ -2013,7 +2013,7 @@ function close2fa(run) {
     $('body, html').removeClass('hideScrollBar');
     $(window).unbind("resize.s2faResizing");
     $(window).unbind("scroll.s2faScroll");
-    catchEnterKey(false);
+    catchEnterKey($(".OverlayBox").length > 0);
 }
 
 function selectAll() {
@@ -2602,25 +2602,22 @@ function client() {
 
 let centrTmr;
 function catchEnterKey(f) {
-
     clearTimeout(centrTmr);
     centrTmr = setTimeout(function () {
         const flag = f || false;
         if (f) {
-            $(".OverlayBox, .s2fa_box, .innerPopup").unbind("keypress.catch").bind("keypress.catch", function (e) {
+            $(document).unbind("keypress.catch").bind("keypress.catch", function (e) {
                 if (typeof e.target != "undefined" && typeof e.target.tagName != "undefined") {
                     if (e.keyCode == 13 && e.target.tagName.toLowerCase() != "textarea") {
                         if (!document.body.classList.contains("pc")) {
                             $(".OverlayBox, .s2fa_box, .innerPopup").find(".btn-primary:visible").click();
-                        } else {
-
                         }
                         return false;
                     }
                 }
             });
         } else {
-            $(".OverlayBox, .s2fa_box, .innerPopup").unbind("keypress.catch");
+            $(document).unbind("keypress.catch");
         }
     }, 300);
 }

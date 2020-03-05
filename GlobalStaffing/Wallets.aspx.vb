@@ -664,7 +664,7 @@ Public Class Wallets
         html.Append("<select id='cboTo' name='cboTo' class='form-control d-none'><option value disabled>To Account</option>" & toOpt & "</select>")
 
         html.Append("<span class='transferFunds_lbl'>Amount</span>")
-        html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeypress='calcTransferAmount(this)'/> </div>")
+        html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeydown='calcTransferAmount(this)'/> </div>")
         html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Estimated Total Amount</span><span class='transferFunds_estimate'>$0.00</span></div>")
 
         html.Append("<input type='hidden' id='cboCurrency' name='cboCurrency' value='USDC'/>")
@@ -856,10 +856,10 @@ Public Class Wallets
         Dim max As String = "<a href='javascript:void(0)' class='btn btn-xxs btn-default transBlncAll' data-tooltip='Transfer all available account funds.' onclick='transBlncAll()'>Max</a>"
 
         html.Append("<span class='transferFunds_lbl'>Amount</span>")
-        'html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeypress='calcTransferAmount(this)'/> " & max & " </div>")
+        'html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeydown='calcTransferAmount(this)'/> " & max & " </div>")
         Dim dd As String = ""
         For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
-            dd &= "<a href='#' class='gs_cm_item' value='" & Coin.Key & "' onclick='calcTransferAmount()'>" & Coin.Key & "</a>"
+            dd &= "<a href='#' class='gs_cm_item' value='" & Coin.Key & "' onclick='setAmountLimits(""" & Coin.Key & """); calcTransferAmount()'>" & Coin.Key & "</a>"
         Next
         dd = "<div class='gsContextMenu transAssetsMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
                 <span>" & If(fromCurrency <> "", fromCurrency, "USDC") & "</span>
@@ -870,8 +870,7 @@ Public Class Wallets
 
         html.Append("<div class='mod_input_w_dd AlignCenter fancy match_context_dd'>
                     " & dd & "
-                    <input type ='number' name='txtAmount' id='txtAmount' class='form-control text-center req' min='10' step='0.01' style='padding-left:1px; padding-right:60px;' placeholder='Amount' onkeyup='calcTransferAmount(this)'>
-                    " & max & "
+                    <input type ='number' name='txtAmount' id='txtAmount' class='form-control text-center req' placeholder='Amount' onkeyup='calcTransferAmount(this)' style='border-left: 1px solid #ced4da;border-radius: 0;background: transparent;'>
                 </div>")
         html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "'/>")
         html.Append("<input type='hidden' name='hFee' id='hFee' value='0'/>

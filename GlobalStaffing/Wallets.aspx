@@ -216,6 +216,11 @@
             });
         }
 
+        function setAmountLimits(c) {
+            let currency = c || "USDC";
+
+        }
+
         var t1;
         function calcTransferAmount(x) {
             let input = x || "";
@@ -226,29 +231,28 @@
             if (input.value == "" || input.value == 0) {
                 return false;
             }
-
             body.classList.add("pc");
             clearTimeout(t1);
             t1 = setTimeout(function () {
                 body.classList.remove("pc");
                 loading ? loading.classList.add("visible") : void 0;
-                if (input != "") {
-                    var inMax = input.getAttribute("max");
-                    var inMin = input.getAttribute("min");
-                    var inV = parseFloat(parseFloat(x.value).toFixed(2));
-                    if (inMin && inMin != "") {
-                        var inMinimum = parseFloat(parseFloat(inMin).toFixed(2));
-                        if (inV < inMinimum) {
-                            input.value = inMinimum;
-                        }
-                    }
-                    if (inMax && inMax != "") {
-                        var inM = parseFloat(parseFloat(inMax).toFixed(2));
-                        if (inV > inM) {
-                            input.value = inM;
-                        }
-                    }
-                }
+                //if (input != "") {
+                //    var inMax = input.getAttribute("max");
+                //    var inMin = input.getAttribute("min");
+                //    var inV = parseFloat(parseFloat(input.value).toFixed(2));
+                //    if (inMin && inMin != "") {
+                //        var inMinimum = parseFloat(parseFloat(inMin).toFixed(2));
+                //        if (inV < inMinimum) {
+                //            input.value = inMinimum;
+                //        }
+                //    }
+                //    if (inMax && inMax != "") {
+                //        var inM = parseFloat(parseFloat(inMax).toFixed(2));
+                //        if (inV > inM) {
+                //            input.value = inM;
+                //        }
+                //    }
+                //}
                 
                 head.ready(["jquery"], function () {
                     $.ajax({
