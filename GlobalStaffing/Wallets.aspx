@@ -274,7 +274,7 @@
                         }
                     });
                 });
-            }, 500);
+            }, 800);
         }
 
         function forceBalanceRefresh(el, id) {

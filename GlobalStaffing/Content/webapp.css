@@ -1088,7 +1088,7 @@ table.exchTbl tr > td:first-child { font-weight: 600; padding-right: 10px; width
 html.oBoxMobile, html.oBoxMobile > body { overflow: hidden; position: fixed; /* Disables pull-to-refresh but allows overscroll glow effects. */ overscroll-behavior-y: contain; }
 html.oBoxMobile .OverlayBox { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .OverlayBoxBG { background: black; left: 0; opacity: 0; position: fixed; top: 0; z-index: 1000; transition: all 0.1s ease-in-out; }
-.OverlayBoxWrapper { box-shadow: 0 0 15px rgba(0, 0, 0, 0.3); background: #FFF; opacity: 0; position: fixed; z-index: 1001; width: 100%; transition: left 0.2s ease-in-out; transition: top 0.2s ease-in-out; border-radius: 5px; }
+.OverlayBoxWrapper { box-shadow: 0 0 15px rgba(0, 0, 0, 0.3); background: #FFF; opacity: 0; position: fixed; z-index: 1001; width: 100%; transition: left 0.2s ease-in-out; border-radius: 5px; }
 html.oBoxMobile .OverlayBoxWrapper { position: fixed !important; }
 .OverlayBox { display: block; width: 100%; position: relative; overflow: hidden; }
 html.mobile .OverlayBox { max-height: 100%; height: 100vh; }

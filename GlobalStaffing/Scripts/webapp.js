@@ -1919,7 +1919,6 @@ var show2faPopup = {
                 show2faPopup.setsize();
 
                 catchEnterKey(true);
-
             } else {
                 close2fa(true);
             }
@@ -1955,6 +1954,7 @@ var show2faPopup = {
                 }
             });
         }
+        catchEnterKey(true);
     }, run: function () {
         $('body, html').removeClass('hideScrollBar');
         $("#popupProfileEditError").html("");
@@ -2600,20 +2600,29 @@ function client() {
     return cl;
 }
 
+let centrTmr;
 function catchEnterKey(f) {
-    const flag = f || false;
-    if (f) {
-        $(".OverlayBox, .s2fa_box, .innerPopup").unbind("keypress.catch").bind("keypress.catch", function (e) {
-            if (typeof e.target != "undefined" && typeof e.target.tagName != "undefined") {
-                if (e.keyCode == 13 && e.target.tagName.toLowerCase() != "textarea") {
-                    $(".OverlayBox, .s2fa_box, .innerPopup").find(".btn-primary:visible").click();
-                    return false;
+
+    clearTimeout(centrTmr);
+    centrTmr = setTimeout(function () {
+        const flag = f || false;
+        if (f) {
+            $(".OverlayBox, .s2fa_box, .innerPopup").unbind("keypress.catch").bind("keypress.catch", function (e) {
+                if (typeof e.target != "undefined" && typeof e.target.tagName != "undefined") {
+                    if (e.keyCode == 13 && e.target.tagName.toLowerCase() != "textarea") {
+                        if (!document.body.classList.contains("pc")) {
+                            $(".OverlayBox, .s2fa_box, .innerPopup").find(".btn-primary:visible").click();
+                        } else {
+
+                        }
+                        return false;
+                    }
                 }
-            }
-        });
-    } else {
-        $(".OverlayBox, .s2fa_box, .innerPopup").unbind("keypress.catch");
-    }
+            });
+        } else {
+            $(".OverlayBox, .s2fa_box, .innerPopup").unbind("keypress.catch");
+        }
+    }, 300);
 }
 
 /* DOCUMENT READY */

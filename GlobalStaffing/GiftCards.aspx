@@ -197,7 +197,7 @@
                     }
                 });
             });
-        }, 500);
+        }, 800);
     }
 
 <%--    function sendCardCreate() {

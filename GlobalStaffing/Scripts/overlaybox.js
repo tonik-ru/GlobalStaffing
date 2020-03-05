@@ -65,6 +65,7 @@ var overlayBox = {
             overlayBox.setsize();
         });
 
+        catchEnterKey(true);
 
     },
     setup: function (options) {
@@ -487,6 +488,7 @@ var overlayBox = {
         else if (settings.format === "full") {
             $('.OverlayBoxWrapper').css({ "position": "fixed", "top": "0px", "left": "0px", "height": WH, "width": WW, "overflow-y": "auto", "overflow-x": "hidden" });
         }
+        catchEnterKey(true);
     }
 };
 
