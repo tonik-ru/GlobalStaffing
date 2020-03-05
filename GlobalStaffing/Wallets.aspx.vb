@@ -889,11 +889,16 @@ Public Class Wallets
                 usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", Request.Params("txtAmount"))).GetAwaiter.GetResult())
             End If
 
+            Dim profileId As Integer = 0
+            If WalletTo.Type = eAccountType.DebitCard Then
+                Dim Profile As DataRow = GetProfile()
+                profileId = Profile("id")
+            End If
             Dim fees As Decimal = SessionBasket.GetTransferFee(
                                         SessionBasket.CurrentVisitor.ActiveCustomer,
                                         WalletFrom,
                                         WalletTo,
-                                        0,
+                                        profileId,
                                         CoinFrom,
                                         amount,
                                         CoinCurrency,

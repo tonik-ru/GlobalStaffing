@@ -2043,7 +2043,7 @@ Public Class SessionBasket
         Dim SendAnonymously As Boolean = False
         Dim ReserveExists As Boolean = False
         Dim splits As Integer = 0
-        Dim taskDestination As Integer = 0
+        Dim taskDestination As ExchangeService.TaskDestination = 0
         Dim cardFill As Boolean = False
 
 
@@ -2065,12 +2065,17 @@ Public Class SessionBasket
             ElseIf Profile.Type = eDestinationProfileType.BitPay Then
                 RequestRequired = True
                 cardFill = True
-                splits += 1
+                If NeedSameAssetExchange OrElse OutputAmountCurrency.CoinCode <> InputCoin.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
+                    splits += 1
+                End If
+                If Profile.toAddress.StartsWith("card:") Then
+                    taskDestination = ExchangeService.TaskDestination.BitpayInvoice 'gift card
+                End If
             End If
             If Profile.toAddress.StartsWith("DebitCard:") Then
                 RequestRequired = True
                 cardFill = True
-                taskDestination = 7 'debit cards
+                taskDestination = ExchangeService.TaskDestination.DebitCard
             End If
 
             If Profile.withdrawExchangeID > 0 Then
@@ -2121,7 +2126,7 @@ Public Class SessionBasket
                 WithdrawToBankExchangeInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId = If(Profile.withdrawExchangeID <> ExchangeService.Exchange.SendWyreExternal AndAlso withdrawBankID <> "", withdrawBankID, Nothing),
                                                                                           .ExchangeInfo = bankInfo,
                                                                                           .SendWyreBankPaymentMethod = BankPaymentMethodInfo}
-            Else
+            ElseIf taskDestination <> ExchangeService.TaskDestination.BitpayInvoice AndAlso taskDestination <> ExchangeService.TaskDestination.DebitCard Then
                 ReserveExists = True
             End If
 
