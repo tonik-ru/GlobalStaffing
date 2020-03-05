@@ -189,11 +189,11 @@ Public Class PendingTransactionHandler
         Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Pending
 
         'Calculate amount
-        Dim amount As Decimal = T.fromAmount
+        Dim amount As Decimal = T.fromAmount ' especially if fromAmountFixed is true
         If T.toAmountFixed Then
             T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False), 2)
         End If
-        If T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee Then
+        If Not T.fromAmountFixed AndAlso (T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee) Then
             amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False)
             If fromCoin.isStableCoin Then amount = Math.Ceiling(amount * 100) / 100
         Else
