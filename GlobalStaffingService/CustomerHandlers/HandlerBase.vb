@@ -105,6 +105,7 @@ Public MustInherit Class HandlerBase
         refundWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("refundWalletPrivateKeyID"))
         RefundWalletLastBlock = GlobalStaffing.Common.ConvertLong(R("refundWalletLastBlock"))
         reserveID = GlobalStaffing.Common.ConvertLong(R("reserveID"))
+        Customer = New Customer(R)
 
         Dim ds = GlobalStaffing.SessionBasket.Plaids(CustomerID)
         Plaids = ds.Tables(1).Select.Select(Function(x) New PlaidAccount(x)).ToList()
@@ -114,10 +115,12 @@ Public MustInherit Class HandlerBase
         Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, Plaids)).ToList()
         CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
+
     End Sub
 
     Protected MustOverride Async Function RunAsync() As Task
 
+    Property Customer As Customer
     Property reserveID As Integer
     Property Plaids As List(Of PlaidAccount)
     Property PlaidTokens As List(Of PlaidToken)

@@ -189,7 +189,10 @@ Public Class PendingTransactionHandler
 
         'Calculate amount
         Dim amount As Decimal = T.fromAmount
-        If T.type > eTransactionType.ExchangeFee Then
+        If T.toAmountFixed Then
+            T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False), 2)
+        End If
+        If T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee Then
             amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False)
             If fromCoin.isStableCoin Then amount = Math.Ceiling(amount * 100) / 100
         Else
@@ -208,10 +211,12 @@ Public Class PendingTransactionHandler
             Dim te = Await Crypto.SendAsync(T.fromAddress, PrivateKey, T.toAddress, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
             T.txID = te.TxID
-            If T.type > eTransactionType.ExchangeFee Then
+            If T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee Then
                 T.fromAmount = amount
             End If
-            T.toAmount = T.fromAmount
+            If Not T.toAmountFixed Then
+                T.toAmount = T.fromAmount
+            End If
             T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
             pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
             pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
@@ -230,6 +235,7 @@ Public Class PendingTransactionHandler
             Dim te = Await Crypto.SendAsync(T.fromAddress, PrivateKey, ip.entryWallet, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/binance in SendAsync", te?.LastError)
             T.txID = te.TxID
+            pList.Add(New SqlParameter("@fromAmount", amount))
             pList.Add(New SqlParameter("@txID", T.txID))
 
         End If
@@ -669,12 +675,11 @@ Public Class PendingTransactionHandler
         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
         Dim newConfirmStatus As eTransactionStatus = Await Crypto.GetTransactionStatusAsync(T.txID, coin).ConfigureAwait(False)
         Dim pList As New List(Of SqlParameter)
-        If T.fromCoinCode = T.toCoinCode AndAlso Not P.useIntermediate AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 Then
+        If T.fromCoinCode = T.toCoinCode Then
             If newConfirmStatus = eTransactionStatus.Complete AndAlso T.confirmStatus <> eTransactionStatus.Complete Then
                 Dim details = Await Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
                 Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
-                Dim typeID As Integer = 1 'TODO check with Nick if we need to change type for this transaction fee
-                Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, typeID, T.txID, T.exchangeTicketID).ConfigureAwait(False)
+                Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, -gasUsedFiat * 3, 1, T.txID, T.exchangeTicketID).ConfigureAwait(False)
             End If
             pList.Add(New SqlParameter("@id", T.id))
             pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -1077,7 +1082,7 @@ Public Class PendingTransactionHandler
             Dim details = Await Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
             Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
             Dim typeID As Integer = 1 'TODO check with Nick if we need to change type for this transaction fee
-            Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, typeID, T.txID, 0).ConfigureAwait(False)
+            Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, -gasUsedFiat * 3, 1, T.txID, 0).ConfigureAwait(False)
             Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
             If info?.it IsNot Nothing AndAlso info?.ip IsNot Nothing Then
 
@@ -1537,13 +1542,13 @@ Public Class PendingTransactionHandler
         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestTransaction", pList.ToArray()).ConfigureAwait(False)
     End Function
 
-    Private Async Function InsertTransactionFeeAsync(transactionID As Integer, userID As Integer, gasUsedFiat As Decimal, typeID As Integer, txID As String, taskID As Integer) As Task
+    Private Async Function InsertTransactionFeeAsync(transactionID As Integer, userID As Integer, realAmount As Decimal, filedAmount As Decimal, typeID As Integer, txID As String, taskID As Integer) As Task
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@transactionID", transactionID))
         pList.Add(New SqlParameter("@customerID", CustomerID))
         pList.Add(New SqlParameter("@userID", userID))
-        pList.Add(New SqlParameter("@amount", gasUsedFiat * 3))
-        pList.Add(New SqlParameter("@spent", gasUsedFiat))
+        pList.Add(New SqlParameter("@amount", filedAmount))
+        pList.Add(New SqlParameter("@spent", realAmount))
         pList.Add(New SqlParameter("@typeID", typeID))
         If Not String.IsNullOrEmpty(txID) Then pList.Add(New SqlParameter("@txID", txID))
         If taskID > 0 Then pList.Add(New SqlParameter("@taskID", taskID))
@@ -1642,8 +1647,7 @@ Public Class PendingTransactionHandler
             If rt.confirmStatus = eTransactionStatus.Complete Then
                 Dim details = Await Crypto.GetTransactionDetailsAsync(rt.txID, coin).ConfigureAwait(False)
                 Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
-                Dim typeID As Integer = 1 'TODO check with Nick if we need to change type for this transaction fee
-                Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, typeID, rt.txID, 0).ConfigureAwait(False)
+                Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, -gasUsedFiat * 3, 1, rt.txID, 0).ConfigureAwait(False)
             End If
         Next
         If txList.Where(Function(x) x.confirmStatus = eTransactionStatus.Processing).Count = 0 Then
@@ -1813,11 +1817,15 @@ Public Class PendingTransactionHandler
                         pList.Add(New SqlParameter("@withdrawCurrency", result.WithdrawCurrency))
                         T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, result.ExchangeAmount).ConfigureAwait(False)
                         pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
-                        If result.Fees IsNot Nothing Then
-                            For Each F In result.Fees
-                                Await InsertTransactionFeeAsync(T.id, 0, -F.AmountUSD, F.FeeType + 1000, Nothing, T.exchangeTicketID).ConfigureAwait(False)
-                            Next
-                        End If
+                        Dim isDebitCard As Boolean = T.toAddress.StartsWith("DebitCard:")
+                        Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, P.useIntermediate, isDebitCard)
+                        Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.toAmountFiat, P.useIntermediate, isDebitCard)
+                        Await InsertTransactionFeeAsync(T.id, 0, -realFee, filedFee, 2, Nothing, T.exchangeTicketID).ConfigureAwait(False)
+                        'If result.Fees IsNot Nothing Then
+                        '    For Each F In result.Fees
+                        '        Await InsertTransactionFeeAsync(T.id, 0, -F.AmountUSD, F.FeeType + 1000, Nothing, T.exchangeTicketID).ConfigureAwait(False)
+                        '    Next
+                        'End If
                         resetCache = True
                     End If
                 End If

@@ -15,6 +15,7 @@
         fromAmountFiat = GlobalStaffing.Common.ConvertDecimal(R("fromAmountFiat"))
         toAmount = GlobalStaffing.Common.ConvertDecimal(R("toAmount"))
         toAmountFiat = GlobalStaffing.Common.ConvertDecimal(R("toAmountFiat"))
+        toAmountFixed = GlobalStaffing.Common.ConvertBoolean(R("toAmountFixed"))
         txID = GlobalStaffing.Common.ConvertString(R("txID"))
         confirmStatus = GlobalStaffing.Common.ConvertInteger(R("confirmStatus"))
         confirmDate = GlobalStaffing.Common.ConvertDate(R("confirmDate"))
@@ -65,6 +66,7 @@
     Public Property fromAmountFiat As Decimal
     Public Property toAmount As Decimal
     Public Property toAmountFiat As Decimal
+    Public Property toAmountFixed As Boolean
     Public Property txID As String
     Public Property confirmStatus As eTransactionStatus
     Public Property confirmDate As Date
