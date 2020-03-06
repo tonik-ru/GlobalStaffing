@@ -134,14 +134,15 @@ Public Class Transfer
         End If
 
         Dim name As String = profile.Name.ToString.Replace("[", "").Replace("(", "").Replace("'", "").Replace("-", "")
-        Dim Initials As String
+        Dim Initials As String = ""
         If name.Split(" ").Length > 1 Then
-            Initials = Left(Split(name, " ")(0), 1)
-            Initials = Left(Split(name, " ")(1), 1)
+            Initials &= Left(Split(name, " ")(0), 1)
+            Initials &= Left(Split(name, " ")(1), 1)
         Else
-            Initials = Left(Split(name, " ")(0), 1)
-            Initials = Split(name, " ")(0).Substring(1, 1)
+            Initials &= Left(Split(name, " ")(0), 1)
+            Initials &= Split(name, " ")(0).Substring(1, 1)
         End If
+
         Dim desc As String = Left(ProfileRow("description").ToString, 25)
         If desc = "" Then
             desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = ProfileRow("type")).Value
