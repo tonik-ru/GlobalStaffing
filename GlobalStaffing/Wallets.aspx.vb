@@ -424,7 +424,8 @@ Public Class Wallets
         Dim coin As String = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/>" & W.CoinCode & "</span>"
         Dim transferLock As String = If(balance > 0, "", " disabled")
         Dim removeLock As String = If(balance < 1, "", " disabled")
-        Dim activityURL As String
+        Dim activityURL As String = ""
+        Dim blockChainURL As String
         Dim interest As String
         Dim earned As String
         Dim walletIcon As String = "<svg class='icon-wallet'><use xlink:href='/content/icons/icons.svg#icon-wallet'></use></svg>"
@@ -456,12 +457,18 @@ Public Class Wallets
             wIconClass = "debitcard"
         ElseIf W.PrivateKeyID <> "" Then
             activityURL = "/Transactions?w=" & W.Address
+            If W.CoinCode = "BTC" Then
+                blockChainURL = "https://www.blockchain.com/btc/address/" & W.Address & "' target='_blank"
+            Else
+                blockChainURL = "https://etherscan.io/address/" & W.Address & "' target='_blank"
+            End If
         Else
             If W.CoinCode = "BTC" Then
                 activityURL = "https://www.blockchain.com/btc/address/" & W.Address & "' target='_blank"
             Else
                 activityURL = "https://etherscan.io/address/" & W.Address & "' target='_blank"
             End If
+            blockChainURL = activityURL
         End If
 
         html.Append("    <div Class='dashAcc w100 dt " & wIconClass & "' data-id='" & W.ID & "'>")
@@ -522,7 +529,7 @@ Public Class Wallets
         End If
 
         If W.Type <> eAccountType.Bank AndAlso W.Type <> eAccountType.Exchange AndAlso W.Type <> eAccountType.DebitCard Then
-            html.Append("    <a href='" & activityURL & "' class='gs_cm_item'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> View Blockchain</a>")
+            html.Append("    <a href='" & blockChainURL & "' class='gs_cm_item'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> View Blockchain</a>")
         End If
         If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
             html.Append("    <a href='/Accounts' class='gs_cm_item'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Account</a>")
@@ -975,10 +982,18 @@ Public Class Wallets
             html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
         End If
 
+        Dim balance As Decimal = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Value
+        Dim formattedBalance As String
+        If balance >= 0 Then
+            formattedBalance = FormatCurrency(balance)
+        Else
+            formattedBalance = "<span style='color:red'> -" & FormatCurrency(Math.Abs(balance)) & "</span>"
+        End If
+
         html.Append("<svg class='icon-credit-card mSleek_appIcon' style='fill:#214ee2;'><use xlink:href='/content/icons/icons.svg#icon-credit-card'></use></svg>
             <h2 Class='mSleek_title'>Fee Replenishment Settings</h2>
             <div>In order to not to delay settlement of transactions, system needs to have available funds in this account, otherwise your transaction may be delayed or rejected.</div>
-            <span Class='transferFunds_lbl'>Current Balance: " & FormatCurrency(SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Value) & "
+            <span Class='transferFunds_lbl'>Current Balance: " & formattedBalance & "
             <a href='#' class='btn btn-xxxs btn-default wire round fr cr p-r avFeeFndCrg'>Fund Account</a>
             </span>
             <span Class='transferFunds_lbl'>When Amount drops below</span>
