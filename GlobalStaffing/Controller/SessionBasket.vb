@@ -1471,6 +1471,7 @@ Public Class SessionBasket
         list.Add(New KeyValuePair(Of Byte, String)(5, "Processing Int"))
         list.Add(New KeyValuePair(Of Byte, String)(6, "Preparing Reserve"))
         list.Add(New KeyValuePair(Of Byte, String)(7, "Processing"))
+        list.Add(New KeyValuePair(Of Byte, String)(8, "Replenishing Fee"))
 
         Web.HttpContext.Current.Items("TransactionStatuses") = list
         Return list
@@ -2363,7 +2364,7 @@ Public Class SessionBasket
 
         If need <= Customer.feeReplenishAmount Then
             output.Add("result", "success")
-        ElseIf need + TransactionAmount >= SessionBasket.AvailableFunds() Then
+        ElseIf need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.EntryWallet.Address, Customer.EntryWallet.CoinCode) Then
             output.Add("result", "fail")
         Else
             output.Add("result", "confirm")
@@ -2383,7 +2384,7 @@ Public Class SessionBasket
                 Else
                     tempFees += fee.AmountUSD / 3000 * usdcAmount
                 End If
-            Else
+            ElseIf fee.FeeType <> ExchangeService.FeeType.Change Then
                 tempFees += fee.AmountUSD
             End If
         Next

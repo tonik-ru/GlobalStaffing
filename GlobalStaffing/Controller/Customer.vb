@@ -59,7 +59,7 @@ Public Class Customer
 
     Public Sub New()
     End Sub
-    Public Sub New(R As DataRow)
+    Public Sub New(R As DataRow, coinsRows As DataRow(), accountRows As DataRow())
         With Me
             .ID = R.Item("id")
             .Name = R.Item("name").ToString
@@ -120,6 +120,44 @@ Public Class Customer
                     .AllowUsers = Common.ConvertBoolean(R.Item("allowUsers")),
                     .AllowDepositSchedule = Common.ConvertBoolean(R.Item("allowDepositSchedule"))
                 }
+            End If
+
+            If coinsRows IsNot Nothing Then
+                For Each rr As DataRow In coinsRows
+                    Me.Coins.Add(New KeyValuePair(Of String, DataItem)(rr("coinCode").ToString, New DataItem With {.ID = rr("coinCode").ToString, .Value = rr("coinName").ToString, .Value2 = rr("decimals").ToString, .Value3 = rr("contractAddress").ToString}))
+                Next
+
+            End If
+
+            If accountRows IsNot Nothing Then
+                Me.Accounts = New List(Of Account)
+                For Each rr As DataRow In accountRows
+                    Dim address As String
+                    If rr("Address").ToString = "" AndAlso Val(rr("plaidID").ToString) > 0 Then
+                        address = "plaid" & Val(rr("plaidID").ToString)
+                    ElseIf rr("Address").ToString = "" AndAlso Val(rr("exchangeID").ToString) > 0 Then
+                        address = "exchange" & Val(rr("appID").ToString)
+                    Else
+                        address = rr("Address").ToString
+                    End If
+                    Me.Accounts.Add(New Account With {
+                        .Type = rr("Typeid"),
+                        .ID = rr("id"),
+                        .Address = address,
+                        .PrivateKeyID = rr("privateKeyID").ToString,
+                        .CoinCode = rr("coinCode").ToString.ToUpper,
+                        .InvestAPR = Val(rr("investAPR").ToString),
+                        .Name = rr("name").ToString,
+                        .AutoInvest = Common.ConvertBoolean(rr("autoInvest")),
+                        .AppID = Val(rr("appID").ToString),
+                        .PlaidID = Val(rr("plaidID").ToString),
+                        .Favorite = Common.ConvertBoolean(rr("favorite")),
+                        .CheckBalance = Common.ConvertBoolean(rr("checkBalance")),
+                        .BalanceLastCheckDt = Common.ConvertDate(rr("balanceLastCheckDt")),
+                        .DisplayOrder = Common.ConvertInteger(rr("displayOrder"))
+                     })
+                Next
+                Me.Accounts.Sort()
             End If
 
             .TimeStamp = R.Item("timeStamp").ToString

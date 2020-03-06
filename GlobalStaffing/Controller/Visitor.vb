@@ -143,41 +143,7 @@ Public Class Visitor
             Case Else
                 Customers = New List(Of Customer)
                 For Each R As DataRow In DS.Tables("Customer").Rows
-
-                    Dim C = New Customer(R)
-
-                    For Each rr As DataRow In DS.Tables("Coin").Select("customerID=" & C.ID)
-                        C.Coins.Add(New KeyValuePair(Of String, DataItem)(rr("coinCode").ToString, New DataItem With {.ID = rr("coinCode").ToString, .Value = rr("coinName").ToString, .Value2 = rr("decimals").ToString, .Value3 = rr("contractAddress").ToString}))
-                    Next
-
-                    C.Accounts = New List(Of Account)
-                    For Each rr As DataRow In DS.Tables("Wallet").Select("customerID=" & C.ID, "id")
-                        Dim address As String
-                        If rr("Address").ToString = "" AndAlso Val(rr("plaidID").ToString) > 0 Then
-                            address = "plaid" & Val(rr("plaidID").ToString)
-                        ElseIf rr("Address").ToString = "" AndAlso Val(rr("exchangeID").ToString) > 0 Then
-                            address = "exchange" & Val(rr("appID").ToString)
-                        Else
-                            address = rr("Address").ToString
-                        End If
-                        C.Accounts.Add(New Account With {
-                            .Type = rr("Typeid"),
-                            .ID = rr("id"),
-                            .Address = address,
-                            .PrivateKeyID = rr("privateKeyID").ToString,
-                            .CoinCode = rr("coinCode").ToString.ToUpper,
-                            .InvestAPR = Val(rr("investAPR").ToString),
-                            .Name = rr("name").ToString,
-                            .AutoInvest = Common.ConvertBoolean(rr("autoInvest")),
-                            .AppID = Val(rr("appID").ToString),
-                            .PlaidID = Val(rr("plaidID").ToString),
-                            .Favorite = Common.ConvertBoolean(rr("favorite")),
-                            .CheckBalance = Common.ConvertBoolean(rr("checkBalance")),
-                            .BalanceLastCheckDt = Common.ConvertDate(rr("balanceLastCheckDt")),
-                            .DisplayOrder = Common.ConvertInteger(rr("displayOrder"))
-                         })
-                    Next
-                    C.Accounts.Sort()
+                    Dim C = New Customer(R, DS.Tables("Coin").Select("customerID=" & R("ID")), DS.Tables("Wallet").Select("customerID=" & R("ID"), "id"))
 
                     Customers.Add(C)
                 Next
