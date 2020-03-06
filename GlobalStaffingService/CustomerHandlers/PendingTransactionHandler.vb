@@ -200,43 +200,54 @@ Public Class PendingTransactionHandler
             T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
         End If
         If amount <= 0 Then Return
+        Dim amountFiat As Decimal = If(T.fromAddress = IncomingAddress, T.fromAmountFiat, 0)
+        Dim cf = SessionBasket.CheckFeeFunds(Customer, T.estimateFee, amountFiat)
+        Select Case cf("result")
+            Case "success"
+            Case "fail"
+                newConfirmStatus = eTransactionStatus.Cancelled
+            Case "confirm"
+                Await SendFee(T, cf("needed")).ConfigureAwait(False)
+        End Select
+        If newConfirmStatus <> eTransactionStatus.Cancelled Then
 
-        'Replenish source wallet with eth for gas if needed before sending coins
-        If fromCoin.isEthBlockchain AndAlso isEthReplenishmentAvailable Then
-            Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", amount, 0)
-            Await ReplenishGasIfNeeded(EthReplenishment, IncomingAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), fromCoin.CoinCode).ConfigureAwait(False)
-        End If
-
-        If T.fromCoinCode = T.toCoinCode AndAlso Not P.useIntermediate AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 Then
-            'Send coins to destination wallet
-            Dim te = Await Crypto.SendAsync(T.fromAddress, PrivateKey, T.toAddress, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
-            If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
-            T.txID = te.TxID
-            If T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee Then
-                T.fromAmount = amount
+            'Replenish source wallet with eth for gas if needed before sending coins
+            If fromCoin.isEthBlockchain AndAlso isEthReplenishmentAvailable Then
+                Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", amount, 0)
+                Await ReplenishGasIfNeeded(EthReplenishment, IncomingAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), fromCoin.CoinCode).ConfigureAwait(False)
             End If
-            If Not T.toAmountFixed Then
-                T.toAmount = T.fromAmount
+
+            If T.fromCoinCode = T.toCoinCode AndAlso Not P.useIntermediate AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 Then
+                'Send coins to destination wallet
+                Dim te = Await Crypto.SendAsync(T.fromAddress, PrivateKey, T.toAddress, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
+                If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
+                T.txID = te.TxID
+                If T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee Then
+                    T.fromAmount = amount
+                End If
+                If Not T.toAmountFixed Then
+                    T.toAmount = T.fromAmount
+                End If
+                T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
+                pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
+                pList.Add(New SqlParameter("@toAmount", T.toAmount))
+                pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
+
+                newConfirmStatus = eTransactionStatus.Processing
+            ElseIf T.inv IsNot Nothing OrElse T.type = eTransactionType.Transfer Then
+                'Prepare intermediate wallet
+                Dim ip As IntermediateProfile = Await PrepareIntermediate(T.id, T.toCoinCode, P, amount).ConfigureAwait(False)
+                newConfirmStatus = eTransactionStatus.ProcessingInt
+
+                'Send coins to intermediate wallet
+                Dim te = Await Crypto.SendAsync(T.fromAddress, PrivateKey, ip.entryWallet, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
+                If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/binance in SendAsync", te?.LastError)
+                T.txID = te.TxID
+                pList.Add(New SqlParameter("@fromAmount", amount))
+                pList.Add(New SqlParameter("@txID", T.txID))
+
             End If
-            T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
-            pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-            pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
-            pList.Add(New SqlParameter("@toAmount", T.toAmount))
-            pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
-
-            newConfirmStatus = eTransactionStatus.Processing
-        ElseIf T.inv IsNot Nothing OrElse T.type = eTransactionType.Transfer Then
-            'Prepare intermediate wallet
-            Dim ip As IntermediateProfile = Await PrepareIntermediate(T.id, T.toCoinCode, P, amount).ConfigureAwait(False)
-            newConfirmStatus = eTransactionStatus.ProcessingInt
-
-            'Send coins to intermediate wallet
-            Dim te = Await Crypto.SendAsync(T.fromAddress, PrivateKey, ip.entryWallet, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
-            If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/binance in SendAsync", te?.LastError)
-            T.txID = te.TxID
-            pList.Add(New SqlParameter("@fromAmount", amount))
-            pList.Add(New SqlParameter("@txID", T.txID))
-
         End If
 
         'update transaction in db
@@ -2019,6 +2030,61 @@ Public Class PendingTransactionHandler
         End If
         Throw New Exception($"Reserve pool not found for customerID={CustomerID.ToString()}")
     End Function
+
+    Private Async Function SendFee(T As Transaction, amountFiat As Decimal) As Task
+        Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower)
+        Dim amount = Await CoinRates.GetAmountFromFiatAsync(coin.CoinCode, FiatCode, amountFiat).ConfigureAwait(False)
+        Dim pList As New List(Of SqlParameter)
+        pList.Add(New SqlParameter("@id", -1))
+        pList.Add(New SqlParameter("@customerID", CustomerID))
+        pList.Add(New SqlParameter("@fromWallet", IncomingAddress))
+        pList.Add(New SqlParameter("@toWallet", ServiceAddress))
+        pList.Add(New SqlParameter("@fromCoinCode", coin))
+        pList.Add(New SqlParameter("@toCoinCode", coin))
+        pList.Add(New SqlParameter("@fromAmount", amount))
+        pList.Add(New SqlParameter("@toAmount", amount))
+        pList.Add(New SqlParameter("@fromAmountFiat", amountFiat))
+        pList.Add(New SqlParameter("@toAmountFiat", amountFiat))
+        'pList.Add(New SqlParameter("@txID", t.TxID))
+        pList.Add(New SqlParameter("@type", eTransactionType.Transfer))
+        pList.Add(New SqlParameter("@confirmStatus", 0))
+        pList.Add(New SqlParameter("@confirmDate", Now))
+        pList.Add(New SqlParameter("@parentTransactionID", T.id))
+        pList.Add(New SqlParameter("@destinationProfileID", T.profileID))
+        pList.Add(New SqlParameter("@createBy", DBNull.Value))
+        Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+        Dim tID = CInt(dt.Rows(0)("id"))
+        If tID > 0 Then
+            Dim te = Await Crypto.SendAsync(IncomingAddress, PrivateKey, ServiceAddress, coin, amount * Math.Pow(10, coin.Decimals), Nothing).ConfigureAwait(False)
+            If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
+                pList.Clear()
+                pList.Add(New SqlParameter("@id", tID))
+                pList.Add(New SqlParameter("@customerID", CustomerID))
+                pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
+                pList.Add(New SqlParameter("@confirmDate", Now))
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                Throw New Exception("Error on process fee replenisment transaction in SendAsync", te?.LastError)
+            End If
+            pList.Clear()
+            Dim success = Await Crypto.WaitReceipt(coin, te.TxID).ConfigureAwait(False)
+            If success Then
+                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+            Else
+                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
+            End If
+            pList.Add(New SqlParameter("@id", tID))
+            pList.Add(New SqlParameter("@customerID", CustomerID))
+            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+            pList.Add(New SqlParameter("@confirmDate", Now))
+            pList.Add(New SqlParameter("@txID", te.TxID))
+            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+            If success Then
+                Await InsertTransactionFeeAsync(tID, 0, amountFiat, amountFiat, 3, te.TxID, 0).ConfigureAwait(False)
+            End If
+        End If
+    End Function
+
 End Class
 
 Public Class EthReplenishment

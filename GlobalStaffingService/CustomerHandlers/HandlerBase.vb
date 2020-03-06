@@ -105,7 +105,7 @@ Public MustInherit Class HandlerBase
         refundWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("refundWalletPrivateKeyID"))
         RefundWalletLastBlock = GlobalStaffing.Common.ConvertLong(R("refundWalletLastBlock"))
         reserveID = GlobalStaffing.Common.ConvertLong(R("reserveID"))
-        Customer = New Customer(R)
+        Customer = New Customer(R, R.GetChildRows("CustomerCoins"), R.GetChildRows("CustomerAccounts"))
 
         Dim ds = GlobalStaffing.SessionBasket.Plaids(CustomerID)
         Plaids = ds.Tables(1).Select.Select(Function(x) New PlaidAccount(x)).ToList()

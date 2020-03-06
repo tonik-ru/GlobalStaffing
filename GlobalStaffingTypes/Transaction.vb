@@ -48,6 +48,7 @@
         'txAfter = GlobalStaffing.Common.ConvertDecimal(R("txAfter"))
         reserveProfileID = Common.ConvertInteger(R("reserveProfileID"))
         reserveAmount = Common.ConvertDecimal(R("reserveAmount"))
+        estimateFee = Common.ConvertDecimal(R("estimateFee"))
         inv = Nothing
         If externalPrivateInvoiceID > 0 Then
             inv = New GlobalStaffing.InvoiceBase()
@@ -95,6 +96,7 @@
     Public Property txAfter As Decimal
     Public Property reserveProfileID As Integer
     Public Property reserveAmount As Decimal
+    Public Property estimateFee As Decimal
 
     Public Overrides Function ToString() As String
         Return id.ToString & " " & fromAmount
