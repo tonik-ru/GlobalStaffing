@@ -225,9 +225,7 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
 
             newConfirmStatus = eTransactionStatus.Processing
-        ElseIf T.inv IsNot Nothing Then
-            pList.Add(New SqlParameter("@fromAmount", amount))
-
+        ElseIf T.inv IsNot Nothing OrElse T.type = eTransactionType.Transfer Then
             'Prepare intermediate wallet
             Dim ip As IntermediateProfile = Await PrepareIntermediate(T.id, T.toCoinCode, P, amount).ConfigureAwait(False)
             newConfirmStatus = eTransactionStatus.ProcessingInt
@@ -680,7 +678,7 @@ Public Class PendingTransactionHandler
             If newConfirmStatus = eTransactionStatus.Complete AndAlso T.confirmStatus <> eTransactionStatus.Complete Then
                 Dim details = Await Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
                 Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
-                Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, -gasUsedFiat * 3, 1, T.txID, T.exchangeTicketID).ConfigureAwait(False)
+                Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat) * -1, 1, T.txID, 0).ConfigureAwait(False)
             End If
             pList.Add(New SqlParameter("@id", T.id))
             pList.Add(New SqlParameter("@customerID", CustomerID))
@@ -1083,7 +1081,7 @@ Public Class PendingTransactionHandler
             Dim details = Await Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
             Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
             Dim typeID As Integer = 1 'TODO check with Nick if we need to change type for this transaction fee
-            Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, -gasUsedFiat * 3, 1, T.txID, 0).ConfigureAwait(False)
+            Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat) * -1, 1, T.txID, 0).ConfigureAwait(False)
             Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
             If info?.it IsNot Nothing AndAlso info?.ip IsNot Nothing Then
 
@@ -1688,7 +1686,8 @@ Public Class PendingTransactionHandler
             If rt.confirmStatus = eTransactionStatus.Complete Then
                 Dim details = Await Crypto.GetTransactionDetailsAsync(rt.txID, coin).ConfigureAwait(False)
                 Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
-                Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, -gasUsedFiat * 3, 1, rt.txID, 0).ConfigureAwait(False)
+                Dim outputAmount = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(rt.coinCode, FiatCode, rt.amount).ConfigureAwait(False)
+                Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, outputAmount) * -1, 1, rt.txID, 0).ConfigureAwait(False)
             End If
         Next
         If txList.Where(Function(x) x.confirmStatus = eTransactionStatus.Processing).Count = 0 Then
@@ -1720,7 +1719,7 @@ Public Class PendingTransactionHandler
                     .privateKey = info.ip.privateKey,
                     .Tag = "fromWallet"
                     }
-                Dim outputAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin.CoinCode, FiatCode, T.inv.TotalNoFees).ConfigureAwait(False)
+                Dim outputAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin.CoinCode, FiatCode, If(T.type = eTransactionType.Transfer, T.fromAmountFiat, T.inv.TotalNoFees)).ConfigureAwait(False)
                 outputAmount = If(toCoin.CoinCode.ToLower = "usdc", Math.Round(outputAmount, 6), Math.Round(outputAmount, 8))
                 Dim exchangeID = eExchangeType.Binance
                 Dim ExchangeProxyLocal = ExchangeProxy

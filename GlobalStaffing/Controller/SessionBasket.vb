@@ -510,14 +510,20 @@ Public Class SessionBasket
 
     Public Shared Property Profiles() As DataTable
         Get
-            Dim DT As DataTable = CType(Web.HttpContext.Current.Items("_Profiles"), DataTable)
-            If DT IsNot Nothing Then
-                Return DT
+            Dim DT As DataTable
+
+            If HttpContext.Current IsNot Nothing Then
+                DT = CType(Web.HttpContext.Current.Items("_Profiles"), DataTable)
+                If DT IsNot Nothing Then
+                    Return DT
+                End If
             End If
 
             Dim ds = ProfilesForCustomerAsync(CurrentVisitor.ActiveCustomer.ID).GetAwaiter().GetResult()
             DT = ds.Tables(0)
-            Web.HttpContext.Current.Items("_Profiles") = DT
+            If HttpContext.Current IsNot Nothing Then
+                Web.HttpContext.Current.Items("_Profiles") = DT
+            End If
             Return DT
         End Get
         Set(value As DataTable)
@@ -525,7 +531,9 @@ Public Class SessionBasket
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             If value Is Nothing Then
                 cache.Remove(key)
-                Web.HttpContext.Current.Items("_Profiles") = Nothing
+                If HttpContext.Current IsNot Nothing Then
+                    Web.HttpContext.Current.Items("_Profiles") = Nothing
+                End If
             Else
                 cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
             End If
@@ -1461,6 +1469,8 @@ Public Class SessionBasket
         list.Add(New KeyValuePair(Of Byte, String)(3, "Cancelled"))
         list.Add(New KeyValuePair(Of Byte, String)(4, "Processing"))
         list.Add(New KeyValuePair(Of Byte, String)(5, "Processing Int"))
+        list.Add(New KeyValuePair(Of Byte, String)(6, "Preparing Reserve"))
+        list.Add(New KeyValuePair(Of Byte, String)(7, "Processing"))
 
         Web.HttpContext.Current.Items("TransactionStatuses") = list
         Return list
@@ -2048,7 +2058,14 @@ Public Class SessionBasket
 
 
         If ProfileID > 0 Then
-            Dim Profile As DestinationProfile = SessionBasket.Profiles.Select("id = " & ProfileID).Select(Function(x) New DestinationProfile(x))(0)
+            Dim Profile As DestinationProfile
+
+            If HttpContext.Current IsNot Nothing Then
+                Profile = SessionBasket.Profiles.Select("id = " & ProfileID).Select(Function(x) New DestinationProfile(x))(0)
+            Else
+                Profile = SessionBasket.ProfilesForCustomerAsync(Customer.ID).GetAwaiter.GetResult.Tables(0).Select("id = " & ProfileID).Select(Function(x) New DestinationProfile(x))(0)
+            End If
+
             splits = Profile.exchangeSplit
             NeedSameAssetExchange = Profile.useIntermediate OrElse splits > 0
             NeedWalletTransfer = True

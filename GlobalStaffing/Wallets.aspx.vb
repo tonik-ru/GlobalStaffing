@@ -767,11 +767,12 @@ Public Class Wallets
             ElseIf CoinCurrency.CoinCode = toCoin Then
                 params.Add(New SqlParameter("@toAmount", amount))
                 params.Add(New SqlParameter("@toAmountFixed", 1))
+                params.Add(New SqlParameter("@fromAmount", 0))
+            Else
+                params.Add(New SqlParameter("@fromAmount", 0))
             End If
             params.Add(New SqlParameter("@fromAmountFiat", usdcAmount))
             params.Add(New SqlParameter("@toCoinCode", toCoin))
-            params.Add(New SqlParameter("@fromAmountFiat", amount))
-            params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
             params.Add(New SqlParameter("@confirmStatus", 1))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))

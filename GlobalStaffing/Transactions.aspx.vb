@@ -371,7 +371,10 @@ Public Class Transactions
                             inputNeeded = True
                         ElseIf inputNeeded Then
                             status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & "," & R("exchangeTicketID") & ")' style=""display:block;"">Enter Bitpay URL</a>"
-                        ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 OrElse Common.ConvertInteger(R("confirmStatus")) = 5) AndAlso R("exchangeState").ToString <> "" Then 'processing
+                        ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 _
+                                    OrElse Common.ConvertInteger(R("confirmStatus")) = 5 _
+                                     OrElse Common.ConvertInteger(R("confirmStatus")) = 6 _
+                                      OrElse Common.ConvertInteger(R("confirmStatus")) = 7) AndAlso R("exchangeState").ToString <> "" Then 'processing
                             status = SessionBasket.ProcessingState(Val(R("exchangeState").ToString))
                         Else
                             status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value

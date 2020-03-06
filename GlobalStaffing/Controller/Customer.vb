@@ -164,6 +164,8 @@ Public Class Customer
                         x = feeAnonymous
                     Case Customer.eFeeType.GlossBased
                         x = Math.Floor(Gloss * feeAnonymous) / 100
+                    Case eFeeType.Free
+                        x = -FeeAmount
                 End Select
                 If feeAnonymousType > eFeeType.Free AndAlso feeAnonymousMin > x Then x = feeAnonymousMin
                 If feeAnonymousType > eFeeType.Free AndAlso feeAnonymousMax > 0 AndAlso feeAnonymousMax < x Then x = feeAnonymousMax
@@ -175,6 +177,8 @@ Public Class Customer
                         x = feeExchange
                     Case Customer.eFeeType.GlossBased
                         x = Math.Floor(Gloss * feeExchange) / 100
+                    Case eFeeType.Free
+                        x = -FeeAmount
                 End Select
                 If feeExchangeType > eFeeType.Free AndAlso feeExchangeMin > x Then x = feeExchangeMin
                 If feeExchangeType > eFeeType.Free AndAlso feeExchangeMax > 0 AndAlso feeExchangeMax < x Then x = feeExchangeMax
@@ -186,6 +190,8 @@ Public Class Customer
                         x = feeWallet
                     Case Customer.eFeeType.GlossBased
                         x = Math.Floor(Gloss * feeWallet) / 100
+                    Case eFeeType.Free
+                        x = -FeeAmount
                 End Select
                 If feeWalletType > eFeeType.Free AndAlso feeWalletMin > x Then x = feeWalletMin
                 If feeWalletType > eFeeType.Free AndAlso feeWalletMax > 0 AndAlso feeWalletMax < x Then x = feeWalletMax
@@ -197,9 +203,11 @@ Public Class Customer
                         x = feeCard
                     Case Customer.eFeeType.GlossBased
                         x = Math.Floor(Gloss * feeCard) / 100
+                    Case eFeeType.Free
+                        x = -FeeAmount
                 End Select
         End Select
 
-        Return Math.Floor(x * 100) / 100
+        Return Math.Floor((FeeAmount + x) * 100) / 100
     End Function
 End Class
