@@ -13,6 +13,9 @@
 
     End Sub
 
+    Public Shared Sub Log(where As String, text As String)
+        Log(where, New Exception(text))
+    End Sub
     Public Shared Sub Log(where As String, e As Exception)
         Dim id As String = newID()
         Log(where, e.ToString(), id)
@@ -103,7 +106,7 @@
 
     Private Shared msgQueue As New Queue(Of System.Net.Mail.MailMessage)
 
-    Public Shared Sub Log(where As String, err As String, Optional id As String = Nothing)
+    Public Shared Sub Log(where As String, err As String, id As String)
         Try
             Dim sendEmail As Boolean = False
             If String.IsNullOrEmpty(id) Then

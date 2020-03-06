@@ -1471,7 +1471,6 @@ Public Class SessionBasket
         list.Add(New KeyValuePair(Of Byte, String)(5, "Processing Int"))
         list.Add(New KeyValuePair(Of Byte, String)(6, "Preparing Reserve"))
         list.Add(New KeyValuePair(Of Byte, String)(7, "Processing"))
-        list.Add(New KeyValuePair(Of Byte, String)(8, "Replenishing Fee"))
 
         Web.HttpContext.Current.Items("TransactionStatuses") = list
         Return list

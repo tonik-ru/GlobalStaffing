@@ -203,11 +203,12 @@ Public Class PendingTransactionHandler
         Dim amountFiat As Decimal = If(T.fromAddress = IncomingAddress, T.fromAmountFiat, 0)
         Dim cf = SessionBasket.CheckFeeFunds(Customer, T.estimateFee, amountFiat)
         Select Case cf("result")
-            Case "success"
             Case "fail"
                 newConfirmStatus = eTransactionStatus.Cancelled
-            Case "confirm"
-                Await SendFee(T, cf("needed")).ConfigureAwait(False)
+            Case "confirm", "success"
+                If CDec(cf("needed")) > 0 Then
+                    Await SendFee(T, CDec(cf("needed"))).ConfigureAwait(False)
+                End If
         End Select
         If newConfirmStatus <> eTransactionStatus.Cancelled Then
 
@@ -1097,7 +1098,7 @@ Public Class PendingTransactionHandler
             If info?.it IsNot Nothing AndAlso info?.ip IsNot Nothing Then
 
                 Dim withdrawToBank As Boolean = False
-                If P.Type = eDestinationProfileType.Withdraw AndAlso Not String.IsNullOrEmpty(P.withdrawApiKey) Then
+                If Not String.IsNullOrEmpty(P.withdrawApiKey) Then
                     withdrawToBank = True
                 End If
                 If P.useIntermediate OrElse T.type = eTransactionType.Transfer OrElse withdrawToBank Then
@@ -1106,7 +1107,10 @@ Public Class PendingTransactionHandler
                     Dim fromW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.fromAddress)
                     Dim toW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.toAddress)
                     Dim fromAccount As New Account With {.Type = fromW.typeID}
-                    Dim toAccount As New Account With {.AppID = toW.appID, .Type = toW.typeID}
+                    Dim toAccount As Account = Nothing
+                    If toW IsNot Nothing Then
+                        toAccount = New Account With {.AppID = toW.appID, .Type = toW.typeID}
+                    End If
                     Dim outputAmount As Decimal
                     Dim currency As CryptoCoin
                     Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
@@ -1171,7 +1175,10 @@ Public Class PendingTransactionHandler
                     Dim fromW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.fromAddress)
                     Dim toW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.toAddress)
                     Dim fromAccount As New Account With {.Type = fromW.typeID}
-                    Dim toAccount As New Account With {.AppID = toW.appID, .Type = toW.typeID}
+                    Dim toAccount As Account = Nothing
+                    If toW IsNot Nothing Then
+                        toAccount = New Account With {.AppID = toW.appID, .Type = toW.typeID}
+                    End If
                     Dim currency As CryptoCoin
                     Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
                     Dim amountFiat As Decimal
@@ -1192,6 +1199,9 @@ Public Class PendingTransactionHandler
                     If wallets Is Nothing Then
                         amountFiat = outputAmount * OutputReserveMin
                         reserveAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.toCoinCode, FiatCode, amountFiat).ConfigureAwait(False)
+                        If reserveAmount < 7 Then
+                            reserveAmount = 7
+                        End If
                         wallets = SelectReserveWallets(T.toCoinCode, reserveAmount, T.id)
                     End If
                     reserveAmount = If(T.toCoinCode.ToLower = "usdc", Math.Round(reserveAmount, 6), Math.Round(reserveAmount, 8))
@@ -1603,6 +1613,8 @@ Public Class PendingTransactionHandler
         If Not String.IsNullOrEmpty(txID) Then pList.Add(New SqlParameter("@txID", txID))
         If taskID > 0 Then pList.Add(New SqlParameter("@taskID", taskID))
         Await GlobalStaffing.DB.ExecuteAsync(CN, "spInsertTransactionFee", pList.ToArray).ConfigureAwait(False)
+
+        GlobalStaffing.SessionBasket.AvailableFeeFunds(CustomerID) = Nothing
     End Function
 
     Private Async Function FakeRefund(T As Transaction) As Task
@@ -1758,7 +1770,7 @@ Public Class PendingTransactionHandler
                 Dim reserveWallets As List(Of WalletAccount) = Nothing
 
                 Dim withdrawToBank As Boolean = False
-                If P.Type = eDestinationProfileType.Withdraw AndAlso Not String.IsNullOrEmpty(P.withdrawApiKey) Then
+                If String.IsNullOrEmpty(P.withdrawApiKey) = False Then
                     withdrawToBank = True
                 End If
 
@@ -1970,7 +1982,6 @@ Public Class PendingTransactionHandler
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
 
             If resetCache Then
-                GlobalStaffing.SessionBasket.AvailableFeeFunds(CustomerID) = Nothing
                 GlobalStaffing.SessionBasket.ResetAvailableFunds(T.fromAddress, T.fromCoinCode)
                 If String.IsNullOrEmpty(T.toAddress) = False Then
                     GlobalStaffing.SessionBasket.ResetAvailableFunds(T.toAddress, T.toCoinCode)
@@ -2039,8 +2050,8 @@ Public Class PendingTransactionHandler
         pList.Add(New SqlParameter("@customerID", CustomerID))
         pList.Add(New SqlParameter("@fromWallet", IncomingAddress))
         pList.Add(New SqlParameter("@toWallet", ServiceAddress))
-        pList.Add(New SqlParameter("@fromCoinCode", coin))
-        pList.Add(New SqlParameter("@toCoinCode", coin))
+        pList.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
+        pList.Add(New SqlParameter("@toCoinCode", coin.CoinCode))
         pList.Add(New SqlParameter("@fromAmount", amount))
         pList.Add(New SqlParameter("@toAmount", amount))
         pList.Add(New SqlParameter("@fromAmountFiat", amountFiat))
@@ -2081,6 +2092,8 @@ Public Class PendingTransactionHandler
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
             If success Then
                 Await InsertTransactionFeeAsync(tID, 0, amountFiat, amountFiat, 3, te.TxID, 0).ConfigureAwait(False)
+            Else
+                Throw New Exception("Fee replenisment transaction cancelled on blockchain")
             End If
         End If
     End Function
