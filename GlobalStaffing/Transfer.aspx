@@ -475,7 +475,7 @@
 
         function invoiceFeeValidate(a) {
 
-            const d = JSON.parse(a) || "";
+            const d = a || "";
             const hFeeReplenish = document.getElementById("hFeeReplenish");
             hFeeReplenish.value = d.needed;
 
@@ -568,7 +568,7 @@
         }
 
         function paymentConfirmation(data) {
-            var d = JSON.parse(data);
+            var d = data;
             var blockAc = "";
             if (d.blockchain != "") {
                 blockAc = " <a href='"+ d.blockchain +"' class='btn btn-danger' target='_blank'>Blockchain Activity</a>";
@@ -869,10 +869,9 @@
             const d = data || "";
             console.log(d)
             if (d != "") {
-                let z = JSON.parse(d);
-                let f = z.fees;
-                let eta = z.eta;
-                let amount = z.amount;
+                let f = d.fees;
+                let eta = d.eta;
+                let amount = d.amount;
                 let b = document.querySelector(".feeTermEst");
                 if (f > 0) {
                     b.classList.remove("d-none");

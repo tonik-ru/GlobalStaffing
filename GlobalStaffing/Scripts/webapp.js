@@ -406,8 +406,7 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
                     if (popup && popup.querySelector(".loadingAnimation")) {
                         popup.querySelector(".loadingAnimation").remove();
                     }
-                    var errorData = JSON.parse(data.responseText);
-                    ajaxErrorMulti(errorData, true);
+                    ajaxErrorMulti(data, true);
                     return false;
                     overlayBox.setsize();
                 }
@@ -766,7 +765,7 @@ function ajaxErrorMulti(data, scroll) {
             }
         } else {
             if (errorData.responseText != undefined && errorData.responseText.toString().indexOf("[") > -1) {
-                errorData = JSON.parse(errorData.responseText);
+                errorData = data;
                 for (let i = 0; i < errorData.length; i++) {
                     text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
                     var eID = errorData[i].ID;
@@ -1062,7 +1061,7 @@ function invoiceCopyLastPaid(x) {
         head.ready(["jquery"], function () {
             $.ajax({
                 type: "POST",
-                url: window.location.pathname + "?action=renderLastInvoice&profileID=" + id,
+                url: "/api/Site/renderLastInvoice?" + "profileID=" + id,
                 data: "",
                 success: function (data) {
                     var privateInvoice = document.getElementById("traInvoice1");
@@ -1076,7 +1075,7 @@ function invoiceCopyLastPaid(x) {
                 },
                 error: function (data) {
                     var errorBox = document.querySelector(".divError");
-                    var errorData = JSON.parse(data.responseText);
+                    var errorData = data;
                     if (errorBox) {
                         var text = "";
                         for (let i = 0; i < errorData.length; i++) {
@@ -1115,16 +1114,14 @@ function enterTotalAmount(x) {
                 if (c) {
                     $.ajax({
                         type: "POST",
-                        url: window.location.pathname + "?action=transferETA",
+                        url: "/api/Site/transferETA",
                         data: "txtAmount=" + x.value + "&cboCurrency=" + coin + "&hProfileID=" + profile,
                         success: function (data) {
-                            let d = JSON.parse(data);
-                            console.log(d)
-                            let comp = d.eta;
+                            let comp = data.eta;
                             c.innerHTML = comp;
-                            x0("#hFee").value = d.fees;
-                            x0("#hTransactionAmount").value = d.amount;
-                            x0("#trEstimateTotal").innerHTML = "Estimated Fee: <b>" + formatter.format(d.fees) + "</b>";
+                            x0("#hFee").value = data.fees;
+                            x0("#hTransactionAmount").value = data.amount;
+                            x0("#trEstimateTotal").innerHTML = "Estimated Fee: <b>" + formatter.format(data.fees) + "</b>";
                         },
                         error: function (data) {
                             c.innerHTML = "Can't Calculate";
@@ -1140,7 +1137,7 @@ function getQBLookup(x) {
     head.ready(["jquery"], function () {
         $.ajax({
             type: "POST",
-            url: window.location.pathname + "?action=getQBlookup",
+            url: "/api/Site/getQBlookup",
             data: { type: x.value },
             success: function (data) {
                 var d = JSON.parse(data);
@@ -1830,8 +1827,7 @@ function show2fa(x, feeCheck) {
                 },
                 error: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
-                    var errorData = JSON.parse(data.responseText);
-                    ajaxErrorMulti(errorData, true);
+                    ajaxErrorMulti(data, true);
                     return false;
                 }
             });
@@ -2167,8 +2163,7 @@ function changeActive(o, id, flag) {
             },
             error: function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                var errorData = JSON.parse(data.responseText);
-                ajaxErrorMulti(errorData, true);
+                ajaxErrorMulti(data, true);
             }
         });
     });

@@ -180,8 +180,7 @@
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        var errorData = JSON.parse(data.responseText);
-                        ajaxErrorMulti(errorData, true);
+                        ajaxErrorMulti(data, true);
                     }
                 });
             });
@@ -496,8 +495,7 @@
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        var errorData = JSON.parse(data.responseText);
-                        ajaxErrorMulti(errorData, true);
+                        ajaxErrorMulti(data, true);
                     }
                 });
             });
@@ -620,8 +618,7 @@
                         },
                         error: function (data) {
                             loading ? loading.classList.remove("visible") : void 0;
-                            var errorData = JSON.parse(data.responseText);
-                            ajaxErrorMulti(errorData, true);
+                            ajaxErrorMulti(data, true);
 
                             var targetCbo = document.getElementById(bankBox);
                             targetCbo.setAttribute("disabled", "disabled");
@@ -680,8 +677,7 @@
                             $(".inr_pop_content").prepend(form);
                             //$(".inr_pop_content .profileAddBankFormInr").detach().appendTo("#frmEdit .profileAddBankForm");
                             popup.querySelector(".loadingAnimation").remove();
-                            var errorData = JSON.parse(data.responseText);
-                            ajaxErrorMulti(errorData, true);
+                            ajaxErrorMulti(data, true);
 
                             btn.removeAttribute("disabled");
                             btn.innerHTML = "Save";

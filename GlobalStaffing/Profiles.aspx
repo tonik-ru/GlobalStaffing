@@ -75,7 +75,7 @@
                         },
                         error: function (data) {
                             var errorBox = document.querySelector(".editModuleBody");
-                            var errorData = JSON.parse(data.responseText);
+                            var errorData = data;
 
                             if (errorBox) {
                                 var text = "";

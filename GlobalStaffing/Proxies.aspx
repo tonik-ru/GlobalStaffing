@@ -24,17 +24,15 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=saveProxy&id=" + id + '&exid=' + exid + '&type=' + type + '&value=' + box.value,
+                    url: "/api/Site/saveProxy?" + "id=" + id + '&exid=' + exid + '&type=' + type + '&value=' + box.value,
                     data: null,
                     success: function (data) {
-                        //box.setAttribute("disabled", "disabled");
-                        //parentBox.classList.add("disabled");
                         obj.removeAttribute("disabled");
                         obj.innerHTML = "<span>Save</span>";
                     },
                     error: function (data) {
                         var errorBox = document.querySelector(".editModuleBody");
-                        var errorData = JSON.parse(data.responseText);
+                        var errorData = data;
                         if (errorBox) {
                             var text = "";
                             for (let i = 0; i < errorData.length; i++) {
@@ -74,7 +72,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=checkProxy&id=" + id + '&value=' + box.value,
+                    url: "/api/Site/checkProxy?" + "id=" + id + '&value=' + box.value,
                     data: null,
                     success: function (data) {
                         if (data == 'True') {

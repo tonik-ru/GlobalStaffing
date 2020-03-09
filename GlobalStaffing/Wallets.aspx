@@ -63,8 +63,7 @@
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        var errorData = JSON.parse(data.responseText);
-                        ajaxErrorMulti(errorData, true);
+                        ajaxErrorMulti(data, true);
                     }
                 });
             });
@@ -126,8 +125,7 @@
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        var errorData = JSON.parse(data.responseText);
-                        ajaxErrorMulti(errorData, true);
+                        ajaxErrorMulti(data, true);
                     }
                 });
             });
@@ -209,8 +207,7 @@
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        var errorData = JSON.parse(data.responseText);
-                        ajaxErrorMulti(errorData, true);
+                        ajaxErrorMulti(data, true);
                     }
                 });
             });
@@ -272,8 +269,7 @@
                         },
                         error: function (data) {
                             loading ? loading.classList.remove("visible") : void 0;
-                            var errorData = JSON.parse(data.responseText);
-                            ajaxErrorMulti(errorData, true);
+                            ajaxErrorMulti(data, true);
                         }
                     });
                 });

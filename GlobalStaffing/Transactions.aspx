@@ -169,7 +169,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=resetInvoiceID&tID=" + id,
+                    url:"/api/Site/resetInvoiceID?"+ "tID=" + id,
                     success: function (data) {
                         overlayBoxClose();
                         search(2);
@@ -177,8 +177,7 @@
                     error: function (data) {
                         overlayBoxClose();
                         loading ? loading.classList.remove("visible") : void 0;
-                        var errorData = JSON.parse(data.responseText);
-                        ajaxErrorMulti(errorData,true);
+                        ajaxErrorMulti(data,true);
                     }
                 });
             });
@@ -188,7 +187,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=cancelInvoiceID&ticketID=" + id,
+                    url: "/api/Site/cancelInvoiceID" + "ticketID=" + id,
                     success: function (data) {
                         overlayBoxClose();
 
@@ -204,8 +203,7 @@
                     error: function (data) {
                         overlayBoxClose();
                         loading ? loading.classList.remove("visible") : void 0;
-                        var errorData = JSON.parse(data.responseText);
-                        ajaxErrorMulti(errorData,true);
+                        ajaxErrorMulti(data,true);
                     }
                 });
             });
@@ -246,8 +244,7 @@
                         error: function (data) {
                             overlayBoxClose();
                             loading ? loading.classList.remove("visible") : void 0;
-                            var errorData = JSON.parse(data.responseText);
-                            ajaxErrorMulti(errorData,true);
+                            ajaxErrorMulti(data,true);
                         }
                     });
                 });
@@ -287,7 +284,7 @@
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         var errorBox = document.querySelector(".divError");
-                        var errorData = JSON.parse(data.responseText);
+                        var errorData = data;
                         if (errorBox) {
                         var text = "";
                         for (let i = 0; i < errorData.length; i++) {
@@ -376,7 +373,7 @@
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         var errorBox = document.querySelector(".divError");
-                        var errorData = JSON.parse(data.responseText);
+                        var errorData = data;
                         if (errorBox) {
                         var text = "";
                         for (let i = 0; i < errorData.length; i++) {
@@ -422,7 +419,7 @@
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         var errorBox = document.querySelector(".editModuleBody");
-                        var errorData = JSON.parse(data.responseText);
+                        var errorData = data;
                         if (errorBox) {
                         var text = "";
                         for (let i = 0; i < errorData.length; i++) {
@@ -490,8 +487,7 @@
                         }
                     },
                     error: function (data) {
-                        var errorData = JSON.parse(data.responseText);
-                        ajaxErrorMulti(errorData, true)
+                        ajaxErrorMulti(data, true)
                     }
                 });
             });
@@ -507,8 +503,7 @@
                         window.open(data);
                     },
                     error: function (data) {
-                        var errorData = JSON.parse(data.responseText);
-                        ajaxErrorMulti(errorData, true)
+                        ajaxErrorMulti(data, true)
                     }
                 });
             });

@@ -87,7 +87,7 @@
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
                         var errorBox = document.querySelector(".divError");
-                        var errorData = JSON.parse(data.responseText);
+                        var errorData = data;
                         if (errorBox) {
                         var text = "";
                         for (let i = 0; i < errorData.length; i++) {
