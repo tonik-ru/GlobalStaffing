@@ -844,4 +844,169 @@ Public Class SiteController
         End Try
     End Function
 #End Region
+
+#Region "Transactions"
+    <HttpPost> <ActionName("transactionsSearch")>
+    Public Function transactionsSearch() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteTransactions.search(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("transactionsRenderInvoice")>
+    Public Function transactionsRenderInvoice() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteTransactions.renderInvoice(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("transactionsSavenote")>
+    Public Function transactionsSavenote() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteTransactions.SaveNote(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("transactionsSaveInvoice")>
+    Public Function transactionsSaveInvoice() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteTransactions.SaveInvoice(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("transactionsInvoiceID")>
+    Public Function transactionsInvoiceID() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteTransactions.InvoiceID(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("transactionsResetInvoiceID")>
+    Public Function transactionsResetInvoiceID() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteTransactions.ResetInvoiceID(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("transactionsCancelInvoiceID")>
+    Public Function transactionsCancelInvoiceID() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteTransactions.CancelInvoiceID(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("transactionsMissingTransactions")>
+    Public Function transactionsMissingTransactions() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteTransactions.MissingTransactions(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("transactionsMapMissingTransactions")>
+    Public Function transactionsMapMissingTransactions() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteTransactions.MapMissingTransactions(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("transactionsTransferStatus")>
+    Public Function transactionsTransferStatus() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteTransactions.TransferStatus(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+
+
+#End Region
 End Class

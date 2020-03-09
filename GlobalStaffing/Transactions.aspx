@@ -169,7 +169,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url:"/api/Site/resetInvoiceID?"+ "tID=" + id,
+                    url:"/api/Site/transactionsResetInvoiceID?tID=" + id,
                     success: function (data) {
                         overlayBoxClose();
                         search(2);
@@ -187,7 +187,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/cancelInvoiceID" + "ticketID=" + id,
+                    url: "/api/Site/transactionsCancelInvoiceID?ticketID=" + id,
                     success: function (data) {
                         overlayBoxClose();
 
@@ -233,7 +233,7 @@
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",
-                        url: window.location.pathname + "?action=invoiceID",
+                        url: "/api/Site/invoiceID",
                         data: { inputID: invoiceID, tID: transID, ticketID: ticketID },
                         success: function (data) {
                             loading ? loading.classList.remove("visible") : void 0;
@@ -258,12 +258,12 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=missingTransactions",
+                    url: "/api/Site/transactionsMissingTransactions",
                     data: {},
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
 
-                        var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this, 0, null, \"mapMissingTransactions\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>"; 
+                        var content = "<div class='editModuleBody'><form id='frmEdit' name='frmEdit'>" + data + "</form></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this, 0, null, \"transactionsMapMissingTransactions\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>"; 
                         overlayBox.setup({
                             modal: true,
                             content: content,
@@ -315,7 +315,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=renderInvoice",
+                    url: "/api/Site/transactionsRenderInvoice",
                     data: { type : type, id : id },
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -352,7 +352,7 @@
 
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=search&type=" + type + '&manualSearch=' + manualSearch,
+                    url: "/api/Site/transactionsSearch?type=" + type + '&manualSearch=' + manualSearch,
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -404,7 +404,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=saveInvoice",
+                    url: "/api/Site/transactionsSaveInvoice",
                     data:  $(document.forms['frmEdit']).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -476,7 +476,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=savenote",
+                    url: "/api/Site/transactionsSavenote",
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         $('#divNote').modal('hide');
@@ -497,7 +497,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=transferStatus",
+                    url: "/api/Site/transactionsTransferStatus",
                     data: {transferID: transferID, id: id},
                     success: function (data) {
                         window.open(data);

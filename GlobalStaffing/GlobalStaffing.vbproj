@@ -443,6 +443,7 @@
     <Compile Include="SiteControler\siteProfiles.vb" />
     <Compile Include="SiteControler\siteRecipients.vb" />
     <Compile Include="SiteControler\siteSchedule.vb" />
+    <Compile Include="SiteControler\siteTransactions.vb" />
     <Compile Include="SiteControler\siteWallets.vb" />
     <Compile Include="Terms.aspx.designer.vb">
       <DependentUpon>Terms.aspx</DependentUpon>
