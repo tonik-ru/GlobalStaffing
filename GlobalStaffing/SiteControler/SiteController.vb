@@ -728,4 +728,120 @@ Public Class SiteController
 
 #End Region
 
+
+#Region "Recipients"
+    <HttpPost> <ActionName("recipientsEdit")>
+    Public Function recipientsEdit() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteRecipients.Edit(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("recipientsSave")>
+    Public Function recipientsSave() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteRecipients.Save(Request, False)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("recipientsRemove")>
+    Public Function recipientsRemove() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteRecipients.Save(Request, True)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("recipientsGetQBlookup")>
+    Public Function recipientsGetQBlookup() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteRecipients.GetQBlookup(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+#End Region
+
+#Region "Schedule"
+    <HttpPost> <ActionName("scheduleEdit")>
+    Public Function scheduleEdit() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteSchedule.Edit(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("scheduleSave")>
+    Public Function scheduleSave() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteSchedule.Save(Request, False)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("scheduleRemove")>
+    Public Function scheduleRemove() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteSchedule.Remove(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+#End Region
 End Class

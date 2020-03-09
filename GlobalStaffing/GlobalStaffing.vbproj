@@ -441,6 +441,8 @@
     <Compile Include="SiteControler\siteDepositSchedule.vb" />
     <Compile Include="SiteControler\siteGiftCards.vb" />
     <Compile Include="SiteControler\siteProfiles.vb" />
+    <Compile Include="SiteControler\siteRecipients.vb" />
+    <Compile Include="SiteControler\siteSchedule.vb" />
     <Compile Include="SiteControler\siteWallets.vb" />
     <Compile Include="Terms.aspx.designer.vb">
       <DependentUpon>Terms.aspx</DependentUpon>

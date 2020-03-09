@@ -1145,7 +1145,7 @@ function getQBLookup(x) {
     head.ready(["jquery"], function () {
         $.ajax({
             type: "POST",
-            url: "/api/Site/getQBlookup",
+            url: "/api/Site/recipientsGetQBlookup",
             data: { type: x.value },
             success: function (data) {
                 var d = JSON.parse(data);
