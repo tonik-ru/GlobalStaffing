@@ -63,7 +63,7 @@
         <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>   
 
     <script type="text/javascript">
-        rajaxURL = "depositScheduleSave";
+        rajaxSaveURL = "depositScheduleSave";
 
         function search(type) {
             head.ready(["jquery"], function () {

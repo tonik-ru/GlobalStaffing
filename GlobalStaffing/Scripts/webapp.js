@@ -184,10 +184,18 @@ function executeStoreEl(element) {
 }
 
 function requestAjaxSaveUrl() {
-    /* global variable rajaxURL carries action name for sitecontroller posts */
+    /* global variable rajaxSaveURL carries action name for sitecontroller posts */
     let action = "";
-    if (typeof rajaxURL != "undefined") {
-        action = rajaxURL;
+    if (typeof rajaxSaveURL != "undefined") {
+        action = rajaxSaveURL;
+    }
+    return action
+}
+function requestAjaxEditUrl() {
+    /* global variable rajaxSaveURL carries action name for sitecontroller posts */
+    let action = "";
+    if (typeof rajaxEditURL != "undefined") {
+        action = rajaxEditURL;
     }
     return action
 }
@@ -244,7 +252,7 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
         title = customTitle;
     }
 
-    postAjax(window.location.pathname, { action: 'edit', id: id, cloneFromId: cloneFromId }, function (data) {
+    postAjax("/api/Site/" + requestAjaxEditUrl(), { id: id, cloneFromId: cloneFromId }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
         content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='execute(event)' data-f='gridEditSave' data-p='this," + id + ",null,"+ requestAjaxSaveUrl() +"," + chainFunctionCall + "," + redirect + "' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
         overlayBox.setup({
