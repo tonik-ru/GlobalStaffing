@@ -131,8 +131,7 @@
                 },
                 error: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
-                    var errorData = JSON.parse(data.responseText);
-                    ajaxErrorMulti(errorData, true);
+                    ajaxErrorMulti(data, true);
                 }
             });
         });
@@ -185,15 +184,13 @@
                     data: "txtAmount=" + input.value + "&hCard=" + hCard,
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        let d = JSON.parse(data);
-                        x0("#hFee").value = d.fees;
-                        x0("#hTransactionAmount").value = d.amount;
-                        x0(".transferFunds_estimate").innerHTML = formatter.format(d.total);
+                        x0("#hFee").value = data.fees;
+                        x0("#hTransactionAmount").value = data.amount;
+                        x0(".transferFunds_estimate").innerHTML = formatter.format(data.total);
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        var errorData = JSON.parse(data.responseText);
-                        ajaxErrorMulti(errorData, true);
+                        ajaxErrorMulti(data, true);
                     }
                 });
             });
@@ -240,8 +237,7 @@
                 },
                 error: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
-                    var errorData = JSON.parse(data.responseText);
-                    ajaxErrorMulti(errorData, true);
+                    ajaxErrorMulti(data, true);
                 }
             });
         });
@@ -270,8 +266,7 @@
                 },
                 error: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
-                    var errorData = JSON.parse(data.responseText);
-                    ajaxErrorMulti(errorData, true);
+                    ajaxErrorMulti(data, true);
                 }
             });
         });
@@ -303,8 +298,7 @@
                 },
                 error: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
-                    var errorData = JSON.parse(data.responseText);
-                    ajaxErrorMulti(errorData, true);
+                    ajaxErrorMulti(data, true);
                 }
             });
         });
