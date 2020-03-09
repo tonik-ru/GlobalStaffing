@@ -1803,7 +1803,7 @@ function show2fa(x, feeCheck) {
 
             $.ajax({
                 type: "POST",
-                url: window.location.pathname + "/?action=validate",
+                url: "/api/Site/walletStartTransferValidate",
                 data: valData,
                 success: function () {
                     loading ? loading.classList.remove("visible") : void 0;

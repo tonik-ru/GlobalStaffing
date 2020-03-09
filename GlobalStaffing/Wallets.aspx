@@ -184,7 +184,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=initiateTransfer&id=" + id + "&token=" + token,
+                    url: "/api/Site/walletStartTransfer?" + "id=" + id + "&token=" + token,
                     data: $(document.forms['frmEdit']).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
