@@ -1,0 +1,517 @@
+﻿Imports System.Net.Http
+Imports System.Web.Http
+
+Public Class SiteController
+    Inherits ApiController
+
+#Region "Common"
+
+    <HttpPost> <ActionName("availbalance")>
+    Public Function AvailableBalance() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteCommon.AvailableBalance(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpGet> <ActionName("qrimg")>
+    Public Function QRImg() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteCommon.QRImg(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("checkProxy")>
+    Public Function checkProxy() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteCommon.checkProxy(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("GetWallet")>
+    Public Function GetWallet() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteCommon.GetWallet(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("availableFee")>
+    Public Function AvailableFees() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteCommon.AvailableFees(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("2fa")>
+    Public Function TwoFactorAuthonticate() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteCommon.TwoFactorAuthonticate(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+#End Region
+
+
+#Region "Wallets"
+
+    <HttpPost> <ActionName("walletSort")>
+    Public Function walletSort() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteWallets.walletSort(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("walletEditFeeReplenish")>
+    Public Function walletEditFeeReplenish() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteWallets.EditFeeReplenish(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("walletSaveFeeReplenish")>
+    Public Function walletSaveFeeReplenish() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteWallets.SaveFeeReplenish(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("walletForceBalanceRefresh")>
+    Public Function walletForceBalanceRefresh() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteWallets.ForceBalanceRefresh(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("walletPrepareFundCard")>
+    Public Function walletPrepareFundCard() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteWallets.prepareFundCard(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("walletInitiateFundCard")>
+    Public Function walletInitiateFundCard() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteWallets.initiateFundCard(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("walletCalcTransferAmount")>
+    Public Function walletCalcTransferAmount() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteWallets.CalcTransferAmount(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("walletPrepareTransfer")>
+    Public Function walletPrepareTransfer() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteWallets.prepareTransfer(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+
+    <HttpPost> <ActionName("walletStartTransferValidate")>
+    Public Function walletStartTransferValidate() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteWallets.StartTransferValidate(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("walletStartTransfer")>
+    Public Function walletStartTransfer() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteWallets.StartTransfer(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+#End Region
+
+#Region "Accounts"
+
+    <HttpPost> <ActionName("accountsSearch")>
+    Public Function accountsSearch() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteAccounts.Search(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("accountsEdit")>
+    Public Function accountsEdit() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteAccounts.Edit(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("accountsSave")>
+    Public Function accountsSave() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteAccounts.Save(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("accountsRemove")>
+    Public Function accountsRemove() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteAccounts.Remove(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("accountsBankAccount")>
+    Public Function accountsBankAccount() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteAccounts.BankAccount(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("accountsWyreBank")>
+    Public Function accountsWyreBank() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteAccounts.WyreBank(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("accountsExport")>
+    Public Function accountsExport() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteAccounts.Export(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("accountsGetBitPayCode")>
+    Public Function accountsGetBitPayCode() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteAccounts.getBitPayCode(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+#End Region
+
+#Region "Deposits"
+    <HttpPost> <ActionName("depositsSearch")>
+    Public Function depositsSearch() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteDeposits.Search(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("depositsRenderhtml")>
+    Public Function depositsRenderhtml() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteDeposits.Renderhtml(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+#End Region
+
+#Region "DepositSchedule"
+    <HttpPost> <ActionName("depositScheduleSearch")>
+    Public Function depositScheduleSearch() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteDepositSchedule.Search(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("depositScheduleEdit")>
+    Public Function depositScheduleEdit() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteDepositSchedule.Edit(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("depositScheduleSave")>
+    Public Function depositScheduleSave() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteDepositSchedule.Save(Request, False)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("depositScheduleRemove")>
+    Public Function depositScheduleRemove() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteDepositSchedule.Save(Request, True)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("depositScheduleActiveFlag")>
+    Public Function depositScheduleActiveFlag() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteDepositSchedule.ActiveFlag(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+#End Region
+End Class

@@ -1,0 +1,159 @@
+﻿Imports System.Drawing
+Imports System.Net.Http
+Imports System.Net.Http.Headers
+Imports QRCoder
+
+Public Class siteCommon
+    Public Shared Function AvailableBalance(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim total As Decimal = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Sum(Function(W) SessionBasket.AvailableFunds(W.Address, W.CoinCode))
+        Dim available As Decimal = SessionBasket.AvailableFunds
+
+        Dim output As String
+        If total <> available Then
+            output = "<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>&nbsp;&nbsp;<span class='hdr_ttlcsh'>(" & FormatCurrency(total) & ")"
+        Else
+            output = "<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>"
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(output)
+        Return res
+    End Function
+
+    Public Shared Function QRImg(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim wallet As String
+        If Web.HttpContext.Current.Request.Params("wallet") <> "" Then
+            wallet = Web.HttpContext.Current.Request.Params("wallet")
+        ElseIf SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
+            wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet
+        Else
+            wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
+        End If
+
+        Dim OutputStream As New IO.MemoryStream
+        If String.IsNullOrEmpty(wallet) Then
+            Dim Img As New Bitmap(205, 120, Imaging.PixelFormat.Format24bppRgb)
+            Dim g As Graphics = Graphics.FromImage(Img)
+            Dim theFont As New Font("Times New Roman", 10, FontStyle.Regular)
+            g.FillRectangle(Brushes.White, New Drawing.RectangleF(0, 0, 205, 205))
+            Img = Common.OverlayTextToImage(Img, "Not Available", theFont, Color.Black, False, False, ContentAlignment.MiddleCenter, 1)
+
+            Img.Save(OutputStream, System.Drawing.Imaging.ImageFormat.Png)
+            Img.Dispose()
+
+        Else
+
+            Dim qrGenerator As New QRCoder.QRCodeGenerator()
+            Dim qrCodeData As QRCodeData = qrGenerator.CreateQrCode(wallet, QRCodeGenerator.ECCLevel.Q)
+            Dim QRCode As New QRCode(qrCodeData)
+            Dim qr As System.Drawing.Image = QRCode.GetGraphic(5)
+            qr.Save(OutputStream, System.Drawing.Imaging.ImageFormat.Png)
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New ByteArrayContent(OutputStream.ToArray())
+        res.Content.Headers.ContentType = New MediaTypeHeaderValue("image/png")
+        Return res
+    End Function
+
+    Public Shared Function GetWallet(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim key As String = ReqParams("key")
+        Dim address As String = ""
+        Try
+            address = GlobalStaffingCrypto.Eth.GetWalletAddress(key)
+        Catch
+        End Try
+
+        If address = "" Then
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            Return res
+        Else
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            res.Content = New StringContent(address)
+            Return res
+        End If
+    End Function
+
+    Public Shared Function CheckProxy(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim ret As Boolean = SessionBasket.ProxyCheck(ReqParams("value"))
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(ret.ToString)
+        Return res
+    End Function
+
+    Public Shared Function IsAuthenticated(Request As HttpRequestMessage) As HttpResponseMessage
+        If SessionBasket.CurrentVisitor.User.SecurityType = "none" Then
+            Return Nothing
+        End If
+
+        Dim lastHash As DataItem = SessionBasket.LastAuthontication
+        Dim errors As New List(Of DataItem)
+        If lastHash Is Nothing OrElse lastHash.ID <> Web.HttpContext.Current.Request.Params("token") Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Validation required"})
+        ElseIf lastHash IsNot Nothing AndAlso CDate(lastHash.Value).AddSeconds(30) < Now Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Validation expired"})
+        End If
+
+        If errors.Count = 0 Then
+            Return Nothing
+        Else
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+            Return res
+        End If
+    End Function
+
+    Public Shared Function AvailableFees(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim Params As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim fees As Decimal = Val(Params("fees"))
+        Dim transactionAmount As Decimal = Val(Params("amount"))
+        Dim output As Dictionary(Of String, String) = SessionBasket.CheckFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer, fees, transactionAmount)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function TwoFactorAuthonticate(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim errors As New List(Of DataItem)
+        Dim Params As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        If Params("type") = "pin" OrElse Params("type") = "2fa-pin" Then
+            If SessionBasket.CurrentVisitor.User.Pin <> Params("txtPin") Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Pin Validation failed"})
+            End If
+        End If
+
+        If Params("type") = "2fa" OrElse Params("type") = "2fa-pin" Then
+            Dim authenticator As New Google.Authenticator.TwoFactorAuthenticator
+            Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.User.TwoFactorKey, Params("txtCode"), New TimeSpan(0, 0, 60))
+            If Not IsValid Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Token Validation failed"})
+            End If
+        End If
+
+        If errors.Count > 0 AndAlso Params("type") <> "none" Then
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+            Return res
+        Else
+            SessionBasket.LastAuthontication = New DataItem() With {.ID = Params("h"), .Value = Now, .Value2 = Params("type")}
+
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            Return res
+        End If
+    End Function
+
+
+End Class

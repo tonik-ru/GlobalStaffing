@@ -13,7 +13,7 @@
             loading ? loading.classList.add("visible") : void 0;
             var content = "";
 
-            postAjax(window.location.pathname, { action: 'editFeeReplenish'}, function (data) {
+            postAjax('/api/Site/walletEditFeeReplenish', {}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='saveReplenishSettings();' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
@@ -40,7 +40,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=saveFeeReplenish",
+                    url: "/api/Site/walletSaveFeeReplenish",
                     data: $(document.forms['frmEdit']).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -74,7 +74,7 @@
             loading ? loading.classList.add("visible") : void 0;
             var content = "";
 
-            postAjax(window.location.pathname, { action: 'prepareFundCard', id: id }, function (data) {
+            postAjax('/api/Site/walletPrepareFundCard', { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' data-2fa='<%=securityType%>' data-validate='frmEdit' data-2farun='initiateFundCard(" + id + ", ~token~)' onclick='show2fa(this, true);' class='btn btn-primary'>Fund Card</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
@@ -103,7 +103,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=initiateFundCard&id=" + id + "&token=" + token,
+                    url: "/api/Site/walletInitiateFundCard?id=" + id + "&token=" + token,
                     data: $(document.forms['frmEdit']).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -137,7 +137,7 @@
             loading ? loading.classList.add("visible") : void 0;
             var content = "";
 
-            postAjax(window.location.pathname, { action: 'prepareTransfer', id: id }, function (data) {
+            postAjax('/api/Site/walletPrepareTransfer', { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' data-2fa='<%=securityType%>' data-validate='frmEdit' data-2farun='initiateTransfer(" + id + ", ~token~)' onclick='show2fa(this, true);' class='btn btn-primary'>Transfer</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
@@ -257,13 +257,12 @@
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",
-                        url: window.location.pathname + "?action=calcTransferAmount",
+                        url: "/api/Site/walletCalcTransferAmount",
                         data: $(document.forms['frmEdit']).serialize(),
                         success: function (data) {
-                            let d = JSON.parse(data);
-                            let total = d.total;
-                            let fees = d.fees;
-                            let amount = d.amount;
+                            let total = data['total'];
+                            let fees = data['fees'];
+                            let amount = data['amount'];
 
                             document.getElementById("hFee").value = fees;
                             document.getElementById("hTransactionAmount").value = amount;
@@ -286,7 +285,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=forceBalanceRefresh&id=" + id,
+                    url: "/api/Site/walletForceBalanceRefresh?id=" + id,
                     data: null,
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -475,7 +474,7 @@
             clearTimeout(acSrtTmr);
             acSrtTmr = setTimeout(function () {
                 executePost({
-                    send: [{ action: "sort", ids: ids.join(",") }]
+                    send: [{ action: "walletSort", ids: ids.join(",") }]
                 });
             }, 1000);
 

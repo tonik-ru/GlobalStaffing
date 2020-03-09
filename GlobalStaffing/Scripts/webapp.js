@@ -92,20 +92,26 @@ function executePost(options) {
     const data = options.data || "";
     const successful = options.success || "";
     var sendData = "";
+    var apiPoint = "";
     if (typeof send == "object") {
         var a = send[0];
-        var c = 0;
         for (var key in a) {
-            if (c > 0) {
-                sendData += "&";
+            if (key == 'action')
+                apiPoint = "/api/Site/" + a[key];
+            else {
+                if (sendData != '')
+                    sendData += "&" & key + "=" + a[key];
+                else
+                    sendData += key + "=" + a[key];
             }
-            c += 1;
-            sendData += key + "=" + a[key];
         }
     } else {
         sendData = options.send
     }
-    if (window.location.search == "") {
+
+    if (apiPoint != '') {
+        sendData = apiPoint + "?" + sendData;
+    } else if (window.location.search == "") {
         sendData = window.location.pathname + "?" + sendData;
     } else {
         sendData = window.location.href + "&" + sendData;
@@ -1159,7 +1165,7 @@ function quickDeposit(account) {
     head.ready(["jquery"], function () {
         $.ajax({
             type: "POST",
-            url: "Deposits/?action=renderhtml&wallet=" + account,
+            url: "/api/Site/depositsRenderhtml?wallet=" + account,
             data: "",
             success: function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
@@ -1184,7 +1190,7 @@ function quickDeposit(account) {
             },
             error: function (data) {
                 console.log(data)
-                if (data.responseText == "Session Expired") {
+                if (data.responseText == "Session Expired" || data.responseText == '{"Message":"Session Expired"}') {
                     window.location.href = "/Login?timeout=1";
                 }
             }
@@ -1447,7 +1453,7 @@ function refreshHeadAmount() {
     if (document.getElementById("WelcomeName")) {
         $.ajax({
             type: "POST",
-            url: window.location.pathname + "/?action=availbalance",
+            url: "/api/Site/availbalance", //  window.location.pathname + "/?action=availbalance",
             data: "",
             success: function (data) {
                 var newAmount = 0;
@@ -1489,7 +1495,7 @@ function refreshHeadAmount() {
             },
             error: function (data) {
                 console.log(data)
-                if (data.responseText == "Session Expired") {
+                if (data.responseText == "Session Expired" || data.responseText == '{"Message":"Session Expired"}') {
                     window.location.href = "/Login?timeout=1";
                 }
             }
@@ -1640,7 +1646,7 @@ function showAddressQR(address, displayname) {
     }
     var content = '<div class="depoQRPopup" style="padding:30px; margin-bottom:10px;">' +
         '   <h2>' + dn +'</h2>' +
-        '    <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="/?action=qrimg&wallet=' + address +'" width="205" height="205"/></div>' +
+        '    <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="/api/Site/qrimg?wallet=' + address +'" width="205" height="205"/></div>' +
         '        <div class="qrDepoInfo">' +
         '            <span class="qrDepoInst d-none">Scan the QR-code to deposit the funds or use the address below.</span>' +
         '            <span class="qrDepoAddressTtl"><b>Wallet Address:</b></span>' +
@@ -2081,7 +2087,7 @@ function profTestProxy(obj, boxID) {
             obj.children("span").css({ "opacity": 0 });
             $.ajax({
                 type: "POST",
-                url: window.location.pathname + "?action=checkProxy&value=" + val,
+                url: "/api/Site/checkProxy?value=" + val,
                 data: null,
                 success: function (data) {
                     obj.find(".inlineLoader-small").remove();
@@ -2115,7 +2121,7 @@ function changeActive(o, id, flag) {
     head.ready(["jquery"], function () {
         $.ajax({
             type: "POST",
-            url: window.location.pathname + "?action=activeFlag&id=" + id + '&flag=' + flag,
+            url: "/api/Site/depositScheduleActiveFlag?id=" + id + '&flag=' + flag,
             data: null,
             success: function (data) {
                 if (flag == 0) {

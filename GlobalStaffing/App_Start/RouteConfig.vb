@@ -1,6 +1,7 @@
 ﻿Imports System.Web.Routing
 Imports Microsoft.AspNet.FriendlyUrls
 Imports System.Web.Http
+Imports System.Web.Http.WebHost
 
 Public Module RouteConfig
     Sub RegisterRoutes(ByVal routes As RouteCollection)
@@ -14,12 +15,35 @@ Public Module RouteConfig
         routes.MapPageRoute("", "Profile/{type}", "~/Profiles.aspx", False)
         routes.MapPageRoute("", "Pay/{type}", "~/Transfer.aspx", False)
 
+        Dim r As Route
 
-        routes.MapHttpRoute("ControllerOnly", "api/{controller}")
-        routes.MapHttpRoute("MyAPI", "api/{controller}/{id}", Nothing, New With {.id = "^\d+$"})
-        routes.MapHttpRoute("ControllerAndAction", "api/{controller}/{action}")
+        r = routes.MapHttpRoute("ControllerOnly", "api/{controller}")
+        r.RouteHandler = New MyHttpControllerRouteHandler()
+        r = routes.MapHttpRoute("MyAPI", "api/{controller}/{id}", Nothing, New With {.id = "^\d+$"})
+        r.RouteHandler = New MyHttpControllerRouteHandler()
+        r = routes.MapHttpRoute("ControllerAndAction", "api/{controller}/{action}")
+        r.RouteHandler = New MyHttpControllerRouteHandler()
 
     End Sub
+
+    Public Class MyHttpControllerHandler
+        Inherits HttpControllerHandler
+        Implements IRequiresSessionState
+
+        Public Sub New()
+            MyBase.New(Nothing)
+        End Sub
+        Public Sub New(routeData As RouteData)
+            MyBase.New(routeData)
+        End Sub
+    End Class
+    Public Class MyHttpControllerRouteHandler
+        Inherits HttpControllerRouteHandler
+
+        Protected Overrides Function GetHttpHandler(requestContext As RequestContext) As IHttpHandler
+            Return New MyHttpControllerHandler(requestContext.RouteData)
+        End Function
+    End Class
 End Module
 
 Public Class MyWebFormsFriendlyUrlResolver
@@ -36,3 +60,4 @@ Public Class MyWebFormsFriendlyUrlResolver
         End If
     End Function
 End Class
+

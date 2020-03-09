@@ -19,12 +19,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -358,6 +355,9 @@
     <Compile Include="Controller\Invoice.vb" />
     <Compile Include="Controller\NewTransfer.vb" />
     <Compile Include="Controller\PlaidTokenController.vb" />
+    <Compile Include="SiteControler\siteAccounts.vb" />
+    <Compile Include="SiteControler\siteCommon.vb" />
+    <Compile Include="SiteControler\SiteController.vb" />
     <Compile Include="Controller\UserPermission.vb" />
     <Compile Include="Controller\Account.vb" />
     <Compile Include="Deposits.aspx.designer.vb">
@@ -437,6 +437,9 @@
       <DependentUpon>Settings.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
+    <Compile Include="SiteControler\siteDeposits.vb" />
+    <Compile Include="SiteControler\siteDepositSchedule.vb" />
+    <Compile Include="SiteControler\siteWallets.vb" />
     <Compile Include="Terms.aspx.designer.vb">
       <DependentUpon>Terms.aspx</DependentUpon>
     </Compile>

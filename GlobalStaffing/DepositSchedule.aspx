@@ -69,7 +69,7 @@
 
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=search&type=" + type,
+                    url: "/api/Site/depositScheduleSearch?type=" + type,
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;

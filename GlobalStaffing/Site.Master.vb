@@ -20,36 +20,6 @@ Public Class SiteMaster
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
-            If Request.Params("action") = "availbalance" Then
-                Response.Clear()
-
-                Dim dt As DateTime
-                If DateTime.TryParse(Session("hit"), dt) = False Then
-                    dt = DateTime.MinValue
-                End If
-
-                If dt.AddMinutes(45) < Now OrElse Web.HttpContext.Current.Items("sessionExpire") = 1 OrElse SessionBasket.CurrentVisitor?.ActiveCustomer Is Nothing Then
-                    SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
-                    SessionBasket.CurrentVisitor.User = Nothing
-                    SessionBasket.Visitor.IsDirty = True
-                    SessionBasket.Visitor = SessionBasket.Visitor
-
-                    Response.Write("Session Expired")
-                    Response.StatusCode = 300
-                Else
-                    Dim total As Decimal = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Sum(Function(W) SessionBasket.AvailableFunds(W.Address, W.CoinCode))
-                    Dim available As Decimal = SessionBasket.AvailableFunds
-
-                    If total <> available Then
-                        Response.Write("<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>&nbsp;&nbsp;<span class='hdr_ttlcsh'>(" & FormatCurrency(total) & ")")
-                    Else
-                        Response.Write("<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>")
-                    End If
-                End If
-                Response.End()
-                Exit Sub
-            End If
-
             If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
                 If String.IsNullOrEmpty(Web.HttpContext.Current.Items("sessionerror")) Then
                     Throw New Exception("Session Expired")
@@ -81,44 +51,6 @@ Public Class SiteMaster
             End If
 
             Select Case Request.Params("action")
-                Case "qrimg"
-                    Response.ContentType = "image/png"
-                    Response.Clear()
-                    Response.BufferOutput = True
-
-                    Dim wallet As String
-                    If Request.Params("wallet") <> "" Then
-                        wallet = Request.Params("wallet")
-                    ElseIf SessionBasket.CurrentVisitor?.ActiveCustomer?.IsAgreementNeeded Then
-                        wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.TempWallet
-                    Else
-                        wallet = SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address
-                    End If
-
-                    If String.IsNullOrEmpty(wallet) Then
-                        Dim Img As New Bitmap(205, 120, Imaging.PixelFormat.Format24bppRgb)
-                        Dim g As Graphics = Graphics.FromImage(Img)
-                        Dim theFont As New Font("Times New Roman", 10, FontStyle.Regular)
-                        g.FillRectangle(Brushes.White, New Drawing.RectangleF(0, 0, 205, 205))
-                        Img = Common.OverlayTextToImage(Img, "Not Available", theFont, Color.Black, False, False, ContentAlignment.MiddleCenter, 1)
-
-                        Img.Save(Response.OutputStream, System.Drawing.Imaging.ImageFormat.Png)
-                        Response.Flush()
-                        Img.Dispose()
-
-                    Else
-
-                        Dim qrGenerator As New QRCoder.QRCodeGenerator()
-                        Dim qrCodeData As QRCodeData = qrGenerator.CreateQrCode(wallet, QRCodeGenerator.ECCLevel.Q)
-                        Dim QRCode As New QRCode(qrCodeData)
-                        Dim qr As System.Drawing.Image = QRCode.GetGraphic(5)
-                        qr.Save(Response.OutputStream, System.Drawing.Imaging.ImageFormat.Png)
-                        Response.Flush()
-                        qr.Dispose()
-                    End If
-
-                    Response.End()
-                    Exit Sub
                 Case "2fa"
                     Dim errors As New List(Of DataItem)
 
@@ -151,14 +83,7 @@ Public Class SiteMaster
                     Response.End()
                     Exit Sub
                 Case "availableFee"
-                    Dim fees As Decimal = Val(Request.Params("fees"))
-                    Dim transactionAmount As Decimal = Val(Request.Params("amount"))
-                    Dim output As Dictionary(Of String, String) = SessionBasket.CheckFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer, fees, transactionAmount)
 
-                    Response.Clear()
-                    Dim js As New Script.Serialization.JavaScriptSerializer()
-                    Response.Write(js.Serialize(output))
-                    Response.End()
             End Select
 
             Dim U As User = SessionBasket.CurrentVisitor.User

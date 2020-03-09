@@ -23,10 +23,6 @@ Public Class Deposits
                 Throw New Exception("Session Expired")
             End If
 
-            If Context.Items("ajaxProcessed") = 1 Then
-                Exit Sub
-            End If
-
             Master.ClearErrors()
 
             PopulateVariables()
@@ -187,30 +183,9 @@ Public Class Deposits
         html.Append("</div>")
 
         phQR.Controls.Add(New LiteralControl(html.ToString))
-        phQR.Controls.Add(New LiteralControl(QRhtml))
+        phQR.Controls.Add(New LiteralControl(siteDeposits.QRhtml(workingWallet, tempWallet, walletPendingCoin)))
+
     End Sub
-
-    Private Function QRhtml() As String
-        Dim html As String =
-        "<div Class='depoQRPopup'>" &
-        "    <span Class='h6 t-6 mb-1 db'>Deposit " & workingWallet.CoinCode & " only!</span>" &
-        "   <span class='qrDepoInst'>To deposit, scan the QR-code or use the payment address.</span>" &
-        "    <span Class='qrDepoInst'>Use <a href='javascript:void(0)' class='t-6' onclick='exchangeDeposit()'>Exchange & Depost</a> to deposit any other currency.</span>" &
-        "    <div id ='divQRCode' class='divQRCode'><img id='cQi' src='/?action=qrimg' width='205' height='205'/></div>" &
-        "    <div class='qrDepoInfo'>" &
-        "        <span class='qrDepoAddressTtl'>" &
-        "            <b id='pAddLbl' data-text='Payment Address'>Payment Address</b>" &
-        "            <a href='https://etherscan.io/address/" & tempWallet & "' class='link-icon' target='_blank'><svg class='icon-wallet-money'><use xlink:href='/content/icons/icons.svg#icon-wallet-money'></use></svg>Open Wallet</a>" &
-        "        </span>" &
-        "           <div class='qrinput_clip_wrp'><input id='divAddress' class='qrDepoAddress' value='" & tempWallet & "' onclick='selectAll()' readonly /><a href='javascript:void(0)' onclick=""copyTextToClipboard(this,'" & tempWallet & "')""><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></a></div>" &
-        "    </div>" &
-        "    <div Class='dep_wallet_pending d-block w100'>" &
-        "        <span> " & walletPendingCoin & "</span>" &
-        "    </div>" &
-        "</div>"
-
-        Return html
-    End Function
 
     Private Sub Transactions_Init(sender As Object, e As EventArgs) Handles Me.Init
         Try
@@ -247,93 +222,8 @@ Public Class Deposits
                 tempWallet = "< not available >"
             End If
 
-
-
-            If Request.Params("action") <> "" Then
-                'ajax logic
-
-                Select Case Request.Params("action")
-                    Case "search"
-                        Dim html As String = Search()
-                        Controls.Clear()
-                        Response.Clear()
-                        Response.Write(html)
-                    Case "renderhtml"
-                        Controls.Clear()
-                        Response.Clear()
-                        Response.Write(QRhtml)
-                        Response.End()
-                End Select
-
-                Context.Items("ajaxProcessed") = 1
-                Exit Sub
-            End If
         Catch ex As Exception
             Master.ShowSystemError(ex)
         End Try
     End Sub
-
-    Private Function Search() As String
-        Dim html As New StringBuilder
-        Dim totalMoney As Decimal
-        Dim totalTransactions As Integer
-
-
-        html.AppendLine("<div class='trans_resultsHead'>")
-        html.Append("<div class='trans_resLine left'><span><span class='muted'>Total</span> ~totalMoney~</span></div>")
-        html.Append("<div class='trans_resLine left'><span><span class='muted'>Transactions</span> ~totalTransactions~</span></div>")
-        html.AppendLine("</div>")
-
-        Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-        If Request.Params(FindKey("txtHistoryFromDate")) <> "" Then params.Add(New SqlParameter("@fromDt", Request.Params(FindKey("txtHistoryFromDate"))))
-        If Request.Params(FindKey("txtHistoryToDate")) <> "" Then params.Add(New SqlParameter("@toDt", Request.Params(FindKey("txtHistoryToDate"))))
-        If Request.Params(FindKey("cboHistoryStatus")) <> "" Then params.Add(New SqlParameter("@status", Request.Params(FindKey("cboHistoryStatus"))))
-
-        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetAgreements", params.ToArray)
-
-        html.Append(
-                    "    <Table Class="" cell-valignMiddle"">" &
-                    "        <thead>" &
-                    "            <th Class="" d-none d-sm-table-cell"">Date</th>" &
-                    "            <th Class="" text-center d-none d-lg-table-cell"">Status</th>" &
-                    "            <th Class="" text-center d-none d-lg-table-cell"">Amount</th>" &
-                    "            <th Class="" text-center d-none d-lg-table-cell"">Type</th>" &
-                    "        </thead>" &
-                    "        <tbody>")
-
-        For Each R As DataRow In DT.Select("agreementType in (1,2)", "createDate desc")
-            Dim status As String
-            Select Case R("status").ToString
-                Case 1 : status = "Waiting Signature"
-                Case 2 : status = "Waiting Transfer"
-                Case 3 : status = "In-Progress"
-                Case 4 : status = "Completed"
-                Case Else : status = "Pending"
-            End Select
-
-            If R("lastError").ToString <> "" Then
-                status &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
-            End If
-
-            html.Append("<tr Class="" gridRow"" onclick="" gridToggleRow(this)"">" &
-                    "                <td>" & CDate(R("createDate")).ToShortDateString & " " & CDate(R("createDate")).ToShortTimeString & "</td>" &
-                    "                <td Class="" text-center d-none d-lg-table-cell"">" & status & "</td>" &
-                    "                <td Class="" text-center d-none d-lg-table-cell"">" & FormatCurrency(R("amount")) & "</td>" &
-                    "                <td Class="" text-center d-none d-lg-table-cell nowrap"">" & If(R("source") = 1 OrElse R("source") = 2, "Coinbase", "Wallet") & "</td>" &
-                    "           </tr>")
-
-            totalTransactions += 1
-            totalMoney += R("amount")
-        Next
-
-        html.Append(
-                    "        </tbody>" &
-                    "    </table>")
-
-        Return "<div Class='grid_regular borderRadius shadow-normal'>" &
-                html.ToString.Replace("~totalTransactions~", totalTransactions).Replace("~totalMoney~", FormatCurrency(totalMoney)) &
-                "</div>"
-
-    End Function
 End Class

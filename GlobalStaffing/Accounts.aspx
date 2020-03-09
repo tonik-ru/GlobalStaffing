@@ -143,7 +143,7 @@
                
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=search&type=" + type,
+                    url: "/api/Site/accountsSearch?type=" + type,
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -373,7 +373,7 @@
                     if (key != "") {
                         $.ajax({
                             type: "POST",
-                            url: window.location.pathname + "?action=getWallet&key=" + key,
+                            url: "/api/Site/getWallet?key=" + key,
                             data: null,
                             success: function (data) {
                                 loading ? loading.classList.remove("visible") : void 0;
@@ -572,7 +572,7 @@
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",
-                        url: window.location.pathname + "?action=bankAccount&id=" + profileID,
+                        url: "/api/Site/accountsBankAccount?id=" + profileID,
                         data: $(document.forms['frmEdit']).serialize(),
                         success: function (data) {
                             if (btnAddBank) {
@@ -663,7 +663,7 @@
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",
-                        url: window.location.pathname + "?action=wyreBank&id=" + profileID,
+                        url: "/api/Site/accountsWyreBank?id=" + profileID,
                         data: $(document.forms['frmEdit']).serialize(),
                         success: function (data) {
                             overlayBoxInnerPopupClose();
@@ -706,7 +706,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "/?action=export&id=" + id + '&token=' + token,
+                    url: "/api/Site/accountsExport?id=" + id + '&token=' + token,
                     data: "",
                     success: function (data) {
                         popIt('message',"success",500,"Wallet Export",data)
