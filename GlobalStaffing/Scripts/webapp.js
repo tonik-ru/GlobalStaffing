@@ -302,6 +302,10 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
     if ((formID != undefined && formID != "" && formID != null && formID != "null") || (action != undefined && action != "" && action != null && action != "null")) {
         isGrid = false;
     }
+    if (requestAjaxEditUrl() != "") {
+        isGrid = true;
+    }
+
 
     var redirect = "";
     if (redirectAfterSave && redirectAfterSave != null && redirectAfterSave != "null") {
@@ -380,7 +384,7 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
                     if (id.toString().endsWith("-1")) {
                         id = "-1";
                     }
-
+                    
                     if (isGrid && !r) {
                         if (id != null && id != "null" && id != -1 && id != "-1") {
                             var trOrig = document.querySelector(".gridRow.editing");
@@ -773,7 +777,8 @@ function ajaxErrorMulti(data, scroll) {
             }
         } else {
             if (errorData.responseText != undefined && errorData.responseText.toString().indexOf("[") > -1) {
-                errorData = data;
+                errorData = data.responseJSON;
+
                 for (let i = 0; i < errorData.length; i++) {
                     text += "<span class='errorBoxLine'>" + errorData[i].Value + "</span>";
                     var eID = errorData[i].ID;
