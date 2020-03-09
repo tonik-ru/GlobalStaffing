@@ -516,7 +516,7 @@
         function walletRemove(id) {
             loading ? loading.classList.add("visible") : void 0;
 
-            postAjax("/api/Site/accountsRemove", { id: id }, function (data) {
+            postAjax("/api/Site/accountsRemove?", { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 overlayBoxClose();
                 window.location.reload();
