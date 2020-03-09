@@ -199,6 +199,14 @@ function requestAjaxEditUrl() {
     }
     return action
 }
+function requestAjaxRemoveUrl() {
+    /* global variable rajaxSaveURL carries action name for sitecontroller posts */
+    let action = "";
+    if (typeof rajaxRemoveURL != "undefined") {
+        action = rajaxRemoveURL;
+    }
+    return action
+}
 
 var loading = document.querySelector(".loadingAnimation");
 function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTitle, redirectAfterSave) {
@@ -444,7 +452,7 @@ function gridRowRemoveCall(id, arg1, arg2) {
     head.ready(["jquery"], function () {
         $.ajax({
             type: "POST",
-            url: window.location.pathname + "?action=remove&id=" + id,
+            url: "/api/Site/" + requestAjaxRemoveUrl() + "id=" + id,
             data: { arg1: arg1, arg2: arg2 },
             success: function (data) {
                 var tbl = mark.closest("table");

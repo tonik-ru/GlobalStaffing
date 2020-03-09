@@ -139,6 +139,7 @@
     <script type="text/javascript">
         rajaxSaveURL = "accountsSave";
         rajaxEditURL = "accountsEdit";
+        rajaxRemoveURL = "accountsRemove";
 
         function search(type) {
             head.ready(["jquery"], function () {
