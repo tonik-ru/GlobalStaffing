@@ -64,6 +64,8 @@
 
     <script type="text/javascript">
         rajaxSaveURL = "depositScheduleSave";
+        rajaxEditURL = "depositScheduleEdit";
+        rajaxRemoveURL = "depositScheduleRemove";
 
         function search(type) {
             head.ready(["jquery"], function () {
