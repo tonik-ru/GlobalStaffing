@@ -44,26 +44,34 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .flex-vm { align-items: center; justify-content: center; }
 
 
-.w100 { width: 100% }
-.w95 { width: 95% }
-.w90 { width: 90% }
-.w85 { width: 85% }
-.w80 { width: 80% }
-.w75 { width: 75% }
-.w70 { width: 70% }
-.w65 { width: 65% }
-.w60 { width: 60% }
-.w55 { width: 55% }
-.w50 { width: 50% }
-.w45 { width: 45% }
-.w40 { width: 40% }
-.w35 { width: 35% }
-.w30 { width: 30% }
-.w25 { width: 25% }
-.w20 { width: 20% }
-.w15 { width: 15% }
-.w10 { width: 10% }
-.w5 { width: 5% }
+.w100 { width: 100% !important; }
+.w95 { width: 95% !important; }
+.w90 { width: 90% !important; }
+.w85 { width: 85% !important; }
+.w80 { width: 80% !important; }
+.w75 { width: 75% !important; }
+.w70 { width: 70% !important; }
+.w65 { width: 65% !important; }
+.w60 { width: 60% !important; }
+.w55 { width: 55% !important; }
+.w50 { width: 50% !important; }
+.w49 { width: 49% !important; }
+.w48 { width: 48% !important; }
+.w47 { width: 47% !important; }
+.w46 { width: 46% !important; }
+.w45 { width: 45% !important; }
+.w44 { width: 44% !important; }
+.w43 { width: 43% !important; }
+.w42 { width: 42% !important; }
+.w41 { width: 41% !important; }
+.w40 { width: 40% !important; }
+.w35 { width: 35% !important; }
+.w30 { width: 30% !important; }
+.w25 { width: 25% !important; }
+.w20 { width: 20% !important; }
+.w15 { width: 15% !important; }
+.w10 { width: 10% !important; }
+.w5 { width: 5% !important; }
 
 .p5 { padding: 5px !important; }
 .p10 { padding: 10px !important; }
@@ -727,7 +735,7 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 .divCards.tabular .gcBox .payee-desc { width: 40%; display: table-cell; font-size: 13px; line-height: 21px; vertical-align: middle; white-space: nowrap; }
 .divCards.tabular .gcBox .gcamount { width: 20%; display: table-cell; color: #797c88; text-align: right; white-space: nowrap; font-weight: 400; font-size: 12px; line-height: 21px; vertical-align: middle; transition: all 0.2s ease; }
 
-.divCards.tabular .gcBox:hover .gcamount { transform:translate(-75px,0); }
+.divCards.tabular .gcBox:hover .gcamount { transform: translate(-40px,0); }
 
 .gcBoxOptions { display: block; position: absolute; top: 5px; right: 5px; text-align: right; opacity:0; transition:opacity 0.2s ease;  z-index:10;}
 .divCards.tabular .gcBoxOptions { top:calc(50% - 16px);}
@@ -752,8 +760,9 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 .payee_to > div.r a svg { width: 19px; height: 19px; margin-right: 2px; }
 
 .switchStpBtn { font-size: 12px; }
+.switchStpBtn:not(:first-child) { margin-top:3px;}
 
-.lpiWrp { font-size: 13px; line-height: 18px; padding:2px 0; margin-top: 10px; }
+.lpiWrp { font-size: 13px; line-height: 18px; padding: 2px 0; margin-top: 10px; }
 .lpiWrp td {padding-right:15px;}
 .lpiWrp td span { font-weight:600;}
 
@@ -1404,7 +1413,7 @@ a.usrGC_stat:before {left:5px;}
 .w_cline_wide > span svg { width: 16px; height: 16px; fill: #3dab22;}
 .w_c_nextpay {font-size:13px; line-height:13px;}
 
-.avFeeFnd { margin-top: 17px !important; }
+.avFeeFnd { margin-top: 12px !important; }
 .avFeeFnd .w_c_curr { font-weight:600;}
 .avFeeFnd span.muted { margin-top: 2px; }
 .avFeeFnd .muted > a { color: #707c86; }
@@ -1554,26 +1563,26 @@ body .growl-notification__image { min-width: 28px;}
     .mdn { display: none; }
     .mdt { display: table; }
 
-    .mw100 { width: 100% }
-    .mw95 { width: 95% }
-    .mw90 { width: 90% }
-    .mw85 { width: 85% }
-    .mw80 { width: 80% }
-    .mw75 { width: 75% }
-    .mw70 { width: 70% }
-    .mw65 { width: 65% }
-    .mw60 { width: 60% }
-    .mw55 { width: 55% }
-    .mw50 { width: 50% }
-    .mw45 { width: 45% }
-    .mw40 { width: 40% }
-    .mw35 { width: 35% }
-    .mw30 { width: 30% }
-    .mw25 { width: 25% }
-    .mw20 { width: 20% }
-    .mw15 { width: 15% }
-    .mw10 { width: 10% }
-    .mw5 { width: 5% }
+    .mw100 { width: 100% !important; }
+    .mw95 { width: 95% !important; }
+    .mw90 { width: 90% !important; }
+    .mw85 { width: 85% !important; }
+    .mw80 { width: 80% !important; }
+    .mw75 { width: 75% !important; }
+    .mw70 { width: 70% !important; }
+    .mw65 { width: 65% !important; }
+    .mw60 { width: 60% !important; }
+    .mw55 { width: 55% !important; }
+    .mw50 { width: 50% !important; }
+    .mw45 { width: 45% !important; }
+    .mw40 { width: 40% !important; }
+    .mw35 { width: 35% !important; }
+    .mw30 { width: 30% !important; }
+    .mw25 { width: 25% !important; }
+    .mw20 { width: 20% !important; }
+    .mw15 { width: 15% !important; }
+    .mw10 { width: 10% !important; }
+    .mw5 { width: 5% !important; }
 
     .mtc { text-align:center;}
     .mtl { text-align:left;}
@@ -1870,26 +1879,26 @@ body .growl-notification__image { min-width: 28px;}
     .tdn { display: none; }
     .tdt { display: table; }
 
-    .tw100 { width: 100% }
-    .tw95 { width: 95% }
-    .tw90 { width: 90% }
-    .tw85 { width: 85% }
-    .tw80 { width: 80% }
-    .tw75 { width: 75% }
-    .tw70 { width: 70% }
-    .tw65 { width: 65% }
-    .tw60 { width: 60% }
-    .tw55 { width: 55% }
-    .tw50 { width: 50% }
-    .tw45 { width: 45% }
-    .tw40 { width: 40% }
-    .tw35 { width: 35% }
-    .tw30 { width: 30% }
-    .tw25 { width: 25% }
-    .tw20 { width: 20% }
-    .tw15 { width: 15% }
-    .tw10 { width: 10% }
-    .tw5 { width: 5% }
+    .tw100 { width: 100% !important; }
+    .tw95 { width: 95% !important; }
+    .tw90 { width: 90% !important; }
+    .tw85 { width: 85% !important; }
+    .tw80 { width: 80% !important; }
+    .tw75 { width: 75% !important; }
+    .tw70 { width: 70% !important; }
+    .tw65 { width: 65% !important; }
+    .tw60 { width: 60% !important; }
+    .tw55 { width: 55% !important; }
+    .tw50 { width: 50% !important; }
+    .tw45 { width: 45% !important; }
+    .tw40 { width: 40% !important; }
+    .tw35 { width: 35% !important; }
+    .tw30 { width: 30% !important; }
+    .tw25 { width: 25% !important; }
+    .tw20 { width: 20% !important; }
+    .tw15 { width: 15% !important; }
+    .tw10 { width: 10% !important; }
+    .tw5 { width: 5% !important; }
 
     .tmb-1 { margin-bottom: 0.25rem !important; }
     .tmb-2 { margin-bottom: 0.5rem !important; }

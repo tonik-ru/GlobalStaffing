@@ -9,6 +9,7 @@ Public Class Transfer
     Public securityType As String
     Public recentTitle As String
     Public allTitle As String
+    Public selPrfileID As String = ""
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
@@ -102,6 +103,7 @@ Public Class Transfer
             End If
 
             If cboProfile.SelectedIndex > 0 Then
+                selPrfileID = cboProfile.SelectedValue
                 'profileDDCustomLabel.InnerHtml = cboProfile.SelectedItem.Text
             Else
                 'profileDDCustomLabel.InnerHtml = "Choose a Payee"
@@ -291,6 +293,7 @@ Public Class Transfer
             rows = SessionBasket.Profiles.Select("id = " & Request.Params("id"))
             pRow = rows(0)
         End If
+
 
         Dim ct As Integer
         If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice = False Then
@@ -536,6 +539,7 @@ Public Class Transfer
             cboType.SelectedIndex = 0
 
             Dim rows As DataRow() = Nothing
+            selPrfileID = cboProfile.SelectedValue
             If cboProfile.SelectedValue <> "" Then
                 rows = SessionBasket.Profiles.Select("id = " & cboProfile.SelectedValue)
             End If
@@ -1056,6 +1060,8 @@ Public Class Transfer
                 divPayees.Controls.Add(New LiteralControl(payeesHTMLRecent.ToString))
                 divPayeesAZ.Controls.Add(New LiteralControl(payeesHTMLAZ.ToString))
             End If
+
+            selPrfileID = cboProfile.SelectedValue
         Catch ex As Exception
             Master.ShowSystemError(ex)
         End Try

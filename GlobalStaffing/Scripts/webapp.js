@@ -2674,6 +2674,14 @@ head.ready(["jquery"], function () {
 
         document.body.classList.remove("notReady");
 
+        /* SWITCH TABS - TRY RUNNING ONCLICK TO LOAD TAB CONTENT IF TAB ACTIVE  */
+        if ($(".switch_tab.active").length > 0) {
+            let clickScript = $(".switch_tab.active").attr("onclick") || "";
+            if (clickScript != "") {
+                execute({ dataF: clickScript });
+            }
+        }
+
     });
 
     var headAmountTmr = setInterval(function () {

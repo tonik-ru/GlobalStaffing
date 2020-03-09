@@ -112,6 +112,8 @@
                                     </table>
                                 </div>
                                 <a href="javascript:void(0)" onclick="switchStep()" class="link-icon animate fl cb switchStpBtn"><svg class="icon-angle-down r90"><use xlink:href="/content/icons/icons.svg#icon-angle-down"></use></svg> Choose a different payee</a>
+                                <a href="javascript:void(0)" onclick="quickPay('<%=selPrfileID %>')" class="link-icon animate fl cb switchStpBtn"><svg class="icon-angle-down r90"><use xlink:href="/content/icons/icons.svg#icon-angle-down"></use></svg> Switch to <svg class="icon-bolt" style="position: relative;left: 0 !important;width: 14px;height: 14px;display: inline-block;margin-right: -4px;"><use xlink:href="/content/icons/icons.svg#icon-bolt"></use></svg> <span class="t-6">Quick Pay</span></a>
+
                             </div>
 
                             <div class="form-group row d-none">
@@ -924,6 +926,12 @@
     }
 
     paintPayees();
+
+    window.addEventListener('popstate', function (e) {
+        if (window.location.search == "") {
+            window.location.reload();
+        }
+    });
 
     </script>
 </asp:Content>

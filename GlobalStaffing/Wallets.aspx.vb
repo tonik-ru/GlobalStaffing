@@ -565,7 +565,7 @@ Public Class Wallets
                 html.Append("   <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span>" & coin & "<span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
                 If W.Type = eAccountType.IncomeWallet Then
                     html.Append("<div Class='w_cline fl cb avFeeFnd'>
-                                    <a href='#' onclick='prepareReplenishSettings(this)'>Fee Account</a>
+                                    <a href='#' onclick='prepareReplenishSettings(this)' class='btn btn-default btn-xxxs'>Fee Account</a>
                                 </div>")
                 End If
                 html.Append("</div>")
