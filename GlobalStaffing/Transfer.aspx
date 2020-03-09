@@ -367,7 +367,7 @@
                         replenishToggle();
                     },
                     error: function (data) {
-                        ajaxErrorSingle(data, true);
+                        ajaxErrorMulti(data, true);
                     }
                 });
             });

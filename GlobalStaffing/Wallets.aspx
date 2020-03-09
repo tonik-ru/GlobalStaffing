@@ -32,7 +32,7 @@
                 });
             }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                ajaxErrorSingle(data, true);
+                ajaxErrorMulti(data, true);
             });
         }
         function saveReplenishSettings() {
@@ -93,7 +93,7 @@
                 });
             }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                ajaxErrorSingle(data, true);
+                ajaxErrorMulti(data, true);
             });
 
         }
@@ -156,7 +156,7 @@
                 });
             }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                ajaxErrorSingle(data, true);
+                ajaxErrorMulti(data, true);
             });
 
         }
@@ -295,7 +295,7 @@
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-                        ajaxErrorSingle(data, true);
+                        ajaxErrorMulti(data, true);
                     }
                 });
             });

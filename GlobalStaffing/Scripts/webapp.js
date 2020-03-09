@@ -282,7 +282,7 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
         });
     }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
-        ajaxErrorSingle(data, true);
+        ajaxErrorMulti(data, true);
     });
 }
 
@@ -457,7 +457,7 @@ function gridRowRemoveCall(id, arg1, arg2) {
             },
             error: function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                ajaxErrorSingle(data, true);
+                ajaxErrorMulti(data, true);
             }
         });
     });
