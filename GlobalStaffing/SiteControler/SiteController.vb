@@ -514,4 +514,218 @@ Public Class SiteController
         End Try
     End Function
 #End Region
+
+#Region "Gift Cards"
+    <HttpPost> <ActionName("giftCardGetCard")>
+    Public Function giftCardGetCard() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteGiftCards.getCard(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("giftCardGetFees")>
+    Public Function giftCardGetFees() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteGiftCards.GetFees(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("giftCardInititate")>
+    Public Function giftCardInititate() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteGiftCards.Inititate(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("giftCardSearch")>
+    Public Function giftCardSearch() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteGiftCards.Search(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("giftCardMark")>
+    Public Function giftCardMark() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteGiftCards.Mark(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("giftCarEdit")>
+    Public Function giftCarEdit() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteGiftCards.Edit(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("giftCarSave")>
+    Public Function giftCarSave() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteGiftCards.Save(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+#End Region
+
+#Region "Profiles"
+    <HttpPost> <ActionName("profilesEdit")>
+    Public Function profilesEdit() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteProfiles.Edit(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("profilesSave")>
+    Public Function profilesSave() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteProfiles.Save(Request, False)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("profilesRemove")>
+    Public Function profilesRemove() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteProfiles.Save(Request, True)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("profilesBankAccount")>
+    Public Function profilesBankAccount() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteProfiles.BankAccount(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("profilesQBURL")>
+    Public Function profilesQBURL() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteProfiles.QbURL(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+    <HttpPost> <ActionName("profilesActiveFlag")>
+    Public Function profilesActiveFlag() As HttpResponseMessage
+        Try
+            If Web.HttpContext.Current Is Nothing Then
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
+            ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
+                Throw New Exception("Session Expired")
+            End If
+
+            Return siteProfiles.ActiveFlag(Request)
+
+        Catch ex As Exception
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+        End Try
+    End Function
+
+#End Region
+
 End Class

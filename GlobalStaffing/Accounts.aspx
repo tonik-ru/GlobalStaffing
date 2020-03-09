@@ -418,7 +418,7 @@
 
             var popSize = 600;
 
-            postAjax(window.location.pathname, { action: 'edit', id: id }, function (data) {
+            postAjax("/api/Site/accountsEdit", { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='walletSave(\"" + id + "\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
@@ -452,7 +452,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=save&id=" + id,
+                    url: "/api/Site/accountsSave?id=" + id,
                     data: $(document.forms['frmEdit']).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -516,7 +516,7 @@
         function walletRemove(id) {
             loading ? loading.classList.add("visible") : void 0;
 
-            postAjax(window.location.pathname, { action: 'remove', id: id }, function (data) {
+            postAjax("/api/Site/accountsRemove", { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 overlayBoxClose();
                 window.location.reload();

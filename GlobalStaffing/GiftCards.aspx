@@ -118,7 +118,7 @@
 
             $.ajax({
                 type: "POST",
-                url: window.location.pathname + "?action=getCard",
+                url: "/api/Site/giftCardGetCard",
                 data: "hCard=" + id,
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
@@ -181,7 +181,7 @@
 
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=getFees",
+                    url: "/api/Site/giftCardGetFees",
                     data: "txtAmount=" + input.value + "&hCard=" + hCard,
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -222,7 +222,7 @@
             loading ? loading.classList.add("visible") : void 0;
             $.ajax({
                 type: "POST",
-                url: window.location.pathname + "?action=inititate&token=" + token,
+                url: "/api/Site/giftCardInititate?token=" + token,
                 data: $(document.forms['frmEdit']).serialize(),
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
@@ -254,7 +254,7 @@
 
             $.ajax({
                 type: "POST",
-                url: window.location.pathname + "?action=search&flag=" + flag,
+                url: "/api/Site/giftCardSearch?flag=" + flag,
                 data: $(document.forms[0]).serialize(),
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
@@ -283,7 +283,7 @@
 
             $.ajax({
                 type: "POST",
-                url: window.location.pathname + "?action=markCard&id=" + id + "&flag=" + flag,
+                url: "/api/Site/giftCardMark?id=" + id + "&flag=" + flag,
                 data: $(document.forms[0]).serialize(),
                 success: function (data) {
                     loading ? loading.classList.remove("visible") : void 0;

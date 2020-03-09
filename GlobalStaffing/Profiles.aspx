@@ -65,7 +65,7 @@
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",
-                        url: window.location.pathname + "?action=qbURL&id=" + profileID,
+                        url: "/api/Site/profilesQBURL?id=" + profileID,
                         data: $(document.forms['frmEdit']).serialize(),
                         success: function (data) {
                             box.setAttribute("disabled", "disabled");
