@@ -456,7 +456,7 @@ function gridRowRemoveCall(id, arg1, arg2) {
     head.ready(["jquery"], function () {
         $.ajax({
             type: "POST",
-            url: "/api/Site/" + requestAjaxRemoveUrl() + "id=" + id,
+            url: "/api/Site/" + requestAjaxRemoveUrl() + "?id=" + id,
             data: { arg1: arg1, arg2: arg2 },
             success: function (data) {
                 var tbl = mark.closest("table");
@@ -766,6 +766,7 @@ function ajaxErrorMulti(data, scroll) {
     });
 
     if (errorBox) {
+
         var text = "";
         if (errorData.toString().indexOf("[") > -1 && errorData.length > 0 && errorData[0].ID != undefined) {
             for (let i = 0; i < errorData.length; i++) {
@@ -776,6 +777,7 @@ function ajaxErrorMulti(data, scroll) {
                 }
             }
         } else {
+
             if (errorData.responseText != undefined && errorData.responseText.toString().indexOf("[") > -1) {
                 errorData = data.responseJSON;
 
@@ -786,6 +788,8 @@ function ajaxErrorMulti(data, scroll) {
                         document.getElementsByName(eID)[0].classList.add("error");
                     }
                 }
+            } else if (errorData.responseText != undefined && errorData.responseJSON.Message != undefined) {
+                text += "<span class='errorBoxLine'>" + errorData.responseJSON.Message + "</span>";
             } else if (errorData.responseText != undefined && errorData.responseText.toString().indexOf("[") < 0) {
                 text = errorData.responseText.toString();
             } else {
