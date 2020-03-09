@@ -323,7 +323,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "GET",
-                    url: window.location.pathname + "?action=renderInvoice&id=" + profileID + "",
+                    url: "/api/Site/transferRenderInvoice?id=" + profileID + "",
                     data: '',
                     success: function (data) {
                         document.querySelector(".tra_mid").innerHTML = data; 
@@ -502,7 +502,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=save",
+                    url: "/api/Site/transferSave",
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -553,7 +553,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=initiate&token=" + token,
+                    url: "/api/Site/transferInitiate?token=" + token,
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -816,7 +816,7 @@
             const pID = id || "";
             if (pID != "") {
                 executePost({
-                    send: [{ action: "prepareQuickpay", id: pID }],
+                    send: [{ action: "transferPrepareQuickpay", id: pID }],
                     success: [{ "quickPayGenerate": "data" }]
                 });
             }
@@ -839,7 +839,7 @@
 
         function initiateQuickPay(token) {
             executePost({
-                send: [{ action: "initiateQuickPay", token: token }],
+                send: [{ action: "transferInitiateQuickPay", token: token }],
                 data: $(document.forms['frmEditQP']).serialize(),
                 success: [{ "paymentConfirmation": "data" }]
             });
@@ -856,7 +856,7 @@
                 el.value = v;
                 if (el.value != "") {
                     executePost({
-                        send: [{ action: "transferETA"}],
+                        send: [{ action: "transferTransferETA"}],
                         data: $(document.forms['frmEditQP']).serialize(),
                         success: [{ "renderTotal": "data" }]
                     });

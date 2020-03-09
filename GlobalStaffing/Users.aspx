@@ -10,7 +10,7 @@
                   "<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Force Reset:</label><div class='col-sm-8'><input type='checkbox' id='chkReset' checked name='chkReset' value='1'/></div></div>" +
                     "<span id='errorMessage'></span>" +
                     "</form>" +
-                  "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this," + id + ",\"frmPass\",\"password\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                  "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridEditSave(this," + id + ",\"frmPass\",\"usersPassword\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
 
             overlayBox.setup({
                 content: content,
@@ -45,7 +45,7 @@
 
         function changeMaster() {
             if (confirm("Are you sure you?")) {
-                gridEditSave(this, 3, document.forms[0].id, 'changeMaster')
+                gridEditSave(this, 3, document.forms[0].id, 'usersChangeMaster')
             }
         }
 
