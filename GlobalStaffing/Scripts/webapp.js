@@ -62,7 +62,9 @@ function execute(event) {
     if (Array.isArray(dataP)) {
         fnparams = dataP;
     } else {
-        if (dataP.toString().indexOf(",") > -1) {
+        if (typeof dataP == "object") {
+            fnparams = dataP;
+        }else if (dataP.toString().indexOf(",") > -1) {
             /* split by comma ONLY OUTSIDE parenthesis */
             fnparams = dataP.split(/\,\s?(?![^\(]*\))/);
         } else {
@@ -72,17 +74,27 @@ function execute(event) {
 
     // replaces !!~!! with comma from executePost data to avoid comma parameter split issue
     for (var i = 0; i < fnparams.length; i++) {
-        fnparams[i] = fnparams[i].replace(/!!~!!/g, ',');
-    }
-
-    /* auto convert "this" from onclick to DOM object, will only convert it you pass "this" as a part of parameters */
-    fnparams = fnparams.map(string => string.trim());
-    for (var i = 0; i < fnparams.length; i++) {
-        if (fnparams[i] == "this") {
-            fnparams[i] = event.srcElement;
+        if (typeof fnparams[i] == "string") {
+            fnparams[i] = fnparams[i].replace(/!!~!!/g, ',');
         }
     }
 
+    /* auto convert "this" from onclick to DOM object, will only convert it you pass "this" as a part of parameters */
+    if (Array.isArray(fnparams)) {
+        fnparams = fnparams.map(string => string.trim());
+        for (var i = 0; i < fnparams.length; i++) {
+            if (fnparams[i] == "this") {
+                fnparams[i] = event.srcElement;
+            }
+        }
+    } else if (typeof fnparams == "object") {
+        Object.keys(fnparams).forEach(function (key) {
+            if (fnparams[key] == "this") {
+                fnparams[key] = event.srcElement;
+            }
+        });
+        fnparams = [fnparams]
+    }
     // is object a function?
     if (typeof fn === "function") fn.apply(null, fnparams);
 }
@@ -93,6 +105,7 @@ function executePost(options) {
     const successful = options.success || "";
     var sendData = "";
     var apiPoint = "";
+
     if (typeof send == "object") {
         var a = send[0];
         for (var key in a) {
@@ -108,7 +121,7 @@ function executePost(options) {
     } else {
         sendData = options.send
     }
-
+    
     if (apiPoint != '') {
         sendData = apiPoint + "?" + sendData;
     } else if (window.location.search == "") {
@@ -169,6 +182,14 @@ function executeStoreEl(element) {
     element.classList.add("ex__rememberbtn");
 }
 
+function requestAjaxSaveUrl() {
+    let action = "";
+    if (typeof rajaxURL != "undefined") {
+        action = rajaxURL;
+    }
+    return action
+}
+
 var loading = document.querySelector(".loadingAnimation");
 function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTitle, redirectAfterSave) {
     loading ? loading.classList.add("visible") : void 0;
@@ -223,7 +244,7 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
 
     postAjax(window.location.pathname, { action: 'edit', id: id, cloneFromId: cloneFromId }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
-        content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='execute(event)' data-f='gridEditSave' data-p='this," + id + ",null,null," + chainFunctionCall + "," + redirect + "' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+        content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='execute(event)' data-f='gridEditSave' data-p='this," + id + ",null,"+ requestAjaxSaveUrl() +"," + chainFunctionCall + "," + redirect + "' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
         overlayBox.setup({
             content: content,
             width: popSize,
@@ -278,7 +299,7 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
         formID = 'frmEdit';
     }
     if (!action || action == undefined || action == "null" || action == null)
-        action = 'save';
+        action = '';
 
     var frm = document.forms[formID];
     var pos = document.querySelector("table.editing tbody");
@@ -288,7 +309,7 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
         head.ready(["jquery"], function () {
             $.ajax({
                 type: "POST",
-                url: window.location.pathname + "?action=" + action + "&id=" + id,
+                url: "/api/Site/" + action +"?id=" + id,
                 data: $(document.forms[formID]).serialize(),
                 beforeSend: function () {
                     if (popup) {
@@ -1671,20 +1692,19 @@ function showAddressQR(address, displayname) {
 
 function feeValidate(a) {
     head.ready(["jquery"], function () {
-        const d = JSON.parse(a) || "";
         const btn = $("*[onclick^='show2fa']:visible")[0];
         const hFeeReplenish = document.getElementById("hFeeReplenish");
-        hFeeReplenish.value = d.needed;
+        hFeeReplenish.value = a.needed;
 
-        if (d.result == "success") {
+        if (a.result == "success") {
             show2fa(btn, "success");
             return true;
-        } else if (d.result == "fail") {
+        } else if (a.result == "fail") {
             popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. Please try again or contact our support.");
-        } else if (d.result == "confirm") {
+        } else if (a.result == "confirm") {
             popIt("form", "single", 400, "Fee Charge Confirmation", {
                 icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
-                text: "<span class='db text-center'>Please confirm a fee charge of <b>" + formatter.format(d.needed) + "</b> from your account for this transaction.</span>",
+                text: "<span class='db text-center'>Please confirm a fee charge of <b>" + formatter.format(a.needed) + "</b> from your account for this transaction.</span>",
                 footlink: [{ name: "Confirm", onclick: "show2fa(\"popItPassObject\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }],
                 passObject: btn.dataset
             }, "", true);

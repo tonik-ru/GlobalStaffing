@@ -137,6 +137,8 @@
 
 
     <script type="text/javascript">
+        rajaxURL = "accountsSave";
+
         function search(type) {
             head.ready(["jquery"], function () {
                 loading ? loading.classList.add("visible") : void 0;
