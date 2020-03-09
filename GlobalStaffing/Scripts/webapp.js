@@ -109,11 +109,12 @@ function executePost(options) {
     if (typeof send == "object") {
         var a = send[0];
         for (var key in a) {
+
             if (key == 'action')
                 apiPoint = "/api/Site/" + a[key];
             else {
                 if (sendData != '')
-                    sendData += "&" & key + "=" + a[key];
+                    sendData += "&" + key + "=" + a[key];
                 else
                     sendData += key + "=" + a[key];
             }
@@ -183,6 +184,7 @@ function executeStoreEl(element) {
 }
 
 function requestAjaxSaveUrl() {
+    /* global variable rajaxURL carries action name for sitecontroller posts */
     let action = "";
     if (typeof rajaxURL != "undefined") {
         action = rajaxURL;
