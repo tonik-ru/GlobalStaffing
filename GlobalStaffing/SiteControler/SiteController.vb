@@ -15,7 +15,7 @@ Public Class SiteController
             Return func()
 
         Catch ex As Exception
-            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.Message)
+            Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, ex.ToString)
         End Try
 
     End Function

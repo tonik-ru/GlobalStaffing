@@ -1150,8 +1150,10 @@ Public Class PendingTransactionHandler
                 If Not String.IsNullOrEmpty(P.withdrawApiKey) Then
                     withdrawToBank = True
                 End If
-                Dim isBitpay As Boolean = P.Type = eDestinationProfileType.BitPay OrElse T.toAddress.StartsWith("card:") OrElse T.toAddress.StartsWith("DebitCard:")
-                If Not isBitpay AndAlso (P.useIntermediate OrElse T.type = eTransactionType.Transfer OrElse withdrawToBank) Then
+
+                Dim isSkipReserve As Boolean = (P.Type = eDestinationProfileType.BitPay OrElse T.toAddress.StartsWith("card:") OrElse T.toAddress.StartsWith("DebitCard:")) AndAlso String.Compare(T.fromCoinCode, T.toCoinCode, True) = 0
+
+                If Not isSkipReserve AndAlso (P.useIntermediate OrElse T.type = eTransactionType.Transfer OrElse withdrawToBank) Then
                     Dim balance = CDec(Await Crypto.GetBalanceAsync(info.ip.entryWallet, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
                     Dim balanceFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, balance).ConfigureAwait(False)
                     Dim fromW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.fromAddress)
@@ -1218,7 +1220,7 @@ Public Class PendingTransactionHandler
                         Await Refund(T, coin, info.ip).ConfigureAwait(False)
                         Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False) 'TODO найти или создать новый резервный кошелек и послать туда весь остаток валюты
                     End If
-                ElseIf Not isBitpay Then
+                ElseIf Not isSkipReserve Then
                     'TODO prepare output reserve wallet and send there the reserves
                     Dim outputAmount As Decimal = T.toAmount
                     If T.inv IsNot Nothing Then outputAmount = T.inv.TotalNoFees()
@@ -1825,8 +1827,10 @@ Public Class PendingTransactionHandler
                 If String.IsNullOrEmpty(P.withdrawApiKey) = False Then
                     withdrawToBank = True
                 End If
-                Dim isBitpay As Boolean = P.Type = eDestinationProfileType.BitPay OrElse T.toAddress.StartsWith("card:") OrElse T.toAddress.StartsWith("DebitCard:")
-                If P.useIntermediate OrElse T.type = eTransactionType.Transfer OrElse withdrawToBank OrElse isBitpay Then
+
+                Dim isSkipReserve As Boolean = (P.Type = eDestinationProfileType.BitPay OrElse T.toAddress.StartsWith("card:") OrElse T.toAddress.StartsWith("DebitCard:")) AndAlso String.Compare(T.fromCoinCode, T.toCoinCode, True) = 0
+
+                If P.useIntermediate OrElse T.type = eTransactionType.Transfer OrElse withdrawToBank OrElse isSkipReserve Then
                 Else
                     Dim ip As IntermediateProfile = Nothing
                     Dim dtip = Await GetIntermediateProfile(T.reserveProfileID).ConfigureAwait(False)
