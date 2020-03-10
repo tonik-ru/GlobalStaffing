@@ -44,6 +44,9 @@
         </div>
     </div>
 <script>
+    rajaxSaveURL = "giftCarSave";
+    rajaxEditURL = "giftCarEdit";
+    rajaxRemoveURL = "profilesRemove";
 
     /*head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
         var Scrollbar = window.Scrollbar;
