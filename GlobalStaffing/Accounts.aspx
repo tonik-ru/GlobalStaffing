@@ -802,7 +802,6 @@
                         if (localStorage.search == "2") {
                             switchTabsClick("sw_App");
                             search(2);
-                            debugger
                         } else if (localStorage.search == "3") {
                             switchTabsClick("sw_Bank");
                             search(3);
