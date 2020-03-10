@@ -7,16 +7,16 @@
             <div class="content_title wBtn">
                 <%If screenMode = "vendor" Then %>
                 <h2>Payees</h2>
-                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 600);" data-title="Add a Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Payee</a>
+                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, 'vendor-1', 0, 600);" data-title="Add a Payee" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Payee</a>
                 <%ElseIf screenMode = "income" Then %>
                 <h2>Customers</h2>
-                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 600);" data-title="Add a Customer" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Customer</a>
+                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, 'income-1', 0, 600);" data-title="Add a Customer" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Customer</a>
                 <%ElseIf screenMode = "bank" Then %>
                 <h2>Bank Withdrawal</h2>
-                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 980);" data-title="Add a Withdrawal" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Withdrawal</a>
+                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, 'bank-1', 0, 980);" data-title="Add a Withdrawal" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Withdrawal</a>
                 <%ElseIf screenMode = "wire" Then %>
                 <h2>Wire Transfer</h2>
-                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 980);" data-title="Add a Wire" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Wire</a>
+                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, 'wire-1', 0, 980);" data-title="Add a Wire" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Wire</a>
                 <%End if %>
             </div>
 

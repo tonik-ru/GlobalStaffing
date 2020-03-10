@@ -562,10 +562,10 @@ Public Class siteProfiles
             "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                 <div class='gs_cmw animated fadeIn animated-fast'>
                     <span class='gs_cm_title'>ID: " & R("id") & "</span>
-                    <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, " & R("id") & ", 0, " & edithWidth & ")"" data-load=""profilesEditXtra()"">Edit</a>
-                    <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, -1," & R("id") & ", " & edithWidth & ", '', 'Add New')"" data-load=""profilesEditXtra()"">Clone</a>
-                    <a href=""javascript:void(0)""  class='gs_cm_item' onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>
-                    <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ")"">Remove</a>" &
+                    <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '" & screenMode & R("id") & "', 0, " & edithWidth & ")"" data-load=""profilesEditXtra()"">Edit</a>
+                    <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '" & screenMode & "-1'," & R("id") & ", " & edithWidth & ", '', 'Add New')"" data-load=""profilesEditXtra()"">Clone</a>
+                    <a href=""javascript:void(0)""  class='gs_cm_item' onclick=""changeActive(this, '" & screenMode & R("id") & "'," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>
+                    <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & screenMode & R("id") & "')"">Remove</a>" &
                     If(R("destinationWallet").ToString <> "" AndAlso R("destinationWallet").ToString.StartsWith("card") = False, "<hr> <a href = 'https://etherscan.io/address/" & R("destinationWallet").ToString & "' class='gs_cm_item' target='_blank'>View blockchain</a>", "") &
             "   </div>" &
             "</div>" & 'end gsContextMenu
