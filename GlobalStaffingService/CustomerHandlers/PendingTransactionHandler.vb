@@ -218,6 +218,55 @@ Public Class PendingTransactionHandler
                 Await ReplenishGasIfNeeded(EthReplenishment, IncomingAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), fromCoin.CoinCode).ConfigureAwait(False)
             End If
 
+            If T.type = eTransactionType.Transfer Then 'account transfer
+
+                Dim Wfrom = Wallets.FirstOrDefault(Function(x)
+                                                       If T.fromAddress.StartsWith("accID:") Then
+                                                           Return x.ID = T.fromAddress.Replace("accID:", "")
+                                                       Else
+                                                           Return x.address.ToLower = T.fromAddress.ToLower
+                                                       End If
+                                                   End Function)
+                Dim Wto = Wallets.FirstOrDefault(Function(x)
+                                                     If T.toAddress.StartsWith("accID:") Then
+                                                         Return x.ID = T.toAddress.Replace("accID:", "")
+                                                     Else
+                                                         Return x.address.ToLower = T.toAddress.ToLower
+                                                     End If
+                                                 End Function)
+                If Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet Then
+                    Dim forceTransfer = False
+                    If Wto.typeID <> GlobalStaffing.eAccountType.IncomeWallet AndAlso Wto.typeID <> GlobalStaffing.eAccountType.StorageWallet Then
+                        pList.Add(New SqlParameter("@lastError", "Transfer Destination must be Checking or Saving Wallet."))
+                        pList.Add(New SqlParameter("@confirmDate", Now))
+                        newConfirmStatus = eTransactionStatus.Cancelled
+                    Else
+                        If Wfrom.App.InvestTypeID = eInvestAccountType.Unknown Then
+                            pList.Add(New SqlParameter("@lastError", "Interest account not found."))
+                            pList.Add(New SqlParameter("@confirmDate", Now))
+                            newConfirmStatus = eTransactionStatus.Cancelled
+                        Else
+                            Dim pl As New List(Of SqlParameter)
+                            pl.Add(New SqlParameter("@customerID", CustomerID))
+                            pl.Add(New SqlParameter("@type", eInvestTransactionType.Withdrawal)) ' from interestWallet to IncomeWallet
+                            pl.Add(New SqlParameter("@parentTransactionID", T.id))
+                            Dim iaDT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestTransaction", pl.ToArray).ConfigureAwait(False)
+                            If iaDT.Rows.Count > 0 Then
+                                If iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Complete Then
+                                    forceTransfer = True ' coins now got from interest market into our interest account and ready to transfer. continue with transfer
+                                ElseIf iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Cancelled Then
+                                    pList.Add(New SqlParameter("@lastError", "Interest transaction cancelled."))
+                                    pList.Add(New SqlParameter("@confirmDate", Now))
+                                    newConfirmStatus = eTransactionStatus.Cancelled
+                                End If
+                            Else
+                                Await InsertInvestTransaction(T, Wfrom, eInvestTransactionType.Withdrawal).ConfigureAwait(False) ' withdrawal
+                            End If
+                        End If
+                    End If
+                    If Not forceTransfer Then Return
+                End If
+            End If
             If T.fromCoinCode = T.toCoinCode AndAlso Not P.useIntermediate AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 Then
                 'Send coins to destination wallet
                 Dim te = Await Crypto.SendAsync(T.fromAddress, PrivateKey, T.toAddress, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
@@ -359,7 +408,7 @@ Public Class PendingTransactionHandler
                             Else
                                 Dim pl As New List(Of SqlParameter)
                                 pl.Add(New SqlParameter("@customerID", CustomerID))
-                                pl.Add(New SqlParameter("@type", 2)) ' from interestWallet to IncomeWallet
+                                pl.Add(New SqlParameter("@type", eInvestTransactionType.Withdrawal)) ' from interestWallet to IncomeWallet
                                 pl.Add(New SqlParameter("@parentTransactionID", T.id))
                                 Dim iaDT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestTransaction", pl.ToArray).ConfigureAwait(False)
                                 If iaDT.Rows.Count > 0 Then
@@ -1101,7 +1150,8 @@ Public Class PendingTransactionHandler
                 If Not String.IsNullOrEmpty(P.withdrawApiKey) Then
                     withdrawToBank = True
                 End If
-                If P.useIntermediate OrElse T.type = eTransactionType.Transfer OrElse withdrawToBank Then
+                Dim isBitpay As Boolean = P.Type = eDestinationProfileType.BitPay OrElse T.toAddress.StartsWith("card:") OrElse T.toAddress.StartsWith("DebitCard:")
+                If Not isBitpay AndAlso (P.useIntermediate OrElse T.type = eTransactionType.Transfer OrElse withdrawToBank) Then
                     Dim balance = CDec(Await Crypto.GetBalanceAsync(info.ip.entryWallet, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
                     Dim balanceFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, balance).ConfigureAwait(False)
                     Dim fromW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.fromAddress)
@@ -1168,7 +1218,7 @@ Public Class PendingTransactionHandler
                         Await Refund(T, coin, info.ip).ConfigureAwait(False)
                         Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False) 'TODO найти или создать новый резервный кошелек и послать туда весь остаток валюты
                     End If
-                Else
+                ElseIf Not isBitpay Then
                     'TODO prepare output reserve wallet and send there the reserves
                     Dim outputAmount As Decimal = T.toAmount
                     If T.inv IsNot Nothing Then outputAmount = T.inv.TotalNoFees()
@@ -1260,6 +1310,8 @@ Public Class PendingTransactionHandler
                         Next
                         newConfirmStatus = eTransactionStatus.Step6
                     End If
+                Else
+                    newConfirmStatus = eTransactionStatus.Step6
                 End If
             Else
                 'Await Refund(T, it).ConfigureAwait(False) 'Can't refund. no private key if ip is nothing
@@ -1773,8 +1825,8 @@ Public Class PendingTransactionHandler
                 If String.IsNullOrEmpty(P.withdrawApiKey) = False Then
                     withdrawToBank = True
                 End If
-
-                If P.useIntermediate OrElse T.type = eTransactionType.Transfer OrElse withdrawToBank Then
+                Dim isBitpay As Boolean = P.Type = eDestinationProfileType.BitPay OrElse T.toAddress.StartsWith("card:") OrElse T.toAddress.StartsWith("DebitCard:")
+                If P.useIntermediate OrElse T.type = eTransactionType.Transfer OrElse withdrawToBank OrElse isBitpay Then
                 Else
                     Dim ip As IntermediateProfile = Nothing
                     Dim dtip = Await GetIntermediateProfile(T.reserveProfileID).ConfigureAwait(False)
