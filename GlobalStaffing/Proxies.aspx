@@ -24,7 +24,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/saveProxy?" + "id=" + id + '&exid=' + exid + '&type=' + type + '&value=' + box.value,
+                    url: window.location.pathname + "?action=saveProxy&id=" + id + '&exid=' + exid + '&type=' + type + '&value=' + box.value,
                     data: null,
                     success: function (data) {
                         obj.removeAttribute("disabled");
@@ -72,7 +72,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/checkProxy?" + "id=" + id + '&value=' + box.value,
+                    url: window.location.pathname + "?action=checkProxy&id=" + id + '&value=' + box.value,
                     data: null,
                     success: function (data) {
                         if (data == 'True') {
