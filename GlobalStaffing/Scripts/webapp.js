@@ -378,6 +378,7 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
 
                     if (data != null && data.id != undefined) {
                         popIt("message", "success", "400", data.value, data.value2);
+                        return true;
                     }
 
                     if (action && action == "2fa") {
