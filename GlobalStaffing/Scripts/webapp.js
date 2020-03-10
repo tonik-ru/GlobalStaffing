@@ -325,7 +325,7 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
 
     var frm = document.forms[formID];
     var pos = document.querySelector("table.editing tbody");
-    debugger
+
     if (frm) {
         document.forms[formID].querySelectorAll(".form-control").forEach((el) => el.classList.remove("error"));
 
@@ -342,7 +342,7 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
                 success: function (data) {
                     /* redirect back to a previous page also get rowid if present */
                     var rowID = "";
-                    if (data.match(/data-rowid="(\d+)/)) {
+                    if (typeof data == "string" && data.match(/data-rowid="(\d+)/)) {
                         rowID = data.match(/data-rowid="(\d+)/)[1];
                     }
                     if (redirect != "") {
@@ -376,8 +376,8 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
                         }
                     }
 
-                    if (data != null && data.id != undefined) {
-                        popIt("message", "success", "400", data.value, data.value2);
+                    if (data != null && data[0] != undefined && data[0].ID != undefined) {
+                        popIt("message", "success", "400", data[0].Value, data[0].Value2);
                         return true;
                     }
 
