@@ -41,14 +41,14 @@
             __doPostBack('<%= updUsers.ClientID  %>', id);
         }
         function removeUser(element, id) {
-            if (confirm("Are you sure you?")) {
+            if (confirm("Are you sure?")) {
                 document.getElementById("<%=hAction.ClientID %>").value = "remove";
                 __doPostBack('<%= updUsers.ClientID  %>', id);
             }
         }
 
         function changeMaster() {
-            if (confirm("Are you sure you?")) {
+            if (confirm("Are you sure?")) {
                 gridEditSave(this, 3, document.forms[0].id, 'usersChangeMaster')
             }
         }
