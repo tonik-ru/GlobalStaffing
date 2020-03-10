@@ -548,7 +548,7 @@ Public Class siteTransfer
             Dim js As New Script.Serialization.JavaScriptSerializer()
             js.RecursionLimit = 500
 
-            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
             res.Content = New StringContent(js.Serialize(out), Encoding.UTF8, "application/json")
             Return res
         Else

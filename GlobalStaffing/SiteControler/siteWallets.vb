@@ -534,11 +534,18 @@ Public Class siteWallets
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim errors As New List(Of DataItem)
         Dim amount As Decimal = Val(ReqParams("txtAmount"))
-        Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
-        Dim WalletTo As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboTo"))
+        Dim WalletFrom As Account = Nothing
+        Dim WalletTo As Account = Nothing
 
-        If WalletFrom.ID = WalletTo.ID Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "Cannot transfer money to itself"})
-        If WalletFrom.Type = eAccountType.Exchange AndAlso WalletTo.Type = eAccountType.Exchange Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "Cannot transfer money between Exchanges"})
+        If ReqParams("cboFrom") <> "" AndAlso ReqParams("cboTo") <> "" Then
+            WalletFrom = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboFrom"))
+            WalletTo = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = ReqParams("cboTo"))
+        Else 'if quickpay transfer,  walletFrom and walletTo is missing
+            WalletFrom = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet
+        End If
+
+        If WalletTo IsNot Nothing AndAlso WalletFrom.ID = WalletTo.ID Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "Cannot transfer money to itself"})
+        If WalletTo IsNot Nothing AndAlso WalletFrom.Type = eAccountType.Exchange AndAlso WalletTo.Type = eAccountType.Exchange Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "Cannot transfer money between Exchanges"})
         If errors.Count = 0 Then
             Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
             Dim CoinCurrency = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}

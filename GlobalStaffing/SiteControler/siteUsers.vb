@@ -118,9 +118,9 @@ Public Class siteUsers
                 params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 params.Add(New SqlParameter("@id", ID))
-                params.Add(New SqlParameter("@username", SessionBasket.CurrentVisitor.User.Username))
-                params.Add(New SqlParameter("@fname", SessionBasket.CurrentVisitor.User.Fname))
-                params.Add(New SqlParameter("@lname", SessionBasket.CurrentVisitor.User.Lname))
+                params.Add(New SqlParameter("@username", Username))
+                'params.Add(New SqlParameter("@fname", SessionBasket.CurrentVisitor.User.Fname))
+                'params.Add(New SqlParameter("@lname", SessionBasket.CurrentVisitor.User.Lname))
                 params.Add(New SqlParameter("@allowTransfer", Convert.ToInt16(AllowTransfer)))
                 params.Add(New SqlParameter("@allowProfiles", Convert.ToInt16(AllowProfiles)))
                 params.Add(New SqlParameter("@AllowRecipient", Convert.ToInt16(AllowRecipient)))
@@ -209,7 +209,13 @@ Public Class siteUsers
 
             DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Dim message As New List(Of DataItem)
+            message.Add(New DataItem With {.ID = "info", .Value = "Password", .Value2 = "Password was reset successfully"})
+
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            res.Content = New StringContent(js.Serialize(message), Encoding.UTF8, "application/json")
             Return res
         Else
             Dim js As New Script.Serialization.JavaScriptSerializer()
@@ -234,7 +240,13 @@ Public Class siteUsers
 
         DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        js.RecursionLimit = 500
+        Dim message As New List(Of DataItem)
+        message.Add(New DataItem With {.ID = "info", .Value = "Two-Factore Authontication", .Value2 = "2fa code was reset successfully"})
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(js.Serialize(message), Encoding.UTF8, "application/json")
         Return res
     End Function
 
@@ -275,7 +287,13 @@ Public Class siteUsers
         SessionBasket.Visitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor
 
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        js.RecursionLimit = 500
+        Dim message As New List(Of DataItem)
+        message.Add(New DataItem With {.ID = "info", .Value = "Master User", .Value2 = "Master User was changed successfully"})
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(js.Serialize(message), Encoding.UTF8, "application/json")
         Return res
     End Function
 
