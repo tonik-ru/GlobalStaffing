@@ -86,8 +86,8 @@ Public Class DepositSchedule
 
             output.AppendLine(
                                 CSVReady(R("createDate").ToString) & "," &
-                                CSVReady(R("company").ToString) & "," &
-                                CSVReady(R("fromBankName")) & "," &
+                                CSVReady(R("name").ToString) & "," &
+                                CSVReady(R("bankName")) & "," &
                                 CSVReady(status) & "," &
                                 CSVReady(R("transferAmount")) & "," &
                                 CSVReady(R("startingBalance") - R("transferAmount"))

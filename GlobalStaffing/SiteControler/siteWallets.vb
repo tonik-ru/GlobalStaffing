@@ -389,7 +389,7 @@ Public Class siteWallets
             Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = WalletFrom.CoinCode).Value
             Dim CoinFrom = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = WalletFrom.CoinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
 
-            Dim coinCode As String = If(WalletTo.CoinCode = "USD", "USDC", WalletTo.CoinCode)  'needed for debit Visa card, as its USD
+            Dim coinCode As String = If(WalletTo.CoinCode = "USD" OrElse WalletTo.CoinCode = "", "USDC", WalletTo.CoinCode)  'needed for debit Visa card, as its USD
             coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = coinCode).Value
             Dim CoinTo = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
 

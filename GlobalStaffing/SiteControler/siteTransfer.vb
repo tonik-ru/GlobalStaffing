@@ -669,6 +669,8 @@ Public Class siteTransfer
                 </div>
               </div>"
 
+        Dim securityType As String = SessionBasket.CurrentVisitor.User.SecurityType
+
         html.Append("     
             <div id='gcCardInfo' class='gcCardInfo payeeBox' data-name='" & name & "'>
                 <div>
@@ -714,7 +716,7 @@ Public Class siteTransfer
                 <span class='feeTermEst'></span>
             </div>
             
-            <Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this, true);'>Pay</button>")
+            <Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='" & securityType & "' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this, true);'>Pay</button>")
         '<Button type ='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

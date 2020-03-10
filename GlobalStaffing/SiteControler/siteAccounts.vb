@@ -1095,7 +1095,7 @@ Public Class siteAccounts
                     If mode = "app" Then
                         res.Content = New StringContent(BuildAppRow(rows(0), True))
                     ElseIf mode = "debit" Then
-                        res.Content = New StringContent(BuildAppRow(rows(0), True))
+                        res.Content = New StringContent(BuildDebitRow(rows(0), True))
                     Else
                         res.Content = New StringContent(BuildWalletRow(rows(0), True))
                     End If
