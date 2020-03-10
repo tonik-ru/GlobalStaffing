@@ -1086,7 +1086,7 @@ function invoiceCopyLastPaid(x) {
         head.ready(["jquery"], function () {
             $.ajax({
                 type: "POST",
-                url: "/api/Site/renderLastInvoice?" + "profileID=" + id,
+                url: "/api/Site/transferRenderLastInvoice?" + "profileID=" + id,
                 data: "",
                 success: function (data) {
                     var privateInvoice = document.getElementById("traInvoice1");
