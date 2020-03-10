@@ -325,6 +325,7 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
 
     var frm = document.forms[formID];
     var pos = document.querySelector("table.editing tbody");
+    debugger
     if (frm) {
         document.forms[formID].querySelectorAll(".form-control").forEach((el) => el.classList.remove("error"));
 
@@ -373,6 +374,10 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
                             window.location.reload();
                             return true;
                         }
+                    }
+
+                    if (data != null && data.id != undefined) {
+                        popIt("message", "success", "400", data.value, data.value2);
                     }
 
                     if (action && action == "2fa") {
