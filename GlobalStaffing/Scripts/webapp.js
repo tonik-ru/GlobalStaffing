@@ -766,7 +766,7 @@ function ajaxErrorMulti(data, scroll) {
     });
 
     if (errorBox) {
-
+        debugger
         var text = "";
         if (errorData.toString().indexOf("[") > -1 && errorData.length > 0 && errorData[0].ID != undefined) {
             for (let i = 0; i < errorData.length; i++) {

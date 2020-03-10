@@ -37,6 +37,10 @@
     </div>
 
     <script>
+        rajaxSaveURL = "recipientsSave";
+        rajaxEditURL = "recipientsEdit";
+        rajaxRemoveURL = "recipientsRemove";
+
         function checkNewCat(box) {
             if (box.value == '-1') {
                 var res = prompt('Enter new name for EXPENSE category', '');

@@ -2,6 +2,10 @@
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <script>
+        rajaxSaveURL = "usersSave";
+        rajaxEditURL = "usersEdit";
+        rajaxRemoveURL = "usersRemopve";
+
         function editPassword(element, id) {
             content = "<div class='editModuleBody'>" +
                   "<form name='frmPass' id='frmPass'>" +

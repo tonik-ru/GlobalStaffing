@@ -49,6 +49,10 @@
 
 
     <script>
+        rajaxSaveURL = "profilesSave";
+        rajaxEditURL = "profilesEdit";
+        rajaxRemoveURL = "profilesRemove";
+
         function prefillName(cbo) {
             if (document.getElementById("txtName").value == '' && cbo.options[cbo.selectedIndex].value != 'new')
                 document.getElementById("txtName").value = cbo.options[cbo.selectedIndex].innerHTML;
