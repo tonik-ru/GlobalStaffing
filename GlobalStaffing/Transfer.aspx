@@ -482,7 +482,7 @@
             if (d.result == "success") {
                 run2fa();
             } else if (d.result == "fail") {
-                popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. Please try again or contact our support.");
+                popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. Not Enough Funds.");
             } else if (d.result == "confirm") {
                 popIt("form", "single", 400, "Fee Charge Confirmation", {
                     icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",

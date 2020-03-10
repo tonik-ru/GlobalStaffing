@@ -1008,7 +1008,7 @@ Public Class SiteController
 #End Region
 
 #Region "Transfer"
-    <HttpPost> <ActionName("transferRenderInvoice")>
+    <HttpGet> <ActionName("transferRenderInvoice")>
     Public Function transferRenderInvoice() As HttpResponseMessage
         Try
             If Web.HttpContext.Current Is Nothing Then
