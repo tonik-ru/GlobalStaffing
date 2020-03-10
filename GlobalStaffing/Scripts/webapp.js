@@ -1809,7 +1809,7 @@ function show2fa(x, feeCheck) {
                     }
                 }
             }
-
+            
             $.ajax({
                 type: "POST",
                 url: "/api/Site/walletStartTransferValidate",
