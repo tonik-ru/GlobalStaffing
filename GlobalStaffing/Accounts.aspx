@@ -188,7 +188,7 @@
         }
 
         document.addEventListener("DOMContentLoaded", function (event) {
-            <%Select Case hTabActive.Value
+            <%--<%Select Case hTabActive.Value
                 Case "Accounts"%>
                     search(1)
             <%  Case "App"%>    
@@ -199,7 +199,7 @@
                     search(4)
             <%  Case "Debit"%>    
                     search(5)
-            <%End Select%>
+            <%End Select%>--%>
         });
 
         function disableCboBank() {
@@ -802,6 +802,7 @@
                         if (localStorage.search == "2") {
                             switchTabsClick("sw_App");
                             search(2);
+                            debugger
                         } else if (localStorage.search == "3") {
                             switchTabsClick("sw_Bank");
                             search(3);
