@@ -16,9 +16,15 @@ Public Class ReserveHandler
                 For Each W In P.Wallets
                     Dim coin = CoinList.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.coinCode.ToLower)
                     W.Balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+
+                    Dim pList As New List(Of SqlParameter)
+                    pList.Add(New SqlParameter("@id", W.ID))
+                    pList.Add(New SqlParameter("@balance", W.Balance))
+                    pList.Add(New SqlParameter("@balanceLastcheck", Now))
+
+                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerReserveWallet", pList.ToArray).ConfigureAwait(False)
                 Next
             Next
-
         Catch ex As Exception
             Logger.Log("ReserveHandler.RunAsync", ex)
         End Try

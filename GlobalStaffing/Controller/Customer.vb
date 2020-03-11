@@ -201,7 +201,7 @@ Public Class Customer
                     Case Customer.eFeeType.Flat
                         x = feeAnonymous
                     Case Customer.eFeeType.GlossBased
-                        x = Math.Floor(Gloss * feeAnonymous) / 100
+                        x = Math.Floor(Gloss * feeAnonymous) / 100 - FeeAmount
                     Case eFeeType.Free
                         x = -FeeAmount
                 End Select
@@ -214,7 +214,7 @@ Public Class Customer
                     Case Customer.eFeeType.Flat
                         x = feeExchange
                     Case Customer.eFeeType.GlossBased
-                        x = Math.Floor(Gloss * feeExchange) / 100
+                        x = Math.Floor(Gloss * feeExchange) / 100 - FeeAmount
                     Case eFeeType.Free
                         x = -FeeAmount
                 End Select
@@ -227,7 +227,7 @@ Public Class Customer
                     Case Customer.eFeeType.Flat
                         x = feeWallet
                     Case Customer.eFeeType.GlossBased
-                        x = Math.Floor(Gloss * feeWallet) / 100
+                        x = Math.Floor(Gloss * feeWallet) / 100 - FeeAmount
                     Case eFeeType.Free
                         x = -FeeAmount
                 End Select
@@ -240,7 +240,7 @@ Public Class Customer
                     Case Customer.eFeeType.Flat
                         x = feeCard
                     Case Customer.eFeeType.GlossBased
-                        x = Math.Floor(Gloss * feeCard) / 100
+                        x = Math.Floor(Gloss * feeCard) / 100 - FeeAmount
                     Case eFeeType.Free
                         x = -FeeAmount
                 End Select

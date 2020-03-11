@@ -238,6 +238,7 @@
     <Content Include="Privacy.aspx" />
     <Content Include="Proxies.aspx" />
     <Content Include="reportfile.aspx" />
+    <Content Include="Reserves.aspx" />
     <Content Include="rightSignature.aspx" />
     <Content Include="Scripts\growl\colored-theme.min.css" />
     <Content Include="Scripts\growl\dark-theme.min.css" />
@@ -355,6 +356,13 @@
     <Compile Include="Controller\Invoice.vb" />
     <Compile Include="Controller\NewTransfer.vb" />
     <Compile Include="Controller\PlaidTokenController.vb" />
+    <Compile Include="Reserves.aspx.designer.vb">
+      <DependentUpon>Reserves.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Reserves.aspx.vb">
+      <DependentUpon>Reserves.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
     <Compile Include="SiteControler\siteAccounts.vb" />
     <Compile Include="SiteControler\siteCommon.vb" />
     <Compile Include="SiteControler\SiteController.vb" />

@@ -283,7 +283,7 @@
                             <div class="form_regular fr cr w48 mw100 mdb borderRadius shadow-normal">
                                 <h4 class="mb-5">Fee Settings</h4>
                                 <div class="form-group">
-                                    <label for="cboWalletType" class="db mb-3 h6">Upfront Fee %</label>
+                                    <label for="cboWalletType" class="db mb-3 h6">Transaction Fee %</label>
                                     <asp:TextBox ID="txtExchangeFee" runat="server" CssClass="form-control"></asp:TextBox>
                                 </div>
                                 <br><br>

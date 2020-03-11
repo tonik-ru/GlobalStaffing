@@ -65,147 +65,147 @@ Public Class Global_asax
 
 
                 Select Case Request.Url.AbsolutePath.ToLower
-                        Case "/transfer", "/pay/bill", "/pay/withdraw", "/pay/wire", "/profiles", "/profile/vendor", "/profile/income", "/profile/bank", "/profile/wire", "/recipient", "/schedule", "/transactions", "/users", "/deposits", "/settings", "/exchanges", "/proxies", "/depositschedule", "/giftcards", "/wallets", "/accounts"
+                    Case "/transfer", "/pay/bill", "/pay/withdraw", "/pay/wire", "/profiles", "/profile/vendor", "/profile/income", "/profile/bank", "/profile/wire", "/recipient", "/schedule", "/transactions", "/users", "/deposits", "/settings", "/exchanges", "/reserves", "/proxies", "/depositschedule", "/giftcards", "/wallets", "/accounts"
 
-                            Dim V As Visitor
-                            Try
-                                V = SessionBasket.CurrentVisitor
-                            Catch ex As Exception
+                        Dim V As Visitor
+                        Try
+                            V = SessionBasket.CurrentVisitor
+                        Catch ex As Exception
+                            Web.HttpContext.Current.Items("sessionExpire") = 1
+                            Web.HttpContext.Current.Items("sessionerror") = ex.Message
+                            Exit Sub
+                        End Try
+
+                        If SessionBasket.CurrentVisitor.IsLoggedIn = False Then
+                            If Request.Params("action") <> "" Then
                                 Web.HttpContext.Current.Items("sessionExpire") = 1
-                                Web.HttpContext.Current.Items("sessionerror") = ex.Message
-                                Exit Sub
-                            End Try
-
-                            If SessionBasket.CurrentVisitor.IsLoggedIn = False Then
-                                If Request.Params("action") <> "" Then
-                                    Web.HttpContext.Current.Items("sessionExpire") = 1
-                                Else
-                                    SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
-                                    Response.Redirect("~/Login", True)
-                                End If
-                                Exit Sub
-                            ElseIf SessionBasket.CurrentVisitor.User.ResetPassRequired Then
-                                If Request.Params("action") <> "" Then
-                                    Web.HttpContext.Current.Items("sessionExpire") = 1
-                                Else
-                                    SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
-                                    Response.Redirect("~/Login?passreset=1", True)
-                                End If
-                                Exit Sub
-                            ElseIf SessionBasket.CurrentVisitor.DeviceAuthorized = False Then
+                            Else
                                 SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
-                                Response.Redirect("~/Login?authenticate=1", True)
-                                Exit Sub
+                                Response.Redirect("~/Login", True)
                             End If
+                            Exit Sub
+                        ElseIf SessionBasket.CurrentVisitor.User.ResetPassRequired Then
+                            If Request.Params("action") <> "" Then
+                                Web.HttpContext.Current.Items("sessionExpire") = 1
+                            Else
+                                SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
+                                Response.Redirect("~/Login?passreset=1", True)
+                            End If
+                            Exit Sub
+                        ElseIf SessionBasket.CurrentVisitor.DeviceAuthorized = False Then
+                            SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
+                            Response.Redirect("~/Login?authenticate=1", True)
+                            Exit Sub
+                        End If
 
-                            Dim U As User = SessionBasket.CurrentVisitor.User
+                        Dim U As User = SessionBasket.CurrentVisitor.User
                             Dim UP As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
 
-                            If U.SuperUser = False AndAlso UP.AllowProfiles = False Then
-                                Select Case Request.Url.AbsolutePath.ToLower
-                                    Case "/profiles", "/profile/vendor", "/profile/income", "/profile/bank", "/profile/wire"
-                                        If Request.Params("action") <> "" Then
-                                            Web.HttpContext.Current.Items("sessionExpire") = 1
-                                        Else
-                                            SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
-                                            Response.Redirect("~/Login?permission=0", True)
-                                        End If
-                                        Exit Sub
-                                End Select
-                            End If
+                        If U.SuperUser = False AndAlso UP.AllowProfiles = False Then
+                            Select Case Request.Url.AbsolutePath.ToLower
+                                Case "/profiles", "/profile/vendor", "/profile/income", "/profile/bank", "/profile/wire"
+                                    If Request.Params("action") <> "" Then
+                                        Web.HttpContext.Current.Items("sessionExpire") = 1
+                                    Else
+                                        SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
+                                        Response.Redirect("~/Login?permission=0", True)
+                                    End If
+                                    Exit Sub
+                            End Select
+                        End If
 
-                            If U.SuperUser = False AndAlso UP.AllowRecipient = False Then
-                                Select Case Request.Url.AbsolutePath.ToLower
-                                    Case "/recipient"
-                                        If Request.Params("action") <> "" Then
-                                            Web.HttpContext.Current.Items("sessionExpire") = 1
-                                        Else
-                                            SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
-                                            Response.Redirect("~/Login?permission=0", True)
-                                        End If
-                                        Exit Sub
-                                End Select
-                            End If
+                        If U.SuperUser = False AndAlso UP.AllowRecipient = False Then
+                            Select Case Request.Url.AbsolutePath.ToLower
+                                Case "/recipient"
+                                    If Request.Params("action") <> "" Then
+                                        Web.HttpContext.Current.Items("sessionExpire") = 1
+                                    Else
+                                        SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
+                                        Response.Redirect("~/Login?permission=0", True)
+                                    End If
+                                    Exit Sub
+                            End Select
+                        End If
 
-                            If U.SuperUser = False AndAlso UP.AllowTransfer = False Then
-                                Select Case Request.Url.AbsolutePath.ToLower
-                                    Case "/transfer", "/pay/bill", "/pay/withdraw", "/pay/wire", "/schedule", "/deposits", "/accounts"
-                                        If Request.Params("action") <> "" Then
-                                            Web.HttpContext.Current.Items("sessionExpire") = 1
-                                        Else
-                                            SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
-                                            Response.Redirect("~/Login?permission=0", True)
-                                        End If
-                                        Exit Sub
-                                End Select
-                            End If
+                        If U.SuperUser = False AndAlso UP.AllowTransfer = False Then
+                            Select Case Request.Url.AbsolutePath.ToLower
+                                Case "/transfer", "/pay/bill", "/pay/withdraw", "/pay/wire", "/schedule", "/deposits", "/accounts"
+                                    If Request.Params("action") <> "" Then
+                                        Web.HttpContext.Current.Items("sessionExpire") = 1
+                                    Else
+                                        SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
+                                        Response.Redirect("~/Login?permission=0", True)
+                                    End If
+                                    Exit Sub
+                            End Select
+                        End If
 
-                            If U.SuperUser = False AndAlso UP.AllowDepositSchedule = False Then
-                                Select Case Request.Url.AbsolutePath.ToLower
-                                    Case "/depositschedule"
-                                        If Request.Params("action") <> "" Then
-                                            Web.HttpContext.Current.Items("sessionExpire") = 1
-                                        Else
-                                            SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
-                                            Response.Redirect("~/Login?permission=0", True)
-                                        End If
-                                        Exit Sub
-                                End Select
-                            End If
+                        If U.SuperUser = False AndAlso UP.AllowDepositSchedule = False Then
+                            Select Case Request.Url.AbsolutePath.ToLower
+                                Case "/depositschedule"
+                                    If Request.Params("action") <> "" Then
+                                        Web.HttpContext.Current.Items("sessionExpire") = 1
+                                    Else
+                                        SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
+                                        Response.Redirect("~/Login?permission=0", True)
+                                    End If
+                                    Exit Sub
+                            End Select
+                        End If
 
-                            If U.SuperUser = False AndAlso UP.AllowUsers = False Then
-                                Select Case Request.Url.AbsolutePath.ToLower
-                                    Case "/users"
-                                        If Request.Params("action") <> "" Then
-                                            Web.HttpContext.Current.Items("sessionExpire") = 1
-                                        Else
-                                            SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
-                                            Response.Redirect("~/Login?permission=0", True)
-                                        End If
-                                        Exit Sub
-                                End Select
-                            End If
+                        If U.SuperUser = False AndAlso UP.AllowUsers = False Then
+                            Select Case Request.Url.AbsolutePath.ToLower
+                                Case "/users"
+                                    If Request.Params("action") <> "" Then
+                                        Web.HttpContext.Current.Items("sessionExpire") = 1
+                                    Else
+                                        SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
+                                        Response.Redirect("~/Login?permission=0", True)
+                                    End If
+                                    Exit Sub
+                            End Select
+                        End If
 
-                            If U.SuperUser = False AndAlso UP.AllowInvoices = False AndAlso UP.AllowInternalInvoices = False Then
-                                Select Case Request.Url.AbsolutePath.ToLower
-                                    Case "/transactions", "/wallets"
-                                        If Request.Params("action") <> "" Then
-                                            Web.HttpContext.Current.Items("sessionExpire") = 1
-                                        Else
-                                            SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
-                                            Response.Redirect("~/Login?permission=0", True)
-                                        End If
-                                        Exit Sub
-                                End Select
-                            End If
+                        If U.SuperUser = False AndAlso UP.AllowInvoices = False AndAlso UP.AllowInternalInvoices = False Then
+                            Select Case Request.Url.AbsolutePath.ToLower
+                                Case "/transactions", "/wallets"
+                                    If Request.Params("action") <> "" Then
+                                        Web.HttpContext.Current.Items("sessionExpire") = 1
+                                    Else
+                                        SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
+                                        Response.Redirect("~/Login?permission=0", True)
+                                    End If
+                                    Exit Sub
+                            End Select
+                        End If
 
-                            If U.SuperUser = False AndAlso (UP.AllowProfiles = False OrElse UP.AllowTransfer = False) Then
-                                Select Case Request.Url.AbsolutePath.ToLower
-                                    Case "/giftcards"
-                                        If Request.Params("action") <> "" Then
-                                            Web.HttpContext.Current.Items("sessionExpire") = 1
-                                        Else
-                                            SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
-                                            Response.Redirect("~/Login?permission=0", True)
-                                        End If
-                                        Exit Sub
-                                End Select
-                            End If
+                        If U.SuperUser = False AndAlso (UP.AllowProfiles = False OrElse UP.AllowTransfer = False) Then
+                            Select Case Request.Url.AbsolutePath.ToLower
+                                Case "/giftcards"
+                                    If Request.Params("action") <> "" Then
+                                        Web.HttpContext.Current.Items("sessionExpire") = 1
+                                    Else
+                                        SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
+                                        Response.Redirect("~/Login?permission=0", True)
+                                    End If
+                                    Exit Sub
+                            End Select
+                        End If
 
-                            If U.SuperUser = False Then
-                                Select Case Request.Url.AbsolutePath.ToLower
-                                    Case "/exchanges", "/proxies"
-                                        If Request.Params("action") <> "" Then
-                                            Web.HttpContext.Current.Items("sessionExpire") = 1
-                                        Else
-                                            SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
-                                            Response.Redirect("~/Login?permission=0", True)
-                                        End If
-                                        Exit Sub
-                                End Select
-                            End If
+                        If U.SuperUser = False Then
+                            Select Case Request.Url.AbsolutePath.ToLower
+                                Case "/exchanges", "/proxies", "/reserves"
+                                    If Request.Params("action") <> "" Then
+                                        Web.HttpContext.Current.Items("sessionExpire") = 1
+                                    Else
+                                        SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
+                                        Response.Redirect("~/Login?permission=0", True)
+                                    End If
+                                    Exit Sub
+                            End Select
+                        End If
 
-                            SessionBasket.WaitingURL = ""
+                        SessionBasket.WaitingURL = ""
                         Case "newcustomer"
                             If SessionBasket.CurrentVisitor.IsLoggedIn = False OrElse SessionBasket.CurrentVisitor.User.SuperUser = False Then
                                 SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
