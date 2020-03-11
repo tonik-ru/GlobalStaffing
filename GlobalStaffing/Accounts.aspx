@@ -817,12 +817,16 @@
                         }
                         localStorage.removeItem("search");
                     } else {
-                        //switchTabsClick("sw_Account");
-                        //search(1);
+                        let accTab = document.querySelector("[data-id='sw_Account']");
+                        if (accTab.classList.contains("active")) {
+                            search(1);
+                        }
                     }
                 } else {
-                    //switchTabsClick("sw_Account");
-                    //search(1);
+                    let accTab = document.querySelector("[data-id='sw_Account']");
+                    if (accTab.classList.contains("active")) {
+                        search(1);
+                    }
                 }
             });
 
