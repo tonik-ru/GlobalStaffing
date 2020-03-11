@@ -16,11 +16,11 @@
                     <h2><%: Title %></h2>
                 </div>  
                 <div class="switch_tabs">
-                    <a class="switch_tab <%=If(hTabActive.Value = "Accounts", "active", "")%>" data-id="sw_Account" href="javascript:void(search(1))">Accounts</a>
-                    <a class="switch_tab <%=If(hTabActive.Value = "Wallets", "active", "")%>" data-id="sw_Wallet" href="javascript:void(search(4))">Wallet</a>
-                    <a class="switch_tab <%=If(hTabActive.Value = "App", "active", "")%>" data-id="sw_App" href="javascript:void(search(2))">Apps</a>
-                    <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_Debit" href="javascript:void(search(5))">Debit Cards</a>
-                    <a class="switch_tab <%=If(hTabActive.Value = "Bank", "active", "")%>" data-id="sw_Bank" href="javascript:void(search(3))">Banks</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "Accounts", "active", "")%>" data-id="sw_Account" data-switchrun="search(1)">Accounts</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "Wallets", "active", "")%>" data-id="sw_Wallet" data-switchrun="search(4)">Wallet</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "App", "active", "")%>" data-id="sw_App" data-switchrun="search(2)">Apps</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_Debit" data-switchrun="search(5)">Debit Cards</a>
+                    <a class="switch_tab <%=If(hTabActive.Value = "Bank", "active", "")%>" data-id="sw_Bank" data-switchrun="search(3)">Banks</a>
                 </div>
             </div>
         </div>
@@ -187,8 +187,8 @@
             });
         }
 
-        document.addEventListener("DOMContentLoaded", function (event) {
-            <%--<%Select Case hTabActive.Value
+        <%--document.addEventListener("DOMContentLoaded", function (event) {
+            <%Select Case hTabActive.Value
                 Case "Accounts"%>
                     search(1)
             <%  Case "App"%>    
@@ -199,8 +199,8 @@
                     search(4)
             <%  Case "Debit"%>    
                     search(5)
-            <%End Select%>--%>
-        });
+            <%End Select%>
+        });--%>
 
         function disableCboBank() {
             var cboBank = document.getElementById("cboBank");
@@ -811,15 +811,18 @@
                         } else if (localStorage.search == "5") {
                             switchTabsClick("sw_Debit");
                             search(5);
+                        } else if (localStorage.search == "1") {
+                            switchTabsClick("sw_Account");
+                            search(1);
                         }
                         localStorage.removeItem("search");
                     } else {
-                        switchTabsClick("sw_Account");
-                        search(1);
+                        //switchTabsClick("sw_Account");
+                        //search(1);
                     }
                 } else {
-                    switchTabsClick("sw_Account");
-                    search(1);
+                    //switchTabsClick("sw_Account");
+                    //search(1);
                 }
             });
 

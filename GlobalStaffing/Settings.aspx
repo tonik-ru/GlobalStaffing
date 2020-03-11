@@ -405,17 +405,17 @@
 
 <script>
 
-    head.ready(["jquery"], function () {
-        $(document).ready(function () {
-            if (localStorage.length > 0) {
-                if (localStorage.switchTabsClick) {
-                    switchTabsClick(localStorage.switchTabsClick)
-                    localStorage.removeItem("switchTabsClick");
-                }
-            }
-        });
+    //head.ready(["jquery"], function () {
+    //    $(document).ready(function () {
+    //        if (localStorage.length > 0) {
+    //            if (localStorage.switchTabsClick) {
+    //                switchTabsClick(localStorage.switchTabsClick)
+    //                localStorage.removeItem("switchTabsClick");
+    //            }
+    //        }
+    //    });
 
-    });
+    //});
 </script>
 
 

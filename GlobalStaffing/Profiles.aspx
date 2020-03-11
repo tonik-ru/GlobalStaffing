@@ -175,15 +175,15 @@
             $(document).ready(function () {
                 if (localStorage.length > 0) {
                     if (localStorage.newpayee) {
-                        gridEditRow(-1, -1, 0, 600, null, 'Add a Payee', "/pay/bill?pid=");
+                        gridEditRow(-1, 'vendor-1', 0, 600, null, 'Add a Payee', "/pay/bill?pid=");
                         localStorage.removeItem("newpayee");
                     }
                     if (localStorage.newbank) {
-                        gridEditRow(-1, -1, 0, 980, null, 'Add a Withdrawal', "/pay/Withdraw?pid=");
+                        gridEditRow(-1, 'bank-1', 0, 980, null, 'Add a Withdrawal', "/pay/Withdraw?pid=");
                         localStorage.removeItem("newbank");
                     }
                     if (localStorage.newwire) {
-                        gridEditRow(-1, -1, 0, 980, null, 'Add a Wire', "/pay/Wire?pid=");
+                        gridEditRow(-1, 'wire-1', 0, 980, null, 'Add a Wire', "/pay/Wire?pid=");
                         localStorage.removeItem("newwire");
                     }
                 }

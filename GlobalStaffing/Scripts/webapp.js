@@ -357,10 +357,10 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
                         popLoad = popup.querySelector(".loadingAnimation");
                     }
                     var r = false;
+
                     if (chainFunctionCall != "undefined" && chainFunctionCall != null && chainFunctionCall != "null" && chainFunctionCall != "") {
                         //chainFunctionCall opens additional popup | scheduled deposits links add
-                        var fn = window[chainFunctionCall];
-                        if (typeof fn === "function") fn.apply(null);
+                        execute({ dataF: chainFunctionCall });
 
                         //eval(chainFunctionCall.replace(/~/g, '"'));
                         if (popLoad != "") {
@@ -1622,12 +1622,24 @@ document.addEventListener('click', function (e) {
     }
 });
 
+/* SWITCH TABS ON LOAD */
+document.addEventListener("DOMContentLoaded", function (event) {
+    if (localStorage.switchTabsClick) {
+        switchTabsClick(localStorage.switchTabsClick)
+    }
+});
+
 function switchTabsClick(a) {
     var tab = "";
+    let switchRun = "";
     localStorage.removeItem("switchTabsClick");
+
     if (typeof a != "string") {
         if (a) {
             var tabBox = a.getAttribute("data-id");
+            if (a.dataset.switchrun != undefined) {
+                switchRun = a.dataset.switchrun
+            }
             var tabs = a.closest(".switch_tabs");
             if (tabs) {
                 var component = a.closest(".switch_tabs_component");
@@ -1651,6 +1663,9 @@ function switchTabsClick(a) {
     } else {
         var tabBox = a;
         tab = document.querySelector("[data-id='" + a + "']");
+        if (tab.dataset.switchrun != undefined) {
+            switchRun = tab.dataset.switchrun
+        }
         if (tab) {
             var tabs = tab.closest(".switch_tabs");
             if (tabs) {
@@ -1682,6 +1697,10 @@ function switchTabsClick(a) {
     });
     if (component) {
         component.querySelector("#" + tabBox).classList.add("active");
+    }
+
+    if (switchRun != "") {
+        execute({ dataF: switchRun });
     }
 
 /* resize overlaybox if tabs are clicked within a popup */
