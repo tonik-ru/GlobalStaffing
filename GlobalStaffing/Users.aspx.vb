@@ -97,7 +97,7 @@ Public Class Users
                                     <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                         <div class='gs_cmw animated fadeIn animated-fast'>
                                             <span class='gs_cm_title'>ID: " & R("id") & "</span>
-                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridRowRemove(this, " & R("id") & ", 'invite')"">Remove</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridRowRemove(this, " & R("id") & ", 'invite', '', 'User Invite Removal')"">Remove</a>
                                          </div>
                                     </div>
                                  </td>

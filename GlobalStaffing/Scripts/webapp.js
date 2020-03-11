@@ -433,20 +433,22 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
     }
 }
 
-function gridRowRemove(x, id, arg1, arg2) {
+function gridRowRemove(x, id, arg1, arg2, ttl) {
     mark = x;
     if (arg1 == undefined)
         var arg1 = '';
     if (arg2 == undefined)
         var arg2 = '';
-
+    
     var title = "Wallet Removal";
     if (id && id.toString().startsWith("app")) {
         title = "App Removal";
     } else if (id && id.toString().startsWith("link")) {
         title = "Bank Removal";
     }
-    console.log(id)
+    if (ttl != undefined && ttl != "" && ttl != null) {
+        title = ttl;
+    }
 
     var content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div> <div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to remove it?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridRowRemoveCall(\"" + id + "\", \"" + arg1 + "\", \"" + arg2 + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
     overlayBox.setup({
@@ -770,7 +772,7 @@ function ajaxErrorMulti(data, scroll) {
     prevErFields.forEach((el) => {
         el.classList.remove("error");
     });
-
+    debugger
     if (errorBox) {
         var text = "";
         if (errorData.toString().indexOf("[") > -1 && errorData.length > 0 && errorData[0].ID != undefined) {
