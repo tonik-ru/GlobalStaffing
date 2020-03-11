@@ -532,7 +532,7 @@ a.gclink .gcamount {display:block; color:#13171E; font-size:12px; margin-bottom:
 .nav_item:hover > a { background: #214ee2; }
 .nav_itemMega { display: none; position: absolute; background: white;  padding:10px 0;; box-shadow: 0 3px 40px rgba(0,0,0,0.25); z-index: 100; }
 .nav_item:hover .nav_itemMega { display: block; width: 280px; top: 49px; left: 0; border-top-left-radius:0; border-top-right-radius:0;}
-.nav_item:hover .nav_itemMega.col-2 { display:table; width:400px;}
+.nav_item:hover .nav_itemMega.col-2 { display:table; width:400px; min-width:400px;}
 .main_nav .nav_itemMega .dropdown-item { padding: 7px 20px; }
 .main_nav .nav_itemMega .dropdown-item:hover, .main_nav .nav_itemMega .dropdown-item:focus { font-weight: 600; color: #214ee2;}
 .main_nav .nav_itemMega .dropdown-item:focus { color: white; background: #214ee2;}
