@@ -68,7 +68,7 @@
             </div>
 
             <div class="switch_tabs">
-                <a class="switch_tab" data-id="sw_ab" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Customer Information</a>
+                <%If AllowCustomerProfile Then %><a class="switch_tab" data-id="sw_ab" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Customer Information</a><%End if%>
                 <a class="switch_tab active" data-id="sq_payees" href="/Users">User Permission</a>
                 <a class="switch_tab data-id="sw_customers" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'security')">Security</a>
                 <a class="switch_tab data-id="sw_bw" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'notify')">Notification</a>

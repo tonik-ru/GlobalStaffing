@@ -121,6 +121,7 @@ Public Class SiteMaster
 
                 Dim userPopup As String = "<div class='userSettingsPopup animated animated-fast fadeIn'>" &
                 If(SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/NewCustomer'>New Customer</a>", "") &
+                If(SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Reserves'>Reserves</a>", "") &
                 If(SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Exchanges'>Exchanges</a>", "") &
                 If(SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Proxies'>Proxies</a>", "") &
                 "</div>"

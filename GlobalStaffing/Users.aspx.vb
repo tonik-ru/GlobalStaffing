@@ -6,7 +6,7 @@ Public Class Users
     Inherits PageBase
 
 
-
+    Public AllowCustomerProfile As Boolean = False
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
             If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
@@ -15,6 +15,7 @@ Public Class Users
 
             Dim html As New StringBuilder
 
+            AllowCustomerProfile = SessionBasket.CurrentVisitor.User?.SuperUser
 
             If Page.IsPostBack = False Then
                 html.Append(

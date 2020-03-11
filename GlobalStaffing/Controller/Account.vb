@@ -17,6 +17,7 @@ Public Class Account
     Public Property Favorite As Boolean
     Public Property CheckBalance As Boolean
     Public Property BalanceLastCheckDt As DateTime
+    Public Property BalanceLastError As String
     Public Property DisplayOrder As Integer
 
     Public ReadOnly Property TypeName As String

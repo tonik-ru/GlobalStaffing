@@ -154,6 +154,7 @@ Public Class Customer
                         .Favorite = Common.ConvertBoolean(rr("favorite")),
                         .CheckBalance = Common.ConvertBoolean(rr("checkBalance")),
                         .BalanceLastCheckDt = Common.ConvertDate(rr("balanceLastCheckDt")),
+                        .balanceLastError = rr("balanceLastError").ToString,
                         .DisplayOrder = Common.ConvertInteger(rr("displayOrder"))
                      })
                 Next

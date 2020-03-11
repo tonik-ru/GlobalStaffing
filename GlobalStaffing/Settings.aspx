@@ -283,7 +283,7 @@
                             <div class="form_regular fr cr w48 mw100 mdb borderRadius shadow-normal">
                                 <h4 class="mb-5">Fee Settings</h4>
                                 <div class="form-group">
-                                    <label for="cboWalletType" class="db mb-3 h6">Transaction Fee %</label>
+                                    <label for="cboWalletType" class="db mb-3 h6">Base Transaction Fee %</label>
                                     <asp:TextBox ID="txtExchangeFee" runat="server" CssClass="form-control"></asp:TextBox>
                                 </div>
                                 <br><br>
@@ -293,7 +293,7 @@
                                     <div class="form-group row">
                                         <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
                                         <div class="col-9">
-                                            <asp:DropDownList ID="cboWalletType" CssClass="form-control" runat="server"><asp:ListItem Value="" Text="None" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost Based" /><asp:ListItem Value="3" Text="Gross Based" /><asp:ListItem Value="4" Text="Flat" /></asp:DropDownList>
+                                            <asp:DropDownList ID="cboWalletType" CssClass="form-control" runat="server"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
                                         </div>
                                     </div>
       
@@ -304,13 +304,13 @@
                                         </div>
                                     </div>
                                     <div class="form-group row">
-                                        <label for="txtWalletMin" class="col-sm-3 col-form-label">Min:</label> 
+                                        <label for="txtWalletMin" class="col-sm-3 col-form-label">Min $ Profit:</label> 
                                         <div class="col-9">
                                             <asp:TextBox ID="txtWalletMin" runat="server" CssClass="form-control"></asp:TextBox>
                                         </div>
                                     </div>
                                     <div class="form-group row">
-                                        <label for="txtWalletMax" class="col-sm-3 col-form-label">Max:</label> 
+                                        <label for="txtWalletMax" class="col-sm-3 col-form-label">Max $ Profit:</label> 
                                         <div class="col-9">
                                             <asp:TextBox ID="txtWalletMax" runat="server" CssClass="form-control"></asp:TextBox>
                                         </div>
@@ -323,7 +323,7 @@
                                     <div class="form-group row">
                                         <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
                                         <div class="col-9">
-                                            <asp:DropDownList ID="cboExType" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost Based" /><asp:ListItem Value="3" Text="Gross Based" /><asp:ListItem Value="4" Text="Flat" /></asp:DropDownList>
+                                            <asp:DropDownList ID="cboExType" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
                                         </div>
                                     </div>
                                     <div class="form-group row">
@@ -333,13 +333,13 @@
                                         </div>
                                     </div>
                                     <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Min:</label>
+                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Min $ Profit:</label>
                                         <div class="col-9">
                                             <asp:TextBox ID="txtExMin" runat="server" CssClass="form-control"></asp:TextBox>
                                         </div>
                                     </div>
                                     <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Max:</label>
+                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Max $ Profit:</label>
                                         <div class="col-9">
                                             <asp:TextBox ID="txtExMax" runat="server" CssClass="form-control"></asp:TextBox>
                                         </div>
@@ -352,7 +352,7 @@
                                     <div class="form-group row">
                                         <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
                                         <div class="col-9">
-                                            <asp:DropDownList ID="cboAnonymous" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost Based" /><asp:ListItem Value="3" Text="Gross Based" /><asp:ListItem Value="4" Text="Flat" /></asp:DropDownList>
+                                            <asp:DropDownList ID="cboAnonymous" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
                                         </div>
                                     </div>
                                     <div class="form-group row">
@@ -362,13 +362,13 @@
                                         </div>
                                     </div>
                                     <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Min:</label>
+                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Min $ Profit:</label>
                                         <div class="col-9">
                                             <asp:TextBox ID="txtAnonymousMin" runat="server" CssClass="form-control"></asp:TextBox>
                                         </div>
                                     </div>
                                     <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Max:</label>
+                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Max $ Profit:</label>
                                         <div class="col-9">
                                             <asp:TextBox ID="txtAnonymousMax" runat="server" CssClass="form-control"></asp:TextBox>
                                         </div>
@@ -381,7 +381,7 @@
                                     <div class="form-group row">
                                         <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
                                         <div class="col-9">
-                                            <asp:DropDownList ID="cboCard" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost Based" /><asp:ListItem Value="3" Text="Gross Based" /><asp:ListItem Value="4" Text="Flat" /></asp:DropDownList>
+                                            <asp:DropDownList ID="cboCard" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
                                         </div>
                                     </div>
                                     <div class="form-group row">
