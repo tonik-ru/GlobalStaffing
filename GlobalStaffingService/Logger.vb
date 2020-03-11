@@ -37,7 +37,8 @@
             End While
             msg = Text.RegularExpressions.Regex.Replace(msg, "\[[\d\.,\s]+\]", "[***]")
             SyncLock lock
-                Dim rows = errorCache.Select($"loc='{where.Replace("'", "''")}' and msg='{msg.Replace("'", "''")}'")
+                'Dim rows = errorCache.Select($"loc='{where.Replace("'", "''")}' and msg='{msg.Replace("'", "''")}'")
+                Dim rows = errorCache.Select($"msg='{msg.Replace("'", "''")}'")
                 If rows.Count = 0 OrElse GlobalStaffing.Common.ConvertDate(rows(0)("dt")).AddHours(12) <= Now Then
                     If rows.Count > 0 Then
                         For Each R In rows
