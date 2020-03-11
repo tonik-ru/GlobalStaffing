@@ -68,20 +68,17 @@ Public Class siteWallets
             formattedBalance = "<span style='color:red'> -" & FormatCurrency(Math.Abs(balance)) & "</span>"
         End If
 
-        html.Append("<svg class='icon-credit-card mSleek_appIcon' style='fill:#214ee2;'><use xlink:href='/content/icons/icons.svg#icon-credit-card'></use></svg>
-            <h2 Class='mSleek_title'>Fee Replenishment Settings</h2>
-            <div>In order to not to delay settlement of transactions, system needs to have available funds in this account, otherwise your transaction may be delayed or rejected.</div>
-            <span Class='transferFunds_lbl'>Current Balance: " & formattedBalance & "
-            <a href='#' class='btn btn-xxxs btn-default wire round fr cr p-r avFeeFndCrg'>Fund Account</a>
-            </span>
-            <span Class='transferFunds_lbl'>When Amount drops below</span>
-            <div Class='mod_input_w_dd AlignCenter fancy match_context_dd'>
-                <input type ='number' name='feeReplenishMin' id='feeReplenishMin' value='" & SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishMin & "' class='form-control text-center req' min='10' step='0.01' placeholder='Amount'>
+        html.Append("<h2 Class='mSleek_title'>Fee Replenishment Settings</h2>
+            <p>In order to not to delay settlement of transactions, system needs to have available funds in this account, otherwise your transaction may be delayed or rejected.</p>
+            <div class='feeRep_blcbox ss'>            
+                <span Class='h5 text-center dt AlignCenter'>Current Balance: " & formattedBalance & "</span>
+                <a href='#' class='btn btn-xxxs btn-default wire round dt cb AlignCenter'>Fund Account</a>
             </div>
+            <span Class='transferFunds_lbl'>When Amount drops below</span>
+            <input type ='number' name='feeReplenishMin' id='feeReplenishMin' value='" & SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishMin & "' class='form-control text-center req' min='10' step='0.01' placeholder='Amount'>
             <span class='transferFunds_lbl'>Automatically Replinish with</span>
-            <div Class='mod_input_w_dd AlignCenter fancy match_context_dd'>
                 <input type ='number' name='feeReplenishAmount' id='feeReplenishAmount' value='" & SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishAmount & "' class='form-control text-center req' min='10' step='0.01' placeholder='Amount' />
-            </div>")
+            ")
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent("<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>")

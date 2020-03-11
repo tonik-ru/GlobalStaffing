@@ -18,7 +18,7 @@
                 content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='saveReplenishSettings();' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
                     content: content,
-                    width: 400,
+                    width: 450,
                     customclass: "transferFunds card text-center",
                     mobileSleek: true,
                     padding:"0px",

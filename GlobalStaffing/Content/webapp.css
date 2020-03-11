@@ -1455,6 +1455,9 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 .dashAccountsList.reodering .w_top_right { display:none; }
 .dashAccountsList.reodering .walletBox .title-bar { padding:10px;}
 .dashAccountsList.reodering .dashAcc:after { content: "::"; font-size: 28px; line-height: 30px; color: #adb5bf; display: block; width: 20px; height: 35px; position: absolute; top: calc(50% - 20px); right: 15px; font-family: Georgia, serif; z-index: 10; text-align: center; letter-spacing: -1px; }
+
+.feeRep_blcbox { padding: 20px; }
+
 /* recent transactions*/
 .grid_regular.w_recenttbl { background: none; }
 .grid_regular.w_recenttbl table { margin-bottom: 0; }

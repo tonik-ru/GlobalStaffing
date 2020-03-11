@@ -337,7 +337,7 @@ var overlayBox = {
     },
     setsize: function (width) {
         if (settings.height == null) {
-            contentHeight = $('.OverlayBoxWrapper').outerHeight();
+            contentHeight = $('.OverlayBoxWrapper').outerHeight(true);
         } else {
             contentHeight = parseInt(settings.height);
         }
@@ -360,10 +360,16 @@ var overlayBox = {
                     $("html").addClass("oBoxMobile");
                     $('.OverlayBoxWrapper').css({ "width": "100%", "height": "100%" });
                     $('.OverlayBoxWrapperInner, .OverlayBox').css({ "height": "100%" });
-
                 } else { /* if desktop or MOBILE AND SLEEKMOBILE TRUE*/
                     $("html").removeClass("oBoxMobile");
                     $('.OverlayBoxWrapper').css({ "width": contentWidth, "height": "auto" });
+
+                    if (settings.height == null) {
+                        contentHeight = $('.OverlayBoxWrapper').outerHeight(true);
+                    } else {
+                        contentHeight = parseInt(settings.height);
+                    }
+
                     if (WH > (contentHeight + 50)) {
                         $('body, html').addClass('hideScrollBar');
                         $('.OverlayBoxWrapper').width(setWidth);
@@ -412,6 +418,12 @@ var overlayBox = {
                     $("html").removeClass("oBoxMobile");
                 }
                 $('.OverlayBoxWrapper').css({ "position": "fixed" });
+
+                if (settings.height == null) {
+                    contentHeight = $('.OverlayBoxWrapper').outerHeight(true);
+                } else {
+                    contentHeight = parseInt(settings.height);
+                }
 
                 /* IF RESIZETYPE is NOT Fixed */
                 if (settings.resizeType != "fixed") {
