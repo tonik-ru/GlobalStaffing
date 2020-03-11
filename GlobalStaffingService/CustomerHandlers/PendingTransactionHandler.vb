@@ -1153,7 +1153,7 @@ Public Class PendingTransactionHandler
 
                 Dim isSkipReserve As Boolean = (P.Type = eDestinationProfileType.BitPay OrElse T.toAddress.StartsWith("card:") OrElse T.toAddress.StartsWith("DebitCard:")) AndAlso String.Compare(T.fromCoinCode, T.toCoinCode, True) = 0
 
-                If Not isSkipReserve AndAlso (P.useIntermediate OrElse T.type = eTransactionType.Transfer OrElse withdrawToBank) Then
+                If Not isSkipReserve AndAlso (P.useIntermediate OrElse T.type = eTransactionType.Transfer OrElse withdrawToBank OrElse T.toCoinCode.ToLower = "btc") Then
                     Dim balance = CDec(Await Crypto.GetBalanceAsync(info.ip.entryWallet, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
                     Dim balanceFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, balance).ConfigureAwait(False)
                     Dim fromW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.fromAddress)
