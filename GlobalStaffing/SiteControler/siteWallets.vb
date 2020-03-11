@@ -76,11 +76,11 @@ Public Class siteWallets
             </span>
             <span Class='transferFunds_lbl'>When Amount drops below</span>
             <div Class='mod_input_w_dd AlignCenter fancy match_context_dd'>
-                <input type ='number' name='feeReplenishMin' id='feeReplenishMin' value='" & SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishMin & "' class='form-control text-center req' min='10' step='0.01' style='padding-left:1px; padding-right:60px;' placeholder='Amount'>
+                <input type ='number' name='feeReplenishMin' id='feeReplenishMin' value='" & SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishMin & "' class='form-control text-center req' min='10' step='0.01' placeholder='Amount'>
             </div>
             <span class='transferFunds_lbl'>Automatically Replinish with</span>
             <div Class='mod_input_w_dd AlignCenter fancy match_context_dd'>
-                <input type ='number' name='feeReplenishAmount' id='feeReplenishAmount' value='" & SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishAmount & "' class='form-control text-center req' min='10' step='0.01' style='padding-left:1px; padding-right:60px;' placeholder='Amount' />
+                <input type ='number' name='feeReplenishAmount' id='feeReplenishAmount' value='" & SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishAmount & "' class='form-control text-center req' min='10' step='0.01' placeholder='Amount' />
             </div>")
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

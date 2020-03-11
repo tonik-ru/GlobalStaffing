@@ -660,7 +660,7 @@ Public Class siteTransfer
 
         Dim dd As String = ""
         For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins.Where(Function(x) x.Key = "USDC" OrElse x.Key = ProfileRow("toCoinCode"))
-            dd &= "<a href='#' class='gs_cm_item' value='" & Coin.Key & "' onclick='estimateTotal()'>" & Coin.Key & "</a>"
+            dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & Coin.Key & "' onclick='estimateTotal()'>" & Coin.Key & "</a>"
         Next
         dd = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
                 <span>" & ProfileRow("toCoinCode") & "</span>
