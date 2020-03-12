@@ -72,6 +72,7 @@
                 <a class="switch_tab active" href="/Users">User Permission</a>
                 <a class="switch_tab" data-id="sw_customers" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'security')">Security</a>
                 <a class="switch_tab" data-id="sw_bw" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'notify')">Notification</a>
+                <a class="switch_tab" id="lnkBilling" href="/Billing">Billing</a>
                 <a class="switch_tab" data-id="sw_wt" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'qb')">QuickBooks</a>
             </div>
         </div>

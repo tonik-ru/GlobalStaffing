@@ -4,6 +4,7 @@ Public Class NewTransfer
     Public Property FromCoinCode As String
     Public Property TypeID As Integer
     Public Property Amount As Decimal
+    Public Property EstimatedFees As Decimal
     Public Property FrequencyID As Integer
     Public Property InvoiceNumber As String
     Public Property InvoceDate As DateTime

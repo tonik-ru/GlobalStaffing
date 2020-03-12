@@ -98,6 +98,7 @@ Public Class siteTransfer
         T.FromCoinCode = ReqParams(FindKey("cboFromCoin"))
         T.TypeID = Val(ReqParams(FindKey("cboType")))
         T.Amount = Val(ReqParams(FindKey("txtAmount")))
+        T.EstimatedFees = Val(ReqParams(FindKey("hFee")))
         T.Speed = Val(ReqParams(FindKey("cboSpeed")))
         T.FrequencyID = ReqParams(FindKey("cboFrequency"))
         T.InvoiceNumber = ReqParams(FindKey("txtInvoce"))
@@ -140,7 +141,7 @@ Public Class siteTransfer
                 ElseIf T.Amount < 11 Then
                     errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal Or greater than 10"})
                 Else
-                    If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, Val(ReqParams("txtAmount")), Val(ReqParams("hFee"))) = False Then
+                    If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, T.Amount, T.EstimatedFees) = False Then
                         errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds to initiate transfer"})
                     End If
                 End If
@@ -354,7 +355,7 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@transactionSpeeed", T.Speed))
-            params.Add(New SqlParameter("@estimateFee", ReqParams("hFee")))
+            params.Add(New SqlParameter("@estimateFee", T.EstimatedFees))
 
             If T.ExecuteDate > Now Then params.Add(New SqlParameter("@createDate", T.ExecuteDate))
             If T.ReplenishAmount > 0 Then params.Add(New SqlParameter("@replenishAmountFiat", T.ReplenishAmount))

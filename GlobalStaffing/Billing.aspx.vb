@@ -1,0 +1,126 @@
+﻿Public Class Billing
+    Inherits PageBase
+
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+        Try
+
+            If Not Page.IsPostBack Then
+                Dim balance As Decimal = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Value
+                Dim formattedBalance As String
+                If balance >= 0 Then
+                    formattedBalance = FormatCurrency(balance)
+                Else
+                    formattedBalance = "<span style='color:red'> -" & FormatCurrency(Math.Abs(balance)) & "</span>"
+                End If
+
+                lblCurrentBalance.Text = formattedBalance
+
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactionFees", New SqlClient.SqlParameter() {
+                                                            New SqlClient.SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID),
+                                                            New SqlClient.SqlParameter("@fromDt", Today.AddMonths(-1))})
+
+                Dim html As New StringBuilder
+                html.Append("<table>
+                    <tr>
+                        <th>Date</td>
+                        <th>Type</td>
+                        <th>Recipient</td>
+                        <th>Transaction Amount</td>
+                        <th>Fee</td>
+                    ")
+
+                For Each R As DataRow In DT.Rows
+                    Dim type As String = SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value
+                    Dim amount As String
+                    Dim name As String
+                    Dim transactionAmount As String
+
+
+                    If R("amount") > 0 Then
+                        amount = "<b>" & FormatCurrency(R("amount")) & "</b>"
+                        type = "Credit"
+                        name = "Fee Replenishment"
+                        transactionAmount = ""
+                    Else
+                        amount = FormatCurrency(R("amount") * -1)
+                        If R("Type") <> 9 AndAlso R("toWallet").ToString <> "" AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False Then
+                            type &= " ( " & Right(R("toWallet"), 4) & " )"
+                        End If
+                        name = R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "")
+                        transactionAmount = FormatCurrency(Val(R("fromAmountFiat").ToString))
+                    End If
+
+                    html.Append("<tr>
+                        <td>" & CDate(R("createDate")).ToShortDateString & "</td>
+                        <td>" & type & "</td>
+                        <td>" & name & "</td>
+                        <td>" & transactionAmount & "</td>
+                        <td>" & amount & "</td>
+                    </tr>")
+                Next
+                html.Append("</table>")
+
+                phTransactions.Controls.Add(New LiteralControl(html.ToString))
+
+                Dim C = SessionBasket.CurrentVisitor.ActiveCustomer
+                html.Clear()
+                html.Append("<table>
+                    <tr>
+                        <th>Type</th>
+                        <th>Fee</th>
+                    </tr>
+                    <tr>
+                        <td>Base Transaction Fee</td>
+                        <td>" & C.ExchangeFee & "%</td>
+                    </tr>
+                    <tr>
+                        <td>Wallet To Wallet in same currency</td>
+                        <td>" & FeeDescription(C.feeWalletType, C.feeWallet, C.feeWalletMin, C.feeWalletMax) & "</td>
+                    </tr>
+                    <tr>
+                        <td>Anonymous</td>
+                        <td>" & FeeDescription(C.feeAnonymousType, C.feeAnonymous, C.feeAnonymousMin, C.feeAnonymousMax) & "</td>
+                    </tr>
+                    <tr>
+                        <td>Debit / Gift Cards</td>
+                        <td>" & FeeDescription(C.feeCardType, C.feeCard, 0, 0) & "</td>
+                    </tr>
+                    <tr>
+                        <td>Other Exchange Operations</td>
+                        <td>" & FeeDescription(C.feeExchangeType, C.feeExchange, C.feeExchangeMin, C.feeExchangeMax) & "</td>
+                    </tr>
+                    </table>
+                ")
+                phFees.Controls.Add(New LiteralControl(html.ToString))
+            End If
+
+        Catch ex As Exception
+            Master.ShowSystemError(ex)
+        End Try
+    End Sub
+
+    Private Function FeeDescription(Type As Customer.eFeeType, Amount As Decimal, Min As Decimal, Max As Decimal) As String
+        Dim output As String = ""
+        Select Case Type
+            Case Customer.eFeeType.None
+                output = "Gas Price"
+            Case Customer.eFeeType.Free
+                output = "Free"
+            Case Customer.eFeeType.GlossBased
+                output = Amount & "% from transaction amount"
+            Case Customer.eFeeType.Flat
+                output = FormatCurrency(Amount) & " per transaction"
+            Case Customer.eFeeType.CostBased
+                output = "Blockchain cost"
+        End Select
+        If Min > 0 AndAlso Max > 0 Then
+            output &= " with minimum of " & FormatCurrency(Min) & " and capped at " & FormatCurrency(Max)
+        ElseIf Min > 0 Then
+            output &= " with minimum of " & FormatCurrency(Min)
+        ElseIf Max > 0 Then
+            output &= " with cap of " & FormatCurrency(Max)
+        End If
+
+        Return output
+    End Function
+End Class

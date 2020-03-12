@@ -1662,7 +1662,7 @@ Public Class PendingTransactionHandler
         Dim pList As New List(Of SqlParameter)
         pList.Add(New SqlParameter("@transactionID", transactionID))
         pList.Add(New SqlParameter("@customerID", CustomerID))
-        pList.Add(New SqlParameter("@userID", userID))
+        If userID > 0 Then pList.Add(New SqlParameter("@userID", userID))
         pList.Add(New SqlParameter("@amount", filedAmount))
         pList.Add(New SqlParameter("@spent", realAmount))
         pList.Add(New SqlParameter("@typeID", typeID))
