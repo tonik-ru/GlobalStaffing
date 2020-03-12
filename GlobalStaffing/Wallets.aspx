@@ -9,66 +9,6 @@
 
 
     <script>
-        function prepareReplenishSettings(el) {
-            loading ? loading.classList.add("visible") : void 0;
-            var content = "";
-
-            postAjax('/api/Site/walletEditFeeReplenish', {}, function (data) {
-                loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='saveReplenishSettings();' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
-                overlayBox.setup({
-                    content: content,
-                    width: 450,
-                    customclass: "transferFunds card text-center",
-                    mobileSleek: true,
-                    padding:"0px",
-                    modal: true,
-                    onOpen: function () {
-                        //qTipLoad();
-                    },
-                    onClose: function () {
-                
-                    }
-                });
-            }, function (data) {
-                loading ? loading.classList.remove("visible") : void 0;
-                ajaxErrorMulti(data, true);
-            });
-        }
-        function saveReplenishSettings() {
-            loading ? loading.classList.add("visible") : void 0;
-            head.ready(["jquery"], function () {
-                $.ajax({
-                    type: "POST",
-                    url: "/api/Site/walletSaveFeeReplenish",
-                    data: $(document.forms['frmEdit']).serialize(),
-                    success: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        //window.location.reload();
-                        //qTipLoad();
-                        overlayBox.setup({
-                            content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>Changes saved Successfully</h4><a href='/Wallets' class='btn btn-primary round mt-2'>Close</a></div>",
-                            width: 400,
-                            customclass: "editModule gridEdit text-center",
-                            modal: true,
-                            mobileSleek: true,
-                            onOpen: function () {
-                                //qTipLoad();
-                            },
-                            onClose: function () {
-                                //localStorage.setItem('scrollpos', window.scrollY);
-                                //window.location.reload();
-                            }
-                        });
-                    },
-                    error: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        ajaxErrorMulti(data, true);
-                    }
-                });
-            });
-        }
-
         function prepareFundCard(x, id) {
             loading ? loading.classList.add("visible") : void 0;
             var content = "";

@@ -392,6 +392,15 @@ Partial Public Class Settings
     Protected WithEvents txtExchangeFee As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''txtFeeReplenishMin control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtFeeReplenishMin As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''cboWalletType control.
     '''</summary>
     '''<remarks>

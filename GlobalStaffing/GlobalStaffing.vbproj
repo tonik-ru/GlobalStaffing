@@ -372,6 +372,7 @@
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="SiteControler\siteAccounts.vb" />
+    <Compile Include="SiteControler\siteBilling.vb" />
     <Compile Include="SiteControler\siteCommon.vb" />
     <Compile Include="SiteControler\SiteController.vb" />
     <Compile Include="Controller\UserPermission.vb" />

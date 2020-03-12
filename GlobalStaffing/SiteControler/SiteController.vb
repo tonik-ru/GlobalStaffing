@@ -53,22 +53,24 @@ Public Class SiteController
     End Function
 #End Region
 
+#Region "Billing"
+    <HttpPost> <ActionName("billingEditFeeReplenish")>
+    Public Function billingEditFeeReplenish() As HttpResponseMessage
+        Return SafeFunction(Function() siteBilling.EditFeeReplenish(Request))
+    End Function
+
+    <HttpPost> <ActionName("billingSaveFeeReplenish")>
+    Public Function billingSaveFeeReplenish() As HttpResponseMessage
+        Return SafeFunction(Function() siteBilling.SaveFeeReplenish(Request))
+    End Function
+
+#End Region
 
 #Region "Wallets"
 
     <HttpPost> <ActionName("walletSort")>
     Public Function walletSort() As HttpResponseMessage
         Return SafeFunction(Function() siteWallets.walletSort(Request))
-    End Function
-
-    <HttpPost> <ActionName("walletEditFeeReplenish")>
-    Public Function walletEditFeeReplenish() As HttpResponseMessage
-        Return SafeFunction(Function() siteWallets.EditFeeReplenish(Request))
-    End Function
-
-    <HttpPost> <ActionName("walletSaveFeeReplenish")>
-    Public Function walletSaveFeeReplenish() As HttpResponseMessage
-        Return SafeFunction(Function() siteWallets.SaveFeeReplenish(Request))
     End Function
 
     <HttpPost> <ActionName("walletForceBalanceRefresh")>

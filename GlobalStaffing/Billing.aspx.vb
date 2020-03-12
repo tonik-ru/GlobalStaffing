@@ -15,6 +15,15 @@
 
                 lblCurrentBalance.Text = formattedBalance
 
+                Dim C = SessionBasket.CurrentVisitor.ActiveCustomer
+
+                For Each x In New Integer() {5, 10, 20, 50, 100}
+                    cboAutoReplenish.Items.Add(New ListItem(x, x))
+                    If x = C.feeReplenishAmount Then
+                        cboAutoReplenish.SelectedValue = x.ToString
+                    End If
+                Next
+
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactionFees", New SqlClient.SqlParameter() {
                                                             New SqlClient.SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID),
                                                             New SqlClient.SqlParameter("@fromDt", Today.AddMonths(-1))})
@@ -62,7 +71,6 @@
 
                 phTransactions.Controls.Add(New LiteralControl(html.ToString))
 
-                Dim C = SessionBasket.CurrentVisitor.ActiveCustomer
                 html.Clear()
                 html.Append("<table>
                     <tr>

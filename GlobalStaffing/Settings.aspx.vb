@@ -272,6 +272,7 @@ Public Class Settings
         txtSignerEmail.Text = C.SignerEmail
         txtSignerName.Text = C.SignerName
 
+        txtFeeReplenishMin.Text = C.feeReplenishMin
         txtExFee.Text = C.feeExchange
         txtExMin.Text = C.feeExchangeMin
         txtExMax.Text = C.feeExchangeMax
@@ -392,6 +393,7 @@ Public Class Settings
         params.Add(New SqlParameter("@emailSecurityCode", txtEmailSecretCode.Text.Trim))
         params.Add(New SqlParameter("@emailAddress", txtEmail.Text.Trim))
         params.Add(New SqlParameter("@phoneMobile", txtMobile.Text.Trim))
+        params.Add(New SqlParameter("@feeReplenishMin", Val(txtFeeReplenishMin.Text)))
         params.Add(New SqlParameter("@feeExchange", Val(txtExFee.Text)))
         params.Add(New SqlParameter("@feeExchangeMin", Val(txtExMin.Text)))
         params.Add(New SqlParameter("@feeExchangeMax", Val(txtExMax.Text)))
@@ -426,6 +428,7 @@ Public Class Settings
         C.SignerEmail = txtSignerEmail.Text
         C.OutgoingAgreements = chkOutgoinAgreement.Checked
 
+        C.feeReplenishMin = txtFeeReplenishMin.Text
         C.feeExchange = txtExFee.Text
         C.feeExchangeMin = txtExMin.Text
         C.feeExchangeMax = txtExMax.Text

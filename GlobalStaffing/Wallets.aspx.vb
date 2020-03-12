@@ -292,11 +292,6 @@ Public Class Wallets
             Case eAccountType.IncomeWallet, eAccountType.StorageWallet
                 html.Append("<div class='w_c_bl'>")
                 html.Append("   <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span>" & coin & "<span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
-                If W.Type = eAccountType.IncomeWallet Then
-                    html.Append("<div Class='w_cline fl cb avFeeFnd'>
-                                    <a href='#' onclick='prepareReplenishSettings(this)' class='btn btn-default btn-xxxs'>Fee Account</a>
-                                </div>")
-                End If
                 html.Append("</div>")
                 html.Append("<div class='w_c_br'>")
                 html.Append("                <div Class='w_cline'>     <a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "', '<small>" & W.TypeName & " Account</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" data-wa='" & W.Address & "' data-tooltip='Show Account Address' class='dashShowAddrbtn'><img src='/Content/icons/app/qr.svg' /></a>        </div>")
