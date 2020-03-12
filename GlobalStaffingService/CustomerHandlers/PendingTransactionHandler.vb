@@ -1155,6 +1155,9 @@ Public Class PendingTransactionHandler
                 If Not String.IsNullOrEmpty(P.withdrawApiKey) Then
                     withdrawToBank = True
                 End If
+                If P.Type = eDestinationProfileType.Withdraw Then
+                    withdrawToBank = False
+                End If
 
                 Dim isSkipReserve As Boolean = (P.Type = eDestinationProfileType.BitPay OrElse T.toAddress.StartsWith("card:") OrElse T.toAddress.StartsWith("DebitCard:")) AndAlso String.Compare(T.fromCoinCode, T.toCoinCode, True) = 0
 
