@@ -32,6 +32,7 @@ Public Class PendingTransactionHandler
     Const AnonymousReserve As Decimal = 0.005
     Const OutputReserve As Decimal = 0.04
     Const OutputReserveMin As Decimal = 0.02
+    Const ReplenismentReserve As Decimal = 0.0015
 
     Shared Property Rnd As Random
 
@@ -1836,7 +1837,15 @@ Public Class PendingTransactionHandler
                 End If
                 Dim reservesAddress As String = FindReserveForChange(toCoin) 'TODO Create new or find existing reserve wallet for transfer change 
                 Dim reserveWallets As List(Of WalletAccount) = Nothing
-                Dim rWallet As New WalletAccount With {.address = IntermediateReplenishment.FromAddress, .privateKey = IntermediateReplenishment.PrivateKey, .coin = ethcoin, .Tag = "replenisment"}
+                Dim replenishmentReserveAmountFiat = T.fromAmountFiat * ReplenismentReserve ' 0.0015
+                If replenishmentReserveAmountFiat < 10 Then replenishmentReserveAmountFiat = 10
+
+                Dim rWallet As New WalletAccount With {
+                    .address = IntermediateReplenishment.FromAddress,
+                    .privateKey = IntermediateReplenishment.PrivateKey,
+                    .coin = ethcoin,
+                    .Tag = "replenisment",
+                    .amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync("eth", FiatCode, replenishmentReserveAmountFiat).ConfigureAwait(False)}
 
                 Dim isSkipReserve As Boolean = (P.Type = eDestinationProfileType.BitPay OrElse T.toAddress.StartsWith("card:") OrElse T.toAddress.StartsWith("DebitCard:")) AndAlso String.Compare(T.fromCoinCode, T.toCoinCode, True) = 0
 

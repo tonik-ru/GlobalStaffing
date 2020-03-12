@@ -414,6 +414,9 @@ Public Class Crypto
         If replenishmentWallet IsNot Nothing AndAlso Not String.IsNullOrEmpty(replenishmentWallet.address) Then
             rWallets.Add(New WalletAssetAmount With {
                           .Type = WalletType.Replenishment,
+                          .Amount = New AssetAmount With {
+                            .Asset = CreateAssetInfo(replenishmentWallet.coin),
+                            .Amount = replenishmentWallet.amount},
                           .Wallet = New ExchangeService.WalletAccount With {
                             .Address = replenishmentWallet.address,
                             .AddressTag = replenishmentWallet.Tag,
