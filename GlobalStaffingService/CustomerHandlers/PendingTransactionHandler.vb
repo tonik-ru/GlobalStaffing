@@ -1836,7 +1836,7 @@ Public Class PendingTransactionHandler
                 End If
                 Dim reservesAddress As String = FindReserveForChange(toCoin) 'TODO Create new or find existing reserve wallet for transfer change 
                 Dim reserveWallets As List(Of WalletAccount) = Nothing
-                Dim rWallet As New WalletAccount With {.address = IntermediateReplenishment.FromAddress, .privateKey = IntermediateReplenishment.PrivateKey, .coin = ethcoin, .Tag = "replenisment"})
+                Dim rWallet As New WalletAccount With {.address = IntermediateReplenishment.FromAddress, .privateKey = IntermediateReplenishment.PrivateKey, .coin = ethcoin, .Tag = "replenisment"}
 
                 Dim isSkipReserve As Boolean = (P.Type = eDestinationProfileType.BitPay OrElse T.toAddress.StartsWith("card:") OrElse T.toAddress.StartsWith("DebitCard:")) AndAlso String.Compare(T.fromCoinCode, T.toCoinCode, True) = 0
 
