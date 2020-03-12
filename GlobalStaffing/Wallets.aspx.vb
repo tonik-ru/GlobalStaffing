@@ -112,7 +112,7 @@ Public Class Wallets
                     Continue For
                 End If
                 Select Case R("confirmStatus")
-                    Case 1, 4, 5
+                    Case 1, 4, 5, 6, 7
                         pending = True
                     Case Else
                         If pending Then

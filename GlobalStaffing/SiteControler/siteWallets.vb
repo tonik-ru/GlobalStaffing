@@ -306,6 +306,12 @@ Public Class siteWallets
             Return errorResponse
         End If
 
+        Dim totalAmount As Decimal = Web.HttpContext.Current.Request.Params("txtAmount")
+
+        If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, totalAmount, Val(Web.HttpContext.Current.Request.Params("hFee"))) = False Then
+            Throw New Exception("Not enough funds to initiate transfer")
+        End If
+
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim Profile As DataRow = GetProfile()
 
@@ -315,7 +321,6 @@ Public Class siteWallets
         Dim PublicInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
         Dim PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
 
-        Dim totalAmount As Decimal = Web.HttpContext.Current.Request.Params("txtAmount")
         'Dim allFees As Dictionary(Of String, Decimal) = SessionBasket.GetTransferFee(Profile("id"), 0)
         'Dim fees As Decimal = Math.Max(allFees("NetworkFee"), allFees("MinFee"))
 
@@ -554,7 +559,13 @@ Public Class siteWallets
             End If
 
             If SessionBasket.AvailableFunds(WalletFrom.Address, WalletFrom.CoinCode) < amount Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount is required"})
-            If usdcAmount < 11 Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount must be greater than $10"})
+            If usdcAmount < 11 Then
+                errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount must be greater than $10"})
+            Else
+                If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, Val(ReqParams("txtAmount")), Val(ReqParams("hFee"))) = False Then
+                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer"})
+                End If
+            End If
         End If
 
         If errors.Count = 0 Then

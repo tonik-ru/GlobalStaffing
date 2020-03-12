@@ -258,14 +258,20 @@ Public Class siteUsers
         Dim ID As String = ReqParams("id"),
             RemoveFlag = ReqParams("arg1")
 
-        Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
-        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-        params.Add(New SqlParameter("@id", ID))
-        params.Add(New SqlParameter("@username", ""))
-        params.Add(New SqlParameter("@removeFlag", RemoveFlag))
+        If RemoveFlag = "invite" Then
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", ID))
+            DB.ExecuteDT(CN, "spSaveUserInvite", params.ToArray)
+        Else
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@id", ID))
+            params.Add(New SqlParameter("@username", ""))
+            params.Add(New SqlParameter("@removeFlag", RemoveFlag))
 
-        DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+            DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res

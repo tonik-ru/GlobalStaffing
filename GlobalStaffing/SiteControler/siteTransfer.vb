@@ -139,6 +139,10 @@ Public Class siteTransfer
                     errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount Is required"})
                 ElseIf T.Amount < 11 Then
                     errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal Or greater than 10"})
+                Else
+                    If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, Val(ReqParams("txtAmount")), Val(ReqParams("hFee"))) = False Then
+                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds to initiate transfer"})
+                    End If
                 End If
             End If
             If errors.Count = 0 Then
@@ -439,6 +443,10 @@ Public Class siteTransfer
             errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount Is required"})
         ElseIf usdcAmount < 11 Then
             errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal Or greater than 10"})
+        Else
+            If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, Val(ReqParams("txtAmount")), Val(ReqParams("hFee"))) = False Then
+                errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds to initiate transfer"})
+            End If
         End If
 
         If errors.Count = 0 Then

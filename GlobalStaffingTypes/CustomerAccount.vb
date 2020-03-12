@@ -44,7 +44,11 @@
 
     Public ReadOnly Property address As String
         Get
-            Return App?.bankID
+            If App IsNot Nothing AndAlso App.bankID <> "" Then
+                Return App?.bankID
+            Else
+                Return ""
+            End If
         End Get
     End Property
 

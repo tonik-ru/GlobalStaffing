@@ -258,6 +258,9 @@ Public Class siteGiftCards
         If Val(ReqParams("txtAmount")) <= 1 Then
             Throw New Exception("Amount is missing")
         End If
+        If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, Val(ReqParams("txtAmount")), Val(ReqParams("hFee"))) = False Then
+            Throw New Exception("Not enough funds to initiate transfer")
+        End If
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim Profile As DataRow = GetProfile()
@@ -486,7 +489,11 @@ Public Class siteGiftCards
                 status = "<span Class='usrGC_stat pending'>Scheduled</span>"
                 mrk &= "<span class='gs_cm_ni'>Card is pending</span>"
                 inputNeeded = True
-            ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 OrElse Common.ConvertInteger(R("confirmStatus")) = 5) AndAlso R("exchangeState").ToString <> "" Then 'processing
+            ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 _
+                        OrElse Common.ConvertInteger(R("confirmStatus")) = 5 _
+                        OrElse Common.ConvertInteger(R("confirmStatus")) = 6 _
+                        OrElse Common.ConvertInteger(R("confirmStatus")) = 7
+                        ) AndAlso R("exchangeState").ToString <> "" Then 'processing
                 status = "<span class='usrGC_stat pending'>" & SessionBasket.ProcessingState(Val(R("exchangeState").ToString)) & "</span>"
                 mrk &= "<span class='gs_cm_ni'>Card is pending</span>"
             Else

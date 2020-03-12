@@ -685,14 +685,14 @@ Public Class SessionBasket
     End Sub
     Public Shared Function AvailableFunds() As Decimal
         Dim walletAddress As String = CurrentVisitor()?.ActiveCustomer?.EntryWallet.Address
-        Return AvailableFunds(CurrentVisitor()?.ActiveCustomer?.ID, walletAddress, "USDC")
+        Return AvailableFunds(CurrentVisitor()?.ActiveCustomer?.ID, walletAddress, "USDC").Value
     End Function
     Public Shared Function AvailableFunds(WalletAddress As String, CoinCode As String) As Decimal
-        Return AvailableFunds(CurrentVisitor()?.ActiveCustomer?.ID, WalletAddress, CoinCode)
+        Return AvailableFunds(CurrentVisitor()?.ActiveCustomer?.ID, WalletAddress, CoinCode).Value
     End Function
-    Public Shared Function AvailableFunds(CustomerID As Integer, WalletAddress As String, CoinCode As String) As Decimal
+    Public Shared Function AvailableFunds(CustomerID As Integer, WalletAddress As String, CoinCode As String) As DataItem
         If String.IsNullOrEmpty(WalletAddress) Then
-            Return 0
+            Return New DataItem
         End If
 
         If CoinCode = "" Then
@@ -704,7 +704,7 @@ Public Class SessionBasket
 
         Dim Item As DataItem = CType(Web.HttpContext.Current.Items(key), DataItem)
         If Item IsNot Nothing Then
-            Return Item.Value
+            Return Item
         End If
 
 
@@ -723,7 +723,7 @@ Public Class SessionBasket
                     Dim CN As SqlConnection = SessionBasket.CN
                     Using CN
                         Dim DT = DB.ExecuteDT(CN, "spGetAvailable", params.ToArray)
-                        Item = New DataItem() With {.Value = DT.Rows(0)("availableFiat"), .ID = CoinCode}
+                        Item = New DataItem() With {.Value = DT.Rows(0)("availableFiat"), .Value2 = DT.Rows(0)("waitingTransaction"), .ID = CoinCode}
                     End Using
 
                     cache.Insert(key, Item, New CreatePolicy(3, True), True, False)
@@ -741,7 +741,7 @@ Public Class SessionBasket
         End If
 
         Web.HttpContext.Current.Items(key) = Item
-        Return Item.Value
+        Return Item
 
     End Function
 
@@ -2372,6 +2372,15 @@ Public Class SessionBasket
 
         Return output
     End Function
+    Public Shared Function CheckAvailableFunds(Customer As Customer, Wallet As Account, TransactionAmount As Decimal, Fees As Decimal) As Boolean
+        Dim avail As DataItem = SessionBasket.AvailableFunds(Customer.ID, Wallet.Address, Wallet.CoinCode)
+        If CDec(avail.Value) - CDec(avail.Value2) - TransactionAmount - Fees <= 0 Then
+            Return False
+        Else
+            Return True
+        End If
+    End Function
+
 
     Public Shared Function GetTransferFeeWithProfit(Customer As Customer, Fees As ExchangeService.Fee(), usdcAmount As Decimal, SendAnonymously As Boolean, CardFill As Boolean) As Decimal
         Dim tempFees As Decimal = 0
