@@ -1801,17 +1801,29 @@ Public Class PendingTransactionHandler
                 Dim outputAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(toCoin.CoinCode, FiatCode, If(T.type = eTransactionType.Transfer, T.fromAmountFiat, T.inv.TotalNoFees)).ConfigureAwait(False)
                 outputAmount = If(toCoin.CoinCode.ToLower = "usdc", Math.Round(outputAmount, 6), Math.Round(outputAmount, 8))
                 Dim exchangeID = eExchangeType.Binance
+
+                Dim ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified
+                If P.useIntermediate Then ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
+
+                Dim withdrawToBank As Boolean = False
+                If String.IsNullOrEmpty(P.withdrawApiKey) = False Then
+                    withdrawToBank = True
+                End If
+
+                Dim ExchangeApiKeyLocal = ExchangeApiKey
+                Dim ExchangeSecretKeyLocal = ExchangeSecretKey
                 Dim ExchangeProxyLocal = ExchangeProxy
 
                 If P.Type = eDestinationProfileType.Withdraw Then
                     exchangeID = P.withdrawExchangeID
+                    ExchangeApiKeyLocal = P.withdrawApiKey
+                    ExchangeSecretKeyLocal = P.withdrawSecretKey
                     ExchangeProxyLocal = P.withdrawProxy
+                    withdrawToBank = False
                 End If
                 If P.Type = eDestinationProfileType.BitPay AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower Then
                     exchangeID = eExchangeType.None
                 End If
-                Dim ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel ' UseSpecified
-                If P.useIntermediate Then ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
                 Dim interWallets As List(Of GlobalStaffingCrypto.WalletAccount) = Nothing
                 If P.exchangeSplit > 1 Then
                     interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
@@ -1824,11 +1836,7 @@ Public Class PendingTransactionHandler
                 End If
                 Dim reservesAddress As String = FindReserveForChange(toCoin) 'TODO Create new or find existing reserve wallet for transfer change 
                 Dim reserveWallets As List(Of WalletAccount) = Nothing
-
-                Dim withdrawToBank As Boolean = False
-                If String.IsNullOrEmpty(P.withdrawApiKey) = False Then
-                    withdrawToBank = True
-                End If
+                Dim rWallet As New WalletAccount With {.address = IntermediateReplenishment.FromAddress, .privateKey = IntermediateReplenishment.PrivateKey, .coin = ethcoin, .Tag = "replenisment"})
 
                 Dim isSkipReserve As Boolean = (P.Type = eDestinationProfileType.BitPay OrElse T.toAddress.StartsWith("card:") OrElse T.toAddress.StartsWith("DebitCard:")) AndAlso String.Compare(T.fromCoinCode, T.toCoinCode, True) = 0
 
@@ -1864,9 +1872,9 @@ Public Class PendingTransactionHandler
                 Dim withdrawProxy = P.withdrawProxy
 
                 Dim res = Await Crypto.ExchangeV2(fromWallet, T.toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, toCoin, P.useIntermediate,
-                            ExchangeApiKey, ExchangeSecretKey, exchangeID, ExchangeProxyLocal, ExchangeAccountToUse, "T" + T.id.ToString(), P.exchangeSplit,
+                            ExchangeApiKeyLocal, ExchangeSecretKeyLocal, exchangeID, ExchangeProxyLocal, ExchangeAccountToUse, "T" + T.id.ToString(), P.exchangeSplit,
                             interWallets, reservesAddress, reserveWallets, taskDestination, T.transactionSpeed + 1, withdrawToBank, withdrawDelay, accountID,
-                            P.withdrawApiKey, P.withdrawSecretKey, withdrawExchangeID, withdrawAccountToUse, withdrawProxy, P.BankSettings).ConfigureAwait(False)
+                            P.withdrawApiKey, P.withdrawSecretKey, withdrawExchangeID, withdrawAccountToUse, withdrawProxy, P.BankSettings, rWallet).ConfigureAwait(False)
                 pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
                 newConfirmStatus = eTransactionStatus.Step7
             End If

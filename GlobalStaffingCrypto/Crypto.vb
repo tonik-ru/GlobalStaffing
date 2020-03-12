@@ -370,7 +370,7 @@ Public Class Crypto
         End If
     End Function
 
-    Public Shared Async Function ExchangeV2(fromWallet As WalletAccount, toWallet As String, amount As Decimal, outputAmount As Decimal, ClientID As Integer, fromCoin As CryptoCoin, toCoin As CryptoCoin, nominatedCoin As CryptoCoin, sendAnonymously As Boolean, ExchangeApiKey As String, ExchangeApiSecret As String, exchangeID As Integer, ExchangeProxy As String, ExchangeAccountToUse As ExchangeService.ExchangeAccountUseType, taskID As String, splitCount As Integer, interWallets As IEnumerable(Of WalletAccount), reservesAddress As String, reserveWallets As IEnumerable(Of WalletAccount), taskDestination As TaskDestination, urgency As ExchangeUrgency, withdrawToBank As Boolean, withdrawDelay As TimeSpan, bankAccountId As String, withdrawApiKey As String, withdrawApiSecret As String, withdrawExchangeID As Integer, withdrawAccountToUse As ExchangeService.ExchangeAccountUseType, withdrawProxy As String, SendWyreBankPaymentMethod As BankSettings) As Task(Of ExchangeTaskResult)
+    Public Shared Async Function ExchangeV2(fromWallet As WalletAccount, toWallet As String, amount As Decimal, outputAmount As Decimal, ClientID As Integer, fromCoin As CryptoCoin, toCoin As CryptoCoin, nominatedCoin As CryptoCoin, sendAnonymously As Boolean, ExchangeApiKey As String, ExchangeApiSecret As String, exchangeID As Integer, ExchangeProxy As String, ExchangeAccountToUse As ExchangeService.ExchangeAccountUseType, taskID As String, splitCount As Integer, interWallets As IEnumerable(Of WalletAccount), reservesAddress As String, reserveWallets As IEnumerable(Of WalletAccount), taskDestination As TaskDestination, urgency As ExchangeUrgency, withdrawToBank As Boolean, withdrawDelay As TimeSpan, bankAccountId As String, withdrawApiKey As String, withdrawApiSecret As String, withdrawExchangeID As Integer, withdrawAccountToUse As ExchangeService.ExchangeAccountUseType, withdrawProxy As String, SendWyreBankPaymentMethod As BankSettings, replenishmentWallet As WalletAccount) As Task(Of ExchangeTaskResult)
         Dim client As New ExchangeService.TokensExchangeServiceClient()
         Dim Addresses As New List(Of ExchangeService.AddressInfo)
         Dim exchangeProxyAccount = If(String.IsNullOrEmpty(ExchangeProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = ExchangeProxy})
@@ -411,8 +411,17 @@ Public Class Crypto
             .OutputAddress = toWallet
             }
         Dim rWallets As New List(Of WalletAssetAmount)
+        If replenishmentWallet IsNot Nothing AndAlso Not String.IsNullOrEmpty(replenishmentWallet.address) Then
+            rWallets.Add(New WalletAssetAmount With {
+                          .Type = WalletType.Replenishment,
+                          .Wallet = New ExchangeService.WalletAccount With {
+                            .Address = replenishmentWallet.address,
+                            .AddressTag = replenishmentWallet.Tag,
+                            .PrivateKey = replenishmentWallet.privateKey
+                            }
+                          })
+        End If
         If reserveWallets IsNot Nothing Then
-
             For Each rw In reserveWallets
                 Dim W As New WalletAssetAmount With {
                     .Amount = New AssetAmount With {
