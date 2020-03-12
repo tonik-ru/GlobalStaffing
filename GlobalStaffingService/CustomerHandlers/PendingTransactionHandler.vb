@@ -29,7 +29,7 @@ Public Class PendingTransactionHandler
         Rnd.Next()
     End Sub
 
-    Const AnonymousReserve As Decimal = 0.015
+    Const AnonymousReserve As Decimal = 0.005
     Const OutputReserve As Decimal = 0.04
     Const OutputReserveMin As Decimal = 0.02
 
@@ -1185,7 +1185,7 @@ Public Class PendingTransactionHandler
                         currency = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "usdc")
                     End If
                     Dim estimatedFee = SessionBasket.GetTransferFee(Customer, fromAccount, toAccount, T.profileID, coin, outputAmount, currency, toCoin, amountFiat, False)
-                    amountFiat = T.fromAmountFiat + estimatedFee * (1 + AnonymousReserve)
+                    amountFiat = T.fromAmountFiat * (1 + AnonymousReserve) + estimatedFee
                     Dim reserveAmount = amountFiat - balanceFiat
                     If reserveAmount < 10 Then reserveAmount = 10
                     reserveAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, reserveAmount).ConfigureAwait(False)
@@ -1630,8 +1630,6 @@ Public Class PendingTransactionHandler
             End If
         End If
     End Function
-
-
 
     Private Async Function InsertInvestTransaction(T As Transaction, Wallet As CustomerAccount, typeID As eInvestTransactionType) As Task
         Dim pList As New List(Of SqlParameter)
