@@ -333,6 +333,7 @@ var overlayBox = {
         });
 
         catchEnterKey(true);
+        qTipLoad();
 
     },
     setsize: function (width) {

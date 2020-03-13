@@ -2009,6 +2009,7 @@ var show2faPopup = {
                 show2faPopup.setsize();
 
                 catchEnterKey(true);
+                qTipLoad();
             } else {
                 close2fa(true);
             }
