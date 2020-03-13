@@ -29,7 +29,7 @@ Public Class siteBilling
             <ul>
                 <li><input type='radio' id='chkFund' name='chkFund' value='100'/> $100</li>
                 <li><input type='radio' id='chkFund' name='chkFund' value='500'/> $500 + $10 free</li>
-                <li><input type='radio' id='chkFund' name='chkFund' value='1000'/> $500 + $30 free</li>
+                <li><input type='radio' id='chkFund' name='chkFund' value='1000'/> $1000 + $30 free</li>
             </ul>
             ")
 
@@ -40,28 +40,34 @@ Public Class siteBilling
 
     Public Shared Function SaveFeeReplenish(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim Customer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
 
         Dim errors As New List(Of DataItem)
-        If Val(ReqParams("feeReplenishMin")) < -5 Then errors.Add(New DataItem With {.ID = "feeReplenishMin", .Value = "Minimum Replenishment cannot be less than -$5"})
-        If Val(ReqParams("feeReplenishAmount")) < 10 Then errors.Add(New DataItem With {.ID = "feeReplenishAmount", .Value = "Minimum Replenishment Amount must be at least $10"})
+        If Val(ReqParams("chkFund")) <= 0 Then errors.Add(New DataItem With {.ID = "chkFund", .Value = "Amount Missing"})
+        If SessionBasket.CheckAvailableFunds(Customer, Customer.EntryWallet, Val(ReqParams("chkFund")), 0) = False Then
+            errors.Add(New DataItem With {.ID = "chkFund", .Value = "Not enough funds"})
+        End If
 
         If errors.Count = 0 Then
             Try
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-                Dim params As New List(Of SqlParameter)
-                params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-                params.Add(New SqlParameter("@feeReplenishMin", ReqParams("feeReplenishMin")))
-                params.Add(New SqlParameter("@feeReplenishAmount", ReqParams("feeReplenishAmount")))
-                params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
-                params.Add(New SqlParameter("@versionStamp", SessionBasket.CurrentVisitor.ActiveCustomer.TimeStamp))
-                Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+                Dim params As List(Of SqlParameter)
+                params = New List(Of SqlParameter)
 
-                SessionBasket.CurrentVisitor.ActiveCustomer.TimeStamp = DT.Rows(0).Item("timeStamp")
-                SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishAmount = ReqParams("feeReplenishAmount")
-                SessionBasket.CurrentVisitor.ActiveCustomer.feeReplenishMin = ReqParams("feeReplenishMin")
-                SessionBasket.Visitor.IsDirty = True
-                SessionBasket.Visitor = SessionBasket.Visitor
+                params.Add(New SqlParameter("@id", -1))
+                params.Add(New SqlParameter("@customerID", Customer.ID))
+                params.Add(New SqlParameter("@fromWallet", Customer.EntryWallet.Address))
+                params.Add(New SqlParameter("@toWallet", Customer.ServiceWallet))
+                params.Add(New SqlParameter("@fromCoinCode", "USDC"))
+                params.Add(New SqlParameter("@toCoinCode", "USDC"))
+                params.Add(New SqlParameter("@fromAmount", Val(ReqParams("chkFund"))))
+                params.Add(New SqlParameter("@fromAmountFiat", Val(ReqParams("chkFund"))))
+                params.Add(New SqlParameter("@type", 2))
+                params.Add(New SqlParameter("@confirmStatus", 1))
+                params.Add(New SqlParameter("@confirmDate", Now))
+                params.Add(New SqlParameter("@createBy", DBNull.Value))
+                DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
 
                 Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
                 Return res

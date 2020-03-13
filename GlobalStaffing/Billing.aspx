@@ -39,7 +39,7 @@
                         //window.location.reload();
                         //qTipLoad();
                         overlayBox.setup({
-                            content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>Changes saved Successfully</h4><a href='/Wallets' class='btn btn-primary round mt-2'>Close</a></div>",
+                            content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>Transaction was submitted successfully.</h4><h5>Account will be funded shortly</h5><a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary round mt-2'>Close</a></div>",
                             width: 400,
                             customclass: "editModule gridEdit text-center",
                             modal: true,
