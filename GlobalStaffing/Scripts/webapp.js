@@ -1128,11 +1128,19 @@ function invoiceCopyLastPaid(x) {
 
 var enTtl;
 function enterTotalAmount(x) {
+    body.classList.add("pc");
+    const ev = event || "";
+    if (ev != "") {
+        if (ev.Key == "Enter") { return false; }
+    }
     clearTimeout(enTtl);
     enTtl = setTimeout(function () {
+        loading ? loading.classList.add("visible") : void 0;
         var c = x0(".lblTransferComplete");
         if (x.value == "") {
             c.innerHTML = "n/a";
+            loading ? loading.classList.remove("visible") : void 0;
+            body.classList.remove("pc");
         } else {
             let coin = x0("#hToCoin").value;
             let profile = x0(".cboProfile").value;
@@ -1148,15 +1156,18 @@ function enterTotalAmount(x) {
                             x0("#hFee").value = data.fees;
                             x0("#hTransactionAmount").value = data.amount;
                             x0("#trEstimateTotal").innerHTML = "Estimated Fee: <b>" + formatter.format(data.fees) + "</b>";
+                            loading ? loading.classList.remove("visible") : void 0;
+                            body.classList.remove("pc");
                         },
                         error: function (data) {
                             c.innerHTML = "Can't Calculate";
+                            body.classList.remove("pc");
                         }
                     });
                 }
             });
         }
-    }, 250);
+    }, 800);
 }
 
 function getQBLookup(x) {
