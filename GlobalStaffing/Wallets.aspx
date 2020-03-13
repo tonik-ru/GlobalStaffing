@@ -205,7 +205,8 @@
                             document.getElementById("hTransactionAmount").value = amount;
 
                             loading ? loading.classList.remove("visible") : void 0;
-                            document.getElementById('divAmount').innerHTML = "<span class='transferFunds_lbl'>Total Including Estimated Fee</span><span class='transferFunds_estimate'>" + formatter.format(total) + "</span>";
+                            document.getElementById('divAmount').innerHTML = "<span class='transferFunds_lbl'>Total Including Estimated Fee  <%=feeInfo%> </span><span class='transferFunds_estimate'>" + formatter.format(total) + "</span>";
+                            qTipLoad();
                         },
                         error: function (data) {
                             loading ? loading.classList.remove("visible") : void 0;

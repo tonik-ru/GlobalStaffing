@@ -4,6 +4,8 @@ Imports System.Net.Http.Headers
 Imports QRCoder
 
 Public Class siteCommon
+    Public Shared feeInfo As String = "<span data-tooltip='A fee estimate is the approximation of the transaction fee. Due to constant currency fluctuations we can display an estimate instead of a real fee cost.'><svg class='icon-help-circled svg-16 muted  p-r mt--1 db'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></span>"
+
     Public Shared Function AvailableBalance(Request As HttpRequestMessage) As HttpResponseMessage
         Dim total As Decimal = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Sum(Function(W) SessionBasket.AvailableFunds(W.Address, W.CoinCode))
         Dim available As Decimal = SessionBasket.AvailableFunds

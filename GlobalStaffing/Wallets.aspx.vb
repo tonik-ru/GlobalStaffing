@@ -8,7 +8,7 @@ Public Class Wallets
 
     Public TotalBalance As String
     Public securityType As String
-
+    Public feeInfo = siteCommon.feeInfo
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
             If Web.HttpContext.Current.Items("sessionExpire") = 1 Then

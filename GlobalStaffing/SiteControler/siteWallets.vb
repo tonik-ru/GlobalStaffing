@@ -6,7 +6,6 @@ Imports System.Web.Script.Serialization
 
 Public Class siteWallets
 
-    Public Shared feeInfo As String = "<span data-tooltip='A fee estimate is the approximation of the transaction fee. Due to constant currency fluctuations we can display an estimate instead of a real fee cost.'><svg class='icon-help-circled svg-16 muted  p-r mt--1 db'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></span>"
     Public Shared Function walletSort(Request As HttpRequestMessage) As HttpResponseMessage
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim changed As Boolean = False
@@ -211,7 +210,7 @@ Public Class siteWallets
 
         html.Append("<span class='transferFunds_lbl'>Amount</span>")
         html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeydown='calcTransferAmount(this)'/> </div>")
-        html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Total Including Estimated Fee " & feeInfo & "</span><span class='transferFunds_estimate'>$0.00</span></div>")
+        html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Total Including Estimated Fee " & siteCommon.feeInfo & "</span><span class='transferFunds_estimate'>$0.00</span></div>")
 
         html.Append("<input type='hidden' id='cboCurrency' name='cboCurrency' value='USDC'/>")
         html.Append("<input type='hidden' id='hFee' name='hFee' value='0'/>
@@ -449,7 +448,7 @@ Public Class siteWallets
         html.Append("<input type='hidden' name='hFee' id='hFee' value='0'/>
                      <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
                      <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />")
-        html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Total Including Estimated Fee " & feeInfo & " </span><span class='transferFunds_estimate'>$0.00</span></div>")
+        html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Total Including Estimated Fee " & siteCommon.feeInfo & " </span><span class='transferFunds_estimate'>$0.00</span></div>")
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent("<form name='frmEdit' id='frmEdit'>" & html.ToString & "</form>")
