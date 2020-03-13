@@ -91,7 +91,7 @@
                     <%If AllowUsers Then %><a class="switch_tab" id="A1" href="/Users">User Permissions</a><%End if%>
                     <a class="switch_tab active" data-id="security">Security</a>
                     <a class="switch_tab" data-id="notify" id="lnkNotify" runat="server">Notifications</a>
-                    <%If AllowUsers Then %><a class="switch_tab" id="A2" href="/Billing">Billing</a><%End if%>
+                    <%If AllowTransfer Then %><a class="switch_tab" id="A2" href="/Billing">Billing</a><%End if%>
                     <a class="switch_tab" data-id="qb">QuickBooks</a>
                 </div>
             </div>

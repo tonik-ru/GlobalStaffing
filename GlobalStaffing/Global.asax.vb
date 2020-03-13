@@ -129,7 +129,7 @@ Public Class Global_asax
 
                         If U.SuperUser = False AndAlso UP.AllowTransfer = False Then
                             Select Case Request.Url.AbsolutePath.ToLower
-                                Case "/transfer", "/pay/bill", "/pay/withdraw", "/pay/wire", "/schedule", "/deposits", "/accounts"
+                                Case "/transfer", "/pay/bill", "/pay/withdraw", "/pay/wire", "/schedule", "/deposits", "/accounts", "/billing"
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
@@ -155,7 +155,7 @@ Public Class Global_asax
 
                         If U.SuperUser = False AndAlso UP.AllowUsers = False Then
                             Select Case Request.Url.AbsolutePath.ToLower
-                                Case "/users", "/billing"
+                                Case "/users"
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else

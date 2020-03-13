@@ -702,9 +702,12 @@ Public Class SessionBasket
 
         Dim key As String = "AvailableFunds" & WalletAddress.ToLower & "-" & CoinCode.ToUpper
 
-        Dim Item As DataItem = CType(Web.HttpContext.Current.Items(key), DataItem)
-        If Item IsNot Nothing Then
-            Return Item
+        Dim Item As DataItem = Nothing
+        If Web.HttpContext.Current IsNot Nothing Then
+            Item = CType(Web.HttpContext.Current.Items(key), DataItem)
+            If Item IsNot Nothing Then
+                Return Item
+            End If
         End If
 
 
@@ -740,7 +743,9 @@ Public Class SessionBasket
             End Try
         End If
 
-        Web.HttpContext.Current.Items(key) = Item
+        If Web.HttpContext.Current IsNot Nothing Then
+            Web.HttpContext.Current.Items(key) = Item
+        End If
         Return Item
 
     End Function
@@ -2354,8 +2359,8 @@ Public Class SessionBasket
 
         Dim need As Decimal = 0
         If available - fees < Customer.feeReplenishMin Then
-            If fees >= Customer.feeReplenishAmount Then
-                need = fees
+            If fees - available >= Customer.feeReplenishAmount Then
+                need = fees - available
             Else
                 need = Customer.feeReplenishAmount
             End If
@@ -2363,7 +2368,7 @@ Public Class SessionBasket
 
         If need <= Customer.feeReplenishAmount Then
             output.Add("result", "success")
-        ElseIf need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.EntryWallet.Address, Customer.EntryWallet.CoinCode) Then
+        ElseIf need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.ID, Customer.EntryWallet.Address, Customer.EntryWallet.CoinCode).value Then
             output.Add("result", "fail")
         Else
             output.Add("result", "confirm")

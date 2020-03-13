@@ -38,39 +38,43 @@
                         <th>Fee</td>
                     ")
                 Dim count As Integer = 0
-                For Each R As DataRow In DT.Rows
-                    count += 1
-                    If count > 40 Then
-                        Exit For
-                    End If
-                    Dim type As String = SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value
-                    Dim amount As String
-                    Dim name As String
-                    Dim transactionAmount As String
-
-
-                    If R("amount") > 0 Then
-                        amount = "<b>" & FormatCurrency(R("amount")) & "</b>"
-                        type = "Credit"
-                        name = "Fee Replenishment"
-                        transactionAmount = ""
-                    Else
-                        amount = FormatCurrency(R("amount") * -1)
-                        If R("Type") <> 9 AndAlso R("toWallet").ToString <> "" AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False Then
-                            type &= " ( " & Right(R("toWallet"), 4) & " )"
+                If DT.Rows.Count = 0 Then
+                    html.Append("<tr><td colspan=5>No Records found</td></tr>")
+                Else
+                    For Each R As DataRow In DT.Rows
+                        count += 1
+                        If count > 40 Then
+                            Exit For
                         End If
-                        name = R("name").ToString & If(R("description").ToString <> "", " <span class='muted smaller'>" & R("description").ToString & "</span>", "")
-                        transactionAmount = FormatCurrency(Val(R("fromAmountFiat").ToString))
-                    End If
+                        Dim type As String = SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value
+                        Dim amount As String
+                        Dim name As String
+                        Dim transactionAmount As String
 
-                    html.Append("<tr>
+
+                        If R("amount") > 0 Then
+                            amount = "<b>" & FormatCurrency(R("amount")) & "</b>"
+                            type = "Credit"
+                            name = "Fee Replenishment"
+                            transactionAmount = ""
+                        Else
+                            amount = FormatCurrency(R("amount") * -1)
+                            If R("Type") <> 9 AndAlso R("toWallet").ToString <> "" AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False Then
+                                type &= " ( " & Right(R("toWallet"), 4) & " )"
+                            End If
+                            name = R("name").ToString & If(R("description").ToString <> "", " <span class='muted smaller'>" & R("description").ToString & "</span>", "")
+                            transactionAmount = FormatCurrency(Val(R("fromAmountFiat").ToString))
+                        End If
+
+                        html.Append("<tr>
                         <td>" & CDate(R("createDate")).ToShortDateString & "</td>
                         <td>" & type & "</td>
                         <td>" & name & "</td>
                         <td>" & transactionAmount & "</td>
                         <td>" & amount & "</td>
                     </tr>")
-                Next
+                    Next
+                End If
                 html.Append("</table>")
 
                 phTransactions.Controls.Add(New LiteralControl(html.ToString))
