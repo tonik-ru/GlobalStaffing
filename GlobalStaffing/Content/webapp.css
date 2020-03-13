@@ -710,6 +710,8 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 .divPayees .h5, .divPayeesAZ .h5 { font-size:16px; line-height:18px; font-weight:600; margin:0 0 20px 0; display:block; }
 .payeeGroupL { font-weight: 600; font-size: 14px; line-height: 13px; margin: 21px 0 6px; color: #a9a9a9; }
 
+.divTransWrp.withdraw .gcBoxOptions, .divTransWrp.withdraw .switchStpBtn.quickpay { display: none !important; } /*remove when quick withdrawal is done*/
+
 /* gc version mod for pay a bill screen */
 .divCards .gcContent > div.payee_circle, .quickpay div.payee_circle { position: absolute; top: calc(50% - 30px); left: 0; width: 60px; height: 60px; opacity: 0.6; }
 .quickpay div.payee_circle { position:relative; margin:0 auto 20px auto; opacity:0.6; width:85px; height:85px;}

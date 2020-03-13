@@ -275,6 +275,8 @@ Public Class Transfer
                 screenMode = "bill"
             End Try
 
+            divTransaction.Attributes("class") &= " " & screenMode.ToLower.Trim
+
             securityType = SessionBasket.CurrentVisitor.User.SecurityType
 
             Dim payeesHTMLRecent As New StringBuilder
