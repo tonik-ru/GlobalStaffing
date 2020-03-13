@@ -37,8 +37,12 @@
                         <th>Transaction Amount</td>
                         <th>Fee</td>
                     ")
-
+                Dim count As Integer = 0
                 For Each R As DataRow In DT.Rows
+                    count += 1
+                    If count > 40 Then
+                        Exit For
+                    End If
                     Dim type As String = SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value
                     Dim amount As String
                     Dim name As String

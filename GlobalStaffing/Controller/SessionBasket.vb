@@ -2268,9 +2268,9 @@ Public Class SessionBasket
             Try
                 Dim res As ExchangeService.EstimateTransferResponse = client.EstimateTransfer(req)
                 If IncludeProfit Then
-                    output = GetTransferFeeWithProfit(Customer, res.Fees, usdcAmount, SendAnonymously, cardFill)
+                    output = GetTransferFeeWithProfit(Customer, res.Fees, usdcAmount, SendAnonymously, cardFill) + NetworkFee(Customer.EntryWallet.CoinCode)
                 Else
-                    output = GetTransferFeeWithProfit(Customer, res.Fees, 0, SendAnonymously, cardFill)
+                    output = GetTransferFeeWithProfit(Customer, res.Fees, 0, SendAnonymously, cardFill) + NetworkFee(Customer.EntryWallet.CoinCode)
                 End If
             Catch ex As Exception
                 Debug.Print(ex.ToString)

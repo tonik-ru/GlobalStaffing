@@ -744,7 +744,7 @@ Public Class PendingTransactionHandler
                     Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
                     Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, Customer.TotalFee(Customer.eFee.Wallet, gasUsedFiat, T.fromAmountFiat) * -1, 1, T.txID, 0).ConfigureAwait(False)
                     resetCache = True
-                ElseIf T.type = eTransactionType.ServiceTax Then
+                ElseIf T.type = eTransactionType.ServiceFee Then
                     resetCache = True
                 End If
             End If
@@ -775,6 +775,9 @@ Public Class PendingTransactionHandler
             GlobalStaffing.SessionBasket.ResetAvailableFunds(T.fromAddress, T.fromCoinCode)
             If String.IsNullOrEmpty(T.toAddress) = False Then
                 GlobalStaffing.SessionBasket.ResetAvailableFunds(T.toAddress, T.toCoinCode)
+            End If
+            If T.type = eTransactionType.ServiceFee Then
+                GlobalStaffing.SessionBasket.AvailableFeeFunds(CustomerID) = Nothing
             End If
         End If
 
@@ -1811,7 +1814,9 @@ Public Class PendingTransactionHandler
                 Dim exchangeID = eExchangeType.Binance
 
                 Dim ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified
-                If P.useIntermediate Then ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
+                If P.useIntermediate OrElse String.IsNullOrEmpty(ExchangeApiKey) Then
+                    ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
+                End If
 
                 Dim withdrawToBank As Boolean = False
                 If String.IsNullOrEmpty(P.withdrawApiKey) = False Then
@@ -2139,7 +2144,7 @@ Public Class PendingTransactionHandler
         pList.Add(New SqlParameter("@fromAmountFiat", amountFiat))
         pList.Add(New SqlParameter("@toAmountFiat", amountFiat))
         'pList.Add(New SqlParameter("@txID", t.TxID))
-        pList.Add(New SqlParameter("@type", eTransactionType.Transfer))
+        pList.Add(New SqlParameter("@type", eTransactionType.ServiceFee))
         pList.Add(New SqlParameter("@confirmStatus", 0))
         pList.Add(New SqlParameter("@confirmDate", Now))
         pList.Add(New SqlParameter("@parentTransactionID", T.id))

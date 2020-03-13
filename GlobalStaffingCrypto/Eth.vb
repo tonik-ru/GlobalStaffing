@@ -115,7 +115,11 @@ Public Class Eth
             Dim account As New Account(privateKey)
             Dim web3 As New Web3(account, Url, Nothing, AuthenticationHeader)
             If coin.CoinCode.ToLower = "eth" Then
-                Return Await web3.Eth.GetEtherTransferService().TransferEtherAsync(toAddress, amount / CDec(Math.Pow(10, coin.Decimals)), CDec(RecommendedGasPrice(gasSpeed)) / 1000000000D).ConfigureAwait(False) '15 gwei
+                If Nonce > 0 Then
+                    Return Await web3.Eth.GetEtherTransferService().TransferEtherAsync(toAddress, amount / CDec(Math.Pow(10, coin.Decimals)), CDec(RecommendedGasPrice(gasSpeed)) / 1000000000D, nonce:=Nonce).ConfigureAwait(False) '15 gwei
+                Else
+                    Return Await web3.Eth.GetEtherTransferService().TransferEtherAsync(toAddress, amount / CDec(Math.Pow(10, coin.Decimals)), CDec(RecommendedGasPrice(gasSpeed)) / 1000000000D).ConfigureAwait(False) '15 gwei
+                End If
             Else
                 Dim service As New StandardTokenService(web3, coin.ContractAddress)
                 Dim func As TransferFunction
