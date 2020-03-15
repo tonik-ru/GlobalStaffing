@@ -2154,7 +2154,7 @@ Public Class SessionBasket
 
             If Profile.Type = eDestinationProfileType.Withdraw Then
                 ExchangeInfo = WithdrawToBankExchangeInfo.ExchangeInfo
-                WithdrawToBankExchangeInfo = Nothing
+                WithdrawToBankExchangeInfo.ExchangeInfo = Nothing
             ElseIf Profile.Type = eDestinationProfileType.BitPay AndAlso InputCoin.CoinCode.ToLower = OutputCoin.CoinCode.ToLower Then
                 ExchangeInfo = New ExchangeService.ExchangeAccountAuth With {
                                                         .Exchange = ExchangeService.Exchange.None
