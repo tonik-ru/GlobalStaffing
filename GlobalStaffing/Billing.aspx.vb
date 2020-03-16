@@ -18,7 +18,7 @@
                 Dim C = SessionBasket.CurrentVisitor.ActiveCustomer
 
                 For Each x In New Integer() {5, 10, 20, 50, 100}
-                    cboAutoReplenish.Items.Add(New ListItem(x, x))
+                    cboAutoReplenish.Items.Add(New ListItem(FormatCurrency(x), x))
                     If x = C.feeReplenishAmount Then
                         cboAutoReplenish.SelectedValue = x.ToString
                     End If
@@ -29,7 +29,7 @@
                                                             New SqlClient.SqlParameter("@fromDt", Today.AddMonths(-1))})
 
                 Dim html As New StringBuilder
-                html.Append("<table>
+                html.Append("<table class='cell-valignMiddle noAction'>
                     <tr>
                         <th>Date</td>
                         <th>Type</td>
@@ -80,7 +80,7 @@
                 phTransactions.Controls.Add(New LiteralControl(html.ToString))
 
                 html.Clear()
-                html.Append("<table>
+                html.Append("<table class='cell-valignMiddle noAction'>
                     <tr>
                         <th>Type</th>
                         <th>Fee</th>

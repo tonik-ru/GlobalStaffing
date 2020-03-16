@@ -22,15 +22,14 @@ Public Class siteBilling
             formattedBalance = "<span style='color:red'> -" & FormatCurrency(Math.Abs(balance)) & "</span>"
         End If
 
-        html.Append("<h2 Class='mSleek_title'>Fee Replenishment Settings</h2>
-            <div class='feeRep_blcbox ss'>            
-                <span Class='h5 text-center dt AlignCenter'>Current Balance: " & formattedBalance & "</span>
+        '<span>Current Balance: " & formattedBalance & "</span>
+        html.Append("<h2 Class='mSleek_title'>Manual Fee Replenishment</h2>
+            <span class='db mb-3'>Available Replenish Packages:</span>
+            <div class='manReplOptions modRadioCards'>
+                <input type='radio' id='chkFund1' name='chkFund' value='100'/> <label for='chkFund1'><span class='db'>$100</span><span class='db manReplDscnt'>$5 free</span></label>
+                <input type='radio' id='chkFund2' name='chkFund' value='500'/> <label for='chkFund2'><span class='db'>$500</span><span class='db manReplDscnt'>$10 free</span></label>
+                <input type='radio' id='chkFund3' name='chkFund' value='1000'/> <label for='chkFund3'><span class='db'>$1000</span><span class='db manReplDscnt'>$30 free</span></label>
             </div>
-            <ul>
-                <li><input type='radio' id='chkFund' name='chkFund' value='100'/> $100</li>
-                <li><input type='radio' id='chkFund' name='chkFund' value='500'/> $500 + $10 free</li>
-                <li><input type='radio' id='chkFund' name='chkFund' value='1000'/> $1000 + $30 free</li>
-            </ul>
             ")
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

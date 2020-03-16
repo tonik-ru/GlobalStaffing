@@ -7,10 +7,10 @@
 
             postAjax('/api/Site/billingEditFeeReplenish', {}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='saveReplenishSettings();' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget h'> <a href='javascript:void(0)' onclick='saveReplenishSettings();' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
                     content: content,
-                    width: 450,
+                    width: 550,
                     customclass: "transferFunds card text-center",
                     mobileSleek: true,
                     padding:"0px",
@@ -38,20 +38,7 @@
                         loading ? loading.classList.remove("visible") : void 0;
                         //window.location.reload();
                         //qTipLoad();
-                        overlayBox.setup({
-                            content: "<div class='editModuleBody'><div class='dt AlignCenter mb-3 mt-4'><svg class='icon-check text-success' style='width:40px; height:40px;'><use xlink:href='/content/icons/icons.svg#icon-check'></use></svg></div> <h4>Transaction was submitted successfully.</h4><h5>Account will be funded shortly</h5><a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary round mt-2'>Close</a></div>",
-                            width: 400,
-                            customclass: "editModule gridEdit text-center",
-                            modal: true,
-                            mobileSleek: true,
-                            onOpen: function () {
-                                //qTipLoad();
-                            },
-                            onClose: function () {
-                                //localStorage.setItem('scrollpos', window.scrollY);
-                                //window.location.reload();
-                            }
-                        });
+                        popIt("message", "success", 550, "Transaction was submitted successfully", "Account will be funded shortly.");
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
@@ -82,32 +69,45 @@
         <div class="switch_tabs_component">
             <div class="switch_tabs_content">
                 <div id="sw_ab" class="switch_tab_box active">
-                    <div Class="grid_regular borderRadius shadow-normal">
-                        Current Fee Account Balance <asp:Label ID="lblCurrentBalance" runat="server"></asp:Label>
+                    <div class="row billing_wrp">
+                        <div class="col col-12 col-sm-12 col-md-12 col-lg-4">
+                            <div Class="form_regular mb-0 w100 maxw100 borderRadius shadow-normal p-r bbl0 bbr0" style="z-index:2;">
+                                <span class="h2 t-6 db mb-0 text-center"><asp:Label ID="lblCurrentBalance" runat="server"></asp:Label></span>
+                                <span class="db text-center">Current Fee Account Balance</span>
+                            </div>
+                            <div Class="form_regular mt-0 w100 maxw100 borderRadius shadow-normal btl0 btr0 pt-3 pb-3 mb-4" style="background:#F9FAFC;">
+                                <div class="form-row align-items-center justify-content-center">
+                                    <div class="col-auto">
+                                        <label class="form-check-label t-6" for="inlineFormInput">Auto Replenish</label>
+                                    </div>
+                                    <div class="col-auto">
+                                        <asp:DropDownList ID="cboAutoReplenish" ClientIDMode="Static" runat="server" CssClass="form-control">
+                                            <asp:ListItem Value="0">Off</asp:ListItem>
+                                        </asp:DropDownList>
+                                    </div>
+                                 </div>
+                                
+                            </div>
+
+                            <p>In order not to delay settlement of transactions, system needs to have available funds in Fee Account. Otherwise your transaction will take longer to complete.</p>
+
+                            <a href='#' onclick='prepareReplenishSettings(this)' class='btn btn-primary round'>Fund Manually</a>
+                        </div>
+                        <div class="col col-12 col-sm-12 col-md-12 col-lg-8">
+                            <div Class="form_regular w100 maxw100 borderRadius shadow-normal mb-0">
+                                <h3 class="mb-0">Transaction History</h3>
+                            </div>
+                            <div class="grid_regular">
+                                <asp:PlaceHolder ID="phTransactions" runat="server"></asp:PlaceHolder>   
+                            </div>
+
+                            <h5 class="mb-3">Fees Information</h5>
+                            <div class="grid_regular borderRadius shadow-normal maxw70 mmaxw100">
+                                <asp:PlaceHolder ID="phFees" runat="server"></asp:PlaceHolder>   
+                            </div>
+
+                        </div>
                     </div>
-
-                    <div Class="grid_regular borderRadius shadow-normal">
-                        <p>In order not to delay settlement of transactions, system needs to have available funds in Fee Account. Otherwise your transaction will take longer to complete.</p>
-
-                        Auto Replenish
-                        <asp:DropDownList ID="cboAutoReplenish" ClientIDMode="Static" runat="server">
-                            <asp:ListItem Value="0">Off</asp:ListItem>
-                        </asp:DropDownList>
-
-
-                        <a href='#' onclick='prepareReplenishSettings(this)' class='btn btn-default btn-xxxs'>Fund Account</a>
-                    </div>
-
-                    <div Class="grid_regular borderRadius shadow-normal">
-                        Transaction History
-                        <asp:PlaceHolder ID="phTransactions" runat="server"></asp:PlaceHolder>   
-                    </div>
-
-                    <div Class="grid_regular borderRadius shadow-normal">
-                        Fees
-                        <asp:PlaceHolder ID="phFees" runat="server"></asp:PlaceHolder>   
-                    </div>
-
                 </div>
             </div>
         </div>

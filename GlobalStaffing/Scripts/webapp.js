@@ -1354,18 +1354,23 @@ function gsContextMenu(x, e) {
                         context.addClass("right");
                     }
                     if ((window.innerHeight + window.scrollY) < context.offset().top + context.outerHeight()) {
-                        var difference = (window.innerHeight + window.scrollY) - (context.offset().top + context.outerHeight());
-                        //context.addClass("top");
+                        let difference = (window.innerHeight + window.scrollY) - (context.offset().top + context.outerHeight());
+                        let headerH = document.querySelector(".main_hdr").clientHeight;
                         context.css({ "top": difference + "px" });
-                        if (context.offset().top < 0) {
-                            context.css({ "top": (difference - context.offset().top) + "px" });
+                        if (context.offset().top < headerH) {
+                            context.css({ "top": (difference - context.offset().top) + headerH + "px" });
                         }
+                        //if (context.offset().top < 0) {
+                        //    context.css({ "top": (difference - context.offset().top)  + "px" });
+                        //}
+                        
                     }
                 }, 0);
             } else {
-                if (isMobile) {
-                    context.prepend("<div id='gs_mob_close'></div>");
+                if (isMobile && window.screen.width < 768) {
                     $("body").addClass("hideScrollBar");
+                    let ct = context.position().top - 40;
+                    context.before("<div id='gs_mob_close' style='top:" + ct+"px;'></div>");
                 } else {
                     if (isDropDown) {
                         const position = cb.attr("data-open-pos") || "";
@@ -1435,7 +1440,10 @@ function gsContextMenu(x, e) {
 
                     }
                 }
-                
+
+            });
+            $(window).bind("orientationchange.context", function () {
+                gsContextMenuClose();
             });
         }, 0);
     });
@@ -1450,6 +1458,7 @@ function gsContextMenuClose() {
         $("body").removeClass("hideScrollBar");
     }
     $("body").unbind("click.toggleActiveFunction");
+    $(window).unbind("orientationchange.context");
 }
 
 function ham() {
