@@ -55,12 +55,12 @@
                 <h2><%: Title %></h2>
             </div>
             <div class="switch_tabs">
-                <a class="switch_tab" data-id="cus" id="lnkCustomer" runat="server">Customer Information</a>
+                <a class="switch_tab" data-id="cus" id="lnkCustomer" runat="server" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Customer Information</a>
                 <a class="switch_tab" id="A1" href="/Users">User Permissions</a>
-                <a class="switch_tab" data-id="security">Security</a>
-                <a class="switch_tab" data-id="notify" id="lnkNotify" runat="server">Notifications</a>
+                <a class="switch_tab" data-id="security" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'security')">Security</a>
+                <a class="switch_tab" data-id="notify" id="lnkNotify" runat="server" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'notify')">Notifications</a>
                 <a class="switch_tab active" id="A2" href="/Billing">Billing</a>
-                <a class="switch_tab" data-id="qb">QuickBooks</a>
+                <a class="switch_tab" data-id="qb" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'qb')">QuickBooks</a>
             </div>
         </div>
     </div>
