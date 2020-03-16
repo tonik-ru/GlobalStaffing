@@ -370,19 +370,9 @@ Public Class Crypto
         End If
     End Function
 
-    Public Shared Async Function ExchangeV2(fromWallet As WalletAccount, toWallet As String, amount As Decimal, outputAmount As Decimal, ClientID As Integer, fromCoin As CryptoCoin, toCoin As CryptoCoin, nominatedCoin As CryptoCoin, sendAnonymously As Boolean, ExchangeApiKey As String, ExchangeApiSecret As String, exchangeID As Integer, ExchangeProxy As String, ExchangeAccountToUse As ExchangeService.ExchangeAccountUseType, taskID As String, splitCount As Integer, interWallets As IEnumerable(Of WalletAccount), reservesAddress As String, reserveWallets As IEnumerable(Of WalletAccount), taskDestination As TaskDestination, urgency As ExchangeUrgency, withdrawToBank As Boolean, withdrawDelay As TimeSpan, bankAccountId As String, withdrawApiKey As String, withdrawApiSecret As String, withdrawExchangeID As Integer, withdrawAccountToUse As ExchangeService.ExchangeAccountUseType, withdrawProxy As String, SendWyreBankPaymentMethod As BankSettings, replenishmentWallet As WalletAccount) As Task(Of ExchangeTaskResult)
+    Public Shared Async Function ExchangeV2(fromWallet As WalletAccount, toWallet As String, amount As Decimal, outputAmount As Decimal, ClientID As Integer, fromCoin As CryptoCoin, toCoin As CryptoCoin, nominatedCoin As CryptoCoin, sendAnonymously As Boolean, ExchangeInfo As ExchangeService.ExchangeAccountAuth, taskID As String, splitCount As Integer, interWallets As IEnumerable(Of WalletAccount), reservesAddress As String, reserveWallets As IEnumerable(Of WalletAccount), taskDestination As TaskDestination, urgency As ExchangeUrgency, withdrawToBank As Boolean, useSecondExchange As Boolean, withdrawDelay As TimeSpan, secondExchange As ExchangeAccountAuth, withdrawToBankExchangeInfo As WithdrawToBankInfo, replenishmentWallet As WalletAccount) As Task(Of ExchangeTaskResult)
         Dim client As New ExchangeService.TokensExchangeServiceClient()
         Dim Addresses As New List(Of ExchangeService.AddressInfo)
-        Dim exchangeProxyAccount = If(String.IsNullOrEmpty(ExchangeProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = ExchangeProxy})
-        Dim ExchangeInfo As New ExchangeService.ExchangeAccountAuth With {
-            .Credentials = New ExchangeService.ExchangeApi() With {
-                .ApiKey = If(sendAnonymously, Nothing, ExchangeApiKey),
-                .ApiSecret = If(sendAnonymously, Nothing, ExchangeApiSecret)
-                },
-            .Exchange = exchangeID,
-            .ExchangeAccountToUse = ExchangeAccountToUse,
-            .Proxy = exchangeProxyAccount
-        }
 
         Dim inputAmount As New AssetAmount With {
             .Amount = amount,
@@ -448,20 +438,6 @@ Public Class Crypto
             }
         Addresses.Add(New AddressInfo With {.Address = fromWallet.address, .Tag = fromWallet.Tag})
 
-        Dim withdrawToBankExchangeInfo As New WithdrawToBankInfo With {
-            .BankAccountId = bankAccountId,
-            .ExchangeInfo = New ExchangeAccountAuth With {
-                .Credentials = New ExchangeApi With {
-                    .ApiKey = withdrawApiKey,
-                    .ApiSecret = withdrawApiSecret
-                    },
-                .Exchange = withdrawExchangeID,
-                .ExchangeAccountToUse = withdrawAccountToUse,
-                .Proxy = If(String.IsNullOrEmpty(withdrawProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = withdrawProxy})
-                },
-                .SendWyreBankPaymentMethod = SendWyreBankPaymentMethod
-            }
-
         Dim req As New ExchangeService.CreateExchangeTaskRequestV2 With {
             .Addresses = If(Addresses?.Count > 0, Addresses.ToArray, Nothing),
             .ClientId = If(ClientID > 0, ClientID, Nothing),
@@ -477,7 +453,8 @@ Public Class Crypto
             .Urgency = urgency,
             .WalletFundsSource = source,
             .WithdrawDelay = withdrawDelay,
-            .WithdrawToBank = withdrawToBank,
+            .UseSecondExchange = useSecondExchange,
+            .SecondExchangeInfo = secondExchange,
             .WithdrawToBankExchangeInfo = If(withdrawToBank, withdrawToBankExchangeInfo, Nothing)
         }
         'Newtonsoft.Json.JsonConvert.SerializeObject(req)

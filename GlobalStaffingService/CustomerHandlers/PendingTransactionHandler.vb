@@ -1159,12 +1159,12 @@ Public Class PendingTransactionHandler
             If info?.it IsNot Nothing AndAlso info?.ip IsNot Nothing Then
 
                 Dim withdrawToBank As Boolean = False
-                If Not String.IsNullOrEmpty(P.withdrawApiKey) Then
+                If P.withdrawExchangeID > 0 Then
                     withdrawToBank = True
                 End If
-                If P.Type = eDestinationProfileType.Withdraw Then
-                    withdrawToBank = False
-                End If
+                'If P.Type = eDestinationProfileType.Withdraw Then
+                '    withdrawToBank = False
+                'End If
 
                 Dim isSkipReserve As Boolean = (P.Type = eDestinationProfileType.BitPay OrElse T.toAddress.StartsWith("card:") OrElse T.toAddress.StartsWith("DebitCard:")) AndAlso String.Compare(T.fromCoinCode, T.toCoinCode, True) = 0 AndAlso Not P.useIntermediate
 
@@ -1813,26 +1813,23 @@ Public Class PendingTransactionHandler
                 outputAmount = If(toCoin.CoinCode.ToLower = "usdc", Math.Round(outputAmount, 6), Math.Round(outputAmount, 8))
                 Dim exchangeID = eExchangeType.Binance
 
+                Dim withdrawExchangeID As ExchangeService.Exchange = P.withdrawExchangeID
+
                 Dim ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified
                 If P.useIntermediate OrElse String.IsNullOrEmpty(ExchangeApiKey) Then
                     ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
                 End If
 
+                Dim useSecondExchange As Boolean = False
                 Dim withdrawToBank As Boolean = False
                 If String.IsNullOrEmpty(P.withdrawApiKey) = False Then
                     withdrawToBank = True
+                    useSecondExchange = True
                 End If
-
-                Dim ExchangeApiKeyLocal = ExchangeApiKey
-                Dim ExchangeSecretKeyLocal = ExchangeSecretKey
-                Dim ExchangeProxyLocal = ExchangeProxy
 
                 If P.Type = eDestinationProfileType.Withdraw Then
                     exchangeID = P.withdrawExchangeID
-                    ExchangeApiKeyLocal = P.withdrawApiKey
-                    ExchangeSecretKeyLocal = P.withdrawSecretKey
-                    ExchangeProxyLocal = P.withdrawProxy
-                    withdrawToBank = False
+                    useSecondExchange = False
                 End If
                 If P.Type = eDestinationProfileType.BitPay AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower Then
                     exchangeID = eExchangeType.None
@@ -1882,20 +1879,71 @@ Public Class PendingTransactionHandler
                 If T.toAddress.StartsWith("DebitCard:") Then
                     taskDestination = ExchangeService.TaskDestination.DebitCard
                 End If
-                Dim withdrawExchangeID As ExchangeService.Exchange = P.withdrawExchangeID
                 Dim withdrawDelay As TimeSpan = P.exchangeDelay
-                Dim accountID As String = If(CType(P.withdrawExchangeID, ExchangeService.Exchange) = ExchangeService.Exchange.BitPay, T.WithdrawInvoiceID, P.withdrawBankID)
+                Dim accountID As String = If(CType(P.withdrawExchangeID, ExchangeService.Exchange) = ExchangeService.Exchange.BitPay, T.WithdrawInvoiceID, If(Not String.IsNullOrEmpty(P.withdrawBankID), P.withdrawBankID, Nothing))
                 If withdrawExchangeID = ExchangeService.Exchange.SendWyreExternal Then
                     accountID = Nothing
                 End If
                 Dim withdrawAccountToUse As ExchangeService.ExchangeAccountUseType = ExchangeService.ExchangeAccountUseType.UseCarousel
                 If interWallets?.Count > 0 Then withdrawAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified
-                Dim withdrawProxy = P.withdrawProxy
+
+                Dim ExchangeInfo1 As ExchangeService.ExchangeAccountAuth = Nothing
+                Dim ExchangeInfo2 As ExchangeService.ExchangeAccountAuth = Nothing
+                Dim withdrawToBankExchangeInfo As ExchangeService.WithdrawToBankInfo = Nothing
+
+                If withdrawExchangeID > ExchangeService.Exchange.None Then
+                    withdrawToBank = True
+                    If P.withdrawApiKey Then
+
+                        ExchangeInfo2 = New ExchangeService.ExchangeAccountAuth With {
+                            .Credentials = New ExchangeService.ExchangeApi With {
+                                .ApiKey = P.withdrawApiKey,
+                                .ApiSecret = P.withdrawSecretKey
+                            },
+                            .Exchange = withdrawExchangeID,
+                            .ExchangeAccountToUse = withdrawAccountToUse,
+                            .Proxy = If(String.IsNullOrEmpty(P.withdrawProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = P.withdrawProxy})
+                        }
+                    End If
+
+                    withdrawToBankExchangeInfo = New ExchangeService.WithdrawToBankInfo With {
+                        .BankAccountId = accountID,
+                        .SendWyreBankPaymentMethod = P.BankSettings
+                    }
+                End If
+
+                If Not String.IsNullOrEmpty(ExchangeApiKey) Then
+                    ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
+                        .Credentials = New ExchangeService.ExchangeApi() With {
+                            .ApiKey = If(P.useIntermediate, Nothing, ExchangeApiKey),
+                            .ApiSecret = If(P.useIntermediate, Nothing, ExchangeSecretKey)
+                        },
+                        .Exchange = exchangeID,
+                        .ExchangeAccountToUse = ExchangeAccountToUse,
+                        .Proxy = If(Not String.IsNullOrEmpty(ExchangeProxy), New ExchangeService.ProxyAccount With {.RawData = ExchangeProxy}, Nothing)
+                    }
+                End If
+
+                If P.Type = eDestinationProfileType.Withdraw Then
+                    ExchangeInfo1 = ExchangeInfo2
+                    ExchangeInfo2 = Nothing
+                ElseIf P.Type = eDestinationProfileType.BitPay AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower Then
+                    ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
+                        .Exchange = ExchangeService.Exchange.None
+                    }
+                End If
+
+                If ExchangeInfo1 Is Nothing OrElse P.useIntermediate Then
+                    ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
+                        .Exchange = ExchangeService.Exchange.Binance,
+                        .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
+                    }
+                End If
+
 
                 Dim res = Await Crypto.ExchangeV2(fromWallet, T.toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, toCoin, P.useIntermediate,
-                            ExchangeApiKeyLocal, ExchangeSecretKeyLocal, exchangeID, ExchangeProxyLocal, ExchangeAccountToUse, "T" + T.id.ToString(), P.exchangeSplit,
-                            interWallets, reservesAddress, reserveWallets, taskDestination, T.transactionSpeed + 1, withdrawToBank, withdrawDelay, accountID,
-                            P.withdrawApiKey, P.withdrawSecretKey, withdrawExchangeID, withdrawAccountToUse, withdrawProxy, P.BankSettings, rWallet).ConfigureAwait(False)
+                        ExchangeInfo1, "T" + T.id.ToString(), P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
+                        T.transactionSpeed + 1, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet).ConfigureAwait(False)
                 pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
                 newConfirmStatus = eTransactionStatus.Step7
             End If

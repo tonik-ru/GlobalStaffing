@@ -24,4 +24,8 @@ Public Class Bitcoin
         wallet.address = k.GetWif(Network.Main).GetAddress(ScriptPubKeyType.Legacy).ToString
         Return wallet
     End Function
+
+    Public Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As BigInteger = Nothing) As Task(Of String)
+
+    End Function
 End Class
