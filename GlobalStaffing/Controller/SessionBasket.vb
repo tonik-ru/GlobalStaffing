@@ -2053,8 +2053,9 @@ Public Class SessionBasket
         Dim NeedSameAssetExchange As Boolean = False
         Dim NeedWalletTransfer As Boolean = False
         Dim WithdrawToBank As Boolean = False
-        Dim WithdrawToBankExchangeInfo As ExchangeService.WithdrawToBankInfo = Nothing
-        Dim ExchangeInfo As ExchangeService.ExchangeAccountAuth = Nothing
+        Dim ExchangeInfo1 As ExchangeService.ExchangeAccountAuth = Nothing
+        Dim ExchangeInfo2 As ExchangeService.ExchangeAccountAuth = Nothing
+        Dim BankInfo As ExchangeService.WithdrawToBankInfo = Nothing
         Dim SendAnonymously As Boolean = False
         Dim ReserveExists As Boolean = False
         Dim splits As Integer = 0
@@ -2105,11 +2106,10 @@ Public Class SessionBasket
                 WithdrawToBank = True
 
                 Dim withdrawBankID As String = If(CType(Profile.withdrawExchangeID, GlobalStaffingCrypto.ExchangeService.Exchange) = ExchangeService.Exchange.BitPay, "", Profile.withdrawBankID)
-                Dim bankInfo As ExchangeService.ExchangeAccountAuth = Nothing
                 If Not String.IsNullOrEmpty(Profile.withdrawApiKey) Then
                     Dim exchangeID As Integer = 1 'Binance
 
-                    bankInfo = New ExchangeService.ExchangeAccountAuth With {
+                    ExchangeInfo2 = New ExchangeService.ExchangeAccountAuth With {
                         .Exchange = Profile.withdrawExchangeID,
                         .Proxy = New ExchangeService.ProxyAccount() With {.RawData = Profile.withdrawProxy},
                         .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
@@ -2144,25 +2144,23 @@ Public Class SessionBasket
                     }
                 End If
 
-
-                WithdrawToBankExchangeInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId = If(Profile.withdrawExchangeID <> ExchangeService.Exchange.SendWyreExternal AndAlso withdrawBankID <> "", withdrawBankID, Nothing),
-                                                                                          .ExchangeInfo = bankInfo,
+                BankInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId = If(Profile.withdrawExchangeID <> ExchangeService.Exchange.SendWyreExternal AndAlso withdrawBankID <> "", withdrawBankID, Nothing),
                                                                                           .SendWyreBankPaymentMethod = BankPaymentMethodInfo}
             ElseIf taskDestination <> ExchangeService.TaskDestination.BitpayInvoice AndAlso taskDestination <> ExchangeService.TaskDestination.DebitCard Then
                 ReserveExists = True
             End If
 
             If Profile.Type = eDestinationProfileType.Withdraw Then
-                ExchangeInfo = WithdrawToBankExchangeInfo.ExchangeInfo
-                WithdrawToBankExchangeInfo.ExchangeInfo = Nothing
+                ExchangeInfo1 = ExchangeInfo2
+                ExchangeInfo2 = Nothing
             ElseIf Profile.Type = eDestinationProfileType.BitPay AndAlso InputCoin.CoinCode.ToLower = OutputCoin.CoinCode.ToLower Then
-                ExchangeInfo = New ExchangeService.ExchangeAccountAuth With {
+                ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                                         .Exchange = ExchangeService.Exchange.None
                                                         }
             End If
 
-            If RequestRequired AndAlso (ExchangeInfo Is Nothing OrElse SendAnonymously) Then
-                ExchangeInfo = New ExchangeService.ExchangeAccountAuth With {
+            If RequestRequired AndAlso (ExchangeInfo1 Is Nothing OrElse SendAnonymously) Then
+                ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                                         .Exchange = ExchangeService.Exchange.Binance,
                                                         .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
                                                         }
@@ -2200,7 +2198,7 @@ Public Class SessionBasket
                     taskDestination = 4 'exchange1
                 End If
 
-                ExchangeInfo = New ExchangeService.ExchangeAccountAuth With {
+                ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                                         .Exchange = ExchangeService.Exchange.Binance,
                                                         .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
                                                         }
@@ -2211,8 +2209,8 @@ Public Class SessionBasket
 
 
         If RequestRequired Then
-            If ExchangeInfo Is Nothing Then
-                ExchangeInfo = New ExchangeService.ExchangeAccountAuth With {
+            If ExchangeInfo1 Is Nothing Then
+                ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                         .Exchange = ExchangeService.Exchange.None
                                         }
             End If
@@ -2258,11 +2256,12 @@ Public Class SessionBasket
                                                                                                     .Asset = outputAsset,
                                                                                                     .ContractAddress = OutputCoin.ContractAddress}
                                                                 },
-                .ExchangeInfo = ExchangeInfo,
+                .ExchangeInfo = ExchangeInfo1,
+                .SecondExchangeInfo = ExchangeInfo2,
+                .UseSecondExchange = ExchangeInfo2 IsNot Nothing,
                 .NeedSameAssetExchange = NeedSameAssetExchange,
                 .NeedWalletTransfer = NeedWalletTransfer,
-                .WithdrawToBank = WithdrawToBank,
-                .WithdrawToBankExchangeInfo = WithdrawToBankExchangeInfo,
+                .WithdrawToBankExchangeInfo = BankInfo,
                 .EnoughReserve = ReserveExists AndAlso usdcAmount < 10000,
                 .ReserveExists = ReserveExists,
                 .SendAnonymously = SendAnonymously,

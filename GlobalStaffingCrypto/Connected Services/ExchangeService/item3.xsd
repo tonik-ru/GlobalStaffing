@@ -226,12 +226,13 @@
       <xs:element minOccurs="0" name="Output" nillable="true" type="tns:AssetOutput" />
       <xs:element minOccurs="0" name="ReserveWallets" nillable="true" type="tns:ArrayOfWalletAssetAmount" />
       <xs:element minOccurs="0" name="ReservesAddress" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SecondExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
       <xs:element minOccurs="0" name="SendAnonymously" type="xs:boolean" />
       <xs:element minOccurs="0" name="TaskDestination" type="tns:TaskDestination" />
       <xs:element minOccurs="0" name="Urgency" type="tns:ExchangeUrgency" />
+      <xs:element minOccurs="0" name="UseSecondExchange" type="xs:boolean" />
       <xs:element minOccurs="0" name="WalletFundsSource" nillable="true" type="tns:WalletAccount" />
       <xs:element minOccurs="0" name="WithdrawDelay" type="ser:duration" />
-      <xs:element minOccurs="0" name="WithdrawToBank" type="xs:boolean" />
       <xs:element minOccurs="0" name="WithdrawToBankExchangeInfo" nillable="true" type="tns:WithdrawToBankInfo" />
     </xs:sequence>
   </xs:complexType>
@@ -303,7 +304,6 @@
   <xs:complexType name="WithdrawToBankInfo">
     <xs:sequence>
       <xs:element minOccurs="0" name="BankAccountId" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="ExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
       <xs:element minOccurs="0" name="SendWyreBankPaymentMethod" nillable="true" type="tns:BankPaymentMethodInfo" />
     </xs:sequence>
   </xs:complexType>
@@ -311,6 +311,7 @@
   <xs:complexType name="ExchangeTaskStatus">
     <xs:sequence>
       <xs:element minOccurs="0" name="Amount" type="xs:decimal" />
+      <xs:element minOccurs="0" name="CoinsSentToDestination" type="xs:boolean" />
       <xs:element minOccurs="0" name="DonePercent" type="xs:double" />
       <xs:element minOccurs="0" name="EstimatedFinishDate" type="xs:dateTime" />
       <xs:element minOccurs="0" name="ExchangeTaskId" type="xs:int" />
@@ -791,9 +792,10 @@
       <xs:element minOccurs="0" name="NeedWalletTransfer" type="xs:boolean" />
       <xs:element minOccurs="0" name="Output" nillable="true" type="tns:AssetOutput" />
       <xs:element minOccurs="0" name="ReserveExists" type="xs:boolean" />
+      <xs:element minOccurs="0" name="SecondExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
       <xs:element minOccurs="0" name="SendAnonymously" type="xs:boolean" />
       <xs:element minOccurs="0" name="TaskDestination" type="tns:TaskDestination" />
-      <xs:element minOccurs="0" name="WithdrawToBank" type="xs:boolean" />
+      <xs:element minOccurs="0" name="UseSecondExchange" type="xs:boolean" />
       <xs:element minOccurs="0" name="WithdrawToBankExchangeInfo" nillable="true" type="tns:WithdrawToBankInfo" />
     </xs:sequence>
   </xs:complexType>

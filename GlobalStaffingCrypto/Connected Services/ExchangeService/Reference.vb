@@ -1557,6 +1557,9 @@ Namespace ExchangeService
         Private ReservesAddressField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private SecondExchangeInfoField As ExchangeService.ExchangeAccountAuth
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private SendAnonymouslyField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -1566,13 +1569,13 @@ Namespace ExchangeService
         Private UrgencyField As ExchangeService.ExchangeUrgency
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private UseSecondExchangeField As Boolean
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private WalletFundsSourceField As ExchangeService.WalletAccount
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private WithdrawDelayField As System.TimeSpan
-        
-        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private WithdrawToBankField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private WithdrawToBankExchangeInfoField As ExchangeService.WithdrawToBankInfo
@@ -1705,6 +1708,19 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property SecondExchangeInfo() As ExchangeService.ExchangeAccountAuth
+            Get
+                Return Me.SecondExchangeInfoField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.SecondExchangeInfoField, value) <> true) Then
+                    Me.SecondExchangeInfoField = value
+                    Me.RaisePropertyChanged("SecondExchangeInfo")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property SendAnonymously() As Boolean
             Get
                 Return Me.SendAnonymouslyField
@@ -1744,6 +1760,19 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property UseSecondExchange() As Boolean
+            Get
+                Return Me.UseSecondExchangeField
+            End Get
+            Set
+                If (Me.UseSecondExchangeField.Equals(value) <> true) Then
+                    Me.UseSecondExchangeField = value
+                    Me.RaisePropertyChanged("UseSecondExchange")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property WalletFundsSource() As ExchangeService.WalletAccount
             Get
                 Return Me.WalletFundsSourceField
@@ -1765,19 +1794,6 @@ Namespace ExchangeService
                 If (Me.WithdrawDelayField.Equals(value) <> true) Then
                     Me.WithdrawDelayField = value
                     Me.RaisePropertyChanged("WithdrawDelay")
-                End If
-            End Set
-        End Property
-        
-        <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property WithdrawToBank() As Boolean
-            Get
-                Return Me.WithdrawToBankField
-            End Get
-            Set
-                If (Me.WithdrawToBankField.Equals(value) <> true) Then
-                    Me.WithdrawToBankField = value
-                    Me.RaisePropertyChanged("WithdrawToBank")
                 End If
             End Set
         End Property
@@ -2057,9 +2073,6 @@ Namespace ExchangeService
         Private BankAccountIdField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private ExchangeInfoField As ExchangeService.ExchangeAccountAuth
-        
-        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private SendWyreBankPaymentMethodField As ExchangeService.BankPaymentMethodInfo
         
         <Global.System.ComponentModel.BrowsableAttribute(false)>  _
@@ -2081,19 +2094,6 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.BankAccountIdField, value) <> true) Then
                     Me.BankAccountIdField = value
                     Me.RaisePropertyChanged("BankAccountId")
-                End If
-            End Set
-        End Property
-        
-        <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property ExchangeInfo() As ExchangeService.ExchangeAccountAuth
-            Get
-                Return Me.ExchangeInfoField
-            End Get
-            Set
-                If (Object.ReferenceEquals(Me.ExchangeInfoField, value) <> true) Then
-                    Me.ExchangeInfoField = value
-                    Me.RaisePropertyChanged("ExchangeInfo")
                 End If
             End Set
         End Property
@@ -2289,6 +2289,9 @@ Namespace ExchangeService
         Private AmountField As Decimal
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private CoinsSentToDestinationField As Boolean
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private DonePercentField As Double
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -2358,6 +2361,19 @@ Namespace ExchangeService
                 If (Me.AmountField.Equals(value) <> true) Then
                     Me.AmountField = value
                     Me.RaisePropertyChanged("Amount")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property CoinsSentToDestination() As Boolean
+            Get
+                Return Me.CoinsSentToDestinationField
+            End Get
+            Set
+                If (Me.CoinsSentToDestinationField.Equals(value) <> true) Then
+                    Me.CoinsSentToDestinationField = value
+                    Me.RaisePropertyChanged("CoinsSentToDestination")
                 End If
             End Set
         End Property
@@ -4514,13 +4530,16 @@ Namespace ExchangeService
         Private ReserveExistsField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private SecondExchangeInfoField As ExchangeService.ExchangeAccountAuth
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private SendAnonymouslyField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private TaskDestinationField As ExchangeService.TaskDestination
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
-        Private WithdrawToBankField As Boolean
+        Private UseSecondExchangeField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private WithdrawToBankExchangeInfoField As ExchangeService.WithdrawToBankInfo
@@ -4640,6 +4659,19 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property SecondExchangeInfo() As ExchangeService.ExchangeAccountAuth
+            Get
+                Return Me.SecondExchangeInfoField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.SecondExchangeInfoField, value) <> true) Then
+                    Me.SecondExchangeInfoField = value
+                    Me.RaisePropertyChanged("SecondExchangeInfo")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
         Public Property SendAnonymously() As Boolean
             Get
                 Return Me.SendAnonymouslyField
@@ -4666,14 +4698,14 @@ Namespace ExchangeService
         End Property
         
         <System.Runtime.Serialization.DataMemberAttribute()>  _
-        Public Property WithdrawToBank() As Boolean
+        Public Property UseSecondExchange() As Boolean
             Get
-                Return Me.WithdrawToBankField
+                Return Me.UseSecondExchangeField
             End Get
             Set
-                If (Me.WithdrawToBankField.Equals(value) <> true) Then
-                    Me.WithdrawToBankField = value
-                    Me.RaisePropertyChanged("WithdrawToBank")
+                If (Me.UseSecondExchangeField.Equals(value) <> true) Then
+                    Me.UseSecondExchangeField = value
+                    Me.RaisePropertyChanged("UseSecondExchange")
                 End If
             End Set
         End Property
