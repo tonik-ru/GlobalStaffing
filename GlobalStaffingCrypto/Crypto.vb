@@ -226,6 +226,7 @@ Public Class Crypto
         ret.outTxID = status.WalletTxId
         ret.Fees = status.Fees
         ret.PurchasedGiftCard = status.PurchasedGiftCard
+        ret.SentToDestination = status.CoinsSentToDestination
 
         If status.Withdrawals?.Count > 0 Then
             ret.Withdrawals = New List(Of ExchangeTaskResult.WithdrawalInfo)

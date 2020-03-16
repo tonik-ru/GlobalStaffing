@@ -64,7 +64,18 @@ Public Class PendingTransactionHandler
             Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
             Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
 
-            Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", eTransactionStatus.Step7)}).ConfigureAwait(False)
+            Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", eTransactionStatus.SentToDestination)}).ConfigureAwait(False)
+            If DT.Rows.Count > 0 Then
+                For Each R As DataRow In DT.Rows
+                    currentTransaction = New Transaction(CN, R)
+                    If currentTransaction.type <> eTransactionType.Refund Then
+                        Await ProcessStep8(currentTransaction).ConfigureAwait(False)
+                    End If
+                Next
+                currentTransaction = Nothing
+            End If
+
+            DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", eTransactionStatus.Step7)}).ConfigureAwait(False)
             If DT.Rows.Count > 0 Then
                 For Each R As DataRow In DT.Rows
                     currentTransaction = New Transaction(CN, R)
@@ -1959,7 +1970,84 @@ Public Class PendingTransactionHandler
     End Function
 
     Private Async Function ProcessStep7(T As Transaction) As Task
-        'waiting for results from exhchange
+        'waiting for sending coins to destination
+        If T.confirmDate.AddMinutes(1) < Now Then
+            Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
+
+            Dim result As ExchangeTaskResult
+            If T.exchangeTicketID = -2 Then 'must be cancelled due to validation error during submit
+                result = New ExchangeTaskResult With {.State = ExchangeTaskState.Cancelled}
+            Else
+                result = Await Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
+            End If
+            Dim newConfirmStatus = eTransactionStatus.Step7
+            Dim pList As New List(Of SqlParameter)
+            Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
+            If result.Status = ExchangeTaskStatus.StatusInProgress Then
+                If result.ResumeWaitFor = 1 AndAlso T.exchangePauseReason <> 1 AndAlso String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
+                    pList.Add(New SqlParameter("@exchangePauseReason", result.ResumeWaitFor))
+                ElseIf result.ResumeWaitFor = 1 AndAlso T.exchangePauseReason = 1 AndAlso Not String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
+                    Await GlobalStaffingCrypto.Crypto.ResumeExchange(T.exchangeTicketID, T.WithdrawInvoiceID).ConfigureAwait(False)
+                ElseIf result.ResumeWaitFor = 0 AndAlso T.exchangePauseReason = 1 AndAlso Not String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
+                    pList.Add(New SqlParameter("@exchangePauseReason", 0))
+                End If
+            End If
+            If P.useIntermediate AndAlso T.toCoinCode.ToLower <> "btc" Then
+                Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
+
+                If info.ip Is Nothing OrElse result.Status = ExchangeTaskStatus.StatusCancelled Then
+                    ' this state by Anton means exchange service did not get any coins from source and real refund required if we are using intermediate wallet
+                    newConfirmStatus = eTransactionStatus.Cancelled
+                    If info.ip IsNot Nothing Then
+                        'check if anton didn't really take coins
+                        If String.IsNullOrEmpty(result.txID()) AndAlso result.Transactions IsNot Nothing AndAlso result.Transactions.FirstOrDefault(Function(x) x.FromAddress.ToLower = info.ip.entryWallet.ToLower AndAlso String.IsNullOrEmpty(x.TxId) = False) Is Nothing Then
+                            Await Refund(T, coin, info.ip)
+                        End If
+                    End If
+                Else
+                    If result.SentToDestination AndAlso Not String.IsNullOrEmpty(result.txID) Then
+                        newConfirmStatus = eTransactionStatus.SentToDestination
+                    End If
+                End If
+            Else
+                If result.Status = ExchangeTaskStatus.StatusCancelled Then
+                    ' this state by Anton means exchange service did not get any coins from source and real refund required if we are using intermediate wallet
+                    newConfirmStatus = eTransactionStatus.Cancelled
+                    ' check if Anton really didn't get coins
+                    If String.IsNullOrEmpty(result.txID) Then
+
+                        ' write refund transaction with confirmStatus=2
+                        Await FakeRefund(T).ConfigureAwait(False)
+                    End If
+                ElseIf result.SentToDestination AndAlso Not String.IsNullOrEmpty(result.txID) Then
+                    newConfirmStatus = eTransactionStatus.SentToDestination
+                End If
+            End If
+
+
+            pList.Add(New SqlParameter("@id", T.id))
+            pList.Add(New SqlParameter("@customerID", CustomerID))
+            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+            pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
+            pList.Add(New SqlParameter("@confirmDate", Now))
+            pList.Add(New SqlParameter("@exchangeState", result.State))
+
+
+            If T.type = eTransactionType.Transfer AndAlso newConfirmStatus = eTransactionStatus.SentToDestination Then
+                Dim toWallet = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.toAddress.ToLower AndAlso x.typeID = GlobalStaffing.eAccountType.InterestWalet)
+                If toWallet IsNot Nothing Then
+                    Await InsertInvestTransaction(T, toWallet, eInvestTransactionType.Deposit).ConfigureAwait(False) ' deposit
+                End If
+            End If
+
+            Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+
+        End If
+
+    End Function
+
+    Private Async Function ProcessStep8(T As Transaction) As Task
+        'waiting for results from exchange
 
         If T.confirmDate.AddMinutes(1) < Now Then
             Dim errText As String = Nothing
@@ -1972,7 +2060,7 @@ Public Class PendingTransactionHandler
             Else
                 result = Await Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
             End If
-            Dim newConfirmStatus = eTransactionStatus.Step7
+            Dim newConfirmStatus = eTransactionStatus.SentToDestination
             Dim pList As New List(Of SqlParameter)
             Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
             If result.Status = ExchangeTaskStatus.StatusInProgress Then

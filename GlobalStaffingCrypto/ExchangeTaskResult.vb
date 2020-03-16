@@ -47,6 +47,7 @@
     Public Property Transactions As List(Of TransactionInfo)
     Public Property Fees As ExchangeService.Fee()
     Public Property PurchasedGiftCard As String
+    Public Property SentToDestination As Boolean
 
     Public Class WithdrawalInfo
         Public Property AddressTag As String

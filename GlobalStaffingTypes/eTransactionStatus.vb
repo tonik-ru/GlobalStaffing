@@ -7,4 +7,5 @@
     ProcessingInt
     Step6
     Step7
+    SentToDestination
 End Enum
