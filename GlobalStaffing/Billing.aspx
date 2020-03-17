@@ -1,54 +1,6 @@
 ﻿<%@ Page Title="Billing" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Billing.aspx.vb" Inherits="GlobalStaffing.Billing" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-    <script>
-        function prepareReplenishSettings(el) {
-            loading ? loading.classList.add("visible") : void 0;
-            var content = "";
 
-            postAjax('/api/Site/billingEditFeeReplenish', {}, function (data) {
-                loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget h'> <a href='javascript:void(0)' onclick='saveReplenishSettings();' class='btn btn-primary'>Replenish</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
-                overlayBox.setup({
-                    content: content,
-                    width: 550,
-                    customclass: "transferFunds card text-center",
-                    mobileSleek: true,
-                    padding:"0px",
-                    modal: true,
-                    onOpen: function () {
-                        //qTipLoad();
-                    },
-                    onClose: function () {
-                
-                    }
-                });
-            }, function (data) {
-                loading ? loading.classList.remove("visible") : void 0;
-                ajaxErrorMulti(data, true);
-            });
-        }
-        function saveReplenishSettings() {
-            loading ? loading.classList.add("visible") : void 0;
-            head.ready(["jquery"], function () {
-                $.ajax({
-                    type: "POST",
-                    url: "/api/Site/billingSaveFeeReplenish",
-                    data: $(document.forms['frmEdit']).serialize(),
-                    success: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        //window.location.reload();
-                        //qTipLoad();
-                        popIt("message", "success", 550, "Transaction was submitted successfully", "Account will be funded shortly.");
-                    },
-                    error: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        ajaxErrorMulti(data, true);
-                    }
-                });
-            });
-        }
-
-    </script>
     <div class="page_top_wTabs">
         <div class="container">
             <div class="content_title wMod">
@@ -81,7 +33,7 @@
                                         <label class="form-check-label t-6" for="inlineFormInput">Auto Replenish</label>
                                     </div>
                                     <div class="col-auto">
-                                        <asp:DropDownList ID="cboAutoReplenish" ClientIDMode="Static" runat="server" CssClass="form-control">
+                                        <asp:DropDownList ID="cboAutoReplenish" ClientIDMode="Static" runat="server" CssClass="form-control" onchange="autoRepl()">
                                             <asp:ListItem Value="0">Off</asp:ListItem>
                                         </asp:DropDownList>
                                     </div>
@@ -112,4 +64,68 @@
             </div>
         </div>
     </div>
+
+        <script>
+            function prepareReplenishSettings(el) {
+                loading ? loading.classList.add("visible") : void 0;
+                var content = "";
+
+                postAjax('/api/Site/billingEditFeeReplenish', {}, function (data) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    content = "<div class='editModuleBody widget ns'>" + data + "</div><div class='editModuleFooter widget h'> <a href='javascript:void(0)' onclick='saveReplenishSettings();' class='btn btn-primary'>Replenish</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                    overlayBox.setup({
+                        content: content,
+                        width: 550,
+                        customclass: "transferFunds card text-center",
+                        mobileSleek: true,
+                        padding: "0px",
+                        modal: true,
+                        onOpen: function () {
+                            //qTipLoad();
+                        },
+                        onClose: function () {
+
+                        }
+                    });
+                }, function (data) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    ajaxErrorMulti(data, true);
+                });
+            }
+            function saveReplenishSettings() {
+                loading ? loading.classList.add("visible") : void 0;
+                head.ready(["jquery"], function () {
+                    $.ajax({
+                        type: "POST",
+                        url: "/api/Site/billingSaveFeeReplenish",
+                        data: $(document.forms['frmEdit']).serialize(),
+                        success: function (data) {
+                            loading ? loading.classList.remove("visible") : void 0;
+                            //window.location.reload();
+                            //qTipLoad();
+                            popIt("message", "success", 550, "Transaction was submitted successfully", "Account will be funded shortly.");
+                        },
+                        error: function (data) {
+                            loading ? loading.classList.remove("visible") : void 0;
+                            ajaxErrorMulti(data, true);
+                        }
+                    });
+                });
+            }
+
+            function autoRepl() {
+                let autoReplAm = document.getElementById("cboAutoReplenish").value;
+                let sucT = "Auto Replenish Enabled";
+                let sucM = "Auto Replenish has been enabled successfully.";
+                if (autoReplAm == 0) {
+                    sucT = "Auto Replenish Disabled";
+                    sucM = "Auto Replenish has been disabled and will no longer transfer funds into fee account.";
+                }
+                executePost({
+                    send: [{ action: "billingSaveFeeReplenishAmount", feeReplenishAmount: autoReplAm }],
+                    success: [{ "popIt": "message, success, 450," + sucT +"," + sucM}]
+                });
+            }
+
+    </script>
 </asp:Content>
