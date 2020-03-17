@@ -225,7 +225,7 @@ svg.text-warning { fill: #ffc107 !important; }
 
 .muted { color: #767c8c; }
 .muted > a { color: #767c8c; }
-span.smaller {font-size:12px;}
+span.smaller, p.smaller { font-size: 12px; }
 span.smaller > a { font-size: 12px; }
 td > span.muted.smaller { display: inline-block; background: #efefef; color: #525252; padding: 0.25em 0.4em; font-size: 80%; font-weight: 600; line-height: 1; text-align: center; white-space: nowrap; vertical-align: baseline; border-radius: 0.25rem; }
 
@@ -970,7 +970,7 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 /* SWITCH TABS */
 .switch_tab_box { display: none; }
 .switch_tab_box.active { display: block; }
-.switch_tabs { display: block; margin-bottom: 0; }
+.switch_tabs { display: block; margin-bottom: 0; white-space:nowrap; overflow:visible; }
 .switch_tabs > a { display: inline-block; padding: 15px 22px; cursor: pointer; letter-spacing:0.5px; font-size: 16px; line-height: 16px; color: #13171E; border-bottom: 4px solid transparent; text-decoration: none !important; }
 .switch_tabs > a[disabled] { opacity: 0.5; pointer-events: none; }
 .switch_tabs > a:hover, .switch_tabs > a.active, .OverlayBox .switch_tabs > a:hover, .OverlayBox .switch_tabs > a.active { border-color: #214ee2; font-weight: 600; color: #214ee2 !important; }

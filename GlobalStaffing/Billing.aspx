@@ -41,9 +41,9 @@
                                 
                             </div>
 
-                            <p>In order not to delay settlement of transactions, system needs to have available funds in Fee Account. Otherwise your transaction will take longer to complete.</p>
+                            <p class="smaller">In order not to delay settlement of transactions, system needs to have available funds in Fee Account. Otherwise your transaction will take longer to complete.</p>
 
-                            <a href='#' onclick='prepareReplenishSettings(this)' class='btn btn-primary round'>Fund Manually</a>
+                            <a href='#' onclick='prepareReplenishSettings(this)' class='btn btn-primary btn-sm round'>Fund Manually</a>
                         </div>
                         <div class="col col-12 col-sm-12 col-md-12 col-lg-8">
                             <div Class="form_regular w100 maxw100 borderRadius shadow-normal mb-0">
