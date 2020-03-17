@@ -23,9 +23,21 @@
                 <div id="sw_ab" class="switch_tab_box active">
                     <div class="row billing_wrp">
                         <div class="col col-12 col-sm-12 col-md-12 col-lg-4">
-                            <div Class="form_regular mb-0 w100 maxw100 borderRadius shadow-normal p-r bbl0 bbr0" style="z-index:2;">
-                                <span class="h2 t-6 db mb-0 text-center"><asp:Label ID="lblCurrentBalance" runat="server"></asp:Label></span>
-                                <span class="db text-center">Current Fee Account Balance</span>
+                            <div Class="form_regular mb-0 w100 maxw100 borderRadius shadow-normal p-r bbl0 bbr0 pt-4 pb-4" style="z-index:2; padding-left:0; padding-right:0;">
+                                <span class="h2 t-6 db mb-0 text-center"><asp:Label ID="Label1" runat="server">$500.00</asp:Label></span>
+                                <span class="db text-center">Fee Account Balance</span>
+                                <span class="h2 t-6 db mb-0 text-center d-none"><asp:Label ID="lblCurrentBalance" runat="server"></asp:Label></span>
+                                <hr>
+                                <table class="dt AlignCenter text-left">
+                                    <tr>
+                                        <td>Available:&nbsp;&nbsp;</td>
+                                        <td class="text-right"><b>$100.00</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Pending:&nbsp;&nbsp;</td>
+                                        <td class="text-right"><b>$400.00</b></td>
+                                    </tr>
+                                </table>
                             </div>
                             <div Class="form_regular mt-0 w100 maxw100 borderRadius shadow-normal btl0 btr0 pt-3 pb-3 mb-4" style="background:#F9FAFC;">
                                 <div class="form-row align-items-center justify-content-center">
