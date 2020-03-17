@@ -53,7 +53,7 @@
                                 <asp:PlaceHolder ID="phTransactions" runat="server"></asp:PlaceHolder>   
                             </div>
 
-                            <h5 class="mb-3">Fees Information</h5>
+                            <h5 class="mb-3">Fee Information</h5>
                             <div class="grid_regular borderRadius shadow-normal maxw70 mmaxw100">
                                 <asp:PlaceHolder ID="phFees" runat="server"></asp:PlaceHolder>   
                             </div>
