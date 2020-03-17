@@ -1149,7 +1149,7 @@ function enterTotalAmount(x) {
                     $.ajax({
                         type: "POST",
                         url: "/api/Site/transferTransferETA",
-                        data: "txtAmount=" + x.value + "&cboCurrency=" + coin + "&hProfileID=" + profile,
+                        data: "txtAmount=" + x.value + "&hProfileID=" + profile,
                         success: function (data) {
                             let comp = data.eta;
                             c.innerHTML = comp;

@@ -1180,6 +1180,7 @@ Public Class PendingTransactionHandler
                 Dim isSkipReserve As Boolean = (P.Type = eDestinationProfileType.BitPay OrElse T.toAddress.StartsWith("card:") OrElse T.toAddress.StartsWith("DebitCard:")) AndAlso String.Compare(T.fromCoinCode, T.toCoinCode, True) = 0 AndAlso Not P.useIntermediate
 
                 If Not isSkipReserve AndAlso (P.useIntermediate OrElse T.type = eTransactionType.Transfer OrElse withdrawToBank OrElse T.toCoinCode.ToLower = "btc") Then
+                    'input reserve
                     Dim balance = CDec(Await Crypto.GetBalanceAsync(info.ip.entryWallet, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
                     Dim balanceFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, balance).ConfigureAwait(False)
                     Dim fromW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.fromAddress)
@@ -1247,7 +1248,7 @@ Public Class PendingTransactionHandler
                         Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False) 'TODO найти или создать новый резервный кошелек и послать туда весь остаток валюты
                     End If
                 ElseIf Not isSkipReserve Then
-                    'TODO prepare output reserve wallet and send there the reserves
+                    'output reserve
                     Dim outputAmount As Decimal = T.toAmount
                     If T.inv IsNot Nothing Then outputAmount = T.inv.TotalNoFees()
                     Dim fromW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.fromAddress)
@@ -1842,7 +1843,7 @@ Public Class PendingTransactionHandler
                     exchangeID = P.withdrawExchangeID
                     useSecondExchange = False
                 End If
-                If P.Type = eDestinationProfileType.BitPay AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower Then
+                If P.useIntermediate = False AndAlso P.Type = eDestinationProfileType.BitPay AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower Then
                     exchangeID = eExchangeType.None
                 End If
                 Dim interWallets As List(Of GlobalStaffingCrypto.WalletAccount) = Nothing
@@ -1895,8 +1896,6 @@ Public Class PendingTransactionHandler
                 If withdrawExchangeID = ExchangeService.Exchange.SendWyreExternal Then
                     accountID = Nothing
                 End If
-                Dim withdrawAccountToUse As ExchangeService.ExchangeAccountUseType = ExchangeService.ExchangeAccountUseType.UseCarousel
-                If interWallets?.Count > 0 Then withdrawAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified
 
                 Dim ExchangeInfo1 As ExchangeService.ExchangeAccountAuth = Nothing
                 Dim ExchangeInfo2 As ExchangeService.ExchangeAccountAuth = Nothing
@@ -1904,7 +1903,7 @@ Public Class PendingTransactionHandler
 
                 If withdrawExchangeID > ExchangeService.Exchange.None Then
                     withdrawToBank = True
-                    If P.withdrawApiKey Then
+                    If Not String.IsNullOrEmpty(P.withdrawApiKey) Then
 
                         ExchangeInfo2 = New ExchangeService.ExchangeAccountAuth With {
                             .Credentials = New ExchangeService.ExchangeApi With {
@@ -1912,7 +1911,7 @@ Public Class PendingTransactionHandler
                                 .ApiSecret = P.withdrawSecretKey
                             },
                             .Exchange = withdrawExchangeID,
-                            .ExchangeAccountToUse = withdrawAccountToUse,
+                            .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
                             .Proxy = If(String.IsNullOrEmpty(P.withdrawProxy), Nothing, New ExchangeService.ProxyAccount With {.RawData = P.withdrawProxy})
                         }
                     End If
@@ -1956,6 +1955,13 @@ Public Class PendingTransactionHandler
                         ExchangeInfo1, "T" + T.id.ToString(), P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
                         T.transactionSpeed + 1, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet).ConfigureAwait(False)
                 pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
+
+                If T.toAmountFixed = False Then
+                    Dim fiat As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, outputAmount).ConfigureAwait(False)
+                    pList.Add(New SqlParameter("@toAmount", outputAmount))
+                    pList.Add(New SqlParameter("@toAmountFiat", fiat))
+                End If
+
                 newConfirmStatus = eTransactionStatus.Step7
             End If
         End If
@@ -2098,14 +2104,17 @@ Public Class PendingTransactionHandler
                         End If
                         pList.Add(New SqlParameter("@txID", result.txID))  'exchange txIDs
 
-                        pList.Add(New SqlParameter("@toAmount", result.ExchangeAmount))
+                        If result.ExchangeAmount > 0 Then
+                            T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, result.ExchangeAmount).ConfigureAwait(False)
+                            pList.Add(New SqlParameter("@toAmount", result.ExchangeAmount))
+                            pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
+                        End If
                         pList.Add(New SqlParameter("@withdrawAmount", result.SentAmount))
                         pList.Add(New SqlParameter("@withdrawCurrency", result.WithdrawCurrency))
-                        T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, result.ExchangeAmount).ConfigureAwait(False)
-                        pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                         Dim isDebitCard As Boolean = T.toAddress.StartsWith("DebitCard:") OrElse T.toAddress.StartsWith("card:")
-                        Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, P.useIntermediate, isDebitCard)
-                        Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.toAmountFiat, P.useIntermediate, isDebitCard)
+                        Dim reserveFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.additionalReserve).ConfigureAwait(False)
+                        Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.useIntermediate, isDebitCard)
+                        Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.useIntermediate, isDebitCard)
                         Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, 2, Nothing, T.exchangeTicketID).ConfigureAwait(False)
                         'If result.Fees IsNot Nothing Then
                         '    For Each F In result.Fees
@@ -2130,17 +2139,20 @@ Public Class PendingTransactionHandler
                     End If
                 ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
                     newConfirmStatus = eTransactionStatus.Complete
-                    pList.Add(New SqlParameter("@toAmount", result.ExchangeAmount))
-                    T.toAmount = result.ExchangeAmount
+                    If result.ExchangeAmount > 0 Then
+                        T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, result.ExchangeAmount).ConfigureAwait(False)
+                        pList.Add(New SqlParameter("@toAmount", result.ExchangeAmount))
+                        pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
+                    End If
+
                     pList.Add(New SqlParameter("@withdrawAmount", result.SentAmount))
                     pList.Add(New SqlParameter("@withdrawCurrency", result.WithdrawCurrency))
-                    T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, result.ExchangeAmount).ConfigureAwait(False)
-                    pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
                     pList.Add(New SqlParameter("@txID", result.txID))
 
                     Dim isDebitCard As Boolean = T.toAddress.StartsWith("DebitCard:") OrElse T.toAddress.StartsWith("card:")
-                    Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, P.useIntermediate, isDebitCard)
-                    Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.toAmountFiat, P.useIntermediate, isDebitCard)
+                    Dim reserveFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.additionalReserve).ConfigureAwait(False)
+                    Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.useIntermediate, isDebitCard)
+                    Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.useIntermediate, isDebitCard)
                     Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, 2, Nothing, T.exchangeTicketID).ConfigureAwait(False)
 
                     resetCache = True
@@ -2184,7 +2196,9 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
             pList.Add(New SqlParameter("@confirmDate", Now))
             pList.Add(New SqlParameter("@exchangeState", result.State))
-            If Not String.IsNullOrEmpty(result.WithdrawData) Then
+            If Not String.IsNullOrEmpty(result.PurchasedGiftCard) Then
+                pList.Add(New SqlParameter("@exchangeData", result.PurchasedGiftCard))
+            ElseIf Not String.IsNullOrEmpty(result.WithdrawData) Then
                 pList.Add(New SqlParameter("@exchangeData", result.WithdrawData))
             End If
             If Not String.IsNullOrEmpty(result.outTxID) Then
@@ -2194,13 +2208,6 @@ Public Class PendingTransactionHandler
                 pList.Add(New SqlParameter("@lastError", errText))
             End If
 
-
-            If T.type = eTransactionType.Transfer AndAlso T.confirmStatus <> eTransactionStatus.Complete AndAlso newConfirmStatus = eTransactionStatus.Complete Then
-                Dim toWallet = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.toAddress.ToLower AndAlso x.typeID = GlobalStaffing.eAccountType.InterestWalet)
-                If toWallet IsNot Nothing Then
-                    Await InsertInvestTransaction(T, toWallet, eInvestTransactionType.Deposit).ConfigureAwait(False) ' deposit
-                End If
-            End If
 
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
 

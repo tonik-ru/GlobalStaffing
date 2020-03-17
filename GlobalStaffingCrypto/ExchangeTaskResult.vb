@@ -4,7 +4,7 @@
     Public Property PercentDone As Double
     Public ReadOnly Property txID As String
         Get
-            Dim ret = Withdrawals?.FirstOrDefault()?.TxId
+            Dim ret = Withdrawals?.LastOrDefault()?.TxId
             If String.IsNullOrEmpty(ret) Then
                 ret = outTxID
             End If
@@ -16,7 +16,7 @@
     Public Property SentAmount As Decimal
     Public ReadOnly Property ExchangeAmount As Decimal
         Get
-            Dim ret = Withdrawals?.Sum(Function(x) x.Amount)
+            Dim ret = Withdrawals?.LastOrDefault?.Amount
             If ret Is Nothing OrElse Not ret.HasValue Then Return 0
             Return ret
         End Get
@@ -26,17 +26,17 @@
     Public Property ProcessedAmount As Decimal
     Public ReadOnly Property WithdrawDate As Date?
         Get
-            Return Withdrawals?.FirstOrDefault()?.Date
+            Return Withdrawals?.LastOrDefault()?.Date
         End Get
     End Property
     Public ReadOnly Property WithdrawCurrency As String
         Get
-            Return Withdrawals?.FirstOrDefault()?.CurrencyCode
+            Return Withdrawals?.LastOrDefault()?.CurrencyCode
         End Get
     End Property
     Public ReadOnly Property WithdrawData As String
         Get
-            Return Withdrawals?.FirstOrDefault()?.Data
+            Return Withdrawals?.LastOrDefault()?.Data
         End Get
     End Property
     Public Property Status As ExchangeTaskStatus

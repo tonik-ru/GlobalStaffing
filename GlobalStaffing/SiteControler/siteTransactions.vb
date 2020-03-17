@@ -199,7 +199,8 @@ Public Class siteTransactions
                         ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 _
                                     OrElse Common.ConvertInteger(R("confirmStatus")) = 5 _
                                      OrElse Common.ConvertInteger(R("confirmStatus")) = 6 _
-                                      OrElse Common.ConvertInteger(R("confirmStatus")) = 7) AndAlso R("exchangeState").ToString <> "" Then 'processing
+                                      OrElse Common.ConvertInteger(R("confirmStatus")) = 7 _
+                                      OrElse Common.ConvertInteger(R("confirmStatus")) = 8) AndAlso R("exchangeState").ToString <> "" Then 'processing
                             status = SessionBasket.ProcessingState(Val(R("exchangeState").ToString))
                         Else
                             status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value
@@ -232,7 +233,7 @@ Public Class siteTransactions
 
                         If inputNeeded = False AndAlso Val(R("timeToComplete").ToString) > 0 Then
                             Select Case Common.ConvertInteger(R("confirmStatus"))
-                                Case 2, 3  'cancelled complete
+                                Case 2, 3, 8  'cancelled complete
                                 Case Else
                                     If Val(R("exchangeState").ToString) = GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated Then
                                         Dim span As New TimeSpan(Now.Ticks)
