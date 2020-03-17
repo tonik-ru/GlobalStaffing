@@ -31,7 +31,7 @@
                                 <table class="dt AlignCenter text-left">
                                     <tr>
                                         <td>Available:&nbsp;&nbsp;</td>
-                                        <td class="text-right"><b><asp:Label ID="lblAvailBalance" runat="server"></asp:Label></b></td>
+                                        <td class="text-right"><b><asp:Label ID="lblAvailBalance" runat="server"></asp:Label></b><span data-tooltip='Estimated fee may fluctuate and is based on current market conditions.'><svg class='icon-help-circled svg-16 muted  p-r ml-1 db'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></span></td>
                                     </tr>
                                     <tr>
                                         <td>Pending:&nbsp;&nbsp;</td>
