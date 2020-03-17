@@ -212,7 +212,7 @@ Public Class PendingTransactionHandler
             T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
         End If
         If amount <= 0 Then Return
-        Dim amountFiat As Decimal = If(T.fromAddress = IncomingAddress, T.fromAmountFiat, 0)
+        Dim amountFiat As Decimal = 0 '  amount is already part of waitingTransactions sum '' If(T.fromAddress = IncomingAddress, T.fromAmountFiat, 0)
         Dim cf = SessionBasket.CheckFeeFunds(Customer, T.estimateFee, amountFiat)
         Select Case cf("result")
             Case "fail"

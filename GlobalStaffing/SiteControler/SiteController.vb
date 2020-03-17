@@ -64,6 +64,10 @@ Public Class SiteController
         Return SafeFunction(Function() siteBilling.SaveFeeReplenish(Request))
     End Function
 
+    <HttpPost> <ActionName("billingSaveFeeReplenishAmount")>
+    Public Function billingSaveFeeReplenishAmount() As HttpResponseMessage
+        Return SafeFunction(Function() siteBilling.SaveFeeReplenishAmount(Request))
+    End Function
 #End Region
 
 #Region "Wallets"

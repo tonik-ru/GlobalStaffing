@@ -2420,11 +2420,11 @@ Public Class SessionBasket
                 output = Math.Floor(fiatGrossAmount * Customer.ExchangeFee) / 100
             End If
             If SendAnonymously AndAlso Customer.feeAnonymous > 0 Then
-                output += Customer.TotalFee(Customer.eFee.Anonymous, spent, fiatGrossAmount)
+                output = Customer.TotalFee(Customer.eFee.Anonymous, spent, fiatGrossAmount)
             ElseIf CardFill Then
-                output += Customer.TotalFee(Customer.eFee.Card, spent, fiatGrossAmount)
+                output = Customer.TotalFee(Customer.eFee.Card, spent, fiatGrossAmount)
             Else
-                output += Customer.TotalFee(Customer.eFee.Exchange, spent, fiatGrossAmount)
+                output = Customer.TotalFee(Customer.eFee.Exchange, spent, fiatGrossAmount)
             End If
 
             Return output + tempFees - spent
