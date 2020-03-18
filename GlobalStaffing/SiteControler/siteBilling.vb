@@ -14,21 +14,12 @@ Public Class siteBilling
             html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
         End If
 
-        Dim balance As Decimal = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Value
-        Dim formattedBalance As String
-        If balance >= 0 Then
-            formattedBalance = FormatCurrency(balance)
-        Else
-            formattedBalance = "<span style='color:red'> -" & FormatCurrency(Math.Abs(balance)) & "</span>"
-        End If
-
-        '<span>Current Balance: " & formattedBalance & "</span>
         html.Append("<h2 Class='mSleek_title'>Manual Fee Replenishment</h2>
             <span class='db mb-3'>Available Replenish Packages:</span>
             <div class='manReplOptions modRadioCards'>
-                <input type='radio' id='chkFund1' name='chkFund' value='100'/> <label for='chkFund1'><span class='db'>$100</span><span class='db manReplDscnt'>$5 free</span></label>
-                <input type='radio' id='chkFund2' name='chkFund' value='500'/> <label for='chkFund2'><span class='db'>$500</span><span class='db manReplDscnt'>$10 free</span></label>
-                <input type='radio' id='chkFund3' name='chkFund' value='1000'/> <label for='chkFund3'><span class='db'>$1000</span><span class='db manReplDscnt'>$30 free</span></label>
+                <input type='radio' id='chkFund1' name='chkFund' value='100'/> <label for='chkFund1'><span class='db'>$100</span><span class='db manReplDscnt'>&nbsp;</span></label>
+                <input type='radio' id='chkFund2' name='chkFund' value='500'/> <label for='chkFund2'><span class='db'>$500</span><span class='db manReplDscnt'>+ $10 free</span></label>
+                <input type='radio' id='chkFund3' name='chkFund' value='1000'/> <label for='chkFund3'><span class='db'>$1000</span><span class='db manReplDscnt'> + $30 free</span></label>
             </div>
             ")
 

@@ -60,9 +60,9 @@ Public Class Crypto
         Return Nothing
     End Function
 
-    Public Shared Async Function GetTransactionStatusAsync(txID As String, coin As CryptoCoin) As Task(Of Integer)
+    Public Shared Async Function GetTransactionStatusAsync(txID As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = 7) As Task(Of Integer)
         If True Then
-            Return Await Eth.GetTransactionStatusAsync(txID, coin).ConfigureAwait(False)
+            Return Await Eth.GetTransactionStatusAsync(txID, coin, ConfirmationsNeeded).ConfigureAwait(False)
         End If
         Return Nothing
     End Function
@@ -190,10 +190,10 @@ Public Class Crypto
     End Function
 
     Public Shared Async Function WaitReceipt(coin As CryptoCoin, txID As String) As Task(Of Boolean)
-        Dim receipt = Await Eth.GetTransactionStatusAsync(txID, coin).ConfigureAwait(False)
+        Dim receipt = Await Eth.GetTransactionStatusAsync(txID, coin, 2).ConfigureAwait(False)
         While receipt = 4
             Await Task.Delay(2000).ConfigureAwait(False)
-            receipt = Await Eth.GetTransactionStatusAsync(txID, coin).ConfigureAwait(False)
+            receipt = Await Eth.GetTransactionStatusAsync(txID, coin, 2).ConfigureAwait(False)
         End While
         Return (receipt = 2)
     End Function

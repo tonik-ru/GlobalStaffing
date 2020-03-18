@@ -79,7 +79,7 @@ Public Class Eth
         Return result
     End Function
 
-    Friend Shared Async Function GetTransactionStatusAsync(txID As String, coin As CryptoCoin) As Task(Of Integer)
+    Friend Shared Async Function GetTransactionStatusAsync(txID As String, coin As CryptoCoin, ConfirmationsNeeded As Integer) As Task(Of Integer)
         If coin.CoinCode.ToLower = "btc" Then Return 0
         If String.IsNullOrEmpty(txID) Then Return 0
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
@@ -90,7 +90,7 @@ Public Class Eth
         If T.Status.Value.IsZero Then Return 3 ' Cancelled
         Dim txBlockID = T.BlockNumber.Value
         Dim LastBlockID = (Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)).Value
-        If (LastBlockID - txBlockID) > 6 Then Return 2 ' Completed
+        If (LastBlockID - txBlockID) >= ConfirmationsNeeded Then Return 2 ' Completed
         Return 4 ' Processing
     End Function
 

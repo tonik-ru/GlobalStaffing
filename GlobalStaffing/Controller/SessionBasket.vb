@@ -2325,7 +2325,7 @@ Public Class SessionBasket
                         Dim CN As SqlConnection = SessionBasket.CN
                         Using CN
                             Dim DT = DB.ExecuteDT(CN, "spGetAvailableFeeFunds", params.ToArray)
-                            output = New DataItem() With {.Value = Val(DT.Rows(0)("amount").ToString), .ID = "usdc"}
+                            output = New DataItem() With {.Value = Val(DT.Rows(0)("amount").ToString), .Value2 = Val(DT.Rows(0)("pending").ToString), .ID = "usdc"}
                         End Using
 
                         cache.Insert(key, output, New CreatePolicy(3, True), True, False)

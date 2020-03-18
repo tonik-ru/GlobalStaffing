@@ -5,12 +5,20 @@
         Try
 
             If Not Page.IsPostBack Then
-                Dim balance As Decimal = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Value
+                Dim bal As DataItem = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+                Dim balance As Decimal = bal.Value
                 Dim formattedBalance As String
                 If balance >= 0 Then
                     formattedBalance = FormatCurrency(balance)
                 Else
                     formattedBalance = "<span style='color:red'> -" & FormatCurrency(Math.Abs(balance)) & "</span>"
+                End If
+                If Val(bal.Value2) > 0 Then
+                    phBalance.Visible = True
+                    lblAvailBalance.Text = FormatCurrency(balance - Val(bal.Value2))
+                    lblPendingBalance.Text = FormatCurrency(Val(bal.Value2))
+                Else
+                    phBalance.Visible = False
                 End If
 
                 lblCurrentBalance.Text = formattedBalance
@@ -36,7 +44,7 @@
                         <th>Recipient</td>
                         <th>Transaction Amount</td>
                         <th>Fee</td>
-                    ")
+                   ")
                 Dim count As Integer = 0
                 If DT.Rows.Count = 0 Then
                     html.Append("<tr><td colspan=5>No Records found</td></tr>")

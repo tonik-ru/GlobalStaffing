@@ -102,11 +102,7 @@ Public Class PendingTransactionHandler
                 For Each R As DataRow In DT.Rows
                     currentTransaction = New Transaction(CN, R)
                     If currentTransaction.type <> eTransactionType.Refund Then
-                        If reserveID > 0 Then
-                            Await ProcessStep5(currentTransaction).ConfigureAwait(False)
-                        Else
-                            Await ProcessIntermediateStep(currentTransaction).ConfigureAwait(False)
-                        End If
+                        Await ProcessStep5(currentTransaction).ConfigureAwait(False)
                     End If
                 Next
                 currentTransaction = Nothing
@@ -117,11 +113,7 @@ Public Class PendingTransactionHandler
                 For Each R As DataRow In DT.Rows
                     currentTransaction = New Transaction(CN, R)
                     If currentTransaction.type <> eTransactionType.Refund Then
-                        If reserveID > 0 Then
-                            Await ProcessStep4(currentTransaction).ConfigureAwait(False)
-                        Else
-                            Await CheckProcessingStatusTransaction(currentTransaction).ConfigureAwait(False)
-                        End If
+                        Await ProcessStep4(currentTransaction).ConfigureAwait(False)
                     End If
                 Next
                 currentTransaction = Nothing
@@ -134,11 +126,7 @@ Public Class PendingTransactionHandler
 
                 For Each T As Transaction In transactions
                     currentTransaction = T
-                    If reserveID > 0 Then
-                        Await ProcessStep1(T).ConfigureAwait(False)
-                    Else
-                        Await ProcessTransaction(T).ConfigureAwait(False)
-                    End If
+                    Await ProcessStep1(T).ConfigureAwait(False)
                 Next
                 currentTransaction = Nothing
             End If
@@ -165,30 +153,6 @@ Public Class PendingTransactionHandler
                 Logger.Log("PendingTransactionHandler.RunAsync.ExceptionHandler", ex)
             End Try
         End If
-    End Function
-
-    Public Shared Async Function ReplenishGasIfNeeded(replenishment As EthReplenishment, toAddress As String, FiatCode As String, reserve As Numerics.BigInteger, coinCode As String) As Task(Of String)
-        If coinCode.ToLower = "btc" Then Return "N/A"
-        Dim fiatAmount As Decimal = 0
-        If replenishment.LowLimit > 0 Then
-            Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(toAddress, ethcoin).ConfigureAwait(False) - reserve) / CDec(Math.Pow(10, ethcoin.Decimals))
-            fiatAmount = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, ethBalance).ConfigureAwait(False)
-        End If
-        If replenishment.LowLimit <= 0 OrElse fiatAmount < replenishment.LowLimit Then
-            Dim amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, replenishment.AmountFiat).ConfigureAwait(False)
-            Dim replBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(replenishment.FromAddress, ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, ethcoin.Decimals))
-            If replBalance < (amount * 2 + Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, 1).ConfigureAwait(False)) Then
-                'Await Logger.SendEmailNotificationAsync("Insufficient Gas", $"Need to replenish eth for replenishment source {replenishment.FromAddress}")
-                Throw New Exception($"Need to replenish eth for replenishment source {replenishment.FromAddress}")
-            End If
-            Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(replenishment.FromAddress, replenishment.PrivateKey, toAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals)), Nothing).ConfigureAwait(False)
-            If result Is Nothing OrElse result.LastError IsNot Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
-                Throw New Exception("Got error on gas replenishment attempt", result?.LastError)
-            End If
-            Dim receipt = Await GlobalStaffingCrypto.Crypto.WaitReceipt(ethcoin, result.TxID).ConfigureAwait(False)
-            If receipt Then Return result.TxID
-        End If
-        Return Nothing
     End Function
 
     Private Async Function ProcessStep1(T As Transaction) As Task
@@ -227,7 +191,7 @@ Public Class PendingTransactionHandler
             'Replenish source wallet with eth for gas if needed before sending coins
             If fromCoin.isEthBlockchain AndAlso isEthReplenishmentAvailable Then
                 Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", amount, 0)
-                Await ReplenishGasIfNeeded(EthReplenishment, T.fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), fromCoin.CoinCode).ConfigureAwait(False)
+                Await ReplenishmentHandler.ReplenishGasIfNeeded(EthReplenishment, T.fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), fromCoin.CoinCode).ConfigureAwait(False)
             End If
 
             Dim Wfrom = Wallets.FirstOrDefault(Function(x)
@@ -324,331 +288,6 @@ Public Class PendingTransactionHandler
 
     End Function
 
-    Private Async Function ProcessTransaction(T As Transaction) As Task
-        Dim destAddress As String
-        Dim newConfirmStatus As eTransactionStatus
-        Dim outputAmount As Decimal = T.toAmount
-        If T.inv IsNot Nothing Then outputAmount = T.inv.TotalNoFees()
-
-        If String.IsNullOrEmpty(T.txID) AndAlso T.createDate < Now Then
-            If T.type = eTransactionType.Transfer Then 'account transfer
-                Dim fromCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
-                Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.toCoinCode)
-                newConfirmStatus = eTransactionStatus.Processing
-                If fromCoin IsNot Nothing Then
-                    Dim forceTransfer As Boolean = False
-                    Dim pList As New List(Of SqlParameter)
-                    pList.Add(New SqlParameter("@id", T.id))
-                    pList.Add(New SqlParameter("@customerID", CustomerID))
-                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                    Dim Wfrom = Wallets.FirstOrDefault(Function(x)
-                                                           If T.fromAddress.StartsWith("accID:") Then
-                                                               Return x.ID = T.fromAddress.Replace("accID:", "")
-                                                           Else
-                                                               Return x.address.ToLower = T.fromAddress.ToLower
-                                                           End If
-                                                       End Function)
-                    Dim Wto = Wallets.FirstOrDefault(Function(x)
-                                                         If T.toAddress.StartsWith("accID:") Then
-                                                             Return x.ID = T.toAddress.Replace("accID:", "")
-                                                         Else
-                                                             Return x.address.ToLower = T.toAddress.ToLower
-                                                         End If
-                                                     End Function)
-                    If Wfrom Is Nothing Then
-                        pList.Add(New SqlParameter("@lastError", "Source wallet is unknown. Need private key to complete transaction."))
-                        pList.Add(New SqlParameter("@confirmDate", Now))
-                        newConfirmStatus = eTransactionStatus.Cancelled
-                    ElseIf Wto Is Nothing Then
-                        pList.Add(New SqlParameter("@lastError", "Destination wallet is unknown. Need private key to complete transaction."))
-                        pList.Add(New SqlParameter("@confirmDate", Now))
-                        newConfirmStatus = eTransactionStatus.Cancelled
-                    ElseIf Wto.typeID = GlobalStaffing.eAccountType.Exchange Then
-                        'wallet to exchange
-                        If Wfrom.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse Wfrom.typeID = GlobalStaffing.eAccountType.StorageWallet Then
-                            Dim taskDestination As Integer = 0 'auto
-                            If Wto.App.exchangeID = GlobalStaffingCrypto.ExchangeService.Exchange.Binance Then
-                                taskDestination = 4 'exchange1
-                            End If
-
-                            Dim amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
-                            Dim res = Await Crypto.Exchange(Wfrom.address, Wfrom.PrivateKey, Nothing, fromCoin, toCoin, Now.AddHours(4), 0, amount, 0, Nothing, Nothing, False, "", False, "", "", "", 0, Wto.App.apiKey, Wto.App.SecretKey, Wto.App.proxy, 0, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", Wto.App.exchangeID, "T" + T.id.ToString(), taskDestination).ConfigureAwait(False)
-                            If res IsNot Nothing Then
-                                If Not String.IsNullOrEmpty(res.LastError) Then
-                                    Throw New Exception(res.LastError)
-                                End If
-                                pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
-                                pList.Add(New SqlParameter("@exchangeState", res.State))
-                                pList.Add(New SqlParameter("@fromAmount", amount))
-                            End If
-                        Else
-                            pList.Add(New SqlParameter("@lastError", "Transfer Source must be Checking or Saving Wallet."))
-                            pList.Add(New SqlParameter("@confirmDate", Now))
-                            newConfirmStatus = eTransactionStatus.Cancelled
-                        End If
-
-                    ElseIf Wfrom.typeID = GlobalStaffing.eAccountType.Exchange Then
-                        'exchange to wallet
-                        If Wto.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse Wto.typeID = GlobalStaffing.eAccountType.StorageWallet Then
-                            Dim amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
-                            Dim res = Await Crypto.Exchange(Nothing, Nothing, Wto.address, fromCoin, toCoin, Now.AddHours(4), 0, 0, amount, Nothing, Nothing, False, "", False, "", "", "", 0, Wfrom.App.apiKey, Wfrom.App.SecretKey, Wfrom.App.proxy, 0, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", Wfrom.App.exchangeID, "T" + T.id.ToString(), 0).ConfigureAwait(False)
-                            If res IsNot Nothing Then
-                                If Not String.IsNullOrEmpty(res.LastError) Then
-                                    Throw New Exception(res.LastError)
-                                End If
-                                pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
-                                pList.Add(New SqlParameter("@exchangeState", res.State))
-                                pList.Add(New SqlParameter("@fromAmount", amount))
-                            End If
-                        Else
-                            pList.Add(New SqlParameter("@lastError", "Transfer Destination must be Checking or Saving Wallet."))
-                            pList.Add(New SqlParameter("@confirmDate", Now))
-                            newConfirmStatus = eTransactionStatus.Cancelled
-                        End If
-                    ElseIf (Wfrom.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse Wfrom.typeID = GlobalStaffing.eAccountType.StorageWallet) AndAlso (Wto.typeID = GlobalStaffing.eAccountType.IncomeWallet OrElse Wto.typeID = GlobalStaffing.eAccountType.StorageWallet OrElse Wto.typeID = GlobalStaffing.eAccountType.InterestWalet) Then
-                        'wallet to wallet
-                        forceTransfer = True
-                    ElseIf Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet Then
-                        If Wto.typeID <> GlobalStaffing.eAccountType.IncomeWallet AndAlso Wto.typeID <> GlobalStaffing.eAccountType.StorageWallet Then
-                            pList.Add(New SqlParameter("@lastError", "Transfer Destination must be Checking or Saving Wallet."))
-                            pList.Add(New SqlParameter("@confirmDate", Now))
-                            newConfirmStatus = eTransactionStatus.Cancelled
-                        Else
-                            If Wfrom.App.InvestTypeID = eInvestAccountType.Unknown Then
-                                pList.Add(New SqlParameter("@lastError", "Interest account not found."))
-                                pList.Add(New SqlParameter("@confirmDate", Now))
-                                newConfirmStatus = eTransactionStatus.Cancelled
-                            Else
-                                Dim pl As New List(Of SqlParameter)
-                                pl.Add(New SqlParameter("@customerID", CustomerID))
-                                pl.Add(New SqlParameter("@type", eInvestTransactionType.Withdrawal)) ' from interestWallet to IncomeWallet
-                                pl.Add(New SqlParameter("@parentTransactionID", T.id))
-                                Dim iaDT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestTransaction", pl.ToArray).ConfigureAwait(False)
-                                If iaDT.Rows.Count > 0 Then
-                                    If iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Complete Then
-                                        forceTransfer = True ' coins now got from interest market into our interest account and ready to transfer. continue with transfer
-                                    ElseIf iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Cancelled Then
-                                        pList.Add(New SqlParameter("@lastError", "Interest transaction cancelled."))
-                                        pList.Add(New SqlParameter("@confirmDate", Now))
-                                        newConfirmStatus = eTransactionStatus.Cancelled
-                                    End If
-                                Else
-                                    Await InsertInvestTransaction(T, Wfrom, eInvestTransactionType.Withdrawal).ConfigureAwait(False) ' withdrawal
-                                End If
-                            End If
-                        End If
-                    End If
-
-                    If Wfrom IsNot Nothing AndAlso
-                            (Wfrom.typeID <> GlobalStaffing.eAccountType.Exchange AndAlso Wto.typeID <> GlobalStaffing.eAccountType.Exchange AndAlso Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet) OrElse
-                            forceTransfer Then
-
-                        Dim amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
-                        If isEthReplenishmentAvailable Then
-                            Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", amount, 0)
-                            Await ReplenishGasIfNeeded(If(Wfrom.address = IncomingAddress, EthReplenishment, IntermediateReplenishment), Wfrom.address, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), T.fromCoinCode).ConfigureAwait(False)
-                        End If
-                        If fromCoin.CoinCode <> toCoin.CoinCode OrElse fromCoin.CoinCode.ToLower = "btc" Then
-                            Dim taskDestination As Integer = 0 'auto
-                            If Wto.App.exchangeID = GlobalStaffingCrypto.ExchangeService.Exchange.Binance Then
-                                taskDestination = 4 'exchange1
-                            End If
-                            Dim res = Await Crypto.Exchange(Wfrom.address, Wfrom.PrivateKey, Wto.address, fromCoin, toCoin, Now.AddHours(4), 0, amount, -1, Nothing, Nothing, False, "", False, PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.EthReplenishment.PrivateKey, "", 0, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, 0, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", 1, "T" + T.id.ToString(), taskDestination).ConfigureAwait(False)
-                            If res IsNot Nothing Then
-                                If Not String.IsNullOrEmpty(res.LastError) Then
-                                    Throw New Exception(res.LastError)
-                                End If
-                                pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
-                                pList.Add(New SqlParameter("@exchangeState", res.State))
-                            End If
-                        Else
-                            Dim te = Await Crypto.SendAsync(Wfrom.address, Wfrom.PrivateKey, T.toAddress, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
-                            If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process internal transaction in SendAsync", te?.LastError)
-                            T.txID = te.TxID
-                            T.fromAmount = amount
-                            T.toAmount = T.fromAmount
-                            T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
-                        End If
-                        pList.Add(New SqlParameter("@txID", T.txID))
-                        pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-                        pList.Add(New SqlParameter("@toAmount", T.toAmount))
-                        pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
-                        pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
-                    End If
-
-                    pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
-                    pList.Add(New SqlParameter("@confirmDate", Now))
-
-                    Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-                    If String.IsNullOrEmpty(T.txID) = False Then
-                        GlobalStaffing.SessionBasket.ResetAvailableFunds(T.toAddress, T.fromCoinCode)
-                    End If
-
-                    If newConfirmStatus = eTransactionStatus.Cancelled Then
-                        'write refunded transaction with confirmstatus=2 
-                        Await FakeRefund(T).ConfigureAwait(False)
-                        'pList.Clear()
-                        'pList.Add(New SqlParameter("@id", -1))
-                        'pList.Add(New SqlParameter("@customerID", CustomerID))
-                        'pList.Add(New SqlParameter("@createBy", DBNull.Value)) 
-                        'pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete)) 
-                        'pList.Add(New SqlParameter("@confirmDate", Now)) 
-                        'pList.Add(New SqlParameter("@fromWallet", T.toAddress)) 
-                        'pList.Add(New SqlParameter("@toWallet", T.fromAddress)) 
-                        'pList.Add(New SqlParameter("@fromCoinCode", T.fromCoinCode))
-                        'pList.Add(New SqlParameter("@toCoinCode", T.fromCoinCode))
-                        'pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-                        'pList.Add(New SqlParameter("@toAmount", T.fromAmount))
-                        'pList.Add(New SqlParameter("@txID", "N/A"))
-                        'pList.Add(New SqlParameter("@type", 8))
-                        'pList.Add(New SqlParameter("@parentTransactionID", T.id))
-                        'pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
-                        'pList.Add(New SqlParameter("@toAmountFiat", T.fromAmountFiat))
-
-                        'Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-                    End If
-                End If
-            ElseIf T.fromCoinCode = T.toCoinCode AndAlso T.ProfileType = 1 Then 'Wallet to wallet
-                Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
-                If coin IsNot Nothing Then
-                    Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
-                    Dim amount As Decimal = T.fromAmount
-                    If T.type > eTransactionType.ExchangeFee Then
-                        amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
-                    Else 'Incoming, service fee or tax fee
-                        outputAmount = amount
-                        T.fromAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
-                    End If
-                    If outputAmount <= 0 Then Return
-                    If P.useIntermediate AndAlso coin.CoinCode.ToLower <> "btc" Then
-                        Dim ip As IntermediateProfile = Await PrepareIntermediate(T.id, T.toCoinCode, P, outputAmount).ConfigureAwait(False)
-                        destAddress = ip.entryWallet
-                        newConfirmStatus = eTransactionStatus.ProcessingInt
-                    Else
-                        destAddress = T.toAddress
-                        newConfirmStatus = eTransactionStatus.Processing
-                    End If
-                    If isEthReplenishmentAvailable Then
-                        Dim ethamount As Decimal = If(coin.CoinCode.ToLower = "eth", outputAmount, 0)
-                        Await ReplenishGasIfNeeded(EthReplenishment, IncomingAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), coin.CoinCode).ConfigureAwait(False)
-                    End If
-                    Dim te = Await Crypto.SendAsync(T.fromAddress, PrivateKey, destAddress, coin, outputAmount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
-                    If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
-                    T.txID = te.TxID
-                    If T.type > eTransactionType.ExchangeFee Then
-                        T.fromAmount = amount
-                    End If
-                    T.toAmount = T.fromAmount
-                    T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
-                    Dim pList As New List(Of SqlParameter)
-                    pList.Add(New SqlParameter("@id", T.id))
-                    pList.Add(New SqlParameter("@customerID", CustomerID))
-                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                    pList.Add(New SqlParameter("@txID", T.txID))
-                    pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
-                    pList.Add(New SqlParameter("@confirmDate", Now))
-                    pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-                    pList.Add(New SqlParameter("@toAmount", T.toAmount))
-                    pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
-                    pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
-                    Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-                End If
-            ElseIf T.inv IsNot Nothing Then ' Wallet to binance
-                Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
-                Dim fromCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
-                Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.toCoinCode)
-                Dim amount As Decimal = T.fromAmount
-                If T.type > eTransactionType.ExchangeFee Then
-                    amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
-                Else
-                    T.fromAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
-                End If
-                If amount <= 0 Then Return
-                Dim pList As New List(Of SqlParameter)
-                If P.useIntermediate AndAlso fromCoin.CoinCode.ToLower <> "btc" Then
-                    If P.Type = eDestinationProfileType.Withdraw Then
-                        amount = amount - T.inv.NetworkFee
-                    End If
-
-                    Dim ip As IntermediateProfile = Await PrepareIntermediate(T.id, T.fromCoinCode, P, amount).ConfigureAwait(False)
-                    newConfirmStatus = eTransactionStatus.ProcessingInt
-                    If isEthReplenishmentAvailable Then
-                        Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", amount, 0)
-                        Await ReplenishGasIfNeeded(EthReplenishment, IncomingAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), fromCoin.CoinCode).ConfigureAwait(False)
-                    End If
-                    Dim te = Await Crypto.SendAsync(T.fromAddress, PrivateKey, ip.entryWallet, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
-                    If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/binance in SendAsync", te?.LastError)
-                    T.txID = te.TxID
-                    pList.Add(New SqlParameter("@txID", T.txID))
-                Else
-                    newConfirmStatus = eTransactionStatus.Processing
-                    Dim rAddress As String, rPrivateKey As String
-                    If P.useIntermediate Then
-                        rAddress = IntermediateReplenishment.FromAddress
-                        rPrivateKey = IntermediateReplenishment.PrivateKey
-                    Else
-                        rAddress = EthReplenishment.FromAddress
-                        rPrivateKey = EthReplenishment.PrivateKey
-                    End If
-                    Dim interWallets As List(Of GlobalStaffingCrypto.WalletAccount) = Nothing
-                    If P.exchangeSplit > 1 Then
-                        interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
-                        Await PrepareIntermediateForExchangeAsync(interWallets, P.exchangeSplit, T.toCoinCode, Nothing).ConfigureAwait(False)
-                    End If
-                    Dim withdrawBankID As String = If(CType(P.withdrawExchangeID, ExchangeService.Exchange) = ExchangeService.Exchange.BitPay, T.WithdrawInvoiceID, P.withdrawBankID)
-                    Dim exchangeID As Integer = 1 'Binance
-                    Dim withdrawExchangeID As Integer = P.withdrawExchangeID
-                    Dim WithdrawToBank As Boolean = True
-                    Dim exchangeSecret = ExchangeSecretKey
-                    Dim ExchangeApiKeyLocal = ExchangeApiKey
-                    Dim ExchangeProxyLocal = ExchangeProxy
-                    Dim TaskDestination As Integer = 0 'auto
-                    If P.Type = eDestinationProfileType.Withdraw Then
-                        amount = amount - T.inv.NetworkFee
-                        outputAmount = T.inv.TotalNoFees
-                        exchangeID = withdrawExchangeID
-                        withdrawExchangeID = 0
-                        WithdrawToBank = False
-                        destAddress = Nothing
-
-                        ExchangeApiKeyLocal = P.withdrawApiKey
-                        exchangeSecret = P.withdrawSecretKey
-                        ExchangeProxyLocal = P.withdrawProxy
-                    End If
-
-                    If P.Type = eDestinationProfileType.BitPay AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower Then
-                        exchangeID = 0 'none
-                    End If
-
-                    'only send intermidiate wallets if binance is used
-                    If interWallets Is Nothing AndAlso exchangeID > 0 AndAlso P.Type = eDestinationProfileType.BitPay AndAlso (toCoin.CoinCode.ToLower = "eth" OrElse toCoin.CoinCode.ToLower = "usdc") Then
-                        interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
-                        Await PrepareIntermediateForExchangeAsync(interWallets, 1, toCoin.CoinCode, Nothing).ConfigureAwait(False)
-                    End If
-
-                    If T.toAddress.StartsWith("DebitCard:") Then
-                        TaskDestination = 7 'debit cards
-                    End If
-                    If isEthReplenishmentAvailable Then
-                        Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", amount, 0)
-                        Await ReplenishGasIfNeeded(EthReplenishment, IncomingAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), fromCoin.CoinCode).ConfigureAwait(False)
-                    End If
-                    Dim result = Await Crypto.Exchange(T.fromAddress, PrivateKey, T.toAddress, fromCoin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKeyLocal, exchangeSecret, ExchangeProxyLocal, T.replenishAmountFiat, P.BankSettings, IntermediateSegmentID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID, "T" + T.id.ToString(), TaskDestination).ConfigureAwait(False)
-                    pList.Add(New SqlParameter("@exchangeTicketID", result.TaskID))
-                End If
-
-                pList.Add(New SqlParameter("@id", T.id))
-                pList.Add(New SqlParameter("@customerID", CustomerID))
-                pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
-                pList.Add(New SqlParameter("@confirmDate", Now))
-                pList.Add(New SqlParameter("@fromAmount", amount))
-                Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-            End If
-        End If
-
-    End Function
-
     Private Async Function PrepareIntermediateForExchangeAsync(interWallets As List(Of GlobalStaffingCrypto.WalletAccount), exchangeSplit As Integer, toCoinCode As String, existingProfile As IntermediateProfile) As Task
         For i As Integer = 0 To exchangeSplit - 1
             Dim ip = Await SelectIntermediate().ConfigureAwait(False)
@@ -659,7 +298,7 @@ Public Class PendingTransactionHandler
                 Await CreateWallet(ip, toCoinCode).ConfigureAwait(False)
             End If
 
-            Await ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, 0, toCoinCode).ConfigureAwait(False)
+            Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, 0, toCoinCode).ConfigureAwait(False)
             interWallets.Add(New WalletAccount() With {.privateKey = ip.privateKey, .Tag = ip.ID.ToString})
         Next
     End Function
@@ -705,7 +344,7 @@ Public Class PendingTransactionHandler
         If fromCoinCode.ToLower = "eth" Then
             reserve = outputAmount
         End If
-        Await ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, reserve * Math.Pow(10, ethcoin.Decimals), fromCoinCode).ConfigureAwait(False)
+        Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, reserve * Math.Pow(10, ethcoin.Decimals), fromCoinCode).ConfigureAwait(False)
         If dtit.Rows.Count = 0 Then
             pLst.Clear()
             pLst.Add(New SqlParameter("@id", -1))
@@ -794,354 +433,6 @@ Public Class PendingTransactionHandler
 
     End Function
 
-    Private Async Function CheckProcessingStatusTransaction(T As Transaction) As Task
-        Dim resetCache As Boolean = False
-        Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
-        Dim errText As String = ""
-        Dim newConfirmStatus As eTransactionStatus
-        If T.fromCoinCode = T.toCoinCode AndAlso T.ProfileType = 1 AndAlso T.txID <> "" Then  'same coin, wallet to wallet, and NOT wallet to exchange
-            If coin IsNot Nothing Then
-                Dim pList As New List(Of SqlParameter)
-                newConfirmStatus = Await Crypto.GetTransactionStatusAsync(T.txID, coin).ConfigureAwait(False)
-                Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
-                If newConfirmStatus = eTransactionStatus.Complete AndAlso T.confirmStatus <> eTransactionStatus.Complete AndAlso T.type > eTransactionType.ExchangeFee AndAlso T.type <> eTransactionType.Transfer Then
-                    Dim outputAmount As Decimal = T.toAmount
-                    If T.inv IsNot Nothing Then
-                        outputAmount = T.inv.TotalNoFees()
-                        If T.inv.TotalFees > 0 AndAlso T.NetworkTransactionID = 0 Then
-                            Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.inv.TotalFees, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
-                        End If
-                    End If
-                End If
-                If P?.useIntermediate AndAlso coin.CoinCode.ToLower <> "btc" AndAlso newConfirmStatus <> eTransactionStatus.Cancelled Then
-                    Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", T.id)}).ConfigureAwait(False)
-                    Dim it As IntermediateTransaction = Nothing
-                    Dim dtip As DataTable = Nothing
-                    Dim ip As IntermediateProfile = Nothing
-                    Dim pLst As New List(Of SqlParameter)
-                    If dtit.Rows.Count > 0 Then
-                        it = New IntermediateTransaction(dtit.Rows(0))
-                        dtip = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateProfile", New SqlParameter() {New SqlParameter("@id", it.intermediateProfileID)}).ConfigureAwait(False)
-                        If dtip.Rows.Count > 0 Then
-                            ip = New IntermediateProfile(dtip.Rows(0))
-                        Else
-                            it.confirmStatus = eTransactionStatus.Cancelled
-                        End If
-                    End If
-                    If it Is Nothing OrElse ip Is Nothing Then
-                        'Await Refund(T, it).ConfigureAwait(False) 'Can't refund. no private key if ip is nothing
-                        newConfirmStatus = eTransactionStatus.Cancelled
-                        errText = "Unexpected error: Intermediate Profile/Transaction not found"
-                    End If
-                End If
-                If newConfirmStatus <> T.confirmStatus Then
-                    If T.type = eTransactionType.Transfer AndAlso T.confirmStatus <> eTransactionStatus.Complete AndAlso newConfirmStatus = eTransactionStatus.Complete Then
-                        Dim toWallet = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.toAddress.ToLower AndAlso x.typeID = GlobalStaffing.eAccountType.InterestWalet)
-                        If toWallet IsNot Nothing Then
-                            Await InsertInvestTransaction(T, toWallet, eInvestTransactionType.Deposit).ConfigureAwait(False) ' deposit
-                        End If
-                    End If
-
-                    pList.Clear()
-                    pList.Add(New SqlParameter("@id", T.id))
-                    pList.Add(New SqlParameter("@customerID", CustomerID))
-                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                    pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
-                    pList.Add(New SqlParameter("@confirmDate", Now))
-                    Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-                    Dim transactionID As Integer = DT.Rows(0)("id")
-                    If T.type <> eTransactionType.Transfer Then
-                        If newConfirmStatus = eTransactionStatus.Complete Then
-                            If T.type = eTransactionType.ServiceFee OrElse T.type = eTransactionType.ServiceTax Then
-
-                                Dim newInvoice As New Invoice() With {
-                                    .ID = -1,
-                                    .Items = New List(Of InvoiceItem),
-                                    .Discount = 0,
-                                    .ExchangeFee = 0,
-                                    .NetworkFee = 0,
-                                    .Tax = 0,
-                                    .Shipping = 0,
-                                    .Memo = ""}
-                                newInvoice.Items.Add(New GlobalStaffing.InvoiceItem() With {
-                                    .ID = -1,
-                                    .Item = If(T.type = eTransactionType.ServiceFee, "Transfer fee", "Service fee"),
-                                    .Description = "",
-                                    .Price = T.fromAmountFiat,
-                                    .Qty = 1})
-                                Await newInvoice.SaveAsync(CN, CustomerID, 1, transactionID).ConfigureAwait(False)
-                                If P IsNot Nothing AndAlso P.publicAddressID <> 0 Then
-                                    newInvoice.ID = -1
-                                    newInvoice.Items(0).ID = -1
-                                    newInvoice.AddressID = P.publicAddressID
-                                    Await newInvoice.SaveAsync(CN, CustomerID, 2, transactionID).ConfigureAwait(False)
-                                End If
-                            End If
-                            If T.agreementID <> 0 Then
-                                pList.Clear()
-                                pList.Add(New SqlParameter("@id", T.agreementID))
-                                pList.Add(New SqlParameter("@entryWalletTxID", T.txID))
-                                pList.Add(New SqlParameter("@status", 4))
-                                Dim DTa = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveAgreement", pList.ToArray).ConfigureAwait(False)
-                            End If
-                            resetCache = True
-                        End If
-                    End If
-                    If newConfirmStatus = eTransactionStatus.Cancelled Then
-                        If P?.useIntermediate Then
-                            Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", T.id)}).ConfigureAwait(False)
-                            Dim it As IntermediateTransaction = Nothing
-                            Dim dtip As DataTable = Nothing
-                            Dim ip As IntermediateProfile = Nothing
-                            Dim pLst As New List(Of SqlParameter)
-                            If dtit.Rows.Count > 0 Then
-                                it = New IntermediateTransaction(dtit.Rows(0))
-                                dtip = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateProfile", New SqlParameter() {New SqlParameter("@id", it.intermediateProfileID)}).ConfigureAwait(False)
-                                If dtip.Rows.Count > 0 Then
-                                    ip = New IntermediateProfile(dtip.Rows(0))
-                                Else
-                                    it.confirmStatus = eTransactionStatus.Cancelled
-                                End If
-                            End If
-                            If ip IsNot Nothing Then
-                                Await Refund(T, coin, ip).ConfigureAwait(False)
-                            End If
-                        Else
-                            'write refunded transaction with confirmstatus=2 
-                            Await FakeRefund(T).ConfigureAwait(False)
-                            'pList.Clear()
-                            'pList.Add(New SqlParameter("@id", -1))
-                            'pList.Add(New SqlParameter("@customerID", CustomerID))
-                            'pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                            'pList.Add(New SqlParameter("@confirmStatus", 2))
-                            'pList.Add(New SqlParameter("@confirmDate", Now))
-                            'pList.Add(New SqlParameter("@fromWallet", T.toAddress))
-                            'pList.Add(New SqlParameter("@toWallet", T.fromAddress))
-                            'pList.Add(New SqlParameter("@fromCoinCode", T.fromCoinCode))
-                            'pList.Add(New SqlParameter("@toCoinCode", T.fromCoinCode))
-                            'pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-                            'pList.Add(New SqlParameter("@toAmount", T.fromAmount))
-                            'pList.Add(New SqlParameter("@txID", "N/A"))
-                            'pList.Add(New SqlParameter("@type", 8))
-                            'pList.Add(New SqlParameter("@parentTransactionID", T.id))
-                            'pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
-                            'pList.Add(New SqlParameter("@toAmountFiat", T.fromAmountFiat))
-
-                            'Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-                            resetCache = True
-                        End If
-                    End If
-                End If
-            End If
-        ElseIf (T.exchangeTicketID > 0 OrElse T.exchangeTicketID = -2) AndAlso T.confirmDate.AddMinutes(1) < Now Then
-            Dim result As ExchangeTaskResult
-            If T.exchangeTicketID = -2 Then 'must be cancelled due to validation error during submit
-                result = New ExchangeTaskResult With {.Status = ExchangeTaskStatus.StatusCancelled, .State = ExchangeTaskState.Cancelled}
-            Else
-                result = Await Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
-            End If
-            newConfirmStatus = eTransactionStatus.Processing
-            Dim pList As New List(Of SqlParameter)
-            Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
-            If result.Status = ExchangeTaskStatus.StatusInProgress Then
-                If result.ResumeWaitFor = 1 AndAlso T.exchangePauseReason <> 1 AndAlso String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
-                    pList.Add(New SqlParameter("@exchangePauseReason", result.ResumeWaitFor))
-                ElseIf result.ResumeWaitFor = 1 AndAlso T.exchangePauseReason = 1 AndAlso Not String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
-                    Await GlobalStaffingCrypto.Crypto.ResumeExchange(T.exchangeTicketID, T.WithdrawInvoiceID).ConfigureAwait(False)
-                ElseIf result.ResumeWaitFor = 0 AndAlso T.exchangePauseReason = 1 AndAlso Not String.IsNullOrEmpty(T.WithdrawInvoiceID) Then
-                    pList.Add(New SqlParameter("@exchangePauseReason", 0))
-                End If
-            End If
-            If P.useIntermediate AndAlso T.toCoinCode.ToLower <> "btc" Then
-                Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", T.id)}).ConfigureAwait(False)
-                Dim it As IntermediateTransaction = Nothing
-                Dim dtip As DataTable = Nothing
-                Dim ip As IntermediateProfile = Nothing
-
-                If dtit.Rows.Count > 0 Then
-                    it = New IntermediateTransaction(dtit.Rows(0))
-                    dtip = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateProfile", New SqlParameter() {New SqlParameter("@id", it.intermediateProfileID)}).ConfigureAwait(False)
-                    If dtip.Rows.Count > 0 Then
-                        ip = New IntermediateProfile(dtip.Rows(0))
-                    End If
-                End If
-                If ip Is Nothing OrElse result.Status = ExchangeTaskStatus.StatusCancelled Then
-                    ' this state by Anton means exchange service did not get any coins from source and real refund required if we are using intermediate wallet
-                    newConfirmStatus = eTransactionStatus.Cancelled
-                    If ip IsNot Nothing Then
-                        'check if anton didn't really take coins
-                        If String.IsNullOrEmpty(result.txID) AndAlso result.Transactions IsNot Nothing AndAlso result.Transactions.FirstOrDefault(Function(x) x.FromAddress.ToLower = ip.entryWallet.ToLower AndAlso String.IsNullOrEmpty(x.TxId) = False) Is Nothing Then
-                            Await Refund(T, coin, ip)
-                        End If
-                    End If
-                Else
-                    If result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
-                        newConfirmStatus = eTransactionStatus.Complete
-                        Dim pLst As New List(Of SqlParameter)
-                        pLst.Add(New SqlParameter("@customerID", CustomerID))
-                        pLst.Add(New SqlParameter("@id", it.ID))
-                        pLst.Add(New SqlParameter("@confirmStatus", 2))
-                        pLst.Add(New SqlParameter("@txID", T.txID))  'exchange txIDs
-                        Dim dtsave = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pLst.ToArray).ConfigureAwait(False)
-                        If dtsave.Rows.Count = 0 Then
-                            Throw New Exception(" Cannot save intermediate transaction")
-                        End If
-                        pList.Add(New SqlParameter("@txID", result.txID))  'exchange txIDs
-
-                        pList.Add(New SqlParameter("@toAmount", result.ExchangeAmount))
-                        pList.Add(New SqlParameter("@withdrawAmount", result.SentAmount))
-                        pList.Add(New SqlParameter("@withdrawCurrency", result.WithdrawCurrency))
-                        T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, result.ExchangeAmount).ConfigureAwait(False)
-                        pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
-                        resetCache = True
-                    End If
-                End If
-            Else
-                If result.Status = ExchangeTaskStatus.StatusCancelled Then
-                    ' this state by Anton means exchange service did not get any coins from source and real refund required if we are using intermediate wallet
-                    newConfirmStatus = eTransactionStatus.Cancelled
-                    ' check if Anton really didn't get coins
-                    If String.IsNullOrEmpty(result.txID) Then
-
-                        ' write refund transaction with confirmStatus=2
-                        Await FakeRefund(T).ConfigureAwait(False)
-                        'pList.Add(New SqlParameter("@id", -1))
-                        'pList.Add(New SqlParameter("@customerID", CustomerID))
-                        'pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                        'pList.Add(New SqlParameter("@confirmStatus", 2))
-                        'pList.Add(New SqlParameter("@confirmDate", Now))
-                        'pList.Add(New SqlParameter("@fromWallet", T.toAddress))
-                        'pList.Add(New SqlParameter("@toWallet", T.fromAddress))
-                        'pList.Add(New SqlParameter("@fromCoinCode", T.fromCoinCode))
-                        'pList.Add(New SqlParameter("@toCoinCode", T.fromCoinCode))
-                        'pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-                        'pList.Add(New SqlParameter("@toAmount", T.fromAmount))
-                        'pList.Add(New SqlParameter("@txID", "N/A"))
-                        'pList.Add(New SqlParameter("@type", 8))
-                        'pList.Add(New SqlParameter("@parentTransactionID", T.id))
-
-                        'If T.ProfileType = eDestinationProfileType.Withdraw Then
-                        '    pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmount))
-                        '    pList.Add(New SqlParameter("@toAmountFiat", T.fromAmount))
-                        '    If T.NetworkTransactionID > 0 Then
-                        '        Await Refund(T, T.inv.NetworkFee).ConfigureAwait(False)
-                        '    End If
-                        'Else
-                        '    pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
-                        '    pList.Add(New SqlParameter("@toAmountFiat", T.fromAmountFiat))
-                        'End If
-
-                        'Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-                        pList.Clear()
-                        resetCache = True
-                    End If
-                ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
-                    newConfirmStatus = eTransactionStatus.Complete
-                    pList.Add(New SqlParameter("@toAmount", result.ExchangeAmount))
-                    T.toAmount = result.ExchangeAmount
-                    pList.Add(New SqlParameter("@withdrawAmount", result.SentAmount))
-                    pList.Add(New SqlParameter("@withdrawCurrency", result.WithdrawCurrency))
-                    T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, result.ExchangeAmount).ConfigureAwait(False)
-                    pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
-                    pList.Add(New SqlParameter("@txID", result.txID))
-                    resetCache = True
-                End If
-                If T.type <> eTransactionType.Transfer AndAlso (result.Withdrawals?.Count > 0 OrElse result.Transactions?.Count > 0) Then
-                    Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", T.id), New SqlParameter("@getAll", 1)}).ConfigureAwait(False)
-                    Dim trList = dtit.Select.Select(Function(x) x("txID").ToString())
-                    'If result.Withdrawals IsNot Nothing Then
-                    '    For Each W In result.Withdrawals
-                    '        If trList.FirstOrDefault(Function(x) x = W.TxId) Is Nothing Then
-                    '            Dim pl As New List(Of SqlParameter)
-                    '            pl.Add(New SqlParameter("@id", -1))
-                    '            pl.Add(New SqlParameter("@transactionType", IntermediateTransaction.eIntermediateTransactionType.Withdrawal))
-                    '            pl.Add(New SqlParameter("@customerID", CustomerID))
-                    '            pl.Add(New SqlParameter("@destinationProfileID", T.profileID))
-                    '            pl.Add(New SqlParameter("@intermediateProfileID", Val(W.AddressTag)))
-                    '            pl.Add(New SqlParameter("@parentTransactionID", T.id))
-                    '            pl.Add(New SqlParameter("@intermediateWallet", tr.FromAddress))
-                    '            pl.Add(New SqlParameter("@dt", W.Date))
-                    '            pl.Add(New SqlParameter("@amount", W.Amount))
-                    '            pl.Add(New SqlParameter("@confirmStatus", 2))
-                    '            pl.Add(New SqlParameter("@txID", W.TxId))
-                    '            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pl.ToArray).ConfigureAwait(False)
-                    '        End If
-                    '    Next
-                    'End If
-                    If result.Transactions IsNot Nothing Then
-                        For Each tr In result.Transactions
-                            If tr.FromAddress = IncomingAddress Then
-                                Continue For
-                            End If
-                            If Val(tr.FromAddressTag) = 0 Then
-                                Continue For
-                            End If
-
-                            If trList.FirstOrDefault(Function(x) x = tr.TxId) Is Nothing Then
-                                Dim pl As New List(Of SqlParameter)
-                                pl.Add(New SqlParameter("@id", -1))
-                                pl.Add(New SqlParameter("@transactionType", IntermediateTransaction.eIntermediateTransactionType.Destination))
-                                pl.Add(New SqlParameter("@customerID", CustomerID))
-                                pl.Add(New SqlParameter("@destinationProfileID", T.profileID))
-                                pl.Add(New SqlParameter("@intermediateProfileID", Val(tr.FromAddressTag)))
-                                pl.Add(New SqlParameter("@parentTransactionID", T.id))
-                                pl.Add(New SqlParameter("@intermediateWallet", tr.FromAddress))
-                                pl.Add(New SqlParameter("@dt", tr.Date))
-                                pl.Add(New SqlParameter("@amount", tr.Amount))
-                                pl.Add(New SqlParameter("@confirmStatus", 2))
-                                pl.Add(New SqlParameter("@txID", tr.TxId))
-                                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pl.ToArray).ConfigureAwait(False)
-                            End If
-                        Next
-                    End If
-                End If
-            End If
-
-            If T.type <> eTransactionType.Transfer AndAlso (newConfirmStatus = eTransactionStatus.Processing OrElse newConfirmStatus = eTransactionStatus.Complete) AndAlso result.State <> ExchangeTaskState.Cancelled AndAlso T.ProfileType = 5 Then
-                If T.inv IsNot Nothing Then
-                    If T.inv.NetworkFee > 0 AndAlso T.NetworkTransactionID = 0 Then
-                        Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.inv.NetworkFee, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
-                    End If
-                End If
-            End If
-
-            pList.Add(New SqlParameter("@id", T.id))
-            pList.Add(New SqlParameter("@customerID", CustomerID))
-            pList.Add(New SqlParameter("@createBy", DBNull.Value))
-            pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
-            pList.Add(New SqlParameter("@confirmDate", Now))
-            pList.Add(New SqlParameter("@exchangeState", result.State))
-            If Not String.IsNullOrEmpty(result.PurchasedGiftCard) Then
-                pList.Add(New SqlParameter("@exchangeData", result.PurchasedGiftCard))
-            ElseIf Not String.IsNullOrEmpty(result.WithdrawData) Then
-                pList.Add(New SqlParameter("@exchangeData", result.WithdrawData))
-            End If
-            If Not String.IsNullOrEmpty(result.outTxID) Then
-                pList.Add(New SqlParameter("@outTxID", result.outTxID))
-            End If
-            If Not String.IsNullOrEmpty(errText) Then
-                pList.Add(New SqlParameter("@lastError", errText))
-            End If
-
-
-            If T.type = eTransactionType.Transfer AndAlso T.confirmStatus <> eTransactionStatus.Complete AndAlso newConfirmStatus = eTransactionStatus.Complete Then
-                Dim toWallet = Wallets.FirstOrDefault(Function(x) x.address.ToLower = T.toAddress.ToLower AndAlso x.typeID = GlobalStaffing.eAccountType.InterestWalet)
-                If toWallet IsNot Nothing Then
-                    Await InsertInvestTransaction(T, toWallet, eInvestTransactionType.Deposit).ConfigureAwait(False) ' deposit
-                End If
-            End If
-
-            Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-
-            If resetCache Then
-                GlobalStaffing.SessionBasket.ResetAvailableFunds(T.fromAddress, T.fromCoinCode)
-                If String.IsNullOrEmpty(T.toAddress) = False Then
-                    GlobalStaffing.SessionBasket.ResetAvailableFunds(T.toAddress, T.toCoinCode)
-                End If
-            End If
-        End If
-    End Function
-
     Private Async Function GetIntermediateTransaction(transactionID As Integer) As Task(Of DataTable)
         Return Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", transactionID)}).ConfigureAwait(False)
     End Function
@@ -1155,7 +446,7 @@ Public Class PendingTransactionHandler
 
         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
         Dim pList As New List(Of SqlParameter)
-        Dim newConfirmStatus As eTransactionStatus = Await Crypto.GetTransactionStatusAsync(T.txID, coin).ConfigureAwait(False)
+        Dim newConfirmStatus As eTransactionStatus = Await Crypto.GetTransactionStatusAsync(T.txID, coin, 2).ConfigureAwait(False)
         Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
         If newConfirmStatus = eTransactionStatus.Processing Then
             newConfirmStatus = eTransactionStatus.ProcessingInt
@@ -1308,11 +599,11 @@ Public Class PendingTransactionHandler
                         If String.IsNullOrEmpty(ip.entryWallet) Then
                             Await CreateWallet(ip, T.toCoinCode)
                         End If
-                        Await ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, 0, T.toCoinCode).ConfigureAwait(False)
+                        Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, 0, T.toCoinCode).ConfigureAwait(False)
 
                         'Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
                         For Each W In wallets
-                            Await ReplenishGasIfNeeded(IntermediateReplenishment, W.address, FiatCode, 0, toCoin.CoinCode).ConfigureAwait(False)
+                            Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, W.address, FiatCode, 0, toCoin.CoinCode).ConfigureAwait(False)
 
                             Dim amnt As Decimal
                             If W.Balance <= reserveAmount Then
@@ -1358,189 +649,6 @@ Public Class PendingTransactionHandler
         End If
     End Function
 
-    Private Async Function ProcessIntermediateStep(T As Transaction) As Task
-        Dim externalException As Exception = Nothing
-        Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
-        Dim pList As New List(Of SqlParameter)
-        Dim newConfirmStatus As eTransactionStatus = Await Crypto.GetTransactionStatusAsync(T.txID, coin).ConfigureAwait(False)
-        Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
-        If newConfirmStatus = eTransactionStatus.Processing Then
-            newConfirmStatus = eTransactionStatus.ProcessingInt
-        ElseIf newConfirmStatus = eTransactionStatus.Cancelled Then
-            ' transaction from IncomingAddress to intermediate wallet was cancelled. Need to add confirmed already refunded transaction to keep balance
-            ' write refund transaction with confirmStatus=2
-            Await FakeRefund(T).ConfigureAwait(False)
-            'pList.Add(New SqlParameter("@id", -1))
-            'pList.Add(New SqlParameter("@customerID", CustomerID))
-            'pList.Add(New SqlParameter("@createBy", DBNull.Value))
-            'pList.Add(New SqlParameter("@confirmStatus", 2))
-            'pList.Add(New SqlParameter("@confirmDate", Now))
-            'pList.Add(New SqlParameter("@fromWallet", T.toAddress))
-            'pList.Add(New SqlParameter("@toWallet", T.fromAddress))
-            'pList.Add(New SqlParameter("@fromCoinCode", T.fromCoinCode))
-            'pList.Add(New SqlParameter("@toCoinCode", T.fromCoinCode))
-            'pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-            'pList.Add(New SqlParameter("@toAmount", T.fromAmount))
-            'pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
-            'pList.Add(New SqlParameter("@toAmountFiat", T.fromAmountFiat))
-            'pList.Add(New SqlParameter("@txID", "N/A"))
-            'pList.Add(New SqlParameter("@type", 8))
-            'pList.Add(New SqlParameter("@parentTransactionID", T.id))
-            'Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-            pList.Clear()
-        ElseIf newConfirmStatus = eTransactionStatus.Complete Then
-            Dim dtit = Await GetIntermediateTransaction(T.id).ConfigureAwait(False)
-            Dim it As IntermediateTransaction = Nothing
-            Dim dtip As DataTable = Nothing
-            Dim ip As IntermediateProfile = Nothing
-            If dtit.Rows.Count > 0 Then
-                it = New IntermediateTransaction(dtit.Rows(0))
-                dtip = Await GetIntermediateProfile(it.intermediateProfileID).ConfigureAwait(False)
-                If dtip.Rows.Count > 0 Then
-                    ip = New IntermediateProfile(dtip.Rows(0))
-                Else
-                    it.confirmStatus = eTransactionStatus.Cancelled
-                End If
-            End If
-            If it Is Nothing OrElse ip Is Nothing Then
-                'Await Refund(T, it).ConfigureAwait(False) 'Can't refund. no private key if ip is nothing
-                newConfirmStatus = eTransactionStatus.Cancelled
-            Else
-                If T.confirmStatus <> eTransactionStatus.Complete AndAlso T.type > eTransactionType.ExchangeFee Then
-                    Dim outputAmount As Decimal = T.toAmount
-                    If T.inv IsNot Nothing Then
-                        outputAmount = T.inv.TotalNoFees()
-                        If T.inv.TotalFees > 0 AndAlso T.NetworkTransactionID = 0 Then
-                            If T.ProfileType = 5 Then
-                                'take only network fee from wallet/withdrawal
-                                If T.inv.NetworkFee > 0 Then
-                                    Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.inv.NetworkFee, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
-                                End If
-                            ElseIf T.ProfileType > 1 Then
-                                'send all fees to Exchange
-                                'Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.inv.NetworkFee, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
-                            Else 'wallet/wallet
-                                Await SendNetworkFee(T.fromAddress, PrivateKey, ServiceAddress, coin, T.inv.TotalFees, T.id, Nothing, T.fromAmount, 1, T.replenishAmountFiat, T.toAddress).ConfigureAwait(False)
-                            End If
-                        End If
-                    End If
-                End If
-                Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.toCoinCode)
-                Dim pLst As New List(Of SqlParameter)
-                If it.confirmStatus = eTransactionStatus.Pending Then
-                    newConfirmStatus = eTransactionStatus.ProcessingInt
-                    it.confirmStatus = eTransactionStatus.Processing
-                    it.dt = Now.AddSeconds(5) 'Rnd.Next(120, 1800))
-                    pList.Add(New SqlParameter("@exchangeState", ExchangeTaskState.PreparingIntermediate))
-                    pLst.Add(New SqlParameter("@dt", it.dt))
-                ElseIf it.confirmStatus = eTransactionStatus.Processing Then
-                    If String.IsNullOrEmpty(it.txID) Then
-                        newConfirmStatus = eTransactionStatus.ProcessingInt
-                        If it.dt < Now Then
-                            it.confirmStatus = eTransactionStatus.Complete
-                            it.txID = T.txID
-                            newConfirmStatus = eTransactionStatus.Processing
-                            If T.fromCoinCode = T.toCoinCode AndAlso T.ProfileType = 1 Then
-                                Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(ip.entryWallet, ip.privateKey, P.toAddress, toCoin, it.amount * Math.Pow(10, toCoin.Decimals), Nothing).ConfigureAwait(False)
-                                If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on send to destination in SendAsync", te?.LastError)
-                                it.txID = te.TxID
-                                it.dt = Now
-                            Else
-                                Dim destAddress As String = T.toAddress
-                                Dim rAddress As String, rPrivateKey As String
-                                If P.useIntermediate Then
-                                    rAddress = IntermediateReplenishment.FromAddress
-                                    rPrivateKey = IntermediateReplenishment.PrivateKey
-                                Else
-                                    rAddress = EthReplenishment.FromAddress
-                                    rPrivateKey = EthReplenishment.PrivateKey
-                                End If
-
-                                Dim amount As Decimal = T.fromAmount
-
-                                If T.type > 4 Then
-                                    If P.Type = eDestinationProfileType.Withdraw Then
-                                        amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat - T.inv.NetworkFee).ConfigureAwait(False), 2)
-                                    Else
-                                        amount = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False), 2)
-                                    End If
-                                Else
-                                    T.fromAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False)
-                                End If
-                                Dim outputAmount As Decimal = T.inv.TotalNoFees
-
-                                Dim interWallets As List(Of WalletAccount) = Nothing
-                                If P.exchangeSplit > 1 Then
-                                    interWallets = New List(Of WalletAccount)
-                                    Await PrepareIntermediateForExchangeAsync(interWallets, P.exchangeSplit, T.toCoinCode, ip).ConfigureAwait(False)
-                                End If
-
-                                Dim withdrawBankID As String = If(CType(P.withdrawExchangeID, ExchangeService.Exchange) = ExchangeService.Exchange.BitPay, T.WithdrawInvoiceID, P.withdrawBankID)
-                                Dim exchangeID As Integer = 1 'Binance
-                                Dim withdrawExchangeID As Integer = P.withdrawExchangeID
-                                Dim WithdrawToBank As Boolean = True
-                                Dim exchangeSecret = ExchangeSecretKey
-                                Dim TaskDestination As Integer = 0
-                                If P.Type = eDestinationProfileType.Withdraw Then
-                                    outputAmount = amount
-                                    exchangeID = withdrawExchangeID
-                                    withdrawExchangeID = 0
-                                    WithdrawToBank = False
-                                    destAddress = Nothing
-
-                                    ExchangeApiKey = P.withdrawApiKey
-                                    exchangeSecret = P.withdrawSecretKey
-                                    ExchangeProxy = P.withdrawProxy
-                                ElseIf P.Type = eDestinationProfileType.BitPay AndAlso (toCoin.CoinCode.ToLower = "eth" OrElse toCoin.CoinCode.ToLower = "usdc") Then
-                                    interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
-                                    Await PrepareIntermediateForExchangeAsync(interWallets, 1, toCoin.CoinCode, Nothing).ConfigureAwait(False)
-                                End If
-                                Dim result As ExchangeTaskResult = Nothing
-                                Try
-                                    If T.toAddress.StartsWith("DebitCard:") Then
-                                        TaskDestination = 7 'debit cards
-                                    End If
-                                    result = Await Crypto.Exchange(ip.entryWallet, ip.privateKey, destAddress, coin, toCoin, Now.AddDays(7), T.transactionSpeed, amount, outputAmount, P.withdrawApiKey, P.withdrawSecretKey, WithdrawToBank, withdrawBankID, P.useIntermediate, rAddress, rPrivateKey, P.withdrawProxy, withdrawExchangeID, ExchangeApiKey, exchangeSecret, ExchangeProxy, T.replenishAmountFiat, P.BankSettings, IntermediateSegmentID, interWallets, P.exchangeDelay, P.exchangeSplit, RefundWallet, exchangeID, "T" + T.id.ToString(), TaskDestination).ConfigureAwait(False)
-                                    pList.Add(New SqlParameter("@exchangeTicketID", result.TaskID))
-                                Catch ex As Exception
-                                    If ex.ToString.Contains("TES: Validation errors") = False Then
-                                        it.confirmStatus = eTransactionStatus.Processing
-                                        newConfirmStatus = eTransactionStatus.ProcessingInt
-                                        externalException = ex
-                                    Else
-                                        pList.Add(New SqlParameter("@exchangeTicketID", -2)) 'treat as cancel, because Exchange rejected to accept
-                                        pList.Add(New SqlParameter("@lastError", ex.Message))
-                                        externalException = Nothing
-                                    End If
-                                End Try
-                                pList.Add(New SqlParameter("@fromAmount", amount))
-                            End If
-                            pLst.Add(New SqlParameter("@txID", it.txID))
-                            pLst.Add(New SqlParameter("@dt", Now))
-
-                        End If
-                    End If
-                End If
-
-                pLst.Add(New SqlParameter("@customerID", CustomerID))
-                pLst.Add(New SqlParameter("@id", it.ID))
-                pLst.Add(New SqlParameter("@confirmStatus", it.confirmStatus)) 'in progress transaction status
-
-                Dim dtsave = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pLst.ToArray).ConfigureAwait(False)
-                If dtsave.Rows.Count = 0 Then
-                    Throw New Exception(" Cannot save intermediate transaction")
-                End If
-            End If
-        End If
-        pList.Add(New SqlParameter("@id", T.id))
-        pList.Add(New SqlParameter("@customerID", CustomerID))
-        pList.Add(New SqlParameter("@createBy", DBNull.Value))
-        pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
-        pList.Add(New SqlParameter("@confirmDate", Now))
-        Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-        If externalException IsNot Nothing Then Throw New Exception("Error on Exchange", externalException)
-    End Function
-
     Private Async Function SendNetworkFee(fromAddress As String, privateKey As String, serviceAddress As String, coin As CryptoCoin, networkFee As Decimal, transactionID As Integer, interTransactionID As Integer, amount As Decimal, type As Integer, ReplenishAmountFiat As Decimal, destAddress As String) As Task
         Dim txID As String = Nothing
         Dim status As Byte = 1
@@ -1557,7 +665,7 @@ Public Class PendingTransactionHandler
                     .LowLimit = -1,
                     .PrivateKey = IntermediateReplenishment.PrivateKey
                     }
-                Await ReplenishGasIfNeeded(replenishment, destAddress, FiatCode, 0, coin.CoinCode).ConfigureAwait(False)
+                Await ReplenishmentHandler.ReplenishGasIfNeeded(replenishment, destAddress, FiatCode, 0, coin.CoinCode).ConfigureAwait(False)
             End If
         End If
         If networkFee > 0 Then
@@ -1782,7 +890,7 @@ Public Class PendingTransactionHandler
 
         For Each rt In txList.Where(Function(x) x.confirmStatus = eTransactionStatus.Processing)
             Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = rt.coinCode.ToLower)
-            rt.confirmStatus = Await Crypto.GetTransactionStatusAsync(rt.txID, coin).ConfigureAwait(False)
+            rt.confirmStatus = Await Crypto.GetTransactionStatusAsync(rt.txID, coin, 2).ConfigureAwait(False)
             If rt.confirmStatus = eTransactionStatus.Cancelled Then needReserve = True
             Await rt.SaveAsync(CN).ConfigureAwait(False)
             If rt.confirmStatus = eTransactionStatus.Complete Then
