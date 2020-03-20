@@ -661,7 +661,7 @@ Public Class siteProfiles
             '    If CoinCode.ToLower <> "btc" AndAlso CoinCode.ToLower <> "eth" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only BTC or ETH allowed with Bitpay"})
             'Else
 
-            If withdrawApp("exchangeID") = ExchangeService.Exchange.Coinbase OrElse withdrawApp("exchangeID") = ExchangeService.Exchange.SendWyre OrElse withdrawApp("exchangeID") = ExchangeService.Exchange.SendWyreExternal Then
+            If withdrawApp IsNot Nothing AndAlso (withdrawApp("exchangeID") = ExchangeService.Exchange.Coinbase OrElse withdrawApp("exchangeID") = ExchangeService.Exchange.SendWyre OrElse withdrawApp("exchangeID") = ExchangeService.Exchange.SendWyreExternal) Then
                 If CoinCode.ToLower = "usdt" Then
                     errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only USDT allowed with Coinbase or SendWyre"})
                 End If

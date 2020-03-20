@@ -1380,7 +1380,7 @@ Public Class SessionBasket
                     types.Add(New KeyValuePair(Of Integer, String)(1, "Incoming"))
                     types.Add(New KeyValuePair(Of Integer, String)(2, "Service Fee"))
                     types.Add(New KeyValuePair(Of Integer, String)(3, "Service Tax"))
-                    types.Add(New KeyValuePair(Of Integer, String)(4, "Exchange Fee"))
+                    types.Add(New KeyValuePair(Of Integer, String)(4, "System Fee"))
                     types.Add(New KeyValuePair(Of Integer, String)(5, "Vendor"))
                     types.Add(New KeyValuePair(Of Integer, String)(6, "Taxable"))
                     types.Add(New KeyValuePair(Of Integer, String)(7, "Non Taxable"))
@@ -2427,7 +2427,7 @@ Public Class SessionBasket
                 output = Customer.TotalFee(Customer.eFee.Exchange, spent, fiatGrossAmount)
             End If
 
-            Return output + tempFees - spent
+            Return Math.Floor(output + tempFees - spent) / 100
         End If
     End Function
 

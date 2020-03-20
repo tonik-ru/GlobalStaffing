@@ -27,7 +27,7 @@ Public Class CoinRates
         Dim oldprot = Net.ServicePointManager.SecurityProtocol
         Dim we As Net.WebException = Nothing
         Try
-            Dim Key = FromCurrency + "/" + ToCurrency
+            Dim Key As String = FromCurrency & "/" & ToCurrency
             Dim rate As CoinRates = Nothing
             Dim C = Soss.Client.CacheFactory.GetCache(SessionBasket.CacheName)
             rate = CType(C.Retrieve("Rate_" & Key, False), CoinRates)
@@ -42,7 +42,7 @@ Public Class CoinRates
                 Try
                     Using client = New Net.WebClient()
 
-                        Dim url = "https://www.binance.com/api/v3/avgPrice?symbol=" + FromCurrency.ToUpper + ToCurrency.ToUpper
+                        Dim url As String = "https://www.binance.com/api/v3/avgPrice?symbol=" & FromCurrency.ToUpper & ToCurrency.ToUpper
                         Dim strResp = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
                         Dim jo = Newtonsoft.Json.JsonConvert.DeserializeObject(strResp)
                         If jo IsNot Nothing AndAlso Not String.IsNullOrEmpty(jo("price").ToString()) Then
