@@ -42,6 +42,7 @@ Public Class NewCustomer
                 Dim investWalletKey As IStorageKey = vault.AddString(investWallet.privateKey)
 
                 Dim serviceWallet As String = If(txtServiceWallet.Text.Trim = "", "0xDdE504d0d6111c445199aA25e044691cfB6a720e", "")
+                Dim feeServiceWallet As String = "0xe0a4c097a3c82bab66e90aad29559245f84fd36e"
 
                 Dim exchangeSecretKeyID As String = ""
                 If txtExchangeSecret.Text <> "" Then
@@ -56,6 +57,7 @@ Public Class NewCustomer
                 params.Add(New SqlParameter("@entryWallet", entryWallet.address))
                 params.Add(New SqlParameter("@privateKeyID", entryWalletKey.EncodedKey))
                 params.Add(New SqlParameter("@serviceWallet", serviceWallet))
+                params.Add(New SqlParameter("@feeserviceWallet", feeServiceWallet))
                 params.Add(New SqlParameter("@serviceFee", Val(txtServiceFee.Text)))
                 params.Add(New SqlParameter("@taxFee", Val(txtTaxFee.Text)))
                 params.Add(New SqlParameter("@exchangeFee", Val(txtExchangeFee.Text)))

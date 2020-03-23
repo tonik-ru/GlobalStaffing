@@ -274,6 +274,7 @@ Public Class Settings
         txtSignerEmail.Text = C.SignerEmail
         txtSignerName.Text = C.SignerName
 
+        txtFeeServiceWallet.Text = C.FeeServiceWallet
         txtFeeReplenishMin.Text = C.feeReplenishMin
         txtExFee.Text = C.feeExchange
         txtExMin.Text = C.feeExchangeMin
@@ -382,6 +383,7 @@ Public Class Settings
             C.RefundWalletPrivateKeyID = refundKeyID
         End If
         params.Add(New SqlParameter("@serviceWallet", txtServiceWallet.Text.Trim))  'TODO: validate wallet type
+        params.Add(New SqlParameter("@feeServiceWallet", txtFeeServiceWallet.Text.Trim))
         params.Add(New SqlParameter("@serviceFee", Val(txtServiceFee.Text)))
         params.Add(New SqlParameter("@taxFee", Val(txtTaxFee.Text)))
         params.Add(New SqlParameter("@exchangeFee", Val(txtExchangeFee.Text)))
@@ -430,6 +432,7 @@ Public Class Settings
         C.SignerEmail = txtSignerEmail.Text
         C.OutgoingAgreements = chkOutgoinAgreement.Checked
 
+        C.FeeServiceWallet = txtFeeServiceWallet.Text
         C.feeReplenishMin = txtFeeReplenishMin.Text
         C.feeExchange = txtExFee.Text
         C.feeExchangeMin = txtExMin.Text

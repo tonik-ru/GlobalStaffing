@@ -41,12 +41,23 @@ Public Class CoinRates
                 C.Insert("lock-" & Key, sharedLock, New CreatePolicy(5), False, False)
                 Try
                     Using client = New Net.WebClient()
+                        Dim reverse As Boolean = False
+                        If FromCurrency = "USDT" Then
+                            reverse = True
+                            FromCurrency = ToCurrency
+                            ToCurrency = "USDT"
+                        End If
 
                         Dim url As String = "https://www.binance.com/api/v3/avgPrice?symbol=" & FromCurrency.ToUpper & ToCurrency.ToUpper
                         Dim strResp = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
                         Dim jo = Newtonsoft.Json.JsonConvert.DeserializeObject(strResp)
                         If jo IsNot Nothing AndAlso Not String.IsNullOrEmpty(jo("price").ToString()) Then
                             Dim value As Decimal = jo("price").ToObject(Of Decimal)
+
+                            If reverse Then
+                                value = 1 / value
+                            End If
+
                             rate.Key = Key
                             rate.Rate = value
                             rate.ExpirationTime = Stopwatch.GetTimestamp() + Stopwatch.Frequency * 91 ' rate expires in 91 second

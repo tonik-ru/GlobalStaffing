@@ -83,7 +83,8 @@ Public MustInherit Class HandlerBase
         'Name = GlobalStaffing.Common.ConvertString(R("name"))
         'IncomingAddress = GlobalStaffing.Common.ConvertString(R("entryWallet"))
         'PrivateKeyID = GlobalStaffing.Common.ConvertString(R("privateKeyID"))
-        ServiceAddress = GlobalStaffing.Common.ConvertString(R("serviceWallet"))
+        ServiceWallet = GlobalStaffing.Common.ConvertString(R("serviceWallet"))
+        FeeServiceWallet = GlobalStaffing.Common.ConvertString(R("feeServiceWallet"))
         serviceKeyID = GlobalStaffing.Common.ConvertString(R("serviceKeyID"))
         ServiceFee = GlobalStaffing.Common.ConvertDecimal(R("serviceFee"))
         TaxFee = GlobalStaffing.Common.ConvertDecimal(R("taxFee"))
@@ -191,7 +192,8 @@ Public MustInherit Class HandlerBase
     End Property
 
     Property TempWalletLastBlock As ULong
-    Property ServiceAddress As String
+    Property FeeServiceWallet As String
+    Property ServiceWallet As String
     Property ServiceFee As Decimal
     Property TaxFee As Decimal
     Property FiatCode As String

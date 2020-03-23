@@ -38,7 +38,7 @@ Public Class Profiles
                     addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'income-1', 0, 600);"" data-title='Add a Customer' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'>Add a Customer</a>"
                 Case "bank"
                     screenTitle = "Bank Withdrawal"
-                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'bank-1', 0, 600);"" data-title='Add a Withdrawal' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'>Add a Withdrawal</a>"
+                    addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'bank-1', 0, 900);"" data-title='Add a Withdrawal' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'>Add a Withdrawal</a>"
                 Case "wire"
                     screenTitle = "Wire Transfer"
                     addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'wire-1', 0, 600);"" data-title='Add a Wire' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'>Add a Wire</a>"

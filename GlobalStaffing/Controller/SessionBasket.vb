@@ -1630,6 +1630,46 @@ Public Class SessionBasket
         Return DT
     End Function
 
+    Public Shared Function ProxyZones(CustomerID As Integer) As DataTable
+        Dim key As String = "ProxyZones-" & CustomerID
+
+        Dim DT As DataTable = CType(Web.HttpContext.Current.Items(key), DataTable)
+        If DT IsNot Nothing Then
+            Return DT
+        End If
+
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+
+        DT = CType(cache.Retrieve(key, False), DataTable)
+
+        If DT Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim CN As SqlConnection = SessionBasket.CN
+                    Using CN
+                        DT = DB.ExecuteDT(CN, "spGetProxyZone", New SqlParameter() {New SqlParameter("@customerID", CustomerID)})
+                    End Using
+
+                    cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                DT = CType(PollForCachedObj(key), DataTable)
+            Catch ex As Exception
+                Throw New Exception("Error getting ProxyZones", ex)
+            End Try
+        End If
+
+        Web.HttpContext.Current.Items(key) = DT
+        Return DT
+    End Function
+
     Public Shared Function PendingRefunds() As Dictionary(Of String, Decimal)
         Dim key As String = "PendingRefund"
 
@@ -1973,81 +2013,6 @@ Public Class SessionBasket
 
         Web.HttpContext.Current.Items("BitPayGiftCards") = cards
         Return cards
-    End Function
-
-    <Obsolete("v1 fees not being used anymore", True)>
-    Public Shared Function GetTransferFee(ProfileID As Integer, speed As Integer) As Dictionary(Of String, Decimal)
-        Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & ProfileID)(0)
-        Dim output As New Dictionary(Of String, Decimal)
-        Dim type As Integer = Profile("type")
-
-        'swithc wallet to binance if paying out not USDC
-        If type = 1 AndAlso Profile("toCoinCode") <> "USDC" Then
-            type = 2 'binance/wallet
-        End If
-
-        Select Case type
-            Case 1, 5  'wallet to wallet   or wallet / withdrawal
-                output.Item("ExchangeFee") = 0 + (speed * 0.5)
-                Dim gasPrice As Decimal = Math.Floor(NetworkFee(CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode) * 3 * 100) / 100
-                output.Item("NetworkFee") = gasPrice * If(Common.ConvertBoolean(Profile("useIntermediate")), 2, 1)
-                output.Item("MinFee") = 2
-                output.Item("ReserveP") = 0
-                output.Item("ReserveD") = 0
-            Case Else
-                Dim addFeePercent As Decimal = 0
-                Dim addFeeDollar As Decimal = 0
-                If Profile("type") = 4 AndAlso Profile("toCoinCode") <> "USDC" Then 'bitpay needs padding
-                    addFeePercent = 3
-                    addFeeDollar = 10
-                End If
-
-                If Profile("type") = 4 _
-                        AndAlso Common.ConvertBoolean(Profile("useIntermediate")) = False _
-                        AndAlso Profile("toCoinCode") = "USDC" _
-                        AndAlso Profile("destinationWallet").ToString.StartsWith("card:") Then  'bitpay USDC gift card
-                    output.Item("ExchangeFee") = 0
-                    output.Item("NetworkFee") = 1.95 + If(Val(Profile("exchangeSplit").ToString) = 0, 0, Val(Profile("exchangeSplit").ToString) * 1)
-                    output.Item("MinFee") = 2
-                ElseIf Profile("type") = 4 _
-                                        AndAlso Common.ConvertBoolean(Profile("useIntermediate")) = False _
-                                        AndAlso Profile("toCoinCode") = "USDC" _
-                                        AndAlso Profile("destinationWallet").ToString.StartsWith("DebitCard:") Then  'bitpay USDC Debit Card
-                    output.Item("ExchangeFee") = 0
-                    output.Item("NetworkFee") = If(Val(Profile("exchangeSplit").ToString) = 0, 0, Val(Profile("exchangeSplit").ToString) * 1)
-                    output.Item("MinFee") = 0
-                Else
-                    output.Item("ExchangeFee") = SessionBasket.CurrentVisitor.ActiveCustomer.ExchangeFee + (speed * 0.5) + addFeePercent
-                    output.Item("NetworkFee") = If(Val(Profile("exchangeSplit").ToString) = 0, 2, Val(Profile("exchangeSplit").ToString) * 2) + addFeeDollar
-                    output.Item("MinFee") = If(Common.ConvertBoolean(Profile("useIntermediate")), 7, 6)
-                End If
-
-                output.Item("ReserveP") = addFeePercent
-                output.Item("ReserveD") = addFeeDollar
-        End Select
-
-        If Profile("withdrawExchangeID").ToString = "3" OrElse Profile("withdrawExchangeID").ToString = "5" Then 'add .5% for sendwyre fees
-            output.Item("ExchangeFee") = output.Item("ExchangeFee") + 0.5
-        End If
-
-        'If Common.ConvertBoolean(Profile("autoReplinish")) Then
-        '    Dim coin As DataItem = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = "ETH").Value
-        '    Dim C As New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = "ETH", .Decimals = coin.Value2}
-
-        '    Dim usdAmount As Decimal = SessionBasket.ReplenishmentNeeded(C, Profile("type"), Profile("destinationWallet"))
-
-        '    If usdAmount > 0 Then
-        '        output.Item("ReplenishAmount") = usdAmount
-        '        output.Item("NetworkFee") = output.Item("NetworkFee") + usdAmount
-        '    Else
-        '        output.Item("ReplenishAmount") = 0
-        '    End If
-        'Else
-        '    output.Item("ReplenishAmount") = 0
-        'End If
-        output.Item("ReplenishAmount") = 0
-
-        Return output
     End Function
 
     Public Shared Function GetTransferFee(Customer As Customer, FromAccount As Account, ToAccount As Account, ProfileID As Integer, InputCoin As GlobalStaffingCrypto.CryptoCoin, OutputAmount As Decimal, OutputAmountCurrency As GlobalStaffingCrypto.CryptoCoin, OutputCoin As GlobalStaffingCrypto.CryptoCoin, usdcAmount As Decimal, IncludeProfit As Boolean) As Decimal
@@ -2420,14 +2385,14 @@ Public Class SessionBasket
                 output = Math.Floor(fiatGrossAmount * Customer.ExchangeFee) / 100
             End If
             If SendAnonymously AndAlso Customer.feeAnonymous > 0 Then
-                output = Customer.TotalFee(Customer.eFee.Anonymous, spent, fiatGrossAmount)
+                output += Customer.TotalFee(Customer.eFee.Anonymous, spent, fiatGrossAmount)
             ElseIf CardFill Then
-                output = Customer.TotalFee(Customer.eFee.Card, spent, fiatGrossAmount)
+                output += Customer.TotalFee(Customer.eFee.Card, spent, fiatGrossAmount)
             Else
-                output = Customer.TotalFee(Customer.eFee.Exchange, spent, fiatGrossAmount)
+                output += Customer.TotalFee(Customer.eFee.Exchange, spent, fiatGrossAmount)
             End If
 
-            Return Math.Floor(output + tempFees - spent) / 100
+            Return Math.Floor((output + tempFees - spent) * 100) / 100
         End If
     End Function
 

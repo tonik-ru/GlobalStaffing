@@ -124,7 +124,7 @@ Public Class siteDepositSchedule
                                             <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                             <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '" & R("id") & "', 0, 600)"" data-load=""scheduleDepSet()"">Edit</a>
                                             <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '-1'," & R("id") & ", 600, '', 'Add New Deposit')"">Clone</a>
-                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""changeActive(this, 'd', " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>
                                             <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & R("id") & "')"">Remove</a>
                                         </div>
                                      </div>" &
@@ -147,7 +147,7 @@ Public Class siteDepositSchedule
                                             <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                             <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '" & R("id") & "', 0, 600)"" data-load=""scheduleDepSet()"">Edit</a>
                                             <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '-1'," & R("id") & ", 600, '', 'Add New Deposit')"">Clone</a>
-                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""changeActive(this, " & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>
+                                            <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""changeActive(this, 'd'," & R("id") & "," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>
                                             <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & R("id") & "')"">Remove</a>
                                         </div>
                                      </div>" &

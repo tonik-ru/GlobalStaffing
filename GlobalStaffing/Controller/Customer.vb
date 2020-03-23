@@ -40,6 +40,7 @@ Public Class Customer
     Public Property Accounts As List(Of Account)
     Public Property HasPublicInvoice As Boolean
 
+    Public Property FeeServiceWallet As String
     Public Property feeWallet As Decimal
     Public Property feeWalletType As eFeeType
     Public Property feeWalletMin As Decimal
@@ -68,6 +69,7 @@ Public Class Customer
             .RefundWallet = R.Item("refundWallet").ToString
             .RefundWalletPrivateKeyID = R.Item("refundWalletPrivateKeyID").ToString
             .ServiceWallet = R.Item("serviceWallet").ToString
+            .feeServiceWallet = R.Item("feeServiceWallet").ToString
             .ServiceFee = Val(R.Item("serviceFee").ToString)
             .TaxFee = Val(R.Item("taxFee").ToString)
             .ExchangeFee = Val(R.Item("exchangeFee").ToString)

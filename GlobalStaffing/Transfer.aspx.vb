@@ -364,23 +364,42 @@ Public Class Transfer
             colClass = "col col-12"
         End If
 
+        Dim name As String = R("name").ToString.Replace("[", "").Replace("(", "").Replace("'", "").Replace("-", "")
+        Dim desc As String = Left(R("description").ToString, 25)
+        Dim wallet As String = R("destinationWallet").ToString
+        Dim coin As String = "--"
+        If R("destinationWallet").ToString.StartsWith("card:") Then
+            wallet = R("destinationWallet").ToString
+        ElseIf Val(R("type").ToString) = 5 OrElse Val(R("withdrawExchangeID").ToString) > ExchangeService.Exchange.None Then 'wallet / withdrawal
+            wallet = "Withdraw - " & R("withdrawBankName").ToString
+        ElseIf Val(R("type").ToString) = 4 Then 'binance / bitpay
+            coin = R("toCoinCode")
+            wallet = "BitPay Invoice"
+        ElseIf R("destinationWallet").ToString = "123" OrElse R("destinationWallet").ToString = "" Then
+            coin = R("toCoinCode")
+            wallet = "Dynamic Wallet"
+        Else
+            coin = R("toCoinCode")
+            wallet = "<a href='" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("destinationWallet").ToString & "' target='_blank' class='db'>" & Microsoft.VisualBasic.Right(R("destinationWallet").ToString, 4) & "</a>"
+        End If
+
         Dim hint As String = "<div class='pInfoTip'>" &
             "<table>
             <tr>
                 <td>Receipient:</td>
-                <td>Some Long Random Name</td>
+                <td>" & name & If(desc = "", "", "<br/>" & desc) & "</td>
             </tr>
             <tr>
                 <td>Wallet:</td>
-                <td><a href='https://etherscan.io/address/0x1c68d60adbc139d2e3e6bc7557885305f0dfbf57' target='_blank' class='db'>0x1c68....fbf57</a></td>
+                <td>" & wallet & "</td>
             </tr>
             <tr>
                 <td>Currency:</td>
-                <td>USDC</td>
+                <td>" & coin & "</td>
             </tr>
             <tr>
                 <td>Anonymous:</td>
-                <td>No</td>
+                <td>" & If(CBool(Val(R("useIntermediate").ToString)), "Yes", "No") & "</td>
             </tr>" &
             "</div>"
 
@@ -392,10 +411,6 @@ Public Class Transfer
         payeesHTML.Append("<a href='javascript:void(0)' onclick='payeeHintInfo(this)' data-tooltip=""" & hint & """><svg class='icon-payees'><use xlink:href='/content/icons/icons.svg#icon-payees'></use></svg></a>")
         payeesHTML.Append("</div>") 'end gcBoxOptions
         payeesHTML.Append("<div class='gcContent'>")
-
-        Dim name As String = R("name").ToString.Replace("[", "").Replace("(", "").Replace("'", "").Replace("-", "")
-        Dim desc As String = Left(R("description").ToString, 25)
-
 
         payeesHTML.Append("<div class='payee_circle'>")
         payeesHTML.Append("<span>")

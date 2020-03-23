@@ -291,6 +291,10 @@
                                     <label for="cboWalletType" class="db mb-3 h6">Fee Replenishment Min $</label>
                                     <asp:TextBox ID="txtFeeReplenishMin" runat="server" CssClass="form-control"></asp:TextBox>
                                 </div>
+                                <div class="form-group">
+                                    <label for="txtFeeServiceWallet">Fee Wallet:</label>
+                                    <asp:TextBox ID="txtFeeServiceWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
                                 <br><br>
 
                                 <div class="form-group">

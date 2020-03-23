@@ -564,7 +564,7 @@ Public Class siteProfiles
                     <span class='gs_cm_title'>ID: " & R("id") & "</span>
                     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '" & screenMode & R("id") & "', 0, " & edithWidth & ")"" data-load=""profilesEditXtra()"">Edit</a>
                     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '" & screenMode & "-1'," & R("id") & ", " & edithWidth & ", '', 'Add New')"" data-load=""profilesEditXtra()"">Clone</a>
-                    <a href=""javascript:void(0)""  class='gs_cm_item' onclick=""changeActive(this, '" & screenMode & R("id") & "'," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>
+                    <a href=""javascript:void(0)""  class='gs_cm_item' onclick=""changeActive(this, 'p', '" & screenMode & R("id") & "'," & If(Common.ConvertBoolean(R("active")), "0", "1") & ")"">" & If(Common.ConvertBoolean(R("active")), "Deactivate", "Activate") & "</a>
                     <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & screenMode & R("id") & "')"">Remove</a>" &
                     If(R("destinationWallet").ToString <> "" AndAlso R("destinationWallet").ToString.StartsWith("card") = False, "<hr> <a href = 'https://etherscan.io/address/" & R("destinationWallet").ToString & "' class='gs_cm_item' target='_blank'>View blockchain</a>", "") &
             "   </div>" &
@@ -860,14 +860,15 @@ Public Class siteProfiles
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
+        Dim id As String = ReqParams("id").Replace("vendor", "")
         Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@id", ReqParams("id")))
+        params.Add(New SqlParameter("@id", id))
         params.Add(New SqlParameter("@active", ReqParams("flag")))
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
 
         Dim DT As DataTable = SessionBasket.Profiles
-        Dim rows As DataRow() = DT.Select("id=" & ReqParams("id"))
+        Dim rows As DataRow() = DT.Select("id=" & id)
         If rows.Count > 0 Then
             params.Add(New SqlParameter("@versionStamp", rows(0).Item("timeStamp")))
         Else

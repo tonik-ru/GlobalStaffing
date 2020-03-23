@@ -2216,7 +2216,7 @@ function profTestProxy(obj, boxID) {
 }
 
 
-function changeActive(o, id, flag) {
+function changeActive(o, type, id, flag) {
     setTimeout(function () {
         if (document.querySelector(".grid_tbl_actions.active")) {
             document.querySelector(".grid_tbl_actions.active").classList.remove("active")
@@ -2225,20 +2225,26 @@ function changeActive(o, id, flag) {
 
     loading ? loading.classList.add("visible") : void 0;
 
+    var api;
+    if (type == 'p')
+        api = 'profilesActiveFlag';
+    else if (type == 'd')
+        api = 'depositScheduleActiveFlag';
+
     head.ready(["jquery"], function () {
         $.ajax({
             type: "POST",
-            url: "/api/Site/depositScheduleActiveFlag?id=" + id + '&flag=' + flag,
+            url: "/api/Site/" + api + "?id=" + id + '&flag=' + flag,
             data: null,
             success: function (data) {
                 if (flag == 0) {
                     o.closest(".gridRow").classList.add("deactive");
                     o.innerHTML = "Activate";
-                    o.setAttribute("onclick", "changeActive(this, " + id + ",1)");
+                    o.setAttribute("onclick", "changeActive(this,'" + type + "', '" + id + "',1)");
                 } else {
                     o.closest(".gridRow").classList.remove("deactive");
                     o.innerHTML = "Deactivate";
-                    o.setAttribute("onclick", "changeActive(this, " + id + ",0)");
+                    o.setAttribute("onclick", "changeActive(this,'" + type + "', '" + id + "',0)");
                 }
                 loading ? loading.classList.remove("visible") : void 0;
             },
