@@ -21,7 +21,10 @@ Public Class Transactions
             For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
                 Select Case X.Type
                     Case eAccountType.StorageWallet, eAccountType.IncomeWallet
-                        html.Append("<option " & If(targetWalletAddress = X.Address, " selected ", "") & " value='" & X.Address & "'>" & X.DisplayName & "&nbsp;&nbsp;&nbsp;&nbsp;{ " & X.TypeName & " }</Option>")
+                        If targetWalletAddress = X.Address Then
+                            transAccountLabel.InnerHtml = X.DisplayName
+                        End If
+                        html.Append("<span class='gs_cm_item " & If(targetWalletAddress = X.Address, " active", "") & "' data-address='" & X.Address & "' onclick='transSwitchAcc(this)'>" & X.DisplayName & "</span>")
                 End Select
             Next
             divAccounts.Controls.Add(New LiteralControl(html.ToString))

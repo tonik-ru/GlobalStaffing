@@ -24,24 +24,27 @@ Public Class Wallets
                 Dim total As Decimal
                 html.Append("<div class='w100 dt mpr mmt--1 mmb-1'>")
                 html.Append("   <div class='dt w100 wallets_topbar'>")
-                html.Append("   <div class='wallets_twrp fl cl mmt-1'>")
-                html.Append("       <span class='h5 t-6 fl cl mmb-0'>My Accounts</span>")
+                html.Append("       <div class='wallets_twrp fl cl mfn mdt mAlignCenter mmt--2'>")
+                html.Append("           <span class='h5 t-6 fl cl mmb-0'>My Accounts</span>")
                 'html.Append("       <a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""nw"", 1)' id='butAddNew' data-title='Add Account' class='walletsAddBtn btn btn-primary btn-glow round btn-sm'><svg class='icon-plus-1 mmr-0'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg><span class='mdn'>Add Account</span></a>")
-                html.Append("   </div>")
+                html.Append("       </div>")
                 For Each W As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
                     total += SessionBasket.AvailableFunds(W.Address, W.CoinCode)
                 Next
                 TotalBalance = FormatCurrency(total)
+                html.Append("<div class='walTopTool fr cr mfn mdt mAlignCenter mmt-4 mmb-2 mw100'>")
                 html.Append("<a href='javascript:void(0)' onclick='dashAccReorder()' title='Reorder Accounts' class='dashSort fr cn ss'><svg class='icon-sort'><use xlink:href='/content/icons/icons.svg#icon-sort'></use></svg></a>")
                 html.Append("<div class='gsContextMenu hasTitle dashScrope fr cn ss' title='Filter Accounts' onclick='gsContextMenu(this,event); dashAccReorder(false)'data-customicon>")
                 html.Append("   <svg class='icon-filter'><use xlink:href='/content/icons/icons.svg#icon-filter'></use></svg>")
-                html.Append("<div class='gs_cmw animated fadeIn animated-fast'>")
-                html.Append("<span class='gs_cm_title'>Filter Accounts <a href='javascript:void(0)' onclick='dashFilterAccReset()' class='fr cn small text-default'>Clear all</a></span>")
+                html.Append("   <div class='gs_cmw animated fadeIn animated-fast'>")
+                html.Append("       <span class='gs_cm_title'>Filter Accounts <a href='javascript:void(0)' onclick='dashFilterAccReset()' class='fr cn small text-default'>Clear all</a></span>")
                 html.Append(Join(SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.InterestWalet OrElse x.Favorite).Select(Function(x) "<span class='gs_cm_item' data-bn='" & x.TypeName.ToString.ToLower.Replace(" ", "") & "' onclick=""dashFilterAcc('" & x.TypeName.ToString.ToLower.Replace(" ", "") & "', this)"">" & x.TypeName & "</span>").Distinct.ToArray, " "))
-                html.Append("       </div>")
-                html.Append("</div>") 'end gsContextMenu
-                html.Append("   <div class='w_totalAccBln fr cn'><span class='fr cb mfr mcb mdb'>" & TotalBalance & "</span><span class='fr cb muted mfr mcb mdb'>Total Accounts Balance</span></div>")
                 html.Append("   </div>")
+                html.Append("</div>") 'end gsContextMenu
+                html.Append("<div class='w_totalAccBln fr cn mfl'><span class='fr cb mfl mcb mdb'>" & TotalBalance & "</span><span class='fr cb muted mfl mcb mdb'>Total Accounts Balance</span></div>")
+                html.Append("</div>") 'end walTopTool
+                html.Append("</div>") 'end wallets_topbar
+
                 html.Append("</div>")
 
                 html.Append("<div class='dashAccountsList'>")

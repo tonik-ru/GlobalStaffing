@@ -1338,6 +1338,7 @@ function gsContextMenu(x, e) {
 
         if (cb.hasClass("active")) {
             cb.removeClass("active");
+            cb.blur();
             $("#gs_mob_close").remove();
             jQuery.event.trigger('gsContextMenuClose');
             if ($(".OverlayBoxWrapper").length == 0) {
@@ -1452,6 +1453,7 @@ function gsContextMenu(x, e) {
 
 function gsContextMenuClose() {
     $(".gsContextMenu").removeClass("active");
+    $(".gsContextMenu").blur();
     $("#gs_mob_close").remove();
     jQuery.event.trigger('gsContextMenuClose');
     if ($(".OverlayBoxWrapper").length == 0) {

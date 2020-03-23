@@ -86,15 +86,6 @@ Partial Public Class Transactions
     Protected WithEvents hInvoiceType As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
-    '''lnkMissingRecords control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lnkMissingRecords As Global.System.Web.UI.HtmlControls.HtmlAnchor
-    
-    '''<summary>
     '''transAccountLabel control.
     '''</summary>
     '''<remarks>
@@ -111,6 +102,15 @@ Partial Public Class Transactions
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents divAccounts As Global.System.Web.UI.WebControls.PlaceHolder
+    
+    '''<summary>
+    '''lnkMissingRecords control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents lnkMissingRecords As Global.System.Web.UI.HtmlControls.HtmlAnchor
     
     '''<summary>
     '''txtScheduleFromDate control.

@@ -364,11 +364,32 @@ Public Class Transfer
             colClass = "col col-12"
         End If
 
+        Dim hint As String = "<div class='pInfoTip'>" &
+            "<table>
+            <tr>
+                <td>Receipient:</td>
+                <td>Some Long Random Name</td>
+            </tr>
+            <tr>
+                <td>Wallet:</td>
+                <td><a href='https://etherscan.io/address/0x1c68d60adbc139d2e3e6bc7557885305f0dfbf57' target='_blank' class='db'>0x1c68....fbf57</a></td>
+            </tr>
+            <tr>
+                <td>Currency:</td>
+                <td>USDC</td>
+            </tr>
+            <tr>
+                <td>Anonymous:</td>
+                <td>No</td>
+            </tr>" &
+            "</div>"
+
         payeesHTML.Append("<div class='" & colClass & "'>")
-        payeesHTML.Append("<div class='gcBox payeeBox' onclick='selectProfile(" & R("id") & ", event)' data-id='" & R("id") & "' data-name='" & R("name").replace("'", "") & "'>")
+        payeesHTML.Append("<div class='gcBox payeeBox' onclick='quickPay(" & R("id") & ", event)' data-id='" & R("id") & "' data-name='" & R("name").replace("'", "") & "'>")
         payeesHTML.Append("<div class='gcBoxOptions'>")
-        payeesHTML.Append("<a href='javascript:void(0)' onclick='quickPay(" & R("id") & ")' data-tooltip='Quick Pay' data-tfixed='false'><svg class='icon-bolt'><use xlink:href='/content/icons/icons.svg#icon-bolt'></use></svg></a>")
+        payeesHTML.Append("<a href='javascript:void(0)' onclick='selectProfile(" & R("id") & ", event)' data-tooltip='Create an Invoice' data-tfixed='false'><svg class='icon-list-alt'><use xlink:href='/content/icons/icons.svg#icon-list-alt'></use></svg></a>")
         payeesHTML.Append("<a href='javascript:void(0)' onclick='payeeEdit(" & R("id") & ")' data-tooltip='Edit' data-tfixed='false'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>")
+        payeesHTML.Append("<a href='javascript:void(0)' onclick='payeeHintInfo(this)' data-tooltip=""" & hint & """><svg class='icon-payees'><use xlink:href='/content/icons/icons.svg#icon-payees'></use></svg></a>")
         payeesHTML.Append("</div>") 'end gcBoxOptions
         payeesHTML.Append("<div class='gcContent'>")
 

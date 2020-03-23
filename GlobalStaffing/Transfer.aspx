@@ -112,7 +112,7 @@
                                     </table>
                                 </div>
                                 <a href="javascript:void(0)" onclick="switchStep()" class="link-icon animate fl cb switchStpBtn"><svg class="icon-angle-down r90"><use xlink:href="/content/icons/icons.svg#icon-angle-down"></use></svg> Choose a different payee</a>
-                                <a href="javascript:void(0)" onclick="quickPay('<%=selPrfileID %>')" class="link-icon animate fl cb switchStpBtn quickpay"><svg class="icon-angle-down r90"><use xlink:href="/content/icons/icons.svg#icon-angle-down"></use></svg> Switch to <svg class="icon-bolt" style="position: relative;left: 0 !important;width: 14px;height: 14px;display: inline-block;margin-right: -4px;"><use xlink:href="/content/icons/icons.svg#icon-bolt"></use></svg> <span class="t-6">Quick Pay</span></a>
+                                <a href="javascript:void(0)" onclick="quickPay('<%=selPrfileID %>',event)" class="link-icon animate fl cb switchStpBtn quickpay"><svg class="icon-angle-down r90"><use xlink:href="/content/icons/icons.svg#icon-angle-down"></use></svg> Switch to <svg class="icon-bolt" style="position: relative;left: 0 !important;width: 14px;height: 14px;display: inline-block;margin-right: -4px;"><use xlink:href="/content/icons/icons.svg#icon-bolt"></use></svg> <span class="t-6">Quick Pay</span></a>
 
                             </div>
 
@@ -386,11 +386,6 @@
         }
 
         function selectProfile(id, e) {
-            if (e.target) {
-                if (e.target.classList.contains("gcBoxOptions") || e.target.closest(".gcBoxOptions")) {
-                    return false;
-                }
-            }
             var i = id;
             $('.cboProfile option[value="' + i + '"]').prop('selected', true);
             $(".payeeBox").removeClass("active");
@@ -806,7 +801,12 @@
             }, 250);
         }
 
-        function quickPay(id) {
+        function quickPay(id, e) {
+            if (e.target) {
+                if (e.target.classList.contains("gcBoxOptions") || e.target.closest(".gcBoxOptions")) {
+                    return false;
+                }
+            }
             let acb = document.querySelectorAll(".payeeBox.active");
             if (acb) {
                 acb.forEach((el) => {
