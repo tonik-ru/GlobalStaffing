@@ -1098,7 +1098,8 @@ Public Class PendingTransactionHandler
                     If info.ip IsNot Nothing Then
                         'check if anton didn't really take coins
                         If String.IsNullOrEmpty(result.txID()) AndAlso result.Transactions IsNot Nothing AndAlso result.Transactions.FirstOrDefault(Function(x) x.FromAddress.ToLower = info.ip.entryWallet.ToLower AndAlso String.IsNullOrEmpty(x.TxId) = False) Is Nothing Then
-                            Await Refund(T, coin, info.ip)
+                            Await Refund(T, coin, info.ip).ConfigureAwait(False)
+                            Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
                         End If
                     End If
                 Else
@@ -1178,7 +1179,8 @@ Public Class PendingTransactionHandler
                     If info.ip IsNot Nothing Then
                         'check if anton didn't really take coins
                         If String.IsNullOrEmpty(result.txID()) AndAlso result.Transactions IsNot Nothing AndAlso result.Transactions.FirstOrDefault(Function(x) x.FromAddress.ToLower = info.ip.entryWallet.ToLower AndAlso String.IsNullOrEmpty(x.TxId) = False) Is Nothing Then
-                            Await Refund(T, coin, info.ip)
+                            Await Refund(T, coin, info.ip).ConfigureAwait(False)
+                            Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
                         End If
                     End If
                 Else
