@@ -160,6 +160,11 @@
                                     localStorage.removeItem("newAccount");
                                 }, 500);
                             }
+                            if (localStorage.editAcc) {
+                                let findEditEl = document.querySelector("a[onclick*=" + localStorage.editAcc + "]");
+                                walletEdit(findEditEl, localStorage.editAcc);
+                                localStorage.removeItem("editAcc");
+                            }
                         } else if (type == 2) {
                             document.getElementById("divResultApps").innerHTML = data;
                             document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });

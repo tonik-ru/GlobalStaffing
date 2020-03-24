@@ -62,7 +62,9 @@ var overlayBox = {
             WW = $(window).width();
             WH = $(window).height();
             $('.OverlayBoxBG').width(WW).height(WH).show();
-            overlayBox.setsize();
+            if (!isMobile) {
+                overlayBox.setsize();
+            }
         });
 
         catchEnterKey(true);
@@ -334,6 +336,7 @@ var overlayBox = {
 
         catchEnterKey(true);
         qTipLoad();
+        gsContextMenuClose();
 
     },
     setsize: function (width) {
@@ -402,12 +405,16 @@ var overlayBox = {
                         if (WW <= 767) {
                             $('.OverlayBoxWrapper').css({ "marginBottom": "40px" });
                         }
-                        var scrollTop = $(window).scrollTop();
-                        $(window).bind("scroll.mobileSleek", function () {
-                            if ($(window).scrollTop() < scrollTop) {
-                                $(window).scrollTop(scrollTop);
-                            }
-                        });
+                        if (isMobile) {
+
+                        } else {
+                            var scrollTop = $(window).scrollTop();
+                            $(window).bind("scroll.mobileSleek", function () {
+                                if ($(window).scrollTop() < scrollTop) {
+                                    $(window).scrollTop(scrollTop);
+                                }
+                            });
+                        }
                     }
                 }
             }

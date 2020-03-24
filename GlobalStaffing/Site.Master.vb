@@ -17,6 +17,7 @@ Public Class SiteMaster
     Public AllowUsers As Boolean = False
     Public AllowCustomerProfile As Boolean = False
     Public AllowNotifications As Boolean = False
+    Public version = 1.2
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
@@ -105,6 +106,12 @@ Public Class SiteMaster
             Dim myBrowserCaps As System.Web.HttpBrowserCapabilities = Request.Browser
             isMobile = myBrowserCaps.IsMobileDevice
             Dim hamAdditional As String = ""
+
+            If HttpContext.Current.Request.IsLocal Then
+                Dim Rnd = New Random(DateTime.Now.Millisecond)
+                Dim ticks As Integer = Rnd.Next(0, 100)
+                version = ticks
+            End If
 
             WelcomeText = SessionBasket.CurrentVisitor?.User?.Fname
             If WelcomeText <> "" AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer IsNot Nothing Then

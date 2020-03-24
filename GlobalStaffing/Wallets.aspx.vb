@@ -263,8 +263,20 @@ Public Class Wallets
         If W.Type <> eAccountType.Bank AndAlso W.Type <> eAccountType.Exchange AndAlso W.Type <> eAccountType.DebitCard Then
             html.Append("    <a href='" & blockChainURL & "' class='gs_cm_item'><svg class='icon-cube'><use xlink:href='/content/icons/icons.svg#icon-cube'></use></svg> View Blockchain</a>")
         End If
+
         If SessionBasket.CurrentVisitor.User.SuperUser OrElse U.AllowTransfer Then
-            html.Append("    <a href='/Accounts' class='gs_cm_item'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Account</a>")
+            Dim aID As String = ""
+            Select Case W.Type
+                Case eAccountType.IncomeWallet, eAccountType.InterestWalet, eAccountType.StorageWallet
+                    aID = "accountW" & W.ID
+                Case eAccountType.Exchange
+                    aID = "accountC" & W.ID
+                Case eAccountType.DebitCard
+                    aID = "accountD" & W.ID
+                Case eAccountType.Bank
+                    aID = "accountB" & W.ID
+            End Select
+            html.Append("    <a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""editAcc"", """ & aID & """)' class='gs_cm_item'><svg Class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Account</a>")
         End If
         html.Append("</div>")
         html.Append("</div>") 'end gsContextMenu
