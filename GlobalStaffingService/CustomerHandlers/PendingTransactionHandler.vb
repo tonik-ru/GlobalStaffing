@@ -448,10 +448,12 @@ Public Class PendingTransactionHandler
         Dim pList As New List(Of SqlParameter)
         Dim newConfirmStatus As eTransactionStatus = Await Crypto.GetTransactionStatusAsync(T.txID, coin, 2).ConfigureAwait(False)
         Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
+        Dim skipFakeRefund As Boolean = False
+
         If newConfirmStatus = eTransactionStatus.Processing Then
             newConfirmStatus = eTransactionStatus.ProcessingInt
         ElseIf newConfirmStatus = eTransactionStatus.Cancelled Then
-            Await FakeRefund(T).ConfigureAwait(False)
+            'fake refund will be done later
         ElseIf newConfirmStatus = eTransactionStatus.Complete Then
             Dim details = Await Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
             Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
@@ -536,6 +538,8 @@ Public Class PendingTransactionHandler
                     Else
                         newConfirmStatus = eTransactionStatus.Cancelled
                         Await Refund(T, coin, info.ip).ConfigureAwait(False)
+                        skipFakeRefund = True
+                        pList.Add(New SqlParameter("@lastError", "Not enough reserve 2"))
                         Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False) 'TODO найти или создать новый резервный кошелек и послать туда весь остаток валюты
                     End If
                 ElseIf Not isSkipReserve Then
@@ -583,6 +587,8 @@ Public Class PendingTransactionHandler
                     If wallets Is Nothing Then
                         newConfirmStatus = eTransactionStatus.Cancelled
                         Await Refund(T, coin, info.ip).ConfigureAwait(False)
+                        skipFakeRefund = True
+                        pList.Add(New SqlParameter("@lastError", "Not enough reserve 1"))
                         Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False) 'TODO найти или создать новый резервный кошелек и послать туда весь остаток валюты
                     Else
                         Dim ip As IntermediateProfile = Nothing
@@ -649,7 +655,7 @@ Public Class PendingTransactionHandler
         pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
         pList.Add(New SqlParameter("@confirmDate", Now))
         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-        If newConfirmStatus = eTransactionStatus.Cancelled Then
+        If newConfirmStatus = eTransactionStatus.Cancelled AndAlso skipFakeRefund = False Then
             Await FakeRefund(T).ConfigureAwait(False)
         End If
     End Function
