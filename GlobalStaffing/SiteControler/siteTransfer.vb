@@ -425,7 +425,11 @@ Public Class siteTransfer
         Dim amount As Decimal = Val(ReqParams("txtAmount"))
 
         If profileRow("destinationWallet").ToString = "" AndAlso ReqParams("txtToAddress") = "" Then
-            errors.Add(New DataItem With {.ID = "txtToAddress", .Value = "Destination Wallet is required"})
+            If Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw Then
+                'wallet not needed
+            Else
+                errors.Add(New DataItem With {.ID = "txtToAddress", .Value = "Destination Wallet is required"})
+            End If
         ElseIf Profile.toAddress <> "" Then
             toAddress = Profile.toAddress
         Else
@@ -679,15 +683,19 @@ Public Class siteTransfer
         End If
 
         Dim dd As String = ""
-        For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins.Where(Function(x) x.Key = "USDC" OrElse x.Key = ProfileRow("toCoinCode"))
-            dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & Coin.Key & "' onclick='estimateTotal()'>" & Coin.Key & "</a>"
-        Next
-        dd = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
+        If profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse profile.Type = eDestinationProfileType.Withdraw Then
+            dd = ""
+        Else
+            For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins.Where(Function(x) x.Key = "USDC" OrElse x.Key = ProfileRow("toCoinCode"))
+                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & Coin.Key & "' onclick='estimateTotal()'>" & Coin.Key & "</a>"
+            Next
+            dd = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
                 <span>" & ProfileRow("toCoinCode") & "</span>
                 <div class='gs_cmw animated fadeIn animated-fast'>
                     <span class='gs_cm_title'>Select an Asset</span>" & dd & "
                 </div>
               </div>"
+        End If
 
         Dim securityType As String = SessionBasket.CurrentVisitor.User.SecurityType
 
@@ -716,7 +724,8 @@ Public Class siteTransfer
             </div>
 
             <div class='gc-popenter'>
-                " & If(ProfileRow("destinationWallet").ToString = "", "<input type='text' id='txtToAddress' name='txtToAddress' placeholder='Destination Address' class='form-control fancy req' style='max-width:270px; width:100%; margin-bottom:15px; font-weight:400;'/>", "") & "
+                " & If(profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse profile.Type = eDestinationProfileType.Withdraw, "",
+                 If(ProfileRow("destinationWallet").ToString = "", "<input type='text' id='txtToAddress' name='txtToAddress' placeholder='Destination Address' class='form-control fancy req' style='max-width:270px; width:100%; margin-bottom:15px; font-weight:400;'/>", "")) & "
                 <div class='mod_input_w_dd fancy'>
                     " & dd & "
                     <input type ='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onkeyup='estimateTotal(this)'>

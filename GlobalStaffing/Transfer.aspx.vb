@@ -404,11 +404,7 @@ Public Class Transfer
             "</div>"
 
         payeesHTML.Append("<div class='" & colClass & "'>")
-        If Val(R("type").ToString) = 5 OrElse Val(R("withdrawExchangeID").ToString) > ExchangeService.Exchange.None Then 'wallet / withdrawal
-            payeesHTML.Append("<div class='gcBox payeeBox' onclick='selectProfile(" & R("id") & ", event)' data-id='" & R("id") & "' data-name='" & R("name").replace("'", "") & "'>")
-        Else
-            payeesHTML.Append("<div class='gcBox payeeBox' onclick='quickPay(" & R("id") & ", event)' data-id='" & R("id") & "' data-name='" & R("name").replace("'", "") & "'>")
-        End If
+        payeesHTML.Append("<div class='gcBox payeeBox' onclick='quickPay(" & R("id") & ", event)' data-id='" & R("id") & "' data-name='" & R("name").replace("'", "") & "'>")
         payeesHTML.Append("<div class='gcBoxOptions'>")
         payeesHTML.Append("<a href='javascript:void(0)' onclick='selectProfile(" & R("id") & ", event)' data-tooltip='Create an Invoice' data-tfixed='false'><svg class='icon-list-alt'><use xlink:href='/content/icons/icons.svg#icon-list-alt'></use></svg></a>")
         payeesHTML.Append("<a href='javascript:void(0)' onclick='payeeEdit(" & R("id") & ")' data-tooltip='Edit' data-tfixed='false'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>")

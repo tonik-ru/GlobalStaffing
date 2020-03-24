@@ -2244,9 +2244,9 @@ Public Class SessionBasket
             Try
                 Dim res As ExchangeService.EstimateTransferResponse = client.EstimateTransfer(req)
                 If IncludeProfit Then
-                    output = GetTransferFeeWithProfit(Customer, res.Fees, usdcAmount, 0, SendAnonymously, cardFill) + NetworkFee(Customer.EntryWallet.CoinCode)
+                    output = GetTransferFeeWithProfit(Customer, res.Fees, usdcAmount, 0, SendAnonymously, cardFill, 0) + NetworkFee(Customer.EntryWallet.CoinCode)
                 Else
-                    output = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill) + NetworkFee(Customer.EntryWallet.CoinCode)
+                    output = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0) + NetworkFee(Customer.EntryWallet.CoinCode)
                 End If
             Catch ex As Exception
                 Debug.Print(ex.ToString)
@@ -2358,7 +2358,7 @@ Public Class SessionBasket
     End Function
 
 
-    Public Shared Function GetTransferFeeWithProfit(Customer As Customer, Fees As ExchangeService.Fee(), fiatGrossAmount As Decimal, fiatReserveAmount As Decimal, SendAnonymously As Boolean, CardFill As Boolean) As Decimal
+    Public Shared Function GetTransferFeeWithProfit(Customer As Customer, Fees As ExchangeService.Fee(), fiatGrossAmount As Decimal, fiatReserveAmount As Decimal, SendAnonymously As Boolean, CardFill As Boolean, TransactionID As Integer) As Decimal
         Dim tempFees As Decimal = fiatReserveAmount
         Dim spent As Decimal = 0
 
@@ -2390,6 +2390,29 @@ Public Class SessionBasket
                 output += Customer.TotalFee(Customer.eFee.Card, spent, fiatGrossAmount)
             Else
                 output += Customer.TotalFee(Customer.eFee.Exchange, spent, fiatGrossAmount)
+            End If
+
+            If TransactionID > 0 Then 'find all intermediate transactions in case then need to be counted toward total fee
+                Dim feeNeeded As Boolean = False
+                If SendAnonymously Then
+                    If Customer.feeAnonymousType <> Customer.eFeeType.GlossBased Then
+                        feeNeeded = True
+                    End If
+                ElseIf CardFill Then
+                    If Customer.feeCardType <> Customer.eFeeType.GlossBased Then
+                        feeNeeded = True
+                    End If
+                ElseIf Customer.feeExchangeType <> Customer.eFeeType.GlossBased Then
+                    feeNeeded = True
+                End If
+
+                If feeNeeded Then
+                    Dim CN As SqlConnection = SessionBasket.CN
+                    Using CN
+                        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactionFeesSpent", New SqlParameter() {New SqlParameter("@transactionID", TransactionID)})
+                        output += Customer.TotalFee(Customer.eFee.Wallet, DT.Rows(0).Item("amount"), fiatGrossAmount)
+                    End Using
+                End If
             End If
 
             Return Math.Floor((output + tempFees - spent) * 100) / 100
