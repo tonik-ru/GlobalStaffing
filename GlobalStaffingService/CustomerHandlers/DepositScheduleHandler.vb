@@ -91,8 +91,8 @@ Public Class DepositScheduleHandler
             pList.Add(New SqlParameter("@confirmStatus", 4))
             If isBankSource(S) Then
                 'Dim sendWyre = Deposits.FirstOrDefault(Function(x) x.ID = S.sendWyreID)
-
-                Dim res = Await Crypto.SendWyre(S.fromApp.apiKey, S.fromApp.SecretKey, S.fromApp.bankID, S.toApp.bankID, Coins(0), T.transferAmount, S.fromApp.proxy, "D" + T.ID.ToString()).ConfigureAwait(False)
+                Dim proxy As String = GlobalStaffing.SessionBasket.GetProxy(CustomerID, S.fromApp.proxyID, True)
+                Dim res = Await Crypto.SendWyre(S.fromApp.apiKey, S.fromApp.SecretKey, S.fromApp.bankID, S.toApp.bankID, Coins(0), T.transferAmount, proxy, "D" + T.ID.ToString()).ConfigureAwait(False)
                 If Not String.IsNullOrEmpty(res.LastError) Then
                     Throw New Exception(res.LastError)
                 End If

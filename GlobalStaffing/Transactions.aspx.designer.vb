@@ -86,15 +86,6 @@ Partial Public Class Transactions
     Protected WithEvents hInvoiceType As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
-    '''transAccountLabel control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents transAccountLabel As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
-    '''<summary>
     '''divAccounts control.
     '''</summary>
     '''<remarks>

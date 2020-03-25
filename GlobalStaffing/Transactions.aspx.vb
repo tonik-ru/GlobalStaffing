@@ -17,17 +17,26 @@ Public Class Transactions
                 Exit Sub
             End If
 
-            Dim html As New StringBuilder
-            For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
-                Select Case X.Type
-                    Case eAccountType.StorageWallet, eAccountType.IncomeWallet
-                        If targetWalletAddress = X.Address Then
-                            transAccountLabel.InnerHtml = X.DisplayName
-                        End If
-                        html.Append("<span class='gs_cm_item " & If(targetWalletAddress = X.Address, " active", "") & "' data-address='" & X.Address & "' onclick='transSwitchAcc(this)'>" & X.DisplayName & "</span>")
-                End Select
-            Next
-            divAccounts.Controls.Add(New LiteralControl(html.ToString))
+            If String.IsNullOrEmpty(Request.Params("aid")) Then
+                Dim label As String = ""
+                Dim html As New StringBuilder
+                html.Append("<div class='gsContextMenu transAccount fl cn wa' onclick='gsContextMenu(this,event)' data-dropdown>
+                                <span id='transAccountLabel'>~label~</span>
+                                <div class='gs_cmw animated fadeIn animated-fast'>")
+                For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
+                    Select Case X.Type
+                        Case eAccountType.StorageWallet, eAccountType.IncomeWallet
+                            If targetWalletAddress = X.Address Then
+                                label = X.DisplayName
+                            End If
+                            html.Append("<span class='gs_cm_item " & If(targetWalletAddress = X.Address, " active", "") & "' data-address='" & X.Address & "' onclick='transSwitchAcc(this)'>" & X.DisplayName & "</span>")
+                    End Select
+                Next
+                html.Append("  </div>
+                        </div>")
+
+                divAccounts.Controls.Add(New LiteralControl(html.ToString.Replace("~label~", label)))
+            End If
 
             availableFunds = FormatCurrency(SessionBasket.AvailableFunds(targetWalletAddress, targetWallet.CoinCode))
 

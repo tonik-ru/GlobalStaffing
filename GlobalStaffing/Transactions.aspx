@@ -22,19 +22,19 @@
                 <div class="content_title wMod">
                     <div class="fl cl">
                         <h2 class="fl cl"><%: Title %></h2>
-                        <div class='gsContextMenu transAccount fl cn wa' onclick='gsContextMenu(this,event)' data-dropdown>
-                            <span id="transAccountLabel" runat="server"></span>
-                            <div class='gs_cmw animated fadeIn animated-fast'>
                                 <asp:PlaceHolder ID="divAccounts" runat="server"></asp:PlaceHolder>
-                            </div>
-                        </div>
+
                     </div>
                     <span class="wModWrp"><span class="addTtl">Available:</span><b><%=availableFunds.ToString.Replace("(", "").Replace(")", "") %></b> <%If walletFunds <> "" Then %>(<%=walletFunds %>)<%end if%> <a id="lnkMissingRecords" runat="server" href="javascript:void(0)" class="badge small" onclick="missingTransactions()">Missing Records</a></span>
 
                 </div>
                 <div class="switch_tabs">
+                <%If String.IsNullOrEmpty(Request.QueryString("aid")) Then %>
                     <a class="switch_tab <%=If(hTabActive.Value = "Debit", "active", "")%>" data-id="sw_debit">Credit/Debits</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "Schedule", "active", "")%>" data-id="sw_schedule">Scheduled</a>
+                <%else %>
+                    &nbsp;
+                <%End If%>
                 </div>
             </div>
         </div>
