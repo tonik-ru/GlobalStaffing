@@ -61,7 +61,7 @@ Public Class Settings
                             hRedirect.Value = URL
 
                             params.Add(New SqlParameter("@accountingCompanyPublic", txtCompanyPublic.Text.Replace(" ", "")))
-                            params.Add(New SqlParameter("@accountingProxyPublic", txtProxyPublic.Text.Replace(" ", "")))
+                            params.Add(New SqlParameter("@accountingProxyPublic", cboProxyPublic.SelectedValue))
 
                             params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
                             Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
@@ -76,7 +76,7 @@ Public Class Settings
                             hRedirect.Value = URL
 
                             params.Add(New SqlParameter("@accountingCompanyPrivate", txtCompanyPrivate.Text.Replace(" ", "")))
-                            params.Add(New SqlParameter("@accountingProxyPrivate", txtProxyPrivate.Text.Replace(" ", "")))
+                            params.Add(New SqlParameter("@accountingProxyPrivateID", cboProxyPrivate.SelectedValue))
 
                             params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
                             Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
@@ -234,10 +234,26 @@ Public Class Settings
 
     Private Sub PopulateQBO()
         Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+
+        cboProxyPublic.Items.Clear()
+        cboProxyPublic.Items.Add(New ListItem("Default Proxy", "-1"))
+        For Each R As DataRow In SessionBasket.ProxyZones(C.ID).Select("proxyZoneId <> 1")
+            cboProxyPublic.Items.Add(New ListItem(R("name"), R("id")))
+            If String.Compare(R("proxy"), C.AccountingProxyPublic, True) = 0 Then
+                cboProxyPublic.SelectedIndex = cboProxyPublic.Items.Count - 1
+            End If
+        Next
+        cboProxyPrivate.Items.Clear()
+        cboProxyPrivate.Items.Add(New ListItem("Default Proxy", "-1"))
+        For Each R As DataRow In SessionBasket.ProxyZones(C.ID).Select("proxyZoneId <> 1")
+            cboProxyPrivate.Items.Add(New ListItem(R("name"), R("id")))
+            If String.Compare(R("proxy"), C.AccountingProxyPrivate, True) = 0 Then
+                cboProxyPrivate.SelectedIndex = cboProxyPrivate.Items.Count - 1
+            End If
+        Next
+
         txtCompanyPublic.Text = C.AccountingCompanyPublic
-        txtProxyPublic.Text = C.AccountingProxyPublic
         txtCompanyPrivate.Text = C.AccountingCompanyPrivate
-        txtProxyPrivate.Text = C.AccountingProxyPrivate
 
         If C.AccountingTokenPublic <> "" Then
             txtCompanyPublic.ReadOnly = True
@@ -392,8 +408,8 @@ Public Class Settings
         params.Add(New SqlParameter("@signerEmail", txtSignerEmail.Text.Trim))
         params.Add(New SqlParameter("@accountingCompanyPublic", txtCompanyPublic.Text.Replace(" ", "")))
         params.Add(New SqlParameter("@accountingCompanyPrivate", txtCompanyPrivate.Text.Replace(" ", "")))
-        params.Add(New SqlParameter("@accountingProxyPrivate", txtProxyPrivate.Text.Replace(" ", "")))
-        params.Add(New SqlParameter("@accountingProxyPublic", txtProxyPublic.Text.Replace(" ", "")))
+        params.Add(New SqlParameter("@accountingProxyPrivate", cboProxyPrivate.SelectedValue))
+        params.Add(New SqlParameter("@accountingProxyPublic", cboProxyPublic.SelectedValue))
         params.Add(New SqlParameter("@emailSecurityCode", txtEmailSecretCode.Text.Trim))
         params.Add(New SqlParameter("@emailAddress", txtEmail.Text.Trim))
         params.Add(New SqlParameter("@phoneMobile", txtMobile.Text.Trim))

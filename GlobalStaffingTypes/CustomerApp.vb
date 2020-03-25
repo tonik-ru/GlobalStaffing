@@ -1,5 +1,5 @@
 ﻿Public Class CustomerApp
-    Public Sub New(R As DataRow)
+    Public Sub New(R As DataRow, Proxy As String)
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
         customerID = GlobalStaffing.Common.ConvertInteger(R("customerID"))
         name = GlobalStaffing.Common.ConvertString(R("name"))
@@ -9,7 +9,8 @@
         signerKeyID = GlobalStaffing.Common.ConvertString(R("signerKeyID"))
         bankID = GlobalStaffing.Common.ConvertString(R("bankID"))
         bankName = GlobalStaffing.Common.ConvertString(R("bankName"))
-        proxy = GlobalStaffing.Common.ConvertString(R("proxy"))
+        proxyID = GlobalStaffing.Common.ConvertInteger(R("proxyID"))
+        Me.proxy = Proxy
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
         deleteDate = GlobalStaffing.Common.ConvertDate(R("deleteDate"))
         updateDate = GlobalStaffing.Common.ConvertDate(R("updateDate"))
@@ -36,6 +37,7 @@
     Public Property signerKeyID As String
     Public Property bankID As String
     Public Property bankName As String
+    Public Property proxyID As Integer
     Public Property proxy As String
     Public Property createDate As DateTime
     Public Property deleteDate As DateTime
@@ -102,4 +104,5 @@
             Return _SignerKey
         End Get
     End Property
+
 End Class

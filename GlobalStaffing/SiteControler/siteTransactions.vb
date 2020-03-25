@@ -343,7 +343,7 @@ Public Class siteTransactions
             toDate = Today
         End If
 
-        Dim app As CustomerApp = SessionBasket.Apps.Select("id = " & account.AppID).Select(Function(x) New CustomerApp(x))(0)
+        Dim app As CustomerApp = SessionBasket.Apps.Select("id = " & account.AppID).Select(Function(x) New CustomerApp(x, SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, Val(x("proxyID").ToString), True)))(0)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim res As ExchangeService.GetTransactionHistoryResponse = ec.GetBitPayCardTransactionHistory(New ExchangeService.GetBitPayCardTransactionHistoryRequest _
                                                                 With {.Id = app.cardExternalID,
@@ -415,7 +415,7 @@ Public Class siteTransactions
             toDate = Today
         End If
 
-        Dim app As CustomerApp = SessionBasket.Apps.Select("id = " & account.AppID).Select(Function(x) New CustomerApp(x))(0)
+        Dim app As CustomerApp = SessionBasket.Apps.Select("id = " & account.AppID).Select(Function(x) New CustomerApp(x, ""))(0)
         Dim Plaid As PlaidToken = SessionBasket.Plaids.Tables(0).Select("id = " & app.plaidID).Select(Function(x) New PlaidToken(x, Nothing))(0)
 
         Dim client As New PlaidApiClient.ApiClient(GlobalStaffing.PlaidTokenController.PlaidEnv, GlobalStaffing.PlaidTokenController.client_id, GlobalStaffing.PlaidTokenController.Secret, GlobalStaffing.PlaidTokenController.PLAID_PUBLIC_KEY)

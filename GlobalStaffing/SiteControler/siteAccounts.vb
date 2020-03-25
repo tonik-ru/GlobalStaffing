@@ -375,10 +375,22 @@ Public Class siteAccounts
         Dim banks As String = ""
 
         Try
-            banks = GetBankAccountsString(Common.ConvertInteger(R("ExchangeID")), R("apiKey").ToString, secretKey, R("Proxy").ToString, R("id").ToString, If(Val(ReqParams("clonefromid")) > 0, "", R("BankID").ToString))
+            Dim proxy As String = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, Val(R("proxyID").ToString), True)
+            banks = GetBankAccountsString(Common.ConvertInteger(R("ExchangeID")), R("apiKey").ToString, secretKey, proxy, R("id").ToString, If(Val(ReqParams("clonefromid")) > 0, "", R("BankID").ToString))
         Catch ex As Exception
             errors = ex.Message
         End Try
+
+        Dim proxyDD As New StringBuilder
+        proxyDD.Append("<select id='cboProxy' name='cboProxy' class='form-control' onChange='getProfileBankAccounts(""" & ReqParams("id") & """)'><option value='-1'>Default</option>")
+        For Each pR As DataRow In SessionBasket.ProxyZones(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Select("proxyZoneId <> 1")
+            If Val(R("proxyID").ToString) = pR("id") Then
+                proxyDD.Append("<option selected value='" & pR("id") & "'>" & pR("name") & "</option>")
+            Else
+                proxyDD.Append("<option value='" & pR("id") & "'>" & pR("name") & "</option>")
+            End If
+        Next
+        proxyDD.Append("</select>")
 
         Dim html2 As New StringBuilder
         html2.Append("<div class='d-none profileAddBankForm'>")
@@ -458,7 +470,8 @@ Public Class siteAccounts
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='' value='" & R("name").ToString & "' /> </div></div>")
         Dim onChange As String = If(R("exchangeID").ToString = "5", " onChange='getProfileBankAccounts(""" & ReqParams("id") & """)' ", "")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' onclick='profTestProxy(this,""txtProxy"")' " & onChange & " data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a><input type='text' id='txtProxy' name='txtProxy' class='form-control' value='" & R("Proxy").ToString & "' onkeyup='disableCboBank()' onChange='getProfileBankAccounts(""" & ReqParams("id") & """)' /></div> </div></div>")
+        '<input type='text' id='txtProxy' name='txtProxy' class='form-control' value='" & R("Proxy").ToString & "' onkeyup='disableCboBank()' onChange='getProfileBankAccounts(""" & ReqParams("id") & """)' />
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' onclick='profTestProxy(this,""cboProxy"")' " & onChange & " data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a>" & proxyDD.ToString & "</div> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>API Key:</label><div class='col-sm-9'><input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("apiKey").ToString & "' " & onChange & " onChange='getProfileBankAccounts(""" & ReqParams("id") & """)' onpaste='getProfileBankAccounts(""" & ReqParams("id") & """)' onkeyup='disableCboBank()'  /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' onChange='getProfileBankAccounts(""" & ReqParams("id") & """)' onpaste='getProfileBankAccounts(""" & ReqParams("id") & """)' onkeyup='disableCboBank()' value='" & If(secretKeyText <> "", secretKeyText, "") & "' " & onChange & " " & If(secretKey <> "" AndAlso secretKeyText = "", "placeholder='< hidden >'", "") & " /></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'>")
@@ -977,7 +990,7 @@ Public Class siteAccounts
         Dim txtSecretKey = Common.ConvertString(ReqParams("txtSecretKey"))
         Dim cboBank = Common.ConvertString(ReqParams("cboBank"))
         Dim cboCoin = Common.ConvertString(ReqParams("cboCoin"))
-        Dim txtProxy = Common.ConvertString(ReqParams("txtProxy"))
+        Dim cboProxy = Common.ConvertString(ReqParams("cboProxy"))
         Dim txtAppName = Common.ConvertString(ReqParams("txtAppName"))
         Dim autoReplenish = Val(ReqParams("chkReplenish"))
         Dim cardExternalID As String = ""
@@ -1078,7 +1091,7 @@ Public Class siteAccounts
             If cboBank <> "" Then params.Add(New SqlParameter("@BankID", cboBank))
             params.Add(New SqlParameter("@BankName", BankName))
             If cardExternalID <> "" Then params.Add(New SqlParameter("@cardExternalID", cardExternalID))
-            params.Add(New SqlParameter("@Proxy", txtProxy))
+            params.Add(New SqlParameter("@ProxyID", cboProxy))
             If mode = "wallet" Then params.Add(New SqlParameter("@autoReplenish", autoReplenish))
 
 
@@ -1131,10 +1144,10 @@ Public Class siteAccounts
 
     Public Shared Function BankAccount(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-
+        Dim proxy As String = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, Val(ReqParams("cboProxy")), True)
         Dim id As String = ReqParams("id")
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(GetBankAccountsString(Val(ReqParams("cboExchange")), ReqParams("txtAPIkey"), ReqParams("txtSecretKey"), ReqParams("txtProxy"), ReqParams("id").Replace("app", ""), ""))
+        res.Content = New StringContent(GetBankAccountsString(Val(ReqParams("cboExchange")), ReqParams("txtAPIkey"), ReqParams("txtSecretKey"), proxy, ReqParams("id").Replace("app", ""), ""))
         Return res
     End Function
 
@@ -1223,7 +1236,9 @@ Public Class siteAccounts
                 p.AccountType = ReqParams("cboWireAccount")
                 p.SwiftBic = ReqParams("txtWireSwift")
 
-                req.Proxy = New ExchangeService.ProxyAccount With {.RawData = ReqParams("txtProxy")}
+                Dim proxy As String = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, Val(ReqParams("cboProxy")), True)
+
+                req.Proxy = New ExchangeService.ProxyAccount With {.RawData = proxy}
                 req.ExchangeAccount = New ExchangeService.ExchangeApi With {.ApiKey = ReqParams("txtAPIkey"), .ApiSecret = secretKey}
 
                 client.CreateSendWyrePaymentMethod(req)

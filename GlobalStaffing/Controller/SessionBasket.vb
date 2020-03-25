@@ -1633,9 +1633,13 @@ Public Class SessionBasket
     Public Shared Function ProxyZones(CustomerID As Integer) As DataTable
         Dim key As String = "ProxyZones-" & CustomerID
 
-        Dim DT As DataTable = CType(Web.HttpContext.Current.Items(key), DataTable)
-        If DT IsNot Nothing Then
-            Return DT
+        Dim DT As DataTable = Nothing
+
+        If Web.HttpContext.Current IsNot Nothing Then
+            DT = CType(Web.HttpContext.Current.Items(key), DataTable)
+            If DT IsNot Nothing Then
+                Return DT
+            End If
         End If
 
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
@@ -1666,8 +1670,30 @@ Public Class SessionBasket
             End Try
         End If
 
-        Web.HttpContext.Current.Items(key) = DT
+        If Web.HttpContext.Current IsNot Nothing Then
+            Web.HttpContext.Current.Items(key) = DT
+        End If
         Return DT
+    End Function
+
+    Public Shared Function GetProxy(CustomerID As Integer, proxyID As Integer, LoadDefault As Boolean) As String
+        If proxyID <= 0 AndAlso LoadDefault = False Then
+            Return ""
+        End If
+
+        Dim DT As DataTable = SessionBasket.ProxyZones(CustomerID)
+        Dim rows As DataRow() = DT.Select("id = " & proxyID)
+        If rows.Count > 0 Then
+            Return rows(0)("proxy")
+        ElseIf LoadDefault Then
+            rows = DT.Select("proxyZoneID = 1")
+            Randomize()
+            Dim Rnd = New Random(DateTime.Now.Millisecond)
+            Dim index As Integer = Rnd.Next(0, rows.Count - 1)
+            Return rows(index)("proxy")
+        Else
+            Return ""
+        End If
     End Function
 
     Public Shared Function PendingRefunds() As Dictionary(Of String, Decimal)
@@ -2241,16 +2267,12 @@ Public Class SessionBasket
                 .TaskDestination = taskDestination
             }
 
-            Try
-                Dim res As ExchangeService.EstimateTransferResponse = client.EstimateTransfer(req)
-                If IncludeProfit Then
-                    output = GetTransferFeeWithProfit(Customer, res.Fees, usdcAmount, 0, SendAnonymously, cardFill, 0) + NetworkFee(Customer.EntryWallet.CoinCode)
-                Else
-                    output = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0) + NetworkFee(Customer.EntryWallet.CoinCode)
-                End If
-            Catch ex As Exception
-                Debug.Print(ex.ToString)
-            End Try
+            Dim res As ExchangeService.EstimateTransferResponse = client.EstimateTransfer(req)
+            If IncludeProfit Then
+                output = GetTransferFeeWithProfit(Customer, res.Fees, usdcAmount, 0, SendAnonymously, cardFill, 0) + NetworkFee(Customer.EntryWallet.CoinCode)
+            Else
+                output = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0) + NetworkFee(Customer.EntryWallet.CoinCode)
+            End If
 
         Else
             If IncludeProfit Then

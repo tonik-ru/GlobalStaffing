@@ -49,7 +49,7 @@
                     </div>
                     <div class="form-group">
                         <label for="txtExchangeProxy">Binance Proxy:</label>
-                        <asp:TextBox ID="txtExchangeProxy" runat="server" CssClass="form-control"></asp:TextBox>
+                        <asp:TextBox ID="txtExchangeProxy" runat="server" CssClass="form-control" readonly="true" Text="-1"></asp:TextBox>
                     </div>
 
                     <input id="butSaveCustomer" type="button" value="Create Customer" onclick="saveCustomer()" class="btn btn-primary" />

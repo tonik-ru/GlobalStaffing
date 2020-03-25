@@ -171,7 +171,7 @@
                                 <label for="txtCompanyPublic">Accounting Company Public ID:</label>
                                 <br />
                                 <asp:TextBox ID="txtCompanyPublic" runat="server" style="width:33%;display:inline;" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
-                                <asp:TextBox ID="txtProxyPublic" runat="server" style="width:66%;display:inline;" CssClass="form-control" placeholder='Proxy'></asp:TextBox> 
+                                <asp:DropDownList ID="cboProxyPublic" runat="server" style="width:66%;display:inline;" CssClass="form-control" placeholder='Proxy'></asp:DropDownList>
                                 <%If txtCompanyPublic.Text = "" Then  %>
                                 <button id="butPublicToken" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
                                 <%else %>
@@ -185,7 +185,7 @@
                                 <label for="txtCompanyPrivate">Accounting Company <%if HasPublicInvoice Then %>Private <%end if%>ID:</label>
                                 <br />
                                 <asp:TextBox ID="txtCompanyPrivate" runat="server" style="width:33%;display:inline;" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
-                                <asp:TextBox ID="txtProxyPrivate" runat="server" style="width:66%;display:inline;" CssClass="form-control" placeholder='Proxy'></asp:TextBox> 
+                                <asp:DropDownList ID="cboProxyPrivate" runat="server" style="width:66%;display:inline;" CssClass="form-control" placeholder='Proxy'></asp:DropDownList>
                                 <%If txtCompanyPrivate.Text = "" Then  %>
                                 <button id="butPrivateToken" type="button" onclick="getQBURL(2)" class="btn btn-secondary btn-sm" style="margin-top:10px;">Get Token</button>
                                 <%else %>

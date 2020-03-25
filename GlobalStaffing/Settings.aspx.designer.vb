@@ -203,13 +203,13 @@ Partial Public Class Settings
     Protected WithEvents txtCompanyPublic As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''txtProxyPublic control.
+    '''cboProxyPublic control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents txtProxyPublic As Global.System.Web.UI.WebControls.TextBox
+    Protected WithEvents cboProxyPublic As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
     '''txtCompanyPrivate control.
@@ -221,13 +221,13 @@ Partial Public Class Settings
     Protected WithEvents txtCompanyPrivate As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
-    '''txtProxyPrivate control.
+    '''cboProxyPrivate control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents txtProxyPrivate As Global.System.Web.UI.WebControls.TextBox
+    Protected WithEvents cboProxyPrivate As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
     '''divNotify control.

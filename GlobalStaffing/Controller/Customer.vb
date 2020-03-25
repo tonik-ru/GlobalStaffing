@@ -12,8 +12,8 @@ Public Class Customer
     Public Property AccountingCompanyPrivate As String
     Public Property AccountingTokenPublic As String
     Public Property AccountingTokenPrivate As String
-    Public Property AccountingProxyPublic As String
-    Public Property AccountingProxyPrivate As String
+    Public Property AccountingProxyPublicID As Integer
+    Public Property AccountingProxyPrivateID As Integer
     Public Property APIKey As String
     Public Property SecretKeyID As String
     Public Property Proxy As String
@@ -95,8 +95,8 @@ Public Class Customer
             .AccountingTokenPrivate = R.Item("accountingTokenPrivate").ToString
             .AccountingCompanyPublic = R.Item("accountingCompanyPublic").ToString
             .AccountingCompanyPrivate = R.Item("accountingCompanyPrivate").ToString
-            .AccountingProxyPublic = R.Item("accountingProxyPublic").ToString
-            .AccountingProxyPrivate = R.Item("accountingProxyPrivate").ToString
+            .AccountingProxyPublicID = Val(R.Item("accountingProxyPublicID").ToString)
+            .AccountingProxyPrivateID = Val(R.Item("accountingProxyPrivateID").ToString)
             .APIKey = R.Item("apiKey").ToString
             .SecretKeyID = R.Item("secretKeyID").ToString
             .Proxy = R.Item("proxy").ToString
@@ -178,6 +178,19 @@ Public Class Customer
             Return Accounts.FirstOrDefault(Function(x) x.Type = 1)
         End Get
     End Property
+
+    Public ReadOnly Property AccountingProxyPrivate(Optional LoadDefault As Boolean = False) As String
+        Get
+            Return SessionBasket.GetProxy(Me.ID, AccountingProxyPrivateID, LoadDefault)
+        End Get
+    End Property
+    Public ReadOnly Property AccountingProxyPublic(Optional LoadDefault As Boolean = False) As String
+        Get
+            Return SessionBasket.GetProxy(Me.ID, AccountingProxyPublicID, LoadDefault)
+        End Get
+    End Property
+
+
 
     Public Enum eFeeType As Integer
         None = 0

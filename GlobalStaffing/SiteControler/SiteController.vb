@@ -248,10 +248,10 @@ Public Class SiteController
         Return SafeFunction(Function() siteProfiles.Save(Request, True))
     End Function
 
-    <HttpPost> <ActionName("profilesBankAccount")>
-    Public Function profilesBankAccount() As HttpResponseMessage
-        Return SafeFunction(Function() siteProfiles.BankAccount(Request))
-    End Function
+    '<HttpPost> <ActionName("profilesBankAccount")>
+    'Public Function profilesBankAccount() As HttpResponseMessage
+    '    Return SafeFunction(Function() siteProfiles.BankAccount(Request))
+    'End Function
 
     <HttpPost> <ActionName("profilesQBURL")>
     Public Function profilesQBURL() As HttpResponseMessage

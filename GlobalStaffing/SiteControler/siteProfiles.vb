@@ -425,9 +425,20 @@ Public Class siteProfiles
         html.Append("</select></div></div>")
 
         If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
+            Dim proxyDD As New StringBuilder
+            proxyDD.Append("<select id='cboProxy' name='cboProxy' class='form-control'><option value='-1'>Default</option>")
+            For Each pR As DataRow In SessionBasket.ProxyZones(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Select("proxyZoneId <> 1")
+                If Val(R("accountingCompanySaleProxyID").ToString) = pR("id") Then
+                    proxyDD.Append("<option selected value='" & pR("id") & "'>" & pR("name") & "</option>")
+                Else
+                    proxyDD.Append("<option value='" & pR("id") & "'>" & pR("name") & "</option>")
+                End If
+            Next
+            proxyDD.Append("</select>")
+
             html.Append("<div class='form-group row rowSeparatorTitle'><span>QuickBooks</span></div>")
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Company:</label><div class='col-sm-9'>   <div class='d-flex'><input type='text' id='txtSalesQB' name='txtSalesQB' class='form-control mr-1' value='" & R("accountingCompanySale").ToString & "' " & If(R("accountingCompanySale").ToString <> "", " readonly='readonly' ", "") & " data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'/><button id='butPrivateToken' type='button' onclick='getQBURL(" & ReqParams("id") & ")' class='btn btn-primary'>" & If(R("accountingCompanySale").ToString <> "", "Refresh", "Get") & " Token</button></div>     </div></div>")
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' onclick='profTestProxy(this,""txtSalesQBproxy"")' data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a> <input type='text' id='txtSalesQBproxy' name='txtSalesQBproxy' class='form-control' value='" & R("accountingCompanySaleProxy").ToString & "'/></div> </div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Sales Proxy:</label><div class='col-sm-9'><div class='input_extrabtn'><a href='javascript:void(0)' onclick='profTestProxy(this,""cboProxy"")' data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a> " & proxyDD.ToString & "</div> </div></div>")
         End If
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -592,7 +603,7 @@ Public Class siteProfiles
             Limit30 As String = ReqParams("txtLimit30"),
             useIntermediate As String = ReqParams("chkIntermediate"),
             accountingCompanySale As String = ReqParams("txtSalesQB"),
-            accountingCompanySaleProxy As String = ReqParams("txtSalesQBproxy"),
+            accountingCompanySaleProxyID As String = ReqParams("cboProxy"),
             exchangeDelay As String = ReqParams("txtExchangeDelay"),
             exchangeSplit As String = ReqParams("txtExchangeSplit")
 
@@ -777,7 +788,7 @@ Public Class siteProfiles
                 params.Add(New SqlParameter("@useIntermediate", 0))
             End If
             params.Add(New SqlParameter("@accountingCompanySale", accountingCompanySale))
-            params.Add(New SqlParameter("@accountingCompanySaleProxy", accountingCompanySaleProxy))
+            params.Add(New SqlParameter("@accountingCompanySaleProxyID", accountingCompanySaleProxyID))
 
             DT = SessionBasket.Profiles
             Dim rows As DataRow() = DT.Select("id=" & Id)
@@ -818,15 +829,15 @@ Public Class siteProfiles
 
     End Function
 
-    Public Shared Function BankAccount(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim params As NameValueCollection = Web.HttpContext.Current.Request.Params
+    'Public Shared Function BankAccount(Request As HttpRequestMessage) As HttpResponseMessage
+    '    Dim params As NameValueCollection = Web.HttpContext.Current.Request.Params
 
-        Dim output As String = GetBankAccountsString(Val(params("cboWithdrawalExchange")), params("txtAPIkey"), params("txtSecretKey"), params("txtProxy"), params("id"), "")
+    '    Dim output As String = GetBankAccountsString(Val(params("cboWithdrawalExchange")), params("txtAPIkey"), params("txtSecretKey"), params("txtProxy"), params("id"), "")
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(output)
-        Return res
-    End Function
+    '    Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+    '    res.Content = New StringContent(output)
+    '    Return res
+    'End Function
 
     Public Shared Function QbURL(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params

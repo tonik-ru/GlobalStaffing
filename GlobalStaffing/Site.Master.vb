@@ -108,6 +108,7 @@ Public Class SiteMaster
             Dim hamAdditional As String = ""
 
             If HttpContext.Current.Request.IsLocal Then
+                Randomize()
                 Dim Rnd = New Random(DateTime.Now.Millisecond)
                 Dim ticks As Integer = Rnd.Next(0, 100)
                 version = ticks
