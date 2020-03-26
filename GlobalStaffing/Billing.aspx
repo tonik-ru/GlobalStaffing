@@ -60,6 +60,9 @@
                         </div>
                         <div class="col col-12 col-sm-12 col-md-12 col-lg-8">
                             <div Class="form_regular w100 maxw100 borderRadius shadow-normal mb-0">
+                                <div style="float:right">
+                                    <button type="button" value="Download" onclick="download();" class="btn btn-primary btn-sm round">Download</button>
+                                </div>
                                 <h3 class="mb-0">Transaction History</h3>
                             </div>
                             <div class="grid_regular">
@@ -79,6 +82,10 @@
     </div>
 
         <script>
+            function download() {
+
+            }
+
             function prepareReplenishSettings(el) {
                 loading ? loading.classList.add("visible") : void 0;
                 var content = "";

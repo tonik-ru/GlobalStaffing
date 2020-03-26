@@ -292,7 +292,8 @@ Public Class siteDepositSchedule
                 Dim plaid As DataRow = SessionBasket.Plaids.Tables("Plaid").Select("id = " & fromBankID)(0)
 
                 Dim banks As List(Of DataItem) = Nothing
-                banks = SessionBasket.ExchangeBankAccounts(ExchangeService.Exchange.SendWyre, app("apiKey").ToString, app("secretKeyID").ToString, app("proxy").ToString)
+                Dim proxy As String = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, Val(app("proxyID").ToString), True)
+                banks = SessionBasket.ExchangeBankAccounts(ExchangeService.Exchange.SendWyre, app("apiKey").ToString, app("secretKeyID").ToString, proxy)
                 Dim foundPlaid As DataRow = Nothing
                 If banks IsNot Nothing Then
                     For Each item As DataItem In banks

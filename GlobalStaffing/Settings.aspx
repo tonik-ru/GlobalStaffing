@@ -92,7 +92,7 @@
                     <a class="switch_tab active" data-id="security">Security</a>
                     <a class="switch_tab" data-id="notify" id="lnkNotify" runat="server">Notifications</a>
                     <%If AllowTransfer Then %><a class="switch_tab" id="A2" href="/Billing">Billing</a><%End if%>
-                    <a class="switch_tab" data-id="qb">QuickBooks</a>
+                    <a class="switch_tab" data-id="qb">Accounting</a>
                 </div>
             </div>
         </div>
@@ -160,12 +160,15 @@
                     </div>
 
                     <div id="qb" class="switch_tab_box">
-                        <div class="form_regular fl cb borderRadius shadow-normal">     
-                            <h5 class="mb-4">Quickbooks Info</h5>
+                        <div class="form_regular fl cb borderRadius shadow-normal">
+                            <h5 class="mb-4">Billing</h5>
                             <div class="form-group">
                                 <label for="txtBillToHTML">Invoice Bill To Block (<small>Name / Address</small>):</label>
                                 <asp:TextBox ID="txtBillToHTML" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="3" Columns="40"></asp:TextBox>
-                            </div>
+                            </div>                        
+                        </div>
+                        <div class="form_regular fl cb borderRadius shadow-normal">     
+                            <h5 class="mb-4">Quickbooks Info</h5>
                            <%If HasPublicInvoice Then %>
                             <div class="form-group">
                                 <label for="txtCompanyPublic">Accounting Company Public ID:</label>
