@@ -3,6 +3,10 @@
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
+            If Request.QueryString("date") <> "" Then
+                Download()
+                Exit Sub
+            End If
 
             If Not Page.IsPostBack Then
                 Dim bal As DataItem = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
@@ -146,5 +150,73 @@
         End If
 
         Return output
+    End Function
+
+    Private Sub Download()
+        Dim parts As String() = Split(HttpUtility.UrlDecode(Request.QueryString("date")), "-")
+        Dim fromDt As DateTime
+        Dim toDt As DateTime
+
+        If DateTime.TryParse(parts(0), fromDt) = False OrElse DateTime.TryParse(parts(1), toDt) = False Then
+            Response.Write("invalid Range")
+            Exit Sub
+        End If
+
+        Dim output As New StringBuilder
+        Dim filename As String = ""
+
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactionFees", New SqlClient.SqlParameter() {
+                                                            New SqlClient.SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID),
+                                                            New SqlClient.SqlParameter("@fromDt", fromDt),
+                                                            New SqlClient.SqlParameter("@toDt", toDt.AddDays(1))})
+
+
+        filename = "transactions.csv"
+        output.AppendLine("Date,Type,Recipient,Transaction Amount,Fee")
+
+        For Each R As DataRow In DT.Rows
+            Dim type As String = SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value
+            Dim amount As String
+            Dim name As String
+            Dim transactionAmount As String
+
+            If R("amount") > 0 Then
+                amount = R("amount")
+                type = "Credit"
+                name = "Fee Replenishment"
+                transactionAmount = ""
+            Else
+                amount = R("amount")
+                If R("Type") <> 9 AndAlso R("toWallet").ToString <> "" AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False Then
+                    type &= " ( " & Right(R("toWallet"), 4) & " )"
+                End If
+                name = R("name").ToString & If(R("description").ToString <> "", " <span class='muted smaller'>" & R("description").ToString & "</span>", "")
+                transactionAmount = FormatCurrency(Val(R("fromAmountFiat").ToString))
+            End If
+
+            output.AppendLine(
+                CSVReady(CDate(R("createDate")).ToShortDateString) & "," &
+                CSVReady(type) & "," &
+                CSVReady(name) & "," &
+                CSVReady(transactionAmount) & "," &
+                CSVReady(amount)
+            )
+        Next
+
+        Response.Clear()
+        If output.Length > 0 Then
+            Response.Buffer = True
+            Response.AddHeader("Content-Length", output.Length)
+            Response.AddHeader("content-disposition", "attachment;filename=" & filename)
+            Response.Charset = ""
+            Response.ContentType = "text/csv" '"application/text"
+            Response.Output.Write(output.ToString)
+            Response.Flush()
+            Response.End()
+        End If
+    End Sub
+
+    Private Function CSVReady(Text As String) As String
+        Return """" & Text.Replace("""", """""").Replace(vbCr, " ").Replace(vbLf, " ") & """"
     End Function
 End Class

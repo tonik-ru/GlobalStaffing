@@ -95,7 +95,8 @@
                 let dt = document.getElementById("historyTo").value;
                 let date = encodeURIComponent(df + "-" + dt);
                 let url = window.location.href + "?date=" + date;
-                window.open(url, '_new');
+                window.open(url, '_blank');
+                overlayBoxClose();
             }
             function loadCal() {
                 head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {

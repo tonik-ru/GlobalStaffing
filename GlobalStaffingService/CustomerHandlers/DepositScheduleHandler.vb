@@ -33,7 +33,7 @@ Public Class DepositScheduleHandler
             'PlaidAccounts = dsDeposits.Tables(2).Select.Select(Function(x) New PlaidAccount(x))
             'PlaidTokens = dsDeposits.Tables(1).Select.Select(Function(x) New PlaidToken(x, PlaidAccounts))
             'Deposits = dsDeposits.Tables(0).Select.Select(Function(x) New SendWyreDeposit(x, PlaidTokens))
-            Schedules = dtSchedules.Select.Select(Function(x) New GlobalStaffingType.DepositSchedule(x, Apps, PlaidTokens))
+            Schedules = dtSchedules.Select("minBalance > 0 or transferAmount > 0").Select(Function(x) New GlobalStaffingType.DepositSchedule(x, Apps, PlaidTokens))
             AccountsCache = New Dictionary(Of String, PlaidApiClient.Models.ListAccountsResponse)
 
             'In Progress

@@ -103,7 +103,9 @@ Public Class siteDepositSchedule
         Else
             lastCheck = "--"
         End If
-        If R("lastError").ToString <> "" Then
+        If Val(R("transferAmount").ToString) = 0 AndAlso Val(R("transferAmount")) = 0 Then
+            lastRun = "Not Active - Amount needed"
+        ElseIf R("lastError").ToString <> "" Then
             lastRun &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
         End If
 
@@ -188,7 +190,9 @@ Public Class siteDepositSchedule
             Dim exchange As String = "0"
             Select Case Val(X("exchangeID").ToString)
                 Case ExchangeService.Exchange.SendWyre, ExchangeService.Exchange.SendWyreExternal
-                    exchange = 3
+                    exchange = ExchangeService.Exchange.SendWyre
+                Case ExchangeService.Exchange.Coinbase
+                    exchange = ExchangeService.Exchange.Coinbase
             End Select
             html.Append("<option value='" & X("id") & "'" & If(X("id").ToString = R("fromAppID").ToString, " selected ", "") & " data-id='" & exchange & "'>" & X("name") & "</Option>")
         Next
@@ -267,7 +271,7 @@ Public Class siteDepositSchedule
             If String.IsNullOrEmpty(fromAppID) Then errors.Add(New DataItem With {.ID = "cboFrom", .Value = "From is required"})
             'If String.IsNullOrEmpty(toAppID) AndAlso toType <> "1" Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "To Bank is required"})  'not kept in sendwyre
             If Val(frequency) < 1 Then errors.Add(New DataItem With {.ID = "txtFrequency", .Value = "Frequency is required"})
-            If Val(minBalance) < 1 AndAlso Val(transferAmount) < 11 Then errors.Add(New DataItem With {.ID = "txtTransferAmount", .Value = "Transfer Amount must be greater than 10 or Minimum Balance must be defined"})
+            If Val(transferAmount) > 0 AndAlso Val(transferAmount) < 11 Then errors.Add(New DataItem With {.ID = "txtTransferAmount", .Value = "Transfer Amount must be greater than 10 or Minimum Balance must be defined"})
 
             Dim app As DataRow = Nothing
             If errors.Count = 0 Then

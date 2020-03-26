@@ -140,7 +140,7 @@
 
             if (cboFrom.selectedOptions[0]) {
                 var aID = cboFrom.selectedOptions[0].getAttribute("data-id");
-                if (aID != "3") {
+                if (aID != "3" && aID != "2") {
                     cboPlaid.setAttribute("disabled", "disabled");
                 } else {
                     cboPlaid.removeAttribute("disabled");

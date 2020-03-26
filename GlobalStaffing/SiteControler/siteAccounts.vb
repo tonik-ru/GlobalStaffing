@@ -63,8 +63,11 @@ Public Class siteAccounts
                         "        <tbody>")
 
                 Dim DT As DataTable = SessionBasket.Apps
+                Dim U As User = SessionBasket.CurrentVisitor.User
                 For Each R As DataRow In DT.Select("isnull(exchangeID,0)>0")
-                    html.Append(BuildAppRow(R, True))
+                    If Common.ConvertBoolean(R("locked")) = False OrElse U.SuperUser Then
+                        html.Append(BuildAppRow(R, True))
+                    End If
                 Next
 
                 html.Append(
@@ -206,7 +209,10 @@ Public Class siteAccounts
             If(IncludeRow, "</tr>", "")
     End Function
     Private Shared Function BuildAppRow(R As DataRow, IncludeRow As Boolean) As String
-        Dim ExchangeID As ExchangeService.Exchange = Val(R("exchangeID").ToString)
+        Dim ExchangeID As String = CType(Val(R("exchangeID").ToString), ExchangeService.Exchange).ToString
+        If Common.ConvertBoolean(R("locked")) Then
+            ExchangeID &= " (coin-exchange)"
+        End If
 
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
@@ -223,7 +229,13 @@ Public Class siteAccounts
                                         <a class='gs_cm_item' id='lnkAppClone" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app-1', " & R("id") & ", 700, '', 'Add App')"" data-load='accountsEditProp()'>Clone</a>
                                         <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'app" & R("id") & "')"">Remove</a>
                                     </div>
-                                 </div>", "") &
+                                 </div>",
+            "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                                    <div class='gs_cmw animated fadeIn animated-fast'>
+                                        <span class='gs_cm_title'>ID: " & R("id") & "</span>
+                                        <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>
+                                    </div>
+                                 </div>") &
             "                </td>" &
             If(IncludeRow, "</tr>", "")
     End Function
@@ -629,7 +641,7 @@ Public Class siteAccounts
         ElseIf ID.StartsWith("accountC") Then
             mode = "accountC"
             ID = ID.Replace("accountC", "")
-            whereClause = "exchangeID is not null and exchangeID <> 5"
+            whereClause = "exchangeID is not null and exchangeID <> 5 and isnull(locked,0) = 0"
             appName = "Connector"
         ElseIf ID.StartsWith("accountD") Then
             mode = "accountD"
