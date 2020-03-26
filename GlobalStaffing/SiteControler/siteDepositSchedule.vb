@@ -104,7 +104,7 @@ Public Class siteDepositSchedule
             lastCheck = "--"
         End If
         If Val(R("transferAmount").ToString) = 0 AndAlso Val(R("transferAmount")) = 0 Then
-            lastRun = "Not Active - Amount needed"
+            lastRun = "Not Active - Amount needed<br/><a href='javascript:void(0)' onclick='showSingleTransfer(" & R("id") & ")'>One time Transfer</a>"
         ElseIf R("lastError").ToString <> "" Then
             lastRun &= "<span class='gridErrorSymb' data-tooltip='" & Left(R("lastError").ToString, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
         End If
@@ -377,4 +377,38 @@ Public Class siteDepositSchedule
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
+
+    Public Shared Function ScheduleSingleTransfer(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim errors As New List(Of DataItem)
+
+        If Val(ReqParams("amount")) < 11 Then
+            errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount must be over $10"})
+        End If
+
+        If errors.Count = 0 Then
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+            Dim pList As New List(Of SqlParameter)
+            pList.Add(New SqlParameter("@id", -1))
+            pList.Add(New SqlParameter("@scheduleID", ReqParams("id")))
+            pList.Add(New SqlParameter("@createDate", Now))
+            pList.Add(New SqlParameter("@startingBalance", 0))
+            pList.Add(New SqlParameter("@transferAmount", Val(ReqParams("amount"))))
+            pList.Add(New SqlParameter("@confirmDate", Now))
+            pList.Add(New SqlParameter("@confirmStatus", 1))
+            Dim dtSave = DB.ExecuteDTAsync(CN, "spSaveDepositTransaction", pList.ToArray())
+
+
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            Return res
+        Else
+            Dim js As New JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+            Return res
+        End If
+    End Function
+
 End Class

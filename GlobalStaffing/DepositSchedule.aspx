@@ -149,6 +149,33 @@
 
         }
 
+        function showSingleTransfer(id) {
+            popIt("form", "single", 400, "One Time Deposit", {
+                input: [{ id: "txtAmount", class: "form-control fancy AlignCenter req", placeholder: "Amount", labeltop: "Amount:" } ],
+                footlink: [{ name: "Initiate", onclick: "startSingleTransfer(" + id + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }]
+            }, "", false);
+        }
+        function startSingleTransfer(id) {
+            head.ready(["jquery"], function () {
+                loading ? loading.classList.add("visible") : void 0;
+
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/depositScheduleSingleTransfer?id=" + id + "&amount=" + document.getElementById("txtAmount").value,
+                    data: $(document.forms[0]).serialize(),
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        popIt("message", "success", 550, "Transaction was submitted successfully", "Account will be funded shortly.");
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data, true);
+                    }
+                });
+            });
+        }
+
+
         head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
             assignDateFields();
 

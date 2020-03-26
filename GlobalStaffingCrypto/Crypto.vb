@@ -318,7 +318,7 @@ Public Class Crypto
         Return wallet
     End Function
 
-    Public Shared Async Function SendWyre(apiKey As String, apiSecret As String, fromAddress As String, toAddress As String, coin As CryptoCoin, outputAmount As Decimal, exchangeProxy As String, taskID As String) As Task(Of ExchangeTaskResult)
+    Public Shared Async Function RequestDeposit(Exchange As ExchangeService.Exchange, apiKey As String, apiSecret As String, fromAddress As String, toAddress As String, coin As CryptoCoin, outputAmount As Decimal, exchangeProxy As String, taskID As String) As Task(Of ExchangeTaskResult)
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
 
         Dim outputCoin As ExchangeService.Asset
@@ -340,7 +340,7 @@ Public Class Crypto
         Dim t As New ExchangeService.CreateExchangeTaskRequest With
         {
             .InputCoin = ExchangeService.Asset.USD,
-            .Exchange = ExchangeService.Exchange.SendWyre,
+            .Exchange = Exchange,
             .ExchangeApiKey = apiKey,
             .ExchangeApiSecret = apiSecret,
             .FromAddress = fromAddress,

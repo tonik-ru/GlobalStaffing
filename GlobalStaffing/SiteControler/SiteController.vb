@@ -193,6 +193,13 @@ Public Class SiteController
     Public Function depositScheduleActiveFlag() As HttpResponseMessage
         Return SafeFunction(Function() siteDepositSchedule.ActiveFlag(Request))
     End Function
+
+    <HttpPost> <ActionName("depositScheduleSingleTransfer")>
+    Public Function depositScheduleSingleTransfer() As HttpResponseMessage
+        Return SafeFunction(Function() siteDepositSchedule.ScheduleSingleTransfer(Request))
+    End Function
+
+
 #End Region
 
 #Region "Gift Cards"

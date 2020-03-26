@@ -33,7 +33,7 @@ Public Class DepositScheduleHandler
             'PlaidAccounts = dsDeposits.Tables(2).Select.Select(Function(x) New PlaidAccount(x))
             'PlaidTokens = dsDeposits.Tables(1).Select.Select(Function(x) New PlaidToken(x, PlaidAccounts))
             'Deposits = dsDeposits.Tables(0).Select.Select(Function(x) New SendWyreDeposit(x, PlaidTokens))
-            Schedules = dtSchedules.Select("minBalance > 0 or transferAmount > 0").Select(Function(x) New GlobalStaffingType.DepositSchedule(x, Apps, PlaidTokens))
+            Schedules = dtSchedules.Select().Select(Function(x) New GlobalStaffingType.DepositSchedule(x, Apps, PlaidTokens))
             AccountsCache = New Dictionary(Of String, PlaidApiClient.Models.ListAccountsResponse)
 
             'In Progress
@@ -48,14 +48,13 @@ Public Class DepositScheduleHandler
             Dim lastRun As Date
             If Not LastSchedulingTime.TryGetValue(CustomerID, lastRun) OrElse lastRun.AddMinutes(5) <= Now Then
                 LastSchedulingTime(CustomerID) = Now
-                For Each S In Schedules
+                For Each S In Schedules.Where(Function(x) x.minBalance > 0 OrElse x.transferAmount > 0)
                     If S.active AndAlso (isBankSource(S) OrElse isWalletSource(S)) AndAlso
                         S.lastRun.Date.AddDays(S.frequency) < Now AndAlso
                         Transactions.Where(Function(x) x.scheduleID = S.ID AndAlso x.createDate >= Today).Count = 0 Then
                         Await ProcessItemAsync(S).ConfigureAwait(False)
                     End If
                 Next
-
             End If
             AccountsCache.Clear()
         Catch ex As Exception
@@ -92,7 +91,7 @@ Public Class DepositScheduleHandler
             If isBankSource(S) Then
                 'Dim sendWyre = Deposits.FirstOrDefault(Function(x) x.ID = S.sendWyreID)
                 Dim proxy As String = GlobalStaffing.SessionBasket.GetProxy(CustomerID, S.fromApp.proxyID, True)
-                Dim res = Await Crypto.SendWyre(S.fromApp.apiKey, S.fromApp.SecretKey, S.fromApp.bankID, S.toApp.bankID, Coins(0), T.transferAmount, proxy, "D" + T.ID.ToString()).ConfigureAwait(False)
+                Dim res = Await Crypto.RequestDeposit(S.fromApp.exchangeID, S.fromApp.apiKey, S.fromApp.SecretKey, S.fromApp.bankID, S.toApp.bankID, Coins(0), T.transferAmount, proxy, "D" + T.ID.ToString()).ConfigureAwait(False)
                 If Not String.IsNullOrEmpty(res.LastError) Then
                     Throw New Exception(res.LastError)
                 End If
