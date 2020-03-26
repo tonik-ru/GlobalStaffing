@@ -22,15 +22,12 @@
                         req.Accounts(0).Proxy = New ExchangeService.ProxyAccount With {.RawData = Request.Params("value")}
                     End If
 
-                    DB.ExecuteDT(CN, "spSaveProxy", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", Request.Params("id")), New SqlClient.SqlParameter("@proxy", Request.Params("value")), New SqlClient.SqlParameter("@type", Request.Params("type"))})
-                    If Request.Params("type") = 4 Or Request.Params("type") = 5 Then
-                        SessionBasket.Profiles = Nothing
-                    End If
+                    DB.ExecuteDT(CN, "spSaveProxy", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", Request.Params("id")), New SqlClient.SqlParameter("@proxy", Request.Params("value"))})
                     Response.End()
                 Case "checkProxy"
-                    Dim ret As Boolean = SessionBasket.ProxyCheck(Request.Params("value"))
+                    Dim ret As Boolean = SessionBasket.ProxyCheck(Request.Params("proxy"))
                     If ret Then
-                        DB.ExecuteDT(CN, "spSaveProxy", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", Request.Params("id")), New SqlClient.SqlParameter("@status", 1), New SqlClient.SqlParameter("@lastCheckDate", Now)})
+                        DB.ExecuteDT(CN, "spSaveProxyStatus", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@proxy", Request.Params("proxy")), New SqlClient.SqlParameter("@status", 1)})
                     End If
                     Response.Clear()
                     Response.Write(ret.ToString)
@@ -49,15 +46,15 @@
         End Try
     End Sub
 
-    Private Sub butRefreshList_Click(sender As Object, e As EventArgs) Handles butRefreshList.Click
-        Try
-            SessionBasket.RefreshProxyList()
-            PopulateList()
-            Master.ShowInfo("Proxy list was refreshed")
-        Catch ex As Exception
-            Master.ShowError(ex.ToString)
-        End Try
-    End Sub
+    'Private Sub butRefreshList_Click(sender As Object, e As EventArgs) Handles butRefreshList.Click
+    '    Try
+    '        SessionBasket.RefreshProxyList()
+    '        PopulateList()
+    '        Master.ShowInfo("Proxy list was refreshed")
+    '    Catch ex As Exception
+    '        Master.ShowError(ex.ToString)
+    '    End Try
+    'End Sub
 
     Private Sub PopulateList()
         Dim html As New StringBuilder
@@ -65,7 +62,8 @@
         html.Append(
     "    <Table Class=""cell-valignMiddle"">" &
     "        <thead>" &
-    "            <th style='width:150px;'>Type</th>" &
+    "            <th style='width:150px;'>Zone</th>" &
+    "            <th style='width:150px;'>Customers</th>" &
     "            <th style='width:120px;'>Status</th>" &
     "            <th style='width:120px;'>Checked</th>" &
     "            <th class=""d-none d-lg-table-cell"">Proxy</th>" &
@@ -73,24 +71,9 @@
     "        <tbody>")
         '"            <th Class=""action""></th>" &
 
-        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetProxyList", Nothing)
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetProxyZone", Nothing)
         For Each R As DataRow In DT.Rows
-            Dim type As String = ""
             Dim status As String = ""
-            Select Case R("type")
-                Case 1 : type = "QBO Private"
-                Case 2 : type = "QBO Public"
-                Case 3 : type = "Customer Exchange"
-                Case 4 : type = "Sales QBO"
-                Case 5 : type = "Profile Withdraw"
-                Case 6 : type = "External List"
-                Case 7 : type = "Customer Binance"
-            End Select
-
-            If R("info").ToString <> "" Then
-                type &= "<br/><ul><li style='margin-left: -26px'>" & R("info").ToString.Replace(",", "<li style='margin-left: -26px'>") & "</ul>"
-            End If
-
 
             Select Case Val(R("status").ToString)
                 Case 0 : status = "<span class='statusBadge'>None</span>"
@@ -99,27 +82,22 @@
                 Case 3 : status = "<span class='statusBadge'><svg class='icon-circle text-danger'><use xlink:href='/content/icons/icons.svg#icon-circle'></use></svg>Bad</span>"
             End Select
 
-            html.Append(
-                "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
-    "               <td>" & type & "</td>" &
-    "               <td class='statusTD'>" & status & "</td>" &
-    "               <td>" & Common.ConvertDate(R("lastCheckDate")).ToShortDateString & "</td>" &
-    "               <td class='d-none d-lg-table-cell'>" &
-    "                   <div class='input-group mb-3 proxies_actions'>" &
-    "                       <a href=""javascript:void(0)"" onclick=""testProxy(this, " & R("id") & ")"" class='proxies_check' data-tooltip='Test check proxy' data-icon=""<svg class='icon-exchange'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><svg class='icon-exchange'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg></a>" &
-    "                       <input type='text' class='form-control'  value='" & R("proxy").ToString & "' id='txtProxy" & R("id") & "' oninput='resetProxyTest(this)'/>" &
-    "                       <div class='input-group-append'>" &
-    "                           <a class='btn btn-default btn-icon proxy_save' href=""javascript:void(0)"" onclick=""saveProxy(this, " & R("id") & ", '" & R("externalID").ToString & "', " & R("type").ToString & ")""><span>Save</span></a>" &
-    "                       </div>" &
-    "                   </div>" &
-    "               </td>" &
-    "           </tr>")
-            '"                <td Class=""action"">" &
-            '"                    <div Class=""grid_tbl_actions"" onclick=""toggleActive(this,'',true)"">" &
-            '"                        <svg class=""icon-checkmark-round""><use xlink:href=""#icon-checkmark-round""></use></svg>" &
-            '"                        <a href = ""javascript:void(0)"" onclick=""saveProxy(this, " & R("id") & ")"" data-load=""profilesEditXtra()"">Save</a>" &
-            '"                    </div>" &
-            '"                </td>" &
+            html.Append("
+                <tr Class=""gridRow"" onclick=""gridToggleRow(this)"">
+                    <td>" & R("zone") & "</td>
+                    <td>" & R("customers") & "</td>
+                    <td>" & status & "</td>
+                    <td>" & Common.ConvertDate(R("lastCheckDate")).ToShortDateString & "</td>
+                    <td class='d-none d-lg-table-cell'>
+                        <div class='input-group mb-3 proxies_actions'>
+                            <a href=""javascript:void(0)"" onclick=""testProxy(this, " & R("id") & ")"" class='proxies_check' data-tooltip='Test check proxy' data-icon=""<svg class='icon-exchange'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><svg class='icon-exchange'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg></a>
+                            <input type='text' class='form-control'  value='" & R("proxy").ToString & "' id='txtProxy" & R("id") & "' oninput='resetProxyTest(this)'/>
+                            <div class='input-group-append'>
+                                <a class='btn btn-default btn-icon proxy_save' href=""javascript:void(0)"" onclick=""saveProxy(this, " & R("id") & ")""><span>Save</span></a>
+                            </div>
+                        </div>
+                    </td>
+                </tr>")
         Next
 
         html.Append(

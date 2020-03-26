@@ -1763,19 +1763,19 @@ Public Class SessionBasket
         Return False
     End Function
 
-    Public Shared Function RefreshProxyList() As Boolean
-        Dim ec As New ExchangeService.TokensExchangeServiceClient()
-        Dim res As ExchangeService.ListCarouselAccountsResult = ec.ListCarouselAccounts
+    'Public Shared Function RefreshProxyList() As Boolean
+    '    Dim ec As New ExchangeService.TokensExchangeServiceClient()
+    '    Dim res As ExchangeService.ListCarouselAccountsResult = ec.ListCarouselAccounts
 
-        Dim list As String = Join(res.Accounts.Select(Function(x) x.Proxy.RawData & "!" & x.Id).ToArray, ",")
+    '    Dim list As String = Join(res.Accounts.Select(Function(x) x.Proxy.RawData & "!" & x.Id).ToArray, ",")
 
-        Dim CN As SqlConnection = SessionBasket.CN
-        Using CN
-            DB.ExecuteDT(CN, "spRefreshProxyList", New SqlParameter() {New SqlParameter("@externalList", list)})
-        End Using
+    '    Dim CN As SqlConnection = SessionBasket.CN
+    '    Using CN
+    '        DB.ExecuteDT(CN, "spRefreshProxyList", New SqlParameter() {New SqlParameter("@externalList", list)})
+    '    End Using
 
-        Return True
-    End Function
+    '    Return True
+    'End Function
 
     Public Shared Function ProxyCheck(ProxyRawText As String) As Boolean
         'Return ProxyCheckAsync(ProxyRawText).GetAwaiter().GetResult()

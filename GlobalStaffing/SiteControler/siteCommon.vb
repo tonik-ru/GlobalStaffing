@@ -80,7 +80,12 @@ Public Class siteCommon
 
     Public Shared Function CheckProxy(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
-        Dim proxy As String = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, ReqParams("value"), False)
+        Dim proxy As String
+        If ReqParams("proxy") <> "" Then
+            proxy = ReqParams("proxy")
+        Else
+            proxy = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, ReqParams("value"), False)
+        End If
         Dim ret As Boolean
         If proxy = "" Then
             ret = True

@@ -20,24 +20,17 @@ Public Class DailyProxyHandler
 
     Protected Async Function CheckProxy(R As DataRow) As Task
         Try
-            Dim id As Integer = Common.ConvertInteger(R("id"))
-            Dim externalID As Integer = Common.ConvertInteger(R("externalID"))
-            Dim type As Integer = Common.ConvertInteger(R("type"))
             Dim proxy As String = Common.ConvertString(R("proxy"))
-            Dim status As Integer = Common.ConvertInteger(R("status"))
-            Dim lastCheckDate As Date = Common.ConvertDate(R("lastCheckDate"))
-
             Dim pList As New List(Of SqlParameter)
-            pList.Add(New SqlParameter("@id", id))
-            pList.Add(New SqlParameter("@lastCheckDate", Now))
             If Await SessionBasket.ProxyCheckAsync(proxy).ConfigureAwait(False) Then
                 pList.Add(New SqlParameter("@status", 1))
             Else
-                pList.Add(New SqlParameter("@status", status + 1))
+                pList.Add(New SqlParameter("@status", 1))
             End If
+            pList.Add(New SqlParameter("@proxy", proxy))
             Await sync.WaitAsync().ConfigureAwait(False)
             Try
-                Await DB.ExecuteDTAsync(CN, "spSaveProxy", pList.ToArray).ConfigureAwait(False)
+                Await DB.ExecuteDTAsync(CN, "spSaveProxyStatus", pList.ToArray).ConfigureAwait(False)
             Finally
                 sync.Release()
             End Try

@@ -14,15 +14,6 @@ Option Explicit On
 Partial Public Class Proxies
     
     '''<summary>
-    '''butRefreshList control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents butRefreshList As Global.System.Web.UI.WebControls.Button
-    
-    '''<summary>
     '''phList control.
     '''</summary>
     '''<remarks>

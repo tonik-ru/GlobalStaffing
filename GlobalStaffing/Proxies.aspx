@@ -5,7 +5,6 @@
         <div Class="grid_regular borderRadius shadow-normal">
             <div class="title-withbtn">
                     <h2><%: Title %></h2>
-                    <asp:Button ID="butRefreshList" runat="server" CssClass="btn btn-primary" Text="Refresh List" />
                 </div>
 
             <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
@@ -24,7 +23,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=saveProxy&id=" + id + '&exid=' + exid + '&type=' + type + '&value=' + box.value,
+                    url: window.location.pathname + "?action=saveProxy&id=" + id + '&value=' + box.value,
                     data: null,
                     success: function (data) {
                         obj.removeAttribute("disabled");
@@ -72,7 +71,7 @@
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: window.location.pathname + "?action=checkProxy&id=" + id + '&value=' + box.value,
+                    url: window.location.pathname + "?action=checkProxy&id=" + id + "&proxy=" + box.value,
                     data: null,
                     success: function (data) {
                         if (data == 'True') {
