@@ -24,7 +24,7 @@ Public Class Wallets
                 Dim total As Decimal
                 html.Append("<div class='w100 dt mpr mmt--1 mmb-1'>")
                 html.Append("   <div class='dt w100 wallets_topbar'>")
-                html.Append("       <div class='wallets_twrp fl cl mfn mdt mAlignCenter mmt--2'>")
+                html.Append("       <div class='wallets_twrp fl cl mfn mdt mAlignCenter mmt-2'>")
                 html.Append("           <span class='h5 t-6 fl cl mmb-0'>My Accounts</span>")
                 'html.Append("       <a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""nw"", 1)' id='butAddNew' data-title='Add Account' class='walletsAddBtn btn btn-primary btn-glow round btn-sm'><svg class='icon-plus-1 mmr-0'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg><span class='mdn'>Add Account</span></a>")
                 html.Append("       </div>")
@@ -37,7 +37,7 @@ Public Class Wallets
                 html.Append("<div class='gsContextMenu hasTitle dashScrope fr cn ss' title='Filter Accounts' onclick='gsContextMenu(this,event); dashAccReorder(false)'data-customicon>")
                 html.Append("   <svg class='icon-filter'><use xlink:href='/content/icons/icons.svg#icon-filter'></use></svg>")
                 html.Append("   <div class='gs_cmw animated fadeIn animated-fast'>")
-                html.Append("       <span class='gs_cm_title'>Filter Accounts <a href='javascript:void(0)' onclick='dashFilterAccReset()' class='fr cn small text-default'>Clear all</a></span>")
+                html.Append("       <span class='gs_cm_title'>Filter Accounts <a href='javascript:void(0)' onclick='dashFilterAccReset()' class='gs_cm_title_cmnd fr cn small text-default'>Clear all</a></span>")
                 html.Append(Join(SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.InterestWalet OrElse x.Favorite).Select(Function(x) "<span class='gs_cm_item' data-bn='" & x.TypeName.ToString.ToLower.Replace(" ", "") & "' onclick=""dashFilterAcc('" & x.TypeName.ToString.ToLower.Replace(" ", "") & "', this)"">" & x.TypeName & "</span>").Distinct.ToArray, " "))
                 html.Append("   </div>")
                 html.Append("</div>") 'end gsContextMenu
@@ -82,7 +82,7 @@ Public Class Wallets
         params.Add(New SqlParameter("@fromDt", Today.AddMonths(-1)))
         params.Add(New SqlParameter("@type", -1))
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
-        html.Append("<span class='h6 t-6 mb-3 db'>Recent Transactions</span>")
+        html.Append("<span class='h6 t-6 mb-3 db mh5 mAlignCenter'>Recent Transactions</span>")
         html.Append("<div class='grid_regular w_recenttbl shadow-normal'>")
         html.Append(
                     "    <Table Class=""cell-valignMiddle"">" &

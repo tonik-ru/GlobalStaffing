@@ -383,6 +383,8 @@
                         if (el) {
                             accSort = Sortable.create(el, {
                                 animation: 150,
+                                delay: 80,
+                                delayOnTouchOnly: true, 
                                 onStart: function () {
                                     if (acSrtTmr != undefined) {
                                         clearTimeout(acSrtTmr);

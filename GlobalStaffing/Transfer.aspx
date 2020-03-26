@@ -3,7 +3,7 @@
     <div class="container page_main clearfix">
         <div class="content_title m2 ns">
             <h2 class="fl cl"><%=Me.Title %></h2>
-            <div class="paySteps fr cr">
+            <div class="paySteps fr cr d-none">
                 <a href="javascript:void(0)" onclick="switchStep()" class="payStepLnk step1">Choose a Payee</a>
                 <a href="javascript:void(0)" class="payStepLnk step2 disabled">Create an Invoice</a>
             </div>
@@ -27,7 +27,6 @@
                         <a href="javascript:void(0)" onclick="redirectStorage('/Profile/Wire','newwire','1')" class="btn btn-primary wire btn-wide"><svg class="icon-add-plus"><use xlink:href="/content/icons/icons.svg#icon-add-plus"></use></svg> Add a Wire</a>
                         <%End if%>
                     </div>
-
 
                     <div id="divPayeesWrp" class="divPayees divCards" runat="server">
                         <span class="h5"><%=recentTitle%></span>

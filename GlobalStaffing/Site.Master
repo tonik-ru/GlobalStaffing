@@ -301,8 +301,8 @@
 
                 <div class="container cont_footer">
                     <footer class="w100">
-                        <span class="AlignLeft text-left fl cl">&copy; <%: DateTime.Now.Year %> - Global Staffing</span>
-                        <span class="AlignRight text-right fr cr foot-termLinks"><a href="/terms" class="text-default">Terms Of Use</a> <a href="/privacy" class="text-default">Privacy Policy</a> <a href="/contact" class="text-default">Contact Us</a></span>
+                        <span class="AlignLeft mAlignCenter mfn text-left fl cl">&copy; <%: DateTime.Now.Year %> - Global Staffing</span>
+                        <span class="AlignRight mAlignCenter text-right mfn fr cr foot-termLinks"><a href="/terms" class="text-default">Terms Of Use</a> <a href="/privacy" class="text-default">Privacy Policy</a> <a href="/contact" class="text-default">Contact Us</a></span>
                     </footer>
                 </div>
             </div>
@@ -405,8 +405,6 @@
             <div class="hamOverlay animated fadeIn animated-fast"></div>
         </div>
     </form>
-
-    <link href="/Scripts/tiny-date-picker.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.css" />
 
     <script>

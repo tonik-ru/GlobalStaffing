@@ -61,7 +61,7 @@
                         <div class="col col-12 col-sm-12 col-md-12 col-lg-8">
                             <div Class="form_regular w100 maxw100 borderRadius shadow-normal mb-0">
                                 <div style="float:right">
-                                    <button type="button" value="Download" onclick="download();" class="btn btn-primary btn-sm round">Download</button>
+                                    <button type="button" value="Download" onclick="historySelect()" class="btn btn-default btn-xxs round mt-2">Download</button>
                                 </div>
                                 <h3 class="mb-0">Transaction History</h3>
                             </div>
@@ -82,9 +82,30 @@
     </div>
 
         <script>
-            function download() {
-
+            function historySelect() {
+                popIt("form", "single", 400, "Download Your Transaction History", {
+                    input: [{ id: "historyFrom", class: "dlhistfld form-control fancy AlignCenter req", placeholder: "From", labeltop: "From Date:" }, { id: "historyTo", class: "dlhistfld form-control fancy AlignCenter req", placeholder: "To", labeltop: "To Date:" } ],
+                    footlink: [{ name: "Download", onclick: "downloadHis()" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                    onopen: "loadCal()"
+                }, "", false);
             }
+
+            function downloadHis() {
+                let df = document.getElementById("historyFrom").value;
+                let dt = document.getElementById("historyTo").value;
+                let date = encodeURIComponent(df + "-" + dt);
+                let url = window.location.href + "?date=" + date;
+                window.open(url, '_new');
+            }
+            function loadCal() {
+                head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
+                    var dateFields = document.querySelectorAll(".dlhistfld");
+                    dateFields.forEach(function (field) {
+                        TinyDatePicker(field, { mode: 'dp-modal' });
+                    });
+                });
+            }
+
 
             function prepareReplenishSettings(el) {
                 loading ? loading.classList.add("visible") : void 0;

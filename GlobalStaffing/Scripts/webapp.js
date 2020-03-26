@@ -1761,13 +1761,14 @@ function showAddressQR(address, displayname) {
         '            <div class="qrinput_clip_wrp"><input id="divAddress" class="qrDepoAddress" value="' + address + '" onclick="selectAll()" readonly /><a href="javascript:void(0)" onclick="copyTextToClipboard(this,\'' + address +'\')"><svg class="icon-files"><use xlink:href="/content/icons/icons.svg#icon-files"></use></svg></a></div>' +
         '    </div>' +
         '</div >' +
-        '<div class="editModuleFooter"> <a href="javascript:void(0)" onclick="overlayBoxClose()" class="btn btn-primary">Done</a> </div>';
+        '<div class="editModuleFooter widget"> <a href="javascript:void(0)" onclick="overlayBoxClose()" class="btn btn-primary">Done</a> </div>';
 
     overlayBox.setup({
         content: content,
         width: 480,
         padding: '0px',
         customclass: "editModule shpwAddressQR",
+        mobileSleek:true,
         onOpen: function () {
             loading ? loading.classList.remove("visible") : void 0;
             overlayBox.setsize();
@@ -2306,6 +2307,7 @@ function popIt(type, style, size, title, content, extra, inner) {
     }
 
     var pMes = "";
+    var onopen = "";
     if (content && content != "" && content != null && typeof content != "object") {
         pMes = "<p class='popIt_text'>" + content + "</p>";
     } else if (content && typeof content == "object") {
@@ -2317,7 +2319,7 @@ function popIt(type, style, size, title, content, extra, inner) {
             }
         }
         if (content.text && content.text != "") {
-            pMes += "<p class='popIt_text'>" + content.text + "</p>";   
+            pMes += "<p class='popIt_text text-center'>" + content.text + "</p>";   
         }
         if (content.input) {
             pMes += "<div class='popIt_form'>";
@@ -2328,6 +2330,7 @@ function popIt(type, style, size, title, content, extra, inner) {
                 const cls = el.class || "form-control";
                 const style = el.style || "";
                 const label = el.label || "";
+                const labeltop = el.labeltop || "";
                 const fancy = el.fancy || false;
                 var col2 = "col-sm-12";
                 var lbl = "";
@@ -2336,6 +2339,10 @@ function popIt(type, style, size, title, content, extra, inner) {
                 if (label != "") {
                     col2 = "col-sm-9";
                     lbl = "<label class='col-sm-3 col-form-label " + fncy + "'>" + label +"</label>";
+                }
+                if (labeltop != "") {
+                    col2 = "col-sm-12";
+                    lbl = "<label class='col-sm-12 col-form-label " + fncy + "'>" + labeltop + "</label>";
                 } 
                 pMes += "<div class='form-group row flex-vm'>" + lbl + "<div class='" + col2 + "'><input type='text' id='" + id + "' value='" + val + "' placeholder='" + ph + "' class='" + cls + " " + fncy +"' style='"+ style +"' /></div></div>"
             });
@@ -2353,6 +2360,9 @@ function popIt(type, style, size, title, content, extra, inner) {
                 pMes += "<div class='modCheckBox " + cls + "'><input type='checkbox' id='" + id + "' name='" + id + "' value='0' " + checked + " " + runafter +"/><label for='" + id + "'>" + label +"</label></div>";
             });
             pMes += "</div>";
+        }
+        if (content.onopen) {
+            onopen = content.onopen;
         }
     }
 
@@ -2388,6 +2398,9 @@ function popIt(type, style, size, title, content, extra, inner) {
             customclass: "editModule popIt text-center " + cc,
             modal: modal,
             mobileSleek: true,
+            onOpen: function () {
+                execute({ dataF: onopen });
+            },
             onClose: function () {
                 if (extra && typeof extra == "object") {
                     const onclose = extra.onclose || "";
