@@ -223,6 +223,9 @@
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.BankAccount.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
+    <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.BitPayInvoiceInfo.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.ChangeBalance.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>

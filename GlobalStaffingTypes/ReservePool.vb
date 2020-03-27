@@ -1,5 +1,5 @@
-﻿Public Class ReservePool
-
+﻿<Serializable>
+Public Class ReservePool
     Public Sub New(R As DataRow)
         ID = Common.ConvertInteger(R("id"))
         name = Common.ConvertString(R("name"))

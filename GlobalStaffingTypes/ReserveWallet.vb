@@ -1,4 +1,5 @@
-﻿Public Class ReserveWallet
+﻿<Serializable>
+Public Class ReserveWallet
     Public Sub New()
 
     End Sub

@@ -850,9 +850,17 @@
             clearTimeout(ettmr);
             ettmr = setTimeout(function () {
                 body.classList.remove("pc");
-                let el = document.getElementById("txtAmount");
-                let v = Math.fixRounding(parseFloat(el.value).toFixed(2), 2);
-                el.value = v;
+                let el
+
+                if (document.getElementById("txtAmount")) {
+                    el = document.getElementById("txtAmount");
+                    let v = Math.fixRounding(parseFloat(el.value).toFixed(2), 2);
+                    el.value = v;
+                }
+                else if (document.getElementById("txtInvoiceID")) {
+                    el = document.getElementById("txtInvoiceID");
+                }
+
                 if (el.value != "") {
                     executePost({
                         send: [{ action: "transferTransferETA"}],

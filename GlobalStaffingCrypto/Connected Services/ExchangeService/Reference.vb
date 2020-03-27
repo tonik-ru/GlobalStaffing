@@ -5716,6 +5716,85 @@ Namespace ExchangeService
         End Sub
     End Class
     
+    <System.Diagnostics.DebuggerStepThroughAttribute(),  _
+     System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="BitPayInvoiceInfo", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model"),  _
+     System.SerializableAttribute()>  _
+    Partial Public Class BitPayInvoiceInfo
+        Inherits Object
+        Implements System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged
+        
+        <System.NonSerializedAttribute()>  _
+        Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AssetField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private InvoiceIdField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private PriceField As Double
+        
+        <Global.System.ComponentModel.BrowsableAttribute(false)>  _
+        Public Property ExtensionData() As System.Runtime.Serialization.ExtensionDataObject Implements System.Runtime.Serialization.IExtensibleDataObject.ExtensionData
+            Get
+                Return Me.extensionDataField
+            End Get
+            Set
+                Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Asset() As String
+            Get
+                Return Me.AssetField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.AssetField, value) <> true) Then
+                    Me.AssetField = value
+                    Me.RaisePropertyChanged("Asset")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property InvoiceId() As String
+            Get
+                Return Me.InvoiceIdField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.InvoiceIdField, value) <> true) Then
+                    Me.InvoiceIdField = value
+                    Me.RaisePropertyChanged("InvoiceId")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Price() As Double
+            Get
+                Return Me.PriceField
+            End Get
+            Set
+                If (Me.PriceField.Equals(value) <> true) Then
+                    Me.PriceField = value
+                    Me.RaisePropertyChanged("Price")
+                End If
+            End Set
+        End Property
+        
+        Public Event PropertyChanged As System.ComponentModel.PropertyChangedEventHandler Implements System.ComponentModel.INotifyPropertyChanged.PropertyChanged
+        
+        Protected Sub RaisePropertyChanged(ByVal propertyName As String)
+            Dim propertyChanged As System.ComponentModel.PropertyChangedEventHandler = Me.PropertyChangedEvent
+            If (Not (propertyChanged) Is Nothing) Then
+                propertyChanged(Me, New System.ComponentModel.PropertyChangedEventArgs(propertyName))
+            End If
+        End Sub
+    End Class
+    
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0"),  _
      System.ServiceModel.ServiceContractAttribute(ConfigurationName:="ExchangeService.ITokensExchangeService")>  _
     Public Interface ITokensExchangeService
@@ -5841,6 +5920,12 @@ Namespace ExchangeService
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetBitPayCardTransactionHistory", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetBitPayCardTransactionHistoryResponse"& _ 
             "")>  _
         Function GetBitPayCardTransactionHistoryAsync(ByVal req As ExchangeService.GetBitPayCardTransactionHistoryRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetTransactionHistoryResponse)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetBitPayInvoiceInfo", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetBitPayInvoiceInfoResponse")>  _
+        Function GetBitPayInvoiceInfo(ByVal invoiceId As String, ByVal asset As String) As ExchangeService.BitPayInvoiceInfo
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetBitPayInvoiceInfo", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetBitPayInvoiceInfoResponse")>  _
+        Function GetBitPayInvoiceInfoAsync(ByVal invoiceId As String, ByVal asset As String) As System.Threading.Tasks.Task(Of ExchangeService.BitPayInvoiceInfo)
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -6032,6 +6117,14 @@ Namespace ExchangeService
         
         Public Function GetBitPayCardTransactionHistoryAsync(ByVal req As ExchangeService.GetBitPayCardTransactionHistoryRequest) As System.Threading.Tasks.Task(Of ExchangeService.GetTransactionHistoryResponse) Implements ExchangeService.ITokensExchangeService.GetBitPayCardTransactionHistoryAsync
             Return MyBase.Channel.GetBitPayCardTransactionHistoryAsync(req)
+        End Function
+        
+        Public Function GetBitPayInvoiceInfo(ByVal invoiceId As String, ByVal asset As String) As ExchangeService.BitPayInvoiceInfo Implements ExchangeService.ITokensExchangeService.GetBitPayInvoiceInfo
+            Return MyBase.Channel.GetBitPayInvoiceInfo(invoiceId, asset)
+        End Function
+        
+        Public Function GetBitPayInvoiceInfoAsync(ByVal invoiceId As String, ByVal asset As String) As System.Threading.Tasks.Task(Of ExchangeService.BitPayInvoiceInfo) Implements ExchangeService.ITokensExchangeService.GetBitPayInvoiceInfoAsync
+            Return MyBase.Channel.GetBitPayInvoiceInfoAsync(invoiceId, asset)
         End Function
     End Class
 End Namespace

@@ -847,4 +847,12 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="GetBitPayCardTransactionHistoryRequest" nillable="true" type="tns:GetBitPayCardTransactionHistoryRequest" />
+  <xs:complexType name="BitPayInvoiceInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Asset" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="InvoiceId" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Price" type="xs:double" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="BitPayInvoiceInfo" nillable="true" type="tns:BitPayInvoiceInfo" />
 </xs:schema>

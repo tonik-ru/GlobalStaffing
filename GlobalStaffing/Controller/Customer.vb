@@ -32,6 +32,7 @@ Public Class Customer
     Public Property emailAddress As String
     Public Property phoneMobile As String
     Public Property MasterUserID As Integer
+    Public Property ReserveID As Integer
     Public Property TimeStamp As Int64
 
     Public Property Permission As UserPermission
@@ -110,6 +111,7 @@ Public Class Customer
             .Coins = New List(Of KeyValuePair(Of String, DataItem))
             .HasPublicInvoice = Common.ConvertBoolean(R("publicInvoice"))
             .MasterUserID = Common.ConvertInteger(R("masterUserID"))
+            .ReserveID = Common.ConvertInteger(R("reserveID"))
 
             If R.Table.Columns.Contains("PreferedCustomer") Then
                 .PreferedCustomer = Common.ConvertBoolean(R.Item("PreferedCustomer"))

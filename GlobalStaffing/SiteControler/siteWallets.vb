@@ -471,7 +471,14 @@ Public Class siteWallets
 
         If WalletTo IsNot Nothing AndAlso WalletFrom.ID = WalletTo.ID Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "Cannot transfer money to itself"})
         If WalletTo IsNot Nothing AndAlso WalletFrom.Type = eAccountType.Exchange AndAlso WalletTo.Type = eAccountType.Exchange Then errors.Add(New DataItem With {.ID = "cboTo", .Value = "Cannot transfer money between Exchanges"})
-        If errors.Count = 0 Then
+
+        If errors.Count = 0 AndAlso ReqParams.AllKeys.FirstOrDefault(Function(x) x = "txtInvoiceID") IsNot Nothing Then
+
+            'bitpay invoice payment
+            Dim result = siteTransfer.ValidateBitpayInvoice(WalletFrom)
+            errors = result.Errors
+
+        ElseIf errors.Count = 0 Then
             Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
             Dim CoinCurrency = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
             Dim usdcAmount As Decimal
@@ -485,7 +492,7 @@ Public Class siteWallets
             If usdcAmount < 11 Then
                 errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount must be greater than $10"})
             Else
-                If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, Val(ReqParams("txtAmount")), Val(ReqParams("hFee"))) = False Then
+                If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, usdcAmount, Val(ReqParams("hFee"))) = False Then
                     errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer"})
                 End If
             End If

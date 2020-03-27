@@ -161,7 +161,7 @@ Public Class siteTransfer
                     Dim DT As DataTable = DB.ExecuteDT(CN, "spGetProfileSpent", New SqlParameter() {New SqlParameter("@profileID", T.ProfileID)})
                     If Val(Profile("fiatLimit7day").ToString) > 0 AndAlso Val(Profile("fiatLimit7day").ToString) < DT.Rows(0).Item("7Day") + T.Amount Then
                         errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit For 7 days"})
-                    ElseIf Val(Profile("fiatLimit30day").ToString) AndAlso Val(Profile("fiatLimit30day").ToString) < DT.Rows(0).Item("30Day") + T.Amount Then
+                    ElseIf Val(Profile("fiatLimit30day").ToString) > 0 AndAlso Val(Profile("fiatLimit30day").ToString) < DT.Rows(0).Item("30Day") + T.Amount Then
                         errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit For 30 days"})
                     End If
                 End If
@@ -449,6 +449,17 @@ Public Class siteTransfer
         ElseIf usdcAmount < 11 Then
             errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal Or greater than 10"})
         Else
+            If Profile.fiatLimit7Day > 0 OrElse Profile.fiatLimit30Day > 0 Then
+                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetProfileSpent", New SqlParameter() {New SqlParameter("@profileID", Profile.ID)})
+                If Profile.fiatLimit7Day > 0 AndAlso Profile.fiatLimit7Day < DT.Rows(0).Item("7Day") + usdcAmount Then
+                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit For 7 days"})
+                ElseIf Profile.fiatLimit30Day > 0 AndAlso Profile.fiatLimit30Day < DT.Rows(0).Item("30Day") + usdcAmount Then
+                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount exceeds allowed limit For 30 days"})
+                End If
+            End If
+
             If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, Val(ReqParams("txtAmount")), Val(ReqParams("hFee"))) = False Then
                 errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds to initiate transfer"})
             End If
@@ -574,7 +585,75 @@ Public Class siteTransfer
         End If
     End Function
 
+    Public Shared Function ValidateBitpayInvoice(WalletFrom As Account) As BitpayValidation
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim output As New BitpayValidation
+        output.Errors = New List(Of DataItem)
+
+        Dim client As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient
+        Dim info As ExchangeService.BitPayInvoiceInfo
+        Try
+            info = client.GetBitPayInvoiceInfo(ReqParams("txtInvoiceID"), ReqParams("cboCurrency"))
+        Catch ex As Exception
+            info = Nothing
+        End Try
+        If info Is Nothing Then
+            output.Errors.Add(New DataItem With {.ID = "txtInvoiceID", .Value = "Not valid invoice ID"})
+        Else
+            output.Amount = info.Price
+            output.Asset = info.Asset
+            Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
+            Dim CoinCurrency = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+            Dim usdcAmount As Decimal
+            If CoinCurrency.CoinCode = "USDC" Then
+                usdcAmount = output.Amount
+            Else
+                usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", output.Amount)).GetAwaiter.GetResult())
+            End If
+            If SessionBasket.AvailableFunds(WalletFrom.Address, WalletFrom.CoinCode) < output.Amount Then
+                output.Errors.Add(New DataItem With {.ID = "txtInvoiceID", .Value = "Amount is required"})
+            ElseIf SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, usdcAmount, Val(ReqParams("hFee"))) = False Then
+                output.Errors.Add(New DataItem With {.ID = "txtInvoiceID", .Value = "Not enough funds to initiate transfer"})
+            End If
+
+            If output.Errors.Count = 0 Then
+                Dim pool = SessionBasket.ReservePool(SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
+                If pool Is Nothing Then
+                    output.Warning = "Reserve not found to cover full invoice balance"
+                Else
+                    Dim w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = coin.ID.ToLower AndAlso x.Balance = output.Amount AndAlso x.LockedFor = 0)
+
+                    If w Is Nothing Then
+                        Dim collectedAmount As Decimal = 0
+                        For Each w In pool.Wallets.Where(Function(x) x.coinCode.ToLower = coin.ID.ToLower AndAlso x.LockedFor = 0 AndAlso x.Balance > 0).OrderBy(Function(x) x.Balance)
+                            collectedAmount += w.Balance
+                            If collectedAmount >= output.Amount Then
+                                Exit For
+                            End If
+                        Next
+                        If collectedAmount < output.Amount Then
+                            output.Warning = "Not enough reserve to cover full invoice balance"
+                        End If
+                    End If
+                End If
+            End If
+        End If
+
+        Return output
+    End Function
+
+    Structure BitpayValidation
+        Public Amount As Decimal
+        Public Asset As String
+        Public Warning As String
+        Public Errors As List(Of DataItem)
+    End Structure
+
     Public Shared Function TransferETA(Request As HttpRequestMessage, IncludeETA As Boolean) As HttpResponseMessage
+        Dim errors As New List(Of DataItem)
+        Dim output As New Dictionary(Of String, String)
+
+
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
         Dim inputWallet As Account = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet
@@ -592,6 +671,16 @@ Public Class siteTransfer
             coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Profile("toCoinCode")).Value
             outputCoin = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
             currencyCoin = inputCoin
+        End If
+
+        If ReqParams("txtInvoiceID") <> "" Then
+            'bitpay invoice payment
+            Dim result = ValidateBitpayInvoice(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet)
+            errors = result.Errors
+
+            output.Add("bitpayMessage", result.Warning)
+            output.Add("bitpayAmount", result.Amount)
+            output.Add("bitpayAsset", result.Asset)
         End If
 
         Dim usdcAmount As Decimal
@@ -615,7 +704,6 @@ Public Class siteTransfer
                                         True)
 
 
-        Dim output As New Dictionary(Of String, String)
 
         output.Add("amount", usdcAmount)
         output.Add("fees", fees)
@@ -643,12 +731,20 @@ Public Class siteTransfer
             output.Add("eta", "")
         End If
 
+        If errors.Count = 0 Then
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
+            Return res
+        Else
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
 
-        Dim js As New Script.Serialization.JavaScriptSerializer()
-        js.RecursionLimit = 500
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
-        Return res
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+            Return res
+        End If
     End Function
 
     Public Shared Function PrepareQuickpay(Request As HttpRequestMessage) As HttpResponseMessage
@@ -699,7 +795,53 @@ Public Class siteTransfer
 
         Dim securityType As String = SessionBasket.CurrentVisitor.User.SecurityType
 
-        html.Append("     
+        If profile.Type = eDestinationProfileType.BitPay Then
+            html.Append("     
+            <div id='gcCardInfo' class='gcCardInfo payeeBox' data-name='" & name & "'>
+                <div>
+                    <div class='payee_circle'>
+                        <span>" & Initials & "</span>
+                        <div></div>
+                    </div>
+
+                    <span Class='h3'>" & name & "</span>
+                    <span class='h5'>
+                        <span class='gcAvAmounts'><span>" & desc & "</span></span>
+                    </span>
+                    <table class='lpiWrp AlignCenter'>
+                    <tr>
+                        <td>Last Paid Date: <span class='lblLastPaidDate lpiamt'>" & If(ProfileRow("lastTransaction").ToString <> "", CDate(ProfileRow("lastTransaction")).ToShortDateString, "n/a") & "</span></td>
+                    </tr>
+                    <tr>
+                        <td>Last Paid Amount: <span class='lpiamt'>" & If(ProfileRow("lastTransaction").ToString <> "", FormatCurrency(ProfileRow("lastAmount")), "n/a") & "</span></td>
+                    </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class='gc-popenter'>
+                <div class='mod_input_w_dd fancy'>
+                    " & dd & "
+                    <input type ='text' name='txtInvoiceID' id='txtInvoiceID' class='form-control req' placeholder='Enter Bitpay URL' onkeyup='estimateTotal(this)'>
+                </div>
+            </div>
+
+            <div Class='gc-additional'>
+                <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & ProfileRow("toCoinCode") & "'/>
+                <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
+                <input type='hidden' name='hFee' id='hFee' value='0'/>
+                <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />
+                <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
+            </div>
+
+            <div class='dt w100 cb'>
+                <span class='feeTerm'>*Processing fee will apply.</span>
+                <span class='feeTermEst'></span>
+            </div>
+            
+            <Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='" & securityType & "' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this, true);'>Pay</button>")
+        Else
+            html.Append("     
             <div id='gcCardInfo' class='gcCardInfo payeeBox' data-name='" & name & "'>
                 <div>
                     <div class='payee_circle'>
@@ -746,6 +888,7 @@ Public Class siteTransfer
             </div>
             
             <Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='" & securityType & "' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this, true);'>Pay</button>")
+        End If
         '<Button type ='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='2fa' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this);'>Pay</button>")
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

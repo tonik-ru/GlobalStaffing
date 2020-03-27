@@ -7,11 +7,11 @@ Public Class ReserveHandler
     Protected Overrides Async Function RunAsync() As Task
         Try
             If ReservePools?.Count > 0 Then
+                'do nothing 
             Else
-                Dim ds = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetReservePool", New SqlParameter() {New SqlParameter("customerID", -1)}).ConfigureAwait(False)
-                ds.Relations.Add("Wallets", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("reserveID"))
-                ReservePools = ds.Tables(0).Select().Select(Function(x) New GlobalStaffing.ReservePool(x)).ToList
+                ReservePools = Await GlobalStaffing.SessionBasket.ReservePoolsAsync.ConfigureAwait(False)
             End If
+
             For Each P In ReservePools
                 For Each W In P.Wallets
                     Dim coin = CoinList.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.coinCode.ToLower)
@@ -25,6 +25,8 @@ Public Class ReserveHandler
                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerReserveWallet", pList.ToArray).ConfigureAwait(False)
                 Next
             Next
+            GlobalStaffing.SessionBasket.ReservePool(0) = Nothing
+
         Catch ex As Exception
             Logger.Log("ReserveHandler.RunAsync", ex)
         End Try
