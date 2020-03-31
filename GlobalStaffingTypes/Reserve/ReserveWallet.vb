@@ -11,6 +11,8 @@ Public Class ReserveWallet
         address = Common.ConvertString(R("address"))
         privateKeyID = Common.ConvertString(R("privateKeyID"))
         signerKeyID = Common.ConvertString(R("signerKeyID"))
+        WalletBalance = Common.ConvertDecimal(R("balance"))
+        PendingBalance = Common.ConvertDecimal(R("pendingBalance"))
     End Sub
 
     Public Property ID As Integer

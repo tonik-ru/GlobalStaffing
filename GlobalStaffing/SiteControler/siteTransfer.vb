@@ -240,8 +240,6 @@ Public Class siteTransfer
 
                     If reserves Is Nothing Then
                         errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough reserve to cover full invoice balance"})
-                    Else
-                        GlobalStaffing.ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = reserves
                     End If
                 End If
             End If
@@ -517,8 +515,6 @@ Public Class siteTransfer
 
                     If reserves Is Nothing Then
                         errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough reserve to cover full invoice balance"})
-                    Else
-                        GlobalStaffing.ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = reserves
                     End If
                 End If
             End If
@@ -703,8 +699,6 @@ Public Class siteTransfer
 
                         If reserves Is Nothing Then
                             output.Warning = "Not enough reserve to cover full invoice balance"
-                        Else
-                            GlobalStaffing.ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = reserves
                         End If
                     End If
                 End If
@@ -756,14 +750,17 @@ Public Class siteTransfer
         End If
 
         Dim usdcAmount As Decimal
-        If inputCoin.CoinCode = "USDC" Then
-            usdcAmount = ReqParams("txtAmount")
-        Else
-            usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(inputCoin.CoinCode, "USDC", ReqParams("txtAmount"))).GetAwaiter.GetResult())
-        End If
-        'ReqParams("cboCurrency")
+        Dim fees As Decimal
 
-        Dim fees As Decimal = SessionBasket.GetTransferFee(
+        If errors.Count = 0 Then
+            If inputCoin.CoinCode = "USDC" Then
+                usdcAmount = ReqParams("txtAmount")
+            Else
+                usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(inputCoin.CoinCode, "USDC", ReqParams("txtAmount"))).GetAwaiter.GetResult())
+            End If
+            'ReqParams("cboCurrency")
+
+            fees = SessionBasket.GetTransferFee(
                                         SessionBasket.CurrentVisitor.ActiveCustomer,
                                         inputWallet,
                                         Nothing,
@@ -775,6 +772,7 @@ Public Class siteTransfer
                                         usdcAmount,
                                         True)
 
+        End If
 
 
         output.Add("amount", usdcAmount)

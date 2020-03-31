@@ -574,9 +574,9 @@ Public Class siteWallets
                                                                                      0)
 
                     If reserveAmount > 0 Then
-                        Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(toCoinCode, reserveAmount, True, 0)
+                        Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(toCoin, reserveAmount, True, 0)
 
-                        If reserves Is Nothing Then
+                        If ress Is Nothing Then
                             Dim errors As New List(Of DataItem)
                             errors.Add(New DataItem With {.ID = "critical", .Value = "Not enough reserve to cover full invoice balance"})
 
@@ -585,8 +585,6 @@ Public Class siteWallets
                             Dim resEr As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
                             resEr.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
                             Return resEr
-                        Else
-                            GlobalStaffing.ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = reserves
                         End If
                     End If
             End Select

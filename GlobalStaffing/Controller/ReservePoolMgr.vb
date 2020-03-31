@@ -7,10 +7,8 @@ Public Class ReservePoolMgr
     Public Const CacheName As String = "globalStaffing"
 
 
-    Public Const AnonymousReserve As Decimal = 0.005
-    Public Const OutputReserve As Decimal = 0.04
-    Public Const OutputReserveMin As Decimal = 0.02
-    Public Const ReplenismentReserve As Decimal = 0.0015
+    Const AnonymousReserve As Decimal = 0.005
+    Const OutputReserve As Decimal = 0.04
 
     Public Shared ReadOnly Property CN As SqlConnection
         Get
@@ -200,43 +198,62 @@ Public Class ReservePoolMgr
         Return txList
     End Function
 
+    Public Enum eReserveType As Integer
+        None = 0
+        NoReserve = 1
+        Input = 2
+        Output = 3
+    End Enum
+    Public Shared ReadOnly Property ReserveType(ProfileType As eDestinationProfileType, TransactionType As eTransactionType, ToAddress As String, FromCoinCode As String, ToCoinCode As String, Anonymous As Boolean, WithdrawExchangeID As Integer) As eReserveType
+        Get
+            Dim isSkipReserve As Boolean = (ToAddress.StartsWith("card:") OrElse ToAddress.StartsWith("DebitCard:")) AndAlso String.Compare(FromCoinCode, ToCoinCode, True) = 0 AndAlso Not Anonymous
+            If isSkipReserve Then
+                Return eReserveType.NoReserve
+            ElseIf Anonymous OrElse TransactionType = eTransactionType.Transfer OrElse WithdrawExchangeID > 0 OrElse ToCoinCode.ToLower = "btc" Then
+                Return eReserveType.Input
+            Else
+                Return eReserveType.Output
+            End If
+        End Get
+    End Property
+
     Public Shared Function CalculateReserveAmount(FiatAmount As Decimal, FiatCode As String, Fees As Decimal, ProfileType As eDestinationProfileType, TransactionType As eTransactionType, ToAddress As String, FromCoinCode As String, ToCoinCode As String, Anonymous As Boolean, WithdrawExchangeID As Integer) As Decimal
 
-        '        Dim isSkipReserve As Boolean = (ProfileType = eDestinationProfileType.BitPay OrElse ToAddress.StartsWith("card:") OrElse ToAddress.StartsWith("DebitCard:")) AndAlso String.Compare(FromCoinCode, ToCoinCode, True) = 0 AndAlso Not Anonymous
-        Dim isSkipReserve As Boolean = (ToAddress.StartsWith("card:") OrElse ToAddress.StartsWith("DebitCard:")) AndAlso String.Compare(FromCoinCode, ToCoinCode, True) = 0 AndAlso Not Anonymous
+        'Dim isSkipReserve As Boolean = (ProfileType = eDestinationProfileType.BitPay OrElse ToAddress.StartsWith("card:") OrElse ToAddress.StartsWith("DebitCard:")) AndAlso String.Compare(FromCoinCode, ToCoinCode, True) = 0 AndAlso Not Anonymous
 
-        If isSkipReserve Then
-            Return 0
-        ElseIf Anonymous OrElse TransactionType = eTransactionType.Transfer OrElse WithdrawExchangeID > 0 OrElse ToCoinCode.ToLower = "btc" Then
-            'input reserve
-            Dim reserveAmount As Decimal = FiatAmount * AnonymousReserve + Fees
-            If reserveAmount < 10 Then reserveAmount = 10
-            reserveAmount = GlobalStaffing.CoinRates.GetAmountFromFiatAsync(FromCoinCode, FiatCode, reserveAmount).GetAwaiter.GetResult
+        Select Case ReserveType(ProfileType, TransactionType, ToAddress, FromCoinCode, ToCoinCode, Anonymous, WithdrawExchangeID)
+            Case eReserveType.NoReserve
+                Return 0
 
-            Dim coin = New CryptoCoin With {.CoinCode = FromCoinCode}
-            If coin.isStableCoin Then
-                reserveAmount = Math.Ceiling(reserveAmount)
-            End If
+            Case eReserveType.Input
+                Dim reserveAmount As Decimal = FiatAmount * AnonymousReserve + Fees
+                If reserveAmount < 10 Then reserveAmount = 10
+                reserveAmount = GlobalStaffing.CoinRates.GetAmountFromFiatAsync(FromCoinCode, FiatCode, reserveAmount).GetAwaiter.GetResult
 
-            Return reserveAmount
-        Else
-            'output reserve
-            Dim reserveAmount As Decimal = FiatAmount + OutputReserve * Fees
-            If reserveAmount < 7 Then
-                reserveAmount = 7
-            End If
+                Dim coin = New CryptoCoin With {.CoinCode = FromCoinCode}
+                If coin.isStableCoin Then
+                    reserveAmount = Math.Ceiling(reserveAmount)
+                End If
 
-            Select Case ToCoinCode.ToLower
-                Case "usdc", "usdt"
-                    reserveAmount = Math.Round(reserveAmount, 6)
-                Case Else
-                    reserveAmount = Math.Round(reserveAmount, 8)
-            End Select
+                Return reserveAmount
 
-            Return reserveAmount
-        End If
+            Case eReserveType.Output
+                Dim reserveAmount As Decimal = FiatAmount + OutputReserve * Fees
+                If reserveAmount < 7 Then
+                    reserveAmount = 7
+                End If
 
+                Select Case ToCoinCode.ToLower
+                    Case "usdc", "usdt"
+                        reserveAmount = Math.Round(reserveAmount, 6)
+                    Case Else
+                        reserveAmount = Math.Round(reserveAmount, 8)
+                End Select
 
+                Return reserveAmount
+            Case Else
+                Return 0
+        End Select
     End Function
 
     Public Shared Function SaveReserveLock(ParentTransactionID As Integer, Amounts As List(Of ReserveAmount)) As List(Of ReserveAmount)
@@ -252,6 +269,7 @@ Public Class ReservePoolMgr
             rt.reserveWalletID = A.Wallet.ID
             rt.parentTransactionID = ParentTransactionID
             rt.fromWallet = A.Wallet.address
+            rt.coinCode = A.Wallet.coinCode
             rt.amount = A.Amount
             rt.confirmStatus = eTransactionStatus.Unknown
 
