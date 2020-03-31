@@ -919,7 +919,7 @@ Public Class siteTransfer
             </div>
 
             <div class='gc-popenter'>
-                <div class='mod_input_w_dd fancy'>
+                <div class='mod_input_w_dd fancy nodd wide'>
                     <input type ='text' name='txtInvoiceID' id='txtInvoiceID' class='form-control req' placeholder='Enter Bitpay URL' onkeyup='estimateTotal(this)'>
                 </div>
             </div>
@@ -934,7 +934,9 @@ Public Class siteTransfer
 
             <div class='dt w100 cb'>
                 <span class='feeTerm'>*Processing fee will apply.</span>
+                <span class='bp_amnt'></span>
                 <span class='feeTermEst'></span>
+                <span class='bp_msg'></span>
             </div>
             
             <Button type='button' id='initiateTransferBtn' Class='btn AlignCenter btn-primary btn-glow big gcCardCreate' data-validateBefore='frmEditQP' data-2Fa='" & securityType & "' data-validate='frmEditQP' data-2Farun='initiateQuickPay(~token~)' onclick='show2fa(this, true);'>Pay</button>")

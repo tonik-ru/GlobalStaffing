@@ -878,22 +878,51 @@
 
         function renderTotal(data) {
             const d = data || "";
+            console.log(d)
             if (d != "") {
                 let f = d.fees;
                 let eta = d.eta;
                 let amount = d.amount;
                 let total = d.total || "";
+                let bitpayMessage = d.bitpayMessage || "";
+                let bitpayAmount = d.bitpayAmount || "";
+                let bpAmountBox = document.querySelector(".bp_amnt");
+                let bpMsgBox = document.querySelector(".bp_msg");
                 let b = document.querySelector(".feeTermEst");
                 let b1 = document.querySelector(".feeTerm");
+                let txtInvID = document.getElementById("txtInvoiceID");
+                let txtAmount = document.getElementById("txtAmount");
+
+                document.querySelector(".popupError").style.display = "none";
+                if (txtInvID) {
+                    txtInvID.classList.remove("error");
+                } else if (txtAmount) {
+                    txtAmount.classList.remove("error");
+                }
+
+                if (bitpayAmount != "") {
+                    bpAmountBox.innerHTML = "BitPay Amount: " + d.bitpayAsset + " " + bitpayAmount;
+                    bpAmountBox.style.display = "block";
+                } else if (bpAmountBox) {
+                    bpAmountBox.style.display = "";
+                }
+                if (bitpayMessage != "") {
+                    bpMsgBox.innerHTML = bitpayMessage;
+                    bpMsgBox.style.display = "block";
+                } else if (bpMsgBox) {
+                    bpMsgBox.style.display = "";
+                }
+
                 if (f > 0) {
                     b.classList.remove("d-none");
-                    if (total != "") {
-                        b1.innerHTML = "<strong>Total Amount: " + formatter.format(total) + "</strong>";
-                    }
                     b.innerHTML = "Estimated fee: " + formatter.format(f) + "<br>Completion ETA: " + eta;
                 } else {
                     b.classList.add("d-none");
                 }
+                if (total != "") {
+                    b1.innerHTML = "<strong>Total Amount: " + formatter.format(total) + "</strong>";
+                }
+
                 overlayBox.setsize();
                 document.querySelectorAll("#hFee").forEach(function (el) {
                     el.value = f;
