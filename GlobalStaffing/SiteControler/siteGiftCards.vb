@@ -265,7 +265,7 @@ Public Class siteGiftCards
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim Profile As DataRow = GetProfile()
 
-        Dim reserveAmount As Decimal = ReservePoolMgr.CalculateReserveAmount(ReqParams("txtAmount"),
+        Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(ReqParams("txtAmount"),
                                                                                      SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode,
                                                                                       Val(ReqParams("hFee")),
                                                                                      eDestinationProfileType.BitPay,
@@ -275,8 +275,8 @@ Public Class siteGiftCards
                                                                                      Profile("toCoinCode").ToString,
                                                                                      Common.ConvertBoolean(Profile.Item("useIntermediate")),
                                                                                      0)
-        If reserveAmount > 0 Then
-            Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(Profile("toCoinCode").ToString, reserveAmount, True, 0)
+        If reserveAmount.Value > 0 Then
+            Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, True, 0)
 
             If ress Is Nothing Then
                 Throw New Exception("Not enough reserve to cover full invoice balance")

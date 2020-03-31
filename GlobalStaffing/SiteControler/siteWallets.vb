@@ -562,7 +562,7 @@ Public Class siteWallets
 
             Select Case WalletFrom.Type
                 Case eAccountType.IncomeWallet, eAccountType.StorageWallet
-                    Dim reserveAmount As Decimal = ReservePoolMgr.CalculateReserveAmount(usdcAmount,
+                    Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(usdcAmount,
                                                                                      SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode,
                                                                                      Val(ReqParams("hFee")),
                                                                                      If(fromCoin = toCoin, eDestinationProfileType.Wallet, eDestinationProfileType.Exchange),
@@ -573,8 +573,8 @@ Public Class siteWallets
                                                                                      False,
                                                                                      0)
 
-                    If reserveAmount > 0 Then
-                        Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(toCoin, reserveAmount, True, 0)
+                    If reserveAmount.Value > 0 Then
+                        Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, True, 0)
 
                         If ress Is Nothing Then
                             Dim errors As New List(Of DataItem)

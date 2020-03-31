@@ -224,7 +224,7 @@ Public Class siteTransfer
             End If
 
             If errors.Count = 0 Then
-                Dim reserveAmount As Decimal = ReservePoolMgr.CalculateReserveAmount(T.Amount,
+                Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(T.Amount,
                                                                                      SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode,
                                                                                      T.EstimatedFees,
                                                                                      Profile.Type,
@@ -235,11 +235,11 @@ Public Class siteTransfer
                                                                                      Profile.useIntermediate,
                                                                                      Profile.withdrawExchangeID)
 
-                If reserveAmount > 0 Then
-                    Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(Profile.toCoinCode, reserveAmount, True, 0)
+                If reserveAmount.Value > 0 Then
+                    Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, True, 0)
 
-                    If reserves Is Nothing Then
-                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough reserve to cover full invoice balance"})
+                    If ress Is Nothing Then
+                        Throw New Exception("Not enough reserve to cover full invoice balance")
                     End If
                 End If
             End If
@@ -454,18 +454,35 @@ Public Class siteTransfer
         Dim toCoinCode As String = ReqParams("cboCurrency")
         Dim amount As Decimal = Val(ReqParams("txtAmount"))
 
-        If profileRow("destinationWallet").ToString = "" AndAlso ReqParams("txtToAddress") = "" Then
-            If Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw Then
-                'wallet not needed
+        If ReqParams.AllKeys.FirstOrDefault(Function(x) x = "txtInvoiceID") IsNot Nothing Then
+            'bitpay invoice
+            Dim client As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient
+            Dim info As ExchangeService.BitPayInvoiceInfo
+            Try
+                info = client.GetBitPayInvoiceInfo(ReqParams("txtInvoiceID"), ReqParams("cboCurrency"))
+            Catch ex As Exception
+                info = Nothing
+            End Try
+            If info Is Nothing Then
+                errors.Add(New DataItem With {.ID = "txtInvoiceID", .Value = "Not valid invoice ID"})
             Else
-                errors.Add(New DataItem With {.ID = "txtToAddress", .Value = "Destination Wallet is required"})
+                amount = info.Price
+                toCoinCode = info.Asset
             End If
-        ElseIf Profile.toAddress <> "" Then
-            toAddress = Profile.toAddress
         Else
-            toAddress = ReqParams("txtToAddress")
-            If toAddress <> "123" AndAlso Profile.Type <> eDestinationProfileType.BitPay AndAlso Common.isValidCoinAddress(toCoinCode, toAddress) = False Then
-                errors.Add(New DataItem With {.ID = FindKey("txtToAddress"), .Value = "Destination Wallet is not valid"})
+            If profileRow("destinationWallet").ToString = "" AndAlso ReqParams("txtToAddress") = "" Then
+                If Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw Then
+                    'wallet not needed
+                Else
+                    errors.Add(New DataItem With {.ID = "txtToAddress", .Value = "Destination Wallet is required"})
+                End If
+            ElseIf Profile.toAddress <> "" Then
+                toAddress = Profile.toAddress
+            Else
+                toAddress = ReqParams("txtToAddress")
+                If toAddress <> "123" AndAlso Profile.Type <> eDestinationProfileType.BitPay AndAlso Common.isValidCoinAddress(toCoinCode, toAddress) = False Then
+                    errors.Add(New DataItem With {.ID = FindKey("txtToAddress"), .Value = "Destination Wallet is not valid"})
+                End If
             End If
         End If
 
@@ -490,7 +507,7 @@ Public Class siteTransfer
                 End If
             End If
 
-            If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, Val(ReqParams("txtAmount")), Val(ReqParams("hFee"))) = False Then
+            If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, usdcAmount, Val(ReqParams("hFee"))) = False Then
                 errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds to initiate transfer"})
             End If
 
@@ -499,9 +516,9 @@ Public Class siteTransfer
                 'not bitpay invoice.  
                 'bitpay Invoice set reserves during validation
 
-                Dim reserveAmount As Decimal = ReservePoolMgr.CalculateReserveAmount(usdcAmount,
+                Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(usdcAmount,
                                                                                      SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode,
-                                                                                     Val(ReqParams("hFee")),
+                                                                                     Val(ReqParams(FindKey("hFee"))),
                                                                                      Profile.Type,
                                                                                      eTransactionType.Vendor,
                                                                                      toAddress,
@@ -510,11 +527,11 @@ Public Class siteTransfer
                                                                                      Profile.useIntermediate,
                                                                                      Profile.withdrawExchangeID)
 
-                If reserveAmount > 0 Then
-                    Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(toCoinCode, reserveAmount, True, 0)
+                If reserveAmount.Value > 0 Then
+                    Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, True, 0)
 
-                    If reserves Is Nothing Then
-                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough reserve to cover full invoice balance"})
+                    If ress Is Nothing Then
+                        Throw New Exception("Not enough reserve to cover full invoice balance")
                     End If
                 End If
             End If
@@ -557,7 +574,12 @@ Public Class siteTransfer
                 span = span.Add(New TimeSpan(0, 30, 0))
             End If
             params.Add(New SqlParameter("@timeToComplete", span.Ticks))
-            params.Add(New SqlParameter("@estimateFee", Val(ReqParams("hFee"))))
+            params.Add(New SqlParameter("@estimateFee", Val(ReqParams(FindKey("hFee")))))
+
+            If ReqParams("txtInvoiceID") <> "" Then
+                'bitpay invoice
+                params.Add(New SqlParameter("@withdrawInvoiceID", ReqParams("txtInvoiceID")))
+            End If
 
 
             DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
@@ -684,7 +706,7 @@ Public Class siteTransfer
                 Else
                     Dim Profile = SessionBasket.Profiles.Select("id = " & ReqParams("hProfileID")).Select(Function(x) New DestinationProfile(x))(0)
 
-                    Dim reserveAmount As Decimal = ReservePoolMgr.CalculateReserveAmount(usdcAmount,
+                    Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(usdcAmount,
                                                                                          SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode,
                                                                                          Val(ReqParams("hFee")),
                                                                                          eDestinationProfileType.BitPay,
@@ -694,11 +716,11 @@ Public Class siteTransfer
                                                                                          output.Asset,
                                                                                          Profile.useIntermediate,
                                                                                          Profile.withdrawExchangeID)
-                    If reserveAmount > 0 Then
-                        Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(coin.ID, reserveAmount, True, 0)
+                    If reserveAmount.Value > 0 Then
+                        Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, True, 0)
 
-                        If reserves Is Nothing Then
-                            output.Warning = "Not enough reserve to cover full invoice balance"
+                        If ress Is Nothing Then
+                            Throw New Exception("Not enough reserve to cover full invoice balance")
                         End If
                     End If
                 End If
@@ -721,6 +743,7 @@ Public Class siteTransfer
 
 
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim amount As Decimal
 
         Dim inputWallet As Account = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet
         Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = inputWallet.CoinCode).Value
@@ -747,6 +770,10 @@ Public Class siteTransfer
             output.Add("bitpayMessage", result.Warning)
             output.Add("bitpayAmount", result.Amount)
             output.Add("bitpayAsset", result.Asset)
+
+            amount = result.Amount
+        Else
+            amount = ReqParams("txtAmount")
         End If
 
         Dim usdcAmount As Decimal
@@ -754,9 +781,9 @@ Public Class siteTransfer
 
         If errors.Count = 0 Then
             If currencyCoin.CoinCode = "USDC" Then
-                usdcAmount = ReqParams("txtAmount")
+                usdcAmount = amount
             Else
-                usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(currencyCoin.CoinCode, "USDC", ReqParams("txtAmount"))).GetAwaiter.GetResult())
+                usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(currencyCoin.CoinCode, "USDC", amount)).GetAwaiter.GetResult())
             End If
             'ReqParams("cboCurrency")
 
@@ -766,7 +793,7 @@ Public Class siteTransfer
                                         Nothing,
                                         ReqParams("hProfileID"),
                                         inputCoin,
-                                        ReqParams("txtAmount"),
+                                        amount,
                                         currencyCoin,
                                         outputCoin,
                                         usdcAmount,

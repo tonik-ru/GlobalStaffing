@@ -2282,7 +2282,7 @@ Public Class SessionBasket
             End If
         End If
 
-        Return output
+        Return Math.Ceiling(output * 100) / 100
     End Function
 
     Public Shared Property AvailableFeeFunds(CustomerID As Integer) As DataItem

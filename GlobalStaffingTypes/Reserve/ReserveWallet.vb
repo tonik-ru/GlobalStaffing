@@ -63,4 +63,8 @@ Public Class ReserveWallet
             Return _PrivateKey
         End Get
     End Property
+
+    Public Overrides Function ToString() As String
+        Return "ID: " & ID & " / Coin: " & coinCode & " / Wallet Balance: " & WalletBalance & " / Pending: " & PendingBalance
+    End Function
 End Class
