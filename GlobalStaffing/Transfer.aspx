@@ -471,8 +471,11 @@
         function invoiceFeeValidate(a) {
 
             const d = a || "";
-            const hFeeReplenish = document.getElementById("hFeeReplenish");
-            hFeeReplenish.value = d.needed;
+            let hFeeReplenish = document.querySelectorAll("#hFeeReplenish");
+            hFeeReplenish.forEach(function (el) {
+                el = d.needed;
+            });
+            //hFeeReplenish.value = d.needed;
 
             if (d.result == "success") {
                 run2fa();
@@ -892,8 +895,14 @@
                     b.classList.add("d-none");
                 }
                 overlayBox.setsize();
-                document.getElementById("hFee").value = f;
-                document.getElementById("hTransactionAmount").value = amount;
+                document.querySelectorAll("#hFee").forEach(function (el) {
+                    el.value = f;
+                });
+                document.querySelectorAll("#hTransactionAmount").forEach(function (el) {
+                    el.value = amount;
+                });
+                //document.getElementById("hFee").value = f;
+                //document.getElementById("hTransactionAmount").value = amount;
             }
         }
 
