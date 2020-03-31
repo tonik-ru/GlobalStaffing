@@ -753,10 +753,10 @@ Public Class siteTransfer
         Dim fees As Decimal
 
         If errors.Count = 0 Then
-            If inputCoin.CoinCode = "USDC" Then
+            If currencyCoin.CoinCode = "USDC" Then
                 usdcAmount = ReqParams("txtAmount")
             Else
-                usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(inputCoin.CoinCode, "USDC", ReqParams("txtAmount"))).GetAwaiter.GetResult())
+                usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(currencyCoin.CoinCode, "USDC", ReqParams("txtAmount"))).GetAwaiter.GetResult())
             End If
             'ReqParams("cboCurrency")
 
