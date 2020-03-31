@@ -279,6 +279,7 @@
                         </asp:UpdatePanel>
 
                         <button type="button" id="initiateTransferBtn" class="btn AlignCenter btn-primary btn-glow" onclick="saveTransfer()">Initiate Transfer</button>
+                        <span id="trTotalAmount"></span>
                         <span id="trEstimateTotal"></span>
                         <span class="tra_btm_estTransComp">Estimated Transfer Completion: <asp:Label ID="lblTransferComplete" runat="server" Text="n/a" CssClass="lblTransferComplete badge badge-secondary"></asp:Label></span>
                     </div>
@@ -874,18 +875,23 @@
 
         function renderTotal(data) {
             const d = data || "";
-            console.log(d)
             if (d != "") {
                 let f = d.fees;
                 let eta = d.eta;
                 let amount = d.amount;
+                let total = d.total || "";
                 let b = document.querySelector(".feeTermEst");
+                let b1 = document.querySelector(".feeTerm");
                 if (f > 0) {
                     b.classList.remove("d-none");
+                    if (total != "") {
+                        b1.innerHTML = "<strong>Total Amount: " + formatter.format(total) + "</strong>";
+                    }
                     b.innerHTML = "Estimated fee: " + formatter.format(f) + "<br>Completion ETA: " + eta;
                 } else {
                     b.classList.add("d-none");
                 }
+                overlayBox.setsize();
                 document.getElementById("hFee").value = f;
                 document.getElementById("hTransactionAmount").value = amount;
             }

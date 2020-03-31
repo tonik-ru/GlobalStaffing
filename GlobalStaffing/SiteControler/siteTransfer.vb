@@ -893,7 +893,6 @@ Public Class siteTransfer
 
             <div class='gc-popenter'>
                 <div class='mod_input_w_dd fancy'>
-                    " & dd & "
                     <input type ='text' name='txtInvoiceID' id='txtInvoiceID' class='form-control req' placeholder='Enter Bitpay URL' onkeyup='estimateTotal(this)'>
                 </div>
             </div>

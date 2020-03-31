@@ -1152,7 +1152,11 @@ function enterTotalAmount(x) {
                         data: "txtAmount=" + x.value + "&hProfileID=" + profile,
                         success: function (data) {
                             let comp = data.eta;
+                            let total = data.total || "";
                             c.innerHTML = comp;
+                            if (total != "") {
+                                x0("#trTotalAmount").innerHTML = "Total Amount: <b>" + formatter.format(total) + "</b>";
+                            }
                             x0("#hFee").value = data.fees;
                             x0("#hTransactionAmount").value = data.amount;
                             x0("#trEstimateTotal").innerHTML = "Estimated Fee: <b>" + formatter.format(data.fees) + "</b>";
