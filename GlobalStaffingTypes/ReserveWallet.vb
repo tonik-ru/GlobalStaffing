@@ -20,8 +20,15 @@ Public Class ReserveWallet
     Public Property privateKeyID As String
     Public Property signerKeyID As String
     Public Property reserveID As Integer
-    Public Property Balance As Decimal
+    Public Property WalletBalance As Decimal
+    Public Property PendingBalance As Decimal
     Public Property LockedFor As Integer
+
+    Public ReadOnly Property Balance As Decimal
+        Get
+            Return WalletBalance - PendingBalance
+        End Get
+    End Property
 
     Private Property _SignerKey As String
     Public ReadOnly Property SignerKey As String

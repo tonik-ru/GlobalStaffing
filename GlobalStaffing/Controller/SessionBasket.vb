@@ -2379,15 +2379,61 @@ Public Class SessionBasket
         End If
     End Function
 
-    Public Shared Async Function ReservePoolsAsync() As Threading.Tasks.Task(Of List(Of GlobalStaffing.ReservePool))
+    Public Shared Async Function LoadAllReservePoolsAsync() As Threading.Tasks.Task(Of List(Of GlobalStaffing.ReservePool))
         Dim output As List(Of GlobalStaffing.ReservePool) = Nothing
 
         Await lock.WaitAsync().ConfigureAwait(False)
         Try
 
-            Dim key As String = "ReservePools"
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            output = TryCast(cache.Retrieve(key, False), List(Of GlobalStaffing.ReservePool))
+            Dim key As String = "ReservePools"
+
+            Dim doPoll As Boolean = False
+            Try
+
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim CN As SqlConnection = SessionBasket.CN
+                    Using CN
+                        Dim ds As DataSet = Await DB.ExecuteDSAsync(CN, "spGetReservePool", New SqlParameter() {New SqlParameter("customerID", -1)}).ConfigureAwait(False)
+                        ds.Relations.Add("Wallets", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("reserveID"))
+                        output = ds.Tables(0).Select().Select(Function(x) New GlobalStaffing.ReservePool(x)).ToList
+                    End Using
+
+                    For Each Pool As GlobalStaffing.ReservePool In output
+                        ReservePool(Pool.ID) = Nothing
+                        cache.Insert(key & Pool.ID, Pool, New CreatePolicy(15, True), True, False)
+                    Next
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                doPoll = True
+            Catch ex As Exception
+                Throw New Exception("Error getting ReservePools", ex)
+            End Try
+            If doPoll Then output = TryCast(Await PollForCachedObjAsync(key), List(Of GlobalStaffing.ReservePool)) 'this needs to be enhanced to collect all pools into list
+
+            Return output
+
+        Finally
+            lock.Release()
+        End Try
+    End Function
+
+    Public Shared Async Function ReservePoolsAsync(ID As Integer) As Threading.Tasks.Task(Of GlobalStaffing.ReservePool)
+        Dim output As GlobalStaffing.ReservePool = Nothing
+
+        Await lock.WaitAsync().ConfigureAwait(False)
+        Try
+
+            Dim key As String = "ReservePools" & ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            output = TryCast(cache.Retrieve(key, False), GlobalStaffing.ReservePool)
 
             If output Is Nothing Then
                 Dim doPoll As Boolean = False
@@ -2397,9 +2443,9 @@ Public Class SessionBasket
                     Try
                         Dim CN As SqlConnection = SessionBasket.CN
                         Using CN
-                            Dim ds As DataSet = DB.ExecuteDS(CN, "spGetReservePool", New SqlParameter() {New SqlParameter("customerID", -1)})
+                            Dim ds As DataSet = Await DB.ExecuteDSAsync(CN, "spGetReservePool", New SqlParameter() {New SqlParameter("customerID", -1), New SqlParameter("poolID", ID)}).ConfigureAwait(False)
                             ds.Relations.Add("Wallets", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("reserveID"))
-                            output = ds.Tables(0).Select().Select(Function(x) New GlobalStaffing.ReservePool(x)).ToList
+                            output = ds.Tables(0).Select().Select(Function(x) New GlobalStaffing.ReservePool(x)).FirstOrDefault
                         End Using
 
                         cache.Insert(key, output, New CreatePolicy(15, True), True, False)
@@ -2414,7 +2460,7 @@ Public Class SessionBasket
                 Catch ex As Exception
                     Throw New Exception("Error getting ReservePools", ex)
                 End Try
-                If doPoll Then output = TryCast(Await PollForCachedObjAsync(key), List(Of GlobalStaffing.ReservePool))
+                If doPoll Then output = TryCast(Await PollForCachedObjAsync(key), GlobalStaffing.ReservePool)
             End If
 
             Return output
@@ -2424,36 +2470,36 @@ Public Class SessionBasket
         End Try
     End Function
 
-    Public Shared Property ReservePool(PoolID As Integer) As GlobalStaffing.ReservePool
+    Public Shared Property ReservePool(ID As Integer) As GlobalStaffing.ReservePool
         Get
-            Dim key As String = "ReservePools"
+            Dim key As String = "ReservePools" & ID
 
-            Dim output As List(Of GlobalStaffing.ReservePool) = Nothing
+            Dim output As GlobalStaffing.ReservePool = Nothing
             If Web.HttpContext.Current IsNot Nothing Then
-                output = CType(Web.HttpContext.Current.Items(key), List(Of GlobalStaffing.ReservePool))
+                output = CType(Web.HttpContext.Current.Items(key), GlobalStaffing.ReservePool)
             End If
 
             If output IsNot Nothing Then
-                Return output.FirstOrDefault(Function(x) x.ID = PoolID)
+                Return output
             End If
 
 
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            output = CType(cache.Retrieve(key, False), List(Of GlobalStaffing.ReservePool))
+            output = CType(cache.Retrieve(key, False), GlobalStaffing.ReservePool)
 
             If output Is Nothing Then
-                output = ReservePoolsAsync().GetAwaiter().GetResult()
+                output = ReservePoolsAsync(ID).GetAwaiter().GetResult()
             End If
 
             If Web.HttpContext.Current IsNot Nothing Then
                 Web.HttpContext.Current.Items(key) = output
             End If
 
-            Return output.FirstOrDefault(Function(x) x.ID = PoolID)
+            Return output
         End Get
         Set(value As GlobalStaffing.ReservePool)
             If value Is Nothing Then
-                Dim key As String = "ReservePools"
+                Dim key As String = "ReservePools" & ID
                 Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
 
                 cache.Remove(key)

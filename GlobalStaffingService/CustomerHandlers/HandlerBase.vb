@@ -31,6 +31,9 @@ Public MustInherit Class HandlerBase
             If (startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
                 OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0))) Then
 
+                LastRun(type) = Stopwatch.GetTimestamp() 'work started
+                If startTime.HasValue Then LastDateRun(type) = Now
+
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
                 Dim ds As DataSet
                 If CustomerID > 0 Then
@@ -44,6 +47,7 @@ Public MustInherit Class HandlerBase
 
                 Dim tasks = ds.Tables(0).Select.Select(Function(x) RunAsync(T, x))
                 Await Task.WhenAll(tasks).ConfigureAwait(False)
+
                 LastRun(type) = Stopwatch.GetTimestamp()
                 If startTime.HasValue Then LastDateRun(type) = Now
             End If

@@ -26,6 +26,16 @@ Public Class DB
             Dim DA As New SqlDataAdapter(CM)
             Dim DT As New DataTable
             DA.Fill(DT)
+
+            Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
+            logCM.CommandType = CommandType.StoredProcedure
+            logCM.Parameters.Add(New SqlParameter("@sql", text))
+            If params IsNot Nothing AndAlso params.Length > 0 Then
+                logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
+            End If
+            If CN.State = ConnectionState.Closed Then CN.Open()
+            logCM.ExecuteNonQuery()
+
             CN.Close()
 
             Return DT
@@ -51,6 +61,18 @@ Public Class DB
             Dim DT As New DataTable
             Await Task.Run(Sub()
                                DA.Fill(DT)
+
+                               Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
+                               logCM.CommandType = CommandType.StoredProcedure
+                               logCM.Parameters.Add(New SqlParameter("@sql", text))
+                               If params IsNot Nothing AndAlso params.Length > 0 Then
+                                   logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
+                               End If
+                               If CN.State = ConnectionState.Closed Then CN.Open()
+                               logCM.ExecuteNonQuery()
+
+
+
                            End Sub).ConfigureAwait(False)
             CN.Close()
 
@@ -76,6 +98,16 @@ Public Class DB
             Dim DA As New SqlDataAdapter(CM)
             Dim DS As New DataSet
             DA.Fill(DS)
+
+            Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
+            logCM.CommandType = CommandType.StoredProcedure
+            logCM.Parameters.Add(New SqlParameter("@sql", text))
+            If params IsNot Nothing AndAlso params.Length > 0 Then
+                logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
+            End If
+            If CN.State = ConnectionState.Closed Then CN.Open()
+            logCM.ExecuteNonQuery()
+
             CN.Close()
 
             Return DS
@@ -101,6 +133,16 @@ Public Class DB
 
             Await Task.Run(Sub()
                                DA.Fill(DS)
+
+                               Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
+                               logCM.CommandType = CommandType.StoredProcedure
+                               logCM.Parameters.Add(New SqlParameter("@sql", text))
+                               If params IsNot Nothing AndAlso params.Length > 0 Then
+                                   logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
+                               End If
+                               If CN.State = ConnectionState.Closed Then CN.Open()
+                               logCM.ExecuteNonQuery()
+
                            End Sub).ConfigureAwait(False)
 
             CN.Close()
@@ -126,7 +168,18 @@ Public Class DB
                 Dim CM As New SqlCommand(text, CN)
                 CM.CommandType = CommandType.StoredProcedure
                 If params IsNot Nothing Then CM.Parameters.AddRange(params)
-                Return Await CM.ExecuteNonQueryAsync().ConfigureAwait(False)
+                Dim ret = Await CM.ExecuteNonQueryAsync().ConfigureAwait(False)
+
+                Dim logCM As New SqlCommand("spSaveAuditSQL", CN)
+                logCM.CommandType = CommandType.StoredProcedure
+                logCM.Parameters.Add(New SqlParameter("@sql", text))
+                If params IsNot Nothing AndAlso params.Length > 0 Then
+                    logCM.Parameters.Add(New SqlParameter("@params", String.Join(",", params.Select(Function(x) ParamText(x)))))
+                End If
+                If CN.State = ConnectionState.Closed Then CN.Open()
+                logCM.ExecuteNonQuery()
+
+                Return ret
             Finally
                 CN.Close()
             End Try

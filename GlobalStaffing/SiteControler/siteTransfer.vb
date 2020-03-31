@@ -138,8 +138,8 @@ Public Class siteTransfer
             If errors.Count = 0 Then
                 If T.Amount = 0 Then
                     errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount Is required"})
-                ElseIf T.Amount < 11 Then
-                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal Or greater than 10"})
+                ElseIf T.Amount < 12 Then
+                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal Or greater than 11"})
                 Else
                     If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, T.Amount, T.EstimatedFees) = False Then
                         errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds to initiate transfer"})
@@ -446,8 +446,8 @@ Public Class siteTransfer
 
         If usdcAmount = 0 Then
             errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount Is required"})
-        ElseIf usdcAmount < 11 Then
-            errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal Or greater than 10"})
+        ElseIf usdcAmount < 12 Then
+            errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal Or greater than 11"})
         Else
             If Profile.fiatLimit7Day > 0 OrElse Profile.fiatLimit30Day > 0 Then
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -621,7 +621,7 @@ Public Class siteTransfer
                 If pool Is Nothing Then
                     output.Warning = "Reserve not found to cover full invoice balance"
                 Else
-                    Dim w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = coin.ID.ToLower AndAlso x.Balance = output.Amount AndAlso x.LockedFor = 0)
+                    Dim w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = coin.ID.ToLower AndAlso x.Balance >= output.Amount AndAlso x.LockedFor = 0)
 
                     If w Is Nothing Then
                         Dim collectedAmount As Decimal = 0
@@ -707,7 +707,9 @@ Public Class siteTransfer
 
         output.Add("amount", usdcAmount)
         output.Add("fees", fees)
-        output.Add("total", usdcAmount + fees)
+        If outputCoin.CoinCode <> inputCoin.CoinCode Then
+            output.Add("total", usdcAmount + fees)
+        End If
 
         If IncludeETA Then
             Dim client As New ExchangeService.TokensExchangeServiceClient

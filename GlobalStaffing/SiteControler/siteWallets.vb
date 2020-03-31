@@ -489,8 +489,8 @@ Public Class siteWallets
             End If
 
             If SessionBasket.AvailableFunds(WalletFrom.Address, WalletFrom.CoinCode) < amount Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount is required"})
-            If usdcAmount < 11 Then
-                errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount must be greater than $10"})
+            If usdcAmount < 12 Then
+                errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount must be greater than $11"})
             Else
                 If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, usdcAmount, Val(ReqParams("hFee"))) = False Then
                     errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer"})

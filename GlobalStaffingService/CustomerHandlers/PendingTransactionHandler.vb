@@ -518,12 +518,13 @@ Public Class PendingTransactionHandler
                                 amnt = reserveAmount
                             End If
                             reserveAmount -= amnt
-                            W.Balance -= amnt
+                            W.WalletBalance -= amnt
                             Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, info.ip.entryWallet, coin, amnt * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
                             W.LockedFor = 0 ' unlock wallet for another transactions
                             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process reserve transaction in SendAsync", te?.LastError)
                             Dim rt As New ReserveTransaction
                             rt.customerID = CustomerID
+                            rt.reserveWalletID = W.ID
                             rt.parentTransactionID = T.id
                             rt.fromWallet = W.address
                             rt.toWallet = info.ip.entryWallet
@@ -623,12 +624,13 @@ Public Class PendingTransactionHandler
                                 amnt = reserveAmount
                             End If
                             reserveAmount -= amnt
-                            W.Balance -= amnt
+                            W.WalletBalance -= amnt
                             Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, ip.entryWallet, toCoin, amnt * CDec(Math.Pow(10, toCoin.Decimals)), Nothing).ConfigureAwait(False)
                             W.LockedFor = 0 ' unlock wallet for another transactions
                             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process reserve transaction in SendAsync", te?.LastError)
                             Dim rt As New ReserveTransaction
                             rt.customerID = CustomerID
+                            rt.reserveWalletID = W.ID
                             rt.parentTransactionID = T.id
                             rt.fromWallet = W.address
                             rt.toWallet = ip.entryWallet
@@ -824,6 +826,7 @@ Public Class PendingTransactionHandler
                 amount += w.Balance
                 If amount >= reserveAmount Then Return list
             Next
+
         End SyncLock
         Return Nothing
     End Function
@@ -1206,18 +1209,23 @@ Public Class PendingTransactionHandler
                         pList.Add(New SqlParameter("@withdrawAmount", result.SentAmount))
                         pList.Add(New SqlParameter("@withdrawCurrency", result.WithdrawCurrency))
                         Dim isDebitCard As Boolean = T.toAddress.StartsWith("DebitCard:") OrElse T.toAddress.StartsWith("card:")
-                        Dim reserveFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.additionalReserve).ConfigureAwait(False)
+                        Dim reserveFiat As Decimal = 0
+                        If T.additionalReserve - T.reserveAmount > 0 Then 'only input reserve should count 
+                            reserveFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.additionalReserve - T.reserveAmount).ConfigureAwait(False)
+                        End If
+
                         Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.useIntermediate, isDebitCard, 0)
                         Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.useIntermediate, isDebitCard, T.id)
                         Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, 2, Nothing, T.exchangeTicketID).ConfigureAwait(False)
+
                         'If result.Fees IsNot Nothing Then
                         '    For Each F In result.Fees
                         '        Await InsertTransactionFeeAsync(T.id, 0, -F.AmountUSD, F.FeeType + 1000, Nothing, T.exchangeTicketID).ConfigureAwait(False)
                         '    Next
                         'End If
                         resetCache = True
+                        End If
                     End If
-                End If
             Else
                 If result.Status = ExchangeTaskStatus.StatusCancelled Then
                     ' this state by Anton means exchange service did not get any coins from source and real refund required if we are using intermediate wallet
@@ -1244,7 +1252,11 @@ Public Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@txID", result.txID))
 
                     Dim isDebitCard As Boolean = T.toAddress.StartsWith("DebitCard:") OrElse T.toAddress.StartsWith("card:")
-                    Dim reserveFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.additionalReserve).ConfigureAwait(False)
+                    Dim reserveFiat As Decimal = 0
+                    If T.additionalReserve - T.reserveAmount > 0 Then 'only input reserve should count 
+                        reserveFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.additionalReserve - T.reserveAmount).ConfigureAwait(False)
+                    End If
+
                     Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.useIntermediate, isDebitCard, 0)
                     Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.useIntermediate, isDebitCard, T.id)
                     Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, 2, Nothing, T.exchangeTicketID).ConfigureAwait(False)
@@ -1334,7 +1346,7 @@ Public Class PendingTransactionHandler
 
                         w = New ReserveWallet With {
                             .address = newW.address,
-                            .Balance = 0,
+                            .WalletBalance = 0,
                             .coinCode = coin.CoinCode,
                             .LockedFor = 0,
                             .privateKeyID = Common.SaveVaultString(newW.privateKey).EncodedKey,
