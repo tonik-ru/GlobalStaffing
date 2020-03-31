@@ -508,6 +508,13 @@ Public Class siteTransfer
             DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
             Dim transactionID As Integer = DT.Rows(0).Item("id")
 
+            Dim reserves As List(Of GlobalStaffing.ReserveAmount) = GlobalStaffing.ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            If reserves IsNot Nothing Then
+                GlobalStaffing.ReservePoolMgr.SaveReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, transactionID, reserves)
+                GlobalStaffing.ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
+                GlobalStaffing.ReservePoolMgr.ResetPool(SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
+            End If
+
 
             Dim PublicInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
             Dim PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
@@ -617,23 +624,16 @@ Public Class siteTransfer
             End If
 
             If output.Errors.Count = 0 Then
-                Dim pool = SessionBasket.ReservePool(SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
-                If pool Is Nothing Then
+                If SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID <= 0 Then
                     output.Warning = "Reserve not found to cover full invoice balance"
                 Else
-                    Dim w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = coin.ID.ToLower AndAlso x.Balance >= output.Amount AndAlso x.LockedFor = 0)
+                    Dim reserves As List(Of GlobalStaffing.ReserveAmount) = GlobalStaffing.ReservePoolMgr.GetReserve(SessionBasket.CurrentVisitor.ActiveCustomer.ID,
+                                                                                    SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID, coin.ID, output.Amount, True, 0).GetAwaiter.GetResult
 
-                    If w Is Nothing Then
-                        Dim collectedAmount As Decimal = 0
-                        For Each w In pool.Wallets.Where(Function(x) x.coinCode.ToLower = coin.ID.ToLower AndAlso x.LockedFor = 0 AndAlso x.Balance > 0).OrderBy(Function(x) x.Balance)
-                            collectedAmount += w.Balance
-                            If collectedAmount >= output.Amount Then
-                                Exit For
-                            End If
-                        Next
-                        If collectedAmount < output.Amount Then
-                            output.Warning = "Not enough reserve to cover full invoice balance"
-                        End If
+                    If reserves Is Nothing Then
+                        output.Warning = "Not enough reserve to cover full invoice balance"
+                    Else
+                        GlobalStaffing.ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = reserves
                     End If
                 End If
             End If

@@ -364,6 +364,7 @@
     <Compile Include="Controller\Invoice.vb" />
     <Compile Include="Controller\NewTransfer.vb" />
     <Compile Include="Controller\PlaidTokenController.vb" />
+    <Compile Include="Controller\ReservePoolMgr.vb" />
     <Compile Include="Reserves.aspx.designer.vb">
       <DependentUpon>Reserves.aspx</DependentUpon>
     </Compile>

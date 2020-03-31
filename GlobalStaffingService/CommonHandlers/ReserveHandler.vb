@@ -9,12 +9,14 @@ Public Class ReserveHandler
             If ReservePools?.Count > 0 Then
                 'do nothing 
             Else
-                ReservePools = Await GlobalStaffing.SessionBasket.LoadAllReservePoolsAsync.ConfigureAwait(False)
+                ReservePools = Await GlobalStaffing.ReservePoolMgr.LoadAsync.ConfigureAwait(False)
             End If
 
             For Each P In ReservePools
+                Dim Pool As GlobalStaffing.ReservePool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(P.ID).ConfigureAwait(False)
+
                 Dim balanceChanged As Boolean = False
-                For Each W In P.Wallets
+                For Each W In Pool.WalletList
                     Dim coin = CoinList.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.coinCode.ToLower)
                     Dim newBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
                     If newBalance <> W.WalletBalance Then
@@ -30,7 +32,7 @@ Public Class ReserveHandler
                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerReserveWallet", pList.ToArray).ConfigureAwait(False)
                 Next
                 If balanceChanged Then
-                    GlobalStaffing.SessionBasket.ReservePool(P.ID) = Nothing
+                    GlobalStaffing.ReservePoolMgr.ResetPool(Pool.ID)
                 End If
             Next
 

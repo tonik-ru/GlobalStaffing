@@ -11,5 +11,9 @@ Public Class ReservePool
 
     Public Property ID As Integer
     Public Property name As String
-    Public Property Wallets As New List(Of ReserveWallet)
+    Friend Property Wallets As New List(Of ReserveWallet)
+
+    Public Function WalletList() As ReserveWallet()
+        Return Wallets.ToArray
+    End Function
 End Class

@@ -29,10 +29,6 @@ Public Class PendingTransactionHandler
         Rnd.Next()
     End Sub
 
-    Const AnonymousReserve As Decimal = 0.005
-    Const OutputReserve As Decimal = 0.04
-    Const OutputReserveMin As Decimal = 0.02
-    Const ReplenismentReserve As Decimal = 0.0015
 
     Shared Property Rnd As Random
 
@@ -1337,8 +1333,8 @@ Public Class PendingTransactionHandler
         Dim pool = ReserveHandler.ReservePools.FirstOrDefault(Function(x) x.ID = reserveID)
         If pool IsNot Nothing Then
             SyncLock pool
-                Dim wallets = pool.Wallets.Where(Function(x) x.coinCode.ToLower = coin.CoinCode.ToLower)
-                Dim w = wallets.FirstOrDefault(Function(x) x.Balance = 0 AndAlso x.LockedFor = 0)
+                Dim wallets = pool.WalletList.Where(Function(x) x.coinCode.ToLower = coin.CoinCode.ToLower)
+                Dim w = wallets.FirstOrDefault(Function(x) x.Balance = 0)
                 If w Is Nothing Then
                     If wallets.Count < 10 Then
                         Dim newW = Crypto.CreateWallet(coin.CoinCode)
@@ -1348,7 +1344,6 @@ Public Class PendingTransactionHandler
                             .address = newW.address,
                             .WalletBalance = 0,
                             .coinCode = coin.CoinCode,
-                            .LockedFor = 0,
                             .privateKeyID = Common.SaveVaultString(newW.privateKey).EncodedKey,
                             .reserveID = reserveID,
                             .signerKeyID = signerKeyID,
@@ -1364,12 +1359,11 @@ Public Class PendingTransactionHandler
                         Dim dt = DB.ExecuteDT(CN, "spSaveCustomerReserveWallet", pList.ToArray)
                         If dt.Rows.Count > 0 Then
                             w.ID = CInt(dt.Rows(0)("id"))
-                            pool.Wallets.Add(w)
                         Else
                             w = Nothing
                         End If
                     Else
-                        Return wallets.FirstOrDefault(Function(x) x.LockedFor = 0)?.address
+                        Return wallets.OrderBy(Function(x) x.Balance).FirstOrDefault?.address
                     End If
                 End If
                 Return w?.address

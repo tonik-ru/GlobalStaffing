@@ -44,6 +44,22 @@
     <OptionInfer>On</OptionInfer>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="soss_cachedotnet, Version=5.0.0.0, Culture=neutral, PublicKeyToken=a1ec0b86f746a476, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\SCE\Backoffice\dependancy\soss_cachedotnet.dll</HintPath>
+    </Reference>
+    <Reference Include="soss_dotnet2cli, Version=5.0.0.0, Culture=neutral, PublicKeyToken=a1ec0b86f746a476, processorArchitecture=AMD64">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\SCE\Backoffice\dependancy\soss_dotnet2cli.dll</HintPath>
+    </Reference>
+    <Reference Include="soss_namedcache, Version=6.0.0.0, Culture=neutral, PublicKeyToken=a1ec0b86f746a476, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\SCE\Backoffice\dependancy\soss_namedcache.dll</HintPath>
+    </Reference>
+    <Reference Include="soss_svcdotnet, Version=5.0.0.0, Culture=neutral, PublicKeyToken=a1ec0b86f746a476, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\SCE\Backoffice\dependancy\soss_svcdotnet.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Data" />
@@ -115,9 +131,11 @@
     <Compile Include="NetworkTransaction.vb" />
     <Compile Include="PlaidAccount.vb" />
     <Compile Include="PlaidToken.vb" />
-    <Compile Include="ReservePool.vb" />
-    <Compile Include="ReserveTransaction.vb" />
-    <Compile Include="ReserveWallet.vb" />
+    <Compile Include="Reserve\ReserveAmount.vb" />
+    <Compile Include="Reserve\ReservePool.vb" />
+    <Compile Include="Reserve\ReservePoolMgr.vb" />
+    <Compile Include="Reserve\ReserveTransaction.vb" />
+    <Compile Include="Reserve\ReserveWallet.vb" />
     <Compile Include="Transaction.vb" />
   </ItemGroup>
   <ItemGroup>

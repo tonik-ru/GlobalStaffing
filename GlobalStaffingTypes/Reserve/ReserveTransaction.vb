@@ -1,5 +1,6 @@
 ﻿Imports System.Data.SqlClient
 
+<Serializable>
 Public Class ReserveTransaction
     Public Sub New()
         id = -1
