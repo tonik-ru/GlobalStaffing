@@ -29,6 +29,7 @@ Public Class PendingTransactionHandler
         Rnd.Next()
     End Sub
 
+    Const ReplenishmentReserve As Decimal = 0.0015
 
     Shared Property Rnd As Random
 
@@ -153,123 +154,136 @@ Public Class PendingTransactionHandler
 
     Private Async Function ProcessStep1(T As Transaction) As Task
         'starting of transaction through reserves
-
         Dim pList As New List(Of SqlParameter)
-        Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
-        Dim fromCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
-        Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.toCoinCode)
         Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Pending
 
-        'Calculate amount
-        Dim amount As Decimal = T.fromAmount ' especially if fromAmountFixed is true
-        If T.toAmountFixed Then
-            T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False), 2)
-        End If
-        If Not T.fromAmountFixed AndAlso (T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee) Then
-            amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False)
-            If fromCoin.isStableCoin Then amount = Math.Ceiling(amount * 100) / 100
-        Else
-            T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
-        End If
-        If amount <= 0 Then Return
-        Dim amountFiat As Decimal = 0 '  amount is already part of waitingTransactions sum '' If(T.fromAddress = IncomingAddress, T.fromAmountFiat, 0)
-        Dim cf = SessionBasket.CheckFeeFunds(Customer, T.estimateFee, amountFiat)
-        Select Case cf("result")
-            Case "fail"
+        Dim pool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(reserveID).ConfigureAwait(False)
+        Dim rtList = Await GlobalStaffing.ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
+        For Each rt In rtList
+            Dim W = pool.WalletList.FirstOrDefault(Function(x) x.ID = rt.reserveWalletID)
+            If W Is Nothing Then
                 newConfirmStatus = eTransactionStatus.Cancelled
-            Case "confirm", "success"
-                If CDec(cf("needed")) > 0 Then
-                    Await SendFee(T, CDec(cf("needed"))).ConfigureAwait(False)
-                End If
-        End Select
+                pList.Add(New SqlParameter("@lastError", "Reserve wallet not found."))
+            End If
+        Next
+
         If newConfirmStatus <> eTransactionStatus.Cancelled Then
 
-            'Replenish source wallet with eth for gas if needed before sending coins
-            If fromCoin.isEthBlockchain AndAlso isEthReplenishmentAvailable Then
-                Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", amount, 0)
-                Await ReplenishmentHandler.ReplenishGasIfNeeded(EthReplenishment, T.fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), fromCoin.CoinCode).ConfigureAwait(False)
+            Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
+            Dim fromCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.fromCoinCode)
+            Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = T.toCoinCode)
+
+            'Calculate amount
+            Dim amount As Decimal = T.fromAmount ' especially if fromAmountFixed is true
+            If T.toAmountFixed Then
+                T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount).ConfigureAwait(False), 2)
             End If
+            If Not T.fromAmountFixed AndAlso (T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee) Then
+                amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, T.fromAmountFiat).ConfigureAwait(False)
+                If fromCoin.isStableCoin Then amount = Math.Ceiling(amount * 100) / 100
+            Else
+                T.fromAmountFiat = Math.Round(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount).ConfigureAwait(False), 2)
+            End If
+            If amount <= 0 Then Return
+            Dim amountFiat As Decimal = 0 '  amount is already part of waitingTransactions sum '' If(T.fromAddress = IncomingAddress, T.fromAmountFiat, 0)
+            Dim cf = SessionBasket.CheckFeeFunds(Customer, T.estimateFee, amountFiat)
+            Select Case cf("result")
+                Case "fail"
+                    newConfirmStatus = eTransactionStatus.Cancelled
+                Case "confirm", "success"
+                    If CDec(cf("needed")) > 0 Then
+                        Await SendFee(T, CDec(cf("needed"))).ConfigureAwait(False)
+                    End If
+            End Select
+            If newConfirmStatus <> eTransactionStatus.Cancelled Then
 
-            Dim Wfrom = Wallets.FirstOrDefault(Function(x)
-                                                   If T.fromAddress.StartsWith("accID:") Then
-                                                       Return x.ID = T.fromAddress.Replace("accID:", "")
-                                                   Else
-                                                       Return x.address.ToLower = T.fromAddress.ToLower
-                                                   End If
-                                               End Function)
-            Dim Wto = Wallets.FirstOrDefault(Function(x)
-                                                 If T.toAddress.StartsWith("accID:") Then
-                                                     Return x.ID = T.toAddress.Replace("accID:", "")
-                                                 Else
-                                                     Return x.address.ToLower = T.toAddress.ToLower
-                                                 End If
-                                             End Function)
+                'Replenish source wallet with eth for gas if needed before sending coins
+                If fromCoin.isEthBlockchain AndAlso isEthReplenishmentAvailable Then
+                    Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", amount, 0)
+                    Await ReplenishmentHandler.ReplenishGasIfNeeded(EthReplenishment, T.fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), fromCoin.CoinCode).ConfigureAwait(False)
+                End If
 
-            If T.type = eTransactionType.Transfer Then 'account transfer
-                If Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet Then
-                    Dim forceTransfer = False
-                    If Wto.typeID <> GlobalStaffing.eAccountType.IncomeWallet AndAlso Wto.typeID <> GlobalStaffing.eAccountType.StorageWallet Then
-                        pList.Add(New SqlParameter("@lastError", "Transfer Destination must be Checking or Saving Wallet."))
-                        pList.Add(New SqlParameter("@confirmDate", Now))
-                        newConfirmStatus = eTransactionStatus.Cancelled
-                    Else
-                        If Wfrom.App.InvestTypeID = eInvestAccountType.Unknown Then
-                            pList.Add(New SqlParameter("@lastError", "Interest account not found."))
+                Dim Wfrom = Wallets.FirstOrDefault(Function(x)
+                                                       If T.fromAddress.StartsWith("accID:") Then
+                                                           Return x.ID = T.fromAddress.Replace("accID:", "")
+                                                       Else
+                                                           Return x.address.ToLower = T.fromAddress.ToLower
+                                                       End If
+                                                   End Function)
+                Dim Wto = Wallets.FirstOrDefault(Function(x)
+                                                     If T.toAddress.StartsWith("accID:") Then
+                                                         Return x.ID = T.toAddress.Replace("accID:", "")
+                                                     Else
+                                                         Return x.address.ToLower = T.toAddress.ToLower
+                                                     End If
+                                                 End Function)
+
+                If T.type = eTransactionType.Transfer Then 'account transfer
+                    If Wfrom.typeID = GlobalStaffing.eAccountType.InterestWalet Then
+                        Dim forceTransfer = False
+                        If Wto.typeID <> GlobalStaffing.eAccountType.IncomeWallet AndAlso Wto.typeID <> GlobalStaffing.eAccountType.StorageWallet Then
+                            pList.Add(New SqlParameter("@lastError", "Transfer Destination must be Checking or Saving Wallet."))
                             pList.Add(New SqlParameter("@confirmDate", Now))
                             newConfirmStatus = eTransactionStatus.Cancelled
                         Else
-                            Dim pl As New List(Of SqlParameter)
-                            pl.Add(New SqlParameter("@customerID", CustomerID))
-                            pl.Add(New SqlParameter("@type", eInvestTransactionType.Withdrawal)) ' from interestWallet to IncomeWallet
-                            pl.Add(New SqlParameter("@parentTransactionID", T.id))
-                            Dim iaDT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestTransaction", pl.ToArray).ConfigureAwait(False)
-                            If iaDT.Rows.Count > 0 Then
-                                If iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Complete Then
-                                    forceTransfer = True ' coins now got from interest market into our interest account and ready to transfer. continue with transfer
-                                ElseIf iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Cancelled Then
-                                    pList.Add(New SqlParameter("@lastError", "Interest transaction cancelled."))
-                                    pList.Add(New SqlParameter("@confirmDate", Now))
-                                    newConfirmStatus = eTransactionStatus.Cancelled
-                                End If
+                            If Wfrom.App.InvestTypeID = eInvestAccountType.Unknown Then
+                                pList.Add(New SqlParameter("@lastError", "Interest account not found."))
+                                pList.Add(New SqlParameter("@confirmDate", Now))
+                                newConfirmStatus = eTransactionStatus.Cancelled
                             Else
-                                Await InsertInvestTransaction(T, Wfrom, eInvestTransactionType.Withdrawal).ConfigureAwait(False) ' withdrawal
+                                Dim pl As New List(Of SqlParameter)
+                                pl.Add(New SqlParameter("@customerID", CustomerID))
+                                pl.Add(New SqlParameter("@type", eInvestTransactionType.Withdrawal)) ' from interestWallet to IncomeWallet
+                                pl.Add(New SqlParameter("@parentTransactionID", T.id))
+                                Dim iaDT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetInvestTransaction", pl.ToArray).ConfigureAwait(False)
+                                If iaDT.Rows.Count > 0 Then
+                                    If iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Complete Then
+                                        forceTransfer = True ' coins now got from interest market into our interest account and ready to transfer. continue with transfer
+                                    ElseIf iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Cancelled Then
+                                        pList.Add(New SqlParameter("@lastError", "Interest transaction cancelled."))
+                                        pList.Add(New SqlParameter("@confirmDate", Now))
+                                        newConfirmStatus = eTransactionStatus.Cancelled
+                                    End If
+                                Else
+                                    Await InsertInvestTransaction(T, Wfrom, eInvestTransactionType.Withdrawal).ConfigureAwait(False) ' withdrawal
+                                End If
                             End If
                         End If
+                        If Not forceTransfer Then Return
                     End If
-                    If Not forceTransfer Then Return
                 End If
-            End If
-            If T.fromCoinCode = T.toCoinCode AndAlso Not P.useIntermediate AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 Then
-                'Send coins to destination wallet
-                Dim te = Await Crypto.SendAsync(T.fromAddress, Wfrom.PrivateKey, T.toAddress, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
-                If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
-                T.txID = te.TxID
-                If T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee Then
-                    T.fromAmount = amount
+                If T.fromCoinCode = T.toCoinCode AndAlso Not P.useIntermediate AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 Then
+                    'Send coins to destination wallet
+                    Dim te = Await Crypto.SendAsync(T.fromAddress, Wfrom.PrivateKey, T.toAddress, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
+                    If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
+                    T.txID = te.TxID
+                    If T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee Then
+                        T.fromAmount = amount
+                    End If
+                    If Not T.toAmountFixed Then
+                        T.toAmount = T.fromAmount
+                    End If
+                    T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
+                    pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
+                    pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
+                    pList.Add(New SqlParameter("@toAmount", T.toAmount))
+                    pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
+                    pList.Add(New SqlParameter("@txID", T.txID))
+
+                    newConfirmStatus = eTransactionStatus.Processing
+                ElseIf T.inv IsNot Nothing OrElse T.type = eTransactionType.Transfer Then
+                    'Prepare intermediate wallet
+                    Dim ip As IntermediateProfile = Await PrepareIntermediate(T.id, T.toCoinCode, P, amount).ConfigureAwait(False)
+                    newConfirmStatus = eTransactionStatus.ProcessingInt
+
+                    'Send coins to intermediate wallet
+                    Dim te = Await Crypto.SendAsync(T.fromAddress, Wfrom.PrivateKey, ip.entryWallet, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
+                    If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/binance in SendAsync", te?.LastError)
+                    T.txID = te.TxID
+                    pList.Add(New SqlParameter("@fromAmount", amount))
+                    pList.Add(New SqlParameter("@txID", T.txID))
+
                 End If
-                If Not T.toAmountFixed Then
-                    T.toAmount = T.fromAmount
-                End If
-                T.toAmountFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.toAmount).ConfigureAwait(False)
-                pList.Add(New SqlParameter("@fromAmount", T.fromAmount))
-                pList.Add(New SqlParameter("@fromAmountFiat", T.fromAmountFiat))
-                pList.Add(New SqlParameter("@toAmount", T.toAmount))
-                pList.Add(New SqlParameter("@toAmountFiat", T.toAmountFiat))
-                pList.Add(New SqlParameter("@txID", T.txID))
-
-                newConfirmStatus = eTransactionStatus.Processing
-            ElseIf T.inv IsNot Nothing OrElse T.type = eTransactionType.Transfer Then
-                'Prepare intermediate wallet
-                Dim ip As IntermediateProfile = Await PrepareIntermediate(T.id, T.toCoinCode, P, amount).ConfigureAwait(False)
-                newConfirmStatus = eTransactionStatus.ProcessingInt
-
-                'Send coins to intermediate wallet
-                Dim te = Await Crypto.SendAsync(T.fromAddress, Wfrom.PrivateKey, ip.entryWallet, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
-                If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/binance in SendAsync", te?.LastError)
-                T.txID = te.TxID
-                pList.Add(New SqlParameter("@fromAmount", amount))
-                pList.Add(New SqlParameter("@txID", T.txID))
-
             End If
         End If
 
@@ -467,127 +481,143 @@ Public Class PendingTransactionHandler
                 'End If
 
                 Dim isSkipReserve As Boolean = (P.Type = eDestinationProfileType.BitPay OrElse T.toAddress.StartsWith("card:") OrElse T.toAddress.StartsWith("DebitCard:")) AndAlso String.Compare(T.fromCoinCode, T.toCoinCode, True) = 0 AndAlso Not P.useIntermediate
+                If Not isSkipReserve Then
 
-                If Not isSkipReserve AndAlso (P.useIntermediate OrElse T.type = eTransactionType.Transfer OrElse withdrawToBank OrElse T.toCoinCode.ToLower = "btc") Then
-                    'input reserve
-                    Dim balance = CDec(Await Crypto.GetBalanceAsync(info.ip.entryWallet, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
-                    Dim balanceFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, balance).ConfigureAwait(False)
-                    Dim fromW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.fromAddress)
-                    Dim toW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.toAddress)
-                    Dim fromAccount As New Account With {.Type = fromW.typeID}
-                    Dim toAccount As Account = Nothing
-                    If toW IsNot Nothing Then
-                        toAccount = New Account With {.AppID = toW.appID, .Type = toW.typeID}
-                    End If
-                    Dim outputAmount As Decimal
-                    Dim currency As CryptoCoin
-                    Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
-                    Dim amountFiat As Decimal
-                    If T.fromAmountFixed Then
-                        amountFiat = Await CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount)
-                        outputAmount = T.fromAmount
-                        currency = coin
-                    ElseIf T.toAmountFixed Then
-                        amountFiat = Await CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount)
-                        outputAmount = T.toAmount
-                        currency = toCoin
-                    Else
-                        amountFiat = T.fromAmountFiat
-                        outputAmount = amountFiat
-                        currency = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "usdc")
-                    End If
-                    Dim estimatedFee = SessionBasket.GetTransferFee(Customer, fromAccount, toAccount, T.profileID, coin, outputAmount, currency, toCoin, amountFiat, False)
-                    amountFiat = T.fromAmountFiat * (1 + AnonymousReserve) + estimatedFee
-                    Dim reserveAmount = amountFiat - balanceFiat
-                    If reserveAmount < 10 Then reserveAmount = 10
-                    reserveAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, reserveAmount).ConfigureAwait(False)
-                    If coin.isStableCoin Then
-                        reserveAmount = Math.Ceiling(reserveAmount)
-                    End If
-                    Dim wallets = SelectReserveWallets(T.fromCoinCode, reserveAmount, T.id)
-                    If wallets IsNot Nothing Then
-                        For Each W In wallets
-                            Dim amnt As Decimal
-                            If W.Balance <= reserveAmount Then
-                                amnt = W.Balance
-                            Else
-                                amnt = reserveAmount
-                            End If
-                            reserveAmount -= amnt
-                            W.WalletBalance -= amnt
-                            Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, info.ip.entryWallet, coin, amnt * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
-                            W.LockedFor = 0 ' unlock wallet for another transactions
+                    Dim pool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(reserveID).ConfigureAwait(False)
+                    Dim rtList = Await GlobalStaffing.ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
+
+                    If P.useIntermediate OrElse T.type = eTransactionType.Transfer OrElse withdrawToBank OrElse T.toCoinCode.ToLower = "btc" Then
+                        'input reserve
+                        'Dim balance = CDec(Await Crypto.GetBalanceAsync(info.ip.entryWallet, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                        'Dim balanceFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, balance).ConfigureAwait(False)
+                        'Dim fromW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.fromAddress)
+                        'Dim toW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.toAddress)
+                        'Dim fromAccount As New Account With {.Type = fromW.typeID}
+                        'Dim toAccount As Account = Nothing
+                        'If toW IsNot Nothing Then
+                        '    toAccount = New Account With {.AppID = toW.appID, .Type = toW.typeID}
+                        'End If
+                        'Dim outputAmount As Decimal
+                        'Dim currency As CryptoCoin
+                        'Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
+                        'Dim amountFiat As Decimal
+                        'If T.fromAmountFixed Then
+                        '    amountFiat = Await CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount)
+                        '    outputAmount = T.fromAmount
+                        '    currency = coin
+                        'ElseIf T.toAmountFixed Then
+                        '    amountFiat = Await CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount)
+                        '    outputAmount = T.toAmount
+                        '    currency = toCoin
+                        'Else
+                        '    amountFiat = T.fromAmountFiat
+                        '    outputAmount = amountFiat
+                        '    currency = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "usdc")
+                        'End If
+                        For Each rt In rtList
+                            Dim W = pool.WalletList.FirstOrDefault(Function(x) x.ID = rt.reserveWalletID)
+                            If W Is Nothing Then Throw New Exception("ReserveWallet not fount")
+                            Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, info.ip.entryWallet, coin, rt.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
                             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process reserve transaction in SendAsync", te?.LastError)
-                            Dim rt As New ReserveTransaction
-                            rt.customerID = CustomerID
-                            rt.reserveWalletID = W.ID
-                            rt.parentTransactionID = T.id
+                            rt.txID = te.TxID
                             rt.fromWallet = W.address
                             rt.toWallet = info.ip.entryWallet
-                            rt.coinCode = T.fromCoinCode
-                            rt.amount = amnt
-                            rt.txID = te.TxID
                             rt.confirmStatus = eTransactionStatus.Processing
                             Await rt.SaveAsync(CN).ConfigureAwait(False)
-                            If reserveAmount <= 0 Then Exit For
                         Next
+
+                        'Dim estimatedFee = SessionBasket.GetTransferFee(Customer, fromAccount, toAccount, T.profileID, coin, outputAmount, currency, toCoin, amountFiat, False)
+                        'amountFiat = T.fromAmountFiat * (1 + AnonymousReserve) + estimatedFee
+                        'Dim reserveAmount = amountFiat - balanceFiat
+                        'If reserveAmount < 10 Then reserveAmount = 10
+                        'reserveAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.fromCoinCode, FiatCode, reserveAmount).ConfigureAwait(False)
+                        'If coin.isStableCoin Then
+                        '    reserveAmount = Math.Ceiling(reserveAmount)
+                        'End If
+                        'Dim wallets = SelectReserveWallets(T.fromCoinCode, reserveAmount, T.id)
+                        'If wallets IsNot Nothing Then
+                        'For Each W In wallets
+                        '        Dim amnt As Decimal
+                        '        If W.Balance <= reserveAmount Then
+                        '            amnt = W.Balance
+                        '        Else
+                        '            amnt = reserveAmount
+                        '        End If
+                        '        reserveAmount -= amnt
+                        '        W.WalletBalance -= amnt
+                        '        Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, info.ip.entryWallet, coin, amnt * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
+                        '        W.LockedFor = 0 ' unlock wallet for another transactions
+                        '        If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process reserve transaction in SendAsync", te?.LastError)
+                        '        Dim rt As New ReserveTransaction
+                        '        rt.customerID = CustomerID
+                        '        rt.reserveWalletID = W.ID
+                        '        rt.parentTransactionID = T.id
+                        '        rt.fromWallet = W.address
+                        '        rt.toWallet = info.ip.entryWallet
+                        '        rt.coinCode = T.fromCoinCode
+                        '        rt.amount = amnt
+                        '        rt.txID = te.TxID
+                        '        rt.confirmStatus = eTransactionStatus.Processing
+                        '        Await rt.SaveAsync(CN).ConfigureAwait(False)
+                        '        If reserveAmount <= 0 Then Exit For
+                        '    Next
                         newConfirmStatus = eTransactionStatus.Step6
+                        '    Else
+                        '        newConfirmStatus = eTransactionStatus.Cancelled
+                        '        Await Refund(T, coin, info.ip).ConfigureAwait(False)
+                        '        skipFakeRefund = True
+                        '        pList.Add(New SqlParameter("@lastError", "Not enough reserve 2"))
+                        '        Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False) 'TODO найти или создать новый резервный кошелек и послать туда весь остаток валюты
+                        '    End If
                     Else
-                        newConfirmStatus = eTransactionStatus.Cancelled
-                        Await Refund(T, coin, info.ip).ConfigureAwait(False)
-                        skipFakeRefund = True
-                        pList.Add(New SqlParameter("@lastError", "Not enough reserve 2"))
-                        Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False) 'TODO найти или создать новый резервный кошелек и послать туда весь остаток валюты
-                    End If
-                ElseIf Not isSkipReserve Then
-                    'output reserve
-                    Dim outputAmount As Decimal = T.toAmount
-                    If T.inv IsNot Nothing Then outputAmount = T.inv.TotalNoFees()
-                    Dim fromW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.fromAddress)
-                    Dim toW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.toAddress)
-                    Dim fromAccount As New Account With {.Type = fromW.typeID}
-                    Dim toAccount As Account = Nothing
-                    If toW IsNot Nothing Then
-                        toAccount = New Account With {.AppID = toW.appID, .Type = toW.typeID}
-                    End If
-                    Dim currency As CryptoCoin
-                    Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
-                    Dim amountFiat As Decimal
-                    If T.fromAmountFixed Then
-                        amountFiat = Await CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount)
-                        currency = coin
-                    ElseIf T.toAmountFixed Then
-                        amountFiat = Await CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount)
-                        currency = toCoin
-                    Else
-                        amountFiat = T.fromAmountFiat
-                        currency = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "usdc")
-                    End If
-                    Dim estimatedFee = SessionBasket.GetTransferFee(Customer, fromAccount, toAccount, T.profileID, coin, outputAmount, coin, toCoin, outputAmount, False)
-                    amountFiat = outputAmount + estimatedFee * (1 + OutputReserve)
-                    Dim reserveAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.toCoinCode, FiatCode, amountFiat).ConfigureAwait(False)
-                    Dim wallets = SelectReserveWallets(T.toCoinCode, reserveAmount, T.id)
-                    If wallets Is Nothing Then
-                        amountFiat = outputAmount * OutputReserveMin
-                        reserveAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.toCoinCode, FiatCode, amountFiat).ConfigureAwait(False)
-                        If reserveAmount < 7 Then
-                            reserveAmount = 7
-                        End If
-                        wallets = SelectReserveWallets(T.toCoinCode, reserveAmount, T.id)
-                    End If
-                    Select Case T.toCoinCode.ToLower
-                        Case "usdc", "usdt"
-                            reserveAmount = Math.Round(reserveAmount, 6)
-                        Case Else
-                            reserveAmount = Math.Round(reserveAmount, 8)
-                    End Select
-                    If wallets Is Nothing Then
-                        newConfirmStatus = eTransactionStatus.Cancelled
-                        Await Refund(T, coin, info.ip).ConfigureAwait(False)
-                        skipFakeRefund = True
-                        pList.Add(New SqlParameter("@lastError", "Not enough reserve 1"))
-                        Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False) 'TODO найти или создать новый резервный кошелек и послать туда весь остаток валюты
-                    Else
+                        'output reserve
+                        'Dim outputAmount As Decimal = T.toAmount
+                        'If T.inv IsNot Nothing Then outputAmount = T.inv.TotalNoFees()
+                        'Dim fromW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.fromAddress)
+                        'Dim toW = Me.Wallets.FirstOrDefault(Function(x) x.address = T.toAddress)
+                        'Dim fromAccount As New Account With {.Type = fromW.typeID}
+                        'Dim toAccount As Account = Nothing
+                        'If toW IsNot Nothing Then
+                        '    toAccount = New Account With {.AppID = toW.appID, .Type = toW.typeID}
+                        'End If
+                        'Dim currency As CryptoCoin
+                        Dim toCoin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
+                        'Dim amountFiat As Decimal
+                        'If T.fromAmountFixed Then
+                        '    amountFiat = Await CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.fromAmount)
+                        '    currency = coin
+                        'ElseIf T.toAmountFixed Then
+                        '    amountFiat = Await CoinRates.GetAmountFromCoinAsync(T.toCoinCode, FiatCode, T.toAmount)
+                        '    currency = toCoin
+                        'Else
+                        '    amountFiat = T.fromAmountFiat
+                        '    currency = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "usdc")
+                        'End If
+                        'Dim estimatedFee = SessionBasket.GetTransferFee(Customer, fromAccount, toAccount, T.profileID, coin, outputAmount, coin, toCoin, outputAmount, False)
+                        'amountFiat = outputAmount + estimatedFee * (1 + OutputReserve)
+                        'Dim reserveAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.toCoinCode, FiatCode, amountFiat).ConfigureAwait(False)
+                        'Dim wallets = SelectReserveWallets(T.toCoinCode, reserveAmount, T.id)
+                        'If wallets Is Nothing Then
+                        '    amountFiat = outputAmount * OutputReserveMin
+                        '    reserveAmount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(T.toCoinCode, FiatCode, amountFiat).ConfigureAwait(False)
+                        '    If reserveAmount < 7 Then
+                        '        reserveAmount = 7
+                        '    End If
+                        '    wallets = SelectReserveWallets(T.toCoinCode, reserveAmount, T.id)
+                        'End If
+                        'Select Case T.toCoinCode.ToLower
+                        '    Case "usdc", "usdt"
+                        '        reserveAmount = Math.Round(reserveAmount, 6)
+                        '    Case Else
+                        '        reserveAmount = Math.Round(reserveAmount, 8)
+                        'End Select
+                        'If wallets Is Nothing Then
+                        '    newConfirmStatus = eTransactionStatus.Cancelled
+                        '    Await Refund(T, coin, info.ip).ConfigureAwait(False)
+                        '    skipFakeRefund = True
+                        '    pList.Add(New SqlParameter("@lastError", "Not enough reserve 1"))
+                        '    Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False) 'TODO найти или создать новый резервный кошелек и послать туда весь остаток валюты
+                        'Else
                         Dim ip As IntermediateProfile = Nothing
                         If T.reserveProfileID = 0 Then
                             ip = Await SelectIntermediate().ConfigureAwait(False)
@@ -595,7 +625,7 @@ Public Class PendingTransactionHandler
                             pList.Add(New SqlParameter("@customerID", CustomerID))
                             pList.Add(New SqlParameter("@createBy", DBNull.Value))
                             pList.Add(New SqlParameter("@reserveProfileID", ip.ID))
-                            pList.Add(New SqlParameter("@reserveAmount", reserveAmount))
+                            pList.Add(New SqlParameter("@reserveAmount", rtList.Sum(Function(x) x.amount)))
                             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                             pList.Clear()
                         Else
@@ -610,34 +640,46 @@ Public Class PendingTransactionHandler
                         Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, 0, T.toCoinCode).ConfigureAwait(False)
 
                         'Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
-                        For Each W In wallets
-                            Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, W.address, FiatCode, 0, toCoin.CoinCode).ConfigureAwait(False)
+                        'For Each W In wallets
+                        '    Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, W.address, FiatCode, 0, toCoin.CoinCode).ConfigureAwait(False)
 
-                            Dim amnt As Decimal
-                            If W.Balance <= reserveAmount Then
-                                amnt = W.Balance
-                            Else
-                                amnt = reserveAmount
-                            End If
-                            reserveAmount -= amnt
-                            W.WalletBalance -= amnt
-                            Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, ip.entryWallet, toCoin, amnt * CDec(Math.Pow(10, toCoin.Decimals)), Nothing).ConfigureAwait(False)
-                            W.LockedFor = 0 ' unlock wallet for another transactions
+                        '    Dim amnt As Decimal
+                        '    If W.Balance <= reserveAmount Then
+                        '        amnt = W.Balance
+                        '    Else
+                        '        amnt = reserveAmount
+                        '    End If
+                        '    reserveAmount -= amnt
+                        '    W.WalletBalance -= amnt
+                        '    Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, ip.entryWallet, toCoin, amnt * CDec(Math.Pow(10, toCoin.Decimals)), Nothing).ConfigureAwait(False)
+                        '    W.LockedFor = 0 ' unlock wallet for another transactions
+                        '    If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process reserve transaction in SendAsync", te?.LastError)
+                        '    Dim rt As New ReserveTransaction
+                        '    rt.customerID = CustomerID
+                        '    rt.reserveWalletID = W.ID
+                        '    rt.parentTransactionID = T.id
+                        '    rt.fromWallet = W.address
+                        '    rt.toWallet = ip.entryWallet
+                        '    rt.coinCode = T.toCoinCode
+                        '    rt.amount = amnt
+                        '    rt.txID = te.TxID
+                        '    rt.confirmStatus = eTransactionStatus.Processing
+                        '    Await rt.SaveAsync(CN).ConfigureAwait(False)
+                        '    If reserveAmount <= 0 Then Exit For
+                        'Next
+                        For Each rt In rtList
+                            Dim W = pool.WalletList.FirstOrDefault(Function(x) x.ID = rt.reserveWalletID)
+                            If W Is Nothing Then Throw New Exception("ReserveWallet not fount")
+                            Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, ip.entryWallet, toCoin, rt.amount * CDec(Math.Pow(10, toCoin.Decimals)), Nothing).ConfigureAwait(False)
                             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process reserve transaction in SendAsync", te?.LastError)
-                            Dim rt As New ReserveTransaction
-                            rt.customerID = CustomerID
-                            rt.reserveWalletID = W.ID
-                            rt.parentTransactionID = T.id
+                            rt.txID = te.TxID
                             rt.fromWallet = W.address
                             rt.toWallet = ip.entryWallet
-                            rt.coinCode = T.toCoinCode
-                            rt.amount = amnt
-                            rt.txID = te.TxID
                             rt.confirmStatus = eTransactionStatus.Processing
                             Await rt.SaveAsync(CN).ConfigureAwait(False)
-                            If reserveAmount <= 0 Then Exit For
                         Next
                         newConfirmStatus = eTransactionStatus.Step6
+                        'End If
                     End If
                 Else
                     newConfirmStatus = eTransactionStatus.Step6
@@ -805,27 +847,27 @@ Public Class PendingTransactionHandler
         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
     End Function
 
-    Private Function SelectReserveWallets(fromCoinCode As String, reserveAmount As Decimal, transactionID As Integer) As IEnumerable(Of ReserveWallet)
-        Dim pool = ReserveHandler.ReservePools.FirstOrDefault(Function(x) x.ID = reserveID)
-        If pool Is Nothing Then Return Nothing
-        SyncLock pool
-            Dim w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = fromCoinCode.ToLower AndAlso x.Balance = reserveAmount AndAlso (x.LockedFor = 0 OrElse x.LockedFor = transactionID))
-            If w IsNot Nothing Then
-                w.LockedFor = transactionID
-                Return New ReserveWallet() {w}
-            End If
-            Dim list As New List(Of ReserveWallet)
-            Dim amount As Decimal = 0
-            For Each w In pool.Wallets.Where(Function(x) x.coinCode.ToLower = fromCoinCode.ToLower AndAlso (x.LockedFor = 0 OrElse x.LockedFor = transactionID) AndAlso x.Balance > 0).OrderBy(Function(x) x.Balance)
-                w.LockedFor = transactionID
-                list.Add(w)
-                amount += w.Balance
-                If amount >= reserveAmount Then Return list
-            Next
+    'Private Function SelectReserveWallets(fromCoinCode As String, reserveAmount As Decimal, transactionID As Integer) As IEnumerable(Of ReserveWallet)
+    '    Dim pool = ReserveHandler.ReservePools.FirstOrDefault(Function(x) x.ID = reserveID)
+    '    If pool Is Nothing Then Return Nothing
+    '    SyncLock pool
+    '        Dim w = pool.Wallets.FirstOrDefault(Function(x) x.coinCode.ToLower = fromCoinCode.ToLower AndAlso x.Balance = reserveAmount AndAlso (x.LockedFor = 0 OrElse x.LockedFor = transactionID))
+    '        If w IsNot Nothing Then
+    '            w.LockedFor = transactionID
+    '            Return New ReserveWallet() {w}
+    '        End If
+    '        Dim list As New List(Of ReserveWallet)
+    '        Dim amount As Decimal = 0
+    '        For Each w In pool.Wallets.Where(Function(x) x.coinCode.ToLower = fromCoinCode.ToLower AndAlso (x.LockedFor = 0 OrElse x.LockedFor = transactionID) AndAlso x.Balance > 0).OrderBy(Function(x) x.Balance)
+    '            w.LockedFor = transactionID
+    '            list.Add(w)
+    '            amount += w.Balance
+    '            If amount >= reserveAmount Then Return list
+    '        Next
 
-        End SyncLock
-        Return Nothing
-    End Function
+    '    End SyncLock
+    '    Return Nothing
+    'End Function
 
     'TODO find and replace code 
     Private Async Function FindIntermediateProfile(T As Transaction) As Task(Of IntermediateInfo)
@@ -948,7 +990,7 @@ Public Class PendingTransactionHandler
                 End If
                 Dim reservesAddress As String = FindReserveForChange(toCoin) 'TODO Create new or find existing reserve wallet for transfer change 
                 Dim reserveWallets As List(Of WalletAccount) = Nothing
-                Dim replenishmentReserveAmountFiat = T.fromAmountFiat * ReplenismentReserve ' 0.0015
+                Dim replenishmentReserveAmountFiat = T.fromAmountFiat * ReplenishmentReserve ' 0.0015
                 If replenishmentReserveAmountFiat < 10 Then replenishmentReserveAmountFiat = 10
 
                 Dim rWallet As New WalletAccount With {
@@ -1220,8 +1262,8 @@ Public Class PendingTransactionHandler
                         '    Next
                         'End If
                         resetCache = True
-                        End If
                     End If
+                End If
             Else
                 If result.Status = ExchangeTaskStatus.StatusCancelled Then
                     ' this state by Anton means exchange service did not get any coins from source and real refund required if we are using intermediate wallet
