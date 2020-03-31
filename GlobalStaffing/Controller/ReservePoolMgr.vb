@@ -41,7 +41,7 @@ Public Class ReservePoolMgr
                     End Using
 
                     For Each Pool As GlobalStaffing.ReservePool In output
-                        cache.Insert(key & Pool.ID, Pool, New CreatePolicy(15, True), True, False)
+                        cache.Insert(key & Pool.ID, Pool, New CreatePolicy(20, True), True, False)
                     Next
 
                 Catch ex As Exception
@@ -85,7 +85,7 @@ Public Class ReservePoolMgr
                             output = ds.Tables(0).Select().Select(Function(x) New GlobalStaffing.ReservePool(x)).FirstOrDefault
                         End Using
 
-                        cache.Insert(key, output, New CreatePolicy(15, True), True, False)
+                        cache.Insert(key, output, New CreatePolicy(20, True), True, False)
 
                     Catch ex As Exception
                         Throw New Exception("Populate Cache Error", ex)
@@ -117,9 +117,17 @@ Public Class ReservePoolMgr
         If Pool Is Nothing Then
             cache.Remove(key)
         Else
-            cache.Insert(key, Pool, New CreatePolicy(15, True), True, False)
+            cache.Insert(key, Pool, New CreatePolicy(20, True), True, False)
         End If
     End Sub
+
+
+    Public Shared Function GetReserve(CoinCode As String, Amount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As List(Of ReserveAmount)
+        Dim reserves As List(Of GlobalStaffing.ReserveAmount) = GetReserve(SessionBasket.CurrentVisitor.ActiveCustomer.ID,
+                                                                                    SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID, CoinCode, Amount, True, 0).GetAwaiter.GetResult
+
+        Return reserves
+    End Function
 
     Public Shared Async Function GetReserve(CustomerID As Integer, PoolID As Integer, CoinCode As String, Amount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As Threading.Tasks.Task(Of List(Of ReserveAmount))
         Dim pool As ReservePool = Await ReservePoolAsync(PoolID).ConfigureAwait(False)
@@ -192,17 +200,20 @@ Public Class ReservePoolMgr
         Return txList
     End Function
 
-    Public Shared Function CalculateReserveAmount(TransactionAmount As Decimal, Fees As Decimal, ProfileType As eDestinationProfileType, TransactionType As eTransactionType, ToAddress As String, FromCoinCode As String, ToCoinCode As String, Anonymous As Boolean, WithdrawExchangeID As Integer) As Decimal
+    Public Shared Function CalculateReserveAmount(FiatAmount As Decimal, FiatCode As String, Fees As Decimal, ProfileType As eDestinationProfileType, TransactionType As eTransactionType, ToAddress As String, FromCoinCode As String, ToCoinCode As String, Anonymous As Boolean, WithdrawExchangeID As Integer) As Decimal
 
-        Dim isSkipReserve As Boolean = (ProfileType = eDestinationProfileType.BitPay OrElse ToAddress.StartsWith("card:") OrElse ToAddress.StartsWith("DebitCard:")) AndAlso String.Compare(FromCoinCode, ToCoinCode, True) = 0 AndAlso Not Anonymous
+        '        Dim isSkipReserve As Boolean = (ProfileType = eDestinationProfileType.BitPay OrElse ToAddress.StartsWith("card:") OrElse ToAddress.StartsWith("DebitCard:")) AndAlso String.Compare(FromCoinCode, ToCoinCode, True) = 0 AndAlso Not Anonymous
+        Dim isSkipReserve As Boolean = (ToAddress.StartsWith("card:") OrElse ToAddress.StartsWith("DebitCard:")) AndAlso String.Compare(FromCoinCode, ToCoinCode, True) = 0 AndAlso Not Anonymous
 
         If isSkipReserve Then
             Return 0
         ElseIf Anonymous OrElse TransactionType = eTransactionType.Transfer OrElse WithdrawExchangeID > 0 OrElse ToCoinCode.ToLower = "btc" Then
             'input reserve
-            Dim reserveAmount As Decimal = TransactionAmount * AnonymousReserve + Fees
+            Dim reserveAmount As Decimal = FiatAmount * AnonymousReserve + Fees
             If reserveAmount < 10 Then reserveAmount = 10
-            reserveAmount = GlobalStaffing.CoinRates.GetAmountFromFiatAsync(FromCoinCode, FiatCode, reserveAmount).ConfigureAwait(False)
+            reserveAmount = GlobalStaffing.CoinRates.GetAmountFromFiatAsync(FromCoinCode, FiatCode, reserveAmount).GetAwaiter.GetResult
+
+            Dim coin = New CryptoCoin With {.CoinCode = FromCoinCode}
             If coin.isStableCoin Then
                 reserveAmount = Math.Ceiling(reserveAmount)
             End If
@@ -210,7 +221,7 @@ Public Class ReservePoolMgr
             Return reserveAmount
         Else
             'output reserve
-            Dim reserveAmount As Decimal = TransactionAmount + OutputReserve * Fees
+            Dim reserveAmount As Decimal = FiatAmount + OutputReserve * Fees
             If reserveAmount < 7 Then
                 reserveAmount = 7
             End If
@@ -226,6 +237,12 @@ Public Class ReservePoolMgr
         End If
 
 
+    End Function
+
+    Public Shared Function SaveReserveLock(ParentTransactionID As Integer, Amounts As List(Of ReserveAmount)) As List(Of ReserveAmount)
+        Return SaveReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID,
+                                ParentTransactionID,
+                                Amounts).GetAwaiter.GetResult
     End Function
 
     Public Shared Async Function SaveReserveLock(CustomerID As Integer, ParentTransactionID As Integer, Amounts As List(Of ReserveAmount)) As Threading.Tasks.Task(Of List(Of ReserveAmount))
@@ -262,7 +279,7 @@ Public Class ReservePoolMgr
             If value Is Nothing Then
                 cache.Remove(key)
             Else
-                cache.Insert(key, value, New CreatePolicy(15, True), True, False)
+                cache.Insert(key, value, New CreatePolicy(20, True), True, False)
             End If
         End Set
     End Property

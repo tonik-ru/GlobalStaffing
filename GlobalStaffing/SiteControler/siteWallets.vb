@@ -496,6 +496,7 @@ Public Class siteWallets
                     errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer"})
                 End If
             End If
+
         End If
 
         If errors.Count = 0 Then
@@ -525,6 +526,8 @@ Public Class siteWallets
         Dim validateResponse = StartTransferValidate(Request)
         If validateResponse.StatusCode = Net.HttpStatusCode.OK Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            Dim Profile As DataRow = SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0)
+
             Dim fromAddress As String
             Dim fromCoin As String
             Dim toAddress As String
@@ -557,8 +560,37 @@ Public Class siteWallets
                 usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", amount)).GetAwaiter.GetResult())
             End If
 
+            Select Case WalletFrom.Type
+                Case eAccountType.IncomeWallet, eAccountType.StorageWallet
+                    Dim reserveAmount As Decimal = ReservePoolMgr.CalculateReserveAmount(usdcAmount,
+                                                                                     SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode,
+                                                                                     Val(ReqParams("hFee")),
+                                                                                     If(fromCoin = toCoin, eDestinationProfileType.Wallet, eDestinationProfileType.Exchange),
+                                                                                     eTransactionType.Transfer,
+                                                                                     toAddress,
+                                                                                     SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode,
+                                                                                     WalletFrom.CoinCode,
+                                                                                     False,
+                                                                                     0)
 
-            Dim Profile As DataRow = SessionBasket.Profiles.Select("incomingTransfer=1", "id")(0)
+                    If reserveAmount > 0 Then
+                        Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(toCoinCode, reserveAmount, True, 0)
+
+                        If reserves Is Nothing Then
+                            Dim errors As New List(Of DataItem)
+                            errors.Add(New DataItem With {.ID = "critical", .Value = "Not enough reserve to cover full invoice balance"})
+
+                            Dim js As New Script.Serialization.JavaScriptSerializer()
+                            js.RecursionLimit = 500
+                            Dim resEr As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+                            resEr.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+                            Return resEr
+                        Else
+                            GlobalStaffing.ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = reserves
+                        End If
+                    End If
+            End Select
+
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", 0))
             params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
@@ -595,6 +627,13 @@ Public Class siteWallets
 
             Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
             Dim transactionID As Integer = DT.Rows(0).Item("id")
+
+            Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+            If reserves IsNot Nothing Then
+                ReservePoolMgr.SaveReserveLock(transactionID, reserves)
+                ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
+                ReservePoolMgr.ResetPool(SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
+            End If
 
             SessionBasket.ResetAvailableFunds(WalletFrom.Address, WalletFrom.CoinCode)
         End If

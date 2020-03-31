@@ -133,7 +133,6 @@
     <Compile Include="PlaidToken.vb" />
     <Compile Include="Reserve\ReserveAmount.vb" />
     <Compile Include="Reserve\ReservePool.vb" />
-    <Compile Include="Reserve\ReservePoolMgr.vb" />
     <Compile Include="Reserve\ReserveTransaction.vb" />
     <Compile Include="Reserve\ReserveWallet.vb" />
     <Compile Include="Transaction.vb" />
