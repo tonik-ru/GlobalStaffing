@@ -161,6 +161,18 @@
   <wsdl:message name="ITokensExchangeService_GetBitPayInvoiceInfo_OutputMessage">
     <wsdl:part name="parameters" element="tns:GetBitPayInvoiceInfoResponse" />
   </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_SetServiceState_InputMessage">
+    <wsdl:part name="parameters" element="tns:SetServiceState" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_SetServiceState_OutputMessage">
+    <wsdl:part name="parameters" element="tns:SetServiceStateResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetServiceState_InputMessage">
+    <wsdl:part name="parameters" element="tns:GetServiceState" />
+  </wsdl:message>
+  <wsdl:message name="ITokensExchangeService_GetServiceState_OutputMessage">
+    <wsdl:part name="parameters" element="tns:GetServiceStateResponse" />
+  </wsdl:message>
   <wsdl:portType name="ITokensExchangeService">
     <wsdl:operation name="CreateExchangeTask">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/CreateExchangeTask" message="tns:ITokensExchangeService_CreateExchangeTask_InputMessage" />
@@ -245,6 +257,14 @@
     <wsdl:operation name="GetBitPayInvoiceInfo">
       <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetBitPayInvoiceInfo" message="tns:ITokensExchangeService_GetBitPayInvoiceInfo_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetBitPayInvoiceInfoResponse" message="tns:ITokensExchangeService_GetBitPayInvoiceInfo_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="SetServiceState">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/SetServiceState" message="tns:ITokensExchangeService_SetServiceState_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/SetServiceStateResponse" message="tns:ITokensExchangeService_SetServiceState_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="GetServiceState">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITokensExchangeService/GetServiceState" message="tns:ITokensExchangeService_GetServiceState_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITokensExchangeService/GetServiceStateResponse" message="tns:ITokensExchangeService_GetServiceState_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpsBinding_ITokensExchangeService" type="tns:ITokensExchangeService">
@@ -432,6 +452,24 @@
     </wsdl:operation>
     <wsdl:operation name="GetBitPayInvoiceInfo">
       <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetBitPayInvoiceInfo" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="SetServiceState">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/SetServiceState" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetServiceState">
+      <soap:operation soapAction="http://tempuri.org/ITokensExchangeService/GetServiceState" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>

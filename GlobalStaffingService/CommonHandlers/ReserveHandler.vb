@@ -5,6 +5,7 @@ Imports System.Data.SqlClient
 Public Class ReserveHandler
     Inherits CommonHandlerBase
     Protected Overrides Async Function RunAsync() As Task
+
         Try
             If ReservePools?.Count > 0 Then
                 'do nothing 

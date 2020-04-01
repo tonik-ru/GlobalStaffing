@@ -50,6 +50,33 @@ Partial Public Class Exchanges
     Protected WithEvents txtBalance As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''updPanel1 control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents updPanel1 As Global.System.Web.UI.UpdatePanel
+    
+    '''<summary>
+    '''lblStatus control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents lblStatus As Global.System.Web.UI.WebControls.Label
+    
+    '''<summary>
+    '''lnkStatus control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents lnkStatus As Global.System.Web.UI.WebControls.LinkButton
+    
+    '''<summary>
     '''phList control.
     '''</summary>
     '''<remarks>

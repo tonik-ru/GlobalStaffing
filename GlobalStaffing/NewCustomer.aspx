@@ -39,6 +39,7 @@
                         <label for="txtServiceWallet">Service Wallet:</label>
                         <asp:TextBox ID="txtServiceWallet" runat="server" CssClass="form-control" placeholder="<default>"></asp:TextBox>
                     </div>
+<div style="display:none">
                     <div class="form-group">
                         <label for="txtExhangeAPIKey">Binance API key:</label>
                         <asp:TextBox ID="txtExchangeAPIKey" runat="server" CssClass="form-control"></asp:TextBox>
@@ -51,7 +52,7 @@
                         <label for="txtExchangeProxy">Binance Proxy:</label>
                         <asp:TextBox ID="txtExchangeProxy" runat="server" CssClass="form-control" readonly="true" Text="-1"></asp:TextBox>
                     </div>
-
+</div>
                     <input id="butSaveCustomer" type="button" value="Create Customer" onclick="saveCustomer()" class="btn btn-primary" />
                 </div>
         </ContentTemplate>

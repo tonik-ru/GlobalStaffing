@@ -29,8 +29,8 @@ Public MustInherit Class CommonHandlerBase
 
                 Dim instance As CommonHandlerBase = Activator.CreateInstance(T)
 
-                Dim dt = Await DB.ExecuteDTAsync(instance.CN, "spGetCustomerCoinCode", New SqlParameter() {}).ConfigureAwait(False)
-                instance.CoinList = dt.Select.Select(Function(Row) New GlobalStaffingCrypto.CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
+                'Dim dt = Await DB.ExecuteDTAsync(instance.CN, "spGetCustomerCoinCode", New SqlParameter() {}).ConfigureAwait(False)
+                instance.CoinList = Await GetCoinList.ConfigureAwait(False) ' dt.Select.Select(Function(Row) New GlobalStaffingCrypto.CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
 
                 Await instance.RunAsync().ConfigureAwait(False)
 
@@ -53,7 +53,24 @@ Public MustInherit Class CommonHandlerBase
     Protected MustOverride Async Function RunAsync() As Task
 
     Property CN As SqlConnection
+    Property CoinList As List(Of GlobalStaffingCrypto.CryptoCoin)
 
-    Protected CoinList As List(Of GlobalStaffingCrypto.CryptoCoin)
+    Private Shared Coins As List(Of GlobalStaffingCrypto.CryptoCoin) = Nothing
+    Private Shared coinLock As New Threading.SemaphoreSlim(1, 1)
+    Public Shared Async Function GetCoinList() As Task(Of List(Of GlobalStaffingCrypto.CryptoCoin))
+        Await coinLock.WaitAsync().ConfigureAwait(False)
+
+        Try
+            If Coins Is Nothing Then
+                Dim CN As SqlConnection = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                Dim dt = Await DB.ExecuteDTAsync(CN, "spGetCustomerCoinCode", New SqlParameter() {}).ConfigureAwait(False)
+                Coins = dt.Select.Select(Function(Row) New GlobalStaffingCrypto.CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
+            End If
+        Finally
+            coinLock.Release()
+        End Try
+
+        Return Coins
+    End Function
 
 End Class

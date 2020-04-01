@@ -86,6 +86,13 @@ Public Class Exchanges
                         Master.ShowInfo("Withdraw was initiated")
                     End If
                 End If
+            Else
+                Dim state = client.GetServiceState
+                If state = ExchangeService.ServiceState.Started Then
+                    lblStatus.Text = "<span style='color:green'>" & state.ToString & "</span>"
+                Else
+                    lblStatus.Text = "<span style='color:red'>" & state.ToString & "</span>"
+                End If
             End If
 
 
@@ -103,6 +110,20 @@ Public Class Exchanges
         Catch ex As Exception
             Master.ShowSystemError(ex)
         End Try
+    End Sub
+
+    Private Sub lnkStatus_Click(sender As Object, e As EventArgs) Handles lnkStatus.Click
+        Dim client As New ExchangeService.TokensExchangeServiceClient
+        Dim state = client.GetServiceState
+
+        If state = ExchangeService.ServiceState.Started Then
+            client.SetServiceState(ExchangeService.ServiceState.Paused)
+            lblStatus.Text = "<span style='color:red'>" & ExchangeService.ServiceState.Paused.ToString & "</span>"
+        Else
+            client.SetServiceState(ExchangeService.ServiceState.Started)
+            lblStatus.Text = "<span style='color:green'>" & ExchangeService.ServiceState.Started.ToString & "</span>"
+        End If
+
     End Sub
 
     Private Function BuildBox(A As ExchangeService.BalanceAccountInfo) As String

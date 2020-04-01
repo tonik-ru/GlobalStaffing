@@ -11,6 +11,8 @@ Public MustInherit Class HandlerBase
         Await RunAsync(GetType(T)).ConfigureAwait(False)
     End Function
 
+    Private Shared runLock As New Threading.SemaphoreSlim(1, 1)
+
     Public Shared Async Function RunAsync(T As Type, Optional CustomerID As Integer = 0) As Task
         Dim period As Long = (Stopwatch.Frequency * 15L)
         Dim startTime As TimeSpan? = Nothing
@@ -31,8 +33,15 @@ Public MustInherit Class HandlerBase
             If (startTime.HasValue AndAlso Now.TimeOfDay >= startTime.Value AndAlso (Not LastDateRun.TryGetValue(type, lastDate) OrElse lastDate < Today)) _
                 OrElse (Not startTime.HasValue AndAlso (Not LastRun.TryGetValue(type, last) OrElse (last + period) <= timestamp OrElse (last > 0 AndAlso timestamp < 0))) Then
 
-                LastRun(type) = Stopwatch.GetTimestamp() 'work started
-                If startTime.HasValue Then LastDateRun(type) = Now
+                Await runLock.WaitAsync().ConfigureAwait(False)
+                Try
+                    IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - start - " & type & vbCrLf)
+                    'LastRun(type) = Stopwatch.GetTimestamp() 'work started
+                    'If startTime.HasValue Then LastDateRun(type) = Now
+                Finally
+                    runLock.Release()
+                End Try
+
 
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
                 Dim ds As DataSet
@@ -47,6 +56,15 @@ Public MustInherit Class HandlerBase
 
                 Dim tasks = ds.Tables(0).Select.Select(Function(x) RunAsync(T, x))
                 Await Task.WhenAll(tasks).ConfigureAwait(False)
+
+                Await runLock.WaitAsync().ConfigureAwait(False)
+                Try
+                    IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - stop - " & type & vbCrLf)
+                    'LastRun(type) = Stopwatch.GetTimestamp() 'work started
+                    'If startTime.HasValue Then LastDateRun(type) = Now
+                Finally
+                    runLock.Release()
+                End Try
 
                 LastRun(type) = Stopwatch.GetTimestamp()
                 If startTime.HasValue Then LastDateRun(type) = Now
@@ -68,8 +86,8 @@ Public MustInherit Class HandlerBase
             Dim instance As HandlerBase = Activator.CreateInstance(T)
             instance.Init(R)
 
-            Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(instance.CN, "spGetCustomerCoinCode", New SqlParameter() {}).ConfigureAwait(False)
-            instance.CoinList = dt.Select.Select(Function(Row) New GlobalStaffingCrypto.CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
+            'Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(instance.CN, "spGetCustomerCoinCode", New SqlParameter() {}).ConfigureAwait(False)
+            instance.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False) ' dt.Select.Select(Function(Row) New GlobalStaffingCrypto.CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
 
             Await instance.RunAsync().ConfigureAwait(False)
         Catch ex As Exception

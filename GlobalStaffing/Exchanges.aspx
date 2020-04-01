@@ -42,6 +42,16 @@
                 <span>Inter: <%=replenishInter  %></span>
             </div>
         </div>
+        <div class='repWalletsInfo' style="margin:0px 5px 0px 5px">
+            <asp:UpdatePanel ID="updPanel1" runat="server">
+                <ContentTemplate>
+                    <span class='repWTtl'>Exchange Status: <asp:Label ID="lblStatus" runat="server"></asp:Label></span>
+                    <div class='repWCont' style="text-align:center">
+                        <span><asp:LinkButton ID="lnkStatus" runat="server" Text="Change Status" CssClass="btn btn-primary round btn-glow" style="font-size:12px;" OnClientClick="this.innerHTML='processing...'" ></asp:LinkButton></span>
+                    </div>
+                </ContentTemplate>
+            </asp:UpdatePanel>
+        </div>
 
         <div class="exchangeModWrp">
             <div class="d-table exchangeResults">

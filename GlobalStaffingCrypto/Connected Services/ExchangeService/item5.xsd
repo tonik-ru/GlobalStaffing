@@ -286,4 +286,28 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+  <xs:element name="SetServiceState">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q28="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="state" type="q28:ServiceState" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="SetServiceStateResponse">
+    <xs:complexType>
+      <xs:sequence />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetServiceState">
+    <xs:complexType>
+      <xs:sequence />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetServiceStateResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q29="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" minOccurs="0" name="GetServiceStateResult" type="q29:ServiceState" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

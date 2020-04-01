@@ -865,8 +865,7 @@ Public Class PendingTransactionHandler
 
                 Dim reserveType As ReservePoolMgr.eReserveType = ReservePoolMgr.ReserveType(P.Type, T.type, T.toAddress, T.fromCoinCode, T.toCoinCode, P.useIntermediate, P.withdrawExchangeID)
 
-                If P.useIntermediate OrElse T.type = eTransactionType.Transfer OrElse withdrawToBank OrElse reserveType = ReservePoolMgr.eReserveType.NoReserve Then
-                Else
+                If reserveType = ReservePoolMgr.eReserveType.Output Then
                     Dim ip As IntermediateProfile = Nothing
                     Dim dtip = Await GetIntermediateProfile(T.reserveProfileID).ConfigureAwait(False)
                     If dtip.Rows.Count > 0 Then

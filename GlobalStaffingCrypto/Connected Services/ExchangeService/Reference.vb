@@ -5795,6 +5795,20 @@ Namespace ExchangeService
         End Sub
     End Class
     
+    <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _
+     System.Runtime.Serialization.DataContractAttribute(Name:="ServiceState", [Namespace]:="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model")>  _
+    Public Enum ServiceState As Integer
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Started = 0
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Paused = 1
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
+        Terminated = 2
+    End Enum
+    
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0"),  _
      System.ServiceModel.ServiceContractAttribute(ConfigurationName:="ExchangeService.ITokensExchangeService")>  _
     Public Interface ITokensExchangeService
@@ -5926,6 +5940,18 @@ Namespace ExchangeService
         
         <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetBitPayInvoiceInfo", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetBitPayInvoiceInfoResponse")>  _
         Function GetBitPayInvoiceInfoAsync(ByVal invoiceId As String, ByVal asset As String) As System.Threading.Tasks.Task(Of ExchangeService.BitPayInvoiceInfo)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/SetServiceState", ReplyAction:="http://tempuri.org/ITokensExchangeService/SetServiceStateResponse")>  _
+        Sub SetServiceState(ByVal state As ExchangeService.ServiceState)
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/SetServiceState", ReplyAction:="http://tempuri.org/ITokensExchangeService/SetServiceStateResponse")>  _
+        Function SetServiceStateAsync(ByVal state As ExchangeService.ServiceState) As System.Threading.Tasks.Task
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetServiceState", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetServiceStateResponse")>  _
+        Function GetServiceState() As ExchangeService.ServiceState
+        
+        <System.ServiceModel.OperationContractAttribute(Action:="http://tempuri.org/ITokensExchangeService/GetServiceState", ReplyAction:="http://tempuri.org/ITokensExchangeService/GetServiceStateResponse")>  _
+        Function GetServiceStateAsync() As System.Threading.Tasks.Task(Of ExchangeService.ServiceState)
     End Interface
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")>  _
@@ -6125,6 +6151,22 @@ Namespace ExchangeService
         
         Public Function GetBitPayInvoiceInfoAsync(ByVal invoiceId As String, ByVal asset As String) As System.Threading.Tasks.Task(Of ExchangeService.BitPayInvoiceInfo) Implements ExchangeService.ITokensExchangeService.GetBitPayInvoiceInfoAsync
             Return MyBase.Channel.GetBitPayInvoiceInfoAsync(invoiceId, asset)
+        End Function
+        
+        Public Sub SetServiceState(ByVal state As ExchangeService.ServiceState) Implements ExchangeService.ITokensExchangeService.SetServiceState
+            MyBase.Channel.SetServiceState(state)
+        End Sub
+        
+        Public Function SetServiceStateAsync(ByVal state As ExchangeService.ServiceState) As System.Threading.Tasks.Task Implements ExchangeService.ITokensExchangeService.SetServiceStateAsync
+            Return MyBase.Channel.SetServiceStateAsync(state)
+        End Function
+        
+        Public Function GetServiceState() As ExchangeService.ServiceState Implements ExchangeService.ITokensExchangeService.GetServiceState
+            Return MyBase.Channel.GetServiceState
+        End Function
+        
+        Public Function GetServiceStateAsync() As System.Threading.Tasks.Task(Of ExchangeService.ServiceState) Implements ExchangeService.ITokensExchangeService.GetServiceStateAsync
+            Return MyBase.Channel.GetServiceStateAsync
         End Function
     End Class
 End Namespace

@@ -2401,11 +2401,11 @@ Public Class SessionBasket
         Next
 
         If fiatGrossAmount = 0 Then 'show actual fees.  don't include profits
-            Return Math.Floor(tempFees * 100) / 100
+            Return Math.Ceiling(tempFees * 100) / 100
         Else
             Dim output As Decimal
             If Customer.ExchangeFee > 0 Then
-                output = Math.Floor(fiatGrossAmount * Customer.ExchangeFee) / 100
+                output = Math.Ceiling(fiatGrossAmount * Customer.ExchangeFee) / 100
             End If
             If SendAnonymously AndAlso Customer.feeAnonymous > 0 Then
                 output += Customer.TotalFee(Customer.eFee.Anonymous, spent, fiatGrossAmount)
@@ -2433,12 +2433,12 @@ Public Class SessionBasket
                     Dim CN As SqlConnection = SessionBasket.CN
                     Using CN
                         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactionFeesSpent", New SqlParameter() {New SqlParameter("@transactionID", TransactionID)})
-                        output += Customer.TotalFee(Customer.eFee.Wallet, DT.Rows(0).Item("amount"), fiatGrossAmount)
+                        output -= Customer.TotalFee(Customer.eFee.Wallet, DT.Rows(0).Item("amount"), fiatGrossAmount)
                     End Using
                 End If
             End If
 
-            Return Math.Floor((output + tempFees - spent) * 100) / 100
+            Return Math.Ceiling((output + tempFees - spent) * 100) / 100
         End If
     End Function
 

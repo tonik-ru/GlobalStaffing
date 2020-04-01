@@ -43,6 +43,21 @@ Public Class ScheduleHandler
                     'End If
 
                     If P.Type > eDestinationProfileType.Wallet OrElse balance >= S.Amount Then
+                        Dim estimatedFee As Decimal = Math.Max(10, S.Amount * 0.01)
+                        Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(S.Amount,
+                                                                                     FiatCode,
+                                                                                     estimatedFee,
+                                                                                     P.Type,
+                                                                                     eTransactionType.Vendor,
+                                                                                     P.toAddress,
+                                                                                     S.CoinCode,
+                                                                                     P.toCoinCode,
+                                                                                     True, 'make sure input reserve will be used
+                                                                                     P.withdrawExchangeID)
+
+
+
+
 
                         Dim pList As New List(Of SqlParameter)
                         pList.Add(New SqlParameter("@id", -1))
@@ -55,15 +70,33 @@ Public Class ScheduleHandler
                         pList.Add(New SqlParameter("@fromAmountFiat", S.Amount))
                         pList.Add(New SqlParameter("@type", 5))
                         pList.Add(New SqlParameter("@scheduleID", S.ScheduleID))
-                        pList.Add(New SqlParameter("@confirmStatus", 1))
+                        pList.Add(New SqlParameter("@confirmStatus", 0))
                         pList.Add(New SqlParameter("@confirmDate", Now))
                         pList.Add(New SqlParameter("@createBy", DBNull.Value))
                         pList.Add(New SqlParameter("@clonePrivateInvoiceID", S.PrivateInvoiceID))
                         pList.Add(New SqlParameter("@clonePublicInvoiceID", S.PublicInvoiceID))
+                        pList.Add(New SqlParameter("@estimateFee", estimatedFee))
                         Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                         Dim txID As Integer = dt.Rows(0)("id")
 
-                        Await Task.Delay(30000).ConfigureAwait(False) 'make sure transactions will not have exact the same date if there are more than one schedule waiting to be executed
+                        If reserveAmount.Value > 0 Then
+                            Dim ress As List(Of GlobalStaffing.ReserveAmount) = Await ReservePoolMgr.GetReserve(CustomerID, reserveID, reserveAmount.ID, reserveAmount.Value, True, txID).ConfigureAwait(False)
+
+                            If ress Is Nothing Then
+                                Throw New Exception("Not enough reserve to cover full invoice balance")
+                            End If
+                            ReservePoolMgr.ResetPool(reserveID)
+                        End If
+
+                        pList.Clear()
+                        pList.Add(New SqlParameter("@id", -1))
+                        pList.Add(New SqlParameter("@confirmStatus", 1))
+                        pList.Add(New SqlParameter("@confirmDate", Now))
+                        pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                        dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+
+
+                        Await Task.Delay(5000).ConfigureAwait(False) 'make sure transactions will not have exact the same date if there are more than one schedule waiting to be executed
 
 
                         'Dim bal = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IncomingAddress, coin)

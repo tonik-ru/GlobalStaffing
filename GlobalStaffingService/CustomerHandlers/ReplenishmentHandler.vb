@@ -7,7 +7,6 @@ Imports GlobalStaffingService
 Public Class ReplenishmentHandler
     Inherits HandlerBase
 
-    Public Shared Property IntermediateReplenishment As New EthReplenishment
     Shared Property ethcoin As New CryptoCoin With {.CoinCode = "ETH", .Decimals = 18, .ContractAddress = ""}
 
     Protected Overrides Async Function RunAsync() As Task
@@ -18,7 +17,7 @@ Public Class ReplenishmentHandler
                     Dim ethamount As Decimal = 0
                     Dim replenishAmount As Decimal = GlobalStaffing.SessionBasket.ReplenishmentNeeded(ethcoin, 1, App.bankID)
                     If replenishAmount > 0 Then
-                        Await ReplenishGasIfNeeded(IntermediateReplenishment, App.bankID, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), "").ConfigureAwait(False)
+                        Await ReplenishGasIfNeeded(PendingTransactionHandler.IntermediateReplenishment, App.bankID, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), "").ConfigureAwait(False)
                     End If
                 Next
 
@@ -26,7 +25,14 @@ Public Class ReplenishmentHandler
                 Dim reader = New Configuration.AppSettingsReader()
                 Dim cID As Integer = reader.GetValue("IntermediateReplenishmentFromCustomer", GetType(Integer))
                 If CustomerID = cID Then
-                    Await CheckGasWallet.ConfigureAwait(False)
+                    Dim pID As Integer = reader.GetValue("IntermediateReplenishmentFromProfile", GetType(Integer))
+                    Await CheckGasWallet(PendingTransactionHandler.IntermediateReplenishment.FromAddress, pID).ConfigureAwait(False)
+                End If
+
+                cID = reader.GetValue("EthReplenishmentFromCustomer", GetType(Integer))
+                If CustomerID = cID Then
+                    Dim pID As Integer = reader.GetValue("EthReplenishmentFromProfile", GetType(Integer))
+                    Await CheckGasWallet(PendingTransactionHandler.EthReplenishment.FromAddress, pID).ConfigureAwait(False)
                 End If
             End If
 
@@ -37,7 +43,7 @@ Public Class ReplenishmentHandler
 
     Public Shared ReadOnly Property isIntermediateReplenishmentAvailable As Boolean
         Get
-            Return IntermediateReplenishment.AmountFiat > 0 AndAlso IntermediateReplenishment.LowLimit > 0 AndAlso Not String.IsNullOrEmpty(IntermediateReplenishment.FromAddress) AndAlso Not String.IsNullOrEmpty(IntermediateReplenishment.PrivateKey)
+            Return PendingTransactionHandler.isIntermediateReplenishmentAvailable
         End Get
     End Property
 
@@ -65,12 +71,11 @@ Public Class ReplenishmentHandler
         Return Nothing
     End Function
 
-    Private Async Function CheckGasWallet() As Task(Of Boolean)
+    Private Async Function CheckGasWallet(TargetAddress As String, SourceProfileID As Integer) As Task(Of Boolean)
 
         Dim reader = New Configuration.AppSettingsReader()
-        Dim pID As Integer = reader.GetValue("IntermediateReplenishmentFromProfile", GetType(Integer))
 
-        Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(IntermediateReplenishment.FromAddress, ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, ethcoin.Decimals))
+        Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(TargetAddress, ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, ethcoin.Decimals))
         Dim fiatAmount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(ethcoin.CoinCode, FiatCode, ethBalance).ConfigureAwait(False)
 
         If fiatAmount < 20 Then
@@ -78,7 +83,7 @@ Public Class ReplenishmentHandler
             ethBalance = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, fiatAmount)
 
             Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
-            Dim Profile = dsProfiles.Tables(0).Select("id = " & pID).Select(Function(x) New GlobalStaffing.DestinationProfile(x)).First
+            Dim Profile = dsProfiles.Tables(0).Select("id = " & SourceProfileID).Select(Function(x) New GlobalStaffing.DestinationProfile(x)).First
 
             Dim CN As New SqlConnection(Configuration.ConfigurationManager.ConnectionStrings("db").ConnectionString)
 

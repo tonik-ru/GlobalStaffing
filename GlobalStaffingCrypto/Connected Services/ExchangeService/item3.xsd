@@ -855,4 +855,12 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="BitPayInvoiceInfo" nillable="true" type="tns:BitPayInvoiceInfo" />
+  <xs:simpleType name="ServiceState">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Started" />
+      <xs:enumeration value="Paused" />
+      <xs:enumeration value="Terminated" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="ServiceState" nillable="true" type="tns:ServiceState" />
 </xs:schema>

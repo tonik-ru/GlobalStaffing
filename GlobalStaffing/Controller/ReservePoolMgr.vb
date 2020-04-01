@@ -206,7 +206,9 @@ Public Class ReservePoolMgr
     End Enum
     Public Shared ReadOnly Property ReserveType(ProfileType As eDestinationProfileType, TransactionType As eTransactionType, ToAddress As String, FromCoinCode As String, ToCoinCode As String, Anonymous As Boolean, WithdrawExchangeID As Integer) As eReserveType
         Get
-            Dim isSkipReserve As Boolean = (ToAddress.StartsWith("card:") OrElse ToAddress.StartsWith("DebitCard:")) AndAlso String.Compare(FromCoinCode, ToCoinCode, True) = 0 AndAlso Not Anonymous
+            Dim isSkipReserve As Boolean = (ProfileType = eDestinationProfileType.Wallet OrElse ToAddress.StartsWith("card:") OrElse ToAddress.StartsWith("DebitCard:")) _
+                                            AndAlso String.Compare(FromCoinCode, ToCoinCode, True) = 0 _
+                                            AndAlso Not Anonymous
             If isSkipReserve Then
                 Return eReserveType.NoReserve
             ElseIf Anonymous OrElse TransactionType = eTransactionType.Transfer OrElse WithdrawExchangeID > 0 OrElse ToCoinCode.ToLower = "btc" Then

@@ -66,7 +66,7 @@ Public Class NewCustomer
                 params.Add(New SqlParameter("@refundWallet", refundWallet.address))
                 params.Add(New SqlParameter("@refundWalletPrivateKeyID", refundWalletKey.EncodedKey))
                 params.Add(New SqlParameter("@exchangeApiKey", txtExchangeAPIKey.Text))
-                params.Add(New SqlParameter("@exchangeProxy", txtExchangeProxy.Text))
+                'params.Add(New SqlParameter("@exchangeProxy", txtExchangeProxy.Text))
                 params.Add(New SqlParameter("@exchangeSecretKeyID", exchangeSecretKeyID))
                 params.Add(New SqlParameter("@updateBy", userID))
 

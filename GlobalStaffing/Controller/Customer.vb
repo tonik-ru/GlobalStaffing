@@ -215,11 +215,11 @@ Public Class Customer
             Case eFee.Anonymous
                 Select Case feeAnonymousType
                     Case Customer.eFeeType.CostBased
-                        x = Math.Floor(FeeAmount * feeAnonymous / 100)
+                        x = Math.Ceiling(FeeAmount * feeAnonymous / 100)
                     Case Customer.eFeeType.Flat
                         x = feeAnonymous
                     Case Customer.eFeeType.GlossBased
-                        x = Math.Floor(Gloss * feeAnonymous) / 100 - FeeAmount
+                        x = Math.Ceiling(Gloss * feeAnonymous) / 100 - FeeAmount
                     Case eFeeType.Free
                         x = -FeeAmount
                 End Select
@@ -228,11 +228,11 @@ Public Class Customer
             Case eFee.Exchange
                 Select Case feeExchangeType
                     Case Customer.eFeeType.CostBased
-                        x = Math.Floor(FeeAmount * feeExchange / 100)
+                        x = Math.Ceiling(FeeAmount * feeExchange / 100)
                     Case Customer.eFeeType.Flat
                         x = feeExchange
                     Case Customer.eFeeType.GlossBased
-                        x = Math.Floor(Gloss * feeExchange) / 100 - FeeAmount
+                        x = Math.Ceiling(Gloss * feeExchange) / 100 - FeeAmount
                     Case eFeeType.Free
                         x = -FeeAmount
                 End Select
@@ -241,11 +241,11 @@ Public Class Customer
             Case eFee.Wallet
                 Select Case feeWalletType
                     Case Customer.eFeeType.CostBased
-                        x = Math.Floor(FeeAmount * feeWallet / 100)
+                        x = Math.Ceiling(FeeAmount * feeWallet / 100)
                     Case Customer.eFeeType.Flat
                         x = feeWallet
                     Case Customer.eFeeType.GlossBased
-                        x = Math.Floor(Gloss * feeWallet) / 100 - FeeAmount
+                        x = Math.Ceiling(Gloss * feeWallet) / 100 - FeeAmount
                     Case eFeeType.Free
                         x = -FeeAmount
                 End Select
@@ -254,16 +254,16 @@ Public Class Customer
             Case eFee.Card
                 Select Case feeCardType
                     Case Customer.eFeeType.CostBased
-                        x = Math.Floor(FeeAmount * feeCard / 100)
+                        x = Math.Ceiling(FeeAmount * feeCard / 100)
                     Case Customer.eFeeType.Flat
                         x = feeCard
                     Case Customer.eFeeType.GlossBased
-                        x = Math.Floor(Gloss * feeCard) / 100 - FeeAmount
+                        x = Math.Ceiling(Gloss * feeCard) / 100 - FeeAmount
                     Case eFeeType.Free
                         x = -FeeAmount
                 End Select
         End Select
 
-        Return Math.Floor((FeeAmount + x) * 100) / 100
+        Return Math.Ceiling((FeeAmount + x) * 100) / 100
     End Function
 End Class
