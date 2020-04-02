@@ -155,6 +155,10 @@ Public Class SiteMaster
                 End If
                 hamAdditional &= "<a href='/?logoff=1' class='logoff'>Logoff</a>"
                 hamAddMenus.Controls.Add(New LiteralControl(hamAdditional.ToString))
+
+                If SessionBasket.CurrentVisitor?.ActiveCustomer.ActiveStatus <> Customer.eActiveStatus.Active Then
+                    ShowError("Account is in " & SessionBasket.CurrentVisitor?.ActiveCustomer.ActiveStatus.ToString & " state")
+                End If
             Else
                 WelcomeText = "<a Class='hdr_userName login' style='padding-top:10px;' href='/Login'>Login</a>"
                 divAvailableFunds.Visible = False

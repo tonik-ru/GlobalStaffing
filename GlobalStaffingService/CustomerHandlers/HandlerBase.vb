@@ -86,8 +86,10 @@ Public MustInherit Class HandlerBase
             Dim instance As HandlerBase = Activator.CreateInstance(T)
             instance.Init(R)
 
-            'Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(instance.CN, "spGetCustomerCoinCode", New SqlParameter() {}).ConfigureAwait(False)
-            instance.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False) ' dt.Select.Select(Function(Row) New GlobalStaffingCrypto.CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
+            If instance.Customer.ActiveStatus = Customer.eActiveStatus.Active Then
+                'Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(instance.CN, "spGetCustomerCoinCode", New SqlParameter() {}).ConfigureAwait(False)
+                instance.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False) ' dt.Select.Select(Function(Row) New GlobalStaffingCrypto.CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
+            End If
 
             Await instance.RunAsync().ConfigureAwait(False)
         Catch ex As Exception

@@ -1,4 +1,5 @@
-﻿Imports GlobalStaffingCrypto
+﻿Imports System.Data.SqlClient
+Imports GlobalStaffingCrypto
 
 Public Class Exchanges
     Inherits PageBase
@@ -61,7 +62,7 @@ Public Class Exchanges
                         Dim reqItem As New ExchangeService.WithdrawFundsItem
 
                         If dict.ContainsKey(apiKey) = False Then
-                            reqItem = New ExchangeService.WithdrawFundsItem With {.apiKey = apiKey, .ToAddress = hWithdrawWallet.Value}
+                            reqItem = New ExchangeService.WithdrawFundsItem With {.ApiKey = apiKey, .ToAddress = hWithdrawWallet.Value}
                             dict.Add(apiKey, reqItem)
                         Else
                             reqItem = dict(apiKey)
@@ -71,7 +72,7 @@ Public Class Exchanges
                         If reqItem.Assets IsNot Nothing Then
                             list.AddRange(reqItem.Assets)
                         End If
-                        list.Add(New ExchangeService.WithdrawFundsAsset With {.asset = asset, .Amount = coins})
+                        list.Add(New ExchangeService.WithdrawFundsAsset With {.Asset = asset, .Amount = coins})
 
                         reqItem.Assets = list.ToArray
                     Next
@@ -119,9 +120,13 @@ Public Class Exchanges
         If state = ExchangeService.ServiceState.Started Then
             client.SetServiceState(ExchangeService.ServiceState.Paused)
             lblStatus.Text = "<span style='color:red'>" & ExchangeService.ServiceState.Paused.ToString & "</span>"
+
+            SessionBasket.SystemState = Customer.eActiveStatus.Locked
         Else
             client.SetServiceState(ExchangeService.ServiceState.Started)
             lblStatus.Text = "<span style='color:green'>" & ExchangeService.ServiceState.Started.ToString & "</span>"
+
+            SessionBasket.SystemState = Customer.eActiveStatus.Active
         End If
 
     End Sub

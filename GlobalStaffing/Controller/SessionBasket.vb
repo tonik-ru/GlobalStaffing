@@ -2477,31 +2477,56 @@ Public Class SessionBasket
         End Select
     End Function
 
-    Public Shared Function IsAuthenticated(Request As HttpRequest, Response As HttpResponse) As Boolean
-        If SessionBasket.CurrentVisitor.User.SecurityType = "none" Then
-            Return True
-        End If
 
-        Dim lastHash As DataItem = SessionBasket.LastAuthontication
-        Dim errors As New List(Of DataItem)
-        If lastHash Is Nothing OrElse lastHash.ID <> Request.Params("token") Then
-            errors.Add(New DataItem With {.ID = "critical", .Value = "Validation required"})
-        ElseIf lastHash IsNot Nothing AndAlso CDate(lastHash.Value).AddSeconds(30) < Now Then
-            errors.Add(New DataItem With {.ID = "critical", .Value = "Validation expired"})
-        End If
+    Public Shared Property SystemState() As Customer.eActiveStatus
+        Get
+            Dim key As String = "SystemState"
 
-        If errors.Count = 0 Then
-            Return True
-        Else
-            Response.Clear()
-            Dim js As New System.Web.Script.Serialization.JavaScriptSerializer()
-            js.RecursionLimit = 500
-            Response.Write(js.Serialize(errors))
-            Response.StatusCode = 300
-            Response.End()
+            Dim output As Customer.eActiveStatus
 
-            Return False
-        End If
-    End Function
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            output = CType(cache.Retrieve(key, False), Customer.eActiveStatus)
 
+            If output = Customer.eActiveStatus.None Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim params As New List(Of SqlParameter)
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            Dim DT = DB.ExecuteDT(CN, "spGetConfig", params.ToArray)
+                            output = Val(DT.Rows(0)("systemState").ToString)
+                        End Using
+
+                        cache.Insert(key, output, New CreatePolicy(1400, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    output = CType(PollForCachedObj(key), Customer.eActiveStatus)
+                Catch ex As Exception
+                    Throw New Exception("Error getting SystemState", ex)
+                End Try
+            End If
+
+            Return output
+
+        End Get
+        Set(value As Customer.eActiveStatus)
+            Dim key As String = "SystemState"
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            cache.Insert(key, value, New CreatePolicy(1400, True), True, False)
+
+            Dim params As New List(Of SqlParameter)
+            Dim CN As SqlConnection = SessionBasket.CN
+            Using CN
+                params.Add(New SqlParameter("@systemState", value))
+                Dim DT = DB.ExecuteDT(CN, "spSaveConfig", params.ToArray)
+            End Using
+        End Set
+    End Property
 End Class

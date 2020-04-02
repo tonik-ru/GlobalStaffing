@@ -89,7 +89,8 @@ Public Class ScheduleHandler
                         End If
 
                         pList.Clear()
-                        pList.Add(New SqlParameter("@id", -1))
+                        pList.Add(New SqlParameter("@id", txID))
+                        pList.Add(New SqlParameter("@customerID", CustomerID))
                         pList.Add(New SqlParameter("@confirmStatus", 1))
                         pList.Add(New SqlParameter("@confirmDate", Now))
                         pList.Add(New SqlParameter("@createBy", DBNull.Value))

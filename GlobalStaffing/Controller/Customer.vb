@@ -2,6 +2,7 @@
 Public Class Customer
     Public Property ID As Integer
     Public Property Name As String
+    Public Property ActiveStatus As eActiveStatus
     Public Property ServiceWallet As String
     Public Property ServiceFee As Decimal
     Public Property TaxFee As Decimal
@@ -65,6 +66,7 @@ Public Class Customer
         With Me
             .ID = R.Item("id")
             .Name = R.Item("name").ToString
+            .ActiveStatus = Val(R.Item("ActiveStatus"))
             .TempWallet = R.Item("tempWallet").ToString
             .TempWalletPrivateKeyID = R.Item("tempWalletPrivateKeyID").ToString
             .RefundWallet = R.Item("refundWallet").ToString
@@ -207,6 +209,13 @@ Public Class Customer
         Exchange = 2
         Anonymous = 3
         Card = 4
+    End Enum
+
+    Public Enum eActiveStatus As Integer
+        None = 0
+        Active = 1
+        Locked = 2
+        ViewOnly = 3
     End Enum
 
     Public Function TotalFee(Fee As eFee, FeeAmount As Decimal, Gloss As Decimal) As Decimal

@@ -12,6 +12,12 @@ Public Class SiteController
                 Throw New Exception("Session Expired")
             End If
 
+            Dim statusResponse As HttpResponseMessage = Nothing
+            If siteCommon.CustomerStatusCheck(Request, False, statusResponse) = False Then
+                Return statusResponse
+            End If
+
+
             Return func()
 
         Catch ex As Exception

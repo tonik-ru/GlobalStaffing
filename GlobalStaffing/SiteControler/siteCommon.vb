@@ -99,6 +99,11 @@ Public Class siteCommon
     End Function
 
     Public Shared Function IsAuthenticated(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim statusResponse As HttpResponseMessage = Nothing
+        If siteCommon.CustomerStatusCheck(Request, True, statusResponse) = False Then
+            Return statusResponse
+        End If
+
         If SessionBasket.CurrentVisitor.User.SecurityType = "none" Then
             Return Nothing
         End If
@@ -167,5 +172,38 @@ Public Class siteCommon
         End If
     End Function
 
+    Public Shared Function CustomerStatusCheck(Request As HttpRequestMessage, Sensative As Boolean, ByRef OutputResponse As HttpResponseMessage) As Boolean
+
+        If SessionBasket.SystemState <> Customer.eActiveStatus.Active AndAlso SessionBasket.CurrentVisitor.User.SuperUser = False Then
+            Dim errors As New List(Of DataItem)
+            errors.Add(New DataItem With {.ID = "critical", .Value = "System is paused"})
+
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+
+            OutputResponse = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            OutputResponse.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+            Return False
+
+        ElseIf SessionBasket.CurrentVisitor.ActiveCustomer.ActiveStatus = Customer.eActiveStatus.Active _
+            OrElse (Sensative = False AndAlso SessionBasket.CurrentVisitor.User.SuperUser) Then
+
+            OutputResponse = Request.CreateResponse(Net.HttpStatusCode.OK)
+            Return True
+
+        Else
+            Dim errors As New List(Of DataItem)
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Account is in " & SessionBasket.CurrentVisitor.ActiveCustomer.ActiveStatus.ToString & " state"})
+
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+
+            OutputResponse = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            OutputResponse.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+            Return False
+
+        End If
+
+    End Function
 
 End Class

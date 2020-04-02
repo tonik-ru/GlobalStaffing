@@ -326,6 +326,14 @@ Public Class Settings
             butPin.Value = "Create PIN"
         End If
         PopulateQBO()
+
+        For Each item As ListItem In cboStatus.Items
+            If item.Value = C.ActiveStatus Then
+                cboStatus.SelectedValue = item.Value
+                Exit For
+            End If
+        Next
+        cboStatusColor()
     End Sub
 
     Private Sub SaveCustomer()
@@ -472,5 +480,31 @@ Public Class Settings
 
         SessionBasket.Visitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor
+    End Sub
+
+    Private Sub cboStatus_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboStatus.SelectedIndexChanged
+        Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+        C.ActiveStatus = cboStatus.SelectedValue
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", C.ID))
+        params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
+        params.Add(New SqlParameter("@activeStatus", C.ActiveStatus))
+
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+        C.TimeStamp = DT.Rows(0).Item("timeStamp")
+
+        CType(Page.Master, SiteMaster).ShowInfo("Save Successful")
+        SessionBasket.Visitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+        cboStatusColor()
+    End Sub
+    Private Sub cboStatusColor()
+        Select Case SessionBasket.CurrentVisitor?.ActiveCustomer.ActiveStatus
+            Case Customer.eActiveStatus.Active
+                cboStatus.Attributes("style") = ""
+            Case Else
+                cboStatus.Attributes("style") = "background-color: orangered; color: white;"
+        End Select
     End Sub
 End Class

@@ -230,6 +230,14 @@
                             <div class="form_regular fl cl w48 mw100 mcb borderRadius shadow-normal">
                                 <h4 class="mb-5">Customer Settings</h4>
                                 <div class="form-group">
+                                    <label for="txtTempWallet">Status:</label>
+                                    <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control" AutoPostBack="True">
+                                        <asp:ListItem Value="1" Text="Active"></asp:ListItem>
+                                        <asp:ListItem Value="2" Text="Locked"></asp:ListItem>
+                                        <asp:ListItem Value="3" Text="View Only"></asp:ListItem>
+                                    </asp:DropDownList>
+                                </div>
+                                <div class="form-group">
                                     <label for="txtTempWallet">Temporary Wallet:</label>
                                     <asp:TextBox ID="txtTempWallet" runat="server" CssClass="form-control"></asp:TextBox>
                                 </div>
