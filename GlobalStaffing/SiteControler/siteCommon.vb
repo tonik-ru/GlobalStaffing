@@ -173,37 +173,28 @@ Public Class siteCommon
     End Function
 
     Public Shared Function CustomerStatusCheck(Request As HttpRequestMessage, Sensative As Boolean, ByRef OutputResponse As HttpResponseMessage) As Boolean
+        Dim err As String = ""
 
         If SessionBasket.SystemState <> Customer.eActiveStatus.Active AndAlso SessionBasket.CurrentVisitor.User.SuperUser = False Then
-            Dim errors As New List(Of DataItem)
-            errors.Add(New DataItem With {.ID = "critical", .Value = "System is paused"})
-
-            Dim js As New Script.Serialization.JavaScriptSerializer()
-            js.RecursionLimit = 500
-
-            OutputResponse = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-            OutputResponse.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
-            Return False
-
+            err = "System is paused"
         ElseIf SessionBasket.CurrentVisitor.ActiveCustomer.ActiveStatus = Customer.eActiveStatus.Active _
             OrElse (Sensative = False AndAlso SessionBasket.CurrentVisitor.User.SuperUser) Then
 
             OutputResponse = Request.CreateResponse(Net.HttpStatusCode.OK)
             Return True
-
         Else
-            Dim errors As New List(Of DataItem)
-            errors.Add(New DataItem With {.ID = "critical", .Value = "Account is in " & SessionBasket.CurrentVisitor.ActiveCustomer.ActiveStatus.ToString & " state"})
-
-            Dim js As New Script.Serialization.JavaScriptSerializer()
-            js.RecursionLimit = 500
-
-            OutputResponse = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
-            OutputResponse.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
-            Return False
-
+            err = "Account is in " & SessionBasket.CurrentVisitor.ActiveCustomer.ActiveStatus.ToString & " state"
         End If
 
+        Dim errors As New List(Of DataItem)
+        errors.Add(New DataItem With {.ID = "critical", .Value = err})
+
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        js.RecursionLimit = 500
+
+        OutputResponse = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+        OutputResponse.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+        Return False
     End Function
 
 End Class

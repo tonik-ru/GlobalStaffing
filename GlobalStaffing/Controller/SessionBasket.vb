@@ -2361,10 +2361,16 @@ Public Class SessionBasket
 
         If need <= Customer.feeReplenishAmount Then
             output.Add("result", "success")
-        ElseIf need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.ID, Customer.EntryWallet.Address, Customer.EntryWallet.CoinCode).value Then
+            output.Add("message", "")
+        ElseIf need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.ID, Customer.EntryWallet.Address, Customer.EntryWallet.CoinCode).Value Then
             output.Add("result", "fail")
+            output.Add("message", "Not Enough Funds")
+        ElseIf need > 0 AndAlso Customer.feeReplenishAmount <= 0 Then
+            output.Add("result", "fail")
+            output.Add("message", "Not Enough Funds in Fee Account. Auto-Replenishment is OFF")
         Else
             output.Add("result", "confirm")
+            output.Add("message", "")
         End If
         output.Add("needed", need)
 

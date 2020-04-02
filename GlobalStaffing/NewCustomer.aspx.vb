@@ -71,6 +71,24 @@ Public Class NewCustomer
                 params.Add(New SqlParameter("@exchangeSecretKeyID", exchangeSecretKeyID))
                 params.Add(New SqlParameter("@updateBy", userID))
 
+                params.Add(New SqlParameter("@feeReplenishMin", 0))
+                params.Add(New SqlParameter("@feeReplenishAmount", 0))
+                params.Add(New SqlParameter("@feeExchange", 100))
+                params.Add(New SqlParameter("@feeExchangeMin", 3))
+                params.Add(New SqlParameter("@feeExchangeMax", 0))
+                params.Add(New SqlParameter("@feeExchangeType", 2))
+                params.Add(New SqlParameter("@feeWallet", 0.5))
+                params.Add(New SqlParameter("@feeWalletMax", 0))
+                params.Add(New SqlParameter("@feeWalletMin", 0))
+                params.Add(New SqlParameter("@feeWalletType", 4))
+                params.Add(New SqlParameter("@feeAnonymous", 100))
+                params.Add(New SqlParameter("@feeAnonymousMin", 3))
+                params.Add(New SqlParameter("@feeAnonymousMax", 0))
+                params.Add(New SqlParameter("@feeAnonymousType", 2))
+                params.Add(New SqlParameter("@feeCard", 4))
+                params.Add(New SqlParameter("@feeCardType", 0.5))
+
+
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
                 customerID = DT.Rows(0).Item("id")
 
@@ -153,7 +171,7 @@ Public Class NewCustomer
     Private Sub PopulateDefaults()
         txtName.Text = ""
         txtServiceFee.Text = 0
-        txtExchangeFee.Text = 1.5
+        txtExchangeFee.Text = 0
         txtTaxFee.Text = 0
         txtServiceWallet.Text = ""
         txtExchangeAPIKey.Text = ""

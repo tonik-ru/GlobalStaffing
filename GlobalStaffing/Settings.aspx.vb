@@ -61,7 +61,7 @@ Public Class Settings
                             hRedirect.Value = URL
 
                             params.Add(New SqlParameter("@accountingCompanyPublic", txtCompanyPublic.Text.Replace(" ", "")))
-                            params.Add(New SqlParameter("@accountingProxyPublic", cboProxyPublic.SelectedValue))
+                            params.Add(New SqlParameter("@accountingProxyPublicID", cboProxyPublic.SelectedValue))
 
                             params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
                             Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
@@ -416,8 +416,8 @@ Public Class Settings
         params.Add(New SqlParameter("@signerEmail", txtSignerEmail.Text.Trim))
         params.Add(New SqlParameter("@accountingCompanyPublic", txtCompanyPublic.Text.Replace(" ", "")))
         params.Add(New SqlParameter("@accountingCompanyPrivate", txtCompanyPrivate.Text.Replace(" ", "")))
-        params.Add(New SqlParameter("@accountingProxyPrivate", cboProxyPrivate.SelectedValue))
-        params.Add(New SqlParameter("@accountingProxyPublic", cboProxyPublic.SelectedValue))
+        params.Add(New SqlParameter("@accountingProxyPrivateID", cboProxyPrivate.SelectedValue))
+        params.Add(New SqlParameter("@accountingProxyPublicID", cboProxyPublic.SelectedValue))
         params.Add(New SqlParameter("@emailSecurityCode", txtEmailSecretCode.Text.Trim))
         params.Add(New SqlParameter("@emailAddress", txtEmail.Text.Trim))
         params.Add(New SqlParameter("@phoneMobile", txtMobile.Text.Trim))
