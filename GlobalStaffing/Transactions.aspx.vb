@@ -120,7 +120,7 @@ Public Class Transactions
                 For Each R As DataRow In DT.Rows
                     output.AppendLine(
                         CSVReady(SessionBasket.Profiles.Select("id=" & R("destinationProfileID").ToString)(0)("name")) & "," &
-                        CSVReady(SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type").ToString).Value) & "," &
+                        CSVReady(CType(R("type"), eTransactionType).ToString) & "," &
                         CSVReady(R("nextTransaction")) & "," &
                         CSVReady(R("amount")) & "," &
                         CSVReady(R("coinCode").ToString) & "," &
@@ -159,7 +159,7 @@ Public Class Transactions
                     End If
                     output.AppendLine(
                                 CSVReady(R("createDate").ToString) & "," &
-                                CSVReady(SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value) & "," &
+                                CSVReady(CType(R("type"), eTransactionType).ToString) & "," &
                                 CSVReady(R("invoice").ToString) & "," &
                                 CSVReady(R("PO").ToString) & "," &
                                 CSVReady(R("name").ToString) & "," &

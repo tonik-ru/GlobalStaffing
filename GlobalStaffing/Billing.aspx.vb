@@ -58,7 +58,7 @@
                         If count > 40 Then
                             Exit For
                         End If
-                        Dim type As String = SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value
+                        Dim type As String = CType(R("type"), eTransactionType).ToString
                         Dim amount As String
                         Dim name As String
                         Dim transactionAmount As String
@@ -175,7 +175,7 @@
         output.AppendLine("Date,Type,Recipient,Transaction Amount,Fee")
 
         For Each R As DataRow In DT.Rows
-            Dim type As String = SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value
+            Dim type As String = CType(R("type"), eTransactionType).ToString
             Dim amount As String
             Dim name As String
             Dim transactionAmount As String

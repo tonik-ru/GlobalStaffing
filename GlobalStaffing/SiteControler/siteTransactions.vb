@@ -283,15 +283,16 @@ Public Class siteTransactions
                             End Select
                         End If
 
-                        Dim type As String = SessionBasket.TransactionTypes.FirstOrDefault(Function(x) x.Key = R("Type")).Value
-                        If R("Type") <> 9 AndAlso R("toWallet").ToString <> "" AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False Then
-                            type &= "<br/>( " & Right(R("toWallet"), 4) & " )"
+                        Dim type As eTransactionType = R("type")
+                        Dim typeName As String = type.ToString
+                        If type <> eTransactionType.Transfer AndAlso R("toWallet").ToString <> "" AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False Then
+                            typeName &= "<br/>( " & Right(R("toWallet"), 4) & " )"
                         End If
 
                         Dim HasPublicInvoice As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice
                         html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
                         "                <td>" & CDate(R("createDate")).ToShortDateString & "<br/>" & CDate(R("createDate")).ToShortTimeString & "</td>" &
-                        "                <td Class=""text-center d-none d-lg-table-cell"">" & type & "</td>" &
+                        "                <td Class=""text-center d-none d-lg-table-cell"">" & typeName & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & R("invoice").ToString & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & R("PO").ToString & "</td>" &
                         "                <td Class=""text-center d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
@@ -325,7 +326,7 @@ Public Class siteTransactions
                         "           </tr>")
 
                         totalTransactions += 1
-                        If R("Type") = 1 Then
+                        If type = eTransactionType.Incoming Then
                             totalMoney += If(R.IsNull("toAmountFiat"), 0D, R("toAmountFiat"))
                         Else
                             totalMoney2 += If(R.IsNull("toAmountFiat"), 0D, R("toAmountFiat"))
