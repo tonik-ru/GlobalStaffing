@@ -1346,7 +1346,7 @@ function gsContextMenu(x, e) {
             $("#gs_mob_close").remove();
             jQuery.event.trigger('gsContextMenuClose');
             if ($(".OverlayBoxWrapper").length == 0) {
-                $("body").removeClass("hideScrollBar");
+                $("body").removeClass("hideScrollBar contextOpen");
             }
             $("body").unbind("click.toggleActiveFunction");
         } else {
@@ -1373,7 +1373,7 @@ function gsContextMenu(x, e) {
                 }, 0);
             } else {
                 if (isMobile && window.screen.width < 768) {
-                    $("body").addClass("hideScrollBar");
+                    $("body").addClass("hideScrollBar contextOpen");
                     let ct = context.position().top - 40;
                     context.before("<div id='gs_mob_close' style='top:" + ct+"px;'></div>");
                 } else {
@@ -1416,7 +1416,7 @@ function gsContextMenu(x, e) {
                     $("body").unbind("click.toggleActiveFunction");
                     jQuery.event.trigger('gsContextMenuClose');
                     if ($(".OverlayBoxWrapper").length == 0) {
-                        $("body").removeClass("hideScrollBar");
+                        $("body").removeClass("hideScrollBar contextOpen");
                     }
                 }
                 if (runUpdate) {
@@ -1461,7 +1461,7 @@ function gsContextMenuClose() {
     $("#gs_mob_close").remove();
     jQuery.event.trigger('gsContextMenuClose');
     if ($(".OverlayBoxWrapper").length == 0) {
-        $("body").removeClass("hideScrollBar");
+        $("body").removeClass("hideScrollBar contextOpen");
     }
     $("body").unbind("click.toggleActiveFunction");
     $(window).unbind("orientationchange.context");

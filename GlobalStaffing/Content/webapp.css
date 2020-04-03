@@ -183,7 +183,7 @@ svg.svg-40 { width:40px; height:40px;}
 .disabled { user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; touch-action: none; pointer-events: none; filter: grayscale(1); opacity: 0.6; }
 
 /* BTN BOOTSTRAP ALTER*/
-.btn { user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
+.btn { user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; white-space:nowrap;}
 .btn-xs, .btn-group-xs > .btn { padding: 0.15rem 0.4rem; font-size: 0.8rem; line-height: 1.4; }
 .btn-xxs, .btn-group-xxs > .btn { padding: 4px 9px; font-size: 0.8rem; line-height: 1.4; }
 .btn-xxxs, .btn-group-xxxs > .btn { padding: 3px 10px; font-size: 12px; line-height: 15px; }
@@ -210,7 +210,7 @@ svg.svg-40 { width:40px; height:40px;}
 
 .btn-default {background:#f1f1f1; color:#212529;}
 .btn-default:hover {background:#e2e2e2;}
-.btn svg {width:15px; height:15px; position:relative;}
+.btn svg {width:15px; height:15px; position:relative; vertical-align:middle;}
 .btn-xxs svg { width: 10px; height: 10px; top: -1px; }
 .btn-xxxs svg { width:10px; height:10px; top:-1px;}
 
@@ -363,7 +363,8 @@ body.altStyle form { min-height:100vh; height:100vh;}
 .gs_cmw.right {right:auto; left:40px;}
 .gs_cmw.top {top:auto; bottom:40px;}
 .gs_cm_item { display: block; width: 100%; padding: 10px 15px; font-size: 14px; line-height: 14px; color: #13171E !important; text-decoration: none !important; background: white; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
-.gs_cm_item.active { color: #214ee2 !important; font-weight:600; }
+.gs_cm_item > a { color: #13171E !important; text-decoration: none !important; }
+.gs_cm_item.active { color: #214ee2 !important; font-weight: 600; }
 .gs_cm_item.text-danger { color: #dc3545 !important; }
 .gs_cm_item.disabled { opacity: 0.3; pointer-events: none; touch-action: none; }
 .gs_cm_item:hover { font-weight: 600; }
@@ -774,13 +775,14 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 
 .gcBoxOptions { display: block; position: absolute; top: 5px; right: 5px; text-align: right; opacity:0; transition:opacity 0.2s ease;  z-index:10;}
 .divCards.tabular .gcBoxOptions { top:calc(50% - 16px);}
-.divCards .gcBox:hover .gcBoxOptions { opacity: 1; }
 .gcBoxOptions a { display: inline-block; padding: 4px 5px; width:32px; height:32px; border: 1px solid transparent; border-radius: 5px; transition: all 0.2s ease; }
 .gcBoxOptions a:hover { border-color: #214ee2; }
 .gcBoxOptions a:hover svg { fill: #214ee2;}
 .gcBoxOptions a svg { display: block; width: 20px; height: 20px; fill: #75818c; position:relative; top:2px;}
 .gcBoxOptions a:nth-child(2) svg {left:2px; }
 .gcBoxOptions a:nth-child(3) svg { height: 18px; position: relative;}
+
+.divCards .gcBox .gsContextMenu { display:none !important;}
 
 .payee_box_info { padding: 20px; width: 100%; background: white; margin-bottom: 10px; }
 .payee_title { font-size: 12px; line-height: 12px; color: #A4AAB4; display: block; margin-bottom: 10px; }
@@ -970,7 +972,7 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 /* recipients */
 .recSearchWrp { padding: 0 20px 20px 20px; position: relative; }
 .recSearchWrp.partofTblStyl { background: #fbfbfb; padding: 20px 20px; border-bottom: 1px solid #e6e6e6; border-top: 1px solid #e6e6e6; }
-.recSearchWrp > span { position: absolute; top: 11px; left: 32px; width: 16px; height: 16px; display: block; }
+.recSearchWrp > span { position: absolute; top: calc(50% - 7px); left: 32px; width: 16px; height: 16px; display: block; }
 .recSearchWrp.partofTblStyl > span {top:31px;}
 .recSearchWrp > span svg { width: 16px; height: 16px; fill: #b9b9b9; position: relative; margin-top: -10px; }
 .recSearchWrp > input { padding-left: 35px; }
@@ -1686,7 +1688,9 @@ body .growl-notification__image { min-width: 28px;}
     .mpr { position:relative;}
     .mpf { position:fixed;}
 
-    .OverlayBoxWrapper {transform:scale(0.8);}
+    .form-control { height: 42px; padding: 0.5rem 0.75rem ;}
+
+    .OverlayBoxWrapper { transform: scale(0.8); }
     .OverlayBoxWrapper.iZoom { padding: 0 !important; }
     .OverlayBoxWrapper.popupSearchModule { padding: 0; }
     .OverlayBoxWrapper .OverlayBoxClose { top: 10px !important; right: 10px !important; border-radius: 50%; }
@@ -1765,7 +1769,7 @@ body .growl-notification__image { min-width: 28px;}
     .wallets_twrp .h5 { font-size: 23px; }
     .walletBox { margin-bottom:20px;}
     .dashAcc:last-of-type .walletBox {margin-bottom:0;}
-    .wallets_topbar { margin-top: -20px; margin-bottom: 30px; }
+    .wallets_topbar { margin-bottom: 30px; }
     .walTopTool { background: white; padding: 10px; border-radius: 5px; box-shadow: 0 7px 24px -12px rgba(40, 77, 165, 0.3); }
     .btn.walletsAddBtn { text-align: center; width: 27px; height: 27px; border-radius: 50%; padding-top: 5px; margin: -2px 0 0 7px; position: relative; }
     .w_totalAccBln span:first-of-type { font-size: 21px; line-height: 26px;}
@@ -1782,8 +1786,23 @@ body .growl-notification__image { min-width: 28px;}
     .walletBox.moneymarket .w_c_br .w_cline:nth-child(3) { display:none;}
     .dashShowAddrbtn { bottom:20px;}
     /* EDIT MODULE GENERAL OVERLAYBOX POPUP - REUSING */
+
+    /* content pages */
+    .content_title h2 { font-size: 23px; line-height: 1.2; width:100%; display:block; text-align:center;}
+    .content_title.m2 { margin-bottom:35px;}
+
+    /* pay bill */
+    .container.page_main { margin-top: 25px; }
+    .gcBoxOptions { display: none !important; }
+    .mod_toolbar.tb_payBill > .toolbar_item { width: 100%; }
+    .mod_toolbar.tb_payBill > .btn { padding-left: 15px; padding-right: 15px; margin-left: 15px; }
+    .divCards.tabular .gcContent { padding-left:36px;}
+    .divCards.tabular .gcBox .gcname { width: 55%; }
+    .divCards.tabular .gcBox .payee-desc { width:45%;}
+    .divCards.tabular .gcBox .gcamount { display: none !important; }
+
     .editModuleFooter { margin-top: 20px; }
-    footer { margin-top:20px; color:black; font-size:12px;}
+    footer { margin-top: 20px; color: black; font-size: 12px; }
     .foot-termLinks a { color: #b0b4b9; }
 }
 /* ==========================================================================
@@ -1919,6 +1938,13 @@ body .growl-notification__image { min-width: 28px;}
     .grid_extra_actions { display: block; float: left; clear: both; margin-top: 10px; }
     .grid_extra_actions > a { display: inline-block; font-size: 14px; line-height: 14px; font-weight: 600; padding: 5px 10px; border: 2px solid black; border-radius: 5px; color: black; text-decoration: none; }
     .grid_extra_actions > a:hover { background: black; color: white; }
+
+    /* pay  bill*/
+    .divCards .gcContent { width: calc(89% - 25px); }
+    .divCards .gcBox .gsContextMenu { display: block !important; position: absolute; z-index: 10; top: 5px; right: 5px; background: white; }
+    body.contextOpen .divCards .gcBox .gsContextMenu { z-index:auto;}
+    .gs_cm_ni.pb_c_lastp { margin-bottom:0; padding-bottom:0;}
+    .gs_cm_ni.pb_c_paydtl table td{padding-left:0px; font-size:13px; padding-right:10px; }
 }
 /* ==========================================================================
    END MOBILE AND TABLET ONLY
@@ -2037,6 +2063,17 @@ body .growl-notification__image { min-width: 28px;}
 
 
 
+
+
+
+
+
+
+
+
+
+
+
 /* ==========================================================================
    DESKTOPS ONLY - NO TABLET
    ========================================================================== */
@@ -2057,6 +2094,10 @@ body .growl-notification__image { min-width: 28px;}
 
     /* accounts */
     .newAccountType span.h2 { margin: 20px auto 10px !important; font-size: 23px; }
+
+    /* pay bill */
+    .divCards .gcBox:hover .gcBoxOptions { opacity: 1; }
+
 }
 /* ==========================================================================
    END DESKTOPS ONLY - NO TABLET

@@ -22,9 +22,9 @@ Public Class Wallets
                 html.Append("<div class='row wallets_wrp'>")
                 html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-7'>")
                 Dim total As Decimal
-                html.Append("<div class='w100 dt mpr mmt--1 mmb-1'>")
+                html.Append("<div class='w100 dt mpr'>")
                 html.Append("   <div class='dt w100 wallets_topbar'>")
-                html.Append("       <div class='wallets_twrp fl cl mfn mdt mAlignCenter mmt-2'>")
+                html.Append("       <div class='wallets_twrp fl cl mfn mdt mAlignCenter'>")
                 html.Append("           <span class='h5 t-6 fl cl mmb-0'>My Accounts</span>")
                 'html.Append("       <a href='javascript:void(0)' onclick='redirectStorage(""/Accounts"", ""nw"", 1)' id='butAddNew' data-title='Add Account' class='walletsAddBtn btn btn-primary btn-glow round btn-sm'><svg class='icon-plus-1 mmr-0'><use xlink:href='/content/icons/icons.svg#icon-plus-1'></use></svg><span class='mdn'>Add Account</span></a>")
                 html.Append("       </div>")

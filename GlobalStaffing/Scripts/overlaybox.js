@@ -233,7 +233,7 @@ var overlayBox = {
                 }
                 overlayBox.setsize(settings.width);
 
-                $('.OverlayBoxWrapper').css({ "opacity": "1", "transform": "scale(1)" });
+                $('.OverlayBoxWrapper').css({ "opacity": "1", "transform": "none" });
 
                 if (typeof Blazy != "undefined") {
                     var bLazy = new Blazy({

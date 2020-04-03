@@ -400,15 +400,43 @@ Public Class Transfer
             <tr>
                 <td>Anonymous:</td>
                 <td>" & If(Common.ConvertBoolean(R("useIntermediate")), "Yes", "No") & "</td>
-            </tr>" &
+            </tr></table>" &
             "</div>"
 
-        payeesHTML.Append("<div class='" & colClass & "'>")
+        payeesHTML.Append("<div class='" & colClass & " gcBoXCol_wrp'>")
         payeesHTML.Append("<div class='gcBox payeeBox' onclick='quickPay(" & R("id") & ", event)' data-id='" & R("id") & "' data-name='" & R("name").replace("'", "") & "'>")
+
+        Dim label As String = ""
+        If R("lastTransaction").ToString <> "" Then
+            Select Case screenMode
+                Case "bill"
+                    label = "Paid"
+                Case "withdraw"
+                    label = "Withdrew"
+                Case "wire"
+                    label = "Used"
+            End Select
+        End If
+
+        payeesHTML.Append("<div class='gsContextMenu hasTitle fr cn' onclick='gsContextMenu(this,event)'>")
+        payeesHTML.Append("<div class='gs_cmw animated fadeIn animated-fast'>")
+        payeesHTML.Append(" <span class='gs_cm_title'>" & name & "</span>")
+        If R("lastTransaction").ToString <> "" Then
+            payeesHTML.Append("<span class='gs_cm_ni pb_c_lastp'>" & label & " " & FormatCurrency(R("lastAmount")) & "&nbsp;&nbsp;<i>" & Common.DateText(CDate(R("lastTransaction")), 0) & "</i></span>")
+        End If
+        payeesHTML.Append("<span class='gs_cm_ni pb_c_paydtl'>" & hint & "</span>")
+        payeesHTML.Append("<hr>")
+        payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='selectProfile(" & R("id") & ", event)' data-tooltip='Create an Invoice' data-tfixed='false'><svg class='icon-list-alt'><use xlink:href='/content/icons/icons.svg#icon-list-alt'></use></svg> Create an Invoice</a></span>")
+        payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='payeeEdit(" & R("id") & ")' data-tooltip='Edit' data-tfixed='false'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Payee</a></span>")
+
+        payeesHTML.Append("</div>") 'end gs_cmw
+        payeesHTML.Append("</div>") 'end gsContextMenu
+
+
         payeesHTML.Append("<div class='gcBoxOptions'>")
         payeesHTML.Append("<a href='javascript:void(0)' onclick='selectProfile(" & R("id") & ", event)' data-tooltip='Create an Invoice' data-tfixed='false'><svg class='icon-list-alt'><use xlink:href='/content/icons/icons.svg#icon-list-alt'></use></svg></a>")
         payeesHTML.Append("<a href='javascript:void(0)' onclick='payeeEdit(" & R("id") & ")' data-tooltip='Edit' data-tfixed='false'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>")
-        payeesHTML.Append("<a href='javascript:void(0)' onclick='payeeHintInfo(this)' data-tooltip=""" & hint & """><svg class='icon-payees'><use xlink:href='/content/icons/icons.svg#icon-payees'></use></svg></a>")
+        payeesHTML.Append("<a href='javascript:void(0)' data-tooltip=""" & hint & """><svg class='icon-payees'><use xlink:href='/content/icons/icons.svg#icon-payees'></use></svg></a>")
         payeesHTML.Append("</div>") 'end gcBoxOptions
         payeesHTML.Append("<div class='gcContent'>")
 
@@ -431,16 +459,8 @@ Public Class Transfer
             desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value
         End If
         payeesHTML.Append("      <span class='payee-desc'>" & desc & "</span>")
+
         If R("lastTransaction").ToString <> "" Then
-            Dim label As String = ""
-            Select Case screenMode
-                Case "bill"
-                    label = "Paid"
-                Case "withdraw"
-                    label = "Withdrew"
-                Case "wire"
-                    label = "Used"
-            End Select
             payeesHTML.Append("      <span class='gcamount'>" & label & " " & FormatCurrency(R("lastAmount")) & "&nbsp;&nbsp;<i>" & Common.DateText(CDate(R("lastTransaction")), 0) & "</i></span>")
         ElseIf R("lastTransaction").ToString = "" AndAlso sort = False Then
             payeesHTML.Append("      <span class='gcamount'></span>")
