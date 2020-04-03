@@ -190,11 +190,11 @@
             window.location.href = "/Transactions?w=" + acc;
         }
 
-        function transStatusCancel(id) {
+        function transStatusCancel(id, ticketid) {
             head.ready(["jquery"], function () {
                 $.ajax({
                     type: "POST",
-                    url: "/api/Site/transactionsCancelInvoiceID?ticketID=" + id,
+                    url: "/api/Site/transactionsCancelInvoiceID?id=" + id + "&ticketID=" + ticketid,
                     success: function (data) {
                         overlayBoxClose();
 

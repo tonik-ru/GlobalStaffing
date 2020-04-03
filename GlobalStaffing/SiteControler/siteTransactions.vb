@@ -183,30 +183,45 @@ Public Class siteTransactions
                     For Each R As DataRow In DT.Rows
                         Dim status As String
 
+                        Dim confirmStatus As eTransactionStatus = Common.ConvertInteger(R("confirmStatus"))
+
                         Dim inputNeeded As Boolean = False
                         Dim inputResetNeeded As Boolean = False
+                        Dim cancelAllowed As Boolean = False
+                        Dim cancelling As Boolean = False
 
-                        If Common.ConvertInteger(R("confirmStatus")) <> 3 Then 'not cancelled
+                        If confirmStatus <> eTransactionStatus.Cancelled Then 'not cancelled
                             inputNeeded = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString = ""
                             inputResetNeeded = R("profileType") = 4 AndAlso Val(R("exchangePauseReason").ToString) <> 0 AndAlso R("withdrawInvoiceID").ToString <> "" AndAlso R("lastError").ToString <> ""
                         End If
+                        Select Case confirmStatus
+                            Case 2, 3, 8  'cancelled complete
+                                cancelAllowed = False
+                            Case Else
+                                cancelAllowed = Common.ConvertInteger(R("cancelBy")) = 0 AndAlso SessionBasket.publicTransactionTypeIDs.Contains(Val(R("Type")))
+                                cancelling = Common.ConvertInteger(R("cancelBy")) > 0
+                        End Select
 
                         If CDate(R("createDate")) > Now Then
                             status = "Scheduled - " & Common.DateText(CDate(R("createDate")), 2)
                             inputNeeded = True
                         ElseIf inputNeeded Then
                             status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & "," & R("exchangeTicketID") & ")' style=""display:block;"">Enter Bitpay URL</a>"
-                        ElseIf (Common.ConvertInteger(R("confirmStatus")) = 4 _
-                                    OrElse Common.ConvertInteger(R("confirmStatus")) = 5 _
-                                     OrElse Common.ConvertInteger(R("confirmStatus")) = 6 _
-                                      OrElse Common.ConvertInteger(R("confirmStatus")) = 7 _
-                                      OrElse Common.ConvertInteger(R("confirmStatus")) = 8) AndAlso R("exchangeState").ToString <> "" Then 'processing
+                        ElseIf cancelling Then
+                            status = "Cancelling ..."
+                        ElseIf (confirmStatus = eTransactionStatus.Processing _
+                                    OrElse confirmStatus = eTransactionStatus.ProcessingInt _
+                                     OrElse confirmStatus = eTransactionStatus.Step6 _
+                                      OrElse confirmStatus = eTransactionStatus.Step7 _
+                                      OrElse confirmStatus = eTransactionStatus.SentToDestination) AndAlso R("exchangeState").ToString <> "" Then 'processing
                             status = SessionBasket.ProcessingState(Val(R("exchangeState").ToString))
                         Else
-                            status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = Common.ConvertInteger(R("confirmStatus"))).Value
+                            status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value
                         End If
                         If inputNeeded OrElse inputResetNeeded Then
-                            status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("exchangeTicketID") & ")' style=""display:block;"">Cancel Invoice</a>"
+                            status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & "," & R("exchangeTicketID") & ")' style=""display:block;"">Cancel Invoice</a>"
+                        ElseIf cancelAllowed Then
+                            status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")' style=""display:block;"">Cancel</a>"
                         End If
                         If inputResetNeeded Then '
                             status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusReset(" & R("id") & ")' style=""display:block;"">Reset Invoice</a>"
@@ -216,7 +231,7 @@ Public Class siteTransactions
                         End If
 
 
-                        If Common.ConvertInteger(R("confirmStatus")) = 2 Then 'complete
+                        If confirmStatus = eTransactionStatus.Complete Then 'complete
                             If R("publicInvoiceStatus").ToString = "error" OrElse R("salesInvoiceStatus").ToString = "error" OrElse R("privateInvoiceStatus").ToString = "error" Then
                                 status &= "<span class='gridErrorSymb' data-tooltip='QBO Sync Error'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>"
                             ElseIf R("withdrawBankName").ToString <> "" AndAlso R("type") <> 8 Then
@@ -232,7 +247,7 @@ Public Class siteTransactions
                         Dim openSendWyre As String = ""
 
                         If inputNeeded = False AndAlso Val(R("timeToComplete").ToString) > 0 Then
-                            Select Case Common.ConvertInteger(R("confirmStatus"))
+                            Select Case confirmStatus
                                 Case 2, 3, 8  'cancelled complete
                                 Case Else
                                     If Val(R("exchangeState").ToString) = GlobalStaffingCrypto.ExchangeTaskState.WithdrawalToBankCreated Then
@@ -247,7 +262,7 @@ Public Class siteTransactions
                                         Else
                                             status &= "<br/>Just started"
                                         End If
-                                    Else
+                                    ElseIf Not cancelling Then
                                         Dim span As New TimeSpan(CLng(R("timeToComplete").ToString))
                                         Dim d As DateTime = CDate(R("createDate")).Add(span)
                                         span = d.Subtract(Now)
@@ -593,8 +608,52 @@ Public Class siteTransactions
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        Dim ec As New ExchangeService.TokensExchangeServiceClient()
-        ec.CancelTask(ReqParams("ticketID"))
+        Dim ticketID As Integer = Val(ReqParams("ticketID"))
+        Dim ID As Integer = Val(ReqParams("ID"))
+        Dim params As New List(Of SqlParameter)
+        Dim DT As DataTable
+
+        If ticketID > 0 Then
+            Try
+                Dim ec As New ExchangeService.TokensExchangeServiceClient()
+                ec.CancelTask(ticketID)
+
+                params.Clear()
+                params.Add(New SqlParameter("@id", ID))
+                params.Add(New SqlParameter("@ticketID", ticketID))
+                params.Add(New SqlParameter("@cancelBy", SessionBasket.CurrentVisitor.User.ID))
+
+                DT = DB.ExecuteDT(CN, "spSaveTransactionCancelBy", params.ToArray)
+            Catch ex As Exception
+                Throw New Exception("Transaction cannot be cancelled at this time")
+            End Try
+        Else
+            SessionBasket.TransactionCancelPending(ID) = True
+
+            params.Clear()
+            params.Add(New SqlParameter("@id", ID))
+            params.Add(New SqlParameter("@ticketID", ticketID))
+            params.Add(New SqlParameter("@cancelBy", SessionBasket.CurrentVisitor.User.ID))
+
+            DT = DB.ExecuteDT(CN, "spSaveTransactionCancelBy", params.ToArray)
+            If DT.Rows(0).Item("result") = 0 Then
+                ticketID = DT.Rows(0).Item("exchangeTicketID")
+
+                Try
+                    Dim ec As New ExchangeService.TokensExchangeServiceClient()
+                    ec.CancelTask(ticketID)
+
+                    params.Clear()
+                    params.Add(New SqlParameter("@id", ID))
+                    params.Add(New SqlParameter("@ticketID", ticketID))
+                    params.Add(New SqlParameter("@cancelBy", SessionBasket.CurrentVisitor.User.ID))
+
+                    DT = DB.ExecuteDT(CN, "spSaveTransactionCancelBy", params.ToArray)
+                Catch ex As Exception
+                    Throw New Exception("Transaction cannot be cancelled at this time")
+                End Try
+            End If
+        End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res

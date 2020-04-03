@@ -2535,4 +2535,22 @@ Public Class SessionBasket
             End Using
         End Set
     End Property
+
+    Public Shared Property TransactionCancelPending(TransactionID As Integer) As Boolean
+        Get
+            Dim key As String = "transactionCancel" & TransactionID
+
+            Dim output As Integer
+
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            output = CType(cache.Retrieve(key, False), Integer)
+
+            Return (output > 0)
+        End Get
+        Set(value As Boolean)
+            Dim key As String = "transactionCancel" & TransactionID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            cache.Insert(key, value, New CreatePolicy(3, True), True, False)
+        End Set
+    End Property
 End Class

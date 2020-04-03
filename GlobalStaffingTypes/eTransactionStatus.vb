@@ -1,11 +1,11 @@
 ﻿Public Enum eTransactionStatus As Integer
     Unknown = 0
-    Pending
-    Complete
-    Cancelled
-    Processing
-    ProcessingInt
-    Step6
-    Step7
-    SentToDestination
+    Pending = 1
+    Complete = 2
+    Cancelled = 3
+    Processing = 4
+    ProcessingInt = 5
+    Step6 = 6
+    Step7 = 7
+    SentToDestination = 8
 End Enum
