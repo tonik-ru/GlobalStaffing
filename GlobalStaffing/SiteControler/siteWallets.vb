@@ -574,7 +574,7 @@ Public Class siteWallets
                                                                                      0)
 
                     If reserveAmount.Value > 0 Then
-                        Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, True, 0)
+                        Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0)
 
                         If ress Is Nothing Then
                             Dim errors As New List(Of DataItem)

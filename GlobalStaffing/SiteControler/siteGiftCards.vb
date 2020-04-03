@@ -276,7 +276,7 @@ Public Class siteGiftCards
                                                                                      Common.ConvertBoolean(Profile.Item("useIntermediate")),
                                                                                      0)
         If reserveAmount.Value > 0 Then
-            Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, True, 0)
+            Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0)
 
             If ress Is Nothing Then
                 Throw New Exception("Not enough reserve to cover full invoice balance")

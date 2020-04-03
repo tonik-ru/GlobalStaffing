@@ -104,15 +104,6 @@ Partial Public Class Login
     Protected WithEvents butLogin As Global.System.Web.UI.WebControls.Button
     
     '''<summary>
-    '''butSignup control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents butSignup As Global.System.Web.UI.WebControls.Button
-    
-    '''<summary>
     '''viewResetPass control.
     '''</summary>
     '''<remarks>
@@ -246,6 +237,15 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents viewRegister As Global.System.Web.UI.WebControls.View
+    
+    '''<summary>
+    '''butSignupLogin control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents butSignupLogin As Global.System.Web.UI.WebControls.Button
     
     '''<summary>
     '''txtNewEmail control.

@@ -1761,10 +1761,13 @@ function showAddressQR(address, displayname) {
         '    <div runat="server" id="divQRCode" class="divQRCode"><img id="cQi" src="/api/Site/qrimg?wallet=' + address +'" width="205" height="205"/></div>' +
         '        <div class="qrDepoInfo">' +
         '            <span class="qrDepoInst d-none">Scan the QR-code to deposit the funds or use the address below.</span>' +
-        '            <span class="qrDepoAddressTtl"><b>Wallet Address:</b></span>' +
+        '            <span class="qrDepoAddressTtl">' +
+        '               <b id="pAddLbl" data-text="Wallet Address">Wallet Address</b>' +
+        '               <a href="https://etherscan.io/address/' + address + '" class="link-icon" target="_blank"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Open Wallet</a>' +
+        '            </span>' +
         '            <div class="qrinput_clip_wrp"><input id="divAddress" class="qrDepoAddress" value="' + address + '" onclick="selectAll()" readonly /><a href="javascript:void(0)" onclick="copyTextToClipboard(this,\'' + address +'\')"><svg class="icon-files"><use xlink:href="/content/icons/icons.svg#icon-files"></use></svg></a></div>' +
         '    </div>' +
-        '</div >' +
+        '</div>' +
         '<div class="editModuleFooter widget"> <a href="javascript:void(0)" onclick="overlayBoxClose()" class="btn btn-primary">Done</a> </div>';
 
     overlayBox.setup({

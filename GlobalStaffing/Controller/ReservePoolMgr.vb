@@ -9,6 +9,7 @@ Public Class ReservePoolMgr
 
     Const AnonymousReserve As Decimal = 0.005
     Const OutputReserve As Decimal = 0.04
+    Const MinOutputReserve As Decimal = 0.02
 
     Public Shared ReadOnly Property CN As SqlConnection
         Get
@@ -120,14 +121,14 @@ Public Class ReservePoolMgr
     End Sub
 
 
-    Public Shared Function GetReserve(CoinCode As String, Amount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As List(Of ReserveAmount)
+    Public Shared Function GetReserve(CoinCode As String, Amount As Decimal, MinAmount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As List(Of ReserveAmount)
         Dim reserves As List(Of GlobalStaffing.ReserveAmount) = GetReserve(SessionBasket.CurrentVisitor.ActiveCustomer.ID,
-                                                                                    SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID, CoinCode, Amount, True, 0).GetAwaiter.GetResult
+                                                                                    SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID, CoinCode, Amount, MinAmount, True, 0).GetAwaiter.GetResult
 
         Return reserves
     End Function
 
-    Public Shared Async Function GetReserve(CustomerID As Integer, PoolID As Integer, CoinCode As String, Amount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As Threading.Tasks.Task(Of List(Of ReserveAmount))
+    Public Shared Async Function GetReserve(CustomerID As Integer, PoolID As Integer, CoinCode As String, Amount As Decimal, MinAmount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As Threading.Tasks.Task(Of List(Of ReserveAmount))
         Dim pool As ReservePool = Await ReservePoolAsync(PoolID).ConfigureAwait(False)
         Dim output As New List(Of ReserveAmount)
 
@@ -138,37 +139,12 @@ Public Class ReservePoolMgr
 
         Await lock.WaitAsync().ConfigureAwait(False)
         Try
-            Dim z = pool.WalletList.FirstOrDefault(Function(x) x.coinCode.ToLower = CoinCode.ToLower AndAlso x.Balance >= Amount)
-            If z Is Nothing Then
-                Dim collectedAmount As Decimal = 0
-                For Each w In pool.WalletList.Where(Function(x) x.coinCode.ToLower = CoinCode.ToLower AndAlso x.Balance > 0).OrderBy(Function(x) x.Balance)
-                    collectedAmount += w.Balance
-
-                    If collectedAmount + w.Balance > Amount Then
-                        If LockAmount Then
-                            w.PendingBalance += Amount - collectedAmount
-                        End If
-                        output.Add(New ReserveAmount With {.Amount = Amount - collectedAmount, .Wallet = w})
-                    Else
-                        If LockAmount Then
-                            w.PendingBalance += w.Balance
-                        End If
-                        output.Add(New ReserveAmount With {.Amount = w.Balance, .Wallet = w})
-                    End If
-
-                    If collectedAmount >= Amount Then
-                        Exit For
-                    End If
-                Next
-                If collectedAmount < Amount Then
-                    Return Nothing
-                End If
-            Else
-                If LockAmount Then
-                    z.PendingBalance += Amount
-                End If
-
-                output.Add(New ReserveAmount With {.Amount = Amount, .Wallet = z})
+            output = CollectFunds(CoinCode, Amount, LockAmount, pool)
+            If output Is Nothing Then
+                output = CollectFunds(CoinCode, MinAmount, LockAmount, pool)
+            End If
+            If output Is Nothing Then
+                Return Nothing
             End If
 
             If LockAmount Then
@@ -183,6 +159,51 @@ Public Class ReservePoolMgr
             Await SaveReserveLock(CustomerID, ParentTransactionID, output).ConfigureAwait(False)
         ElseIf LockAmount Then
             ReserveLock(CustomerID) = output
+        End If
+
+        Return output
+    End Function
+
+    Private Shared Function CollectFunds(CoinCode As String, Amount As Decimal, LockAmount As Boolean, pool As ReservePool) As List(Of ReserveAmount)
+        Dim output As New List(Of ReserveAmount)
+        Dim collectedAmount As Decimal = 0
+
+        Dim z = pool.WalletList.FirstOrDefault(Function(x) x.coinCode.ToLower = CoinCode.ToLower AndAlso x.Balance >= Amount)
+        If z Is Nothing Then
+            For Each w In pool.WalletList.Where(Function(x) x.coinCode.ToLower = CoinCode.ToLower AndAlso x.Balance > 0).OrderBy(Function(x) x.Balance)
+                collectedAmount += w.Balance
+
+                If collectedAmount + w.Balance > Amount Then
+                    output.Add(New ReserveAmount With {.Amount = Amount - collectedAmount, .Wallet = w})
+                    If LockAmount Then
+                        w.PendingBalance += Amount - collectedAmount
+                    End If
+                Else
+                    output.Add(New ReserveAmount With {.Amount = w.Balance, .Wallet = w})
+                    If LockAmount Then
+                        w.PendingBalance += w.Balance
+                    End If
+                End If
+
+                If collectedAmount >= Amount Then
+                    Exit For
+                End If
+            Next
+
+            If collectedAmount < Amount Then
+                If LockAmount Then
+                    For Each A As ReserveAmount In output
+                        A.Wallet.PendingBalance -= A.Amount
+                    Next
+                End If
+                Return Nothing
+            End If
+        Else
+            If LockAmount Then
+                z.PendingBalance += Amount
+            End If
+
+            output.Add(New ReserveAmount With {.Amount = Amount, .Wallet = z})
         End If
 
         Return output
@@ -238,26 +259,36 @@ Public Class ReservePoolMgr
                     reserveAmountCoin = Math.Ceiling(reserveAmountCoin)
                 End If
 
-                Return New DataItem With {.ID = FromCoinCode, .Value = reserveAmountCoin, .Value2 = reserveAmount, .Value3 = type.ToString}
+                Return New DataItem With {.ID = FromCoinCode, .Value = reserveAmountCoin, .Value2 = reserveAmount, .Value3 = reserveAmountCoin, .Value4 = type.ToString}
 
             Case eReserveType.Output
                 Dim reserveAmount As Decimal = FiatAmount + Math.Max(10, OutputReserve * Fees)
+                Dim minReserve As Decimal = FiatAmount * MinOutputReserve
+
                 If reserveAmount < 7 Then
                     reserveAmount = 7
                 End If
+                If minReserve < 7 Then
+                    minReserve = 7
+                End If
 
                 Dim reserveAmountCoin = GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ToCoinCode, FiatCode, reserveAmount).GetAwaiter.GetResult
+                Dim minReserveAmountCoin = GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ToCoinCode, FiatCode, minReserve).GetAwaiter.GetResult
                 Dim coin = New CryptoCoin With {.CoinCode = ToCoinCode}
                 If coin.isStableCoin Then
                     reserveAmountCoin = Math.Ceiling(reserveAmountCoin)
+                    minReserveAmountCoin = Math.Ceiling(minReserveAmountCoin)
                 Else
                     reserveAmountCoin = Math.Round(reserveAmountCoin, 8)
+                    minReserveAmountCoin = Math.Round(minReserveAmountCoin, 8)
                 End If
 
-                Return New DataItem With {.ID = ToCoinCode, .Value = reserveAmountCoin, .Value2 = reserveAmount, .Value3 = type.ToString}
+
+
+                Return New DataItem With {.ID = ToCoinCode, .Value = reserveAmountCoin, .Value2 = reserveAmount, .Value3 = minReserveAmountCoin, .Value4 = type.ToString}
 
             Case Else
-                Return New DataItem With {.ID = FromCoinCode, .Value = 0, .Value2 = 0, .Value3 = type.ToString}
+                Return New DataItem With {.ID = FromCoinCode, .Value = 0, .Value2 = 0, .Value3 = 0, .Value4 = type.ToString}
         End Select
     End Function
 

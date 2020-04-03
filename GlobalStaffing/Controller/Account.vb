@@ -109,6 +109,5 @@ Public Class Account
             End Select
         End Get
     End Property
-
 End Class
 

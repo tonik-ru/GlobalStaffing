@@ -33,37 +33,8 @@ Public Class Login
                 altStylePage_wrp.Attributes("class") &= " login"
                 gsLogo.Attributes("class") &= " lg"
             ElseIf IsPostBack = False Then
-                If Request.Cookies("invite") IsNot Nothing Then
-                    Dim inviteData As String()
-                    Try
-                        Dim C As HttpCookie = Request.Cookies("invite")
-                        inviteData = Split(Common.Decrypt(C.Item("data")), ",")
-                        If CDate(inviteData(0)) > Now Then
-                            butSignup.Visible = True
-                        End If
-                    Catch
-                    End Try
-                End If
-
                 If Request.QueryString("invite") <> "" Then
-                    Dim inviteData As String()
-                    Try
-                        inviteData = Split(Common.Decrypt(Request.QueryString("invite")), ",")
-
-                        Dim C As New Web.HttpCookie("invite")
-                        C.Item("data") = Request.QueryString("invite")
-                        C.Expires = inviteData(0)
-                        Response.Cookies.Add(C)
-
-                        mvLogin.ActiveViewIndex = eTab.Login
-                        butSignup.Visible = True
-                    Catch ex As Exception
-                        LoginShowError("Invitation not available")
-                        butLogin.Visible = False
-                        mvLogin.ActiveViewIndex = eTab.Login
-                        altStylePage_wrp.Attributes("class") &= " login"
-                        gsLogo.Attributes("class") &= " lg"
-                    End Try
+                    PrepareInvitation()
                 ElseIf Request.QueryString("Authenticate") = "1" Then
                     RenderCode(SessionBasket.CurrentVisitor)
                     mvLogin.ActiveViewIndex = eTab.Authenticate
@@ -73,6 +44,8 @@ Public Class Login
                     LoginShowError("Password Reset Required")
                 ElseIf SessionBasket.CurrentVisitor?.User IsNot Nothing AndAlso SessionBasket.CurrentVisitor?.ActiveCustomer Is Nothing Then
                     CheckCompany()
+                ElseIf Request.Cookies("invite") IsNot Nothing Then
+                    PrepareInvitation()
                 Else
                     If Request.QueryString("permission") = "0" Then
                         LoginShowError("You don't have required permission to access this page.")
@@ -357,46 +330,60 @@ Public Class Login
         divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
     End Sub
 
-    Private Sub butSignup_Click(sender As Object, e As EventArgs) Handles butSignup.Click
+    Private Sub PrepareInvitation()
         Try
             Dim inviteData As String() = Nothing
-            Dim R As DataRow = Nothing
-            Try
-                If Request.QueryString("invite") <> "" Then
-                    inviteData = Split(Common.Decrypt(Request.QueryString("invite")), ",")
-                ElseIf Request.Cookies("invite") IsNot Nothing Then
-                    Dim C As HttpCookie = Request.Cookies("invite")
-                    inviteData = Split(Common.Decrypt(C.Item("data")), ",")
-                End If
 
+            If Request.QueryString("invite") <> "" Then
+                inviteData = Split(Common.Decrypt(Request.QueryString("invite")), ",")
+            ElseIf Request.Cookies("invite") IsNot Nothing Then
+                Dim C As HttpCookie = Request.Cookies("invite")
+                inviteData = Split(Common.Decrypt(C.Item("data")), ",")
+            End If
+
+            If CDate(inviteData(0)) > Now Then
                 Dim DT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@id", inviteData(1))})
-                R = DT.Rows(0)
+                Dim R As DataRow = DT.Rows(0)
                 ViewState("inviteData") = DT
-            Catch
-                If Request.Cookies("invite") IsNot Nothing Then
-                    Try
-                        Response.Cookies.Remove("invite")
-                    Catch ex As Exception
-                    End Try
+
+                If Request.QueryString("invite") <> "" AndAlso Request.Cookies("invite") Is Nothing Then
                     Dim C As New Web.HttpCookie("invite")
-                    C.Expires = Now.AddDays(-1)
+                    C.Item("data") = Request.QueryString("invite")
+                    C.Expires = inviteData(0)
                     Response.Cookies.Add(C)
                 End If
 
-                butSignup.Visible = False
-                Exit Sub
-            End Try
+                txtNewEmail.Text = R("emailAddress").ToString
+                txtNewFirst.Text = R("fname").ToString
+                txtNewLast.Text = R("lname").ToString
+                txtNewUser.Focus()
+                mvLogin.ActiveViewIndex = eTab.Register
+            Else
+                mvLogin.ActiveViewIndex = eTab.Login
+                LoginShowError("Invitation expired")
+            End If
 
-            txtNewEmail.Text = R("emailAddress").ToString
-            txtNewFirst.Text = R("fname").ToString
-            txtNewLast.Text = R("lname").ToString
-            txtNewUser.Focus()
-            mvLogin.ActiveViewIndex = eTab.Register
 
         Catch ex As Exception
-            LoginShowError(ex.ToString)
+            If Request.Cookies("invite") IsNot Nothing Then
+                Try
+                    Response.Cookies.Remove("invite")
+                Catch
+                End Try
+                Dim C As New Web.HttpCookie("invite")
+                C.Expires = Now.AddDays(-1)
+                Response.Cookies.Add(C)
+            End If
+
+            LoginShowError("Invitation not available")
+            butLogin.Visible = False
+            mvLogin.ActiveViewIndex = eTab.Login
+            altStylePage_wrp.Attributes("class") &= " login"
+            gsLogo.Attributes("class") &= " lg"
         End Try
+
     End Sub
+
 
     Private Sub butRegister_Click(sender As Object, e As EventArgs) Handles butRegister.Click
         Try
@@ -472,6 +459,14 @@ Public Class Login
             Else
                 LoginShowError(ex.ToString)
             End If
+        End Try
+    End Sub
+
+    Private Sub butSignupLogin_Click(sender As Object, e As EventArgs) Handles butSignupLogin.Click
+        Try
+            mvLogin.ActiveViewIndex = eTab.Login
+        Catch ex As Exception
+            LoginShowError(ex.ToString)
         End Try
     End Sub
 End Class

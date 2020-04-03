@@ -19,7 +19,6 @@
                     <asp:HiddenField ID="hFinger" runat="server" ClientIDMode="Static" />
                     <asp:PlaceHolder ID="phCaptcha" runat="server"></asp:PlaceHolder>
                     <asp:Button ID="butLogin" runat="server" Text="Login" CssClass="btn btn-primary btn-lg btn-block login_btn" />
-                    <asp:Button ID="butSignup" runat="server" Text="Signup" CssClass="btn btn-info btn-lg btn-block signup_btn"  Visible="false"/>
                 </div>
             </asp:View>
 
@@ -88,6 +87,9 @@
 
             <asp:View ID="viewRegister" runat="server">
                 <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
+                    <h5 class="mb-4 t-6 text-left">Already have an account?</h5>
+                    <asp:Button ID="butSignupLogin" runat="server" Text="Login" CssClass="btn btn-info btn-lg btn-block signup_btn"/>
+
                     <h5 class="mb-4 t-6 text-left">New User Information</h5>
                     <div class="text-left">
                         <div class='form-group row'>
