@@ -72,7 +72,7 @@ Public Class NewCustomer
                 params.Add(New SqlParameter("@updateBy", userID))
 
                 params.Add(New SqlParameter("@feeReplenishMin", 0))
-                params.Add(New SqlParameter("@feeReplenishAmount", 0))
+                params.Add(New SqlParameter("@feeReplenishAmount", 20))
                 params.Add(New SqlParameter("@feeExchange", 100))
                 params.Add(New SqlParameter("@feeExchangeMin", 3))
                 params.Add(New SqlParameter("@feeExchangeMax", 0))
