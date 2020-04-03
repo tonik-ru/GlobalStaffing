@@ -351,7 +351,7 @@ body.altStyle form { min-height:100vh; height:100vh;}
 .gsContextMenu[data-customicon]:before {background:none;}
 .gsContextMenu[data-customicon] > svg { width: 20px; height: 20px; position: absolute; top: calc(50% - 10px); left: calc(50% - 10px); }
 .gsContextMenu[data-customicon]:after {display:none !important;}
-.gsContextMenu:after { content: ""; width: 40px; height: 40px; background: url("/Content/icons/close.svg") center center no-repeat; background-size: 12px 12px; position: absolute; top: 0px; left: 0; display: none; }
+.gsContextMenu:after { content: ""; width: 40px; height: 40px;  background-size: 12px 12px; position: absolute; top: 0px; left: 0; display: none; }
 .gsContextMenu.active {background-color:#d3d6e0;}
 .gs_cmw {display:none; position:absolute; z-index:99; padding:15px 0; right:40px; top:0; width:300px; border-radius:5px; box-shadow:0 5px 36px rgba(7, 17, 51, 0.18); background:white; overflow:visible !important; }
 .gs_cmw.wScroll {padding:0;}
@@ -1690,6 +1690,8 @@ body .growl-notification__image { min-width: 28px;}
 
     .form-control { height: 42px; padding: 0.5rem 0.75rem ;}
 
+    .gsContextMenu:after { background: url("/Content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; }
+
     .OverlayBoxWrapper { transform: scale(0.8); }
     .OverlayBoxWrapper.iZoom { padding: 0 !important; }
     .OverlayBoxWrapper.popupSearchModule { padding: 0; }
@@ -1840,6 +1842,9 @@ body .growl-notification__image { min-width: 28px;}
 
     /* hamburger */
     .hamM .hdr_user { margin: 10px 20px; }
+
+    .gsContextMenu:after {background: url("/Content/icons/close.svg") center center no-repeat;}
+
 
     /* login */
     .loginBoxWrp { max-width: 500px; margin: 0 auto; }
