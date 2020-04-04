@@ -57,6 +57,8 @@ Public Class PendingTransactionHandler
         Dim currentTransaction As Transaction = Nothing
         Dim lastException As Exception = Nothing
         'If CustomerID <> 4 Then Return
+
+
         Try
             Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
             Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
@@ -127,6 +129,7 @@ Public Class PendingTransactionHandler
                 Next
                 currentTransaction = Nothing
             End If
+
         Catch ex As Exception
             Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
             lastException = ex
@@ -150,6 +153,7 @@ Public Class PendingTransactionHandler
                 Logger.Log("PendingTransactionHandler.RunAsync.ExceptionHandler", ex)
             End Try
         End If
+
     End Function
 
     Private Async Function ProcessStep1(T As Transaction) As Task
@@ -160,7 +164,7 @@ Public Class PendingTransactionHandler
         Dim pool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(reserveID).ConfigureAwait(False)
         Dim rtList = Await GlobalStaffing.ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
         For Each rt In rtList
-            Dim W = pool.WalletList.FirstOrDefault(Function(x) x.ID = rt.reserveWalletID)
+            Dim W = pool.Wallets.FirstOrDefault(Function(x) x.ID = rt.reserveWalletID)
             If W Is Nothing Then
                 newConfirmStatus = eTransactionStatus.Cancelled
                 pList.Add(New SqlParameter("@lastError", "Reserve wallet not found."))
@@ -453,11 +457,44 @@ Public Class PendingTransactionHandler
 
     Private Async Function ProcessStep5(T As Transaction) As Task
         'intermidiate ready.  start collecting reserves
+        If CustomerID = 2 Then
+            Await runLock.WaitAsync().ConfigureAwait(False)
+            Try
+                IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - process step 5 - " & CustomerID & vbCrLf)
+            Finally
+                runLock.Release()
+            End Try
+        End If
 
         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
+        If CustomerID = 2 Then
+            Await runLock.WaitAsync().ConfigureAwait(False)
+            Try
+                IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - point a1 - " & CustomerID & vbCrLf)
+            Finally
+                runLock.Release()
+            End Try
+        End If
         Dim pList As New List(Of SqlParameter)
         Dim newConfirmStatus As eTransactionStatus = Await Crypto.GetTransactionStatusAsync(T.txID, coin, 2).ConfigureAwait(False)
+        If CustomerID = 2 Then
+            Await runLock.WaitAsync().ConfigureAwait(False)
+            Try
+                IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - point a2 - " & CustomerID & vbCrLf)
+            Finally
+                runLock.Release()
+            End Try
+        End If
         Dim P = Profiles.FirstOrDefault(Function(x) x.ID = T.profileID)
+        If CustomerID = 2 Then
+            Await runLock.WaitAsync().ConfigureAwait(False)
+            Try
+                IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - point a3 - " & CustomerID & vbCrLf)
+            Finally
+                runLock.Release()
+            End Try
+        End If
+
         Dim skipFakeRefund As Boolean = False
 
         If newConfirmStatus = eTransactionStatus.Processing Then
@@ -465,11 +502,54 @@ Public Class PendingTransactionHandler
         ElseIf newConfirmStatus = eTransactionStatus.Cancelled Then
             'fake refund will be done later
         ElseIf newConfirmStatus = eTransactionStatus.Complete Then
+            If CustomerID = 2 Then
+                Await runLock.WaitAsync().ConfigureAwait(False)
+                Try
+                    IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - point 1 - " & CustomerID & vbCrLf)
+                Finally
+                    runLock.Release()
+                End Try
+            End If
+
             Dim details = Await Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
+            If CustomerID = 2 Then
+                Await runLock.WaitAsync().ConfigureAwait(False)
+                Try
+                    IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - point 2 - " & CustomerID & vbCrLf)
+                Finally
+                    runLock.Release()
+                End Try
+            End If
             Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
+            If CustomerID = 2 Then
+                Await runLock.WaitAsync().ConfigureAwait(False)
+                Try
+                    IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - point 3 - " & CustomerID & vbCrLf)
+                Finally
+                    runLock.Release()
+                End Try
+            End If
             Dim typeID As Integer = 1 'TODO check with Nick if we need to change type for this transaction fee
             Await InsertTransactionFeeAsync(T.id, 0, -gasUsedFiat, 0, 1, T.txID, 0).ConfigureAwait(False)
+
+            If CustomerID = 2 Then
+                Await runLock.WaitAsync().ConfigureAwait(False)
+                Try
+                    IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - point 4 - " & CustomerID & vbCrLf)
+                Finally
+                    runLock.Release()
+                End Try
+            End If
             Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
+
+            If CustomerID = 2 Then
+                Await runLock.WaitAsync().ConfigureAwait(False)
+                Try
+                    IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - point 5 - " & CustomerID & vbCrLf)
+                Finally
+                    runLock.Release()
+                End Try
+            End If
             If info?.it IsNot Nothing AndAlso info?.ip IsNot Nothing Then
 
                 Dim withdrawToBank As Boolean = False
@@ -484,12 +564,32 @@ Public Class PendingTransactionHandler
                 reserveType = ReservePoolMgr.ReserveType(P.Type, T.type, T.toAddress, T.fromCoinCode, T.toCoinCode, P.useIntermediate, P.withdrawExchangeID)
                 Select Case reserveType
                     Case ReservePoolMgr.eReserveType.Input, ReservePoolMgr.eReserveType.Output
+
+                        If CustomerID = 2 Then
+                            Await runLock.WaitAsync().ConfigureAwait(False)
+                            Try
+                                IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - before pool - " & CustomerID & vbCrLf)
+                            Finally
+                                runLock.Release()
+                            End Try
+                        End If
+
                         Dim pool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(reserveID).ConfigureAwait(False)
                         Dim rtList = (Await GlobalStaffing.ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)).Where(Function(x) x.confirmStatus = 0 OrElse x.confirmStatus = 3).ToList
 
+                        If CustomerID = 2 Then
+                            Await runLock.WaitAsync().ConfigureAwait(False)
+                            Try
+                                IO.File.AppendAllText("c:\log\gs_taskstart.txt", Now & " - after pool - " & CustomerID & vbCrLf)
+                            Finally
+                                runLock.Release()
+                            End Try
+                        End If
+
+
                         If reserveType = ReservePoolMgr.eReserveType.Input Then
                             For Each rt In rtList
-                                Dim W = pool.WalletList.FirstOrDefault(Function(x) x.ID = rt.reserveWalletID)
+                                Dim W = pool.Wallets.FirstOrDefault(Function(x) x.ID = rt.reserveWalletID)
                                 If W Is Nothing Then Throw New Exception("ReserveWallet not fount")
                                 Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, info.ip.entryWallet, coin, rt.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process reserve transaction in SendAsync", te?.LastError)
@@ -529,7 +629,7 @@ Public Class PendingTransactionHandler
 
 
                             For Each rt In rtList
-                                Dim W = pool.WalletList.FirstOrDefault(Function(x) x.ID = rt.reserveWalletID)
+                                Dim W = pool.Wallets.FirstOrDefault(Function(x) x.ID = rt.reserveWalletID)
                                 If W Is Nothing Then Throw New Exception("ReserveWallet not fount")
                                 Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, ip.entryWallet, toCoin, rt.amount * CDec(Math.Pow(10, toCoin.Decimals)), Nothing).ConfigureAwait(False)
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process reserve transaction in SendAsync", te?.LastError)
@@ -1237,7 +1337,7 @@ Public Class PendingTransactionHandler
         Dim pool = ReserveHandler.ReservePools.FirstOrDefault(Function(x) x.ID = reserveID)
         If pool IsNot Nothing Then
             SyncLock pool
-                Dim wallets = pool.WalletList.Where(Function(x) x.coinCode.ToLower = coin.CoinCode.ToLower)
+                Dim wallets = pool.Wallets.Where(Function(x) x.coinCode.ToLower = coin.CoinCode.ToLower)
                 Dim w = wallets.FirstOrDefault(Function(x) x.Balance = 0)
                 If w Is Nothing Then
                     If wallets.Count < 10 Then

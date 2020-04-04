@@ -2,7 +2,7 @@
 Imports System.Data.SqlClient
 Imports GlobalStaffingCrypto
 
-<WorkingPeriod(10.0)>
+<WorkingPeriod(60)>
 Public Class IncomingTransactionHandler
     Inherits HandlerBase
 

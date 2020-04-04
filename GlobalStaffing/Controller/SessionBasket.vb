@@ -463,7 +463,9 @@ Public Class SessionBasket
     Public Shared Async Function ProfilesForCustomerAsync(CustomerID As Integer) As Threading.Tasks.Task(Of DataSet)
         Dim DS As DataSet
 
-        Await lock.WaitAsync().ConfigureAwait(False)
+        If Not Await lock.WaitAsync(15000).ConfigureAwait(False) Then
+            Throw New Exception("Error getting Profile lock")
+        End If
         Try
 
             Dim key As String = "profiles" & CustomerID

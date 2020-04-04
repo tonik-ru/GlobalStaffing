@@ -357,11 +357,11 @@ Public Class siteGiftCards
         DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
         Dim transactionID As Integer = DT.Rows(0).Item("id")
 
-        Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID)
+        Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
         If reserves IsNot Nothing Then
             ReservePoolMgr.SaveReserveLock(transactionID, reserves)
-            ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID) = Nothing
-            ReservePoolMgr.ResetPool(SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
+            ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0) = Nothing
+            'ReservePoolMgr.ResetPool(SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
         End If
 
         PrivateInvoice.Save(CN, 1, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)

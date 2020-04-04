@@ -7,22 +7,23 @@ Public Class ReserveHandler
     Protected Overrides Async Function RunAsync() As Task
 
         Try
-            If ReservePools?.Count > 0 Then
-                'do nothing 
-            Else
-                ReservePools = Await GlobalStaffing.ReservePoolMgr.LoadAsync.ConfigureAwait(False)
-            End If
+            ReservePools = Await GlobalStaffing.ReservePoolMgr.LoadAsync.ConfigureAwait(False)
 
             For Each P In ReservePools
                 Dim Pool As GlobalStaffing.ReservePool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(P.ID).ConfigureAwait(False)
 
-                Dim balanceChanged As Boolean = False
-                For Each W In Pool.WalletList
+                For Each W In Pool.Wallets
                     Dim coin = CoinList.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.coinCode.ToLower)
-                    Dim newBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                    Dim newBalance As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals))
+                    'Dim newPending As Decimal
                     If newBalance <> W.WalletBalance Then
-                        W.WalletBalance = newBalance
-                        balanceChanged = True
+                        'Using CN
+                        '    Dim DT As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetReservePool", New SqlParameter() {New SqlParameter("@walletID", W.ID)}).ConfigureAwait(False)
+                        '    Dim Wallet As New GlobalStaffing.ReserveWallet(DT.Rows(0))
+                        '    newPending = DT.Rows(0).Item("pendingBalance")
+                        'End Using
+
+                        Await GlobalStaffing.ReservePoolMgr.SetWalletBalance(W, newBalance).ConfigureAwait(False)
                     End If
 
                     Dim pList As New List(Of SqlParameter)
@@ -32,9 +33,6 @@ Public Class ReserveHandler
 
                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerReserveWallet", pList.ToArray).ConfigureAwait(False)
                 Next
-                If balanceChanged Then
-                    GlobalStaffing.ReservePoolMgr.ResetPool(Pool.ID)
-                End If
             Next
 
 

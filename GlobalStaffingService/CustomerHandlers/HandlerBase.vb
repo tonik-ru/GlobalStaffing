@@ -11,7 +11,7 @@ Public MustInherit Class HandlerBase
         Await RunAsync(GetType(T)).ConfigureAwait(False)
     End Function
 
-    Private Shared runLock As New Threading.SemaphoreSlim(1, 1)
+    Protected Shared runLock As New Threading.SemaphoreSlim(1, 1)
 
     Public Shared Async Function RunAsync(T As Type, Optional CustomerID As Integer = 0) As Task
         Dim period As Long = (Stopwatch.Frequency * 15L)

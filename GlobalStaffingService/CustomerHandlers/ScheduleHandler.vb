@@ -80,12 +80,12 @@ Public Class ScheduleHandler
                         Dim txID As Integer = dt.Rows(0)("id")
 
                         If reserveAmount.Value > 0 Then
-                            Dim ress As List(Of GlobalStaffing.ReserveAmount) = Await ReservePoolMgr.GetReserve(CustomerID, reserveID, reserveAmount.ID, reserveAmount.Value, True, txID).ConfigureAwait(False)
+                            Dim ress As List(Of GlobalStaffing.ReserveAmount) = Await ReservePoolMgr.GetReserve(CustomerID, reserveID, reserveAmount.ID, reserveAmount.Value, reserveAmount.Value, True, txID).ConfigureAwait(False)
 
                             If ress Is Nothing Then
                                 Throw New Exception("Not enough reserve to cover full invoice balance")
                             End If
-                            ReservePoolMgr.ResetPool(reserveID)
+                            'ReservePoolMgr.ResetPool(reserveID)
                         End If
 
                         pList.Clear()

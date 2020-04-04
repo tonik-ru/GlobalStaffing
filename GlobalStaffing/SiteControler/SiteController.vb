@@ -9,7 +9,7 @@ Public Class SiteController
             If Web.HttpContext.Current Is Nothing Then
                 Return Request.CreateErrorResponse(Net.HttpStatusCode.NotFound, "Bad Request")
             ElseIf Web.HttpContext.Current.Items("sessionExpire") = 1 Then
-                Throw New Exception("Session Expired")
+                Return Request.CreateErrorResponse(Net.HttpStatusCode.Ambiguous, "Session Expired")
             End If
 
             Dim statusResponse As HttpResponseMessage = Nothing

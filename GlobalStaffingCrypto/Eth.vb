@@ -34,7 +34,7 @@ Public Class Eth
 
     Private Shared defaultGasSpeed As String = "average"
     Private Shared _RecommendedGasPrice As New Dictionary(Of String, BigInteger)
-    Private Shared NodeAccessLimit As New SemaphoreSlim(1, 10)
+    Private Shared NodeAccessLimit As New SemaphoreSlim(1, 20)
     Public Shared Property RecommendedGasPrice(gasSpeed As String) As BigInteger
         Get
             SyncLock syncRecommendedGasPrice
@@ -102,6 +102,7 @@ Public Class Eth
         If T.Status.Value.IsZero Then Return 3 ' Cancelled
         Dim txBlockID = T.BlockNumber.Value
         Dim LastBlockID As BigInteger
+        'Await Task.Delay(5000).ConfigureAwait(False)
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             LastBlockID = (Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)).Value
