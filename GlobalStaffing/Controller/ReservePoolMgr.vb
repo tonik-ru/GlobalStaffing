@@ -27,7 +27,7 @@ Public Class ReservePoolMgr
         Return output
     End Function
 
-    Public Shared Async Function ReservePoolAsync(ID As Integer) As Threading.Tasks.Task(Of GlobalStaffing.ReservePool)
+    Public Shared Async Function ReservePoolAsync(ID As Integer, CoinCode As String) As Threading.Tasks.Task(Of GlobalStaffing.ReservePool)
         Dim output As GlobalStaffing.ReservePool = Nothing
 
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
@@ -39,7 +39,10 @@ Public Class ReservePoolMgr
 
             Dim querySpec As FilterCollection = New FilterCollection()
             querySpec(0) = New IndexValue(ID)
-            querySpec.MatchOptions = MatchOptions.MatchAny
+            If CoinCode <> "" Then
+                querySpec(1) = New IndexValue(CoinCode.ToLower)
+            End If
+            querySpec.MatchOptions = MatchOptions.MatchAll
 
             output = New ReservePool With {.ID = ID}
             Dim result As ICollection = cache.Query(querySpec)
@@ -55,7 +58,7 @@ Public Class ReservePoolMgr
                 End Using
 
                 For Each W As ReserveWallet In output.Wallets
-                    cacheWallet(W)
+                    CacheWallet(W)
                 Next
             End If
 
@@ -71,7 +74,7 @@ Public Class ReservePoolMgr
 
         If retryPull Then
             Await Threading.Tasks.Task.Delay(5000).ConfigureAwait(False)
-            Return Await ReservePoolAsync(ID).ConfigureAwait(False)
+            Return Await ReservePoolAsync(ID, CoinCode).ConfigureAwait(False)
         Else
             Return output
         End If
@@ -87,6 +90,7 @@ Public Class ReservePoolMgr
 
         Dim metadata As New ObjectMetadata()
         metadata.IndexCollection(0) = New IndexValue(W.reserveID)
+        metadata.IndexCollection(1) = New IndexValue(W.coinCode.ToLower)
         cache.SetMetadata(key, metadata, True)
     End Sub
     Public Shared Async Function SetWalletBalance(W As ReserveWallet, NewBalance As Decimal) As Threading.Tasks.Task(Of Boolean)
@@ -127,7 +131,7 @@ Public Class ReservePoolMgr
     End Function
 
     Public Shared Async Function GetReserve(CustomerID As Integer, PoolID As Integer, CoinCode As String, Amount As Decimal, MinAmount As Decimal, LockAmount As Boolean, ParentTransactionID As Integer) As Threading.Tasks.Task(Of List(Of ReserveAmount))
-        Dim pool As ReservePool = Await ReservePoolAsync(PoolID).ConfigureAwait(False)
+        Dim pool As ReservePool = Await ReservePoolAsync(PoolID, CoinCode).ConfigureAwait(False)
         Dim output As New List(Of ReserveAmount)
 
         If ParentTransactionID > 0 Then

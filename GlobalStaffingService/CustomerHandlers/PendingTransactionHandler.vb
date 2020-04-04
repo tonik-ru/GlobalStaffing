@@ -161,15 +161,15 @@ Public Class PendingTransactionHandler
         Dim pList As New List(Of SqlParameter)
         Dim newConfirmStatus As eTransactionStatus = eTransactionStatus.Pending
 
-        Dim pool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(reserveID).ConfigureAwait(False)
-        Dim rtList = Await GlobalStaffing.ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
-        For Each rt In rtList
-            Dim W = pool.Wallets.FirstOrDefault(Function(x) x.ID = rt.reserveWalletID)
-            If W Is Nothing Then
-                newConfirmStatus = eTransactionStatus.Cancelled
-                pList.Add(New SqlParameter("@lastError", "Reserve wallet not found."))
-            End If
-        Next
+        'Dim pool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(reserveID).ConfigureAwait(False)
+        'Dim rtList = Await GlobalStaffing.ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)
+        'For Each rt In rtList
+        '    Dim W = pool.Wallets.FirstOrDefault(Function(x) x.ID = rt.reserveWalletID)
+        '    If W Is Nothing Then
+        '        newConfirmStatus = eTransactionStatus.Cancelled
+        '        pList.Add(New SqlParameter("@lastError", "Reserve wallet not found."))
+        '    End If
+        'Next
 
         If newConfirmStatus <> eTransactionStatus.Cancelled Then
 
@@ -489,10 +489,13 @@ Public Class PendingTransactionHandler
                 Select Case reserveType
                     Case ReservePoolMgr.eReserveType.Input, ReservePoolMgr.eReserveType.Output
 
-                        Dim pool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(reserveID).ConfigureAwait(False)
+                        Dim pool As GlobalStaffing.ReservePool = Nothing
                         Dim rtList = (Await GlobalStaffing.ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)).Where(Function(x) x.confirmStatus = 0 OrElse x.confirmStatus = 3).ToList
 
                         If reserveType = ReservePoolMgr.eReserveType.Input Then
+                            If rtList.Count > 0 Then
+                                pool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(reserveID, coin.CoinCode).ConfigureAwait(False)
+                            End If
                             For Each rt In rtList
                                 Dim W = pool.Wallets.FirstOrDefault(Function(x) x.ID = rt.reserveWalletID)
                                 If W Is Nothing Then Throw New Exception("ReserveWallet not fount")
@@ -539,7 +542,9 @@ Public Class PendingTransactionHandler
 
                             Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, 0, T.toCoinCode).ConfigureAwait(False)
 
-
+                            If rtList.Count > 0 Then
+                                pool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(reserveID, toCoin.CoinCode).ConfigureAwait(False)
+                            End If
                             For Each rt In rtList
                                 Dim W = pool.Wallets.FirstOrDefault(Function(x) x.ID = rt.reserveWalletID)
                                 If W Is Nothing Then Throw New Exception("ReserveWallet not fount")
