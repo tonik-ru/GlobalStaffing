@@ -262,13 +262,13 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
 
     postAjax("/api/Site/" + requestAjaxEditUrl(), { id: id, cloneFromId: cloneFromId }, function (data) {
         loading ? loading.classList.remove("visible") : void 0;
-        content = "<div class='editModuleBody'>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='execute(event)' data-f='gridEditSave' data-p='this," + id + ",null,"+ requestAjaxSaveUrl() +"," + chainFunctionCall + "," + redirect + "' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+        content = "<div class='editModuleBody'><h2 class='mSleek_title'>" + title +"</h2>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='execute(event)' data-f='gridEditSave' data-p='this," + id + ",null,"+ requestAjaxSaveUrl() +"," + chainFunctionCall + "," + redirect + "' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
         overlayBox.setup({
             content: content,
             width: popSize,
-            customclass: "editModule gridEdit",
-            title: title,
+            customclass: "editModule gridEdit widget-form",
             modal: true,
+            mobileSleek: true,
             onOpen: function () {
                 if (el != -1) {
                     var load = el.getAttribute("data-load");
@@ -1584,7 +1584,6 @@ function refreshHeadAmount() {
 }
 
 function qTipLoad() {
-    if (!isMobile) {
         head.ready(["qtip"], function () {
             $('[data-tooltip!=""]').qtip({ // Grab all elements with a non-blank data-tooltip attr.
                 events: {
@@ -1616,7 +1615,6 @@ function qTipLoad() {
                 }
             });
         });
-    }
 }
 
 
@@ -2065,7 +2063,9 @@ var show2faPopup = {
             $('.s2fa_box').css({ "position": "fixed", "top": (WH / 2) - (contentHeight / 2) + 10, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
         } else {
             /* popup bigger than screen */
-            $('body, html').removeClass('hideScrollBar');
+            if ($(".OverlayBoxWrapper").length == 0) {
+                $('body, html').removeClass('hideScrollBar');
+            }
             $('.s2fa_box').width(setWidth);
             $('.s2fa_box').css({ "position": "absolute", "top": $(window).scrollTop() + 40, "left": (WW / 2) - (setWidth / 2), "height": "auto" });
             if (WW <= 767) {
@@ -2080,7 +2080,9 @@ var show2faPopup = {
         }
         catchEnterKey(true);
     }, run: function () {
-        $('body, html').removeClass('hideScrollBar');
+        if ($(".OverlayBoxWrapper").length == 0) {
+            $('body, html').removeClass('hideScrollBar');
+        }
         $("#popupProfileEditError").html("");
         $("#popupProfileEditError").hide();
         executePost({
@@ -2089,7 +2091,9 @@ var show2faPopup = {
             success: [{ "set2faSuccess": "" + set2fa.type + "," + set2fa.script + "," + set2fa.hash.toString().replace(/'/g, '') + "" }]
         });
     }, norun: function () {
-        $('body, html').removeClass('hideScrollBar');
+        if ($(".OverlayBoxWrapper").length == 0) {
+            $('body, html').removeClass('hideScrollBar');
+        }
         loading ? loading.classList.remove("visible") : void 0;
         $(".OverlayBoxBG").removeClass("d-none");
         $(".OverlayBoxWrapper").removeClass("d-none");
@@ -2134,7 +2138,9 @@ function close2fa(run) {
     if ($.isFunction(set2fa.onClose)) {
         set2fa.onClose.call(this, r);
     }
-    $('body, html').removeClass('hideScrollBar');
+    if ($(".OverlayBoxWrapper").length == 0) {
+        $('body, html').removeClass('hideScrollBar');
+    }
     $(window).unbind("resize.s2faResizing");
     $(window).unbind("scroll.s2faScroll");
     catchEnterKey($(".OverlayBox").length > 0);
@@ -2303,6 +2309,8 @@ function popIt(type, style, size, title, content, extra, inner) {
         icon = "<div class='dt AlignCenter mb-3 mt-4'><svg style='width:40px; height:40px;' class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></div>";
     } else if (style == "danger") {
         icon = "<div class='dt AlignCenter mb-3 mt-4'><svg style='width:40px; height:40px;' class='icon-exclamation-triangle text-danger'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></div>";
+    } else if (style == "widget-form") {
+        cc += " widget-form"
     } else {
         cc += " style-info";
     }
@@ -2374,6 +2382,9 @@ function popIt(type, style, size, title, content, extra, inner) {
         if (content.onopen) {
             onopen = content.onopen;
         }
+        if (content.content) {
+            pMes += "<div class='popIt_form'>" + content.content + "</div>";
+        }
     }
 
     var pFoot = "<a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-primary'>Close</a>";
@@ -2386,7 +2397,7 @@ function popIt(type, style, size, title, content, extra, inner) {
                 const href = el.href || "javascript:void(0)";
                 const cls = el.class || "btn btn-primary";
                 const style = el.style || "";
-                pFoot += "<a href='" + href + "' onclick='" + onclick + "' class='" + cls + "' style='" + style + "'>" + name + "</a>";
+                pFoot += "<a href='" + href + "' onclick='" + onclick + "' class='" + cls + "' style='" + style + "'>" + name + "</a> ";
             });
         }
         if (content.passObject) {
@@ -2399,7 +2410,15 @@ function popIt(type, style, size, title, content, extra, inner) {
     if (icon == "") {
         editModCls = "ptopadd";
     }
-    var output = "<div class='editModuleBody " + editModCls +"'><div id='popupProfileEditError' class='popupError' style='display:none'></div>" + icon + pTitle + pMes + "</div><div class='editModuleFooter widget'> "+ pFoot +"</div>"; 
+    let widgetCls = "widget"
+    if (style == "widget-form") {
+        widgetCls = "";
+        if (title && title != "" && title != null) {
+            pTitle = "<h2 class='mSleek_title'>" + title + "</h2>";
+        }
+    }
+
+    var output = "<div class='editModuleBody " + editModCls +"'><div id='popupProfileEditError' class='popupError' style='display:none'></div>" + icon + pTitle + pMes + "</div><div class='editModuleFooter '> "+ pFoot +"</div>"; 
 
     if (!innerPop) {
         overlayBox.setup({

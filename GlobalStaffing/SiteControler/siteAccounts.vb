@@ -690,7 +690,9 @@ Public Class siteAccounts
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
         'html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'> <input id='txtType' name='txtType' class='form-control' placeholder='Account Type' value='" & W.TypeName & "' disabled readonly /> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & appName & ":</label><div class='col-sm-9'><select id='cboApp' name='cboApp' class='form-control' onchange='cboAppChange()' " & readOnlyMode & "><option value=''>None</option>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & appName & ":</label><div class='col-sm-9'>
+            <div class='d-flex'>
+            <select id='cboApp' name='cboApp' class='form-control' onchange='cboAppChange()' " & readOnlyMode & "><option value=''>None</option>")
         For Each aR In SessionBasket.Apps.Select(whereClause)
             If mode = "accountW" AndAlso Len(aR("name")) > 7 Then
                 html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & " data-name='" & Left(aR("name"), Len(aR("name")) - 6) & "' data-transfer='" & If(aR("secretKeyID").ToString <> "", "allow", "restrict") & "'>" & aR("name") & "</Option>")
@@ -698,7 +700,10 @@ Public Class siteAccounts
                 html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & " data-name='" & aR("name") & "' data-transfer='" & If(aR("secretKeyID").ToString <> "", "allow", "restrict") & "'>" & aR("name") & "</Option>")
             End If
         Next
-        html.Append("</select></div></div>")
+        html.Append("</select>
+        <a href='javascript:void(0)' onclick='accountsNew(""wallet"")' class='btn btn-secondary ml-2'><svg class='icon-plus-1'><use xlink:href='/Content/icons/icons.svg#icon-plus-1'></use></svg> Add New</a>
+        </div>") 'end d-flex
+        html.Append("</div></div>")
         'If W.Type = eAccountType.Exchange Then
         '    html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank:</label><div class='col-sm-9'><select id='cboBank' name='cboBank' class='form-control' " & readOnlyMode & "><option value=''>None</option>")
         '    For Each aR In SessionBasket.Plaids.Tables("Plaid").Rows

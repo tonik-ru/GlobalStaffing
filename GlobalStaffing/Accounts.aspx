@@ -773,7 +773,7 @@
             head.ready(["jquery"], function () {
                 var accSelect = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
                     "<div class='newAccTypeBox'>" +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this,\'accountW-1\', 0, 600,\'\',\'New Saving Account\')"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Saving Account</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this,\'accountW-1\', 0, 600,\'\',\'New Saving Account / Wallet\')"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Saving Account / Wallet</a>' +
                     '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountB-1\', 0, 600,\'\',\'New Bank Link\')"><svg class="icon-university"><use xlink:href="/content/icons/icons.svg#icon-university"></use></svg>Bank</a>' +
                     '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 600,\'\',\'New Connector\')"><svg class="icon-plug"><use xlink:href="/content/icons/icons.svg#icon-plug"></use></svg>Connect</a>' +
                     '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountD-1\', 0, 600,\'\',\'New Debit Card\')"><svg class="icon-credit-card"><use xlink:href="/content/icons/icons.svg#icon-credit-card"></use></svg>Debit Card</a>' +
@@ -794,6 +794,16 @@
                     }
                 });
             });
+        }
+
+        function accountsNew(type) {
+            if (type == "wallet") {
+                let form = "<input />" // get this with AJAX
+                popIt("form", "widget-form", 600, "Create a new <span style='text-transform: capitalize;'>" + type +"</span>", {
+                    content: form,
+                    footlink: [{ name: "Save", onclick: "show2fa(\"popItPassObject\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }]
+                }, "", true);
+            }
         }
 
         head.ready(["jquery"], function () {

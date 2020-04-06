@@ -389,6 +389,7 @@
                                     if (acSrtTmr != undefined) {
                                         clearTimeout(acSrtTmr);
                                     }
+                                    x(".qtip").forEach(function (ele) {ele.style.display = ""})
                                 },
                                 onSort: function () {
                                     updateAccSort();
