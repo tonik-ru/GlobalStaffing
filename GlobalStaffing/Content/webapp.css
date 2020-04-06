@@ -972,7 +972,7 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 /* recipients */
 .recSearchWrp { padding: 0 20px 20px 20px; position: relative; }
 .recSearchWrp.partofTblStyl { background: #fbfbfb; padding: 20px 20px; border-bottom: 1px solid #e6e6e6; border-top: 1px solid #e6e6e6; }
-.recSearchWrp > span { position: absolute; top: calc(50% - 7px); left: 32px; width: 16px; height: 16px; display: block; }
+.recSearchWrp > span { position: absolute; top: 12px; left: 32px; width: 16px; height: 16px; display: block; }
 .recSearchWrp.partofTblStyl > span {top:31px;}
 .recSearchWrp > span svg { width: 16px; height: 16px; fill: #b9b9b9; position: relative; margin-top: -10px; }
 .recSearchWrp > input { padding-left: 35px; }
@@ -1400,7 +1400,7 @@ a.usrGC_stat:before {left:5px;}
 .walletBox.checking { box-shadow: 0 4px 25px -10px rgba(40, 57, 97, 0.25); }
 .walletBox { background: white; border-radius: 5px; position: relative; margin-bottom: 30px; box-shadow: 0 4px 13px -9px rgba(16, 27, 53, 0.15); transition: all 0.2s ease; }
 .walletBox .title-bar { padding: 20px; background: #ffffff; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom: 1px solid #e4e4e4; }
-.walletBox .title-bar .w_icon { float: left; clear: none; width: 40px; margin-right: 8px; height: 40px; border: 1px solid black; border-radius: 50%; padding: 9px; }
+.walletBox .title-bar .w_icon { float: left; clear: none; width: 40px; margin-right: 8px; height: 40px; border: 1px solid black; border-radius: 50%; padding: 9px; position:relative; }
 .walletBox .title-bar .w_icon svg { width: 21px; height: 21px; }
 
 .walletBox.checking .title-bar .w_icon { color: #214ee2; border-color: #214ee2; }
@@ -1413,7 +1413,7 @@ a.usrGC_stat:before {left:5px;}
 
 .walletBox .title-bar { color: #13171E; font-size: 13px; line-height: 15px; }
 .walletBox .title-bar > div > div { padding-top: 3px; }
-.w_currency { display: block; font-size: 12px; color: #7b7e8a; margin-bottom: 1px;}
+.w_currency { display: block; font-size: 12px; color: #7b7e8a; margin-bottom: 1px; position:relative;}
 .w_type { display: block; font-weight: 600; font-size: 14px; color: #214ee2 ;}
 .w_type svg {width:16px; height:16px;}
 
@@ -1423,6 +1423,12 @@ a.usrGC_stat:before {left:5px;}
 .bank .w_type { color: #40b5d8; }
 .connector .w_type { color: #f79632; }
 .debitcard .w_type { color: black; }
+
+/*readonly wallet*/
+/*.walletBox.readonly .title-bar .w_icon { color: #a5adbb; border-color: #a5adbb; }
+.readonly .w_type { color: #6f7d94; }*/
+.w_rdonly { display: block; width: 26px; height: 26px; position: absolute; top: calc(50% - 13px); right: -55px; border-radius: 50%; padding: 4px 0 0 0; text-align: center; background: #ffffff; border: 1px solid #ccd1dc; }
+.w_rdonly svg { width: 18px !important; height: 18px !important; position: relative; margin-top: -2px; fill: #818c9c; }
 
 .w_edit { position: relative; }
 .w_edit svg { width: 22px; height: 22px; margin-left: 3px; display: inline-block; fill: #13171e;}
@@ -1793,6 +1799,8 @@ body .growl-notification__image { min-width: 28px;}
     .content_title h2 { font-size: 23px; line-height: 1.2; width:100%; display:block; text-align:center;}
     .content_title.m2 { margin-bottom:35px;}
 
+    .recSearchWrp > span { top: 14px;}
+
     /* pay bill */
     .container.page_main { margin-top: 25px; }
     .gcBoxOptions { display: none !important; }
@@ -1843,7 +1851,7 @@ body .growl-notification__image { min-width: 28px;}
     /* hamburger */
     .hamM .hdr_user { margin: 10px 20px; }
 
-    .gsContextMenu:after {background: url("/Content/icons/close.svg") center center no-repeat;}
+    .gsContextMenu:after {background: url("/Content/icons/close.svg") center center no-repeat; background-size:12px 12px;}
 
 
     /* login */

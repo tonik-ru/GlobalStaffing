@@ -203,13 +203,19 @@ Public Class Wallets
             blockChainURL = activityURL
         End If
 
+        If W.PrivateKeyID = "" Then
+            'walletIcon = "<svg class='icon-eye'><use xlink:href='/Content/icons/icons.svg#icon-eye'></use></svg>"
+            wIconClass &= " readonly"
+        End If
+
         html.Append("    <div Class='dashAcc w100 dt " & wIconClass & "' data-id='" & W.ID & "'>")
         html.Append("        <div Class='walletBox " & wIconClass & "'>")
         html.Append("            <div Class='title-bar dt w100'>")
         html.Append("                <div Class='dtc text-left align-vm'>")
         html.Append("                    <div class='w_icon'>" & walletIcon & "</div>")
-        html.Append("                    <div Class='fl cn'>")
+        html.Append("                    <div Class='fl cn p-r'>")
         html.Append("                        <span Class='w_currency'>" & W.TypeName & " Account</span><a href='" & activityURL & "' class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></span>")
+        html.Append(If(W.PrivateKeyID = "", " <span class='w_rdonly ns' data-tooltip='Read-only Account'><svg class='icon-eye'><use xlink:href='/Content/icons/icons.svg#icon-eye'></use></svg></span>", ""))
         html.Append("                    </div>")
         html.Append("                </div>")
         html.Append("                <div Class='dtc align-vm w_top_right'>")
@@ -306,7 +312,7 @@ Public Class Wallets
         Select Case W.Type
             Case eAccountType.IncomeWallet, eAccountType.StorageWallet
                 html.Append("<div class='w_c_bl'>")
-                html.Append("   <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span>" & coin & If(W.PrivateKeyID = "", " (readonly)", "") & "<span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
+                html.Append("   <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span>" & coin & "<span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
                 html.Append("</div>")
                 html.Append("<div class='w_c_br'>")
                 html.Append("                <div Class='w_cline'>     <a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "', '<small>" & W.TypeName & " Account</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" data-wa='" & W.Address & "' data-tooltip='Show Account Address' class='dashShowAddrbtn'><img src='/Content/icons/app/qr.svg' /></a>        </div>")
