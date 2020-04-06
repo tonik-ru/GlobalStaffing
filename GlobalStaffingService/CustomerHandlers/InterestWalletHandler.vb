@@ -156,7 +156,7 @@ Public Class InterestWalletHandler
                 Await CancelTransactionWithError(T, A, W, T.coinCode & " coin not found").ConfigureAwait(False)
                 Return
             End If
-            Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, address, coin, T.amount, Nothing).ConfigureAwait(False)
+            Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, address, coin, T.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                 Await CancelTransactionWithError(T, A, W, "Error on SendAsync: " & te?.LastError.Message).ConfigureAwait(False)
                 Return
@@ -272,11 +272,11 @@ Public Class InterestWalletHandler
 
     Private Async Function PrepareCoinLoanSubAccount(A As CustomerApp, coinCode As String) As Task(Of String)
         Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey, A.InvestUsername, A.InvestPassword)
-        Dim accList = Await api.GetAccountList(coinCode, CustomerID.ToString).ConfigureAwait(False)
+        Dim accList = Await api.GetAccountList(coinCode, coinCode).ConfigureAwait(False)
         If accList?.results.Count > 0 Then
             Return accList.results(0).id
         End If
-        Dim accID = Await api.CreateAccount(CustomerID.ToString(), coinCode).ConfigureAwait(False)
+        Dim accID = Await api.CreateAccount(coinCode, coinCode).ConfigureAwait(False)
         If Not String.IsNullOrEmpty(accID) Then
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@id", A.ID))

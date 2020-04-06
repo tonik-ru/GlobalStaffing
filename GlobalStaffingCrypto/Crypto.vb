@@ -10,17 +10,21 @@ Public Class Crypto
         Return Nothing
     End Function
     Public Shared Async Function GetNewTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0) As Task(Of List(Of TransferEvent))
+        If coins.Exists(Function(x) x.CoinCode.ToLower = "btc") Then
+            Return Await Bitcoin.GetNewTransactionsAsync(incomingAddress, coins, startDate, startBlock).ConfigureAwait(False)
+        End If
+        Dim ethcoins As List(Of CryptoCoin) = coins.Where(Function(x) x.CoinCode.ToLower <> "btc").ToList()
         If True Then 'replace with check for ethereum blockchain
-            Return Await Eth.GetNewTransactionsAsync(incomingAddress, coins, startDate, startBlock).ConfigureAwait(False)
+            Return Await Eth.GetNewTransactionsAsync(incomingAddress, ethcoins, startDate, startBlock).ConfigureAwait(False)
         End If
         Return Nothing
     End Function
 
     Public Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String) As Task(Of TransferEvent)
-        If True Then 'replace with check for ethereum blockchain
-            Dim txID As String
+        Dim txID As String
+        If coin.CoinCode.ToLower = "btc" Then
             Try
-                txID = Await Eth.SendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
+                txID = Await Bitcoin.SendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
                 Dim te = New TransferEvent(coin, txID)
                 te.From = fromAddress
                 te.To = toAddress
@@ -29,8 +33,19 @@ Public Class Crypto
             Catch ex As Exception
                 Return New TransferEvent(ex)
             End Try
-
         End If
+
+        Try
+            txID = Await Eth.SendAsync(fromAddress, privateKey, toAddress, coin, amount, gasSpeed).ConfigureAwait(False)
+            Dim te = New TransferEvent(coin, txID)
+            te.From = fromAddress
+            te.To = toAddress
+            te.Amount = amount
+            Return te
+        Catch ex As Exception
+            Return New TransferEvent(ex)
+        End Try
+
         Return Nothing
     End Function
 
