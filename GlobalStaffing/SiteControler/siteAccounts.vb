@@ -621,12 +621,12 @@ If(wallet.Contains("..."), "</div>", "") & walletButton & "</div></div></div>")
         html.Append("<div class='col-9 modCheckBoxesWrp'>")
         html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "/><label for='chkReplenish'></label></div>")
         html.Append("</div></div>")
-        If newRow Then
-            html.Append("<div class='form-group row'><Label Class='col-3 col-form-label'>Create a New Account:</label>")
-            html.Append("<div class='col-9'>")
-            html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkNewAcc' name='chkNewAcc' value='0' data-runafter='bridgeNewAccount()'/><label for='chkNewAcc'></label></div>")
-            html.Append("</div></div>")
-        End If
+        'If newRow Then
+        '    html.Append("<div class='form-group row'><Label Class='col-3 col-form-label'>Create a New Account:</label>")
+        '    html.Append("<div class='col-9'>")
+        '    html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkNewAcc' name='chkNewAcc' value='0' data-runafter='bridgeNewAccount()'/><label for='chkNewAcc'></label></div>")
+        '    html.Append("</div></div>")
+        'End If
         html.Append("</div>") 'end col-lg-6 col-sm-12
         'html.Append("<div class='col-lg-6 col-sm-12'>")
         'html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -708,9 +708,13 @@ If(wallet.Contains("..."), "</div>", "") & walletButton & "</div></div></div>")
                 html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & " data-name='" & aR("name") & "' data-transfer='" & If(aR("secretKeyID").ToString <> "", "allow", "restrict") & "'>" & aR("name") & "</Option>")
             End If
         Next
-        html.Append("</select>
-        <a href='javascript:void(0)' onclick='accountsNew(""wallet-1"")' class='btn btn-secondary ml-2'><svg class='icon-add-plus'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg> Add New</a>
-        </div>") 'end d-flex
+        html.Append("</select>")
+
+        If mode = "accountW" Then
+            html.Append("<a href='javascript:void(0)' onclick='accountsNew(""wallet-1"")' class='btn btn-secondary ml-2'><svg class='icon-add-plus'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg> Add New</a>")
+        End If
+
+        html.Append("</div>") 'end d-flex
         html.Append("</div></div>")
         'If W.Type = eAccountType.Exchange Then
         '    html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank:</label><div class='col-sm-9'><select id='cboBank' name='cboBank' class='form-control' " & readOnlyMode & "><option value=''>None</option>")

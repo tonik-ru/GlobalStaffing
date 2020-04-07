@@ -804,7 +804,7 @@
                 if (type.startsWith("wallet")) {
                     title = "Wallet";
                 }
-                popIt("form", "widget-form", 600, "Create a new <span style='text-transform: capitalize;'>" + title + "</span>", {
+                popIt("form", "widget-form", 600, "Create a New <span style='text-transform: capitalize;'>" + title + "</span>", {
                     content: data,
                     onopen: "accountsEditProp()",
                     footlink: [{ name: "Save", onclick: "accountsNewSave(\"" + type +"\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }]
