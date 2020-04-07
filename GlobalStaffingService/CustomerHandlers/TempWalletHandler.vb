@@ -15,7 +15,7 @@ Public Class TempWalletHandler
             If StartDate > Now Then Return
             If String.IsNullOrEmpty(TempWallet) Then Return
 
-            Dim trans = Await Crypto.GetNewTransactionsAsync(TempWallet, Coins, StartDate.ToUniversalTime, TempWalletLastBlock + 1).ConfigureAwait(False)
+            Dim trans = Await Crypto.GetNewTransactionsAsync(TempWallet, Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower).ToList, StartDate.ToUniversalTime, TempWalletLastBlock + 1).ConfigureAwait(False)
             If trans IsNot Nothing AndAlso trans.Count > 0 Then
                 Dim dtUS As String = Today.ToString("MM.dd.yyyy")
                 Dim dtUA As String = Today.ToString("dd.MM.yyyy")

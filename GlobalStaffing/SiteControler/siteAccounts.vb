@@ -1240,7 +1240,7 @@ If(wallet.Contains("..."), "</div>", "") & walletButton & "</div></div></div>")
                                 .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
                                 .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
-                    Dim rows As DataRow() = SessionBasket.Profiles.Select("id = " & ReqParams("id"))
+                    Dim rows As DataRow() = SessionBasket.Apps.Select("id = " & ReqParams("id"))
                     secretKey = vault.GetString(0, New VaultClient.StorageKey(rows(0)("withdrawSecretKeyID")))
                 End If
 

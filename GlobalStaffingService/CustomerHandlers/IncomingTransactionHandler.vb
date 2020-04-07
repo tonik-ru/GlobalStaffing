@@ -15,7 +15,7 @@ Public Class IncomingTransactionHandler
                 Return
             End If
 
-            Dim trans = Await Crypto.GetNewTransactionsAsync(IncomingAddress, Coins, StartDate.ToUniversalTime, LastBlock + 1).ConfigureAwait(False)
+            Dim trans = Await Crypto.GetNewTransactionsAsync(IncomingAddress, Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower).ToList, StartDate.ToUniversalTime, LastBlock + 1).ConfigureAwait(False)
             If trans IsNot Nothing AndAlso trans.Count > 0 Then
                 Dim pList As New List(Of SqlParameter)
                 Dim ethReplAddr As String = Nothing

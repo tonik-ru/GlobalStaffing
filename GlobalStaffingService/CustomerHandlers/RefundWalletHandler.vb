@@ -5,7 +5,7 @@ Imports GlobalStaffing
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingService
 
-<WorkingPeriod(30.0)>
+<WorkingPeriod(60)>
 Public Class RefundWalletHandler
     Inherits HandlerBase
 
@@ -40,7 +40,7 @@ Public Class RefundWalletHandler
 
             txList = DT.Select().Select(Function(x) New Transaction(CN, x)).ToList
 
-            Dim trans = Await Crypto.GetNewTransactionsAsync(RefundWallet, Coins, StartDate.ToUniversalTime, RefundWalletLastBlock + 1).ConfigureAwait(False)
+            Dim trans = Await Crypto.GetNewTransactionsAsync(RefundWallet, Coins.Where(Function(x) x.CoinCode.ToLower <> "btc").ToList, StartDate.ToUniversalTime, RefundWalletLastBlock + 1).ConfigureAwait(False)
             If trans IsNot Nothing AndAlso trans.Count > 0 Then
                 Dim ethReplAddr = Eth.GetWalletAddress(PendingTransactionHandler.RefundReplenishment.PrivateKey).ToLower
                 Dim pList As New List(Of SqlParameter)
