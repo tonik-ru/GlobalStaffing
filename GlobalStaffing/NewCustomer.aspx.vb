@@ -32,13 +32,13 @@ Public Class NewCustomer
                 Dim userID As Integer = SessionBasket.CurrentVisitor.User.ID
                 Dim appID As Integer
 
-                Dim entryWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet
+                Dim entryWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet("usdc")
                 Dim entryWalletKey As IStorageKey = vault.AddString(entryWallet.privateKey)
 
-                Dim refundWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet
+                Dim refundWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet("usdc")
                 Dim refundWalletKey As IStorageKey = vault.AddString(refundWallet.privateKey)
 
-                Dim investWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet
+                Dim investWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet("usdc")
                 Dim investWalletKey As IStorageKey = vault.AddString(investWallet.privateKey)
 
                 Dim serviceWallet As String = If(txtServiceWallet.Text.Trim = "", "0xDdE504d0d6111c445199aA25e044691cfB6a720e", "")

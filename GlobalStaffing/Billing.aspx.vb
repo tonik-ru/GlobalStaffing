@@ -172,7 +172,7 @@
 
 
         filename = "transactions.csv"
-        output.AppendLine("Date,Type,Recipient,Transaction Amount,Fee")
+        output.AppendLine("Date,Type,Recipient,Transaction Amount,Fee,ID")
 
         For Each R As DataRow In DT.Rows
             Dim type As String = CType(R("type"), eTransactionType).ToString
@@ -199,7 +199,8 @@
                 CSVReady(type) & "," &
                 CSVReady(name) & "," &
                 CSVReady(transactionAmount) & "," &
-                CSVReady(amount)
+                CSVReady(amount) & "," &
+                CSVReady(R("transactionid"))
             )
         Next
 

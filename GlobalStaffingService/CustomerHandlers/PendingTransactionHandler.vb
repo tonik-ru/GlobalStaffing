@@ -504,7 +504,7 @@ Public Class PendingTransactionHandler
                                 If rt.coinCode.ToLower = "eth" Then
                                     reserve = rt.amount
                                 End If
-                                Await ReplenishmentHandler.ReplenishGasIfNeeded(EthReplenishment, W.address, FiatCode, reserve, rt.coinCode).ConfigureAwait(False)
+                                Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, W.address, FiatCode, reserve, rt.coinCode).ConfigureAwait(False)
 
                                 Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, info.ip.entryWallet, coin, rt.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process reserve transaction in SendAsync", te?.LastError)

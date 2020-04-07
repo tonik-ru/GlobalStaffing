@@ -319,9 +319,9 @@ Public Class Crypto
         Await ec.ResumeExchangeTaskAsync(req).ConfigureAwait(False)
     End Function
 
-    Public Shared Function CreateWallet() As NewWallet
-        Return CreateWallet("usdc")
-    End Function
+    'Public Shared Function CreateWallet() As NewWallet
+    '    Return CreateWallet("usdc")
+    'End Function
 
     Public Shared Function CreateWallet(coinCode As String) As NewWallet
         Dim wallet As NewWallet

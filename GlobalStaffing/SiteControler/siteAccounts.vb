@@ -1019,6 +1019,7 @@ If(wallet.Contains("..."), "</div>", "") & walletButton & "</div></div></div>")
         Dim txtAppName = Common.ConvertString(ReqParams("txtAppName"))
         Dim autoReplenish = Val(ReqParams("chkReplenish"))
         Dim cardExternalID As String = ""
+        Dim groupID As Object = DBNull.Value
 
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = ID = -1
@@ -1043,7 +1044,7 @@ If(wallet.Contains("..."), "</div>", "") & walletButton & "</div></div></div>")
                     ElseIf cboBank.Contains("...") Then
                         cboBank = ""
                     ElseIf cboBank = "< NEW >" Then
-                        Dim newWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet
+                        Dim newWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet(cboCoin)
 
                         cboBank = newWallet.address
                         txtSecretKey = newWallet.privateKey
@@ -1086,6 +1087,7 @@ If(wallet.Contains("..."), "</div>", "") & walletButton & "</div></div></div>")
             ElseIf Delete Then
                 Dim R As DataRow = SessionBasket.Apps.Select("id = " & ID)(0)
                 extKey = R("SecretKeyID").ToString
+                groupID = R("group").ToString
             End If
 
             Dim BankName As String = ""
@@ -1108,6 +1110,7 @@ If(wallet.Contains("..."), "</div>", "") & walletButton & "</div></div></div>")
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", ID))
             params.Add(New SqlParameter("@customerID", If(Delete, 0, SessionBasket.CurrentVisitor.ActiveCustomer.ID)))
+            params.Add(New SqlParameter("@groupID", groupID))
             params.Add(New SqlParameter("@name", txtAppName))
             params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
             If ExchangeID > 0 Then params.Add(New SqlParameter("@ExchangeID", Val(ExchangeID)))
