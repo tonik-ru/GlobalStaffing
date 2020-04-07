@@ -340,7 +340,7 @@
         }
         function markExistingWallet(box) {
 
-            overlayBoxInnerPopup("<p class='text-center'>Please enter a private key of a wallet you would like to import.</p> <input id='importWKey' class='form-control fancy text-center mt-4 mb-4' style='width:100%;' placeholder='Private key' />" + "<div class='profileNewBankAction'><button id='lnkSave' class='btn btn-primary round btn-wide' onclick='importWKey()'>Done</button></div>", "Private Key", false, 185, true);
+            overlayBoxInnerPopup("<p class='text-center'>Please enter a private key of a wallet you would like to import.</p> <input id='importWKey' class='form-control fancy text-center mt-4 mb-4' style='width:100%;' placeholder='Private key' />" + "<div class='profileNewBankAction'><button id='lnkSave' class='btn btn-primary round btn-wide' onclick='importWKey()'>Done</button></div>", "Private Key", false, 260, true);
 
             //var val = prompt("Enter Private Key");
             //if (val == null || val == '')
@@ -797,13 +797,61 @@
         }
 
         function accountsNew(type) {
-            if (type == "wallet") {
-                let form = "<input />" // get this with AJAX
-                popIt("form", "widget-form", 600, "Create a new <span style='text-transform: capitalize;'>" + type +"</span>", {
-                    content: form,
-                    footlink: [{ name: "Save", onclick: "show2fa(\"popItPassObject\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }]
+            /* accounts screen popup to create a new account (QUICK) */
+            postAjax("/api/Site/accountsEdit", { id: type }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                let title = "";
+                if (type.startsWith("wallet")) {
+                    title = "Wallet";
+                }
+                popIt("form", "widget-form", 600, "Create a new <span style='text-transform: capitalize;'>" + title + "</span>", {
+                    content: data,
+                    onopen: "accountsEditProp()",
+                    footlink: [{ name: "Save", onclick: "accountsNewSave(\"" + type +"\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }]
                 }, "", true);
-            }
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+            });
+
+        }
+
+        function accountsNewSave(type) {
+            loading ? loading.classList.add("visible") : void 0;
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/accountsSave?id=" + type,
+                    data: $(".s2fa_box").find("#frmEdit").serialize(),
+                    beforeSend: function () {
+                    },
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+
+                        if (type.startsWith("wallet")) {
+                            let rowID = "";
+                            let rowName = "";
+                            if (typeof data == "string" && data.match(/data-rowid="(\d+)/)) {
+                                rowID = data.match(/data-rowid="(\d+)/)[1];
+                                rowName = data.match(/data-rowname="(.*?)"/g)[0].split('"')[1];
+                            }
+                            close2fa();
+
+                            let x = document.getElementById("cboApp");
+                            let option = document.createElement("option");
+                            option.text = rowName;
+                            option.value = rowID;
+                            x.add(option);
+                            x.value = rowID;
+
+                        }
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+
+                    }
+                });
+            });
         }
 
         head.ready(["jquery"], function () {

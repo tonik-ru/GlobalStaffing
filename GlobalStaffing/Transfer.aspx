@@ -854,7 +854,7 @@
             clearTimeout(ettmr);
             ettmr = setTimeout(function () {
                 body.classList.remove("pc");
-                let el
+                let el = "";
 
                 if (document.getElementById("txtAmount")) {
                     el = document.getElementById("txtAmount");
@@ -892,6 +892,9 @@
                 let b1 = document.querySelector(".feeTerm");
                 let txtInvID = document.getElementById("txtInvoiceID");
                 let txtAmount = document.getElementById("txtAmount");
+
+                /* save amount in local storage for confirmation/2fa */
+                localStorage.setItem("sendAmount", amount);
 
                 document.querySelector(".popupError").style.display = "none";
                 if (txtInvID) {

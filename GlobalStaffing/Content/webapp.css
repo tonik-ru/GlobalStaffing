@@ -450,9 +450,9 @@ body.altStyle form { min-height:100vh; height:100vh;}
 
 .gridRow.flash { animation: flash 2s ease; animation-iteration-count: 1; }
 
-.OverlayBoxWrapper.gridEdit .col-form-label { white-space: nowrap; }
-.OverlayBoxWrapper.gridEdit .col-form-label.twoline { padding-top: 3px; padding-bottom: 0px; line-height: 15px; }
-.OverlayBoxWrapper.gridEdit .form-group.row .btn { white-space: nowrap; }
+.OverlayBoxWrapper.gridEdit .col-form-label, .s2fa_box.widget-form .col-form-label { white-space: nowrap; }
+.OverlayBoxWrapper.gridEdit .col-form-label.twoline, .s2fa_box.widget-form .col-form-label.twoline { padding-top: 3px; padding-bottom: 0px; line-height: 15px; }
+.OverlayBoxWrapper.gridEdit .form-group.row .btn, .s2fa_box.widget-form .form-group.row .btn { white-space: nowrap; }
 
 .OverlayBoxWrapper .popupError { display:block; max-width:100%; width:100%; overflow:auto;}
 .OverlayBoxWrapper .popupError .alert, .s2fa_box .popupError .alert { padding: 20px; zoom:0.85; border-bottom-left-radius:0; border-bottom-right-radius:0; margin:0 0 5px 0; text-align:left !important; }
@@ -460,15 +460,15 @@ body.altStyle form { min-height:100vh; height:100vh;}
 .OverlayBoxWrapper .popupError > span { display: block; font-size: 12px; color: #7d0000; }
 
 /* add padding if no editmodule wrappers*/
-.OverlayBox > .popupError { padding: 5px 50px; }
+.OverlayBox > .popupError, .s2fa_box.widget-form > .popupError { padding: 5px 50px; }
 
-.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary { white-space: nowrap; font-size: 13px; height: 36px; line-height: 21px; background: #57688e; border-color: #57688e; }
-.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary:hover { background: #1d3263; border-color: #1d3263; }
-.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default { white-space: nowrap; font-size: 13px; height: 36px; line-height:22px; background: white; border-color: #cacaca; margin-left:2px;}
-.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default svg {width:14px; height:14px; color:black; top:-1px;}
-.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default:hover {background:#f1f1f1;}
-.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default.wire {border:1px solid black; line-height:21px;}
-.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default.wire:hover {border:1px solid black; background:black; color:white;}
+.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary, .s2fa_box.widget-form .btn.btn-secondary { white-space: nowrap; font-size: 13px; height: 36px; line-height: 21px; background: #57688e; border-color: #57688e; }
+.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-secondary:hover, .s2fa_box.widget-form btn.btn-secondary:hover { background: #1d3263; border-color: #1d3263; }
+.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default, .s2fa_box.widget-form .btn.btn-default { white-space: nowrap; font-size: 13px; height: 36px; line-height: 22px; background: white; border-color: #cacaca; margin-left: 2px; }
+.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default svg, .s2fa_box.widget-form .btn.btn-default svg { width: 14px; height: 14px; color: black; top: -1px; }
+.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default:hover, .s2fa_box.widget-form .btn.btn-default:hover { background: #f1f1f1; }
+.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default.wire, .s2fa_box.widget-form .btn.btn-default.wire { border: 1px solid black; line-height: 21px; }
+.OverlayBoxWrapper.gridEdit .form-group.row .btn.btn-default.wire:hover, .s2fa_box.widget-form .btn.btn-default.wire:hove { border: 1px solid black; background: black; color: white; }
 
 .gridErrorSymb { margin-left: 5px; display: inline-block; cursor: not-allowed; }
 .gridErrorSymb svg { fill: #e64343; width: 18px; height: 18px; }
@@ -1167,6 +1167,7 @@ body.mobileSleek .OverlayBox .mSleek_appIcon { width: 50px; height: 50px; text-a
 svg.mSleek_appIcon { width: 45px; height: 45px; text-align: center; float: none; margin: 0 auto 20px auto; }
 
 /* widget form - used on accounts (add new) popups for example*/
+.s2fa_box.widget-form { text-align:left !important;}
 .widget-form h2.mSleek_title { text-align: left; margin: 0 0 20px 0; }
 .widget-form .editModuleFooter.widget { padding:20px 40px;}
 
@@ -1206,9 +1207,9 @@ body.overlayBoxBlurBG form#Form { filter: blur(5px); }
 
 .OverlayBox .ModalBoxContent { display: table; width: 100%; }
 
-.OverlayBox form { display:table; width:100%;}
-.OverlayBox form .form-group { margin-bottom: 7px; }
-.OverlayBox form .dynamicContentLoader { margin-bottom: 7px; }
+.OverlayBox form, .s2fa_box.widget-form form { display: table; width: 100%; }
+.OverlayBox form .form-group, .s2fa_box.widget-form .form-group { margin-bottom: 7px; }
+.OverlayBox form .dynamicContentLoader, .s2fa_box.widget-form .dynamicContentLoader { margin-bottom: 7px; }
 
 .editModuleFooter { text-align: center; }
 .editModuleFooter a.btn { font-size: 14px; padding: 10px 20px; background: none; color: #13171E; border: 2px solid black !important; font-weight: 600; }
@@ -1313,13 +1314,13 @@ table.Institution td { padding: 6px 10px; }
 table.Institution tr:hover { background: #f9f9f9; }
 
 /* inner popup */
-.OverlayBoxWrapper.inrPop {position:relative; overflow:hidden;}
-.inrPop .OverlayBox { position: static; }
-.OverlayBox .innerPopup { position: absolute; flex-direction: column; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 101; display: none; border-radius: 5px; padding: 30px; box-shadow: 0 10px 18px -9px rgba(16, 27, 53, 0.15); }
+.OverlayBoxWrapper.inrPop, .s2fa_box.inrPop { position: relative; overflow: hidden; }
+.inrPop .OverlayBox, .s2fa_box.inrPop { position: static; }
+.OverlayBox .innerPopup, .s2fa_box .innerPopup { position: absolute; flex-direction: column; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 101; display: none; border-radius: 5px; padding: 30px; box-shadow: 0 10px 18px -9px rgba(16, 27, 53, 0.15); }
 .inr_pop_title { display: block; width: 100%; text-align: center; padding: 0 80px 20px; font-weight: 600; font-size: 19px; line-height: 18px; color: black; }
 .inr_pop_content { display: block; width: 100%; flex:1; font-size: 13px; overflow: auto; -webkit-overflow-scrolling: touch; line-height: 21px; color: black; overflow-x: hidden; }
 
-.OverlayBox.animHeight { transition: all 0.2s ease; min-height: 300px; }
+.OverlayBox.animHeight, .s2fa_box.animHeight { transition: all 0.2s ease; min-height: 300px; }
 /* gift cards*/
 .gcListRow { padding-top: 10px; }
 
@@ -1344,9 +1345,9 @@ table.Institution tr:hover { background: #f9f9f9; }
 .OverlayBoxWrapper.gc-popup .switch_tabs_component {height:94%;}
 .OverlayBoxWrapper.gc-popup .switch_tabs_content {height:86%; overflow:auto;}
 
-.OverlayBox .gc-info-close { display: block; position: absolute; top: 29px; left: 18px;font-size: 14px;line-height: 14px;}
-.OverlayBox .gc-info-close.noTitle { position: relative; top: -7px; left: 0; }
-.OverlayBox .gc-info-close svg { width: 24px; height: 22px; }
+.OverlayBox .gc-info-close, .s2fa_box .gc-info-close { display: block; position: absolute; top: 29px; left: 18px; font-size: 14px; line-height: 14px; }
+.OverlayBox .gc-info-close.noTitle, .s2fa_box .gc-info-close.noTitle { position: relative; top: -7px; left: 0; }
+.OverlayBox .gc-info-close svg, .s2fa_box .gc-info-close svg { width: 24px; height: 22px; }
 
 .gcCardInfo { display: table; width: 100%; text-align:center; padding:30px; position: relative; background:#f7f7f7; border-top-left-radius:5px; border-top-right-radius:5px;}
 .gcCardInfo > img {box-shadow: 0 10px 30px -14px rgba(17, 32, 60, 0.45); width:100%; max-width:200px; min-height:120px; margin-bottom:20px;}
@@ -1871,8 +1872,8 @@ body .growl-notification__image { min-width: 28px;}
     /*widget example: pay bill 2fa confirmation popup*/
     .editModuleBody.widget { padding: 30px 40px 15px 40px; }
     .widget-form .editModuleBody { padding: 20px 40px 20px 40px; }
-    .OverlayBoxWrapper.gridEdit .col-form-label { white-space: nowrap; font-size: 13px; line-height: 22px; letter-spacing: -0.2px; }
-    .OverlayBoxWrapper.gridEdit .form-check { padding: 9px 0 0 2px; }
+    .OverlayBoxWrapper.gridEdit .col-form-label, .s2fa_box.widget-form .col-form-label { white-space: nowrap; font-size: 13px; line-height: 22px; letter-spacing: -0.2px; }
+    .OverlayBoxWrapper.gridEdit .form-check, .s2fa_box.widget-form .form-check { padding: 9px 0 0 2px; }
     
     .editModuleBody .form-control { height: 36px; font-size: 13px; width: 99%; position: relative; left: 1%; }
     .editModuleBody .input-group .form-control {width:auto;}

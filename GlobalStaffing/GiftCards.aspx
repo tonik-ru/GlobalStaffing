@@ -149,10 +149,10 @@
 
     var calcTmr;
     function calculateTotal(inputBox) {
-
+        body.classList.add("pc");
         clearTimeout(calcTmr);
         calcTmr = setTimeout(function () {
-
+            body.classList.remove("pc");
             var input = inputBox;
             var inVal = parseFloat(input.value);
             var max = parseFloat(input.getAttribute("max"));
@@ -176,27 +176,32 @@
 
             input.setAttribute("checkedValue", input.value);
 
-            head.ready(["jquery"], function () {
-                loading ? loading.classList.add("visible") : void 0;
+            if (input.value != "" || input.value != 0) {
+                head.ready(["jquery"], function () {
+                    loading ? loading.classList.add("visible") : void 0;
 
-                let hCard = x0("#hCard").value;
+                    let hCard = x0("#hCard").value;
 
-                $.ajax({
-                    type: "POST",
-                    url: "/api/Site/giftCardGetFees",
-                    data: "txtAmount=" + input.value + "&hCard=" + hCard,
-                    success: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        x0("#hFee").value = data.fees;
-                        x0("#hTransactionAmount").value = data.amount;
-                        x0(".transferFunds_estimate").innerHTML = formatter.format(data.total);
-                    },
-                    error: function (data) {
-                        loading ? loading.classList.remove("visible") : void 0;
-                        ajaxErrorMulti(data, true);
-                    }
+                    $.ajax({
+                        type: "POST",
+                        url: "/api/Site/giftCardGetFees",
+                        data: "txtAmount=" + input.value + "&hCard=" + hCard,
+                        success: function (data) {
+                            loading ? loading.classList.remove("visible") : void 0;
+                            /* save amount in local storage for confirmation/2fa */
+                            localStorage.setItem("sendAmount", data.amount);
+                            x0("#hFee").value = data.fees;
+                            x0("#hTransactionAmount").value = data.amount;
+                            x0(".transferFunds_estimate").innerHTML = formatter.format(data.total);
+                        },
+                        error: function (data) {
+                            loading ? loading.classList.remove("visible") : void 0;
+                            ajaxErrorMulti(data, true);
+                        }
+                    });
                 });
-            });
+            }
+            
         }, 800);
     }
 

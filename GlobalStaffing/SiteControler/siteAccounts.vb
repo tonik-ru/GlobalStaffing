@@ -190,7 +190,7 @@ Public Class siteAccounts
         Dim allowExport As Boolean = Common.ConvertBoolean(R("locked")) = False AndAlso SessionBasket.CurrentVisitor.User.SuperUser OrElse SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID = SessionBasket.CurrentVisitor.User.ID
 
         Return _
-            If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
+            If(IncludeRow, "<tr data-rowid=""" & R("id") & """ data-rowname=""" & R("name").ToString & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='wrap'>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>" & If(R("bankName").ToString <> "", R("bankName"), "USDC") & "</td>" &
             "                <td class='nowrap'><a href='" & url & "' target='_blank'>" & R("bankID") & "</a></td>" &
@@ -586,8 +586,8 @@ Public Class siteAccounts
             wallet = Left(R("bankID"), 5) & " ... " & Right(R("bankID"), 5)
             walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & R("bankID") & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
         ElseIf R("bankID").ToString = "" Then
-            walletButton = "<button id='butPrivateToken' data-tooltip='Create New Wallet' type='button' onclick='markNewWallet(this)' class='btn btn-default ml-1'><svg class='icon-add-plus'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg></button>" &
-                "<button id='butPrivateToken' data-tooltip='Import Existing Wallet' type='button' onclick='markExistingWallet(this)' class='btn btn-default ml-1'><svg class='icon-wallet-money'><use xlink:href='/content/icons/icons.svg#icon-wallet-money'></use></svg></button>"
+            walletButton = "<button id='butPrivateToken' data-tooltip='Create a New Wallet' type='button' onclick='markNewWallet(this)' class='btn btn-secondary ml-1'><svg class='icon-add-plus'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg> New</button>" &
+                "<button id='butPrivateToken' data-tooltip='Import Existing Wallet' type='button' onclick='markExistingWallet(this)' class='btn btn-secondary ml-1'><svg class='icon-wallet-money'><use xlink:href='/content/icons/icons.svg#icon-wallet-money'></use></svg> Import</button>"
         End If
 
         Dim errors As String = ""
@@ -602,8 +602,16 @@ Public Class siteAccounts
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='Wallet Name' value='" & R("Name").ToString & "' /> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'> <div class='d-flex'><div class='input_extrabtn'>" & If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & R("bankID") & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") & "<input type='text' id='cboBank' name='cboBank' placeholder='Wallet Address...' class='form-control" & If(wallet.Contains("..."), " mr-1", "") & "' value='" & wallet & "' " & If(wallet.Contains("..."), " readonly='readonly' ", "") & "/></div>" & walletButton & "</div> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' " & If(ID = -1, "readonly='readonly'", "") & " " & If(R("secretKeyID").ToString <> "", "placeholder='< hidden >'", "") & " /></div></div>")
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'>" &
+"<div class='d-flex'>" &
+If(wallet.Contains("..."), "<div class='input_extrabtn'>", "") &
+If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & R("bankID") & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") &
+"<input type='text' id='cboBank' name='cboBank' placeholder='Wallet Address...' class='form-control mr-1" & If(wallet.Contains("..."), " mr-1", "") & "' value='" & wallet & "' " & If(wallet.Contains("..."), " readonly='readonly' ", "") & "/>" &
+If(wallet.Contains("..."), "</div>", "") & walletButton & "</div></div></div>")
+
+
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' " & If(ID = -1, "readonly='readonly'", "") & " " & If(R("secretKeyID").ToString <> "", "placeholder='< hidden >'", "") & " /> <small class='muted'>*Wallet without a private key will be imported as read-only wallet.</small> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' onchange='accountsEditProp()' class='form-control'><option value=''>Select One</option>")
         For Each coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
             html.Append("<option value='" & coin.Key & "' " & If(R("bankName").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
@@ -701,7 +709,7 @@ Public Class siteAccounts
             End If
         Next
         html.Append("</select>
-        <a href='javascript:void(0)' onclick='accountsNew(""wallet"")' class='btn btn-secondary ml-2'><svg class='icon-plus-1'><use xlink:href='/Content/icons/icons.svg#icon-plus-1'></use></svg> Add New</a>
+        <a href='javascript:void(0)' onclick='accountsNew(""wallet-1"")' class='btn btn-secondary ml-2'><svg class='icon-add-plus'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg> Add New</a>
         </div>") 'end d-flex
         html.Append("</div></div>")
         'If W.Type = eAccountType.Exchange Then

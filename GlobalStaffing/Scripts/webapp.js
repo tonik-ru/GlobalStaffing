@@ -629,6 +629,18 @@ function overlayBoxInnerPopup(text, title, hideClose, minHeight, hideOriginal) {
     $(".qtip").hide();
 
     var o = $(".OverlayBox");
+    let isOB = true;
+    if (o.length <= 0 || $(".s2fa_box").is(":visible")) {
+        isOB = false;
+        o = $(".s2fa_box");
+    }
+    let cTopP = ""
+    if (isOB) {
+        cTopP = $(".OverlayBoxWrapper").position().top;
+    } else {
+        cTopP = o.position().top;
+    }
+
     var boxC = o.find(".innerPopup").length;
     var box = "";
     var noTitle = "noTitle";
@@ -638,28 +650,51 @@ function overlayBoxInnerPopup(text, title, hideClose, minHeight, hideOriginal) {
     }
 
     if (hideO) {
-        $(".OverlayBox").contents().wrapAll("<div class='tempHide d-none'></div>");
-        overlayBox.resize();
-        overlayBox.setsize();
+        o.contents().wrapAll("<div class='tempHide d-none'></div>");
+        if (isOB) {
+            overlayBox.resize();
+            overlayBox.setsize();
+        } else {
+            show2faPopup.resize();
+            show2faPopup.setsize();
+        }
     }
 
     if (minHeight != undefined && minHeight != "" && minHeight > 0) {
         o.addClass("animHeight");
         setTimeout(function () {
-            o.css({ "minHeight": minHeight + "px" });
-        }, 50);
+            if (isOB) {
+                o.css({ "minHeight": minHeight + "px" });
+                $(".OverlayBoxWrapper").css({"transition": "top 0.2s ease", "top": cTopP});
+            } else {
+                o.css({ "minHeight": minHeight + "px", "top": cTopP });
+            }
+        }, 1);
     }
 
     setTimeout(function () {
-        overlayBox.setsize();
-    }, 300);
+        if (isOB) {
+            overlayBox.setsize();
+        } else {
+            show2faPopup.setsize();
+        }
+    }, 200);
 
     if (boxC <= 0) {
         o.prepend("<div class='innerPopup animated animated-medium slideInLeft'></div>");
     }
-    o.closest(".OverlayBoxWrapper").addClass("inrPop");
+    if (isOB) {
+        o.closest(".OverlayBoxWrapper").addClass("inrPop");
+    } else {
+        o.addClass("inrPop");
+    }
+
     if (hideO) {
-        o.closest(".OverlayBoxWrapper").addClass("hideOrig");
+        if (isOB) {
+            o.closest(".OverlayBoxWrapper").addClass("hideOrig");
+        } else {
+            o.addClass("hideOrig");
+        }
     }
     box = o.find(".innerPopup");
     box.html("");
@@ -680,13 +715,25 @@ function overlayBoxInnerPopup(text, title, hideClose, minHeight, hideOriginal) {
 }
 
 function overlayBoxInnerPopupClose() {
-    if ($(".tempHide").length > 0) {
-        $(".tempHide").contents().unwrap();
-        overlayBox.resize();
-        overlayBox.setsize();
-    }
 
     var o = $(".OverlayBox");
+    let isOB = true;
+    if (o.length <= 0 || $(".s2fa_box").is(":visible")) {
+        isOB = false;
+        o = $(".s2fa_box");
+    }
+
+    if ($(".tempHide").length > 0) {
+        $(".tempHide").contents().unwrap();
+        if (isOB) {
+            overlayBox.resize();
+            overlayBox.setsize();
+        } else {
+            show2faPopup.resize();
+            show2faPopup.setsize();
+        }
+    }
+
     var cardInstBox = $(".innerPopup");
     cardInstBox.removeClass("slideInLeft");
     cardInstBox.addClass("slideOutLeft");
@@ -695,7 +742,11 @@ function overlayBoxInnerPopupClose() {
 
     setTimeout(function () {
         o.removeClass("animHeight");
-        overlayBox.setsize();
+        if (isOB) {
+            overlayBox.setsize();
+        } else {
+            show2faPopup.setsize();
+        }
     }, 250);
 
     setTimeout(function () {
@@ -703,8 +754,12 @@ function overlayBoxInnerPopupClose() {
         cardInstBox.addClass("slideInLeft");
         cardInstBox.removeClass("d-flex");
         cardInstBox.remove();
-        $(".OverlayBoxWrapper").removeClass("inrPop hideOrig");
-    }, 700);
+        if (isOB) {
+            $(".OverlayBoxWrapper").removeClass("inrPop hideOrig");
+        } else {
+            $(".s2fa_box").removeClass("inrPop hideOrig");
+        }
+    }, 500);
 }
 
 function ajaxErrorMulti(data, scroll) {
@@ -1154,6 +1209,9 @@ function enterTotalAmount(x) {
                             let comp = data.eta;
                             let total = data.total || "";
                             c.innerHTML = comp;
+                            /* save amount in local storage for confirmation/2fa */
+                            localStorage.setItem("sendAmount", data.amount);
+
                             if (total != "") {
                                 x0("#trTotalAmount").innerHTML = "Total Amount: <b>" + formatter.format(total) + "</b>";
                             }
@@ -1990,9 +2048,15 @@ var show2faPopup = {
             }, options);
 
             const type = set2fa.type || "";
+            const sendAmount = localStorage.getItem('sendAmount') || "";
+            let saCnfrm = "";
+            if (sendAmount != "") {
+                saCnfrm = "<span class='s2fa_amcf db text-center mb-3'>Paying amount<b class='db text-center'>" + formatter.format(sendAmount) + "</b></span>"
+            }
+
 
             if (type != "none") {
-                var text = "<h2>Two-Factor Authentication</h2><p>Please enter your token key.</p>";
+                var text = "<h2>Two-Factor Authentication</h2>" + saCnfrm +"<p>Please enter your token key</p>";
                 var form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Token...' value='' autocomplete='off'/>";
 
                 $(".s2fa_bg").remove();
@@ -2004,13 +2068,13 @@ var show2faPopup = {
 
                 if (set2fa.content == "") {
                     if (type == "password") {
-                        text = "<h2>Password Required</h2><p>Please enter your password.</p>";
+                        text = "<h2>Password Required</h2>" + saCnfrm +"<p>Please enter your password</p>";
                         form = "<input type='password' id='txtPass' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Password' value='' autocomplete='off'/>";
                     } else if (type == "pin") {
-                        text = "<h2>Pin Required</h2><p>Please enter your PIN code.</p>";
+                        text = "<h2>Pin Required</h2>" + saCnfrm +"<p>Please enter your PIN code</p>";
                         form = "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Pin Code' value='' autocomplete='off'/>";
                     } else if (type == "2fa-pin") {
-                        text = "<h2>Authentication Needed</h2><p>Please enter your two-Factor authentication token and your PIN code.</p>";
+                        text = "<h2>Authentication Needed</h2>" + saCnfrm +"<p>Please enter your two-Factor authentication token and your PIN code</p>";
                         form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
                             "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Pin Code' value='' autocomplete='off'/>";
                     }
@@ -2036,8 +2100,13 @@ var show2faPopup = {
                 "</div>";
                 $("body").append(ob + obc);
 
+                if ($.isFunction(set2fa.onOpen)) {
+                    set2fa.onOpen.call(this);
+                }
+
                 show2faPopup.resize();
                 show2faPopup.setsize();
+
 
                 catchEnterKey(true);
                 qTipLoad();
@@ -2140,10 +2209,12 @@ function close2fa(run) {
     }
     if ($(".OverlayBoxWrapper").length == 0) {
         $('body, html').removeClass('hideScrollBar');
+        localStorage.removeItem('sendAmount');
     }
     $(window).unbind("resize.s2faResizing");
     $(window).unbind("scroll.s2faScroll");
     catchEnterKey($(".OverlayBox").length > 0);
+
 }
 
 function selectAll() {
@@ -2447,7 +2518,10 @@ function popIt(type, style, size, title, content, extra, inner) {
         show2faPopup.setup({
             content: output,
             customclass: "editModule popIt text-center " + cc,
-            width: pSize
+            width: pSize,
+            onOpen: function () {
+                execute({ dataF: onopen });
+            }
         });
     }
 }

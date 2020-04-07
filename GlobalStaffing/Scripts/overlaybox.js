@@ -42,6 +42,8 @@ function overlayBoxClose() {
 
     catchEnterKey(false);
 
+    localStorage.removeItem('sendAmount');
+
     setTimeout(function () {
         $('body, html').removeClass('overlayBoxBlurBG hideScrollBar mobileSleek');
     }, 300);
@@ -328,6 +330,8 @@ var overlayBox = {
             }
 
             catchEnterKey(false);
+
+            localStorage.removeItem('sendAmount');
 
             setTimeout(function () {
                 $('body, html').removeClass('hideScrollBar mobileSleek');

@@ -201,6 +201,9 @@
                             let fees = data['fees'];
                             let amount = data['amount'];
 
+                            /* save amount in local storage for confirmation/2fa */
+                            localStorage.setItem("sendAmount", amount);
+
                             document.getElementById("hFee").value = fees;
                             document.getElementById("hTransactionAmount").value = amount;
 
