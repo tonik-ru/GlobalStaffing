@@ -898,6 +898,7 @@ a.tra_invoice_fields_add svg { width: 20px; height: 20px; position: absolute; to
 .input_extrabtn > a:hover { color: black; }
 .input_extrabtn > a svg { width: 18px; height: 18px; margin: -1px 2px 0 0; position: relative; }
 .input_extrabtn > input { padding-right: 65px; }
+.input_extrabtn > select ~ a { right: 20px; }
 .input_extrabtn.short > input { padding-right: 45px; }
 .input_extrabtn.front > a { right: auto; left: 14px; line-height: 14px; }
 .input_extrabtn.front > input { padding-left: 65px; padding-right: 0; }

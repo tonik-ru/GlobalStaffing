@@ -648,7 +648,7 @@
             //$(".profileAddBankFormInr").prepend("<h2>New Bank Account</h2>");
             //$(".profileAddBankFormInr").append("<div class='profileNewBankAction'><button id='lnkSave' onclick='profileNewBankSave(" + profileID + ")' class='btn btn-primary'>Save</button> <button class='btn btn-danger' onclick='profileNewBankClose()'>Cancel</button></div>");
 
-            overlayBoxInnerPopup(frmHTML + "<div class='profileNewBankAction'><button id='lnkSave' onclick='profileNewBankSave(" + profileID + ")' class='btn btn-primary round btn-wide'>Save</button></div>", "New Bank Account", false, 540 );
+            overlayBoxInnerPopup(frmHTML + "<div class='profileNewBankAction'><button id='lnkSave' onclick='profileNewBankSave(" + profileID + ")' class='btn btn-primary round btn-wide'>Save</button></div>", "New Bank Account", false, 600 );
 
         }
 
@@ -756,10 +756,12 @@
             var rowEarnIntr = document.querySelector(".rowEarnIntr");
             txtWalletName.value = cboApp.options[cboApp.selectedIndex].getAttribute("data-name");
             const transfer = cboApp.options[cboApp.selectedIndex].getAttribute("data-transfer") || "";
-            if (transfer == "restrict") {
-                rowEarnIntr.classList.add("disabled");
-            } else {
-                rowEarnIntr.classList.remove("disabled");
+            if (rowEarnIntr) {
+                if (transfer == "restrict") {
+                    rowEarnIntr.classList.add("disabled");
+                } else {
+                    rowEarnIntr.classList.remove("disabled");
+                }
             }
         }
 
