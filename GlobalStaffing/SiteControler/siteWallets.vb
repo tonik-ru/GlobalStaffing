@@ -333,7 +333,13 @@ Public Class siteWallets
                 Dim Profile As DataRow = GetProfile()
                 profileId = Profile("id")
             End If
-            Dim fees As Decimal = SessionBasket.GetTransferFee(
+            Dim fees As Decimal
+
+            If WalletTo.Type = eAccountType.IncomeWallet AndAlso (WalletFrom.Type = eAccountType.StorageWallet OrElse WalletFrom.Type = eAccountType.InterestWalet) Then
+                'allow to fund primary account wihtout fees
+                fees = 0
+            Else
+                fees = SessionBasket.GetTransferFee(
                                         SessionBasket.CurrentVisitor.ActiveCustomer,
                                         WalletFrom,
                                         WalletTo,
@@ -344,6 +350,8 @@ Public Class siteWallets
                                         CoinTo,
                                         usdcAmount,
                                         True)
+            End If
+
 
 
             Dim output As New Dictionary(Of String, Decimal)
@@ -492,7 +500,8 @@ Public Class siteWallets
             If usdcAmount < 12 Then
                 errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount must be greater than $11"})
             Else
-                If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, usdcAmount, Val(ReqParams("hFee"))) = False Then
+                Dim fees As Decimal = Val(ReqParams("hFee"))
+                If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, usdcAmount, fees) = False Then
                     errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer"})
                 End If
             End If

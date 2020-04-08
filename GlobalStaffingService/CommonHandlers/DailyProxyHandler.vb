@@ -23,7 +23,7 @@ Public Class DailyProxyHandler
             Dim proxy As String = Common.ConvertString(R("proxy"))
             Dim pList As New List(Of SqlParameter)
             If Await SessionBasket.ProxyCheckAsync(proxy).ConfigureAwait(False) Then
-                pList.Add(New SqlParameter("@status", 1))
+                pList.Add(New SqlParameter("@status", -1))
             Else
                 pList.Add(New SqlParameter("@status", 1))
             End If

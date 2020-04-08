@@ -1203,12 +1203,14 @@ If(wallet.Contains("..."), "</div>", "") & walletButton & "</div></div></div>")
         If String.IsNullOrEmpty(ReqParams("txtWireRouting")) Then errors.Add(New DataItem With {.ID = "txtWireRouting", .Value = "Routing # is required"})
 
         If errors.Count = 0 Then
-            If Val(ReqParams("cboWithdrawalExchange")) = ExchangeService.Exchange.SendWyreExternal Then
+            Dim ExchangeID As ExchangeService.Exchange = Val(ReqParams("cboExchange"))
+
+            If ExchangeID = ExchangeService.Exchange.SendWyreExternal Then
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
                 Dim list As New List(Of SqlParameter)
 
-                list.Add(New SqlParameter("@profileID", ReqParams("id")))
+                list.Add(New SqlParameter("@appID", ReqParams("id")))
                 list.Add(New SqlParameter("@BeneficiaryType", ReqParams("cboWireType")))
                 list.Add(New SqlParameter("@FirstNameOnAccount", ReqParams("txtWireFirst")))
                 list.Add(New SqlParameter("@LastNameOnAccount", ReqParams("txtWireLast")))
@@ -1241,7 +1243,7 @@ If(wallet.Contains("..."), "</div>", "") & walletButton & "</div></div></div>")
                                 .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
                     Dim rows As DataRow() = SessionBasket.Apps.Select("id = " & ReqParams("id"))
-                    secretKey = vault.GetString(0, New VaultClient.StorageKey(rows(0)("withdrawSecretKeyID")))
+                    secretKey = vault.GetString(0, New VaultClient.StorageKey(rows(0)("secretKeyID")))
                 End If
 
                 Dim client As New ExchangeService.TokensExchangeServiceClient
