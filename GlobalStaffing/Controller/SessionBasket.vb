@@ -2110,7 +2110,7 @@ Public Class SessionBasket
                     Dim exchangeID As Integer = 1 'Binance
 
                     ExchangeInfo2 = New ExchangeService.ExchangeAccountAuth With {
-                        .Exchange = Profile.withdrawExchangeID,
+                        .Exchange = If(Profile.withdrawExchangeID = ExchangeService.Exchange.SendWyreExternal, ExchangeService.Exchange.SendWyre, Profile.withdrawExchangeID),
                         .Proxy = New ExchangeService.ProxyAccount() With {.RawData = Profile.withdrawProxy},
                         .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
                         .Credentials = New ExchangeService.ExchangeApi With {

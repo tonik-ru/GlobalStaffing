@@ -451,7 +451,8 @@ Public Class siteTransfer
         Dim profileRow As DataRow = SessionBasket.Profiles.Select("id = " & ReqParams("hProfileID"))(0)
         Dim Profile As DestinationProfile = New DestinationProfile(profileRow)
         Dim toAddress As String = ""
-        Dim toCoinCode As String = ReqParams("cboCurrency")
+        Dim currencyCode As String = ReqParams("cboCurrency")
+        Dim toCoinCode As String = profileRow("toCoinCode").ToString
         Dim amount As Decimal = Val(ReqParams("txtAmount"))
 
         If ReqParams.AllKeys.FirstOrDefault(Function(x) x = "txtInvoiceID") IsNot Nothing Then
@@ -487,7 +488,7 @@ Public Class siteTransfer
         End If
 
         Dim usdcAmount As Decimal = amount
-        If toCoinCode <> "USDC" Then
+        If currencyCode <> "USDC" Then
             usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(toCoinCode, "USDC", amount)).GetAwaiter.GetResult())
         End If
 
@@ -757,13 +758,23 @@ Public Class siteTransfer
         Dim inputCoin = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = inputWallet.CoinCode, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
         Dim outputCoin As GlobalStaffingCrypto.CryptoCoin
         Dim currencyCoin As GlobalStaffingCrypto.CryptoCoin
+        Dim Profile As DataRow = Nothing
+
+        If ReqParams("hProfileID") <> "" Then
+            Profile = SessionBasket.Profiles.Select("id = " & ReqParams("hProfileID"))(0)
+        End If
 
         If ReqParams("cboCurrency") <> "" Then
             coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = ReqParams("cboCurrency")).Value
-            outputCoin = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
-            currencyCoin = outputCoin
+            currencyCoin = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+
+            If Profile Is Nothing Then
+                outputCoin = currencyCoin
+            Else
+                coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Profile("toCoinCode")).Value
+                outputCoin = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
+            End If
         Else
-            Dim Profile As DataRow = SessionBasket.Profiles.Select("id = " & ReqParams("hProfileID"))(0)
             coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Profile("toCoinCode")).Value
             outputCoin = New GlobalStaffingCrypto.CryptoCoin With {.CoinCode = coin.ID, .Decimals = Val(coin.Value2), .ContractAddress = coin.Value3}
             currencyCoin = inputCoin
@@ -811,7 +822,7 @@ Public Class siteTransfer
 
         output.Add("amount", usdcAmount)
         output.Add("fees", fees)
-        If outputCoin.CoinCode <> inputCoin.CoinCode Then
+        If currencyCoin.CoinCode <> inputCoin.CoinCode Then
             output.Add("total", usdcAmount + fees)
         End If
 

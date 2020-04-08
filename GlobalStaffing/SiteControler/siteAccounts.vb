@@ -215,7 +215,7 @@ Public Class siteAccounts
         End If
 
         Return _
-            If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
+            If(IncludeRow, "<tr data-rowid=""" & R("id") & """ data-rowname=""" & R("name").ToString & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='wrap'>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>" & ExchangeID.ToString & "</td>" &
             "                <td class='wrap'>" & R("apiKey").ToString & "</td>" &
@@ -592,6 +592,7 @@ Public Class siteAccounts
 
         Dim errors As String = ""
         Dim html As New StringBuilder
+        Dim regenerateDays As Integer() = {1, 3, 7, 30, 60}
 
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
@@ -604,17 +605,23 @@ Public Class siteAccounts
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='Wallet Name' value='" & R("Name").ToString & "' /> </div></div>")
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'>" &
-"<div class='d-flex'>" &
-If(wallet.Contains("..."), "<div class='input_extrabtn'>", "") &
-If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & R("bankID") & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") &
-"<input type='text' id='cboBank' name='cboBank' placeholder='Wallet Address...' class='form-control mr-1" & If(wallet.Contains("..."), " mr-1", "") & "' value='" & wallet & "' " & If(wallet.Contains("..."), " readonly='readonly' ", "") & "/>" &
-If(wallet.Contains("..."), "</div>", "") & walletButton & "</div></div></div>")
+            "<div class='d-flex'>" &
+            If(wallet.Contains("..."), "<div class='input_extrabtn'>", "") &
+            If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & R("bankID") & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") &
+            "<input type='text' id='cboBank' name='cboBank' placeholder='Wallet Address...' class='form-control mr-1" & If(wallet.Contains("..."), " mr-1", "") & "' value='" & wallet & "' " & If(wallet.Contains("..."), " readonly='readonly' ", "") & "/>" &
+            If(wallet.Contains("..."), "</div>", "") & walletButton & "</div></div></div>")
 
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' " & If(ID = -1, "readonly='readonly'", "") & " " & If(R("secretKeyID").ToString <> "", "placeholder='< hidden >'", "") & " /> <small class='muted'>*Wallet without a private key will be imported as read-only wallet.</small> </div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' onchange='accountsEditProp()' class='form-control'><option value=''>Select One</option>")
         For Each coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
             html.Append("<option value='" & coin.Key & "' " & If(R("bankName").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
+        Next
+        html.Append("</select></div></div>")
+        html.Append("<div class='form-group row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Floating Wallet: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Wallet may be automatically regenerated based on schedule. All existing funds will be automatically moved to a new wallet. This will minimize the risk of your wallet being compromised.<br><br>We strongly recommend to keep this feature activated if you plan to keep substantial amount of funds in the wallet.<br><br>Note: Fee might apply in order to complete this process.', 'Floating Wallet', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
+        html.Append("<div class='col-sm-9'><select id='cboRecreate' name='cboRecreate' class='form-control'><option value=''>Off</option>")
+        For Each d In regenerateDays
+            html.Append("<option value='" & d & "' " & If(R("recreateInterval").ToString = d.ToString, " selected='selected' ", "") & ">Every " & d & " days</Option>")
         Next
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row autpRepRow disabled' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Replenish Gas: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Gas refers to the fee, or pricing value, required to successfully conduct a transaction. <br><br>This feature will make sure payee wallet has at least $1 USD in ETH for gas, and refill automatically up to $7 USD in ETH once balance drops below $1 USD.', 'Replenish Gas', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
@@ -1022,11 +1029,27 @@ If(wallet.Contains("..."), "</div>", "") & walletButton & "</div></div></div>")
         Dim cboProxy = Common.ConvertString(ReqParams("cboProxy"))
         Dim txtAppName = Common.ConvertString(ReqParams("txtAppName"))
         Dim autoReplenish = Val(ReqParams("chkReplenish"))
+        Dim recreateInterval As Integer = Val(ReqParams("cboRecreate"))
         Dim cardExternalID As String = ""
         Dim groupID As Object = DBNull.Value
 
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = ID = -1
+
+        Dim BankName As String = ""
+        If cboBank <> "" AndAlso cboBank.Contains("~") Then
+            Dim parts As String() = Split(cboBank, "~")
+            If mode = "debit" Then
+                cardExternalID = parts(0)
+                cboBank = parts(1)
+                BankName = parts(2)
+            Else 'exchange app
+                cboBank = parts(0)
+                BankName = parts(1)
+            End If
+        ElseIf mode = "wallet" Then
+            BankName = cboCoin
+        End If
 
         If Not Delete Then
             If String.IsNullOrEmpty(txtAppName) Then errors.Add(New DataItem With {.ID = "txtAppName", .Value = "App Name is required"})
@@ -1061,9 +1084,16 @@ If(wallet.Contains("..."), "</div>", "") & walletButton & "</div></div></div>")
                     txtAppName &= " " & Right(cboBank, 5)
                 End If
             ElseIf mode = "app" Then
-                If SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and apiKey = '" & txtAPIkey & "'").Count > 0 Then
-                    errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Another App with this API key already exists"})
-                End If
+                Select Case ExchangeID
+                    Case ExchangeService.Exchange.SendWyre, ExchangeService.Exchange.SendWyreExternal
+                        If SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and apiKey = '" & txtAPIkey & "' and bankID = '" & cboBank & "'").Count > 0 Then
+                            errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Another App with this API key and Bank already exists"})
+                        End If
+                    Case Else
+                        If SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and apiKey = '" & txtAPIkey & "'").Count > 0 Then
+                            errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Another App with this API key already exists"})
+                        End If
+                End Select
             ElseIf mode = "debit" Then
                 If newRow AndAlso cboBank.Trim = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Card is required"})
             End If
@@ -1091,22 +1121,7 @@ If(wallet.Contains("..."), "</div>", "") & walletButton & "</div></div></div>")
             ElseIf Delete Then
                 Dim R As DataRow = SessionBasket.Apps.Select("id = " & ID)(0)
                 extKey = R("SecretKeyID").ToString
-                groupID = R("group").ToString
-            End If
-
-            Dim BankName As String = ""
-            If cboBank <> "" AndAlso cboBank.Contains("~") Then
-                Dim parts As String() = Split(cboBank, "~")
-                If mode = "debit" Then
-                    cardExternalID = parts(0)
-                    cboBank = parts(1)
-                    BankName = parts(2)
-                Else 'exchange app
-                    cboBank = parts(0)
-                    BankName = parts(1)
-                End If
-            ElseIf mode = "wallet" Then
-                BankName = cboCoin
+                groupID = R("groupID").ToString
             End If
 
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
@@ -1125,7 +1140,7 @@ If(wallet.Contains("..."), "</div>", "") & walletButton & "</div></div></div>")
             If cardExternalID <> "" Then params.Add(New SqlParameter("@cardExternalID", cardExternalID))
             params.Add(New SqlParameter("@ProxyID", cboProxy))
             If mode = "wallet" Then params.Add(New SqlParameter("@autoReplenish", autoReplenish))
-
+            If mode = "wallet" Then params.Add(New SqlParameter("@recreateInterval", recreateInterval))
 
             Dim DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
             ID = DT.Rows(0).Item("id") 'refresh if new record
