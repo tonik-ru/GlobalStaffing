@@ -510,7 +510,7 @@ body.tablet .OverlayBoxWrapper.addingBank, body.mobile .OverlayBoxWrapper.adding
 
 .form-group.row.privacyTransfer .modCheckBox { margin-top:5px;}
 .privacyTransfer .dtc input.form-control { width:50px; padding-left:2px; padding-right:2px; text-align:center;}
-
+.privacyTransfer label { white-space: nowrap; font-size: 13px; line-height: 22px; letter-spacing: -0.2px; margin:0;}
 /* ADD BANK ON APP SCREEN */
 .profileAddBankFormInr h4 { font-size: 15px; line-height: 15px; font-weight: 600; margin: 10px 0 15px; }
 .profileAddBankFormInr .form-group { margin-bottom:5px !important;}
