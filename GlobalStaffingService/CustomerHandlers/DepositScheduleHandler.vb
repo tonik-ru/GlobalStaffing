@@ -38,17 +38,20 @@ Public Class DepositScheduleHandler
 
             'In Progress
             For Each T In Transactions.Where(Function(x) x.confirmStatus = 4)
+                If Service1.isPaused(CustomerID) Then Return
                 Await CheckProcessing(T).ConfigureAwait(False)
             Next
 
             'Pending
             For Each T In Transactions.Where(Function(x) x.confirmStatus = 1)
+                If Service1.isPaused(CustomerID) Then Return
                 Await ProcessPending(T).ConfigureAwait(False)
             Next
             Dim lastRun As Date
             If Not LastSchedulingTime.TryGetValue(CustomerID, lastRun) OrElse lastRun.AddMinutes(5) <= Now Then
                 LastSchedulingTime(CustomerID) = Now
                 For Each S In Schedules.Where(Function(x) x.minBalance > 0 OrElse x.transferAmount > 0)
+                    If Service1.isPaused(CustomerID) Then Return
                     If S.active AndAlso (isBankSource(S) OrElse isWalletSource(S)) AndAlso
                         S.lastRun.Date.AddDays(S.frequency) < Now AndAlso
                         Transactions.Where(Function(x) x.scheduleID = S.ID AndAlso x.createDate >= Today).Count = 0 Then

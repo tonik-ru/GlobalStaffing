@@ -10,8 +10,9 @@
         autoInvestStartDate = GlobalStaffing.Common.ConvertDate(R("autoInvestStartDate"))
         favorite = GlobalStaffing.Common.ConvertBoolean(R("favorite"))
         appID = GlobalStaffing.Common.ConvertInteger(R("appID"))
+        appGroupID = GlobalStaffing.Common.ConvertInteger(R("appGroupID"))
         plaidID = GlobalStaffing.Common.ConvertInteger(R("plaidID"))
-        coinCode = GlobalStaffing.Common.ConvertString(R("coinCode"))
+        CoinCode = GlobalStaffing.Common.ConvertString(R("coinCode"))
         checkBalance = GlobalStaffing.Common.ConvertBoolean(R("checkBalance"))
         balanceLastCheckDt = GlobalStaffing.Common.ConvertDate(R("balanceLastCheckDt"))
         balanceLastError = GlobalStaffing.Common.ConvertString(R("balanceLastError"))
@@ -33,6 +34,7 @@
     Public Property lastBlock As ULong
     Public Property favorite As Boolean
     Public Property appID As Integer
+    Public Property appGroupID As Integer
     Public Property plaidID As Integer
     Public Property CoinCode As String
     Public Property checkBalance As Boolean

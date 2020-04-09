@@ -18,6 +18,7 @@ Public Class ScheduleHandler
                 Dim dsProfiles = Await GlobalStaffing.SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)
                 Profiles = dsProfiles.Tables(0).Select.Select(Function(x) New DestinationProfile(x)).ToList
                 For Each R As DataRow In DT.Select("id>0") ' execute one by one, not simultaneously
+                    If Service1.isPaused(CustomerID) Then Return
                     Await ProcessScheduleAsync(New Schedule(R)).ConfigureAwait(False)
                 Next
             End If

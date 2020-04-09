@@ -24,6 +24,7 @@ Public Class TempWalletHandler
 
                 Dim pList As New List(Of SqlParameter)
                 For Each T In trans
+                    If Service1.isPaused(CustomerID) Then Return
                     If T.Amount = 0 Then
                         Continue For
                     End If

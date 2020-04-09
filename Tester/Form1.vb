@@ -83,8 +83,8 @@ Public Class Form1
         'rec.ToString()
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 1)
 
-        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.ReserveHandler))
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 1)
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.ReserveHandler))
+        'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 1)
 
 
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler))
@@ -117,6 +117,8 @@ Public Class Form1
         'Dim coin As New CryptoCoin With {.CoinCode = "btc", .Decimals = 8}
         'Dim bal = Await b.GetBalanceAsync("3JJudKmDCsjQ8yDmXhDzbPYXkdWFBEppn6", coin).ConfigureAwait(False)
         'bal.ToString()
+
+        Dim d = Await Eth.GetTransactionDetailsAsync("0x75e69b03d135984a836560ae5615e66ffaf0485498231b8cb546f3cb771eb38f", New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18}).ConfigureAwait(False)
     End Sub
 
     Private Sub btnRun_Click(sender As Object, e As EventArgs) Handles btnRun.Click
@@ -140,16 +142,19 @@ Public Class Form1
         ' Please always comment out this code to prevent unwanted refund on accidental button pressing
 
 
-        'Dim keyID = "JAZlJ7dQ47MQnCJlLnNZHkORGdn6x33lm0EU8Kg0CgX2W4lOMQoSbZxAOgbydWUSw0wKvrnbxerOdwuv/kI7T0CqoHnzI4EM+zd53ciepEDR9j6ePNLJcH7dWENHUdpJeNdLertJLx3ARQYT0pzh8+CB68JWyJ4DuZCF6YxKcqK/sHgOWZJM/w4W4DhkMi7B6ShC2VkauDhyQ4Q/Lx3+0Q=="
-        'Dim toAddress = "0x8844b65E2045d799B82116cd642038aDE76acE48"
-        'Dim amount = 498.86
-        'Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 6))
+        'Dim keyID = "GFnfg7fc8PK1qcna6tQeYBKL1KwRz7zlu6o+/404+/o381QwVbScB6IKCXMFtDE8rn+btbGFr+9GkqhX2uXMNkHjdeHQz6Umtxs5kPWmADsYTKSPV37uBufDxQiIBAYoRz652t6cgGjQlnD6en729aVmhr0awFqsUANKHstzZUnHj7O9voIv9/13FXaqqOsF"
+        'Dim toAddress = "0xD62897AbcBC39d0d90c8CD400396365D67166004"
+        'Dim amount = 2.0
+        'Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 18))
         'Dim pK = Common.GetVaultString(keyID)
         'Dim from = Eth.GetWalletAddress(pK)
+        ''Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
+        ''                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+        ''                                      coinAmount, "average").ConfigureAwait(False)
         'Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
-        '                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+        '                                      New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
         '                                      coinAmount, "average").ConfigureAwait(False)
-        'result.ToString()
+        Result.ToString()
     End Sub
 
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click

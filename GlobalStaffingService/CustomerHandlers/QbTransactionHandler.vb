@@ -44,6 +44,7 @@ Public Class QbTransactionHandler
         Dim inv As Global.GlobalStaffing.Invoice = New Global.GlobalStaffing.Invoice()
 
         For Each syncOrder As Global.QbOnline.DataItems.SyncOrder In depositOrders
+            If Service1.isPaused(CustomerID) Then Return
             Dim errorMsg As String = String.Empty
             Dim filePath As String = String.Empty
             Dim updateParams As New List(Of SqlParameter)
@@ -93,6 +94,7 @@ Public Class QbTransactionHandler
         Dim inv As Global.GlobalStaffing.Invoice = New Global.GlobalStaffing.Invoice()
 
         For Each syncOrder As Global.QbOnline.DataItems.SyncOrder In expenseOrders
+            If Service1.isPaused(CustomerID) Then Return
             Dim errorMsg As String = String.Empty
             Dim filePath As String = String.Empty
             Dim updateParams As New List(Of SqlParameter)
@@ -138,6 +140,7 @@ Public Class QbTransactionHandler
         Dim qbOnline As Global.QbOnline.QbMain = New Global.QbOnline.QbMain()
 
         For Each syncOrder As Global.QbOnline.DataItems.SyncOrder In intermediateTransactions
+            If Service1.isPaused(CustomerID) Then Return
             Dim errorMsg As String = String.Empty
             Dim accountingId As String = String.Empty
             Dim updateParams As New List(Of SqlParameter)

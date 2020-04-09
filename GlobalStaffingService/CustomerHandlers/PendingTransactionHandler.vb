@@ -66,6 +66,7 @@ Public Class PendingTransactionHandler
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", eTransactionStatus.SentToDestination)}).ConfigureAwait(False)
             If DT.Rows.Count > 0 Then
                 For Each R As DataRow In DT.Rows
+                    If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = New Transaction(CN, R)
                     If currentTransaction.type <> eTransactionType.Refund Then
                         Await ProcessStep8(currentTransaction).ConfigureAwait(False)
@@ -77,6 +78,7 @@ Public Class PendingTransactionHandler
             DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", eTransactionStatus.Step7)}).ConfigureAwait(False)
             If DT.Rows.Count > 0 Then
                 For Each R As DataRow In DT.Rows
+                    If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = New Transaction(CN, R)
                     If currentTransaction.type <> eTransactionType.Refund Then
                         Await ProcessStep7(currentTransaction).ConfigureAwait(False)
@@ -88,6 +90,7 @@ Public Class PendingTransactionHandler
             DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", eTransactionStatus.Step6)}).ConfigureAwait(False)
             If DT.Rows.Count > 0 Then
                 For Each R As DataRow In DT.Rows
+                    If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = New Transaction(CN, R)
                     If currentTransaction.type <> eTransactionType.Refund Then
                         Await ProcessStep6(currentTransaction).ConfigureAwait(False)
@@ -99,6 +102,7 @@ Public Class PendingTransactionHandler
             DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", eTransactionStatus.ProcessingInt)}).ConfigureAwait(False)
             If DT.Rows.Count > 0 Then
                 For Each R As DataRow In DT.Rows
+                    If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = New Transaction(CN, R)
                     If currentTransaction.type <> eTransactionType.Refund Then
                         Await ProcessStep5(currentTransaction).ConfigureAwait(False)
@@ -110,6 +114,7 @@ Public Class PendingTransactionHandler
             DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", eTransactionStatus.Processing)}).ConfigureAwait(False)
             If DT.Rows.Count > 0 Then
                 For Each R As DataRow In DT.Rows
+                    If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = New Transaction(CN, R)
                     If currentTransaction.type <> eTransactionType.Refund Then
                         Await ProcessStep4(currentTransaction).ConfigureAwait(False)
@@ -124,6 +129,7 @@ Public Class PendingTransactionHandler
                 Dim transactions = DT.Select("type<>8").Select(Function(x) New Transaction(CN, x))
 
                 For Each T As Transaction In transactions
+                    If Service1.isPaused(CustomerID) Then Return
                     currentTransaction = T
                     Await ProcessStep1(T).ConfigureAwait(False)
                 Next

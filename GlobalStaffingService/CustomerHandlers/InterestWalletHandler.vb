@@ -18,6 +18,7 @@ Public Class InterestWalletHandler
 
             Dim tList = Await LoadTransactions(5).ConfigureAwait(False) ' Load interest transactions in progress step 5
             For Each T In tList
+                If Service1.isPaused(CustomerID) Then Return
                 currentTransaction = T
                 Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
                 If A Is Nothing Then
@@ -29,6 +30,7 @@ Public Class InterestWalletHandler
 
             tList = Await LoadTransactions(4).ConfigureAwait(False) ' Load interest transactions in progress
             For Each T In tList
+                If Service1.isPaused(CustomerID) Then Return
                 currentTransaction = T
                 Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
                 If A Is Nothing Then
@@ -40,6 +42,7 @@ Public Class InterestWalletHandler
 
             tList = Await LoadTransactions(1).ConfigureAwait(False) ' Load pending interest transactions
             For Each T In tList
+                If Service1.isPaused(CustomerID) Then Return
                 currentTransaction = T
                 Dim A = Apps.FirstOrDefault(Function(x) x.ID = T.appID)
                 If A Is Nothing Then

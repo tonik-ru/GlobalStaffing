@@ -83,15 +83,23 @@ Public MustInherit Class HandlerBase
     End Function
     Private Shared Async Function RunAsync(T As Type, R As DataRow) As Task
         Try
-            Dim instance As HandlerBase = Activator.CreateInstance(T)
-            instance.Init(R)
+            Dim id As Integer = GlobalStaffing.Common.ConvertInteger(R("id"))
+            If Not Service1.isPaused(id) Then
+                Service1.IncrementWorkingThreads(id)
+                Try
+                    Dim instance As HandlerBase = Activator.CreateInstance(T)
+                    instance.Init(R)
 
-            If instance.Customer.ActiveStatus = Customer.eActiveStatus.Active Then
-                'Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(instance.CN, "spGetCustomerCoinCode", New SqlParameter() {}).ConfigureAwait(False)
-                instance.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False) ' dt.Select.Select(Function(Row) New GlobalStaffingCrypto.CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
+                    If instance.Customer.ActiveStatus = Customer.eActiveStatus.Active Then
+                        'Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(instance.CN, "spGetCustomerCoinCode", New SqlParameter() {}).ConfigureAwait(False)
+                        instance.CoinList = Await CommonHandlerBase.GetCoinList.ConfigureAwait(False) ' dt.Select.Select(Function(Row) New GlobalStaffingCrypto.CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
+                    End If
+
+                    Await instance.RunAsync().ConfigureAwait(False)
+                Finally
+                    Service1.DecrementWorkingThreads(id)
+                End Try
             End If
-
-            Await instance.RunAsync().ConfigureAwait(False)
         Catch ex As Exception
             Logger.Log(T.Name, ex)
         End Try

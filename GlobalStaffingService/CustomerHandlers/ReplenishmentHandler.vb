@@ -14,6 +14,7 @@ Public Class ReplenishmentHandler
 
             If isIntermediateReplenishmentAvailable Then
                 For Each App In Apps.Where(Function(x) x.autoReplinish = True AndAlso x.bankName <> "BTC")
+                    If Service1.isPaused(CustomerID) Then Return
                     Dim ethamount As Decimal = 0
                     Dim replenishAmount As Decimal = GlobalStaffing.SessionBasket.ReplenishmentNeeded(ethcoin, 1, App.bankID)
                     If replenishAmount > 0 Then

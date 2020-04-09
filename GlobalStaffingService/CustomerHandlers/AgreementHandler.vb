@@ -17,6 +17,7 @@ Public Class AgreementHandler
             Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetAgreements", pList.ToArray()).ConfigureAwait(False)
             If dt.Rows.Count > 0 Then
                 For Each R As DataRow In dt.Rows
+                    If Service1.isPaused(CustomerID) Then Return
                     currentRow = R
                     If GlobalStaffing.Common.ConvertInteger(R("source")) = 3 Then 'from Wallet
                         Dim newConfirmStatus As Integer = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(R("entryWalletTxID").ToString, toCoin, 12).ConfigureAwait(False)
@@ -58,6 +59,7 @@ Public Class AgreementHandler
             dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetAgreements", pList.ToArray()).ConfigureAwait(False)
             If dt.Rows.Count > 0 Then
                 For Each R As DataRow In dt.Rows
+                    If Service1.isPaused(CustomerID) Then Return
                     currentRow = R
                     Dim source As Integer = GlobalStaffing.Common.ConvertInteger(R("source"))
                     Dim amount As Decimal = GlobalStaffing.Common.ConvertDecimal(R("amount"))

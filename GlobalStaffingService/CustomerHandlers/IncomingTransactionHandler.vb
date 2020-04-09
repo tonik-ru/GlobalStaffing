@@ -28,6 +28,7 @@ Public Class IncomingTransactionHandler
                 End If
 
                 For Each T In trans
+                    If Service1.isPaused(CustomerID) Then Return
                     If T.Amount = 0 Then
                         Continue For
                     ElseIf T.From.ToLower = T.To.ToLower Then

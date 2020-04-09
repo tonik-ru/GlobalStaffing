@@ -123,10 +123,61 @@ Public Class Service1
     Public Sub RunMaintenance()
         If MaintenaceTask Is Nothing OrElse MaintenaceTask.IsCompleted OrElse MaintenaceTask.IsFaulted OrElse MaintenaceTask.IsCanceled Then
             MaintenaceTask = Task.Run(Async Function() As Task
-                                          Await GlobalStaffingCrypto.Crypto.PeriodicMaintenance()
+                                          Dim t1 As Task = FloatingWalletHandler.RunAsync()
+                                          Dim t2 = GlobalStaffingCrypto.Crypto.PeriodicMaintenance()
+                                          Await Task.WhenAll(t1, t2)
                                       End Function)
         End If
     End Sub
 
+    Friend Class WorkingInfo
+        Public Counter As Long
+        Public LastIncrement As DateTime
+        Public Paused As Boolean
+    End Class
 
+    Friend Shared customerWorkingInfos As New Dictionary(Of Integer, WorkingInfo)
+
+    Friend Shared Sub IncrementWorkingThreads(customerID As Integer)
+        Dim cnt As WorkingInfo = Nothing
+        SyncLock customerWorkingInfos
+            If Not customerWorkingInfos.TryGetValue(customerID, cnt) Then
+                cnt = New WorkingInfo
+                cnt.Counter = 0
+                cnt.Paused = False
+                customerWorkingInfos(customerID) = cnt
+            End If
+            cnt.Counter += 1
+            cnt.LastIncrement = Now
+        End SyncLock
+    End Sub
+
+    Friend Shared Sub DecrementWorkingThreads(customerID As Integer)
+        Dim cnt As WorkingInfo = Nothing
+        SyncLock customerWorkingInfos
+            If customerWorkingInfos.TryGetValue(customerID, cnt) Then
+                cnt.Counter -= 1
+            End If
+        End SyncLock
+    End Sub
+
+    Friend Shared Sub CustomerSetPause(customerID As Integer, pause As Boolean)
+        Dim cnt As WorkingInfo = Nothing
+        SyncLock customerWorkingInfos
+            If customerWorkingInfos.TryGetValue(customerID, cnt) Then
+                cnt.Paused = pause
+            End If
+        End SyncLock
+    End Sub
+
+    Friend Shared Function isPaused(customerID As Integer) As Boolean
+        Dim cnt As WorkingInfo = Nothing
+        SyncLock customerWorkingInfos
+            If customerWorkingInfos.TryGetValue(customerID, cnt) Then
+                Return cnt.Paused
+            Else
+                Return False
+            End If
+        End SyncLock
+    End Function
 End Class

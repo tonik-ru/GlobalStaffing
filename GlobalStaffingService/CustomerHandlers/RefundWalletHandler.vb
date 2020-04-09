@@ -24,6 +24,7 @@ Public Class RefundWalletHandler
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 8), New SqlParameter("@status", 4)}).ConfigureAwait(False)
             Dim txList = DT.Select().Select(Function(x) New Transaction(CN, x))
             For Each tx In txList
+                If Service1.isPaused(CustomerID) Then Return
                 currentTransaction = tx
                 Await RefundStep2(tx).ConfigureAwait(False)
             Next
@@ -31,6 +32,7 @@ Public Class RefundWalletHandler
             DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 8), New SqlParameter("@status", 1)}).ConfigureAwait(False)
             txList = DT.Select().Select(Function(x) New Transaction(CN, x))
             For Each tx In txList
+                If Service1.isPaused(CustomerID) Then Return
                 currentTransaction = tx
                 Await RefundStep1(tx).ConfigureAwait(False)
             Next
@@ -45,7 +47,7 @@ Public Class RefundWalletHandler
                 Dim ethReplAddr = Eth.GetWalletAddress(PendingTransactionHandler.RefundReplenishment.PrivateKey).ToLower
                 Dim pList As New List(Of SqlParameter)
                 For Each T In trans
-
+                    If Service1.isPaused(CustomerID) Then Return
                     If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
 
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
