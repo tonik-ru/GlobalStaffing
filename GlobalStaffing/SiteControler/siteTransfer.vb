@@ -561,13 +561,19 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@toWallet", toAddress))
             params.Add(New SqlParameter("@fromCoinCode", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode))
             params.Add(New SqlParameter("@toCoinCode", profileRow("toCoinCode").ToString))
-            If toCoinCode = "USDC" Then
-                params.Add(New SqlParameter("@fromAmountFiat", amount))
-            Else
-                params.Add(New SqlParameter("@fromAmountFiat", usdcAmount))
+
+            If currencyCode = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode Then
+                params.Add(New SqlParameter("@fromAmount", amount))
+                params.Add(New SqlParameter("@fromAmountFixed", 1))
+            ElseIf currencyCode = toCoinCode Then
                 params.Add(New SqlParameter("@toAmount", amount))
                 params.Add(New SqlParameter("@toAmountFixed", 1))
+                params.Add(New SqlParameter("@fromAmount", 0))
+            Else
+                params.Add(New SqlParameter("@fromAmount", 0))
             End If
+            params.Add(New SqlParameter("@fromAmountFiat", usdcAmount))
+
             params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
             params.Add(New SqlParameter("@confirmStatus", 1))
             params.Add(New SqlParameter("@confirmDate", Now))

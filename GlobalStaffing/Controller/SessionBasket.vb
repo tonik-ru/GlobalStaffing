@@ -2379,8 +2379,8 @@ Public Class SessionBasket
         Return output
     End Function
     Public Shared Function CheckAvailableFunds(Customer As Customer, Wallet As Account, TransactionAmount As Decimal, Fees As Decimal) As Boolean
-        Dim avail As DataItem = SessionBasket.AvailableFunds(Customer.ID, Wallet.Address, Wallet.CoinCode)
-        If CDec(avail.Value) - TransactionAmount - Fees < 0 Then
+        Dim avail As Decimal = CDec(SessionBasket.AvailableFunds(Customer.ID, Wallet.Address, Wallet.CoinCode).Value) + CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value)
+        If avail - TransactionAmount - Fees < 0 Then
             Return False
         Else
             Return True

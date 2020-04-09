@@ -428,6 +428,7 @@ Public Class PendingTransactionHandler
             End If
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
             If newConfirmStatus = eTransactionStatus.Cancelled AndAlso T.confirmStatus <> eTransactionStatus.Cancelled Then
+                resetCache = True
                 pList.Clear()
                 Await FakeRefund(T)
             End If
@@ -463,6 +464,7 @@ Public Class PendingTransactionHandler
 
     Private Async Function ProcessStep5(T As Transaction) As Task
         'intermidiate ready.  start collecting reserves
+        Dim resetCache As Boolean = False
         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
         Dim pList As New List(Of SqlParameter)
         Dim newConfirmStatus As eTransactionStatus = Await Crypto.GetTransactionStatusAsync(T.txID, coin, 2).ConfigureAwait(False)
@@ -475,6 +477,7 @@ Public Class PendingTransactionHandler
         ElseIf newConfirmStatus = eTransactionStatus.Cancelled Then
             'fake refund will be done later
         ElseIf newConfirmStatus = eTransactionStatus.Complete Then
+            resetCache = True
             Dim details = Await Crypto.GetTransactionDetailsAsync(T.txID, coin).ConfigureAwait(False)
             Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, details.gasUsedEth).ConfigureAwait(False)
             Dim typeID As Integer = 1 'TODO check with Nick if we need to change type for this transaction fee
@@ -583,6 +586,15 @@ Public Class PendingTransactionHandler
         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
         If newConfirmStatus = eTransactionStatus.Cancelled AndAlso skipFakeRefund = False Then
             Await FakeRefund(T).ConfigureAwait(False)
+            resetCache = True
+        End If
+
+
+        If resetCache Then
+            GlobalStaffing.SessionBasket.ResetAvailableFunds(T.fromAddress, T.fromCoinCode)
+            If String.IsNullOrEmpty(T.toAddress) = False Then
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(T.toAddress, T.toCoinCode)
+            End If
         End If
     End Function
 
@@ -1110,6 +1122,7 @@ Public Class PendingTransactionHandler
                             Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
                         End If
                     End If
+                    resetCache = True
                 Else
                     If result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
                         newConfirmStatus = eTransactionStatus.Complete
@@ -1146,7 +1159,6 @@ Public Class PendingTransactionHandler
                         '        Await InsertTransactionFeeAsync(T.id, 0, -F.AmountUSD, F.FeeType + 1000, Nothing, T.exchangeTicketID).ConfigureAwait(False)
                         '    Next
                         'End If
-                        resetCache = True
                     End If
                 End If
             Else
@@ -1183,8 +1195,6 @@ Public Class PendingTransactionHandler
                     Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.useIntermediate, isDebitCard, 0)
                     Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.useIntermediate, isDebitCard, T.id)
                     Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, 2, Nothing, T.exchangeTicketID).ConfigureAwait(False)
-
-                    resetCache = True
                 End If
                 If T.type <> eTransactionType.Transfer AndAlso (result.Withdrawals?.Count > 0 OrElse result.Transactions?.Count > 0) Then
                     Dim dtit = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetIntermediateTransaction", New SqlParameter() {New SqlParameter("@customerID", CustomerID), New SqlParameter("@parentTransactionID", T.id), New SqlParameter("@getAll", 1)}).ConfigureAwait(False)

@@ -188,7 +188,7 @@ Public Class siteAccounts
         Dim ExchangeID As ExchangeService.Exchange = Val(R("exchangeID").ToString)
         Dim url As String = If(R("bankName").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("bankID")
         Dim allowExport As Boolean = Common.ConvertBoolean(R("locked")) = False AndAlso SessionBasket.CurrentVisitor.User.SuperUser OrElse SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID = SessionBasket.CurrentVisitor.User.ID
-
+        Dim primaryAccount As Boolean = R("id") = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.AppID
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ data-rowname=""" & R("name").ToString & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='wrap'>" & R("name").ToString & "</td>" &
@@ -196,13 +196,13 @@ Public Class siteAccounts
             "                <td class='nowrap'><a href='" & url & "' target='_blank'>" & R("bankID") & "</a></td>" &
             "                <td class='nowrap'>Profiles: " & R("profileCount").ToString & "<br>Accounts: " & R("accountCount").ToString & "<br>Deposits: " & R("depositCount").ToString & "</td>" &
             "                <td Class=""action"">" &
-            If(Common.ConvertBoolean(R("locked")) = False,
+            If(Common.ConvertBoolean(R("locked")) = False OrElse primaryAccount,
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                     <div class='gs_cmw animated fadeIn animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                         <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'wallet" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>
-                                        " & If(allowExport, "<a class='gs_cm_item' id='lnkExport" & R("id") & "' href = ""javascript:void(0)"" data-2fa='" & SessionBasket.CurrentVisitor.User.SecurityType & "' data-2farun='exportWallet('" & R("id") & "', ~token~)' onclick='show2fa(this)'>Export</a>", "") & "
-                                        <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'wallet" & R("id") & "')"">Remove</a>
+                                        " & If(allowExport AndAlso Not primaryAccount, "<a class='gs_cm_item' id='lnkExport" & R("id") & "' href = ""javascript:void(0)"" data-2fa='" & SessionBasket.CurrentVisitor.User.SecurityType & "' data-2farun='exportWallet('" & R("id") & "', ~token~)' onclick='show2fa(this)'>Export</a>", "") & "
+                                        " & If(Common.ConvertBoolean(R("locked")) = False, "<a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'wallet" & R("id") & "')"">Remove</a>", "") & "
                                     </div>
                                  </div>", "") &
             "                </td>" &
@@ -589,6 +589,7 @@ Public Class siteAccounts
             walletButton = "<button id='butPrivateToken' data-tooltip='Create a New Wallet' type='button' onclick='markNewWallet(this)' class='btn btn-secondary ml-1'><svg class='icon-add-plus'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg> New</button>" &
                 "<button id='butPrivateToken' data-tooltip='Import Existing Wallet' type='button' onclick='markExistingWallet(this)' class='btn btn-secondary ml-1'><svg class='icon-wallet-money'><use xlink:href='/content/icons/icons.svg#icon-wallet-money'></use></svg> Import</button>"
         End If
+        Dim primaryAccount As Boolean = R("id") = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.AppID
 
         Dim errors As String = ""
         Dim html As New StringBuilder
@@ -604,7 +605,8 @@ Public Class siteAccounts
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='Wallet Name' value='" & R("Name").ToString & "' /> </div></div>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'>" &
+        If Not primaryAccount Then
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Wallet:</label><div class='col-sm-9'>" &
             "<div class='d-flex'>" &
             If(wallet.Contains("..."), "<div class='input_extrabtn'>", "") &
             If(wallet.Contains("..."), "<a href='https://etherscan.io/address/" & R("bankID") & "' target='_blank'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg>View</a>", "") &
@@ -612,28 +614,29 @@ Public Class siteAccounts
             If(wallet.Contains("..."), "</div>", "") & walletButton & "</div></div></div>")
 
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' " & If(ID = -1, "readonly='readonly'", "") & " " & If(R("secretKeyID").ToString <> "", "placeholder='< hidden >'", "") & " /> <small class='muted'>*Wallet without a private key will be imported as read-only wallet.</small> </div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' onchange='accountsEditProp()' class='form-control'><option value=''>Select One</option>")
-        For Each coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
-            html.Append("<option value='" & coin.Key & "' " & If(R("bankName").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
-        Next
-        html.Append("</select></div></div>")
-        html.Append("<div class='form-group row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Floating Wallet: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Wallet may be automatically regenerated based on schedule. All existing funds will be automatically moved to a new wallet. This will minimize the risk of your wallet being compromised.<br><br>We strongly recommend to keep this feature activated if you plan to keep substantial amount of funds in the wallet.<br><br>Note: Fee might apply in order to complete this process.', 'Floating Wallet', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' " & If(ID = -1, "readonly='readonly'", "") & " " & If(R("secretKeyID").ToString <> "", "placeholder='< hidden >'", "") & " /> <small class='muted'>*Wallet without a private key will be imported as read-only wallet.</small> </div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' onchange='accountsEditProp()' class='form-control'><option value=''>Select One</option>")
+            For Each coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
+                html.Append("<option value='" & coin.Key & "' " & If(R("bankName").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")
+            Next
+            html.Append("</select></div></div>")
+        Else
+            html.Append("<input type='hidden' id='cboCoin' name='cboCoin' value='" & R("bankName").ToString & "' />")
+        End If
+
+        html.Append("<div class='form-group row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Floating Wallet: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Wallet may be automatically regenerated based on schedule. All existing funds will be automatically moved to a new wallet. This will minimize the risk of your wallet being compromised.<br><br>We strongly recommend to keep this feature activated if you plan to keep substantial amount of funds in the wallet.<br><br>Note: Fee will apply in order to complete this process.', 'Floating Wallet', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
         html.Append("<div class='col-sm-9'><select id='cboRecreate' name='cboRecreate' class='form-control'><option value=''>Off</option>")
         For Each d In regenerateDays
             html.Append("<option value='" & d & "' " & If(R("recreateInterval").ToString = d.ToString, " selected='selected' ", "") & ">Every " & d & " days</Option>")
         Next
         html.Append("</select></div></div>")
-        html.Append("<div class='form-group row autpRepRow disabled' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Replenish Gas: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Gas refers to the fee, or pricing value, required to successfully conduct a transaction. <br><br>This feature will make sure payee wallet has at least $1 USD in ETH for gas, and refill automatically up to $7 USD in ETH once balance drops below $1 USD.', 'Replenish Gas', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
-        html.Append("<div class='col-9 modCheckBoxesWrp'>")
-        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "/><label for='chkReplenish'></label></div>")
-        html.Append("</div></div>")
-        'If newRow Then
-        '    html.Append("<div class='form-group row'><Label Class='col-3 col-form-label'>Create a New Account:</label>")
-        '    html.Append("<div class='col-9'>")
-        '    html.Append("   <div class='modCheckBox mt-1 fl cn'><input type='checkbox' id='chkNewAcc' name='chkNewAcc' value='0' data-runafter='bridgeNewAccount()'/><label for='chkNewAcc'></label></div>")
-        '    html.Append("</div></div>")
-        'End If
+
+        If Not primaryAccount Then
+            html.Append("<div class='form-group row autpRepRow disabled' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Replenish Gas: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Gas refers to the fee, or pricing value, required to successfully conduct a transaction. <br><br>This feature will make sure payee wallet has at least $1 USD in ETH for gas, and refill automatically up to $7 USD in ETH once balance drops below $1 USD.', 'Replenish Gas', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
+            html.Append("<div class='col-9 modCheckBoxesWrp'>")
+            html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkReplenish' name='chkReplenish' value='1' " & If(Common.ConvertBoolean(R("autoReplinish")), " checked='checked' ", "") & "/><label for='chkReplenish'></label></div>")
+            html.Append("</div></div>")
+        End If
         html.Append("</div>") 'end col-lg-6 col-sm-12
         'html.Append("<div class='col-lg-6 col-sm-12'>")
         'html.Append("</div>") 'end col-lg-6 col-sm-12
