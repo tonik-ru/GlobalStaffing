@@ -86,12 +86,10 @@
             </asp:View>
 
             <asp:View ID="viewRegister" runat="server">
-                <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
-                    <h5 class="mb-4 t-6 text-left">Already have an account?</h5>
-                    <asp:Button ID="butSignupLogin" runat="server" Text="Login" CssClass="btn btn-info btn-lg btn-block signup_btn"/>
+                <div Class="grid_regular p0 pb30 borderRadius shadow-normal loginBoxWrp registerBox">
 
-                    <h5 class="mb-4 t-6 text-left">New User Information</h5>
-                    <div class="text-left">
+                    <div class="db w100 p30 pb10 text-left">
+                        <h5 class="mb-4 t-6 text-left">New User Information</h5>
                         <div class='form-group row'>
                             <Label Class='col-sm-4 col-form-label'>Email Address:</label>
                             <div class='col-sm-8'>
@@ -128,10 +126,14 @@
                                 <asp:TextBox ID="txtNewCofirm" runat="server" CssClass="form-control" placeholder="Password" TextMode="Password"></asp:TextBox>
                             </div>
                         </div>
+
+                        <div class="loginBoxWrp nb mt-4">
+                            <asp:Button ID="butRegister" runat="server" Text="Register" CssClass="btn btn-primary btn-lg btn-block register_proc" />
+                        </div>
                     </div>
-                </div>
-                <div class="loginBoxWrp nb mt-3">
-                    <asp:Button ID="butRegister" runat="server" Text="Proceed" CssClass="btn btn-primary btn-lg btn-block login_btn" />
+                    <hr>
+                    <span class="db cb t-6 mb-2">Already have an account?</span>
+                    <asp:Button ID="butSignupLogin" runat="server" Text="Login" CssClass="btn btn-link t-6 btn-sm regbox_loginbtn"/>
                 </div>
             </asp:View>
         </asp:MultiView>

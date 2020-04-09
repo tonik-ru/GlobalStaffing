@@ -462,6 +462,7 @@ Public Class Login
         End Try
     End Sub
 
+
     Private Sub butSignupLogin_Click(sender As Object, e As EventArgs) Handles butSignupLogin.Click
         Try
             mvLogin.ActiveViewIndex = eTab.Login
@@ -469,10 +470,9 @@ Public Class Login
             LoginShowError(ex.ToString)
         End Try
     End Sub
-End Class
 
 
-Public Class ReCaptchaClassGS
+    Public Class ReCaptchaClassGS
     Public Shared Function Validate(ByVal EncodedResponse As String) As String
         Dim client = New System.Net.WebClient()
 
@@ -508,4 +508,5 @@ Public Class ReCaptchaClassGS
 
     Private m_ErrorCodes As List(Of String)
 
+End Class
 End Class

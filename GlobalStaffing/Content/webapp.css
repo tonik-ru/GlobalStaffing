@@ -84,6 +84,8 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .maxw20 { max-width: 20% !important; }
 .maxw10 { max-width: 10% !important; }
 
+.p0 { padding: 0 !important; }
+
 .p5 { padding: 5px !important; }
 .p10 { padding: 10px !important; }
 .p15 { padding: 15px !important; }
@@ -106,7 +108,6 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .pb40 { padding-bottom: 40px !important; }
 .pb50 { padding-bottom: 50px !important; }
 
-.p0 { padding: 0 !important; }
 .pt0 { padding-top: 0 !important; }
 .pb0 { padding-bottom: 0 !important; }
 .pl0 { padding-left: 0 !important; }
@@ -512,7 +513,7 @@ body.tablet .OverlayBoxWrapper.addingBank, body.mobile .OverlayBoxWrapper.adding
 
 /* ADD BANK ON APP SCREEN */
 .profileAddBankFormInr h4 { font-size: 15px; line-height: 15px; font-weight: 600; margin: 10px 0 15px; }
-.profileAddBankFormInr .form-group { margin-bottom:5px;}
+.profileAddBankFormInr .form-group { margin-bottom:5px !important;}
 .profileAddBankFormInr .form-control { height: 33px; padding: 2px 5px; font-size: 13px; line-height: 13px; }
 .profileAddBankFormInr .col-form-label { font-size: 12px; line-height: 19px; }
 
@@ -1014,7 +1015,7 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .login_fields input.form-control.un { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom:none; margin-bottom:2px; }
 .login_fields input.form-control.pass { border-top-left-radius:0; border-top-right-radius:0; position:relative; top:-1px;}
 .login_pass_note { display: block; color: white; text-align: center; padding: 10px 0; font-size: 13px; font-weight: 600; text-shadow: 1px 2px 5px rgba(0, 0, 0, 0.6); }
-.btn.login_btn, .btn.signup_btn { font-size:16px; line-height:32px; font-weight:600; transition:all 0.25s ease;}
+.btn.login_btn, .btn.signup_btn, .btn.register_proc { font-size: 16px; line-height: 32px; font-weight: 600; transition: all 0.25s ease; }
 .btn.signup_btn {  background: White !important; border-color: white !important; color: #214ee2 !important; box-shadow: 0 4px 7px -2px rgba(0, 0, 0, 0.09); margin-top: 15px; transform: translate(0,0);}
 .btn.login_btn:hover, .btn.signup_btn:hover { transform: translate(0,-4px); }
 
@@ -1036,6 +1037,9 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .login2FA_left .h4 { display: block; font-size: 17px; font-weight: 600; line-height: 18px; margin: 0; padding: 0; }
 .login2FA_left .h4:before { content: "Step 1"; color: black; font-size: 13px; font-weight: 600; text-align: center; display: block; width: 100%; padding: 4px 0; }
 .login2FAQRImg img { text-align: center; width:210px; }
+
+.registerBox label { color: #6d7484; }
+.regbox_loginbtn { background:url("/Content/icons/login.svg") center left no-repeat; background-size:20px; padding-left:24px;}
 
 .login2FAManual { text-align: center; padding-bottom: 20px; min-height: 220px; }
 .login2FAManual input.form-control[readonly] { padding: 22px; font-size: 12px; background: whitesmoke; }

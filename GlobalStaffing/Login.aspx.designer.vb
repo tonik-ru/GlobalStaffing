@@ -12,7 +12,7 @@ Option Explicit On
 
 
 Partial Public Class Login
-    
+
     '''<summary>
     '''altStylePage_wrp control.
     '''</summary>
@@ -21,7 +21,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents altStylePage_wrp As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
+
     '''<summary>
     '''gsLogo control.
     '''</summary>
@@ -30,7 +30,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents gsLogo As Global.System.Web.UI.HtmlControls.HtmlAnchor
-    
+
     '''<summary>
     '''divError control.
     '''</summary>
@@ -39,7 +39,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents divError As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
+
     '''<summary>
     '''mvLogin control.
     '''</summary>
@@ -48,7 +48,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents mvLogin As Global.System.Web.UI.WebControls.MultiView
-    
+
     '''<summary>
     '''viewLogin control.
     '''</summary>
@@ -57,7 +57,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents viewLogin As Global.System.Web.UI.WebControls.View
-    
+
     '''<summary>
     '''txtUsername control.
     '''</summary>
@@ -66,7 +66,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtUsername As Global.System.Web.UI.WebControls.TextBox
-    
+
     '''<summary>
     '''txtPassword control.
     '''</summary>
@@ -75,7 +75,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtPassword As Global.System.Web.UI.WebControls.TextBox
-    
+
     '''<summary>
     '''hFinger control.
     '''</summary>
@@ -84,7 +84,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents hFinger As Global.System.Web.UI.WebControls.HiddenField
-    
+
     '''<summary>
     '''phCaptcha control.
     '''</summary>
@@ -93,7 +93,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents phCaptcha As Global.System.Web.UI.WebControls.PlaceHolder
-    
+
     '''<summary>
     '''butLogin control.
     '''</summary>
@@ -102,7 +102,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents butLogin As Global.System.Web.UI.WebControls.Button
-    
+
     '''<summary>
     '''viewResetPass control.
     '''</summary>
@@ -111,7 +111,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents viewResetPass As Global.System.Web.UI.WebControls.View
-    
+
     '''<summary>
     '''txtPasswordN control.
     '''</summary>
@@ -120,7 +120,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtPasswordN As Global.System.Web.UI.WebControls.TextBox
-    
+
     '''<summary>
     '''txtPasswordC control.
     '''</summary>
@@ -129,7 +129,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtPasswordC As Global.System.Web.UI.WebControls.TextBox
-    
+
     '''<summary>
     '''butPass control.
     '''</summary>
@@ -138,7 +138,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents butPass As Global.System.Web.UI.WebControls.Button
-    
+
     '''<summary>
     '''viewauthenticate control.
     '''</summary>
@@ -147,7 +147,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents viewauthenticate As Global.System.Web.UI.WebControls.View
-    
+
     '''<summary>
     '''imgQR control.
     '''</summary>
@@ -156,7 +156,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents imgQR As Global.System.Web.UI.WebControls.Image
-    
+
     '''<summary>
     '''lblManualSecret control.
     '''</summary>
@@ -165,7 +165,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lblManualSecret As Global.System.Web.UI.HtmlControls.HtmlInputText
-    
+
     '''<summary>
     '''txtToken control.
     '''</summary>
@@ -174,7 +174,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtToken As Global.System.Web.UI.WebControls.TextBox
-    
+
     '''<summary>
     '''butauthenticate control.
     '''</summary>
@@ -183,7 +183,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents butauthenticate As Global.System.Web.UI.WebControls.Button
-    
+
     '''<summary>
     '''lnkRetry control.
     '''</summary>
@@ -192,7 +192,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lnkRetry As Global.System.Web.UI.WebControls.HyperLink
-    
+
     '''<summary>
     '''chkRememberCode control.
     '''</summary>
@@ -201,7 +201,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents chkRememberCode As Global.System.Web.UI.WebControls.CheckBox
-    
+
     '''<summary>
     '''viewCompany control.
     '''</summary>
@@ -210,7 +210,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents viewCompany As Global.System.Web.UI.WebControls.View
-    
+
     '''<summary>
     '''optCompnay control.
     '''</summary>
@@ -219,7 +219,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents optCompnay As Global.System.Web.UI.WebControls.RadioButtonList
-    
+
     '''<summary>
     '''lnkCompany control.
     '''</summary>
@@ -228,7 +228,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lnkCompany As Global.System.Web.UI.WebControls.Button
-    
+
     '''<summary>
     '''viewRegister control.
     '''</summary>
@@ -237,16 +237,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents viewRegister As Global.System.Web.UI.WebControls.View
-    
-    '''<summary>
-    '''butSignupLogin control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents butSignupLogin As Global.System.Web.UI.WebControls.Button
-    
+
     '''<summary>
     '''txtNewEmail control.
     '''</summary>
@@ -255,7 +246,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtNewEmail As Global.System.Web.UI.WebControls.TextBox
-    
+
     '''<summary>
     '''txtNewFirst control.
     '''</summary>
@@ -264,7 +255,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtNewFirst As Global.System.Web.UI.WebControls.TextBox
-    
+
     '''<summary>
     '''txtNewLast control.
     '''</summary>
@@ -273,7 +264,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtNewLast As Global.System.Web.UI.WebControls.TextBox
-    
+
     '''<summary>
     '''txtNewUser control.
     '''</summary>
@@ -282,7 +273,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtNewUser As Global.System.Web.UI.WebControls.TextBox
-    
+
     '''<summary>
     '''txtNewPassword control.
     '''</summary>
@@ -291,7 +282,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtNewPassword As Global.System.Web.UI.WebControls.TextBox
-    
+
     '''<summary>
     '''txtNewCofirm control.
     '''</summary>
@@ -300,7 +291,7 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtNewCofirm As Global.System.Web.UI.WebControls.TextBox
-    
+
     '''<summary>
     '''butRegister control.
     '''</summary>
@@ -309,4 +300,13 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents butRegister As Global.System.Web.UI.WebControls.Button
+
+    '''<summary>
+    '''butSignupLogin control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents butSignupLogin As Global.System.Web.UI.WebControls.Button
 End Class

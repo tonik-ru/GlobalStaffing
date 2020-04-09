@@ -719,6 +719,9 @@ Public Class siteAccounts
 
         If mode = "accountW" Then
             html.Append("<a href='javascript:void(0)' onclick='accountsNew(""wallet-1"")' class='btn btn-secondary ml-2'><svg class='icon-add-plus'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg> Add New</a>")
+        ElseIf mode = "accountC" Then
+            html.Append("<a href='javascript:void(0)' onclick='accountsNew(""app-1"")' class='btn btn-secondary ml-2'><svg class='icon-add-plus'><use xlink:href='/content/icons/icons.svg#icon-add-plus'></use></svg> Add New</a>")
+
         End If
 
         html.Append("</div>") 'end d-flex

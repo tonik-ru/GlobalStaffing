@@ -50,7 +50,7 @@
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn">
                                 <h2>Wallets</h2>
-                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 600, '', 'Add Wallet');" data-title="Add Wallet" data-load="accountsEditProp()" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet</a>
+                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 660, '', 'Add Wallet');" data-title="Add Wallet" data-load="accountsEditProp()" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet</a>
                             </div>
                             <div class="recSearchWrp" id="noWalletsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
@@ -62,7 +62,7 @@
                                 <img src="/Content/images/modules/missingWallet@2x.png" width="102" alt="Missing Payees" />
                                 <span class="messageTitle">Add Your First Wallet.</span>
                                 <span class="messageText">Please add a wallet by clicking on the "Add Wallet" button.</span>
-                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 600, '', 'Add Wallet');" data-title="Add Wallet" data-load="accountsEditProp()" class="btn btn-primary btn-glow round btn-lg AlignCenter gridAddRowBtn">Add Wallet</a>
+                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 660, '', 'Add Wallet');" data-title="Add Wallet" data-load="accountsEditProp()" class="btn btn-primary btn-glow round btn-lg AlignCenter gridAddRowBtn">Add Wallet</a>
                             </div>
                         </div>
                     </div>
@@ -71,7 +71,7 @@
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn">
                                 <h2>Apps</h2>
-                                <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 600, '', 'Add App');" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add App</a>
+                                <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 660, '', 'Add App');" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add App</a>
                             </div>
                             <div class="recSearchWrp" id="noAppsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
@@ -83,7 +83,7 @@
                                 <img src="/Content/images/modules/missingApp@2x.png" width="72" alt="Missing Payees" />
                                 <span class="messageTitle">Add Your First App.</span>
                                 <span class="messageText">Please add an app by clicking on the "Add App" button.</span>
-                                <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 600, '', 'Add App');" data-title="Add App" class="btn btn-primary btn-glow round btn-lg AlignCenter gridAddRowBtn">Add App</a>
+                                <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 660, '', 'Add App');" data-title="Add App" class="btn btn-primary btn-glow round btn-lg AlignCenter gridAddRowBtn">Add App</a>
                             </div>
                         </div>
                     </div>
@@ -422,7 +422,7 @@
             else
                 title = "Edit Account"
 
-            var popSize = 600;
+            var popSize = 660;
 
             postAjax("/api/Site/accountsEdit", { id: id }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
@@ -641,15 +641,11 @@
 
         function profileAddBank(x,profileID) {
             var OverlayBox = $(".OverlayBox");
+            if (OverlayBox.length <= 0 || !OverlayBox.is(":visible")) {
+                OverlayBox = $(".s2fa_box")
+            }
             var frmHTML = OverlayBox.find(".profileAddBankForm").html();
-            //$(".OverlayBoxWrapper").addClass("addingBank");
-            //$(".overlayBoxTitle").addClass("d-none");
-            //OverlayBox.find(".profileAddBankForm").contents().detach().appendTo(".profileBankAccWrp");
-            //$(".profileAddBankFormInr").prepend("<h2>New Bank Account</h2>");
-            //$(".profileAddBankFormInr").append("<div class='profileNewBankAction'><button id='lnkSave' onclick='profileNewBankSave(" + profileID + ")' class='btn btn-primary'>Save</button> <button class='btn btn-danger' onclick='profileNewBankClose()'>Cancel</button></div>");
-
             overlayBoxInnerPopup(frmHTML + "<div class='profileNewBankAction'><button id='lnkSave' onclick='profileNewBankSave(" + profileID + ")' class='btn btn-primary round btn-wide'>Save</button></div>", "New Bank Account", false, 600 );
-
         }
 
         function profileNewBankSave(profileID) {
@@ -741,7 +737,7 @@
             if (url != "") {
                 executePost({
                     send: [{ action: "getBitPayCode", key: encodeURIComponent(url) }],
-                    success: [{"gridEditRow": "ex__rememberbtn, debit-1, data, 600, '', New Debit Card" }]
+                    success: [{"gridEditRow": "ex__rememberbtn, debit-1, data, 660, '', New Debit Card" }]
                 });
             } else {
                 e1 ? e1.classList.add("error") : void 0;
@@ -775,10 +771,10 @@
             head.ready(["jquery"], function () {
                 var accSelect = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
                     "<div class='newAccTypeBox'>" +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this,\'accountW-1\', 0, 600,\'\',\'New Saving Account / Wallet\')"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Saving Account / Wallet</a>' +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountB-1\', 0, 600,\'\',\'New Bank Link\')"><svg class="icon-university"><use xlink:href="/content/icons/icons.svg#icon-university"></use></svg>Bank</a>' +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 600,\'\',\'New Connector\')"><svg class="icon-plug"><use xlink:href="/content/icons/icons.svg#icon-plug"></use></svg>Connect</a>' +
-                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountD-1\', 0, 600,\'\',\'New Debit Card\')"><svg class="icon-credit-card"><use xlink:href="/content/icons/icons.svg#icon-credit-card"></use></svg>Debit Card</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this,\'accountW-1\', 0, 660,\'\',\'New Saving Account / Wallet\')"><svg class="icon-wallet-money"><use xlink:href="/content/icons/icons.svg#icon-wallet-money"></use></svg>Saving Account / Wallet</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountB-1\', 0, 660,\'\',\'New Bank Link\')"><svg class="icon-university"><use xlink:href="/content/icons/icons.svg#icon-university"></use></svg>Bank</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountC-1\', 0, 660,\'\',\'New Connector\')"><svg class="icon-plug"><use xlink:href="/content/icons/icons.svg#icon-plug"></use></svg>Connect</a>' +
+                    '   <a href="javascript:void(0)" onclick="gridEditRow(this, \'accountD-1\', 0, 660,\'\',\'New Debit Card\')"><svg class="icon-credit-card"><use xlink:href="/content/icons/icons.svg#icon-credit-card"></use></svg>Debit Card</a>' +
                     "</div>";
                 content = "<div class='editModuleBody widget text-center'><h2 class='mSleek_title'>Select Account Type</h2>" + accSelect + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
                 overlayBox.setup({
@@ -805,8 +801,10 @@
                 let title = "";
                 if (type.startsWith("wallet")) {
                     title = "Wallet";
+                } else if (type.startsWith("app")) {
+                    title = "Connector";
                 }
-                popIt("form", "widget-form", 600, "Create a New <span style='text-transform: capitalize;'>" + title + "</span>", {
+                popIt("form", "widget-form", 660, "Create a New <span style='text-transform: capitalize;'>" + title + "</span>", {
                     content: data,
                     onopen: "accountsEditProp()",
                     footlink: [{ name: "Save", onclick: "accountsNewSave(\"" + type +"\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }]
@@ -830,7 +828,7 @@
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
 
-                        if (type.startsWith("wallet")) {
+                        if (type.startsWith("wallet") || type.startsWith("app")) {
                             let rowID = "";
                             let rowName = "";
                             if (typeof data == "string" && data.match(/data-rowid="(\d+)/)) {
@@ -850,7 +848,7 @@
                     },
                     error: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
-
+                        ajaxErrorMulti(data, true);
                     }
                 });
             });

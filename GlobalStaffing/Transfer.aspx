@@ -425,6 +425,53 @@
             window.scrollTo(0, 0);
         }
 
+        function payeeEdit(id) {
+            let vendor = "vendor" + id;
+            loading ? loading.classList.add("visible") : void 0;
+
+            postAjax("/api/Site/profilesEdit", { id: vendor }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                let content = "<div class='editModuleBody'><h2 class='mSleek_title'>Edit </h2>" + data + "</div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='payeeSave(\"" + vendor +"\")' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+
+                overlayBox.setup({
+                    content: content,
+                    width: 600,
+                    customclass: "editModule gridEdit widget-form",
+                    modal: true,
+                    mobileSleek: true,
+                    onOpen: function () {
+                        profilesEditXtra();
+                    },
+                    onClose: function () {
+                    } 
+                });
+
+
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+            });
+        }
+
+        function payeeSave(id) {
+            loading ? loading.classList.add("visible") : void 0;
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/profilesSave?id=" + id,
+                    data: $(document.forms["frmEdit"]).serialize(),
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        window.location.reload()
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data, true);
+                    }
+                });
+            });
+        }
+
         function profileSet() {
             var hProfilePrivate = document.getElementById("hProfilePrivate");
             var hProfilePublic = document.getElementById("hProfilePublic");
