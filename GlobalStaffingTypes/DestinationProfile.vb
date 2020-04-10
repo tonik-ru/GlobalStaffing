@@ -16,6 +16,7 @@ Public Class DestinationProfile
         withdrawExchangeID = GlobalStaffing.Common.ConvertInteger(R("withdrawExchangeID"))
         withdrawBankID = GlobalStaffing.Common.ConvertString(R("withdrawBankID"))
         withdrawProxy = GlobalStaffing.Common.ConvertString(R("withdrawProxy"))
+        withdrawAppID = Common.ConvertInteger(R("withdrawAppID"))
         toAddress = GlobalStaffing.Common.ConvertString(R("destinationWallet"))
         toCoinCode = GlobalStaffing.Common.ConvertString(R("toCoinCode"))
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
@@ -23,9 +24,10 @@ Public Class DestinationProfile
         fiatLimit30Day = GlobalStaffing.Common.ConvertDecimal(R("fiatLimit30day"))
         Anonymous = GlobalStaffing.Common.ConvertInteger(R("anonymousType"))
         Locked = GlobalStaffing.Common.ConvertBoolean(R("locked"))
-        exchangeDelay = TimeSpan.FromMinutes(GlobalStaffing.Common.ConvertInteger(R("exchangeDelay")))
+        exchangeDelay = TimeSpan.FromSeconds(GlobalStaffing.Common.ConvertInteger(R("exchangeDelay")))
         exchangeSplit = GlobalStaffing.Common.ConvertInteger(R("exchangeSplit"))
         accountingCompanySale = GlobalStaffing.Common.ConvertString(R("accountingCompanySale"))
+        accountingCompanySaleProxyID = GlobalStaffing.Common.ConvertInteger(R("accountingCompanySaleProxyID"))
         lastTransaction = GlobalStaffing.Common.ConvertDate(R("lastTransaction"))
         lastAmount = GlobalStaffing.Common.ConvertDecimal(R("lastAmount"))
 
@@ -43,6 +45,7 @@ Public Class DestinationProfile
     Public Property Type As eDestinationProfileType
     Public Property withdrawApiKey As String
     Public Property withdrawBankName As String
+    Public Property withdrawAppID As Integer
     Public Property lastTransaction As DateTime
     Public Property lastAmount As Decimal
 
@@ -78,4 +81,5 @@ Public Class DestinationProfile
     Public Property exchangeDelay As TimeSpan
     Public Property exchangeSplit As Integer
     Public Property accountingCompanySale As String
+    Public Property accountingCompanySaleProxyID As Integer
 End Class

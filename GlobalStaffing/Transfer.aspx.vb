@@ -162,7 +162,7 @@ Public Class Transfer
                 End If
 
                 lblProfileType.Text = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = pRow("type")).Value
-                lblIntermediate.Text = If(Common.ConvertInteger(pRow("Anonymous")) <> eAnonymousType.None, "Yes", "No")
+                lblIntermediate.Text = If(Common.ConvertInteger(pRow("AnonymousType")) <> eAnonymousType.None, "Yes", "No")
 
                 cboSpeed_SelectedIndexChanged(sender, e)
 

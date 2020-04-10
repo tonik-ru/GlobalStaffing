@@ -46,9 +46,14 @@ Public Class siteGiftCards
         Else
             'profileSettings = "<div Class='modCheckBox AlignCenter mt-3 small' style='display:table;'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1'/><label for='chkIntermediate'>Anonymous:</label></div>"
             profileSettings = "<div class='d-flex flex-vm gc_anonymdd'>
-<Label>Anonymous: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
-<select class='form-control mod_input_w_dd fancy'><option selected>Off</option><option>Exchange</option><option>Monero</option></select>
-</div>"
+            <Label Class='col-sm-3 col-form-label'>Anonymous: 
+            <a href ='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
+            <div class='col-sm-9'>
+                <select class='form-control' id='cboAnonymous' name='cboAnonymous'>
+                    <option value='0' selected>Off</option>
+                    <option value='1'>Exchange</option>
+                    <option value='2'>Monero</option></select>
+            </div>"
         End If
 
         Dim instructions As Boolean = card.redeemUrl <> "" OrElse card.redeemInstructions <> ""
@@ -188,7 +193,6 @@ Public Class siteGiftCards
                 SessionBasket.Addresses = Nothing
             End If
 
-
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", -1))
             params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
@@ -200,7 +204,7 @@ Public Class siteGiftCards
             params.Add(New SqlParameter("@Type", 4))
             params.Add(New SqlParameter("@destinationWallet", "card:" & ReqParams("hcard")))
             params.Add(New SqlParameter("@toCoinCode", "USDC"))
-            If ReqParams("chkIntermediate") = "1" Then params.Add(New SqlParameter("@AnonymousType", 1))
+            params.Add(New SqlParameter("@AnonymousType", 0))
             params.Add(New SqlParameter("@versionStamp", DBNull.Value))
 
             DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
@@ -258,18 +262,20 @@ Public Class siteGiftCards
         End If
 
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim Profile As DestinationProfile = Nothing
 
+        Dim errors As New List(Of DataItem)
         If Val(ReqParams("txtAmount")) <= 1 Then
-            Throw New Exception("Amount is missing")
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Amount is missing"})
         End If
         If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, Val(ReqParams("txtAmount")), Val(ReqParams("hFee"))) = False Then
-            Throw New Exception("Not enough funds to initiate transfer")
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Not enough funds to initiate transfer"})
         End If
 
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim Profile As DestinationProfile = GetProfile()
+        If errors.Count = 0 Then
+            Profile = GetProfile()
 
-        Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(ReqParams("txtAmount"),
+            Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(ReqParams("txtAmount"),
                                                                                      SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode,
                                                                                       Val(ReqParams("hFee")),
                                                                                      eDestinationProfileType.BitPay,
@@ -279,13 +285,25 @@ Public Class siteGiftCards
                                                                                      Profile.toCoinCode,
                                                                                      Profile.Anonymous,
                                                                                      0)
-        If reserveAmount.Value > 0 Then
-            Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0)
+            If reserveAmount.Value > 0 Then
+                Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0)
 
-            If ress Is Nothing Then
-                Throw New Exception("Not enough reserve to cover full invoice balance")
+                If ress Is Nothing Then
+                    errors.Add(New DataItem With {.ID = "critical", .Value = "Not enough reserve to cover full invoice balance"})
+                End If
             End If
         End If
+
+
+        If errors.Count > 0 Then
+            Dim resE As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            resE.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+            Return resE
+        End If
+
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
 
         Dim DT As DataTable
@@ -328,6 +346,27 @@ Public Class siteGiftCards
         SalesInvoice.Items.Add(newItem)
 
 
+        If Val(ReqParams("cboAnonymous")) > 0 Then
+            params = New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", Profile.ID))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@AnonymousType", Val(ReqParams("cboAnonymous"))))
+
+            DT = SessionBasket.Profiles
+            Dim rows As DataRow() = DT.Select("id=" & Profile.ID)
+            If rows.Count > 0 Then
+                params.Add(New SqlParameter("@versionStamp", rows(0).Item("timeStamp")))
+            Else
+                params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+            End If
+
+            DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
+
+            SessionBasket.Profiles = Nothing
+        End If
+
+
         params = New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", 0))
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
@@ -356,7 +395,6 @@ Public Class siteGiftCards
         End If
         params.Add(New SqlParameter("@timeToComplete", span.Ticks))
         params.Add(New SqlParameter("@estimateFee", Val(ReqParams("hFee"))))
-
 
         DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
         Dim transactionID As Integer = DT.Rows(0).Item("id")
@@ -705,7 +743,16 @@ Public Class siteGiftCards
 
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Transfer Privacy</span></div>")
 
-        html.Append("<div class='form-group row privacyTransfer'><Label Class='col-sm-3 col-form-label'>Anonymous: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label><div class='col-sm-9'> <select class='form-control'><option selected>Off</option><option>Exchange</option><option>Monero</option></select> </div></div>")
+        Dim anon As eAccountType = Common.ConvertInteger(R("anonymousType"))
+
+        html.Append("<div class='form-group row privacyTransfer'><Label Class='col-sm-3 col-form-label'>Anonymous: 
+            <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
+            <div class='col-sm-9'> 
+                <select class='form-control' id='cboAnonymous' name='cboAnonymous'>
+                    <option value='0' " & If(anon = eAnonymousType.None, " selected ", "") & ">Off</option>
+                    <option value='1' " & If(anon = eAnonymousType.Exchange, " selected ", "") & ">Exchange</option>
+                    <option value='2' " & If(anon = eAnonymousType.Monero, " selected ", "") & ">Monero</option></select> 
+            </div></div>")
 
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Transfer Limits</span></div>")
         html.Append("<div class='form-group row'>")
@@ -730,7 +777,7 @@ Public Class siteGiftCards
             CoinCode As String = ReqParams("cboCoin"),
             Limit7 As String = ReqParams("txtLimit7"),
             Limit30 As String = ReqParams("txtLimit30"),
-            Anonymous As String = ReqParams("chkIntermediate")
+            Anonymous As String = ReqParams("cboAnonymous")
 
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1
@@ -753,11 +800,6 @@ Public Class siteGiftCards
             params.Add(New SqlParameter("@fiatLimit7day", Limit7))
             params.Add(New SqlParameter("@fiatLimit30day", Limit30))
             params.Add(New SqlParameter("@AnonymousType", Anonymous))
-            If useIntermediate = "1" Then
-                params.Add(New SqlParameter("@useIntermediate", 1))
-            Else
-                params.Add(New SqlParameter("@useIntermediate", 0))
-            End If
 
             DT = SessionBasket.Profiles
             Dim rows As DataRow() = DT.Select("id=" & Id)
