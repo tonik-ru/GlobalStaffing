@@ -186,7 +186,7 @@ Public Class Service1
             If customerWorkingInfos.TryGetValue(customerID, cnt) Then
                 Return cnt.Counter
             Else
-                Return -1
+                Return 0
             End If
         End SyncLock
     End Function

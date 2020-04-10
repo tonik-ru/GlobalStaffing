@@ -77,6 +77,7 @@ Public Class CustomerApp
             A.signerKeyID = If(Not String.IsNullOrEmpty(newW.signerKey), Common.SaveVaultString(A._SignerKey).EncodedKey, Nothing)
         End If
         A.ID = -1
+        Return A
     End Function
 
     Private _InvestSecretKey As String
