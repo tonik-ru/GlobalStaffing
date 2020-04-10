@@ -21,7 +21,7 @@ Public Class DestinationProfile
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
         fiatLimit7Day = GlobalStaffing.Common.ConvertDecimal(R("fiatLimit7day"))
         fiatLimit30Day = GlobalStaffing.Common.ConvertDecimal(R("fiatLimit30day"))
-        Anonymous = GlobalStaffing.Common.ConvertInteger(R("useIntermediate"))
+        Anonymous = GlobalStaffing.Common.ConvertInteger(R("anonymousType"))
         Locked = GlobalStaffing.Common.ConvertBoolean(R("locked"))
         exchangeDelay = TimeSpan.FromMinutes(GlobalStaffing.Common.ConvertInteger(R("exchangeDelay")))
         exchangeSplit = GlobalStaffing.Common.ConvertInteger(R("exchangeSplit"))
