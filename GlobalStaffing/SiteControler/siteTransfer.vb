@@ -574,7 +574,6 @@ Public Class siteTransfer
             End If
             params.Add(New SqlParameter("@fromAmountFiat", usdcAmount))
 
-            params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
             params.Add(New SqlParameter("@confirmStatus", 1))
             params.Add(New SqlParameter("@confirmDate", Now))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))

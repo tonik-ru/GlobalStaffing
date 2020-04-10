@@ -18,7 +18,7 @@ Public Class ReplenishmentHandler
                     Dim ethamount As Decimal = 0
                     Dim replenishAmount As Decimal = GlobalStaffing.SessionBasket.ReplenishmentNeeded(ethcoin, 1, App.bankID)
                     If replenishAmount > 0 Then
-                        Await ReplenishGasIfNeeded(PendingTransactionHandler.IntermediateReplenishment, App.bankID, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), "").ConfigureAwait(False)
+                        Await ReplenishGasIfNeeded(PendingTransactionHandler.IntermediateReplenishment, App.bankID, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), "", "").ConfigureAwait(False)
                     End If
                 Next
 
@@ -48,7 +48,7 @@ Public Class ReplenishmentHandler
         End Get
     End Property
 
-    Public Shared Async Function ReplenishGasIfNeeded(replenishment As EthReplenishment, toAddress As String, FiatCode As String, reserve As Numerics.BigInteger, coinCode As String) As Task(Of String)
+    Public Shared Async Function ReplenishGasIfNeeded(replenishment As EthReplenishment, toAddress As String, FiatCode As String, reserve As Numerics.BigInteger, coinCode As String, originalToAddress As String) As Task(Of String)
         If coinCode.ToLower = "btc" Then Return Nothing
         Dim fiatAmount As Decimal = 0
         If replenishment.LowLimit > 0 Then
@@ -57,10 +57,12 @@ Public Class ReplenishmentHandler
         End If
         If replenishment.LowLimit <= 0 OrElse fiatAmount < replenishment.LowLimit Then
             Dim amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, replenishment.AmountFiat).ConfigureAwait(False)
-            Dim replBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(replenishment.FromAddress, ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, ethcoin.Decimals))
-            If replBalance < (amount * 2 + Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, 1).ConfigureAwait(False)) Then
-                'Await Logger.SendEmailNotificationAsync("Insufficient Gas", $"Need to replenish eth for replenishment source {replenishment.FromAddress}")
-                Throw New Exception($"Need to replenish eth for replenishment source {replenishment.FromAddress}")
+            If originalToAddress.ToLower <> replenishment.FromAddress.ToLower Then
+                Dim replBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(replenishment.FromAddress, ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, ethcoin.Decimals))
+                If replBalance < (Math.Min(amount * 2, 15) + Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(ethcoin.CoinCode, FiatCode, 1).ConfigureAwait(False)) Then
+                    'Await Logger.SendEmailNotificationAsync("Insufficient Gas", $"Need to replenish eth for replenishment source {replenishment.FromAddress}")
+                    Throw New Exception($"Need to replenish eth for replenishment source {replenishment.FromAddress}")
+                End If
             End If
             Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(replenishment.FromAddress, replenishment.PrivateKey, toAddress, ethcoin, amount * CDec(Math.Pow(10, ethcoin.Decimals)), Nothing).ConfigureAwait(False)
             If result Is Nothing OrElse result.LastError IsNot Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
@@ -126,7 +128,7 @@ Public Class ReplenishmentHandler
                                                                                      Profile.withdrawExchangeID)
 
             If reserveAmount.Value > 0 Then
-                Dim ress As List(Of GlobalStaffing.ReserveAmount) = GlobalStaffing.ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0)
+                Dim ress As List(Of GlobalStaffing.ReserveAmount) = Await GlobalStaffing.ReservePoolMgr.GetReserve(CustomerID, reserveID, reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0).ConfigureAwait(False)
 
                 If ress Is Nothing Then
                     Throw New Exception("Not enough reserve to replenish gas wallet.")

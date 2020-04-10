@@ -210,7 +210,7 @@ Public Class PendingTransactionHandler
                 'Replenish source wallet with eth for gas if needed before sending coins
                 If fromCoin.isEthBlockchain AndAlso isEthReplenishmentAvailable Then
                     Dim ethamount As Decimal = If(fromCoin.CoinCode.ToLower = "eth", amount, 0)
-                    Await ReplenishmentHandler.ReplenishGasIfNeeded(EthReplenishment, T.fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), fromCoin.CoinCode).ConfigureAwait(False)
+                    Await ReplenishmentHandler.ReplenishGasIfNeeded(EthReplenishment, T.fromAddress, FiatCode, New Numerics.BigInteger(ethamount * CDec(Math.Pow(10, ethcoin.Decimals))), fromCoin.CoinCode, T.toAddress).ConfigureAwait(False)
                 End If
 
                 Dim Wfrom = Wallets.FirstOrDefault(Function(x)
@@ -318,7 +318,7 @@ Public Class PendingTransactionHandler
                 Await CreateWallet(ip, toCoinCode).ConfigureAwait(False)
             End If
 
-            Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, 0, toCoinCode).ConfigureAwait(False)
+            Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, 0, toCoinCode, "").ConfigureAwait(False)
             interWallets.Add(New WalletAccount() With {.privateKey = ip.privateKey, .Tag = ip.ID.ToString})
         Next
     End Function
@@ -364,7 +364,7 @@ Public Class PendingTransactionHandler
         If fromCoinCode.ToLower = "eth" Then
             reserve = outputAmount
         End If
-        Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, reserve * Math.Pow(10, ethcoin.Decimals), fromCoinCode).ConfigureAwait(False)
+        Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, reserve * Math.Pow(10, ethcoin.Decimals), fromCoinCode, P.toAddress).ConfigureAwait(False)
         If dtit.Rows.Count = 0 Then
             pLst.Clear()
             pLst.Add(New SqlParameter("@id", -1))
@@ -513,7 +513,7 @@ Public Class PendingTransactionHandler
                                 If rt.coinCode.ToLower = "eth" Then
                                     reserve = rt.amount
                                 End If
-                                Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, W.address, FiatCode, reserve, rt.coinCode).ConfigureAwait(False)
+                                Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, W.address, FiatCode, reserve, rt.coinCode, T.toAddress).ConfigureAwait(False)
 
                                 Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, info.ip.entryWallet, coin, rt.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process reserve transaction in SendAsync", te?.LastError)
@@ -549,7 +549,7 @@ Public Class PendingTransactionHandler
                                 Await CreateWallet(ip, T.toCoinCode)
                             End If
 
-                            Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, 0, T.toCoinCode).ConfigureAwait(False)
+                            Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, 0, T.toCoinCode, T.toAddress).ConfigureAwait(False)
 
                             If rtList.Count > 0 Then
                                 pool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(reserveID, toCoin.CoinCode).ConfigureAwait(False)
@@ -614,7 +614,7 @@ Public Class PendingTransactionHandler
                     .LowLimit = -1,
                     .PrivateKey = IntermediateReplenishment.PrivateKey
                     }
-                Await ReplenishmentHandler.ReplenishGasIfNeeded(replenishment, destAddress, FiatCode, 0, coin.CoinCode).ConfigureAwait(False)
+                Await ReplenishmentHandler.ReplenishGasIfNeeded(replenishment, destAddress, FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
             End If
         End If
         If networkFee > 0 Then
@@ -1310,7 +1310,7 @@ Public Class PendingTransactionHandler
     End Function
 
     Private Async Function SendFee(T As Transaction, amountFiat As Decimal) As Task
-        Await ReplenishmentHandler.ReplenishGasIfNeeded(EthReplenishment, T.fromAddress, FiatCode, New Numerics.BigInteger(0 * CDec(Math.Pow(10, ethcoin.Decimals))), CheckingWallet.CoinCode).ConfigureAwait(False)
+        Await ReplenishmentHandler.ReplenishGasIfNeeded(EthReplenishment, T.fromAddress, FiatCode, New Numerics.BigInteger(0 * CDec(Math.Pow(10, ethcoin.Decimals))), CheckingWallet.CoinCode, T.toAddress).ConfigureAwait(False)
 
         Dim coin As CryptoCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower)
         Dim amount = Await CoinRates.GetAmountFromFiatAsync(coin.CoinCode, FiatCode, amountFiat).ConfigureAwait(False)

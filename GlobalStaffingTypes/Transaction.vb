@@ -50,6 +50,7 @@
         reserveAmount = Common.ConvertDecimal(R("reserveAmount"))
         estimateFee = Common.ConvertDecimal(R("estimateFee"))
         additionalReserve = Common.ConvertDecimal(R("additionalReserve"))
+        cancelBy = Common.ConvertDecimal(R("cancelBy"))
 
         inv = Nothing
         If externalPrivateInvoiceID > 0 Then
@@ -100,6 +101,7 @@
     Public Property reserveAmount As Decimal
     Public Property estimateFee As Decimal
     Public Property additionalReserve As Decimal
+    Public Property cancelBy As Integer
 
     Public Overrides Function ToString() As String
         Return id.ToString & " " & fromAmount

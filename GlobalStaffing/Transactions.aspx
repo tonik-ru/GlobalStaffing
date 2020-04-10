@@ -203,7 +203,7 @@
                             content: content,
                             width: 500,
                             customclass: "editModule text-center",
-                            title: "Wallet Removal",
+                            title: "Transaction Cancelled",
                             modal: false
                         });
                     },
