@@ -1,4 +1,7 @@
-﻿Public Class CustomerApp
+﻿Imports GlobalStaffing
+Imports GlobalStaffingCrypto
+
+Public Class CustomerApp
     Public Sub New(R As DataRow, Proxy As String)
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
         customerID = GlobalStaffing.Common.ConvertInteger(R("customerID"))
@@ -14,11 +17,14 @@
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
         deleteDate = GlobalStaffing.Common.ConvertDate(R("deleteDate"))
         updateDate = GlobalStaffing.Common.ConvertDate(R("updateDate"))
+        archiveDate = GlobalStaffing.Common.ConvertDate(R("archiveDate"))
         updateBy = GlobalStaffing.Common.ConvertInteger(R("updateBy"))
         locked = GlobalStaffing.Common.ConvertBoolean(R("locked"))
         autoReplinish = GlobalStaffing.Common.ConvertBoolean(R("autoReplinish"))
         plaidID = GlobalStaffing.Common.ConvertInteger(R("plaidID"))
         cardExternalID = GlobalStaffing.Common.ConvertString(R("cardExternalID"))
+        recreateInterval = GlobalStaffing.Common.ConvertInteger(R("recreateInterval"))
+        groupID = GlobalStaffing.Common.ConvertInteger(R("groupID"))
 
         InvestTypeID = GlobalStaffing.Common.ConvertInteger(R("investTypeID"))
         InvestAccountID = GlobalStaffing.Common.ConvertString(R("investAccountID"))
@@ -42,11 +48,14 @@
     Public Property createDate As DateTime
     Public Property deleteDate As DateTime
     Public Property updateDate As DateTime
+    Public Property archiveDate As DateTime
     Public Property updateBy As Integer
     Public Property locked As Boolean
     Public Property autoReplinish As Boolean
     Public Property plaidID As Integer
     Public Property cardExternalID As String
+    Public Property recreateInterval As Integer
+    Public Property groupID As Integer
 
     Public Property InvestTypeID As eInvestAccountType
     Public Property InvestAccountID As String
@@ -57,6 +66,19 @@
 
     Private _SecretKey As String
     Private _SignerKey As String
+
+    Public Function Clone(newW As NewWallet) As CustomerApp
+        Dim A As CustomerApp = DirectCast(MemberwiseClone(), CustomerApp)
+        A.bankID = newW.address
+        A._SecretKey = newW.privateKey
+        A._SignerKey = newW.signerKey
+        A.secretKeyID = Common.SaveVaultString(A._SecretKey).EncodedKey
+        If Not String.IsNullOrEmpty(newW.signerKey) Then
+            A.signerKeyID = If(Not String.IsNullOrEmpty(newW.signerKey), Common.SaveVaultString(A._SignerKey).EncodedKey, Nothing)
+        End If
+        A.ID = -1
+    End Function
+
     Private _InvestSecretKey As String
     Public ReadOnly Property InvestSecretKey As String
         Get

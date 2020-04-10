@@ -180,4 +180,14 @@ Public Class Service1
             End If
         End SyncLock
     End Function
+    Friend Shared Function CustomerThreads(customerID As Integer) As Long
+        Dim cnt As WorkingInfo = Nothing
+        SyncLock customerWorkingInfos
+            If customerWorkingInfos.TryGetValue(customerID, cnt) Then
+                Return cnt.Counter
+            Else
+                Return -1
+            End If
+        End SyncLock
+    End Function
 End Class

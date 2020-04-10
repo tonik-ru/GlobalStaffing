@@ -1,0 +1,124 @@
+﻿Imports System.Configuration
+Imports System.Data.SqlClient
+Imports GlobalStaffing
+Imports GlobalStaffingCrypto
+
+Public Class FloatingWalletHandler
+
+    Public Shared LastRun As DateTime = DateTime.Now
+
+    Public Shared Async Function RunAsync() As Task
+        Try
+
+            If (Now - LastRun).TotalHours >= 1 Then
+                LastRun = Now
+                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                Dim ds As DataSet = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0)}).ConfigureAwait(False)
+
+                ds.Relations.Add(New DataRelation("CustomerCoins", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("customerID")))
+                ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
+                For Each R As DataRow In ds.Tables(0).Select()
+                    Dim CustomerID = GlobalStaffing.Common.ConvertInteger(R("id"))
+                    Dim dsPlaids = GlobalStaffing.SessionBasket.Plaids(CustomerID)
+                    Dim Plaids = dsPlaids.Tables(1).Select.Select(Function(x) New PlaidAccount(x)).ToList()
+                    'PlaidTokens = dsPlaids.Tables(0).Select.Select(Function(x) New PlaidToken(x, Plaids)).ToList()
+                    Dim Apps = GlobalStaffing.SessionBasket.Apps(CustomerID).Select.Select(Function(x) New CustomerApp(x, "")).ToList()
+                    Dim Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
+                    Dim Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, Plaids)).ToList()
+                    If (Wallets.Exists(Function(x) x.App.recreateInterval > 0)) Then
+                        Service1.CustomerSetPause(CustomerID, True)
+                        Dim start = Now
+                        While Service1.CustomerThreads(CustomerID) <> 0
+                            Await Task.Delay(500)
+                            If (Now - start).TotalSeconds > 60 Then
+                                Logger.Log("FloatingWalletHandler.RunAsync", New Exception("Failed to pause customer " + CustomerID.ToString()))
+                                Service1.CustomerSetPause(CustomerID, False)
+                                Continue For
+                            End If
+                        End While
+                        Try
+                            Dim newApps = New List(Of CustomerApp)
+                            For Each W In Wallets.Where(Function(x) (x.typeID = eAccountType.IncomeWallet OrElse
+                                                            x.typeID = eAccountType.InterestWalet OrElse
+                                                            x.typeID = eAccountType.StorageWallet) AndAlso x.App.recreateInterval > 0)
+                                If W.App.createDate.AddDays(W.App.recreateInterval) <= Now Then
+                                    Dim newW As NewWallet = GetNewWallet(W)
+                                    Dim newApp As CustomerApp = W.App.Clone(newW)
+                                    Dim pList As New List(Of SqlParameter)
+                                    pList.Add(New SqlParameter("@id", newApp.ID))
+                                    pList.Add(New SqlParameter("@customerID", newApp.customerID))
+                                    pList.Add(New SqlParameter("@name", newApp.name))
+                                    pList.Add(New SqlParameter("@updateBy", DBNull.Value))
+                                    pList.Add(New SqlParameter("@groupID", newApp.groupID))
+                                    pList.Add(New SqlParameter("@recreateInterval", newApp.recreateInterval))
+                                    pList.Add(New SqlParameter("@secretKeyID", newApp.secretKeyID))
+                                    If Not String.IsNullOrEmpty(newApp.signerKeyID) Then pList.Add(New SqlParameter("@signerKeyID", newApp.signerKeyID))
+                                    pList.Add(New SqlParameter("@bankID", newApp.bankID))
+                                    pList.Add(New SqlParameter("@bankName", newApp.bankName))
+                                    pList.Add(New SqlParameter("@autoreplenish", newApp.autoReplinish))
+                                    pList.Add(New SqlParameter("@locked", newApp.locked))
+                                    If newApp.InvestTypeID > 0 Then
+                                        pList.Add(New SqlParameter("@investTypeID", newApp.InvestTypeID))
+                                        pList.Add(New SqlParameter("@investAccountID", newApp.InvestAccountID))
+                                        pList.Add(New SqlParameter("@investAccessKey", newApp.InvestAccessKey))
+                                        pList.Add(New SqlParameter("@investSecretKeyID", newApp.InvestSecretKeyID))
+                                        pList.Add(New SqlParameter("@investUsername", newApp.InvestUsername))
+                                        pList.Add(New SqlParameter("@investPassword", newApp.InvestPassword))
+                                    End If
+                                    Dim DT = Await DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pList.ToArray).ConfigureAwait(False)
+                                    newApp.ID = DT.Rows(0)("id")
+                                    newApps.Add(newApp)
+                                End If
+                            Next
+                            Await Task.Delay(15000).ConfigureAwait(False)
+                            For Each W In Wallets.Where(Function(x) (x.typeID = eAccountType.IncomeWallet OrElse
+                                                            x.typeID = eAccountType.InterestWalet OrElse
+                                                            x.typeID = eAccountType.StorageWallet) AndAlso x.App.recreateInterval > 0)
+                                If W.App.createDate.AddDays(W.App.recreateInterval) <= Now Then
+                                    Dim newApp As CustomerApp = newApps.FirstOrDefault(Function(x) x.name = W.App.name AndAlso x.groupID = W.App.groupID)
+                                    Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.CoinCode)
+                                    Dim balance = Await Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)
+                                    If balance > 0 Then
+                                        If coin.CoinCode.ToLower = "eth" Then
+                                            balance -= Eth.RecommendedGasPrice("fastest") * 21000 * 100000000
+                                        End If
+                                        If balance > 0 Then
+                                            Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, newApp.bankID, coin, balance, Nothing).ConfigureAwait(False)
+                                            If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
+                                        End If
+                                    End If
+                                    If coin.CoinCode.ToLower <> "eth" AndAlso coin.CoinCode.ToLower <> "btc" Then
+                                        coin = PendingTransactionHandler.ethcoin
+                                        balance = Await Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False) - Eth.RecommendedGasPrice("fastest") * 21000 * 100000000
+                                        If balance > 0 Then
+                                            Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, newApp.bankID, coin, balance, Nothing).ConfigureAwait(False)
+                                            If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
+                                        End If
+                                    End If
+                                    W.App.archiveDate = Now
+                                    Dim pList As New List(Of SqlParameter)
+                                    pList.Add(New SqlParameter("@id", W.App.ID))
+                                    pList.Add(New SqlParameter("@customerID", W.App.customerID))
+                                    pList.Add(New SqlParameter("@groupID", W.App.groupID))
+                                    pList.Add(New SqlParameter("@archiveDate", W.App.archiveDate))
+                                    Dim DT = Await DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pList.ToArray).ConfigureAwait(False)
+                                End If
+                            Next
+                        Finally
+                            Service1.CustomerSetPause(CustomerID, False)
+                        End Try
+                    End If
+                Next
+
+            End If
+        Catch ex As Exception
+            Logger.Log("FloatingWalletHandler.RunAsync", ex)
+        End Try
+    End Function
+
+    Private Shared Function GetNewWallet(W As CustomerAccount) As NewWallet
+        Dim coinCode = W.App.bankName
+        Dim walletAppID = W.App.ID
+        Return Crypto.CreateWallet(coinCode)
+    End Function
+End Class
