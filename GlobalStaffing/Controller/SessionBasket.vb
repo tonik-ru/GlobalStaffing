@@ -2073,13 +2073,13 @@ Public Class SessionBasket
             End If
 
             splits = Profile.exchangeSplit
-            NeedSameAssetExchange = Profile.useIntermediate OrElse splits > 0
+            NeedSameAssetExchange = Profile.Anonymous <> eAnonymousType.None OrElse splits > 0
             NeedWalletTransfer = True
 
             If NeedSameAssetExchange OrElse OutputAmountCurrency.CoinCode <> InputCoin.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
                 RequestRequired = True
             End If
-            If Profile.useIntermediate Then
+            If Profile.Anonymous <> eAnonymousType.None Then
                 SendAnonymously = True
                 RequestRequired = True
             End If
@@ -2389,7 +2389,7 @@ Public Class SessionBasket
 
 
 
-    Public Shared Function GetTransferFeeWithProfit(Customer As Customer, Fees As ExchangeService.Fee(), fiatGrossAmount As Decimal, fiatReserveAmount As Decimal, SendAnonymously As Boolean, CardFill As Boolean, TransactionID As Integer) As Decimal
+    Public Shared Function GetTransferFeeWithProfit(Customer As Customer, Fees As ExchangeService.Fee(), fiatGrossAmount As Decimal, fiatReserveAmount As Decimal, Anonymous As eAnonymousType, CardFill As Boolean, TransactionID As Integer) As Decimal
         Dim tempFees As Decimal = fiatReserveAmount
         Dim spent As Decimal = 0
 
@@ -2415,7 +2415,7 @@ Public Class SessionBasket
             If Customer.ExchangeFee > 0 Then
                 output = Math.Ceiling(fiatGrossAmount * Customer.ExchangeFee) / 100
             End If
-            If SendAnonymously AndAlso Customer.feeAnonymous > 0 Then
+            If Anonymous > eAnonymousType.None AndAlso Customer.feeAnonymous > 0 Then
                 output += Customer.TotalFee(Customer.eFee.Anonymous, spent, fiatGrossAmount)
             ElseIf CardFill Then
                 output += Customer.TotalFee(Customer.eFee.Card, spent, fiatGrossAmount)
@@ -2425,7 +2425,7 @@ Public Class SessionBasket
 
             If TransactionID > 0 Then 'find all intermediate transactions in case then need to be counted toward total fee
                 Dim feeNeeded As Boolean = False
-                If SendAnonymously Then
+                If Anonymous > eAnonymousType.None Then
                     If Customer.feeAnonymousType <> Customer.eFeeType.GlossBased Then
                         feeNeeded = True
                     End If

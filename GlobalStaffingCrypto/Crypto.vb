@@ -107,7 +107,7 @@ Public Class Crypto
     Public Shared Async Function Exchange(fromAddress As String, privateKey As String, toAddress As String, fromCoin As CryptoCoin,
                                           toCoin As CryptoCoin, deadline As Date, urgency As Integer, amount As Decimal, outputAmount As Decimal,
                                           withdrawAPI As String, withdrawSecret As String, withdrawToBank As Boolean, bankAccountID As String,
-                                          useIntermediate As Boolean, replenishmentAddress As String, replenishmentPrivateKey As String,
+                                          Anonymous As Integer, replenishmentAddress As String, replenishmentPrivateKey As String,
                                           withdrawProxy As String, bankExchange As Integer, ExchangeApiKey As String, ExchangeApiSecret As String,
                                           ExchangeProxy As String, replenishAmountFiat As Decimal, BankSettings As BankSettings,
                                           ClientID As Integer, interWallets As IEnumerable(Of WalletAccount), withdrawDelay As TimeSpan,
@@ -120,7 +120,7 @@ Public Class Crypto
                 .ApiSecret = withdrawSecret
             }
         End If
-        Dim accountToUse As ExchangeService.ExchangeAccountUseType = If(useIntermediate, ExchangeService.ExchangeAccountUseType.UseCarousel, If(Not String.IsNullOrEmpty(ExchangeApiKey), ExchangeService.ExchangeAccountUseType.UseSpecified, ExchangeService.ExchangeAccountUseType.UseCarousel))
+        Dim accountToUse As ExchangeService.ExchangeAccountUseType = If(Anonymous <> 0, ExchangeService.ExchangeAccountUseType.UseCarousel, If(Not String.IsNullOrEmpty(ExchangeApiKey), ExchangeService.ExchangeAccountUseType.UseSpecified, ExchangeService.ExchangeAccountUseType.UseCarousel))
         Dim outputCoin As ExchangeService.Asset
         Select Case (toCoin.CoinCode.ToLower)
             Case "btc"
@@ -165,8 +165,8 @@ Public Class Crypto
             .OutputAmount = outputAmount,
             .Deadline = deadline,
             .Exchange = If(exchangeID = ExchangeService.Exchange.SendWyreExternal, ExchangeService.Exchange.SendWyre, exchangeID),
-            .ExchangeApiKey = If(useIntermediate, Nothing, ExchangeApiKey),
-            .ExchangeApiSecret = If(useIntermediate, Nothing, ExchangeApiSecret),
+            .ExchangeApiKey = If(Anonymous <> 0, Nothing, ExchangeApiKey),
+            .ExchangeApiSecret = If(Anonymous <> 0, Nothing, ExchangeApiSecret),
             .ExchangeProxy = exchangeProxyAccount,
             .ExtensionData = Nothing,
             .FromAddress = fromAddress,
@@ -386,7 +386,7 @@ Public Class Crypto
         End If
     End Function
 
-    Public Shared Async Function ExchangeV2(fromWallet As WalletAccount, toWallet As String, amount As Decimal, outputAmount As Decimal, ClientID As Integer, fromCoin As CryptoCoin, toCoin As CryptoCoin, nominatedCoin As CryptoCoin, sendAnonymously As Boolean, ExchangeInfo As ExchangeService.ExchangeAccountAuth, taskID As String, splitCount As Integer, interWallets As IEnumerable(Of WalletAccount), reservesAddress As String, reserveWallets As IEnumerable(Of WalletAccount), taskDestination As TaskDestination, urgency As ExchangeUrgency, withdrawToBank As Boolean, useSecondExchange As Boolean, withdrawDelay As TimeSpan, secondExchange As ExchangeAccountAuth, withdrawToBankExchangeInfo As WithdrawToBankInfo, replenishmentWallet As WalletAccount) As Task(Of ExchangeTaskResult)
+    Public Shared Async Function ExchangeV2(fromWallet As WalletAccount, toWallet As String, amount As Decimal, outputAmount As Decimal, ClientID As Integer, fromCoin As CryptoCoin, toCoin As CryptoCoin, nominatedCoin As CryptoCoin, Anonymous As Integer, ExchangeInfo As ExchangeService.ExchangeAccountAuth, taskID As String, splitCount As Integer, interWallets As IEnumerable(Of WalletAccount), reservesAddress As String, reserveWallets As IEnumerable(Of WalletAccount), taskDestination As TaskDestination, urgency As ExchangeUrgency, withdrawToBank As Boolean, useSecondExchange As Boolean, withdrawDelay As TimeSpan, secondExchange As ExchangeAccountAuth, withdrawToBankExchangeInfo As WithdrawToBankInfo, replenishmentWallet As WalletAccount) As Task(Of ExchangeTaskResult)
         Dim client As New ExchangeService.TokensExchangeServiceClient()
         Dim Addresses As New List(Of ExchangeService.AddressInfo)
 
@@ -464,7 +464,7 @@ Public Class Crypto
             .Output = output,
             .ReservesAddress = reservesAddress,
             .ReserveWallets = If(rWallets?.Count > 0, rWallets.ToArray, Nothing),
-            .SendAnonymously = sendAnonymously,
+            .SendAnonymously = Anonymous > 0,
             .TaskDestination = taskDestination,
             .Urgency = urgency,
             .WalletFundsSource = source,

@@ -124,7 +124,7 @@ Public Class ReplenishmentHandler
                                                                                      Profile.toAddress,
                                                                                      CheckingWallet.CoinCode,
                                                                                      "ETH",
-                                                                                     Profile.useIntermediate,
+                                                                                     Profile.Anonymous,
                                                                                      Profile.withdrawExchangeID)
 
             If reserveAmount.Value > 0 Then

@@ -247,17 +247,17 @@ Public Class ReservePoolMgr
         Input = 2
         Output = 3
     End Enum
-    Public Shared ReadOnly Property ReserveType(ProfileType As eDestinationProfileType, TransactionType As eTransactionType, ToAddress As String, FromCoinCode As String, ToCoinCode As String, Anonymous As Boolean, WithdrawExchangeID As Integer) As eReserveType
+    Public Shared ReadOnly Property ReserveType(ProfileType As eDestinationProfileType, TransactionType As eTransactionType, ToAddress As String, FromCoinCode As String, ToCoinCode As String, Anonymous As eAnonymousType, WithdrawExchangeID As Integer) As eReserveType
         Get
             'Dim isSkipReserve As Boolean = (ProfileType = eDestinationProfileType.Wallet OrElse ToAddress.StartsWith("card:") OrElse ToAddress.StartsWith("DebitCard:")) _
             '                                AndAlso String.Compare(FromCoinCode, ToCoinCode, True) = 0 _
             '                                AndAlso Not Anonymous
 
-            Dim isSkipReserve As Boolean = String.Compare(FromCoinCode, ToCoinCode, True) = 0 AndAlso Not Anonymous
+            Dim isSkipReserve As Boolean = String.Compare(FromCoinCode, ToCoinCode, True) = 0 AndAlso Anonymous = eAnonymousType.None
 
             If isSkipReserve Then
                 Return eReserveType.NoReserve
-            ElseIf Anonymous OrElse TransactionType = eTransactionType.Transfer OrElse WithdrawExchangeID > 0 OrElse ToCoinCode.ToLower = "btc" Then
+            ElseIf Anonymous <> eAnonymousType.None OrElse TransactionType = eTransactionType.Transfer OrElse WithdrawExchangeID > 0 OrElse ToCoinCode.ToLower = "btc" Then
                 Return eReserveType.Input
             Else
                 Return eReserveType.Output
@@ -265,7 +265,7 @@ Public Class ReservePoolMgr
         End Get
     End Property
 
-    Public Shared Function CalculateReserveAmount(FiatAmount As Decimal, FiatCode As String, Fees As Decimal, ProfileType As eDestinationProfileType, TransactionType As eTransactionType, ToAddress As String, FromCoinCode As String, ToCoinCode As String, Anonymous As Boolean, WithdrawExchangeID As Integer) As DataItem
+    Public Shared Function CalculateReserveAmount(FiatAmount As Decimal, FiatCode As String, Fees As Decimal, ProfileType As eDestinationProfileType, TransactionType As eTransactionType, ToAddress As String, FromCoinCode As String, ToCoinCode As String, Anonymous As eAnonymousType, WithdrawExchangeID As Integer) As DataItem
 
         'Dim isSkipReserve As Boolean = (ProfileType = eDestinationProfileType.BitPay OrElse ToAddress.StartsWith("card:") OrElse ToAddress.StartsWith("DebitCard:")) AndAlso String.Compare(FromCoinCode, ToCoinCode, True) = 0 AndAlso Not Anonymous
 

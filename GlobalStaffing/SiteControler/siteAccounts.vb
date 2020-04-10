@@ -43,7 +43,7 @@ Public Class siteAccounts
                         "        <tbody>")
 
                 Dim DT As DataTable = SessionBasket.Apps
-                For Each R As DataRow In DT.Select("isnull(exchangeID,0)=0 and isnull(plaidID,0)=0 and isnull(cardExternalID,'') = ''")
+                For Each R As DataRow In DT.Select("isnull(exchangeID,0)=0 and isnull(plaidID,0)=0 and isnull(cardExternalID,'') = '' and archiveDate is null")
                     html.Append(BuildWalletRow(R, True))
                 Next
 
@@ -191,7 +191,7 @@ Public Class siteAccounts
         Dim primaryAccount As Boolean = R("id") = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.AppID
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ data-rowname=""" & R("name").ToString & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
-            "                <td class='wrap'>" & R("name").ToString & "</td>" &
+            "                <td class='wrap'>" & R("name").ToString & If(R("name").ToString.EndsWith(Right(R("bankID"), 5)), "", " " & Right(R("bankID"), 5)) & "</td>" &
             "                <td class='nowrap'>" & If(R("bankName").ToString <> "", R("bankName"), "USDC") & "</td>" &
             "                <td class='nowrap'><a href='" & url & "' target='_blank'>" & R("bankID") & "</a></td>" &
             "                <td class='nowrap'>Profiles: " & R("profileCount").ToString & "<br>Accounts: " & R("accountCount").ToString & "<br>Deposits: " & R("depositCount").ToString & "</td>" &
@@ -654,12 +654,12 @@ Public Class siteAccounts
         If ID.StartsWith("accountW") Then
             mode = "accountW"
             ID = ID.Replace("accountW", "")
-            whereClause = "exchangeID is null and plaidID is null"
+            whereClause = "exchangeID is null and plaidID is null and archiveDate is null"
             appName = "Wallet"
         ElseIf ID.StartsWith("accountC") Then
             mode = "accountC"
             ID = ID.Replace("accountC", "")
-            whereClause = "exchangeID is not null and exchangeID <> 5 and isnull(locked,0) = 0"
+            whereClause = "exchangeID is not null and exchangeID <> 5 and isnull(locked,0) = 0 and archiveDate is null"
             appName = "Connector"
         ElseIf ID.StartsWith("accountD") Then
             mode = "accountD"
@@ -712,8 +712,18 @@ Public Class siteAccounts
             <div class='d-flex'>
             <select id='cboApp' name='cboApp' class='form-control' onchange='cboAppChange()' " & readOnlyMode & "><option value=''>None</option>")
         For Each aR In SessionBasket.Apps.Select(whereClause)
-            If mode = "accountW" AndAlso Len(aR("name")) > 7 Then
-                html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & " data-name='" & Left(aR("name"), Len(aR("name")) - 6) & "' data-transfer='" & If(aR("secretKeyID").ToString <> "", "allow", "restrict") & "'>" & aR("name") & "</Option>")
+            If mode = "accountW" Then
+                Dim name As String
+                Dim displayName As String
+
+                If Len(aR("name")) > 6 AndAlso aR("name").ToString.EndsWith(Right(aR("bankID"), 5)) Then
+                    name = Left(aR("name"), Len(aR("name")) - 6)
+                Else
+                    name = aR("name")
+                End If
+                displayName = name & " " & Right(aR("bankID"), 5)
+
+                html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & " data-name='" & name & "' data-transfer='" & If(aR("secretKeyID").ToString <> "", "allow", "restrict") & "'>" & displayName & "</Option>")
             Else
                 html.Append("<option value='" & aR("id") & "' " & If(aR("id").ToString = W.AppID, " selected='selected' ", "") & " data-name='" & aR("name") & "' data-transfer='" & If(aR("secretKeyID").ToString <> "", "allow", "restrict") & "'>" & aR("name") & "</Option>")
             End If
@@ -1086,9 +1096,10 @@ Public Class siteAccounts
                     End If
                 End If
 
-                If newRow Then
-                    txtAppName &= " " & Right(cboBank, 5)
-                End If
+                'floating wallet name changing
+                'If newRow Then
+                '    txtAppName &= " " & Right(cboBank, 5)
+                'End If
             ElseIf mode = "app" Then
                 Select Case ExchangeID
                     Case ExchangeService.Exchange.SendWyre, ExchangeService.Exchange.SendWyreExternal

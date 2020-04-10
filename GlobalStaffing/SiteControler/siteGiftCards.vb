@@ -46,7 +46,7 @@ Public Class siteGiftCards
         Else
             'profileSettings = "<div Class='modCheckBox AlignCenter mt-3 small' style='display:table;'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1'/><label for='chkIntermediate'>Anonymous:</label></div>"
             profileSettings = "<div class='d-flex flex-vm gc_anonymdd'>
-<Label>Anonymous: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Wallet may be automatically regenerated based on schedule. All existing funds will be automatically moved to a new wallet. This will minimize the risk of your wallet being compromised.<br><br>We strongly recommend to keep this feature activated if you plan to keep substantial amount of funds in the wallet.<br><br>Note: Fee will apply in order to complete this process.', 'Floating Wallet', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
+<Label>Anonymous: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
 <select class='form-control mod_input_w_dd fancy'><option selected>Off</option><option>Exchange</option><option>Monero</option></select>
 </div>"
         End If
@@ -108,7 +108,7 @@ Public Class siteGiftCards
         Return html.ToString
     End Function
 
-    Private Shared Function GetProfile() As DataRow
+    Private Shared Function GetProfile() As DestinationProfile
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
         If ReqParams("hcard") = "" Then
@@ -120,7 +120,7 @@ Public Class siteGiftCards
         rows = SessionBasket.Profiles.Select("name='" & defaultProfile & "'")
 
         If rows.Count > 0 Then
-            Return rows(0)
+            Return New DestinationProfile(rows(0))
         Else
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -200,7 +200,7 @@ Public Class siteGiftCards
             params.Add(New SqlParameter("@Type", 4))
             params.Add(New SqlParameter("@destinationWallet", "card:" & ReqParams("hcard")))
             params.Add(New SqlParameter("@toCoinCode", "USDC"))
-            If ReqParams("chkIntermediate") = "1" Then params.Add(New SqlParameter("@useIntermediate", 1))
+            If ReqParams("chkIntermediate") = "1" Then params.Add(New SqlParameter("@AnonymousType", 1))
             params.Add(New SqlParameter("@versionStamp", DBNull.Value))
 
             DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
@@ -208,7 +208,7 @@ Public Class siteGiftCards
 
             SessionBasket.Profiles = Nothing
             rows = SessionBasket.Profiles.Select("id=" & ID)
-            Return rows(0)
+            Return New DestinationProfile(rows(0))
         End If
     End Function
 
@@ -229,7 +229,7 @@ Public Class siteGiftCards
                                         SessionBasket.CurrentVisitor.ActiveCustomer,
                                         inputWallet,
                                         Nothing,
-                                        GetProfile.Item("id"),
+                                        GetProfile.ID,
                                         inputCoin,
                                         ReqParams("txtAmount"),
                                         outputCoin,
@@ -267,17 +267,17 @@ Public Class siteGiftCards
         End If
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim Profile As DataRow = GetProfile()
+        Dim Profile As DestinationProfile = GetProfile()
 
         Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(ReqParams("txtAmount"),
                                                                                      SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode,
                                                                                       Val(ReqParams("hFee")),
                                                                                      eDestinationProfileType.BitPay,
                                                                                      eTransactionType.Vendor,
-                                                                                     Profile("destinationWallet").ToString,
+                                                                                     Profile.toAddress,
                                                                                      "USDC",
-                                                                                     Profile("toCoinCode").ToString,
-                                                                                     Common.ConvertBoolean(Profile.Item("useIntermediate")),
+                                                                                     Profile.toCoinCode,
+                                                                                     Profile.Anonymous,
                                                                                      0)
         If reserveAmount.Value > 0 Then
             Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0)
@@ -295,33 +295,33 @@ Public Class siteGiftCards
         Dim PrivateInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
         Dim SalesInvoice = New Invoice With {.Items = New List(Of InvoiceItem)}
 
-        PrivateInvoice.AddressID = Profile.Item("addressID")
+        PrivateInvoice.AddressID = Profile.addressID
         PrivateInvoice.ExchangeFee = ReqParams("hExchangeFee")
         PrivateInvoice.NetworkFee = ReqParams("hNetworkFee")
         Dim newItem As New InvoiceItem
-        newItem.Item = Profile("name")
+        newItem.Item = Profile.Name
         newItem.Price = ReqParams("txtAmount")
         newItem.Qty = 1
         newItem.Description = ""
         PrivateInvoice.Items.Add(newItem)
 
 
-        PublicInvoice.AddressID = Profile.Item("publicAddressID")
+        PublicInvoice.AddressID = Profile.publicAddressID
         PublicInvoice.ExchangeFee = ReqParams("hExchangeFee")
         PublicInvoice.NetworkFee = ReqParams("hNetworkFee")
         newItem = New InvoiceItem
-        newItem.Item = Profile("name")
+        newItem.Item = Profile.Name
         newItem.Price = ReqParams("txtAmount")
         newItem.Qty = 1
         newItem.Description = ""
         PublicInvoice.Items.Add(newItem)
 
 
-        SalesInvoice.AddressID = Profile.Item("publicAddressID")
+        SalesInvoice.AddressID = Profile.publicAddressID
         SalesInvoice.ExchangeFee = ReqParams("hExchangeFee")
         SalesInvoice.NetworkFee = ReqParams("hNetworkFee")
         newItem = New InvoiceItem
-        newItem.Item = Profile("name")
+        newItem.Item = Profile.Name
         newItem.Price = ReqParams("txtAmount")
         newItem.Qty = 1
         newItem.Description = ""
@@ -332,11 +332,11 @@ Public Class siteGiftCards
         params.Add(New SqlParameter("@id", 0))
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         params.Add(New SqlParameter("@type", 5))
-        params.Add(New SqlParameter("@destinationProfileID", Profile("id")))
+        params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
         params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
-        params.Add(New SqlParameter("@toWallet", Profile("destinationWallet").ToString))
+        params.Add(New SqlParameter("@toWallet", Profile.toAddress))
         params.Add(New SqlParameter("@fromCoinCode", "USDC"))
-        params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))
+        params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
         params.Add(New SqlParameter("@fromAmountFiat", ReqParams("txtAmount"))) 'TOTAL 
         params.Add(New SqlParameter("@fromAmount", 0))
         params.Add(New SqlParameter("@confirmStatus", 1))
@@ -351,7 +351,7 @@ Public Class siteGiftCards
         Dim response As DateTime = client.GetEstimatedFinishDate(ReqParams("txtAmount"), 1) 'TOTAL 
         Dim span As New TimeSpan(response.Ticks)
         span = span.Subtract(New TimeSpan(Now.Ticks))
-        If Common.ConvertBoolean(Profile.Item("useIntermediate")) Then
+        If Profile.Anonymous <> eAnonymousType.None Then
             span = span.Add(New TimeSpan(0, 30, 0))
         End If
         params.Add(New SqlParameter("@timeToComplete", span.Ticks))
@@ -730,7 +730,7 @@ Public Class siteGiftCards
             CoinCode As String = ReqParams("cboCoin"),
             Limit7 As String = ReqParams("txtLimit7"),
             Limit30 As String = ReqParams("txtLimit30"),
-            useIntermediate As String = ReqParams("chkIntermediate")
+            Anonymous As String = ReqParams("chkIntermediate")
 
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = Id = -1
@@ -752,6 +752,7 @@ Public Class siteGiftCards
             params.Add(New SqlParameter("@toCoinCode", CoinCode))
             params.Add(New SqlParameter("@fiatLimit7day", Limit7))
             params.Add(New SqlParameter("@fiatLimit30day", Limit30))
+            params.Add(New SqlParameter("@AnonymousType", Anonymous))
             If useIntermediate = "1" Then
                 params.Add(New SqlParameter("@useIntermediate", 1))
             Else

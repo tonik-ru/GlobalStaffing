@@ -262,7 +262,7 @@ Public Class PendingTransactionHandler
                         If Not forceTransfer Then Return
                     End If
                 End If
-                If T.fromCoinCode = T.toCoinCode AndAlso Not P.useIntermediate AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 Then
+                If T.fromCoinCode = T.toCoinCode AndAlso P.Anonymous = eAnonymousType.None AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 Then
                     'Send coins to destination wallet
                     Dim te = Await Crypto.SendAsync(T.fromAddress, Wfrom.PrivateKey, T.toAddress, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
                     If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
@@ -494,7 +494,7 @@ Public Class PendingTransactionHandler
                 'End If
 
                 Dim reserveType As GlobalStaffing.ReservePoolMgr.eReserveType
-                reserveType = ReservePoolMgr.ReserveType(P.Type, T.type, T.toAddress, T.fromCoinCode, T.toCoinCode, P.useIntermediate, P.withdrawExchangeID)
+                reserveType = ReservePoolMgr.ReserveType(P.Type, T.type, T.toAddress, T.fromCoinCode, T.toCoinCode, P.Anonymous, P.withdrawExchangeID)
                 Select Case reserveType
                     Case ReservePoolMgr.eReserveType.Input, ReservePoolMgr.eReserveType.Output
 
@@ -858,7 +858,7 @@ Public Class PendingTransactionHandler
                 Dim withdrawExchangeID As ExchangeService.Exchange = P.withdrawExchangeID
 
                 Dim ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified
-                If P.useIntermediate OrElse String.IsNullOrEmpty(ExchangeApiKey) Then
+                If P.Anonymous <> eAnonymousType.None OrElse String.IsNullOrEmpty(ExchangeApiKey) Then
                     ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
                 End If
 
@@ -873,7 +873,7 @@ Public Class PendingTransactionHandler
                     exchangeID = P.withdrawExchangeID
                     useSecondExchange = False
                 End If
-                If P.useIntermediate = False AndAlso P.Type = eDestinationProfileType.BitPay AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower Then
+                If P.Anonymous = eAnonymousType.None AndAlso P.Type = eDestinationProfileType.BitPay AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower Then
                     exchangeID = eExchangeType.None
                 End If
                 Dim interWallets As List(Of GlobalStaffingCrypto.WalletAccount) = Nothing
@@ -898,7 +898,7 @@ Public Class PendingTransactionHandler
                     .Tag = "replenisment",
                     .amount = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync("eth", FiatCode, replenishmentReserveAmountFiat).ConfigureAwait(False)}
 
-                Dim reserveType As ReservePoolMgr.eReserveType = ReservePoolMgr.ReserveType(P.Type, T.type, T.toAddress, T.fromCoinCode, T.toCoinCode, P.useIntermediate, P.withdrawExchangeID)
+                Dim reserveType As ReservePoolMgr.eReserveType = ReservePoolMgr.ReserveType(P.Type, T.type, T.toAddress, T.fromCoinCode, T.toCoinCode, P.Anonymous, P.withdrawExchangeID)
 
                 If reserveType = ReservePoolMgr.eReserveType.Output Then
                     Dim ip As IntermediateProfile = Nothing
@@ -954,8 +954,8 @@ Public Class PendingTransactionHandler
                 If Not String.IsNullOrEmpty(ExchangeApiKey) Then
                     ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                         .Credentials = New ExchangeService.ExchangeApi() With {
-                            .ApiKey = If(P.useIntermediate, Nothing, ExchangeApiKey),
-                            .ApiSecret = If(P.useIntermediate, Nothing, ExchangeSecretKey)
+                            .ApiKey = If(P.Anonymous <> eAnonymousType.None, Nothing, ExchangeApiKey),
+                            .ApiSecret = If(P.Anonymous <> eAnonymousType.None, Nothing, ExchangeSecretKey)
                         },
                         .Exchange = exchangeID,
                         .ExchangeAccountToUse = ExchangeAccountToUse,
@@ -972,7 +972,7 @@ Public Class PendingTransactionHandler
                     }
                 End If
 
-                If ExchangeInfo1 Is Nothing OrElse P.useIntermediate Then
+                If ExchangeInfo1 Is Nothing OrElse P.Anonymous <> eAnonymousType.None Then
                     ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                         .Exchange = ExchangeService.Exchange.Binance,
                         .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
@@ -980,7 +980,7 @@ Public Class PendingTransactionHandler
                 End If
 
 
-                Dim res = Await Crypto.ExchangeV2(fromWallet, T.toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, toCoin, P.useIntermediate,
+                Dim res = Await Crypto.ExchangeV2(fromWallet, T.toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, toCoin, P.Anonymous,
                         ExchangeInfo1, "T" + T.id.ToString(), P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
                         T.transactionSpeed + 1, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet).ConfigureAwait(False)
                 pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
@@ -1027,7 +1027,7 @@ Public Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@exchangePauseReason", 0))
                 End If
             End If
-            If P.useIntermediate AndAlso T.toCoinCode.ToLower <> "btc" Then
+            If P.Anonymous <> eAnonymousType.None AndAlso T.toCoinCode.ToLower <> "btc" Then
                 Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
 
                 If info.ip Is Nothing OrElse result.Status = ExchangeTaskStatus.StatusCancelled Then
@@ -1109,7 +1109,7 @@ Public Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@exchangePauseReason", 0))
                 End If
             End If
-            If P.useIntermediate AndAlso T.toCoinCode.ToLower <> "btc" Then
+            If P.Anonymous <> eAnonymousType.None AndAlso T.toCoinCode.ToLower <> "btc" Then
                 Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
 
                 If info.ip Is Nothing OrElse result.Status = ExchangeTaskStatus.StatusCancelled Then
@@ -1150,8 +1150,8 @@ Public Class PendingTransactionHandler
                             reserveFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.additionalReserve - T.reserveAmount).ConfigureAwait(False)
                         End If
 
-                        Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.useIntermediate, isDebitCard, 0)
-                        Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.useIntermediate, isDebitCard, T.id)
+                        Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.Anonymous, isDebitCard, 0)
+                        Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.Anonymous, isDebitCard, T.id)
                         Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, 2, Nothing, T.exchangeTicketID).ConfigureAwait(False)
 
                         'If result.Fees IsNot Nothing Then
@@ -1192,8 +1192,8 @@ Public Class PendingTransactionHandler
                         reserveFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.additionalReserve - T.reserveAmount).ConfigureAwait(False)
                     End If
 
-                    Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.useIntermediate, isDebitCard, 0)
-                    Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.useIntermediate, isDebitCard, T.id)
+                    Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.Anonymous, isDebitCard, 0)
+                    Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.Anonymous, isDebitCard, T.id)
                     Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, 2, Nothing, T.exchangeTicketID).ConfigureAwait(False)
                 End If
                 If T.type <> eTransactionType.Transfer AndAlso (result.Withdrawals?.Count > 0 OrElse result.Transactions?.Count > 0) Then

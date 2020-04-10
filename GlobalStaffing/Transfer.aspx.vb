@@ -162,7 +162,7 @@ Public Class Transfer
                 End If
 
                 lblProfileType.Text = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = pRow("type")).Value
-                lblIntermediate.Text = If(Common.ConvertBoolean(pRow("useIntermediate")), "Yes", "No")
+                lblIntermediate.Text = If(Common.ConvertInteger(pRow("Anonymous")) <> eAnonymousType.None, "Yes", "No")
 
                 cboSpeed_SelectedIndexChanged(sender, e)
 
@@ -297,8 +297,9 @@ Public Class Transfer
             End If
 
             For Each R As DataRow In rows.Take(6)
-                If rows.Count <= 6 OrElse R("lastTransaction").ToString <> "" Then
-                    payeesHTMLRecent.Append(ProfileBox(R, True))
+                Dim Profile As New DestinationProfile(R)
+                If rows.Count <= 6 OrElse Profile.lastTransaction > DateTime.MinValue Then
+                    payeesHTMLRecent.Append(ProfileBox(Profile, True))
                     recentCount += 1
                 End If
             Next
@@ -306,11 +307,13 @@ Public Class Transfer
             If rows.Count > 6 Then
                 Dim prevLetter As String = ""
                 For Each R As DataRow In rows.OrderBy(Function(x) x.Item("name").ToString)
-                    If prevLetter.ToLower <> Left(R("name").ToString, 1).ToLower Then
-                        prevLetter = Left(R("name").ToString, 1).ToUpper
+                    Dim Profile As New DestinationProfile(R)
+
+                    If prevLetter.ToLower <> Left(Profile.Name, 1).ToLower Then
+                        prevLetter = Left(Profile.Name, 1).ToUpper
                         payeesHTMLAZ.Append("<span class='col col-12 payeeGroupL'>" & prevLetter & "</span>")
                     End If
-                    payeesHTMLAZ.Append(ProfileBox(R, False))
+                    payeesHTMLAZ.Append(ProfileBox(Profile, False))
                 Next
 
                 If screenMode = "bill" Then
@@ -351,7 +354,7 @@ Public Class Transfer
 
     End Sub
 
-    Private Function ProfileBox(R As DataRow, sort As Boolean) As String
+    Private Function ProfileBox(Profile As DestinationProfile, sort As Boolean) As String
         Dim payeesHTML As New StringBuilder
 
         'Dim recent As String = ""
@@ -364,23 +367,23 @@ Public Class Transfer
             colClass = "col col-12"
         End If
 
-        Dim name As String = R("name").ToString.Replace("[", "").Replace("(", "").Replace("'", "").Replace("-", "")
-        Dim desc As String = Left(R("description").ToString, 25)
-        Dim wallet As String = R("destinationWallet").ToString
+        Dim name As String = Profile.Name.Replace("[", "").Replace("(", "").Replace("'", "").Replace("-", "")
+        Dim desc As String = Left(Profile.description, 25)
+        Dim wallet As String = Profile.toAddress
         Dim coin As String = "--"
-        If R("destinationWallet").ToString.StartsWith("card:") Then
-            wallet = R("destinationWallet").ToString
-        ElseIf Val(R("type").ToString) = 5 OrElse Val(R("withdrawExchangeID").ToString) > ExchangeService.Exchange.None Then 'wallet / withdrawal
-            wallet = "Withdraw - " & R("withdrawBankName").ToString
-        ElseIf Val(R("type").ToString) = 4 Then 'binance / bitpay
-            coin = R("toCoinCode")
+        If Profile.toAddress.StartsWith("card:") Then
+            wallet = Profile.toAddress
+        ElseIf Profile.Type = eDestinationProfileType.Withdraw OrElse Profile.withdrawExchangeID > ExchangeService.Exchange.None Then 'wallet / withdrawal
+            wallet = "Withdraw - " & Profile.withdrawBankName
+        ElseIf Profile.Type = eDestinationProfileType.BitPay Then 'binance / bitpay
+            coin = Profile.toCoinCode
             wallet = "BitPay Invoice"
-        ElseIf R("destinationWallet").ToString = "123" OrElse R("destinationWallet").ToString = "" Then
-            coin = R("toCoinCode")
+        ElseIf Profile.toAddress = "123" OrElse Profile.toAddress = "" Then
+            coin = Profile.toCoinCode
             wallet = "Dynamic Wallet"
         Else
-            coin = R("toCoinCode")
-            wallet = "<a href='" & If(R("toCoinCode").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("destinationWallet").ToString & "' target='_blank' class='db'>" & Microsoft.VisualBasic.Right(R("destinationWallet").ToString, 4) & "</a>"
+            coin = Profile.toCoinCode
+            wallet = "<a href='" & If(Profile.toCoinCode.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & Profile.toAddress & "' target='_blank' class='db'>" & Microsoft.VisualBasic.Right(Profile.toAddress, 4) & "</a>"
         End If
 
         Dim hint As String = "<div class='pInfoTip'>" &
@@ -399,15 +402,15 @@ Public Class Transfer
             </tr>
             <tr>
                 <td>Anonymous:</td>
-                <td>" & If(Common.ConvertBoolean(R("useIntermediate")), "Yes", "No") & "</td>
+                <td>" & If(Profile.Anonymous <> eAnonymousType.None, "Yes", "No") & "</td>
             </tr></table>" &
             "</div>"
 
         payeesHTML.Append("<div class='" & colClass & " gcBoXCol_wrp'>")
-        payeesHTML.Append("<div class='gcBox payeeBox' onclick='quickPay(" & R("id") & ", event)' data-id='" & R("id") & "' data-name='" & R("name").replace("'", "") & "'>")
+        payeesHTML.Append("<div class='gcBox payeeBox' onclick='quickPay(" & Profile.ID & ", event)' data-id='" & Profile.ID & "' data-name='" & Profile.Name.Replace("'", "") & "'>")
 
         Dim label As String = ""
-        If R("lastTransaction").ToString <> "" Then
+        If Profile.lastTransaction > DateTime.MinValue Then
             Select Case screenMode
                 Case "bill"
                     label = "Paid"
@@ -421,21 +424,21 @@ Public Class Transfer
         payeesHTML.Append("<div class='gsContextMenu hasTitle fr cn' onclick='gsContextMenu(this,event)'>")
         payeesHTML.Append("<div class='gs_cmw animated fadeIn animated-fast'>")
         payeesHTML.Append(" <span class='gs_cm_title'>" & name & "</span>")
-        If R("lastTransaction").ToString <> "" Then
-            payeesHTML.Append("<span class='gs_cm_ni pb_c_lastp'>" & label & " " & FormatCurrency(R("lastAmount")) & "&nbsp;&nbsp;<i>" & Common.DateText(CDate(R("lastTransaction")), 0) & "</i></span>")
+        If Profile.lastTransaction > DateTime.MinValue Then
+            payeesHTML.Append("<span class='gs_cm_ni pb_c_lastp'>" & label & " " & FormatCurrency(Profile.lastAmount) & "&nbsp;&nbsp;<i>" & Common.DateText(Profile.lastTransaction, 0) & "</i></span>")
         End If
         payeesHTML.Append("<span class='gs_cm_ni pb_c_paydtl'>" & hint & "</span>")
         payeesHTML.Append("<hr>")
-        payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='selectProfile(" & R("id") & ", event)' data-tooltip='Create an Invoice' data-tfixed='false'><svg class='icon-list-alt'><use xlink:href='/content/icons/icons.svg#icon-list-alt'></use></svg> Create an Invoice</a></span>")
-        payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='payeeEdit(" & R("id") & ")' data-tooltip='Edit' data-tfixed='false'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Payee</a></span>")
+        payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='selectProfile(" & Profile.ID & ", event)' data-tooltip='Create an Invoice' data-tfixed='false'><svg class='icon-list-alt'><use xlink:href='/content/icons/icons.svg#icon-list-alt'></use></svg> Create an Invoice</a></span>")
+        payeesHTML.Append(" <span class='gs_cm_item'><a href='javascript:void(0)' onclick='payeeEdit(" & Profile.ID & ")' data-tooltip='Edit' data-tfixed='false'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg> Edit Payee</a></span>")
 
         payeesHTML.Append("</div>") 'end gs_cmw
         payeesHTML.Append("</div>") 'end gsContextMenu
 
 
         payeesHTML.Append("<div class='gcBoxOptions'>")
-        payeesHTML.Append("<a href='javascript:void(0)' onclick='selectProfile(" & R("id") & ", event)' data-tooltip='Create an Invoice' data-tfixed='false'><svg class='icon-list-alt'><use xlink:href='/content/icons/icons.svg#icon-list-alt'></use></svg></a>")
-        payeesHTML.Append("<a href='javascript:void(0)' onclick='payeeEdit(" & R("id") & ")' data-tooltip='Edit' data-tfixed='false'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>")
+        payeesHTML.Append("<a href='javascript:void(0)' onclick='selectProfile(" & Profile.ID & ", event)' data-tooltip='Create an Invoice' data-tfixed='false'><svg class='icon-list-alt'><use xlink:href='/content/icons/icons.svg#icon-list-alt'></use></svg></a>")
+        payeesHTML.Append("<a href='javascript:void(0)' onclick='payeeEdit(" & Profile.ID & ")' data-tooltip='Edit' data-tfixed='false'><svg class='icon-pencil-square-o'><use xlink:href='/content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>")
         payeesHTML.Append("<a href='javascript:void(0)' data-tooltip=""" & hint & """><svg class='icon-payees'><use xlink:href='/content/icons/icons.svg#icon-payees'></use></svg></a>")
         payeesHTML.Append("</div>") 'end gcBoxOptions
         payeesHTML.Append("<div class='gcContent'>")
@@ -453,16 +456,16 @@ Public Class Transfer
         payeesHTML.Append("<div></div>")
         payeesHTML.Append("</div>") 'end payee_circle
 
-        payeesHTML.Append("      <span class='gcname'>" & R("name") & "</span>")
+        payeesHTML.Append("      <span class='gcname'>" & Profile.Name & "</span>")
 
         If desc = "" Then
-            desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value
+            desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = Profile.Type).Value
         End If
         payeesHTML.Append("      <span class='payee-desc'>" & desc & "</span>")
 
-        If R("lastTransaction").ToString <> "" Then
-            payeesHTML.Append("      <span class='gcamount'>" & label & " " & FormatCurrency(R("lastAmount")) & "&nbsp;&nbsp;<i>" & Common.DateText(CDate(R("lastTransaction")), 0) & "</i></span>")
-        ElseIf R("lastTransaction").ToString = "" AndAlso sort = False Then
+        If Profile.lastTransaction > DateTime.MinValue Then
+            payeesHTML.Append("      <span class='gcamount'>" & label & " " & FormatCurrency(Profile.lastAmount) & "&nbsp;&nbsp;<i>" & Common.DateText(Profile.lastTransaction, 0) & "</i></span>")
+        ElseIf Profile.lastTransaction = DateTime.MinValue AndAlso sort = False Then
             payeesHTML.Append("      <span class='gcamount'></span>")
         End If
 

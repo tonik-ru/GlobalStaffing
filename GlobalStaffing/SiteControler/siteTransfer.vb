@@ -31,7 +31,7 @@ Public Class siteTransfer
         Dim ct As Integer
         If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice = False Then
             ct = 1
-        ElseIf Common.ConvertBoolean(pRow.Item("useIntermediate")) AndAlso pRow("toCoinCode").ToString <> "BTC" AndAlso pRow("accountingCompanySale").ToString <> "" Then
+        ElseIf Common.ConvertInteger(pRow.Item("AnonymousType")) <> eAnonymousType.None AndAlso pRow("toCoinCode").ToString <> "BTC" AndAlso pRow("accountingCompanySale").ToString <> "" Then
             ct = 3
         Else
             ct = 2
@@ -232,7 +232,7 @@ Public Class siteTransfer
                                                                                      T.DestinationWallet,
                                                                                      SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode,
                                                                                      Profile.toCoinCode,
-                                                                                     Profile.useIntermediate,
+                                                                                     Profile.Anonymous,
                                                                                      Profile.withdrawExchangeID)
 
                 If reserveAmount.Value > 0 Then
@@ -323,7 +323,8 @@ Public Class siteTransfer
 
         Dim errors As New List(Of DataItem)
         Dim T As NewTransfer = SessionBasket.PendingTransfer
-        Dim Profile As DataRow = Nothing
+        Dim Profile As DestinationProfile = Nothing
+        Dim pRow As DataRow = Nothing
 
         If T Is Nothing Then
             errors.Add(New DataItem With {.ID = "", .Value = "Time expired.  Please try again"})
@@ -336,7 +337,8 @@ Public Class siteTransfer
             Dim DT As DataTable
             Dim params As List(Of SqlParameter)
 
-            Profile = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
+            pRow = SessionBasket.Profiles.Select("id = " & T.ProfileID)(0)
+            Profile = New DestinationProfile(pRow)
 
             If T.FrequencyID > 0 Then
                 'create schedule
@@ -361,7 +363,6 @@ Public Class siteTransfer
                 T.DestinationWallet = ""
             End If
 
-            Dim toCoinCode As String = Profile("toCoinCode").ToString
 
             params = New List(Of SqlParameter)
             params.Add(New SqlParameter("@id", 0))
@@ -372,7 +373,7 @@ Public Class siteTransfer
             params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
             params.Add(New SqlParameter("@toWallet", T.DestinationWallet))
             params.Add(New SqlParameter("@fromCoinCode", T.FromCoinCode))
-            params.Add(New SqlParameter("@toCoinCode", toCoinCode))
+            params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
             params.Add(New SqlParameter("@fromAmountFiat", T.Amount))
             params.Add(New SqlParameter("@fromAmount", 0)) 'TODO: coin conversion
             params.Add(New SqlParameter("@confirmStatus", 1))
@@ -390,7 +391,7 @@ Public Class siteTransfer
             Dim res As DateTime = client.GetEstimatedFinishDate(T.Amount, Val(ReqParams("urgency") + 1))
             Dim span As New TimeSpan(res.Ticks)
             span = span.Subtract(New TimeSpan(Now.Ticks))
-            If Common.ConvertBoolean(Profile.Item("useIntermediate")) Then
+            If Profile.Anonymous <> eAnonymousType.None Then
                 span = span.Add(New TimeSpan(0, 30, 0))
             End If
             params.Add(New SqlParameter("@timeToComplete", span.Ticks))
@@ -416,13 +417,13 @@ Public Class siteTransfer
             SessionBasket.PendingTransfer = Nothing
             SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, "USDC")
 
-            Profile("lastTransaction") = Now
-            Profile("fiatLimit7day") = Common.ConvertDecimal(Profile("fiatLimit7day")) + T.Amount
-            Profile("fiatLimit30day") = Common.ConvertDecimal(Profile("fiatLimit30day")) + T.Amount
+            pRow("lastTransaction") = Now
+            pRow("fiatLimit7day") = Common.ConvertDecimal(pRow("fiatLimit7day")) + T.Amount
+            pRow("fiatLimit30day") = Common.ConvertDecimal(pRow("fiatLimit30day")) + T.Amount
             SessionBasket.Profiles = SessionBasket.Profiles
 
             'Dim data As String = "[{""wallet"":""" & T.DestinationWallet & """,""walletname"":""" & Profile("name").ToString & """, ""walletdesc"":""" & Left(Profile("description").ToString, 25) & """, ""amount"":""" & FormatCurrency(T.Amount) & """}]"
-            Dim out As New Confirmation With {.wallet = T.DestinationWallet, .walletname = Profile("name").ToString, .walletdesc = Left(Profile("description").ToString, 25), .amount = FormatCurrency(T.Amount), .sourcewallet = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, .blockchain = "https://etherscan.io/address/" & SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address}
+            Dim out As New Confirmation With {.wallet = T.DestinationWallet, .walletname = Profile.Name, .walletdesc = Left(Profile.Description, 25), .amount = FormatCurrency(T.Amount), .sourcewallet = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, .blockchain = "https://etherscan.io/address/" & SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address}
 
             Dim js As New Script.Serialization.JavaScriptSerializer()
             js.RecursionLimit = 500
@@ -525,7 +526,7 @@ Public Class siteTransfer
                                                                                      toAddress,
                                                                                      SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode,
                                                                                      toCoinCode,
-                                                                                     Profile.useIntermediate,
+                                                                                     Profile.Anonymous,
                                                                                      Profile.withdrawExchangeID)
 
                 If reserveAmount.Value > 0 Then
@@ -583,7 +584,7 @@ Public Class siteTransfer
             Dim res As DateTime = client.GetEstimatedFinishDate(usdcAmount, Val(ReqParams("urgency") + 1))
             Dim span As New TimeSpan(res.Ticks)
             span = span.Subtract(New TimeSpan(Now.Ticks))
-            If Common.ConvertBoolean(Profile.useIntermediate) Then
+            If Common.ConvertInteger(Profile.Anonymous) <> eAnonymousType.None Then
                 span = span.Add(New TimeSpan(0, 30, 0))
             End If
             params.Add(New SqlParameter("@timeToComplete", span.Ticks))
@@ -727,7 +728,7 @@ Public Class siteTransfer
                                                                                          ReqParams("txtInvoiceID"),
                                                                                          WalletFrom.CoinCode,
                                                                                          output.Asset,
-                                                                                         Profile.useIntermediate,
+                                                                                         Profile.Anonymous,
                                                                                          Profile.withdrawExchangeID)
                     If reserveAmount.Value > 0 Then
                         Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0)
@@ -876,8 +877,8 @@ Public Class siteTransfer
         Dim errors As String = ""
         Dim html As New StringBuilder
 
-        Dim ProfileRow As DataRow = SessionBasket.Profiles.Select("id = " & ID)(0)
-        Dim profile As DestinationProfile = New DestinationProfile(ProfileRow)
+        Dim pRow As DataRow = SessionBasket.Profiles.Select("id = " & ID)(0)
+        Dim Profile As DestinationProfile = New DestinationProfile(pRow)
 
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
@@ -895,20 +896,20 @@ Public Class siteTransfer
             Initials &= Split(name, " ")(0).Substring(1, 1)
         End If
 
-        Dim desc As String = Left(ProfileRow("description").ToString, 25)
+        Dim desc As String = Left(profile.Description, 25)
         If desc = "" Then
-            desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = ProfileRow("type")).Value
+            desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = profile.Type).Value
         End If
 
         Dim dd As String = ""
         If profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse profile.Type = eDestinationProfileType.Withdraw Then
             dd = ""
         Else
-            For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins.Where(Function(x) x.Key = "USDC" OrElse x.Key = ProfileRow("toCoinCode"))
+            For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins.Where(Function(x) x.Key = "USDC" OrElse x.Key = Profile.toCoinCode)
                 dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & Coin.Key & "' onclick='estimateTotal()'>" & Coin.Key & "</a>"
             Next
             dd = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
-                <span>" & ProfileRow("toCoinCode") & "</span>
+                <span>" & Profile.toCoinCode & "</span>
                 <div class='gs_cmw animated fadeIn animated-fast'>
                     <span class='gs_cm_title'>Select an Asset</span>" & dd & "
                 </div>
@@ -932,10 +933,10 @@ Public Class siteTransfer
                     </span>
                     <table class='lpiWrp AlignCenter'>
                     <tr>
-                        <td>Last Paid Date: <span class='lblLastPaidDate lpiamt'>" & If(ProfileRow("lastTransaction").ToString <> "", CDate(ProfileRow("lastTransaction")).ToShortDateString, "n/a") & "</span></td>
+                        <td>Last Paid Date: <span class='lblLastPaidDate lpiamt'>" & If(Profile.lastTransaction > DateTime.MinValue, Profile.lastTransaction.ToShortDateString, "n/a") & "</span></td>
                     </tr>
                     <tr>
-                        <td>Last Paid Amount: <span class='lpiamt'>" & If(ProfileRow("lastTransaction").ToString <> "", FormatCurrency(ProfileRow("lastAmount")), "n/a") & "</span></td>
+                        <td>Last Paid Amount: <span class='lpiamt'>" & If(Profile.lastTransaction > DateTime.MinValue, FormatCurrency(Profile.lastAmount), "n/a") & "</span></td>
                     </tr>
                     </table>
                 </div>
@@ -948,7 +949,7 @@ Public Class siteTransfer
             </div>
 
             <div Class='gc-additional'>
-                <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & ProfileRow("toCoinCode") & "'/>
+                <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & Profile.toCoinCode & "'/>
                 <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
                 <input type='hidden' name='hFee' id='hFee' value='0'/>
                 <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />
@@ -978,19 +979,19 @@ Public Class siteTransfer
                     </span>
                     <table class='lpiWrp AlignCenter'>
                     <tr>
-                        <td>Last Paid Date: <span class='lblLastPaidDate lpiamt'>" & If(ProfileRow("lastTransaction").ToString <> "", CDate(ProfileRow("lastTransaction")).ToShortDateString, "n/a") & "</span></td>
-                        <td>Anonymous: <span class='lpiamt'>" & If(Common.ConvertBoolean(ProfileRow("useIntermediate")), "Yes", "No") & "</span></td>
+                        <td>Last Paid Date: <span class='lblLastPaidDate lpiamt'>" & If(Profile.lastTransaction > DateTime.MinValue, Profile.lastTransaction.ToShortDateString, "n/a") & "</span></td>
+                        <td>Anonymous: <span class='lpiamt'>" & If(Profile.Anonymous <> eAnonymousType.None, "Yes", "No") & "</span></td>
                     </tr>
                     <tr>
-                        <td>Last Paid Amount: <span class='lpiamt'>" & If(ProfileRow("lastTransaction").ToString <> "", FormatCurrency(ProfileRow("lastAmount")), "n/a") & "</span></td>
+                        <td>Last Paid Amount: <span class='lpiamt'>" & If(Profile.lastTransaction > DateTime.MinValue, FormatCurrency(Profile.lastAmount), "n/a") & "</span></td>
                     </tr>
                     </table>
                 </div>
             </div>
 
             <div class='gc-popenter'>
-                " & If(profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse profile.Type = eDestinationProfileType.Withdraw, "",
-                 If(ProfileRow("destinationWallet").ToString = "", "<input type='text' id='txtToAddress' name='txtToAddress' placeholder='Destination Address' class='form-control fancy req' style='max-width:270px; width:100%; margin-bottom:15px; font-weight:400;'/>", "")) & "
+                " & If(Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw, "",
+                 If(Profile.toAddress = "", "<input type='text' id='txtToAddress' name='txtToAddress' placeholder='Destination Address' class='form-control fancy req' style='max-width:270px; width:100%; margin-bottom:15px; font-weight:400;'/>", "")) & "
                 <div class='mod_input_w_dd fancy'>
                     " & dd & "
                     <input type ='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onkeyup='estimateTotal(this)'>
@@ -998,7 +999,7 @@ Public Class siteTransfer
             </div>
 
             <div Class='gc-additional'>
-                <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & ProfileRow("toCoinCode") & "'/>
+                <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & Profile.toCoinCode & "'/>
                 <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
                 <input type='hidden' name='hFee' id='hFee' value='0'/>
                 <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />

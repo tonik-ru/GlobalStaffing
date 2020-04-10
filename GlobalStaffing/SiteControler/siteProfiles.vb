@@ -410,7 +410,7 @@ Public Class siteProfiles
 
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Settings</span></div>")
         html.Append("<div class='form-group row'><div class='col-sm-12 modCheckBoxesWrp' style='padding-top:0;'>")
-        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1' " & If(Common.ConvertBoolean(R("useIntermediate")), " checked='checked' ", "") & "/><label for='chkIntermediate'>Special Transfer:</label></div>")
+        html.Append("   <div class='modCheckBox'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1' " & If(Common.ConvertNumeric(R("useIntermediate")) <> eAnonymousType.None, " checked='checked' ", "") & "/><label for='chkIntermediate'>Special Transfer:</label></div>")
         html.Append("</div></div>")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
@@ -567,7 +567,7 @@ Public Class siteProfiles
             If(Common.ConvertBoolean(R("locked")) = False,
             "                <td Class=""action wBtn"">" &
             "                   <div class='d-flex'>" &
-            If(Common.ConvertBoolean(R("useIntermediate")), "<svg class='icon-carnival-mask-black-rounded-shape svg-18 mr-2' data-tooltip='Anonymous Transfer'><use xlink:href='/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>", "") &
+            If(Common.ConvertInteger(R("Anonymous")) <> eAnonymousType.None, "<svg class='icon-carnival-mask-black-rounded-shape svg-18 mr-2' data-tooltip='Anonymous Transfer'><use xlink:href='/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>", "") &
             "                   <a href = """ & payButtonURL & R("id") & """ class='btn btn-xs btn-primary wire profile_PayBill' data-tooltip='" & payButtonTip & "'>" & payButtonText & "</a>" &
             "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                 <div class='gs_cmw animated fadeIn animated-fast'>
@@ -600,7 +600,7 @@ Public Class siteProfiles
             CoinCode As String = ReqParams("cboCoin"),
             Limit7 As String = ReqParams("txtLimit7"),
             Limit30 As String = ReqParams("txtLimit30"),
-            useIntermediate As String = ReqParams("chkIntermediate"),
+            Anonymous As String = ReqParams("chkIntermediate"),
             accountingCompanySale As String = ReqParams("txtSalesQB"),
             accountingCompanySaleProxyID As String = ReqParams("cboProxy"),
             exchangeDelay As String = ReqParams("txtExchangeDelay"),
@@ -781,6 +781,7 @@ Public Class siteProfiles
             params.Add(New SqlParameter("@fiatLimit30day", Limit30))
             params.Add(New SqlParameter("@exchangeDelay", exchangeDelay))
             params.Add(New SqlParameter("@exchangeSplit", exchangeSplit))
+            params.Add(New SqlParameter("@AnonymousType", Anonymous))
             If useIntermediate = "1" Then
                 params.Add(New SqlParameter("@useIntermediate", 1))
             Else

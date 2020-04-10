@@ -128,7 +128,7 @@ Public Class NewCustomer
                 params.Add(New SqlParameter("@fiatLimit30day", 0))
                 params.Add(New SqlParameter("@locked", 1))
                 params.Add(New SqlParameter("@incomingTransfer", 1))
-                params.Add(New SqlParameter("@useIntermediate", 0))
+                params.Add(New SqlParameter("@anonymousType", 0))
                 DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
 
 

@@ -6,6 +6,8 @@ Public Class DestinationProfile
     Public Sub New(R As DataRow)
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
         Name = GlobalStaffing.Common.ConvertString(R("name"))
+        Description = R("description").ToString
+        withdrawBankName = R("withdrawBankName").ToString
         addressID = GlobalStaffing.Common.ConvertInteger(R("addressID"))
         publicAddressID = GlobalStaffing.Common.ConvertInteger(R("publicAddressID"))
         Type = GlobalStaffing.Common.ConvertInteger(R("type"))
@@ -19,11 +21,14 @@ Public Class DestinationProfile
         createDate = GlobalStaffing.Common.ConvertDate(R("createDate"))
         fiatLimit7Day = GlobalStaffing.Common.ConvertDecimal(R("fiatLimit7day"))
         fiatLimit30Day = GlobalStaffing.Common.ConvertDecimal(R("fiatLimit30day"))
-        useIntermediate = GlobalStaffing.Common.ConvertBoolean(R("useIntermediate"))
+        Anonymous = GlobalStaffing.Common.ConvertInteger(R("useIntermediate"))
         Locked = GlobalStaffing.Common.ConvertBoolean(R("locked"))
         exchangeDelay = TimeSpan.FromMinutes(GlobalStaffing.Common.ConvertInteger(R("exchangeDelay")))
         exchangeSplit = GlobalStaffing.Common.ConvertInteger(R("exchangeSplit"))
         accountingCompanySale = GlobalStaffing.Common.ConvertString(R("accountingCompanySale"))
+        lastTransaction = GlobalStaffing.Common.ConvertDate(R("lastTransaction"))
+        lastAmount = GlobalStaffing.Common.ConvertDecimal(R("lastAmount"))
+
         Dim rows = R.GetChildRows("bankSettings")
         If rows IsNot Nothing AndAlso rows.Count > 0 AndAlso Val(withdrawBankID) > 0 Then
             Dim row = rows.FirstOrDefault(Function(x) GlobalStaffing.Common.ConvertInteger(x("id")) = withdrawBankID)
@@ -32,10 +37,14 @@ Public Class DestinationProfile
     End Sub
     Public Property ID As Integer
     Public Property Name As String
+    Public Property Description As String
     Public Property addressID As Integer
     Public Property publicAddressID As Integer
     Public Property Type As eDestinationProfileType
     Public Property withdrawApiKey As String
+    Public Property withdrawBankName As String
+    Public Property lastTransaction As DateTime
+    Public Property lastAmount As Decimal
 
     Private withdrawSecretKeyID As String
     Private _withdrawSecretKey As String
@@ -63,7 +72,7 @@ Public Class DestinationProfile
     Public Property createDate As Date
     Public Property fiatLimit7Day As Decimal
     Public Property fiatLimit30Day As Decimal
-    Public Property useIntermediate As Boolean
+    Public Property Anonymous As eAnonymousType
     Public Property Locked As Boolean
     Public Property BankSettings As BankSettings
     Public Property exchangeDelay As TimeSpan
