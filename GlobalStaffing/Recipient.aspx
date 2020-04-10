@@ -6,7 +6,7 @@
         <div class="container">
             <div class="content_title wBtn">
                 <h2><%: Title %></h2>
-                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 800)" data-title="Add Receiptant" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Recipient</a>
+                <a href="javascript:void(0)" id="butAddNew" onclick="gridEditRow(this, -1, 0, 800)" data-title="Add a Receiptant" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add a Recipient</a>
             </div>
 
             <div class="switch_tabs">

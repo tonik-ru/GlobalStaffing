@@ -256,6 +256,10 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
         if (id == -1 || id.toString().indexOf("-1") > -1) {
             title = "Add";
         }
+        const attrTitle = el.getAttribute("data-title") || "";
+        if (attrTitle != "") {
+            title = attrTitle;
+        }
     } else {
         title = customTitle;
     }

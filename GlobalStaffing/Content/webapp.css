@@ -1408,6 +1408,10 @@ a.usrGC_stat:before {left:5px;}
 .usrGC_statError { margin-left:4px;}
 .usrGC_statError svg { width: 14px; height: 14px; fill: #cc2f2f;}
 
+.gc_anonymdd { margin-top: 25px; }
+.gc_anonymdd label { margin: 0; font-size: 12px; line-height: 12px; }
+.gc_anonymdd select.form-control { width: 105px; padding: 3px 5px; height: 31px; font-size: 14px;  margin-left:10px;}
+
 /* DASHBOARD WALLETS */
 .walletBox.checking { box-shadow: 0 4px 25px -10px rgba(40, 57, 97, 0.25); }
 .walletBox { background: white; border-radius: 5px; position: relative; margin-bottom: 30px; box-shadow: 0 4px 13px -9px rgba(16, 27, 53, 0.15); transition: all 0.2s ease; }
