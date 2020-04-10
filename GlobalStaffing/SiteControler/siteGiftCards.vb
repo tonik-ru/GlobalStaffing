@@ -700,13 +700,9 @@ Public Class siteGiftCards
         html.Append("</select></div></div>")
 
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Transfer Privacy</span></div>")
-        html.Append("<div class='form-group row privacyTransfer'>")
-        html.Append("   <div class='col-sm-12'>")
-        html.Append("       <div class='dt tlf w100'>")
-        html.Append("           <div class='dtc'> <div Class='modCheckBox'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1' " & If(Common.ConvertBoolean(R("useIntermediate")), " checked='checked' ", "") & "/><label for='chkIntermediate'>Anonymous:</label></div> </div>")
-        html.Append("       </div>")
-        html.Append("   </div>")
-        html.Append("</div>")
+
+        html.Append("<div class='form-group row privacyTransfer'><Label Class='col-sm-3 col-form-label'>Anonymous: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Wallet may be automatically regenerated based on schedule. All existing funds will be automatically moved to a new wallet. This will minimize the risk of your wallet being compromised.<br><br>We strongly recommend to keep this feature activated if you plan to keep substantial amount of funds in the wallet.<br><br>Note: Fee will apply in order to complete this process.', 'Floating Wallet', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label><div class='col-sm-9'> <select class='form-control'><option selected>Off</option><option>Exchange</option><option>Monero</option></select> </div></div>")
+
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Transfer Limits</span></div>")
         html.Append("<div class='form-group row'>")
         html.Append("   <div class='col-sm-6'><div class='row'><Label Class='col-sm-6 col-form-label'>7-day Limit:</label><div class='col-sm-6'><input type='text' id='txtLimit7' name='txtLimit7' class='form-control' value='" & Math.Floor(Val(R("fiatLimit7day").ToString) * 100) / 100 & "'/></div></div></div>")
