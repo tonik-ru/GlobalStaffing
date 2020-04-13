@@ -22,6 +22,7 @@ Public Class Schedule
                     "            <th Class=""text-center d-none d-lg-table-cell"">Interval</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Amount</th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Coin</th>" &
+                    "            <th Class=""text-center d-none d-lg-table-cell"">Last Transfer</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
                     "        <tbody>")
@@ -65,6 +66,13 @@ Public Class Schedule
             interval = SessionBasket.Intervals.FirstOrDefault(Function(x) x.Key = R("interval")).Value
         End If
 
+        Dim lastTransaction As String
+        If R("lastTransaction").ToString = "" OrElse R("lastTransaction") > Now Then
+            lastTransaction = "--"
+        Else
+            lastTransaction = CDate(R("lastTransaction")).ToShortDateString
+        End If
+
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td>" & SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = R("type")).Value & "</td>" &
@@ -73,7 +81,8 @@ Public Class Schedule
             "                <td Class=""text-center d-none d-lg-table-cell"">" & interval & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("amount").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("coinCode").ToString & "</td>" &
-            If(SessionBasket.publicTransactionTypeIDs.Contains(R("type")),
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & lastTransaction & "</td>" &
+            If(R("id") > 0,
             "                <td Class=""action"">" &
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                     <div class='gs_cmw animated fadeIn animated-fast'>

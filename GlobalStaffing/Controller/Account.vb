@@ -13,6 +13,7 @@ Public Class Account
     Public Property InvestAPR As Decimal
     Public Property AutoInvest As Boolean
     Public Property AppID As Integer
+    Public Property GroupID As Integer
     Public Property PlaidID As Integer
     Public Property Favorite As Boolean
     Public Property CheckBalance As Boolean

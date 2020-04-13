@@ -156,11 +156,12 @@ Public Class Customer
                         .Name = rr("name").ToString,
                         .AutoInvest = Common.ConvertBoolean(rr("autoInvest")),
                         .AppID = Val(rr("appID").ToString),
+                        .GroupID = Val(rr("appGroupID").ToString),
                         .PlaidID = Val(rr("plaidID").ToString),
                         .Favorite = Common.ConvertBoolean(rr("favorite")),
                         .CheckBalance = Common.ConvertBoolean(rr("checkBalance")),
                         .BalanceLastCheckDt = Common.ConvertDate(rr("balanceLastCheckDt")),
-                        .balanceLastError = rr("balanceLastError").ToString,
+                        .BalanceLastError = rr("balanceLastError").ToString,
                         .DisplayOrder = Common.ConvertInteger(rr("displayOrder"))
                      })
                 Next
