@@ -2,7 +2,12 @@
 Imports System.Net.Http
 Imports System.Web.Script.Serialization
 
+
+
 Public Class siteProfiles
+    Public Shared exicon1 As String = "<svg class=\'icon-carnival-mask-black-rounded-shape svg-18 mr-1 mt--1\' style=\'-webkit-text-stroke-width: 30px;-webkit-text-stroke-color: black;stroke: black;stroke-width: 30px; fill:white;-webkit-text-fill-color: white;\' data-tooltip=\'Anonymous Transfer (Semi)\'><use xlink:href=\'/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape\'></use></svg>"
+    Public shared exicon2 As String = "<svg class=\'icon-carnival-mask-black-rounded-shape svg-18 mr-1 mt--1\' data-tooltip=\'Anonymous Transfer (Full)\'><use xlink:href=\'/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape\'></use></svg>"
+
     Public Shared Function Edit(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
@@ -81,7 +86,7 @@ Public Class siteProfiles
             secretKey = pRow("withdrawsecretKeyID").ToString
         ElseIf Val(ReqParams("clonefromid")) > 0 Then
             newRow = True
-            prow = DT.Select("id=" & ReqParams("clonefromid"))(0)
+            pRow = DT.Select("id=" & ReqParams("clonefromid"))(0)
             'If R("withdrawsecretKeyID").ToString <> "" Then
             '    Dim vault As New VaultClient.DataManager(Nothing) With {
             '    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
@@ -124,8 +129,8 @@ Public Class siteProfiles
                 walletButton = " "
             End If
         ElseIf Len(Profile.toAddress) > 10 Then
-            wallet = Left(profile.toAddress, 5) & " ... " & Right(profile.toAddress, 5)
-            walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & profile.toAddress & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
+            wallet = Left(Profile.toAddress, 5) & " ... " & Right(Profile.toAddress, 5)
+            walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & Profile.toAddress & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
         End If
 
         Try
@@ -137,7 +142,7 @@ Public Class siteProfiles
         Dim cardOptions As New StringBuilder
         cardOptions.Append("<option>Select Gift Card</option>")
         For Each Card As BitPayCard In SessionBasket.BitPayGiftCards
-            cardOptions.Append("<option value='card:" & Card.name & "' " & If(profile.toAddress  = "card:" & Card.name, "selected", "") & ">" & Card.name & "</option>")
+            cardOptions.Append("<option value='card:" & Card.name & "' " & If(Profile.toAddress = "card:" & Card.name, "selected", "") & ">" & Card.name & "</option>")
         Next
 
         If errors = "" Then
@@ -187,10 +192,11 @@ Public Class siteProfiles
         html.Append("<div class='form-group row rowSeparatorTitle autpRepRow d-none'><span>Settings</span></div>")
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Transfer Privacy</span></div>")
 
+
         html.Append("<div class='form-group row privacyTransfer'><Label Class='col-sm-3 col-form-label'>Anonymous: 
-            <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
+            <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>" & exicon1 & " Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>" & exicon2 & " Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
             <div class='col-sm-9'> 
-                <select class='form-control' id='cboAnonymous' name='cboAnonymous'>
+                <select class='form-control' id='cboAnonymous' name='cboAnonymous' onchange='profilesEditXtra()'>
                     <option value='0' " & If(Profile.Anonymous = eAnonymousType.None, " selected ", "") & ">Off</option>
                     <option value='1' " & If(Profile.Anonymous = eAnonymousType.Exchange, " selected ", "") & ">Exchange</option>
                     <option value='2' " & If(Profile.Anonymous = eAnonymousType.Monero, " selected ", "") & ">Monero</option></select> 
@@ -386,7 +392,7 @@ Public Class siteProfiles
                 wallet = "< not applicable >"
                 walletButton = " "
             End If
-        ElseIf Len(profile.toAddress) > 10 Then
+        ElseIf Len(Profile.toAddress) > 10 Then
             wallet = Left(Profile.toAddress, 5) & " ... " & Right(Profile.toAddress, 5)
             walletButton = "<button id='butPrivateToken' data-tooltip='Copy' type='button' onclick='copyTextToClipboard(this,""" & Profile.toAddress & """)' class='btn btn-default'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></button>"
         End If
@@ -426,7 +432,7 @@ Public Class siteProfiles
 
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Settings</span></div>")
         html.Append("<div class='form-group row privacyTransfer'><Label Class='col-sm-3 col-form-label'>Anonymous: 
-            <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
+            <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>" & exicon1 & " Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>" & exicon2 & " Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
             <div class='col-sm-9'> 
                 <select class='form-control' id='cboAnonymous' name='cboAnonymous'>
                     <option value='0' " & If(Profile.Anonymous = eAnonymousType.None, " selected ", "") & ">Off</option>
@@ -578,9 +584,9 @@ Public Class siteProfiles
         Dim anonymous As String = ""
         Select Case Common.ConvertInteger(R("AnonymousType"))
             Case eAnonymousType.Exchange
-                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 mr-2' data-tooltip='Anonymous Transfer'><use xlink:href='/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
+                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 mr-2' style='-webkit-text-stroke-width: 30px;-webkit-text-stroke-color: black;stroke: black;stroke-width: 30px; fill:white;-webkit-text-fill-color: white;' data-tooltip='Anonymous Transfer (Semi)'><use xlink:href='/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
             Case eAnonymousType.Monero
-                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 mr-2' data-tooltip='Anonymous Transfer'><use xlink:href='/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
+                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 mr-2' data-tooltip='Anonymous Transfer (Full)'><use xlink:href='/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
         End Select
 
         Return _

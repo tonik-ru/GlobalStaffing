@@ -3,6 +3,9 @@ Imports System.Net.Http
 Imports System.Web.Script.Serialization
 
 Public Class siteGiftCards
+    Public Shared exicon1 As String = "<svg class=\'icon-carnival-mask-black-rounded-shape svg-18 mr-1 mt--1\' style=\'-webkit-text-stroke-width: 30px;-webkit-text-stroke-color: black;stroke: black;stroke-width: 30px; fill:white;-webkit-text-fill-color: white;\' data-tooltip=\'Anonymous Transfer (Semi)\'><use xlink:href=\'/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape\'></use></svg>"
+    Public Shared exicon2 As String = "<svg class=\'icon-carnival-mask-black-rounded-shape svg-18 mr-1 mt--1\' data-tooltip=\'Anonymous Transfer (Full)\'><use xlink:href=\'/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape\'></use></svg>"
+
     Public Shared Function GetCard(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
@@ -44,10 +47,11 @@ Public Class siteGiftCards
         If profileExists Then
             profileSettings = ""
         Else
+
             'profileSettings = "<div Class='modCheckBox AlignCenter mt-3 small' style='display:table;'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1'/><label for='chkIntermediate'>Anonymous:</label></div>"
             profileSettings = "<div class='d-flex flex-vm gc_anonymdd'>
             <Label>Anonymous: 
-            <a href ='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
+            <a href ='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>" & exicon1 & " Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>" & exicon2 & " Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
                 <select class='form-control' id='cboAnonymous' name='cboAnonymous'>
                     <option value='0' selected>Off</option>
                     <option value='1'>Exchange</option>
@@ -482,9 +486,9 @@ Public Class siteGiftCards
         Dim anonymous As String = ""
         Select Case Common.ConvertInteger(R("AnonymousType"))
             Case eAnonymousType.Exchange
-                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 mr-2' data-tooltip='Anonymous Transfer'><use xlink:href='/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
+                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 mr-2' style='-webkit-text-stroke-width: 30px;-webkit-text-stroke-color: black;stroke: black;stroke-width: 30px; fill:white;-webkit-text-fill-color: white;' data-tooltip='Anonymous Transfer (Semi)'><use xlink:href='/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
             Case eAnonymousType.Monero
-                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 mr-2' data-tooltip='Anonymous Transfer'><use xlink:href='/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
+                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 mr-2' data-tooltip='Anonymous Transfer (Full)'><use xlink:href='/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
         End Select
 
         Return _
@@ -719,7 +723,7 @@ Public Class siteGiftCards
         If ReqParams("id") <> "-1" AndAlso ReqParams("id") <> "" Then
             R = DT.Select("id=" & ReqParams("id"))(0)
             secretKey = R("withdrawsecretKeyID").ToString
-        ElseIf Val(reqParams("clonefromid")) > 0 Then
+        ElseIf Val(ReqParams("clonefromid")) > 0 Then
             newRow = True
             R = DT.Select("id=" & ReqParams("clonefromid"))(0)
         End If
@@ -753,7 +757,7 @@ Public Class siteGiftCards
         Dim anon As eAccountType = Common.ConvertInteger(R("anonymousType"))
 
         html.Append("<div class='form-group row privacyTransfer'><Label Class='col-sm-3 col-form-label'>Anonymous: 
-            <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
+            <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>" & exicon1 & " Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>" & exicon2 & " Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
             <div class='col-sm-9'> 
                 <select class='form-control' id='cboAnonymous' name='cboAnonymous'>
                     <option value='0' " & If(anon = eAnonymousType.None, " selected ", "") & ">Off</option>

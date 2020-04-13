@@ -495,9 +495,11 @@ function flashRow(x) {
 function profilesEditXtra(x) {
 
     var cboType = document.getElementById("cboType");
-    //var cboWdrExchange = document.getElementById("cboWithdrawalExchange");
     var txtWallet = document.getElementById("txtWallet");
     var cboCoin = document.getElementById("cboCoin");
+    let cboAnonymous = document.getElementById("cboAnonymous");
+    let exDelay = document.getElementById("txtExchangeDelay");
+    let exSplit = document.getElementById("txtExchangeSplit");
 
     if (cboType && document.querySelector(".amznCrdBtn")) {
         var selType = cboType.options[cboType.selectedIndex].value;
@@ -507,24 +509,21 @@ function profilesEditXtra(x) {
         cRow.classList.remove("aCrdActive")
 
         if (selType == "1") {
-            document.getElementById("txtExchangeDelay").setAttribute("disabled", "disabled");
-            document.getElementById("txtExchangeSplit").setAttribute("disabled", "disabled");
-            document.getElementById("txtExchangeDelay").value = "0";
-            document.getElementById("txtExchangeSplit").value = "0";
-            //cboWdrExchange.setAttribute("disabled", "disabled");
+            //document.getElementById("txtExchangeDelay").setAttribute("disabled", "disabled");
+            //document.getElementById("txtExchangeSplit").setAttribute("disabled", "disabled");
+            //document.getElementById("txtExchangeDelay").value = "0";
+            //document.getElementById("txtExchangeSplit").value = "0";
             txtWallet.removeAttribute("disabled");
         }
         else if (selType == "5") {
-            document.getElementById("txtExchangeDelay").setAttribute("disabled", "disabled");
-            document.getElementById("txtExchangeSplit").setAttribute("disabled", "disabled");
-            document.getElementById("txtExchangeDelay").value = "0";
-            document.getElementById("txtExchangeSplit").value = "0";
-            //cboWdrExchange.removeAttribute("disabled");
+            //document.getElementById("txtExchangeDelay").setAttribute("disabled", "disabled");
+            //document.getElementById("txtExchangeSplit").setAttribute("disabled", "disabled");
+            //document.getElementById("txtExchangeDelay").value = "0";
+            //document.getElementById("txtExchangeSplit").value = "0";
             txtWallet.value = '< not applicable >';
             txtWallet.setAttribute("disabled", "disabled");
         } else if (selType == "4") {
             /* Binance / Bitpay */
-            //cboWdrExchange.setAttribute("disabled", "disabled");
             txtWallet.setAttribute("disabled", "disabled");
             cRow.classList.add("amazonCard");
             if (txtWallet.value.startsWith("card:")) {
@@ -533,12 +532,25 @@ function profilesEditXtra(x) {
                 cRow.classList.remove("aCrdActive");
             }
         } else {
-            document.getElementById("txtExchangeDelay").removeAttribute("disabled");
-            document.getElementById("txtExchangeSplit").removeAttribute("disabled");
-            //cboWdrExchange.removeAttribute("disabled");
+            //document.getElementById("txtExchangeDelay").removeAttribute("disabled");
+            //document.getElementById("txtExchangeSplit").removeAttribute("disabled");
             txtWallet.removeAttribute("disabled");
         }
     }
+
+    if (cboAnonymous && exDelay && exSplit) {
+        let aType = cboAnonymous.options[cboAnonymous.selectedIndex].value;
+        if (aType > 0) {
+            exDelay.removeAttribute("disabled");
+            exSplit.removeAttribute("disabled");
+        } else {
+            exDelay.setAttribute("disabled", "disabled");
+            exSplit.setAttribute("disabled", "disabled");
+            exDelay.value = "0";
+            exSplit.value = "0";
+        }
+    }
+
     overlayBox.setsize();
 }
 
