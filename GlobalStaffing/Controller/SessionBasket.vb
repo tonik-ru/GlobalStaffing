@@ -2355,7 +2355,7 @@ Public Class SessionBasket
         Dim need As Decimal = 0
         If available - fees < Customer.feeReplenishMin Then
             If fees - available >= Customer.feeReplenishAmount Then
-                need = fees - available
+                need = Math.Ceiling((fees - available) * 100) / 100
             Else
                 need = Customer.feeReplenishAmount
             End If

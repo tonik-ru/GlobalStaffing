@@ -135,6 +135,7 @@ Public Class NewCustomer
                 params = New List(Of SqlParameter)
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", customerID))
+                params.Add(New SqlParameter("@groupID", DBNull.Value))
                 params.Add(New SqlParameter("@name", "Savings Wallet " & Right(investWallet.address, 5)))
                 params.Add(New SqlParameter("@updateBy", userID))
                 params.Add(New SqlParameter("@SecretKeyID", investWalletKey.EncodedKey))

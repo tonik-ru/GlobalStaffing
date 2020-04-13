@@ -253,7 +253,7 @@ Public Class ReservePoolMgr
             '                                AndAlso String.Compare(FromCoinCode, ToCoinCode, True) = 0 _
             '                                AndAlso Not Anonymous
 
-            Dim isSkipReserve As Boolean = String.Compare(FromCoinCode, ToCoinCode, True) = 0 AndAlso Anonymous = eAnonymousType.None
+            Dim isSkipReserve As Boolean = ProfileType = eDestinationProfileType.Wallet AndAlso String.Compare(FromCoinCode, ToCoinCode, True) = 0 AndAlso Anonymous = eAnonymousType.None
 
             If isSkipReserve Then
                 Return eReserveType.NoReserve

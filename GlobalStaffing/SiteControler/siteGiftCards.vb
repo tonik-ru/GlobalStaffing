@@ -479,6 +479,13 @@ Public Class siteGiftCards
         End If
         Dim edithWidth As String = 600
 
+        Dim anonymous As String = ""
+        Select Case Common.ConvertInteger(R("AnonymousType"))
+            Case eAnonymousType.Exchange
+                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 mr-2' data-tooltip='Anonymous Transfer'><use xlink:href='/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
+            Case eAnonymousType.Monero
+                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 mr-2' data-tooltip='Anonymous Transfer'><use xlink:href='/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
+        End Select
 
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
@@ -490,7 +497,7 @@ Public Class siteGiftCards
             If(Common.ConvertBoolean(R("locked")) = False,
             "                <td Class=""action wBtn"">" &
             "                   <div class='d-flex'>" &
-                        If(Common.ConvertInteger(R("AnonymousType")) <> eAnonymousType.None, "<svg class='icon-carnival-mask-black-rounded-shape svg-18 mr-2' data-tooltip='Anonymous Transfer'><use xlink:href='/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>", "") &
+                        anonymous &
             "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                 <div class='gs_cmw animated fadeIn animated-fast'>
                     <span class='gs_cm_title'>ID: " & R("id") & "</span>

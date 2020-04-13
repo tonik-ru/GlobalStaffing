@@ -575,6 +575,14 @@ Public Class siteProfiles
 
         '            If(screenMode = "vendor", "                <td class='d-none d-lg-table-cell'>" & types.FirstOrDefault(Function(x) x.Key = R("type")).Value.Replace("/", "<br/>") & If(R("destinationWallet").ToString.StartsWith("card:"), "<br/>" & R("destinationWallet").ToString, "") & "</td>", "") &
 
+        Dim anonymous As String = ""
+        Select Case Common.ConvertInteger(R("AnonymousType"))
+            Case eAnonymousType.Exchange
+                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 mr-2' data-tooltip='Anonymous Transfer'><use xlink:href='/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
+            Case eAnonymousType.Monero
+                anonymous = "<svg class='icon-carnival-mask-black-rounded-shape svg-18 mr-2' data-tooltip='Anonymous Transfer'><use xlink:href='/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>"
+        End Select
+
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
             "                <td>" & name & "</td>" &
@@ -588,7 +596,7 @@ Public Class siteProfiles
             If(Common.ConvertBoolean(R("locked")) = False,
             "                <td Class=""action wBtn"">" &
             "                   <div class='d-flex'>" &
-            If(Common.ConvertInteger(R("AnonymousType")) <> eAnonymousType.None, "<svg class='icon-carnival-mask-black-rounded-shape svg-18 mr-2' data-tooltip='Anonymous Transfer'><use xlink:href='/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>", "") &
+            anonymous &
             "                   <a href = """ & payButtonURL & R("id") & """ class='btn btn-xs btn-primary wire profile_PayBill' data-tooltip='" & payButtonTip & "'>" & payButtonText & "</a>" &
             "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                 <div class='gs_cmw animated fadeIn animated-fast'>

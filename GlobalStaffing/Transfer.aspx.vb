@@ -459,6 +459,7 @@ Public Class Transfer
         payeesHTML.Append("      <span class='gcname'>" & Profile.Name & "</span>")
 
         If desc = "" Then
+            'desc = Profile.toCoinCode
             desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = Profile.Type).Value
         End If
         payeesHTML.Append("      <span class='payee-desc'>" & desc & "</span>")

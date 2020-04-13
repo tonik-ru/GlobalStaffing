@@ -577,8 +577,8 @@ Public Class siteWallets
                                                                                      If(fromCoin = toCoin, eDestinationProfileType.Wallet, eDestinationProfileType.Exchange),
                                                                                      eTransactionType.Transfer,
                                                                                      toAddress,
-                                                                                     SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.CoinCode,
-                                                                                     WalletFrom.CoinCode,
+                                                                                     fromCoin,
+                                                                                     toCoin,
                                                                                      False,
                                                                                      0)
 
