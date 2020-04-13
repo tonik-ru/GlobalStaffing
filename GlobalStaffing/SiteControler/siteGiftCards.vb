@@ -46,14 +46,13 @@ Public Class siteGiftCards
         Else
             'profileSettings = "<div Class='modCheckBox AlignCenter mt-3 small' style='display:table;'><input type='checkbox' id='chkIntermediate' name='chkIntermediate' value='1'/><label for='chkIntermediate'>Anonymous:</label></div>"
             profileSettings = "<div class='d-flex flex-vm gc_anonymdd'>
-            <Label Class='col-sm-3 col-form-label'>Anonymous: 
+            <Label>Anonymous: 
             <a href ='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Off – Transaction is transparent. Blockchain clearly present origin and destination of transferred funds. This is cheapest way to transfer funds.<br/><br/>Exchange – Transaction is done through number of exchanges. Blockchain will not clearly present origin or destination of transferred funds.  But trace is possible. There is a fee associated with exchanging funds on Exchange.<br/><br/>Monero – Transaction is done through Privacy Tokens.  There is no traces of origin or destination of transferred funds. This is most private anonymous way to transfer funds.  This is most expensive way to transfer funds.', 'Anonymous', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
-            <div class='col-sm-9'>
                 <select class='form-control' id='cboAnonymous' name='cboAnonymous'>
                     <option value='0' selected>Off</option>
                     <option value='1'>Exchange</option>
-                    <option value='2'>Monero</option></select>
-            </div>"
+                    <option value='2'>Monero</option>
+                </select>"
         End If
 
         Dim instructions As Boolean = card.redeemUrl <> "" OrElse card.redeemInstructions <> ""
@@ -491,6 +490,7 @@ Public Class siteGiftCards
             If(Common.ConvertBoolean(R("locked")) = False,
             "                <td Class=""action wBtn"">" &
             "                   <div class='d-flex'>" &
+                        If(Common.ConvertInteger(R("AnonymousType")) <> eAnonymousType.None, "<svg class='icon-carnival-mask-black-rounded-shape svg-18 mr-2' data-tooltip='Anonymous Transfer'><use xlink:href='/content/icons/icons.svg#icon-carnival-mask-black-rounded-shape'></use></svg>", "") &
             "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                 <div class='gs_cmw animated fadeIn animated-fast'>
                     <span class='gs_cm_title'>ID: " & R("id") & "</span>

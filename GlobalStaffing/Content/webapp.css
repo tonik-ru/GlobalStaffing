@@ -1883,8 +1883,8 @@ body .growl-notification__image { min-width: 28px;}
     .widget-form .editModuleBody { padding: 20px 40px 20px 40px; }
     .OverlayBoxWrapper.gridEdit .col-form-label, .s2fa_box.widget-form .col-form-label { white-space: nowrap; font-size: 13px; line-height: 22px; letter-spacing: -0.2px; }
     .OverlayBoxWrapper.gridEdit .form-check, .s2fa_box.widget-form .form-check { padding: 9px 0 0 2px; }
-    
-    .editModuleBody .form-control { height: 36px; font-size: 13px; width: 99%; position: relative; left: 1%; }
+
+    .editModuleBody .form-control { height: 36px; font-size: 13px; /*width: 99%; left: 1%;*/ position: relative; }
     .editModuleBody .input-group .form-control {width:auto;}
     .editModuleBody .input-group-prepend { height: 36px; position: relative; left: 4px; }
     .editModuleBody .input-group-text {background:white;}
