@@ -33,7 +33,7 @@ namespace CoinLoanApi
             request.Parameters.RemoveAll((x) => x.Type == ParameterType.HttpHeader && x.Name == HDR_AK);
             request.Parameters.RemoveAll((x) => x.Type == ParameterType.HttpHeader && x.Name == HDR_TS);
             request.Parameters.RemoveAll((x) => x.Type == ParameterType.HttpHeader && x.Name == HDR_SI);
-            var ts = ((long)Math.Floor((DateTime.UtcNow - ut).TotalSeconds)).ToString();
+            var ts = ((long)Math.Floor((DateTime.UtcNow - ut).TotalMilliseconds)).ToString();
             var method = request.Method.ToString();
             var path = request.Resource.Split('?')[0];
             string content = "";
