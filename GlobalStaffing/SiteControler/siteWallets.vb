@@ -439,7 +439,7 @@ Public Class siteWallets
         'html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeydown='calcTransferAmount(this)'/> " & max & " </div>")
         Dim dd As String = ""
         For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
-            dd &= "<a href='#' class='gs_cm_item' value='" & Coin.Key & "' onclick='setAmountLimits(""" & Coin.Key & """); calcTransferAmount()'>" & Coin.Key & "</a>"
+            dd &= "<a href='#' class='gs_cm_item' value='" & Coin.Key & "' onclick='setAmountLimits(""" & Coin.Key & """); calcTransferAmount(""switch"")'>" & Coin.Key & "</a>"
         Next
         dd = "<div class='gsContextMenu transAssetsMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
                 <span>" & If(fromCurrency <> "", fromCurrency, "USDC") & "</span>

@@ -161,36 +161,44 @@
         var t1;
         function calcTransferAmount(x) {
             let input = x || "";
-            if (input == "") {
+            if (input == "" || input == "switch") {
                 input = x0("#txtAmount");
             }
 
-            if (input.value == "" || input.value == 0) {
-                return false;
+            let isSwitch = false;
+            if (x && x == "switch") {
+                isSwitch = true;
             }
+
+            //if ((input.value == "" || input.value == 0) && !isSwitch) {
+            //    return false;
+            //}
+
             body.classList.add("pc");
             clearTimeout(t1);
             t1 = setTimeout(function () {
                 body.classList.remove("pc");
                 loading ? loading.classList.add("visible") : void 0;
-                //if (input != "") {
-                //    var inMax = input.getAttribute("max");
-                //    var inMin = input.getAttribute("min");
-                //    var inV = parseFloat(parseFloat(input.value).toFixed(2));
-                //    if (inMin && inMin != "") {
-                //        var inMinimum = parseFloat(parseFloat(inMin).toFixed(2));
-                //        if (inV < inMinimum) {
-                //            input.value = inMinimum;
-                //        }
-                //    }
-                //    if (inMax && inMax != "") {
-                //        var inM = parseFloat(parseFloat(inMax).toFixed(2));
-                //        if (inV > inM) {
-                //            input.value = inM;
-                //        }
-                //    }
-                //}
-                
+
+                let elCV = input.getAttribute("data-val") || "";
+                if (input.value == "" || input.value <= 0) {
+                    let estm = document.querySelector(".transferFunds_estimate");
+                    if (estm) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        estm.innerHTML = "$0.00";
+                        input.setAttribute("data-val", "")
+                        return false;
+                    }
+                }
+                if (elCV != "" && !isSwitch) {
+                    if (elCV == input.value) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        return false;
+                    }
+                }
+
+                input.setAttribute("data-val", input.value);
+
                 head.ready(["jquery"], function () {
                     $.ajax({
                         type: "POST",

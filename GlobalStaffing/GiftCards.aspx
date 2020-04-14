@@ -176,6 +176,7 @@
 
             input.setAttribute("checkedValue", input.value);
 
+
             if (input.value != "" || input.value != 0) {
                 head.ready(["jquery"], function () {
                     loading ? loading.classList.add("visible") : void 0;
@@ -200,6 +201,9 @@
                         }
                     });
                 });
+            } else {
+                let estm = document.querySelector(".transferFunds_estimate");
+                estm.innerHTML = "$0.00";
             }
             
         }, 800);

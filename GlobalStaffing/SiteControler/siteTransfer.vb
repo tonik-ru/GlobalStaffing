@@ -906,7 +906,7 @@ Public Class siteTransfer
             dd = ""
         Else
             For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins.Where(Function(x) x.Key = "USDC" OrElse x.Key = Profile.toCoinCode)
-                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & Coin.Key & "' onclick='estimateTotal()'>" & Coin.Key & "</a>"
+                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & Coin.Key & "' onclick=""estimateTotal('switch')"">" & Coin.Key & "</a>"
             Next
             dd = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
                 <span>" & Profile.toCoinCode & "</span>
@@ -957,7 +957,7 @@ Public Class siteTransfer
             </div>
 
             <div class='dt w100 cb'>
-                <span class='feeTerm'>*Processing fee will apply.</span>
+                <span class='feeTerm' data-init='*Processing fee will apply.'>*Processing fee will apply.</span>
                 <span class='bp_amnt'></span>
                 <span class='feeTermEst'></span>
                 <span class='bp_msg'></span>
@@ -1007,7 +1007,7 @@ Public Class siteTransfer
             </div>
 
             <div class='dt w100 cb'>
-                <span class='feeTerm'>*Processing fee will apply.</span>
+                <span class='feeTerm' data-init='*Processing fee will apply.'>*Processing fee will apply.</span>
                 <span class='feeTermEst'></span>
             </div>
             

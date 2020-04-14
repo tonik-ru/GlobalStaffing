@@ -896,28 +896,48 @@
         }
 
         var ettmr;
-        function estimateTotal() {
+        function estimateTotal(f) {
+            let isSwitch = false;
+            if (f && f == "switch") {
+                isSwitch = true;
+            }
+
             body.classList.add("pc");
             clearTimeout(ettmr);
             ettmr = setTimeout(function () {
                 body.classList.remove("pc");
+                let txtAmount = document.getElementById("txtAmount");
                 let el = "";
 
-                if (document.getElementById("txtAmount")) {
-                    el = document.getElementById("txtAmount");
+                if (txtAmount) {
+                    el = txtAmount;
                     let v = Math.fixRounding(parseFloat(el.value).toFixed(2), 2);
+                    let elCV = el.getAttribute("data-val") || "";
+
+                    if (elCV != "" && !isSwitch) {
+                        if (elCV == v) { return false; }
+                    }
+
+                    el.setAttribute("data-val", v);
                     el.value = v;
-                }
-                else if (document.getElementById("txtInvoiceID")) {
+
+                } else if (document.getElementById("txtInvoiceID")) {
                     el = document.getElementById("txtInvoiceID");
                 }
 
-                if (el.value != "") {
+                if ((el.value != "" && el.value > 0) || isSwitch && el.value != "") {
                     executePost({
-                        send: [{ action: "transferTransferETA"}],
+                        send: [{ action: "transferTransferETA" }],
                         data: $(document.forms['frmEditQP']).serialize(),
                         success: [{ "renderTotal": "data" }]
                     });
+                } else {
+                    let feeTerm = document.querySelector(".feeTerm");
+                    let feeTermEst = document.querySelector(".feeTermEst");
+                    if (feeTerm && feeTermEst) {
+                        feeTerm.innerHTML = feeTerm.getAttribute("data-init");
+                        feeTermEst.innerHTML = "";
+                    }
                 }
             }, 800);
 
@@ -971,6 +991,13 @@
                 }
                 if (total != "") {
                     b1.innerHTML = "<strong>Total Amount: " + formatter.format(total) + "</strong>";
+                } else {
+                    let feeTerm = document.querySelector(".feeTerm");
+                    let feeTermEst = document.querySelector(".feeTermEst");
+                    if (feeTerm && feeTermEst) {
+                        feeTerm.innerHTML = feeTerm.getAttribute("data-init");
+                        feeTermEst.innerHTML = "";
+                    }
                 }
 
                 overlayBox.setsize();
@@ -980,8 +1007,6 @@
                 document.querySelectorAll("#hTransactionAmount").forEach(function (el) {
                     el.value = amount;
                 });
-                //document.getElementById("hFee").value = f;
-                //document.getElementById("hTransactionAmount").value = amount;
             }
         }
 
