@@ -205,10 +205,16 @@
     <Content Include="Content\icons\check-white.svg" />
     <Content Include="Content\icons\close-white.svg" />
     <Content Include="Content\icons\close.svg" />
+    <Content Include="Content\icons\crypto\bch.svg" />
     <Content Include="Content\icons\crypto\bnana.svg" />
     <Content Include="Content\icons\crypto\btc.svg" />
+    <Content Include="Content\icons\crypto\dash.svg" />
     <Content Include="Content\icons\crypto\eth.svg" />
+    <Content Include="Content\icons\crypto\ltc.svg" />
+    <Content Include="Content\icons\crypto\usd.svg" />
     <Content Include="Content\icons\crypto\usdc.svg" />
+    <Content Include="Content\icons\crypto\usdt.svg" />
+    <Content Include="Content\icons\crypto\xrp.svg" />
     <Content Include="Content\icons\login.svg" />
     <Content Include="Content\icons\menu-dots.svg" />
     <Content Include="Content\icons\sort-down.svg" />
