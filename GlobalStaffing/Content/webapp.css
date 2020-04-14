@@ -990,6 +990,7 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .switch_tabs > a:hover, .switch_tabs > a.active, .OverlayBox .switch_tabs > a:hover, .OverlayBox .switch_tabs > a.active { border-color: #214ee2; font-weight: 600; color: #214ee2 !important; }
 body.notReady .switch_tabs > a { border-color: transparent !important; font-weight: 400 !important; color: #13171E !important; }
 .switch_tabs > a:hover { font-weight: 400; }
+.switch_tabs > a.active { letter-spacing: calc(-0.1px + 0.3px) ;}
 .switch_tabs > a.active:hover { font-weight: 600; }
 .switch_tabs_content { margin: 20px 0; }
 body.notReady .switch_tabs_content .form_regular > * { color:transparent !important; background:none !important; }

@@ -993,6 +993,13 @@
                     b1.innerHTML = "<strong>Total Amount: " + formatter.format(total) + "</strong>";
                 } else {
                     let feeTerm = document.querySelector(".feeTerm");
+                    if (feeTerm) {
+                        feeTerm.innerHTML = "";
+                    }
+                }
+
+                if (amount == 0 || amount == "") {
+                    let feeTerm = document.querySelector(".feeTerm");
                     let feeTermEst = document.querySelector(".feeTermEst");
                     if (feeTerm && feeTermEst) {
                         feeTerm.innerHTML = feeTerm.getAttribute("data-init");
