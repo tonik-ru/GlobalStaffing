@@ -88,7 +88,7 @@
                 </div>
                 <div class="switch_tabs">
                     <a class="switch_tab" data-id="cus" id="lnkCustomer" runat="server">Customer Information</a>
-                    <%If AllowUsers Then %><a class="switch_tab" id="A1" href="/Users">User Permissions</a><%End if%>
+                    <%If AllowUsers Then %><a class="switch_tab" id="A1" href="/Users">Users</a><%End if%>
                     <a class="switch_tab active" data-id="security">Security</a>
                     <a class="switch_tab" data-id="notify" id="lnkNotify" runat="server">Notifications</a>
                     <%If AllowTransfer Then %><a class="switch_tab" id="A2" href="/Billing">Billing</a><%End if%>
@@ -140,6 +140,19 @@
                             <h5 class="mb-4">Two Factor Authontication</h5>
                             <p>Once reset, you will be prompted to relogin.</p>
                             <input id="but2fa" type="button" value="Reset Code" onclick="reset2fa()" class="btn btn-primary btn-wide btn-glow fl cl" />
+                        </div>
+
+                        <div class="form_regular fl cb borderRadius shadow-normal">
+                            <h5 class="mb-4">Self-Distructing History</h5>
+                            <p>Specify how long you would like to keep history of your payment transactions</p>
+                            <asp:DropDownList ID="cboHistory" runat="server" CssClass="form-control" AutoPostBack="True">
+                                <asp:ListItem Value="0" Text="Keep All History" />
+                                <asp:ListItem Value="7" Text="1 Week" />
+                                <asp:ListItem Value="30" Text="1 Month" />
+                                <asp:ListItem Value="90" Text="3 Months" />
+                                <asp:ListItem Value="180" Text="6 Months" />
+                                <asp:ListItem Value="365" Text="1 Year" />
+                            </asp:DropDownList>
                         </div>
 
                         <div class="form_regular fl cb borderRadius shadow-normal">

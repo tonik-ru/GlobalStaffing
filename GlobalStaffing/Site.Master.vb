@@ -145,7 +145,7 @@ Public Class SiteMaster
                 menu.Visible = True
 
                 If SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser Then
-                    hamAdditional &= "<a href='/Users'>User Permissions</a><a href='/NewCustomer'>New Customer</a>"
+                    hamAdditional &= "<a href='/Users'>Users</a><a href='/NewCustomer'>New Customer</a>"
                 End If
                 If SessionBasket.CurrentVisitor?.User?.SuperUser Then
                     hamAdditional &= "<a href='/Exchanges'>Exchanges</a><a href='/Proxies'>Proxies</a>"

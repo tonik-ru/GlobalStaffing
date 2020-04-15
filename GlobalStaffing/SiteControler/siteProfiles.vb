@@ -666,7 +666,7 @@ Public Class siteProfiles
             CoinCode = "USDC"
         End If
 
-        If TypeID <> "-1" Then
+        If TypeID <> "-1" AndAlso Not Delete Then
             If String.IsNullOrEmpty(TypeID) Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Type is required"})
             If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Payee Name is required"})
             If String.IsNullOrEmpty(AddressID) Then errors.Add(New DataItem With {.ID = "cboAddress", .Value = "Recipient is required"})

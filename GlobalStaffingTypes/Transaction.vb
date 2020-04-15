@@ -39,9 +39,9 @@
         replenishAmountFiat = GlobalStaffing.Common.ConvertDecimal(R("replenishAmountFiat"))
         exchangeTicketID = GlobalStaffing.Common.ConvertInteger(R("exchangeTicketID"))
         agreementID = GlobalStaffing.Common.ConvertInteger(R("agreementID"))
-        If R.Table.Columns.Contains("networkID") Then
-            NetworkTransactionID = GlobalStaffing.Common.ConvertInteger(R("networkID"))
-        End If
+        'If R.Table.Columns.Contains("networkID") Then
+        'NetworkTransactionID = GlobalStaffing.Common.ConvertInteger(R("networkID"))
+        'End If
         WithdrawInvoiceID = GlobalStaffing.Common.ConvertString(R("withdrawInvoiceID"))
         exchangePauseReason = GlobalStaffing.Common.ConvertInteger(R("exchangePauseReason"))
         refundTxID = GlobalStaffing.Common.ConvertString(R("refundTxID"))

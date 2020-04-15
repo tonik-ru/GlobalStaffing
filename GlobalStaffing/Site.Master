@@ -263,7 +263,7 @@
                                 <a href="javascript:void(0)">Settings <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
                                     <%If AllowCustomerProfile Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Customer Information</a><%End if%>
-                                    <%If AllowUsers Then %><a class="dropdown-item" href="/Users">User Permissions</a><%End if%>
+                                    <%If AllowUsers Then %><a class="dropdown-item" href="/Users">Users</a><%End if%>
                                     <a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'security')">Security</a>
                                     <%If AllowNotifications Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'notify')">Notifications</a><%End if%>
                                     <%If AllowTransfer Then %><a class="dropdown-item" href="/Billing">Billing</a><%End if%>
@@ -370,7 +370,7 @@
                             <a href="javascript:void(0)" onclick="toggleActive(this, '-1', true)">Settings</a>
                             <div class="hm_mC animated animated-fast slideInDown">
                                 <%If AllowCustomerProfile Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Customer Information</a><%end if%>
-                                <%If AllowUsers Then %><a class="force_nosub" href="/Users">User Permissions</a><%End if%>
+                                <%If AllowUsers Then %><a class="force_nosub" href="/Users">Users</a><%End if%>
                                 <a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'security')">Security</a>
                                 <%If AllowNotifications Then %><a class="force_nosub" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'notify')">Notifications</a><%End if%>
                                 <%If AllowTransfer Then %><a class="force_nosub" href="/Billing">Billing</a><%End if%>

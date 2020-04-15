@@ -41,6 +41,7 @@ Public Class Customer
     Public Property Coins As List(Of KeyValuePair(Of String, DataItem))
     Public Property Accounts As List(Of Account)
     Public Property HasPublicInvoice As Boolean
+    Public Property HistoryDays As Integer
 
     Public Property FeeServiceWallet As String
     Public Property feeWallet As Decimal
@@ -114,6 +115,7 @@ Public Class Customer
             .HasPublicInvoice = Common.ConvertBoolean(R("publicInvoice"))
             .MasterUserID = Common.ConvertInteger(R("masterUserID"))
             .ReserveID = Common.ConvertInteger(R("reserveID"))
+            .HistoryDays = Common.ConvertInteger(R("HistoryDays"))
 
             If R.Table.Columns.Contains("PreferedCustomer") Then
                 .PreferedCustomer = Common.ConvertBoolean(R.Item("PreferedCustomer"))
