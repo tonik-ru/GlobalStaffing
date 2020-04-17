@@ -160,7 +160,9 @@ Public Class Visitor
                     .Fname = uR.Item("fname").ToString,
                     .Lname = uR.Item("lname").ToString,
                     .ResetPassRequired = Common.ConvertBoolean(uR.Item("passResetRequired")),
-                    .SuperUser = Common.ConvertBoolean(uR.Item("SuperUser"))
+                    .SuperUser = Common.ConvertBoolean(uR.Item("SuperUser")),
+                    .KYCApproved = Common.ConvertDate(uR("kycApprove")) > DateTime.MinValue,
+                    .KYCid = Common.ConvertInteger(uR("kycID"))
                 }
 
         End Select

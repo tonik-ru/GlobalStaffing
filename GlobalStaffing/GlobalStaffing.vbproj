@@ -19,12 +19,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -56,9 +53,16 @@
     <Reference Include="Google.Authenticator, Version=1.2.1.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\GoogleAuthenticator.1.2.1\lib\net45\Google.Authenticator.dll</HintPath>
     </Reference>
+    <Reference Include="MaxMind.Db, Version=2.0.0.0, Culture=neutral, PublicKeyToken=66afa4cc5ae853ac, processorArchitecture=MSIL">
+      <HintPath>..\packages\MaxMind.Db.2.6.1\lib\net45\MaxMind.Db.dll</HintPath>
+    </Reference>
+    <Reference Include="MaxMind.GeoIP2, Version=3.0.0.0, Culture=neutral, PublicKeyToken=66afa4cc5ae853ac, processorArchitecture=MSIL">
+      <HintPath>..\packages\MaxMind.GeoIP2.3.1.0\lib\net45\MaxMind.GeoIP2.dll</HintPath>
+    </Reference>
     <Reference Include="MaxMindParser">
       <HintPath>..\dependancy\MaxMindParser.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.CSharp" />
     <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.12.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
@@ -192,6 +196,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Accounts.aspx" />
+    <Content Include="accountVerification.aspx" />
     <Content Include="Billing.aspx" />
     <Content Include="Contact.aspx" />
     <Content Include="Content\animate.css" />
@@ -354,6 +359,13 @@
       <DependentUpon>Accounts.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
+    <Compile Include="accountVerification.aspx.designer.vb">
+      <DependentUpon>accountVerification.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="accountVerification.aspx.vb">
+      <DependentUpon>accountVerification.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
     <Compile Include="Billing.aspx.designer.vb">
       <DependentUpon>Billing.aspx</DependentUpon>
     </Compile>
@@ -372,6 +384,8 @@
     <Compile Include="Controller\CoinRates.vb" />
     <Compile Include="Controller\DataItem.vb" />
     <Compile Include="Controller\Invoice.vb" />
+    <Compile Include="Controller\KYC.vb" />
+    <Compile Include="Controller\KYCdoc.vb" />
     <Compile Include="Controller\NewTransfer.vb" />
     <Compile Include="Controller\PlaidTokenController.vb" />
     <Compile Include="Controller\ReservePoolMgr.vb" />

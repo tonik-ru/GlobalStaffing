@@ -25,12 +25,11 @@ Public Class siteRecipients
         Dim triggerHTML As New StringBuilder
 
         Try
+            venderHTML.Append("<option value=''>-none-</option>")
             If SessionBasket.QBvendors(Val(R("type").ToString))?.Count > 0 Then
-                venderHTML.Append("<option value=''>-none-</option>")
                 For Each item As DataItem In SessionBasket.QBvendors(Val(R("type").ToString))
                     venderHTML.Append("<option value='" & item.ID & "' " & If(R("accountingVendor").ToString = item.ID, " selected ", "") & ">" & item.Value & "</option>")
                 Next
-
             End If
             If SessionBasket.QBvendors(Val(R("type").ToString)) IsNot Nothing Then
                 venderHTML.Append("<option value='-1'>-- new record --</option>")
@@ -39,8 +38,8 @@ Public Class siteRecipients
             venderHTML.Append("<option value='" & R("accountingVendor").ToString & "'>ERROR RETRIEVING</option>")
         End Try
         Try
+            categoryHTML.Append("<option value=''>-none-</option>")
             If SessionBasket.QBcategories(Val(R("type").ToString))?.Count > 0 Then
-                categoryHTML.Append("<option value=''>-none-</option>")
                 For Each item As DataItem In SessionBasket.QBcategories(Val(R("type").ToString))
                     categoryHTML.Append("<option value='" & item.ID & "' " & If(R("accountingCategory").ToString = item.ID, " selected ", "") & ">" & item.Value & "</option>")
                 Next

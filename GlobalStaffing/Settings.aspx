@@ -87,6 +87,7 @@
                     <h2><%: Title %></h2>
                 </div>
                 <div class="switch_tabs">
+                    <a class="switch_tab" id="lnkKYC" runat="server" href="/Verify/Personal">Account Verification</a>
                     <a class="switch_tab" data-id="cus" id="lnkCustomer" runat="server">Customer Information</a>
                     <%If AllowUsers Then %><a class="switch_tab" id="A1" href="/Users">Users</a><%End if%>
                     <a class="switch_tab active" data-id="security">Security</a>

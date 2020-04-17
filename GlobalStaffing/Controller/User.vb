@@ -13,6 +13,8 @@ Public Class User
     Public Property Mobile As String
     Public Property TwoFactorKeyID As String
     Public Property ResetPassRequired As Boolean
+    Public Property KYCApproved As Boolean
+    Public Property KYCid As Integer
 
     Public Property SuperUser As Boolean
 

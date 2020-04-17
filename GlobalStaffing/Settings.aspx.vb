@@ -157,6 +157,10 @@ Public Class Settings
             Master.ShowError("First Name is required")
             Return False
         End If
+        If txtEmail.Text.Trim = "" Then
+            Master.ShowError("Email Address is required")
+            Return False
+        End If
 
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
@@ -166,7 +170,13 @@ Public Class Settings
         params.Add(New SqlParameter("@fname", txtFirst.Text))
         params.Add(New SqlParameter("@lname", txtLast.Text))
         params.Add(New SqlParameter("@emailAddress", txtUserEmail.Text))
+        If txtUserEmail.Text <> SessionBasket.CurrentVisitor.User.Email Then
+            params.Add(New SqlParameter("@emailAddressVerified", 0))
+        End If
         params.Add(New SqlParameter("@phoneMobile", txtUserMobile.Text))
+        If txtUserMobile.Text <> SessionBasket.CurrentVisitor.User.Mobile Then
+            params.Add(New SqlParameter("@phoneMobileVerified", 0))
+        End If
         DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
         SessionBasket.CurrentVisitor.User.Fname = txtFirst.Text

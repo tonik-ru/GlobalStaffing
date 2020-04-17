@@ -167,8 +167,8 @@ Public Class SessionBasket
 
                 Dim loc As String() = GetLocation(V.IPAddress)
                 V.LocationCountry = Context.Request.ServerVariables("HTTP_CF_IPCOUNTRY")
-                V.LocationRegion = loc(0)
-                V.LocationPostal = loc(1)
+                V.LocationRegion = loc(1)
+                V.LocationPostal = loc(2)
             End If
 
             Dim C2 As Web.HttpCookie = Context.Request.Cookies("authorizedDevice")
@@ -243,32 +243,50 @@ Public Class SessionBasket
         End Set
     End Property
 
+
+
+    Private Shared maxMindReader As MaxMind.GeoIP2.DatabaseReader = Nothing
     Public Shared Function GetLocation(ByVal IP As String) As String()
         If String.IsNullOrEmpty(IP) Then
-            Return New String() {"", ""}
+            Return New String() {"", "", "", "", ""}
         End If
 
-        Dim helper As LookupService = Web.HttpContext.Current.Application.Item("ipLookup")
-
-        If helper Is Nothing Then
-            helper = New LookupService("C:\GeoIP\GeoIPCity.dat", LookupService.GEOIP_MEMORY_CACHE)
-            Web.HttpContext.Current.Application.Item("ipLookup") = helper
+        If maxMindReader Is Nothing Then
+            maxMindReader = New MaxMind.GeoIP2.DatabaseReader("C:\GeoIP\GeoIP2-City.mmdb")
         End If
-        Dim Loc As Location = helper.getLocation(IP)
-        If Loc IsNot Nothing Then
-            Dim region As String = ""
-            Dim postal As String = ""
-            If Loc.region IsNot Nothing Then
-                region = Loc.region.ToLower()
-            End If
-            If String.IsNullOrEmpty(Loc.postalCode) = False Then
-                postal = Loc.postalCode.ToLower
-            End If
-            Return New String() {region, postal}
+
+        Dim response As New MaxMind.GeoIP2.Responses.CityResponse
+
+        If maxMindReader.TryCity(IP, response) = False Then
+            Return New String() {"", "", "", "", ""}
         Else
-            Return New String() {"", ""}
+            Dim country As String = ""
+            Dim state As String = ""
+            Dim postalCode As String = ""
+            Dim lat As String = ""
+            Dim lon As String = ""
+            Try
+                country = response.Country.IsoCode.ToUpper
+            Catch
+            End Try
+            Try
+                state = response.Subdivisions(0).IsoCode.ToLower
+            Catch
+            End Try
+            Try
+                postalCode = response.Postal.Code.ToLower
+            Catch
+            End Try
+            Try
+                If response.Location.HasCoordinates Then
+                    lat = response.Location.Latitude
+                    lon = response.Location.Longitude
+                End If
+            Catch
+            End Try
+
+            Return New String() {country, state, postalCode, lat, lon}
         End If
-        Return New String() {"", ""}
     End Function
 
     Public Shared Property Addresses() As DataTable
@@ -2535,6 +2553,120 @@ Public Class SessionBasket
                 params.Add(New SqlParameter("@systemState", value))
                 Dim DT = DB.ExecuteDT(CN, "spSaveConfig", params.ToArray)
             End Using
+        End Set
+    End Property
+
+    Public Shared ReadOnly Property Countries() As DataSet
+        Get
+            Dim key As String = "Countries"
+
+            Dim output As DataSet
+
+            output = CType(Web.HttpContext.Current.Items(key), DataSet)
+            If output IsNot Nothing Then
+                Return output
+            End If
+
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            output = CType(cache.Retrieve(key, False), DataSet)
+
+            If output Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim params As New List(Of SqlParameter)
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            Dim DS = DB.ExecuteDS(CN, "spGetCountry", params.ToArray)
+                            DS.Relations.Add(New DataRelation("States", DS.Tables(0).Columns("countryCode"), DS.Tables(1).Columns("country")))
+                            output = DS
+                        End Using
+
+                        cache.Insert(key, output, New CreatePolicy(1400, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    output = CType(PollForCachedObj(key), DataSet)
+                Catch ex As Exception
+                    Throw New Exception("Error getting Countries", ex)
+                End Try
+            End If
+
+            Web.HttpContext.Current.Items(key) = output
+            Return output
+        End Get
+    End Property
+
+    Public Shared Property KYC(ID As Long, LoadImage As Boolean) As KYC
+        Get
+            Dim key As String = "kyc" & ID
+
+            Dim output As KYC = Nothing
+
+            output = CType(Web.HttpContext.Current.Items(key), KYC)
+            If output IsNot Nothing AndAlso (LoadImage = False OrElse output.IsDocumentsLoaded) Then
+                Return output
+            End If
+
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            output = CType(cache.Retrieve(key, False), KYC)
+
+            If output Is Nothing OrElse (LoadImage AndAlso Not output.IsDocumentsLoaded) Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        If ID < 0 Then
+                            output = New KYC()
+                            cache.Insert(key, output, New CreatePolicy(60, True), True, False)
+                        Else
+                            Dim params As New List(Of SqlParameter)
+                            params.Add(New SqlParameter("@id", ID))
+                            If LoadImage Then params.Add(New SqlParameter("@@loadImages", 1))
+                            Dim CN As SqlConnection = SessionBasket.CN
+                            Using CN
+                                Dim DS = DB.ExecuteDS(CN, "spGetKYC", params.ToArray)
+                                DS.Relations.Add(New DataRelation("Docs", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("kycID")))
+                                If DS.Tables(0).Rows.Count = 0 Then
+                                    output = New KYC
+                                    cache.Insert(key, output, New CreatePolicy(10, True), True, False)
+                                Else
+                                    output = New KYC(DS.Tables(0).Rows(0))
+                                    cache.Insert(key, output, New CreatePolicy(60, True), True, False)
+                                End If
+                            End Using
+                        End If
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    output = CType(PollForCachedObj(key), KYC)
+                Catch ex As Exception
+                    Throw New Exception("Error getting KYC", ex)
+                End Try
+            End If
+
+            Web.HttpContext.Current.Items(key) = output
+            Return output
+
+        End Get
+        Set(value As KYC)
+            Dim key As String = "kyc" & ID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+
+            If value Is Nothing Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(60, True), True, False)
+            End If
         End Set
     End Property
 

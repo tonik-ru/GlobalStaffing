@@ -35,6 +35,8 @@ Public Class Customer
     Public Property MasterUserID As Integer
     Public Property ReserveID As Integer
     Public Property TimeStamp As Int64
+    Public Property KYCApproved As Boolean
+    Public Property KYCid As Integer
 
     Public Property Permission As UserPermission
     Public Property PreferedCustomer As Boolean
@@ -116,6 +118,8 @@ Public Class Customer
             .MasterUserID = Common.ConvertInteger(R("masterUserID"))
             .ReserveID = Common.ConvertInteger(R("reserveID"))
             .HistoryDays = Common.ConvertInteger(R("HistoryDays"))
+            .KYCApproved = Common.ConvertDate(R("kycApprove")) > DateTime.MinValue
+            .kycID = Common.ConvertInteger(R("kycID"))
 
             If R.Table.Columns.Contains("PreferedCustomer") Then
                 .PreferedCustomer = Common.ConvertBoolean(R.Item("PreferedCustomer"))

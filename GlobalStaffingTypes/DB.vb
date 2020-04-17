@@ -10,6 +10,8 @@ Public Class DB
             Select Case X.DbType
                 Case DbType.Date, DbType.DateTime, DbType.DateTime2, DbType.Guid, DbType.String, DbType.StringFixedLength
                     Return X.ParameterName & "= '" & Common.ConvertString(X.Value) & "'"
+                Case DbType.Binary
+                    Return X.ParameterName & "= <binary>"
                 Case Else
                     Return X.ParameterName & "= " & Val(X.Value).ToString
             End Select

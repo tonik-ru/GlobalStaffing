@@ -1,0 +1,107 @@
+﻿Imports System.Data.SqlClient
+
+<Serializable>
+Public Class KYC
+    Public Property ID As Long
+    Public Property CreateDate As DateTime
+    Public Property RejectDate As DateTime
+    Public Property ApproveDate As DateTime
+    Public Property RejectMessage As String
+    Public Property Dob As DateTime
+    Public Property SSN As String
+    Public Property SsnID As String
+    Public Property CountryCode As String
+    Public Property Address1 As String
+    Public Property Address2 As String
+    Public Property City As String
+    Public Property State As String
+    Public Property PostalCode As String
+    Public Property BankRoutingNum As String
+    Public Property BankAccountNum As String
+    Public Property BankAccounType As Integer
+    Public Property BankNotes As String
+    Public Property ElectronicSignature1 As String
+    Public Property ElectronicSignature2 As String
+    Public Property LegalName As String
+    Public Property CompanyType As Integer
+    Public Property TaxID As String
+    Public Property Website As String
+    Public Property BusinessDate As DateTime
+    Public Property PublicBusiness As Integer
+    Public Property BeneficialOwners As New List(Of String)
+    Public Property Documents As New List(Of KYCdoc)
+    Public Property IsDocumentsLoaded As Boolean
+
+    Public Sub New()
+    End Sub
+
+    Public Sub New(R As DataRow)
+        Me.CreateDate = Common.ConvertDate(R("createDate"))
+        Me.RejectDate = Common.ConvertDate(R("rejectDate"))
+        Me.ApproveDate = Common.ConvertDate(R("ApproveDate"))
+        Me.RejectMessage = Common.ConvertString(R("RejectMessage"))
+        Me.Dob = Common.ConvertDate(R("Dob"))
+        Me.SSN = Common.ConvertString(R("ssn"))
+        Me.SsnID = Common.ConvertString(R("SsnID"))
+        Me.CountryCode = Common.ConvertString(R("CountryCode"))
+        Me.Address1 = Common.ConvertString(R("Address1"))
+        Me.Address2 = Common.ConvertString(R("Address2"))
+        Me.City = Common.ConvertString(R("city"))
+        Me.State = Common.ConvertString(R("State"))
+        Me.PostalCode = Common.ConvertString(R("PostalCode"))
+        Me.BankRoutingNum = Common.ConvertString(R("BankRoutingNum"))
+        Me.BankAccountNum = Common.ConvertString(R("BankAccountNum"))
+        Me.BankAccounType = Common.ConvertInteger(R("BankAccounType"))
+        Me.BankNotes = Common.ConvertString(R("BankNotes"))
+        Me.ElectronicSignature1 = Common.ConvertString(R("ElectronicSignature1"))
+        Me.ElectronicSignature2 = Common.ConvertString(R("ElectronicSignature2"))
+        Me.LegalName = Common.ConvertString(R("LegalName"))
+        Me.CompanyType = Common.ConvertInteger(R("CompanyType"))
+        Me.TaxID = Common.ConvertString(R("TaxID"))
+        Me.Website = Common.ConvertString(R("Website"))
+        Me.BusinessDate = Common.ConvertDate(R("BusinessDate"))
+        Me.PublicBusiness = Common.ConvertInteger(R("PublicBusiness"))
+        BeneficialOwners = Split(Common.ConvertString(R("beneficialOwners")), ",").ToList
+        Documents = R.GetChildRows("Docs").Select(Function(x) New KYCdoc(x)).ToList
+        IsDocumentsLoaded = Documents.Count > 0 AndAlso Documents(0).img IsNot Nothing
+    End Sub
+
+    Public Sub Save(CN As SqlConnection, CustomerID As Integer)
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", ID))
+        params.Add(New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID))
+        If CustomerID > 0 Then params.Add(New SqlParameter("@customerID", CustomerID))
+        If RejectDate > DateTime.MinValue Then params.Add(New SqlParameter("@rejectDate", ID))
+        If ApproveDate > DateTime.MinValue Then params.Add(New SqlParameter("@approveDate", ID))
+        params.Add(New SqlParameter("@rejectMessage", RejectMessage))
+        params.Add(New SqlParameter("@ssn", SSN))
+        params.Add(New SqlParameter("@ssnID", SsnID))
+        params.Add(New SqlParameter("@countryCode", CountryCode))
+        params.Add(New SqlParameter("@address1", Address1))
+        params.Add(New SqlParameter("@address2", Address2))
+        params.Add(New SqlParameter("@city", City))
+        params.Add(New SqlParameter("@state", State))
+        params.Add(New SqlParameter("@postalCode", PostalCode))
+        params.Add(New SqlParameter("@bankRoutingNum", BankRoutingNum))
+        params.Add(New SqlParameter("@bankAccountNum", BankAccountNum))
+        params.Add(New SqlParameter("@bankAccounType", BankAccounType))
+        params.Add(New SqlParameter("@bankNotes", BankNotes))
+        params.Add(New SqlParameter("@electronicSignature1", ElectronicSignature1))
+        params.Add(New SqlParameter("@electronicSignature2", ElectronicSignature2))
+        params.Add(New SqlParameter("@legalName", LegalName))
+        params.Add(New SqlParameter("@companyType", CompanyType))
+        params.Add(New SqlParameter("@taxID", TaxID))
+        params.Add(New SqlParameter("@website", Website))
+        If BusinessDate > DateTime.MinValue Then params.Add(New SqlParameter("@businessDate", BusinessDate))
+        params.Add(New SqlParameter("@publicBusiness", PublicBusiness))
+        params.Add(New SqlParameter("@beneficialOwners", Join(BeneficialOwners.ToArray, ",")))
+
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveKYC", params.ToArray)
+        ID = DT.Rows(0).Item("id")
+
+        For Each Doc As KYCdoc In Documents
+            Doc.Save(CN, ID, False)
+        Next
+    End Sub
+
+End Class

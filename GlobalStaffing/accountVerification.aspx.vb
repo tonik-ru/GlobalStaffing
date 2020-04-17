@@ -1,0 +1,295 @@
+﻿Imports System.Data.SqlClient
+Imports VaultClient
+
+Public Class accountVerification
+    Inherits PageBase
+
+    Protected screenMode As eScreenMode
+    Dim kyc As KYC = Nothing
+
+    Protected Enum eScreenMode As Integer
+        None = 0
+        personal = 1
+        business = 2
+    End Enum
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+        Try
+            Try
+                screenMode = [Enum].Parse(GetType(eScreenMode), Page.RouteData.Values("type").ToString.ToLower)
+            Catch
+                Master.ShowError("Invalid request")
+                Exit Sub
+                screenMode = eScreenMode.None
+            End Try
+
+            If Not Page.IsPostBack Then
+                Dim DS As DataSet = SessionBasket.Countries
+                cboCountry.Items.Add(New ListItem("Choose One", ""))
+                cboCountryBank.Items.Add(New ListItem("Choose One", ""))
+                For Each R As DataRow In DS.Tables(0).Rows
+                    cboCountry.Items.Add(New ListItem(R("CountryName"), R("countryCode")))
+                    cboCountryBank.Items.Add(New ListItem(R("CountryName"), R("countryCode")))
+                Next
+
+                cboDoc.Items.Add(New ListItem("Choose One", ""))
+                Select Case screenMode
+                    Case eScreenMode.personal
+                        cboDoc.Items.Add(New ListItem("Passport (face photo page)", "1"))
+                        cboDoc.Items.Add(New ListItem("Driver's License  (front and back)", "2"))
+                        cboDoc.Items.Add(New ListItem("Identity Card (front and back)", "3"))
+                    Case eScreenMode.business
+                        cboDoc.Items.Add(New ListItem("Company Identification", "4"))
+                        cboDoc.Items.Add(New ListItem("Identification of Beneficial Owners", "5"))
+                End Select
+            End If
+
+            Dim U As User = SessionBasket.CurrentVisitor.User
+            Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+
+            Select Case screenMode
+                Case eScreenMode.personal
+                    lblTitle1.InnerText = "Personal Information"
+                    lblTitle2.InnerText = ""
+                    lblTitle3.InnerText = ""
+                    lblTitle4.InnerText = ""
+                    divBusiness.Visible = False
+
+                    If U.KYCid <> 0 Then
+                        kyc = SessionBasket.KYC(U.KYCid, False)
+                    Else
+                        Dim Id As Long = CLng(U.ID.ToString & C.ID.ToString) * -1
+                        kyc = SessionBasket.KYC(Id, False)
+                        U.KYCid = Id
+                        kyc.ID = Id
+                        SessionBasket.CurrentVisitor.IsDirty = True
+                        SessionBasket.Visitor = SessionBasket.CurrentVisitor
+                    End If
+                Case eScreenMode.business
+                    lblTitle1.InnerText = "Business Information"
+                    lblTitle2.InnerText = "Business Details"
+                    lblTitle3.InnerText = "Beneficial Owners"
+                    lblTitle4.InnerText = "Business Address"
+                    txtFirst.ReadOnly = True
+                    txtLast.ReadOnly = True
+                    txtDOB.ReadOnly = True
+                    txtSSN.ReadOnly = True
+                    txtPhone.ReadOnly = True
+                    txtEmail.ReadOnly = True
+
+                    If C.KYCid <> 0 Then
+                        kyc = SessionBasket.KYC(C.KYCid, False)
+                    Else
+                        Dim Id As Long = CLng(C.ID.ToString & U.ID.ToString) * -1
+                        kyc = SessionBasket.KYC(Id, False)
+                        C.KYCid = Id
+                        kyc.ID = Id
+                        SessionBasket.CurrentVisitor.IsDirty = True
+                        SessionBasket.Visitor = SessionBasket.CurrentVisitor
+                    End If
+            End Select
+
+            If Page.IsPostBack Then
+                If Request("__EVENTTARGET") = "removeDoc" Then
+                    kyc.Documents.Remove(kyc.Documents.FirstOrDefault(Function(x) x.ID = Request("__EVENTARGUMENT")))
+                End If
+            Else
+                txtFirst.Text = U.Fname
+                txtLast.Text = U.Lname
+                txtPhone.Text = U.Mobile
+                txtEmail.Text = U.Email
+
+                If kyc.Dob > DateTime.MinValue Then txtDOB.Text = kyc.Dob.ToShortDateString
+                If kyc.SsnID <> "" Then
+                    txtSSN.Text = "**** " & kyc.SSN
+                    txtSSN.ReadOnly = True
+                End If
+                txtLegalName.Text = kyc.LegalName
+                cboCompanyType.SelectedValue = kyc.CompanyType
+                txtTaxID.Text = kyc.TaxID
+                txtWebsite.Text = kyc.Website
+                If kyc.BusinessDate > DateTime.MinValue Then txtBusinessDate.Text = kyc.BusinessDate.ToShortDateString
+                cboPublicBusiness.SelectedValue = kyc.PublicBusiness
+                txtOwner.Text = Join(kyc.BeneficialOwners.ToArray, ",")
+                cboCountry.SelectedValue = kyc.CountryCode
+                txtAddress1.Text = kyc.Address1
+                txtAddress2.Text = kyc.Address2
+                txtCity.Text = kyc.City
+                cboState.SelectedValue = kyc.State
+                txtPostalCode.Text = kyc.PostalCode
+
+                txtRouting.Text = kyc.BankRoutingNum
+                txtAccount.Text = kyc.BankAccountNum
+                txtNotes.Text = kyc.BankNotes
+                txtFullName.Text = kyc.ElectronicSignature1
+                txtJobTitle.Text = kyc.ElectronicSignature2
+            End If
+
+            RenderDocuments()
+
+        Catch ex As Exception
+            Master.ShowSystemError(ex)
+        End Try
+    End Sub
+
+    Private Sub RenderDocuments()
+        If kyc.Documents.Count > 0 Then
+            phDoc.Controls.Clear()
+
+            Dim html As New StringBuilder
+            html.Append("<ul>")
+            For Each Doc As KYCdoc In kyc.Documents
+                html.Append("<li>
+                        " & If(Doc.ID < 0, "<a href='javascript:void(removeDocument(" & Doc.ID & "))'>Remove</a>", "") & "
+                        <span>" & Doc.typeID.ToString & "</span>
+                    </li>")
+            Next
+            html.Append("</ul>")
+
+            phDoc.Controls.Add(New LiteralControl(html.ToString))
+        End If
+    End Sub
+
+    Private Sub butSave_Click(sender As Object, e As EventArgs) Handles butSave.Click
+        Try
+            Select Case screenMode
+                Case eScreenMode.personal
+                    If txtFirst.Text.Trim = "" Then
+                        Master.ShowError("First Name is required")
+                        Exit Sub
+                    End If
+                    If txtEmail.Text.Trim = "" Then
+                        Master.ShowError("Email Address is required")
+                        Exit Sub
+                    End If
+
+                    Dim params As New List(Of SqlParameter)
+                    params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+                    params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                    params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
+                    params.Add(New SqlParameter("@username", SessionBasket.CurrentVisitor.User.Username))
+                    params.Add(New SqlParameter("@fname", txtFirst.Text))
+                    params.Add(New SqlParameter("@lname", txtLast.Text))
+                    params.Add(New SqlParameter("@emailAddress", txtEmail.Text))
+                    If txtEmail.Text <> SessionBasket.CurrentVisitor.User.Email Then
+                        params.Add(New SqlParameter("@emailAddressVerified", 0))
+                    End If
+                    params.Add(New SqlParameter("@phoneMobile", txtPhone.Text))
+                    If txtPhone.Text <> SessionBasket.CurrentVisitor.User.Mobile Then
+                        params.Add(New SqlParameter("@phoneMobileVerified", 0))
+                    End If
+                    DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+                    SessionBasket.CurrentVisitor.User.Fname = txtFirst.Text
+                    SessionBasket.CurrentVisitor.User.Lname = txtLast.Text
+                    SessionBasket.CurrentVisitor.User.Email = txtEmail.Text
+                    SessionBasket.CurrentVisitor.User.Mobile = txtPhone.Text
+                    SessionBasket.CurrentVisitor.IsDirty = True
+                    SessionBasket.Visitor = SessionBasket.Visitor
+            End Select
+
+            DateTime.TryParse(txtDOB.Text, kyc.Dob)
+            If txtSSN.Text <> "" AndAlso kyc.SsnID = "" AndAlso txtSSN.Text.Length > 8 Then
+                Dim vault As New DataManager(Nothing) With {
+              .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+              .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+              .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                Dim temp As IStorageKey = vault.AddString(txtSSN.Text)
+                kyc.SsnID = temp.EncodedKey
+                kyc.SSN = "**** " & Right(txtSSN.Text, 4)
+                txtSSN.ReadOnly = True
+            End If
+
+            kyc.LegalName = txtLegalName.Text
+            kyc.CompanyType = cboCompanyType.SelectedValue
+            kyc.TaxID = txtTaxID.Text
+            kyc.Website = txtWebsite.Text
+            DateTime.TryParse(txtBusinessDate.Text, kyc.BusinessDate)
+            kyc.PublicBusiness = cboPublicBusiness.SelectedValue
+            kyc.BeneficialOwners = Split(txtOwner.Text, ",").ToList
+            kyc.CountryCode = cboCountry.SelectedValue
+            kyc.Address1 = txtAddress1.Text
+            kyc.Address2 = txtAddress2.Text
+            kyc.City = txtCity.Text
+            kyc.State = cboState.SelectedValue
+            kyc.PostalCode = txtPostalCode.Text
+
+            kyc.BankRoutingNum = txtRouting.Text
+            kyc.BankAccountNum = txtAccount.Text
+            kyc.BankNotes = txtNotes.Text
+            kyc.ElectronicSignature1 = txtFullName.Text
+            kyc.ElectronicSignature2 = txtJobTitle.Text
+
+            Dim oldID As Integer = kyc.ID
+
+            kyc.Save(CN, If(screenMode = eScreenMode.business, SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0))
+
+            If oldID < 0 Then
+                SessionBasket.KYC(oldID, False) = Nothing
+                SessionBasket.CurrentVisitor.User.KYCid = ID
+                SessionBasket.CurrentVisitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.CurrentVisitor
+            End If
+            SessionBasket.KYC(kyc.ID, False) = kyc
+
+            RenderDocuments()
+
+        Catch ex As Exception
+            Master.ShowSystemError(ex)
+        End Try
+    End Sub
+
+    Private Sub butDoc_Click(sender As Object, e As EventArgs) Handles butDoc.Click
+        Try
+            If iFile.PostedFile IsNot Nothing Then
+                If iFile.PostedFile.ContentLength > 5 * (1024 * 1024) Then
+                    Master.ShowError("File cannot exceed 5mb")
+                    Exit Sub
+                End If
+                If cboDoc.SelectedValue = "" Then
+                    Master.ShowError("Document Type is required")
+                    Exit Sub
+                End If
+                Select Case IO.Path.GetExtension(iFile.PostedFile.FileName).ToLower
+                    Case ".jpeg", ".jpg", ".jpe", ".bmp", ".gif", ".png", ".tif", ".tiff", ".webp"
+                        'good
+                    Case Else
+                        Master.ShowError("Invalid file. Please upload image")
+                        Exit Sub
+                End Select
+
+                Dim m_Bytes As Byte()
+                Using helper As New IO.MemoryStream
+                    iFile.PostedFile.InputStream.CopyTo(helper)
+                    m_Bytes = helper.ToArray
+                End Using
+
+                Dim doc As New KYCdoc With {.ID = (kyc.Documents.Count + 1) * -1,
+                                        .typeID = cboDoc.SelectedValue,
+                                        .img = m_Bytes}
+
+                kyc.Documents.Add(doc)
+                SessionBasket.KYC(kyc.ID, False) = kyc
+
+                RenderDocuments()
+            End If
+        Catch ex As Exception
+            Master.ShowSystemError(ex)
+        End Try
+    End Sub
+
+    Private Sub cboCountry_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboCountry.SelectedIndexChanged
+        Try
+            Dim DS As DataSet = SessionBasket.Countries
+            Dim cR As DataRow = DS.Tables(0).Select("countryCode='" & cboCountry.SelectedValue & "'")(0)
+
+            cboState.Items.Clear()
+            cboState.Items.Add(New ListItem("Choose One", ""))
+            For Each R As DataRow In cR.GetChildRows("States")
+                cboState.Items.Add(New ListItem(R("State"), R("Abbr")))
+            Next
+        Catch ex As Exception
+            Master.ShowSystemError(ex)
+        End Try
+    End Sub
+End Class
