@@ -288,6 +288,7 @@ Public Class Settings
         If C.TempWalletPrivateKeyID <> "" Then
             txtTempWalletPrivateKey.Attributes("placeholder") = "<hidden>"
         End If
+        txtTempWalletAgreementHook.Text = C.TempWalletAgreementHook
         txtRefundWallet.Text = C.RefundWallet
         txtRefundWalletPrivateKey.Text = ""
         If C.RefundWalletPrivateKeyID <> "" Then
@@ -423,6 +424,7 @@ Public Class Settings
             params.Add(New SqlParameter("@refundWalletPrivateKeyID", refundKeyID))
             C.RefundWalletPrivateKeyID = refundKeyID
         End If
+        params.Add(New SqlParameter("@tempWalletAgreementHook", txtTempWalletAgreementHook.Text.Trim))
         params.Add(New SqlParameter("@serviceWallet", txtServiceWallet.Text.Trim))  'TODO: validate wallet type
         params.Add(New SqlParameter("@feeServiceWallet", txtFeeServiceWallet.Text.Trim))
         params.Add(New SqlParameter("@serviceFee", Val(txtServiceFee.Text)))
@@ -463,6 +465,7 @@ Public Class Settings
 
         C.EntryWallet.Address = txtWallet.Text
         C.TempWallet = txtTempWallet.Text
+        C.TempWalletAgreementHook = txtTempWalletAgreementHook.Text
         C.RefundWallet = txtRefundWallet.Text
         C.ServiceWallet = txtServiceWallet.Text
         C.ServiceFee = Val(txtServiceFee.Text)

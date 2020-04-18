@@ -23,6 +23,7 @@ Public Class Customer
     Public Property BillToHTML As String
     Public Property TempWallet As String
     Public Property TempWalletPrivateKeyID As String
+    Public Property TempWalletAgreementHook As String
     Public Property RefundWallet As String
     Public Property RefundWalletPrivateKeyID As String
     Public Property ExchangeApiKey As String
@@ -72,6 +73,7 @@ Public Class Customer
             .ActiveStatus = Val(R.Item("ActiveStatus"))
             .TempWallet = R.Item("tempWallet").ToString
             .TempWalletPrivateKeyID = R.Item("tempWalletPrivateKeyID").ToString
+            .TempWalletAgreementHook = R.Item("tempWalletAgreementHook").ToString
             .RefundWallet = R.Item("refundWallet").ToString
             .RefundWalletPrivateKeyID = R.Item("refundWalletPrivateKeyID").ToString
             .ServiceWallet = R.Item("serviceWallet").ToString

@@ -7,16 +7,14 @@
                     <h2><%: Title %></h2>
                 </div>
                 <div class="switch_tabs">
-                    <a class="switch_tab" data-id="personal"  id="lnkKYCp" runat="server" href="/Verify/Personal">Personal Verification</a>
-                    <a class="switch_tab" data-id="personal"  id="lnkKYCb" runat="server" href="/Verify/Business">Business Verification</a>
+                    <a class="switch_tab <%=IIf(screenMode = eScreenMode.personal, "active", "") %>" data-id="personal"  id="lnkKYCp" href="/Verify/Personal">Personal Verification</a>
+                    <a class="switch_tab <%=IIf(screenMode = eScreenMode.business, "active", "") %>" data-id="personal"  id="lnkKYCb" href="/Verify/Business">Business Verification</a>
                 </div>
             </div>
         </div>
 
         <div class="container page_main clearfix">
-            <div class="switch_tabs_component">
-                <div class="switch_tabs_content">
-                    <div id="personal" class="switch_tab_box">
+
                         <asp:UpdatePanel ID="updUsers" runat="server">
                         <ContentTemplate>
 
@@ -204,9 +202,6 @@
                         </Triggers>
                         </asp:UpdatePanel>
 
-                    </div>
-                </div>
-            </div>
         </div>
 
     <script>

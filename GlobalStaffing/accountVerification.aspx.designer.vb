@@ -14,24 +14,6 @@ Option Explicit On
 Partial Public Class accountVerification
     
     '''<summary>
-    '''lnkKYCp control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lnkKYCp As Global.System.Web.UI.HtmlControls.HtmlAnchor
-    
-    '''<summary>
-    '''lnkKYCb control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lnkKYCb As Global.System.Web.UI.HtmlControls.HtmlAnchor
-    
-    '''<summary>
     '''updUsers control.
     '''</summary>
     '''<remarks>

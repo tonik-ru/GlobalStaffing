@@ -472,16 +472,16 @@ Public Class siteTransfer
                 toCoinCode = info.Asset
             End If
         Else
-            If profileRow("destinationWallet").ToString = "" AndAlso ReqParams("txtToAddress") = "" Then
+            If profileRow("destinationWallet").ToString.Replace("123", "") = "" AndAlso ReqParams("txtToAddress") = "" Then
                 If Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw Then
                     'wallet not needed
                 Else
                     errors.Add(New DataItem With {.ID = "txtToAddress", .Value = "Destination Wallet is required"})
                 End If
-            ElseIf Profile.toAddress <> "" Then
+            ElseIf Profile.toAddress.Replace("123", "") <> "" Then
                 toAddress = Profile.toAddress
             Else
-                toAddress = ReqParams("txtToAddress")
+                toAddress = ReqParams("txtToAddress").Replace("123", "")
                 If toAddress <> "123" AndAlso Profile.Type <> eDestinationProfileType.BitPay AndAlso Common.isValidCoinAddress(toCoinCode, toAddress) = False Then
                     errors.Add(New DataItem With {.ID = FindKey("txtToAddress"), .Value = "Destination Wallet is not valid"})
                 End If
@@ -991,7 +991,7 @@ Public Class siteTransfer
 
             <div class='gc-popenter'>
                 " & If(Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw, "",
-                 If(Profile.toAddress = "", "<input type='text' id='txtToAddress' name='txtToAddress' placeholder='Destination Address' class='form-control fancy req' style='max-width:270px; width:100%; margin-bottom:15px; font-weight:400;'/>", "")) & "
+                 If(Profile.toAddress.Replace("123", "") = "", "<input type='text' id='txtToAddress' name='txtToAddress' placeholder='Destination Address' class='form-control fancy req' style='max-width:270px; width:100%; margin-bottom:15px; font-weight:400;'/>", "")) & "
                 <div class='mod_input_w_dd fancy'>
                     " & dd & "
                     <input type ='number' name='txtAmount' id='txtAmount' class='form-control req' placeholder='Enter amount' onkeyup='estimateTotal(this)'>

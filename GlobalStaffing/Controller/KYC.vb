@@ -36,6 +36,7 @@ Public Class KYC
     End Sub
 
     Public Sub New(R As DataRow)
+        Me.ID = R("id")
         Me.CreateDate = Common.ConvertDate(R("createDate"))
         Me.RejectDate = Common.ConvertDate(R("rejectDate"))
         Me.ApproveDate = Common.ConvertDate(R("ApproveDate"))

@@ -43,7 +43,9 @@ Public Class TempWalletHandler
                     Dim counter As Integer = DT.Rows(0).Item("counterID")
                     Dim agreementID As Integer = DT.Rows(0).Item("id")
 
-                    Dim url As String = "https://hooks.zapier.com/hooks/catch/12661/ood2vws/?name=" & SignerName & "&email=" & SignerEmail & "&number=" & counter & "&usd=" & usd & "&usdc=" & CoinAmount & "&dt1=" & dtUA & "&dt2=" & dtUS
+                    'Dim url As String = "https://hooks.zapier.com/hooks/catch/12661/ood2vws/?name=" & SignerName & "&email=" & SignerEmail & "&number=" & counter & "&usd=" & usd & "&usdc=" & CoinAmount & "&dt1=" & dtUA & "&dt2=" & dtUS
+                    Dim url As String = TempWalletAgreementHook & "?name=" & SignerName & "&email=" & SignerEmail & "&number=" & counter & "&usd=" & usd & "&usdc=" & CoinAmount & "&dt1=" & dtUA & "&dt2=" & dtUS
+
                     Dim resp = Await wc.DownloadStringTaskAsync(url).ConfigureAwait(False)
                     Dim ser As New JavaScriptSerializer()
                     Dim o As Object = ser.DeserializeObject(resp)

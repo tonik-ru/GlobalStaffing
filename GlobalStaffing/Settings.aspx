@@ -244,7 +244,7 @@
                             <div class="form_regular fl cl w48 mw100 mcb borderRadius shadow-normal">
                                 <h4 class="mb-5">Customer Settings</h4>
                                 <div class="form-group">
-                                    <label for="txtTempWallet">Status:</label>
+                                    <label for="cboStatus">Status:</label>
                                     <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control" AutoPostBack="True">
                                         <asp:ListItem Value="1" Text="Active"></asp:ListItem>
                                         <asp:ListItem Value="2" Text="Locked"></asp:ListItem>
@@ -258,6 +258,10 @@
                                 <div class="form-group">
                                     <label for="txtTempWalletPrivateKey">Temporary Wallet Private Key:</label>
                                     <asp:TextBox ID="txtTempWalletPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
+                                </div>
+                                <div class="form-group">
+                                    <label for="txtTempWalletAgreementHook">Temporary Wallet Agreement Webhook:</label>
+                                    <asp:TextBox ID="txtTempWalletAgreementHook" runat="server" CssClass="form-control"></asp:TextBox>
                                 </div>
                                 <br /><br />
                                 <div class="form-group">

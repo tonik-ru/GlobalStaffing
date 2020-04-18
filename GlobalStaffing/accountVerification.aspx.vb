@@ -111,6 +111,9 @@ Public Class accountVerification
                 cboPublicBusiness.SelectedValue = kyc.PublicBusiness
                 txtOwner.Text = Join(kyc.BeneficialOwners.ToArray, ",")
                 cboCountry.SelectedValue = kyc.CountryCode
+                If kyc.CountryCode <> "" Then
+                    cboCountry_SelectedIndexChanged(cboCountry, EventArgs.Empty)
+                End If
                 txtAddress1.Text = kyc.Address1
                 txtAddress2.Text = kyc.Address2
                 txtCity.Text = kyc.City
