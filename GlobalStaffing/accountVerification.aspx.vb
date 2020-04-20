@@ -55,10 +55,10 @@ Public Class accountVerification
                     divBusiness.Visible = False
 
                     If U.KYCid <> 0 Then
-                        kyc = SessionBasket.KYC(U.KYCid, False)
+                        kyc = SessionBasket.KYC(U.KYCid)
                     Else
                         Dim Id As Long = CLng(U.ID.ToString & C.ID.ToString) * -1
-                        kyc = SessionBasket.KYC(Id, False)
+                        kyc = SessionBasket.KYC(Id)
                         U.KYCid = Id
                         kyc.ID = Id
                         SessionBasket.CurrentVisitor.IsDirty = True
@@ -77,10 +77,10 @@ Public Class accountVerification
                     txtEmail.ReadOnly = True
 
                     If C.KYCid <> 0 Then
-                        kyc = SessionBasket.KYC(C.KYCid, False)
+                        kyc = SessionBasket.KYC(C.KYCid)
                     Else
                         Dim Id As Long = CLng(C.ID.ToString & U.ID.ToString) * -1
-                        kyc = SessionBasket.KYC(Id, False)
+                        kyc = SessionBasket.KYC(Id)
                         C.KYCid = Id
                         kyc.ID = Id
                         SessionBasket.CurrentVisitor.IsDirty = True
@@ -228,12 +228,12 @@ Public Class accountVerification
             kyc.Save(CN, If(screenMode = eScreenMode.business, SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0))
 
             If oldID < 0 Then
-                SessionBasket.KYC(oldID, False) = Nothing
+                SessionBasket.KYC(oldID) = Nothing
                 SessionBasket.CurrentVisitor.User.KYCid = ID
                 SessionBasket.CurrentVisitor.IsDirty = True
                 SessionBasket.Visitor = SessionBasket.CurrentVisitor
             End If
-            SessionBasket.KYC(kyc.ID, False) = kyc
+            SessionBasket.KYC(kyc.ID) = kyc
 
             RenderDocuments()
 
@@ -268,11 +268,12 @@ Public Class accountVerification
                 End Using
 
                 Dim doc As New KYCdoc With {.ID = (kyc.Documents.Count + 1) * -1,
-                                        .typeID = cboDoc.SelectedValue,
-                                        .img = m_Bytes}
+                                        .typeID = cboDoc.SelectedValue}
+                doc.SetImage(m_Bytes)
+                doc.IsDirty = False
 
                 kyc.Documents.Add(doc)
-                SessionBasket.KYC(kyc.ID, False) = kyc
+                SessionBasket.KYC(kyc.ID) = kyc
 
                 RenderDocuments()
             End If

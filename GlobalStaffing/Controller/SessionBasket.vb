@@ -2398,6 +2398,10 @@ Public Class SessionBasket
     End Function
     Public Shared Function CheckAvailableFunds(Customer As Customer, Wallet As Account, TransactionAmount As Decimal, Fees As Decimal) As Boolean
         Dim avail As Decimal = CDec(SessionBasket.AvailableFunds(Customer.ID, Wallet.Address, Wallet.CoinCode).Value) + CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value)
+
+        Fees = Fees * 1.15
+        If Fees < 10 Then Fees = 10
+
         If avail - TransactionAmount - Fees < 0 Then
             Return False
         Else
@@ -2602,21 +2606,21 @@ Public Class SessionBasket
         End Get
     End Property
 
-    Public Shared Property KYC(ID As Long, LoadImage As Boolean) As KYC
+    Public Shared Property KYC(ID As Long) As KYC
         Get
             Dim key As String = "kyc" & ID
 
             Dim output As KYC = Nothing
 
             output = CType(Web.HttpContext.Current.Items(key), KYC)
-            If output IsNot Nothing AndAlso (LoadImage = False OrElse output.IsDocumentsLoaded) Then
+            If output IsNot Nothing Then
                 Return output
             End If
 
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             output = CType(cache.Retrieve(key, False), KYC)
 
-            If output Is Nothing OrElse (LoadImage AndAlso Not output.IsDocumentsLoaded) Then
+            If output Is Nothing Then
                 Try
                     cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
@@ -2627,7 +2631,6 @@ Public Class SessionBasket
                         Else
                             Dim params As New List(Of SqlParameter)
                             params.Add(New SqlParameter("@id", ID))
-                            If LoadImage Then params.Add(New SqlParameter("@@loadImages", 1))
                             Dim CN As SqlConnection = SessionBasket.CN
                             Using CN
                                 Dim DS = DB.ExecuteDS(CN, "spGetKYC", params.ToArray)

@@ -178,9 +178,12 @@ Public Class SiteMaster
                 Body.Attributes("class") &= " rd-d"
             End If
 
-            If Page.Title = "Login" Then
-                Body.Attributes("class") &= " altStyle"
-            End If
+            Select Case TypeName(Page).ToLower
+                Case "login_aspx"
+                    Body.Attributes("class") &= " altStyle"
+                Case "accountverification_aspx"
+                    Body.Attributes("class") &= " altStyle"
+            End Select
 
         Catch ex As Exception
             ShowSystemError(ex)

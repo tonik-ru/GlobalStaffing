@@ -736,7 +736,7 @@
             executeStoreEl(document.getElementById("butAddNewDebit"));
             if (url != "") {
                 executePost({
-                    send: [{ action: "getBitPayCode", key: encodeURIComponent(url) }],
+                    send: [{ action: "accountsGetBitPayCode", key: encodeURIComponent(url) }],
                     success: [{"gridEditRow": "ex__rememberbtn, debit-1, data, 660, '', New Debit Card" }]
                 });
             } else {

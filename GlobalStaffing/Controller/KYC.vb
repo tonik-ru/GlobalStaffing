@@ -64,7 +64,7 @@ Public Class KYC
         Me.PublicBusiness = Common.ConvertInteger(R("PublicBusiness"))
         BeneficialOwners = Split(Common.ConvertString(R("beneficialOwners")), ",").ToList
         Documents = R.GetChildRows("Docs").Select(Function(x) New KYCdoc(x)).ToList
-        IsDocumentsLoaded = Documents.Count > 0 AndAlso Documents(0).img IsNot Nothing
+        IsDocumentsLoaded = Documents.Count > 0 AndAlso Documents(0).IsImageLoaded
     End Sub
 
     Public Sub Save(CN As SqlConnection, CustomerID As Integer)
