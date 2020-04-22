@@ -330,7 +330,34 @@
             if (typeof myDropzone != "undefined") {
                 myDropzone.destroy();
             }
-            myDropzone = new Dropzone("#docUpload", { url: "/api/Site/kycUpload?action=upload&id=<%=kyc.id%>&doc=" + cboDoc.value  });
+            myDropzone = new Dropzone("#docUpload", {
+                url: "/api/Site/kycUpload?action=upload&id=<%=kyc.id%>&doc=" + cboDoc.value,
+                maxFilesize: 5,
+                maxFiles: 3,
+                acceptedFiles: "image/jpeg,image/png,image/gif",
+                timeout: 120000,
+                error: function (error) {
+                    console.log(error)
+                    if (error.accepted == false && error.previewElement) {
+                        error.previewElement.remove();
+                    }
+
+                    document.getElementById("docUpload").classList.remove("dz-started");
+                    var wasSuccess = false;
+                    myDropzone.files.forEach(function (file) {
+                        if (file.accepted) {
+                            wasSuccess = true;
+                            document.getElementById("docUpload").classList.add("dz-started");
+                        }
+                    });
+                    if (!wasSuccess) {
+                        popIt("message", "danger", 500, "Documents Upload", "There was a problem with your uploaded document(s). Please upload only jpg/png/gif, up to 3 images, and not exceeding 5MB.");
+                    }
+                },
+                success: function (data) {
+                    console.log(data)
+                }
+            });
         }
 
         function newPlaidAccount(chainFunctionCall) {
@@ -339,17 +366,10 @@
                 env: '<%= GlobalStaffing.PlaidTokenController.PLAID_ENV %>',
               key: '<%= GlobalStaffing.PlaidTokenController.PLAID_PUBLIC_KEY %>',
               product: ['auth'],
-              // Optional – use webhooks to get transaction and error updates
-              //webhook: 'https://requestb.in',
               onLoad: function () {
                   // Optional, called when Link loads
               },
               onSuccess: function (public_token, metadata) {
-                  // Send the public_token to your app server.
-                  // The metadata object contains info about the institution the
-                  // user selected and the account ID or IDs, if the
-                  // Select Account view is enabled.
-
                   popIt("form", "single", 500, "Bank name", {
                       text: "Enter name for selected bank",
                       input: [{ id: "bankAddName", value: metadata["institution"].name, class: "form-control fancy AlignCenter", style: "width:100%;" }],
@@ -357,32 +377,14 @@
                       toggle: [{ id: "createAcc", class: "AlignCenter", label: "Create a New Account", checked: false, runAfter: "bridgeNewAccount()" }],
                       passObject: metadata
                   });
-
-                  //var name = prompt('Enter Name for Selected Bank', metadata["institution"].name);
-                  //if (name != null)
-
               },
               onExit: function (err, metadata) {
                   console.log(err);
-                  // The user exited the Link flow.
                   if (err != null) {
                       // The user encountered a Plaid API error prior to exiting.
                   }
-                  // metadata contains information about the institution
-                  // that the user selected and the most recent API request IDs.
-                  // Storing this information can be helpful for support.
               },
               onEvent: function (eventName, metadata) {
-                  // Optionally capture Link flow events, streamed through
-                  // this callback as your users connect an Item to Plaid.
-                  // For example:
-                  // eventName = "TRANSITION_VIEW"
-                  // metadata  = {
-                  //   link_session_id: "123-abc",
-                  //   mfa_type:        "questions",
-                  //   timestamp:       "2017-09-14T14:42:19.350Z",
-                  //   view_name:       "MFA",
-                  // }
               }
           })
 
