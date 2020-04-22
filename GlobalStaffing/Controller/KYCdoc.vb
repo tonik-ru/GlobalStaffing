@@ -42,8 +42,8 @@ Public Class KYCdoc
               .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
               .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
-        'Dim temp As IStorageKey = vault.AddData(source)
-        'imgID = temp.EncodedKey
+        Dim temp As IStorageKey = vault.AddData(source)
+        imgID = temp.EncodedKey
 
         img = source
 
