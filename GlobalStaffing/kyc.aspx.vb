@@ -104,8 +104,6 @@ Public Class kyc1
         Dim img As Byte() = doc.GetImage
         filename = doc.Filename
 
-        IO.File.WriteAllBytes("c:\log\test.png", img)
-
         Response.Clear()
         Response.ClearContent()
         Response.ClearHeaders()

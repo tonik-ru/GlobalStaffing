@@ -104,6 +104,7 @@ Public Class WalletPoolMgr
         Catch ex As Soss.Client.ObjectExistsException
             retryPull = True
         Catch ex As Exception
+            IO.File.AppendAllText("c:\log\GlobalStaffingWalletPrep.txt", Now & " - " & ex.ToString & vbCrLf)
             Throw New Exception("Error processing PrepareWalletsAsync", ex)
         Finally
             If Not retryPull Then
