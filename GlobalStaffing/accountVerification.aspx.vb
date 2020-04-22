@@ -51,8 +51,11 @@ Public Class accountVerification
                 Case eScreenMode.personal
                     lblTitle1.InnerText = "Personal Information"
                     lblTitle2.InnerText = ""
+                    lblTitle2.Visible = False
                     lblTitle3.InnerText = ""
+                    lblTitle3.Visible = False
                     lblTitle4.InnerText = ""
+                    lblTitle4.Visible = False
                     divBusiness.Visible = False
 
                     If U.KYCid <> 0 Then
@@ -67,6 +70,9 @@ Public Class accountVerification
                         SessionBasket.Visitor = SessionBasket.CurrentVisitor
                     End If
                 Case eScreenMode.business
+                    lblTitle2.Visible = True
+                    lblTitle3.Visible = True
+                    lblTitle4.Visible = True
                     lblTitle1.InnerText = "Business Information"
                     lblTitle2.InnerText = "Business Details"
                     lblTitle3.InnerText = "Beneficial Owners"

@@ -1,5 +1,8 @@
 ﻿<%@ Page Title="Account Verification" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="accountVerification.aspx.vb" Inherits="GlobalStaffing.accountVerification" %>
+
+
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
+<script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
 
     <div class="accver_top">
         <a id="gsLogo" runat="server" href="/" class="gs-logo-login db fl cl"><img src="/gs-logo-black.png" /></a>
@@ -20,25 +23,38 @@
                 <div id="divCustomer" runat="server" class="w100">
 
                     <div class="form_verify w70 mw100 borderRadius shadow-normal active">
-                        <h4 id="lblTitle1" runat="server" onclick="toggleActive(this,'-1')" data-group='accver'>Personal Information</h4>
+                        <h4 id="lblTitle1" runat="server" onclick="toggleActive(this,'-1', '', '', true)" data-group='accver'>Personal Information</h4>
 
                         <div class="form_verify_i">
-                            <div class="form-group">
-                                <label for="txtFirst">First name:</label>
-                                <asp:TextBox ID="txtFirst" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                            <div class="row">
+                                <div class="col-lg-6">
+                                    <div class="form-group">
+                                        <label for="txtFirst">First name:</label>
+                                        <asp:TextBox ID="txtFirst" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <div class="form-group">
+                                        <label for="txtLast">Last name:</label>
+                                        <asp:TextBox ID="txtLast" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="form-group">
-                                <label for="txtLast">Last name:</label>
-                                <asp:TextBox ID="txtLast" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                            <div class="row">
+                                <div class="col-lg-6">
+                                    <div class="form-group">
+                                        <label for="txtDOB">Date of Birth:</label>
+                                        <asp:TextBox ID="txtDOB" runat="server" CssClass="tinydatepicker-init form-control" placeholder="MM/DD/YYYY" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <div class="form-group">
+                                        <label for="txtSSN">Social Security number:</label>
+                                        <asp:TextBox ID="txtSSN" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="form-group">
-                                <label for="txtDOB">Date of Birth:</label>
-                                <asp:TextBox ID="txtDOB" runat="server" CssClass="tinydatepicker-init form-control" placeholder="MM/DD/YYYY" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
-                            </div>
-                            <div class="form-group">
-                                <label for="txtSSN">SSN:</label>
-                                <asp:TextBox ID="txtSSN" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
-                            </div>
+
                             <div class="form-group">
                                 <label for="txtPhone">Phone Number:</label>
                                 <div class="input-group mb-3 accver_verify">
@@ -132,33 +148,41 @@
                                 <label for="txtAddress2">Address 2:</label>
                                 <asp:TextBox ID="txtAddress2" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                             </div>
-                            <div class="form-group">
-                                <label for="txtCity">City:</label>
-                                <asp:TextBox ID="txtCity" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                            <div class="row">
+                                <div class="col-3">
+                                    <div class="form-group">
+                                        <label for="txtPostalCode">Postal Code:</label>
+                                        <asp:TextBox ID="txtPostalCode" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                    </div>
+                                </div>
+                                <div class="col-9">
+                                    <div class="form-group">
+                                        <label for="txtCity">City:</label>
+                                        <asp:TextBox ID="txtCity" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                    </div>
+                                </div>
                             </div>
                             <div class="form-group">
                                 <label for="cboState">State:</label>
                                 <asp:DropDownList ID="cboState" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:DropDownList>
                                 <asp:TextBox ID="txtState" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                             </div>
-                            <div class="form-group">
-                                <label for="txtPostalCode">Postal Code:</label>
-                                <asp:TextBox ID="txtPostalCode" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
-                            </div>
-                        </div>                                    
+                            
+                            <a href="javascript:void(0)" onclick="accverNextStep(2)" class="btn btn-primary round fr cb btn-sm mb-4 mt-1">Continue <svg class="icon-angle-down r270 svg-22 p-b" style="margin-top:-2px"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg></a>
+                        </div>    
                     </div>
                 </div>
 
                 <div class="form_verify w70 mw100 borderRadius shadow-normal">
-                    <h4 onclick="toggleActive(this,'-1')" data-group='accver'>Verify your identity</h4>
+                    <h4 onclick="toggleActive(this,'-1', '', '', false)" data-group='accver'>Verify your identity</h4>
                     <div class="form_verify_i">
                         <div class="form-group">
                             <label>Select the type of document you would like to upload</label>
-                            <asp:DropDownList ID="cboDoc" runat="server" CssClass="form-control" ClientIDMode="Static">
+                            <asp:DropDownList ID="cboDoc" runat="server" CssClass="form-control" ClientIDMode="Static" onchange="setControls();dropzones()">
                             </asp:DropDownList>
                         </div>
                         <div class="form-group">
-                            <div id="docUpload" class="file-dz">
+                            <div id="docUpload" class="file-dz d-none">
                                 <div class="dz-message needsclick">
                                     <button type="button" class="dz-button">Drop files here or click to upload.</button><br>
                                     <span class="note needsclick">You can drop multiple files if you wish to upload more than one image.</span>
@@ -166,16 +190,25 @@
                             </div>
                         </div>
                         <asp:PlaceHolder ID="phDoc" runat="server" ClientIDMode="Static"></asp:PlaceHolder>
+                        
+                        <a href="javascript:void(0)" onclick="accverNextStep(3)" class="btn btn-primary round fr cb btn-sm mb-4 mt-1">Continue <svg class="icon-angle-down r270 svg-22 p-b" style="margin-top:-2px"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg></a>
                     </div>
                 </div>
 
                 <div class="form_verify w70 mw100 borderRadius shadow-normal">
-                    <h4 onclick="toggleActive(this,'-1')" data-group='accver'>Bank Connection</h4>
+                    <h4 onclick="toggleActive(this,'-1', '', '', false)" data-group='accver'>Bank Connection</h4>
                     <div class="form_verify_i">
                         <asp:DropDownList ID="cboCountryBank" runat="server" CssClass="form-control mb-4" ClientIDMode="Static" onchange="setControls()"></asp:DropDownList>
 
                         <div id="bankUSA" class="d-none">
-                            <a href="" class="btn btn-primary round btn-wide"><svg class="icon-add-plus p-r mr-2 mt--1 svg-17"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span>Connect Account</span></a>
+                            <div class="form-group connectAcc">
+                                <label class="db">Connect your bank account</label>
+                                <a href="javascript:void(0)" onclick="newPlaidAccount()" class="btn btn-default round"><svg class="icon-add-plus p-r mr-2 svg-14"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span>Connect Account</span></a>
+                            </div>
+                            <div class="form-group connectedAcc d-none">
+                                <label class="db">Connected bank account</label>
+                                <p class="text-success t-6"><svg class="icon-checkmark-round svg-20"><use xlink:href="/Content/icons/icons.svg#icon-checkmark-round"></use></svg> Successfully connected bank account.</p>
+                            </div>
                         </div>
 
                         <div id="bankAll" class="d-none">
@@ -200,11 +233,13 @@
                                 <asp:TextBox ID="txtNotes" runat="server" CssClass="form-control" placeholder='Notes for our compliance team' ClientIDMode="Static"></asp:TextBox>
                             </div>
                         </div>
+                        
+                        <a href="javascript:void(0)" id="bankNextBtn" onclick="accverNextStep(4)" class="btn btn-primary round fr cb btn-sm mb-4 mt-1 d-none">Continue <svg class="icon-angle-down r270 svg-22 p-b" style="margin-top:-2px"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg></a>
                     </div>
                 </div>
 
                 <div class="form_verify w70 mw100 borderRadius shadow-normal">
-                    <h4 onclick="toggleActive(this,'-1')" data-group='accver'>Electronic Signature</h4>
+                    <h4 onclick="toggleActive(this,'-1', '', '', false)" data-group='accver'>Electronic Signature</h4>
                     <div class="form_verify_i">
                         <div class="form-group">
                             <label for="txtFullName">Full Name:</label>
@@ -242,18 +277,45 @@
 
         function setControls() {
             let cboCountryBank = document.getElementById("cboCountryBank");
+            let cboDoc = document.getElementById("cboDoc");
 
             if (cboCountryBank) {
                 let bankUSA = document.getElementById("bankUSA");
                 let bankAll = document.getElementById("bankAll");
+                let bankNextBtn = document.getElementById("bankNextBtn");
+                let connectedAcc = document.querySelector(".connectedAcc");
                 if (cboCountryBank.value == "US" && cboCountryBank.value != "") {
                     bankUSA.classList.remove("d-none");
                     bankAll.classList.add("d-none");
+
+                    bankNextBtn.classList.add("d-none");
+                    if (!connectedAcc.classList.contains("d-none")) {
+                        bankNextBtn.classList.remove("d-none");
+                    }
                 } else if(cboCountryBank.value != "US" && cboCountryBank.value != "") {
                     bankAll.classList.remove("d-none");
                     bankUSA.classList.add("d-none");
+                    bankNextBtn.classList.remove("d-none");
                 }
             }
+            if (cboDoc) {
+                if (cboDoc.value == "") {
+                    document.getElementById("docUpload").classList.add("d-none");
+                } else {
+                    document.getElementById("docUpload").classList.remove("d-none");
+                }
+            }
+        }
+
+        function accverNextStep(n) {
+            head.ready(["jquery"], function () {
+                let current = $(".form_verify.active");
+                let next = $(".form_verify").eq(n-1) || "";
+                if (next != "") {
+                    current.removeClass("active");
+                    next.addClass("active");
+                }
+            }); 
         }
 
         function assignDateFields() {
@@ -264,8 +326,93 @@
         }
 
         function dropzones() {
-            var myDropzone = new Dropzone("#docUpload", { url: "/api/Site/kycUpload?action=upload&id=<%=kyc.id%>&doc=1"  });
+            let cboDoc = document.getElementById("cboDoc");
+            if (typeof myDropzone != "undefined") {
+                myDropzone.destroy();
+            }
+            myDropzone = new Dropzone("#docUpload", { url: "/api/Site/kycUpload?action=upload&id=<%=kyc.id%>&doc=" + cboDoc.value  });
         }
+
+        function newPlaidAccount(chainFunctionCall) {
+            var handler = Plaid.create({
+                clientName: 'Plaid Quickstart',
+                env: '<%= GlobalStaffing.PlaidTokenController.PLAID_ENV %>',
+              key: '<%= GlobalStaffing.PlaidTokenController.PLAID_PUBLIC_KEY %>',
+              product: ['auth'],
+              // Optional – use webhooks to get transaction and error updates
+              //webhook: 'https://requestb.in',
+              onLoad: function () {
+                  // Optional, called when Link loads
+              },
+              onSuccess: function (public_token, metadata) {
+                  // Send the public_token to your app server.
+                  // The metadata object contains info about the institution the
+                  // user selected and the account ID or IDs, if the
+                  // Select Account view is enabled.
+
+                  popIt("form", "single", 500, "Bank name", {
+                      text: "Enter name for selected bank",
+                      input: [{ id: "bankAddName", value: metadata["institution"].name, class: "form-control fancy AlignCenter", style: "width:100%;" }],
+                      footlink: [{ name: "OK", onclick: "bankAddFinalize(\"" + public_token + "\", " + chainFunctionCall + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                      toggle: [{ id: "createAcc", class: "AlignCenter", label: "Create a New Account", checked: false, runAfter: "bridgeNewAccount()" }],
+                      passObject: metadata
+                  });
+
+                  //var name = prompt('Enter Name for Selected Bank', metadata["institution"].name);
+                  //if (name != null)
+
+              },
+              onExit: function (err, metadata) {
+                  console.log(err);
+                  // The user exited the Link flow.
+                  if (err != null) {
+                      // The user encountered a Plaid API error prior to exiting.
+                  }
+                  // metadata contains information about the institution
+                  // that the user selected and the most recent API request IDs.
+                  // Storing this information can be helpful for support.
+              },
+              onEvent: function (eventName, metadata) {
+                  // Optionally capture Link flow events, streamed through
+                  // this callback as your users connect an Item to Plaid.
+                  // For example:
+                  // eventName = "TRANSITION_VIEW"
+                  // metadata  = {
+                  //   link_session_id: "123-abc",
+                  //   mfa_type:        "questions",
+                  //   timestamp:       "2017-09-14T14:42:19.350Z",
+                  //   view_name:       "MFA",
+                  // }
+              }
+          })
+
+            handler.open();
+        }
+
+        function bankAddFinalize(token, chainFunctionCall) {
+            const chain = chainFunctionCall || "";
+            if (popItPassObject) {
+                loading ? loading.classList.add("visible") : void 0;
+                var bankName = document.getElementById("bankAddName").value;
+                $.post(window.location.protocol + "//" + window.location.host + '/api/PlaidToken/RetrieveToken', {
+                    public_token: token,
+                    institution_id: popItPassObject["institution"].institution_id,
+                    institution_name: popItPassObject["institution"].name,
+                    accounts: popItPassObject["accounts"],
+                    userID: <%= GlobalStaffing.SessionBasket.CurrentVisitor.User.ID %>,
+                    customerID: <%=GlobalStaffing.SessionBasket.CurrentVisitor.ActiveCustomer.ID %>,
+                    name: bankName
+                }).done(function (data) {
+                    loading ? loading.classList.remove("visible") : void 0;
+                    document.querySelector(".connectAcc").classList.add("d-none");
+                    document.querySelector(".connectedAcc").classList.remove("d-none");
+                    document.getElementById("bankNextBtn").classList.remove("d-none");
+                });
+             } else {
+                 loading ? loading.classList.remove("visible") : void 0;
+                 popIt("message", "danger", 350, "Plaid Error", "Plaid could not be added. Please try again or contact our support team.");
+             }
+         }
 
         head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
             assignDateFields();

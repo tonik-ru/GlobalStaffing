@@ -1342,7 +1342,7 @@ function quickDeposit(account) {
 }
 
 /* TOGGLE ACTIVE TOGGLEACTIVE CLASS */
-function toggleActive(a, b, c, d) {
+function toggleActive(a, b, c, d, e) {
     head.ready(["jquery"], function () {
         var element = $(a);
         var elVani = a;
@@ -1350,10 +1350,14 @@ function toggleActive(a, b, c, d) {
         var closeOnBlur = c;
         var runFunction = d;
         let group = false;
+        let slideIntoView = false;
         let groupEl = "";
         if (elVani.getAttribute("data-group") && elVani.getAttribute("data-group") != "") {
             group = true;
             groupEl = document.querySelectorAll("[data-group='" + elVani.getAttribute("data-group") + "']");
+        }
+        if (e != undefined && e == true) {
+            slideIntoView = true;
         }
 
         if (parent != null && parent != "") {
@@ -1402,6 +1406,13 @@ function toggleActive(a, b, c, d) {
                 element.addClass("active");
             }
         }
+
+        if (slideIntoView) {
+            $('html, body').animate({
+                scrollTop: element.offset().top
+            }, 100);
+            //element[0].scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
+        } 
 
         if (closeOnBlur) {
             setTimeout(function () {
