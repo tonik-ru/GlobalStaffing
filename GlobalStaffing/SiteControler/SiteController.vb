@@ -446,4 +446,16 @@ Public Class SiteController
     End Function
 #End Region
 
+
+#Region "KYC"
+    <HttpPost> <ActionName("kycEdit")>
+    Public Function kycEdit() As HttpResponseMessage
+        Return SafeFunction(Function() siteKyc.Edit(Request))
+    End Function
+    <HttpPost> <ActionName("kycSave")>
+    Public Function kycSave() As HttpResponseMessage
+        Return SafeFunction(Function() siteKyc.Save(Request))
+    End Function
+
+#End Region
 End Class

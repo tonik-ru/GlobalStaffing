@@ -104,7 +104,7 @@ Public Class IncomingTransactionHandler
             End If
 
         Catch ex As Exception
-            Logger.Log("IncomingTransactionHandler.RunAsync", ex)
+            Logger.Log("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, ex)
         End Try
     End Function
 

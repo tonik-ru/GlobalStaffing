@@ -597,13 +597,12 @@ Public Class siteGiftCards
                                 status &= "<input class='form-control mr-0' value='" & R("exchangeData").ToString.Split(" Pin:")(0) & "' readonly />"
                                 status &= "<a href='javascript:void(0)' class='btn btn-default' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString.Split(" Pin:")(0) & """)'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></a>"
                                 status &= "<span class='usrGC_pin'>Pin: " & R("exchangeData").ToString.Split(" Pin:")(2) & "</span>"
-                                status &= "</div><a href='javascript:void(0)' onclick='gcPopupMoreInfo(""spanC" & card.name & """)' class='usrGC_code_inst'>Redeem Instructions</a></div>"
                             Else
                                 status &= "<div class='usrGC_code'><div class='d-flex'>"
                                 status &= "<input class='form-control mr-0' value='" & R("exchangeData").ToString & "' readonly />"
                                 status &= "<a href='javascript:void(0)' class='btn btn-default' onclick='copyTextToClipboard(this,""" & R("exchangeData").ToString & """)'><svg class='icon-files'><use xlink:href='/content/icons/icons.svg#icon-files'></use></svg></a>"
-                                status &= "</div><a href='javascript:void(0)' onclick='gcPopupMoreInfo(""spanC" & card.name & """)' class='usrGC_code_inst'>Redeem Instructions</a></div>"
                             End If
+                            status &= "</div><a href='javascript:void(0)' onclick='popIt(""message"",""success"",500,""" & If(card.redeemUrl <> "", "Redeem at: " & card.redeemUrl, card.redeemInstructions.Replace(vbCr, "").Replace(vbLf, "<br>")) & """)' class='usrGC_code_inst'>Redeem Instructions</a></div>"
                         End If
 
                         If R("archiveDate").ToString <> "" Then

@@ -126,7 +126,7 @@ Public Class PendingTransactionHandler
             DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", -1), New SqlParameter("@status", 1)}).ConfigureAwait(False)
             If DT.Rows.Count > 0 Then
                 Dim reserve As Decimal = 0
-                Dim transactions = DT.Select("type<>8").Select(Function(x) New Transaction(CN, x))
+                Dim transactions = DT.Select("type<>8 and createDate < '" & Now.ToString("yyyy-MM-dd HH:mm:ss.fff") & "'").Select(Function(x) New Transaction(CN, x))
 
                 For Each T As Transaction In transactions
                     If Service1.isPaused(CustomerID) Then Return

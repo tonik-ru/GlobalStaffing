@@ -65,7 +65,7 @@ Public Class Global_asax
 
 
                 Select Case Request.Url.AbsolutePath.ToLower
-                    Case "/transfer", "/pay/bill", "/pay/withdraw", "/pay/wire", "/profiles", "/profile/vendor", "/profile/income", "/profile/bank", "/profile/wire", "/recipient", "/schedule", "/transactions", "/users", "/deposits", "/settings", "/exchanges", "/reserves", "/proxies", "/depositschedule", "/giftcards", "/wallets", "/accounts", "/billing", "/accountverification", "/verify/personal", "/verify/business"
+                    Case "/transfer", "/pay/bill", "/pay/withdraw", "/pay/wire", "/profiles", "/profile/vendor", "/profile/income", "/profile/bank", "/profile/wire", "/recipient", "/schedule", "/transactions", "/users", "/deposits", "/settings", "/exchanges", "/reserves", "/proxies", "/depositschedule", "/giftcards", "/wallets", "/accounts", "/billing", "/accountverification", "/verify/personal", "/verify/business", "/kyc"
 
                         Dim V As Visitor
                         Try
@@ -194,7 +194,7 @@ Public Class Global_asax
 
                         If U.SuperUser = False Then
                             Select Case Request.Url.AbsolutePath.ToLower
-                                Case "/exchanges", "/proxies", "/reserves"
+                                Case "/exchanges", "/proxies", "/reserves", "/kyc"
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else

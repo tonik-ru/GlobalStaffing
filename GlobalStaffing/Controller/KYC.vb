@@ -32,6 +32,16 @@ Public Class KYC
     Public Property Documents As New List(Of KYCdoc)
     Public Property IsDocumentsLoaded As Boolean
 
+    Public Property FirstName As String
+    Public Property LastName As String
+    Public Property EmailAddress As String
+    Public Property Mobile As String
+    Public Property EmailVerified As Integer
+    Public Property MobileVerified As Integer
+
+    Public Property UserID As Integer
+    Public Property CustomerID As Integer
+
     Public Sub New()
     End Sub
 
@@ -65,12 +75,21 @@ Public Class KYC
         BeneficialOwners = Split(Common.ConvertString(R("beneficialOwners")), ",").ToList
         Documents = R.GetChildRows("Docs").Select(Function(x) New KYCdoc(x)).ToList
         IsDocumentsLoaded = Documents.Count > 0 AndAlso Documents(0).IsImageLoaded
+
+        Me.UserID = R("userID")
+        Me.customerID = Common.ConvertInteger(R("customerID"))
+        Me.FirstName = R("fname").ToString
+        Me.LastName = R("lname").ToString
+        Me.EmailAddress = R("emailAddress").ToString
+        Me.Mobile = R("phoneMobile").ToString
+        Me.EmailVerified = Common.ConvertInteger(R("emailAddressVerified"))
+        Me.MobileVerified = Common.ConvertInteger(R("phoneMobileVerified"))
     End Sub
 
-    Public Sub Save(CN As SqlConnection, CustomerID As Integer)
+    Public Sub Save(CN As SqlConnection)
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", ID))
-        params.Add(New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID))
+        params.Add(New SqlParameter("@userID", UserID))
         If CustomerID > 0 Then params.Add(New SqlParameter("@customerID", CustomerID))
         If RejectDate > DateTime.MinValue Then params.Add(New SqlParameter("@rejectDate", ID))
         If ApproveDate > DateTime.MinValue Then params.Add(New SqlParameter("@approveDate", ID))
@@ -105,4 +124,17 @@ Public Class KYC
         Next
     End Sub
 
+    Public Function Name() As String
+        If FirstName <> "" AndAlso LastName <> "" Then
+            Return FirstName & " " & LastName
+        ElseIf EmailAddress <> "" Then
+            Return EmailAddress
+        ElseIf FirstName <> "" Then
+            Return FirstName & " *"
+        ElseIf LastName <> "" Then
+            Return LastName & " *"
+        Else
+            Return "n/a"
+        End If
+    End Function
 End Class

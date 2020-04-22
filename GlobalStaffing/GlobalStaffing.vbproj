@@ -249,6 +249,7 @@
     <Content Include="invoiceitemtemplate.html" />
     <Content Include="invoicePDFtemplate.html" />
     <Content Include="invoicetemplate.html" />
+    <Content Include="kyc.aspx" />
     <Content Include="logo.png" />
     <Content Include="NewCustomer.aspx" />
     <Content Include="Privacy.aspx" />
@@ -389,6 +390,13 @@
     <Compile Include="Controller\NewTransfer.vb" />
     <Compile Include="Controller\PlaidTokenController.vb" />
     <Compile Include="Controller\ReservePoolMgr.vb" />
+    <Compile Include="kyc.aspx.designer.vb">
+      <DependentUpon>kyc.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="kyc.aspx.vb">
+      <DependentUpon>kyc.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
     <Compile Include="Reserves.aspx.designer.vb">
       <DependentUpon>Reserves.aspx</DependentUpon>
     </Compile>
@@ -482,6 +490,7 @@
     <Compile Include="SiteControler\siteDeposits.vb" />
     <Compile Include="SiteControler\siteDepositSchedule.vb" />
     <Compile Include="SiteControler\siteGiftCards.vb" />
+    <Compile Include="SiteControler\siteKyc.vb" />
     <Compile Include="SiteControler\siteProfiles.vb" />
     <Compile Include="SiteControler\siteRecipients.vb" />
     <Compile Include="SiteControler\siteSchedule.vb" />

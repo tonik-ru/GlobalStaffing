@@ -57,7 +57,7 @@
                                             <asp:TextBox ID="txtLegalName" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                         </div>
                                         <div class="form-group">
-                                            <label for="txtCountry">Company Type:</label>
+                                            <label for="cboCompanyType">Company Type:</label>
                                             <asp:DropDownList ID="cboCompanyType" runat="server" CssClass="form-control" ClientIDMode="Static">
                                                 <asp:ListItem Value="0" Text="Choose One" />
                                                 <asp:ListItem Value="1" Text="General Partnership" />
@@ -84,7 +84,7 @@
                                             <asp:TextBox ID="txtBusinessDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="MM/DD/YYYY" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
                                         </div>
                                         <div class="form-group">
-                                            <label for="txtBusinessDate">Is your institution publicly owned?</label>
+                                            <label for="cboPublicBusiness">Is your institution publicly owned?</label>
                                             <asp:DropDownList ID="cboPublicBusiness" runat="server" CssClass="form-control" ClientIDMode="Static">
                                                 <asp:ListItem Value="0" Text="Choose One" />
                                                 <asp:ListItem Value="1" Text="No" />

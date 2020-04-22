@@ -61,6 +61,7 @@ Public Class accountVerification
                         kyc = SessionBasket.KYC(Id)
                         U.KYCid = Id
                         kyc.ID = Id
+                        kyc.UserID = U.ID
                         SessionBasket.CurrentVisitor.IsDirty = True
                         SessionBasket.Visitor = SessionBasket.CurrentVisitor
                     End If
@@ -83,6 +84,8 @@ Public Class accountVerification
                         kyc = SessionBasket.KYC(Id)
                         C.KYCid = Id
                         kyc.ID = Id
+                        kyc.UserID = U.ID
+                        kyc.CustomerID = C.ID
                         SessionBasket.CurrentVisitor.IsDirty = True
                         SessionBasket.Visitor = SessionBasket.CurrentVisitor
                     End If
@@ -225,7 +228,7 @@ Public Class accountVerification
 
             Dim oldID As Integer = kyc.ID
 
-            kyc.Save(CN, If(screenMode = eScreenMode.business, SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0))
+            kyc.Save(CN)
 
             If oldID < 0 Then
                 SessionBasket.KYC(oldID) = Nothing
@@ -268,11 +271,13 @@ Public Class accountVerification
                 End Using
 
                 Dim doc As New KYCdoc With {.ID = (kyc.Documents.Count + 1) * -1,
-                                        .typeID = cboDoc.SelectedValue}
+                                        .typeID = cboDoc.SelectedValue,
+                                        .Filename = iFile.PostedFile.FileName}
                 doc.SetImage(m_Bytes)
                 doc.IsDirty = False
 
                 kyc.Documents.Add(doc)
+                kyc.Save(CN)
                 SessionBasket.KYC(kyc.ID) = kyc
 
                 RenderDocuments()
