@@ -315,7 +315,7 @@ input[type="number"] { -moz-appearance: textfield; }
 .modCheckBox > input[type="checkbox"]:checked + label:before { background: #71C462; }
 .modCheckBox > input[type="checkbox"]:checked + label:after { right: 2px; }
 
-.custom-checkbox { position: relative; margin-bottom: 0; vertical-align: top;  cursor:pointer;}
+.custom-checkbox { position: relative; margin-bottom: 0; vertical-align: top; cursor: pointer; padding-left: 1.5rem; }
 .custom-checkbox input { position: absolute; pointer-events: none; opacity: 0; }
 .custom-checkbox label { position: relative; margin-bottom: 0; vertical-align: top; }
 .custom-checkbox label::before { position: absolute; top: 0.25rem; left: -1.5rem; display: block; width: 1rem; border-radius: 0.25rem; height: 1rem; pointer-events: none; content: ""; background-color: #fff; border: #adb5bd solid 1px; }
@@ -349,22 +349,46 @@ body.altStyle .pageWrap { display: table; min-height: 100vh; height: 100vh; }
 body.altStyle form { min-height:100vh; height:100vh;}
 
 /* account verification page */
+body.accver { background: linear-gradient(153deg, rgb(255, 255, 255) 0%, rgb(245, 245, 245) 100%); }
 body.accver .main_hdr { display:none;}
-body.accver .gs-logo-login { margin-top:30px;}
-.accver_tabs { padding:20px 0;}
+.accver_top { padding: 0; display: table; margin: 0 auto 0 auto; max-width: 660px; width: 100%; margin-top: 20px; }
+.accver_top .gs-logo-login img { max-width:151px;}
+a.accver_close { border:none !important; font-size:14px; position:relative; margin-top:-2px;}
+a.accver_close svg {width:18px; height:18px; margin-right:5px; }
+.accver_tabs { padding: 20px 0; }
 body.accver h2 { font-size: 24px; font-weight: 600; margin-bottom: 20px; }
-.form_verify { background: white; padding: 0; display: table; margin: 0 auto 40px auto; max-width: 660px; width: 100%; }
-.form_verify > h4 { padding: 30px; margin: 0; border-top-left-radius: 5px; border-top-right-radius: 5px; font-size: 18px; line-height: 18px; text-align: left; font-weight: 600; background: #f5f6f9; background: linear-gradient(133deg, #fbfbfb 0%, #f6f7f9 100%); border-bottom: 1px solid #e4e7f7; }
-.form_verify > h4.active { color: #fff; background: rgb(38,76,229); background: linear-gradient(153deg, rgb(79, 114, 255) 0%, rgb(111, 103, 232) 100%); border-bottom: 1px solid #2256b5; }
-.form_verify h5 {font-size:16px; font-weight:600; line-height:22px; margin:40px 0 15px;}
-.form_verify_i { padding: 30px; }
-.form_verify .form-group label {text-align:left; font-size:12px; line-height:25px; font-weight:600;}
-.form_verify .form-control { height: 46px; border: 1px solid #dde3e8; font-size:14px;}
+.form_verify { background: white; padding: 0; display: table; margin: 0 auto 0 auto; max-width: 660px; width: 100%; }
+.form_verify > h4 { padding: 30px; margin: 0;  font-size: 16px; line-height: 18px; text-align: left; font-weight: 600; background: #f5f6f9; background: linear-gradient(133deg, #fbfbfb 0%, #f6f7f9 100%); border: 1px solid #e4e7f7; border-bottom:none;}
+.form_verify:first-of-type > h4 { border-top-left-radius: 5px; border-top-right-radius: 5px; }
+.form_verify:last-of-type > h4 { border-bottom: 1px solid #e4e7f7; }
+.form_verify.active > h4 { color: #fff; background: rgb(38,76,229); background: linear-gradient(153deg, rgb(79, 114, 255) 0%, rgb(111, 103, 232) 100%); border-bottom: 1px solid #2256b5; }
+.form_verify:not(.active) > h4 { cursor:pointer; }
+.form_verify:not(.active) > h4:hover { background: white; }
+.form_verify h5 { font-size: 16px; font-weight: 600; line-height: 22px; margin: 40px 0 15px; }
+.form_verify_i { padding: 30px; display:none;}
+.form_verify.active .form_verify_i { display:block;}
+.form_verify .form-group label { text-align: left; font-size: 12px; line-height: 25px; font-weight: 600; }
+.form_verify .custom-checkbox label { font-size:14px; line-height:20px;}
+.form_verify .form-control { height: 46px; border: 1px solid #dde3e8; font-size: 14px; }
 .form_verify .form-control::placeholder { color: #9daab7; }
 body.accver footer {  font-weight: 600; margin-top: 30px; margin-bottom: 0px; }
 body.accver footer > span { display: block; width: 100%; max-width: 400px; text-align: center !important; float: none; clear: both; margin: 5px auto; font-size: 11px; }
 body.accver .foot-termLinks a {}
 
+.accver_verify > input.form-control { }
+.accver_verify .btn-icon { position: relative; background: #f1f4f7; border: 1px solid #d7dde8; border-left: none; border-top-right-radius: 3px !important; border-bottom-right-radius: 3px !important; }
+.accver_verify .btn-icon:hover { background: #dde0e4; }
+.accver_verify .btn-icon svg { width: 14px; height: 14px; position: relative; margin: -1px 5px 0 0; }
+.accver_verify .btn-icon span { font-size: 14px; line-height: 14px; }
+.accver_verify.disabled .btn-icon { background: #d6d8e0; }
+.verify_trig { padding:10px 20px; text-align: center; outline: none !important; box-shadow: none !important; }
+.verify_check { border: 1px solid #dde3e8; padding: 13px; font-weight: 600; font-size: 11px; line-height: 17px; text-decoration: none !important; user-select: none; pointer-events: none; color: #29313e; }
+.verify_check svg { fill: #29313e; width: 16px; height: 16px; }
+
+.file-dz { border: 2px dashed #0087F7; border-radius: 5px; background: white; }
+body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-weight:600; margin-bottom:10px;}
+/*.statusBadge { display: block; font-size: 13px; }
+.statusBadge svg { width: 12px; height: 12px; position: relative; margin: -2px 3px 0 0; }*/
 /* end account verification page */
 /* context menu */
 .gsContextMenu { position: relative; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; background: #eaebec; }

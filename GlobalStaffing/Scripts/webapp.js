@@ -1345,9 +1345,16 @@ function quickDeposit(account) {
 function toggleActive(a, b, c, d) {
     head.ready(["jquery"], function () {
         var element = $(a);
+        var elVani = a;
         var parent = b;
         var closeOnBlur = c;
         var runFunction = d;
+        let group = false;
+        let groupEl = "";
+        if (elVani.getAttribute("data-group") && elVani.getAttribute("data-group") != "") {
+            group = true;
+            groupEl = document.querySelectorAll("[data-group='" + elVani.getAttribute("data-group") + "']");
+        }
 
         if (parent != null && parent != "") {
             if (parent == "-1") {
@@ -1367,10 +1374,33 @@ function toggleActive(a, b, c, d) {
             }
         }
 
-        if (element.hasClass("active")) {
-            element.removeClass("active");
-        } else {
+        if (group) {
+            groupEl.forEach(function (gel) {
+                if (parent != null && parent != "") {
+                    if (parent == "-1") {
+                        $(gel).parent().removeClass("active");
+                    } else if (parent == "-2") {
+                        $(gel).parent().parent().removeClass("active");
+                    } else if (parent == "-3") {
+                        $(gel).parent().parent().removeClass("active");
+                    } else if (parent == "-4") {
+                        $(gel).parent().parent().parent().removeClass("active");
+                    } else if (parent == "-5") {
+                        $(gel).parent().parent().parent().parent().removeClass("active");
+                    } else if (parent == "-6") {
+                        $(gel).parent().parent().parent().parent().parent().removeClass("active");
+                    }
+                } else {
+                    gel.classList.remove("active");
+                }
+            });
             element.addClass("active");
+        } else {
+            if (element.hasClass("active")) {
+                element.removeClass("active");
+            } else {
+                element.addClass("active");
+            }
         }
 
         if (closeOnBlur) {

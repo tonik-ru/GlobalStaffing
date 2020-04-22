@@ -1,7 +1,10 @@
 ﻿<%@ Page Title="Account Verification" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="accountVerification.aspx.vb" Inherits="GlobalStaffing.accountVerification" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <a id="gsLogo" runat="server" href="~/" class="gs-logo-login db text-center AlignCenter"><img src="/gs-logo-black.png" /></a>
+    <div class="accver_top">
+        <a id="gsLogo" runat="server" href="/" class="gs-logo-login db fl cl"><img src="/gs-logo-black.png" /></a>
+        <a href="/" class="accver_close fr cr btn btn-primary wire black btn-xxs"><svg class="icon-cross-mark"><use xlink:href="/Content/icons/icons.svg#icon-cross-mark"></use></svg>Close</a>
+    </div>
     <div class="accver_tabs text-center">
         <h2><%: Title %></h2>
         <div class="switch_tabs buttons AlignCenter">
@@ -16,8 +19,8 @@
 
                 <div id="divCustomer" runat="server" class="w100">
 
-                    <div class="form_verify w70 mw100 borderRadius shadow-normal">
-                        <h4 class="active" id="lblTitle1" runat="server">Personal Information</h4>
+                    <div class="form_verify w70 mw100 borderRadius shadow-normal active">
+                        <h4 id="lblTitle1" runat="server" onclick="toggleActive(this,'-1')" data-group='accver'>Personal Information</h4>
 
                         <div class="form_verify_i">
                             <div class="form-group">
@@ -38,13 +41,29 @@
                             </div>
                             <div class="form-group">
                                 <label for="txtPhone">Phone Number:</label>
-                                <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
-                                <label for="txtPhone">NOT VERIFIED:</label>
+                                <div class="input-group mb-3 accver_verify">
+                                    <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                    <div class="input-group-append">
+                                        <a href='' class='verify_check'>
+                                            <svg class="icon-exclamation-triangle text-danger"><use xlink:href="/Content/icons/icons.svg#icon-exclamation-triangle"></use></svg>
+                                            <span>NOT VERIFIED</span>
+                                        </a>
+                                        <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="verify('phone')"><span>Verify</span></a>
+                                    </div>
+                                </div>
                             </div>
                             <div class="form-group">
                                 <label for="txtPhone">Email Address:</label>
-                                <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
-                                <label for="txtEmail">NOT VERIFIED:</label>
+                                <div class="input-group mb-3 accver_verify">
+                                    <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                                    <div class="input-group-append">
+                                        <a href='' class='verify_check'>
+                                            <svg class="icon-exclamation-triangle text-danger"><use xlink:href="/Content/icons/icons.svg#icon-exclamation-triangle"></use></svg>
+                                            <span>NOT VERIFIED</span>
+                                        </a>
+                                        <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="verify('email')"><span>Verify</span></a>
+                                    </div>
+                                </div>
                             </div>
 
                             <h5 id="lblTitle2" runat="server">Business Details</h5>
@@ -131,7 +150,7 @@
                 </div>
 
                 <div class="form_verify w70 mw100 borderRadius shadow-normal">
-                    <h4>Verify your identity</h4>
+                    <h4 onclick="toggleActive(this,'-1')" data-group='accver'>Verify your identity</h4>
                     <div class="form_verify_i">
                         <div class="form-group">
                             <label>Select the type of document you would like to upload</label>
@@ -139,7 +158,15 @@
                             </asp:DropDownList>
                         </div>
                         <div class="form-group">
-                            <input type="file" id="iFile" name="iFile" class="form-control-file" runat="server" />
+                            <div id="docUpload" class="file-dz">
+                                <div class="dz-message needsclick">
+                                    <button type="button" class="dz-button">Drop files here or click to upload.</button><br>
+                                    <span class="note needsclick">You can drop multiple files if you wish to upload more than one image.</span>
+                                </div>
+                            </div>
+                            <br>
+                                <input type="file" id="iFile" name="iFile" class="form-control-file documentFile" runat="server" multiple />
+                            <small class="db mt-2">You can select multiple files if you wish to upload more than one image.</small>
                         </div>
                         <asp:Button id="butDoc" runat="server" Text="Upload" CssClass="btn btn-primary btn-wide btn-glow"  ClientIDMode="Static"/>
                         <asp:PlaceHolder ID="phDoc" runat="server" ClientIDMode="Static"></asp:PlaceHolder>
@@ -147,7 +174,7 @@
                 </div>
 
                 <div class="form_verify w70 mw100 borderRadius shadow-normal">
-                    <h4>Bank Connection</h4>
+                    <h4 onclick="toggleActive(this,'-1')" data-group='accver'>Bank Connection</h4>
                     <div class="form_verify_i">
                         <asp:DropDownList ID="cboCountryBank" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:DropDownList>
 
@@ -181,7 +208,7 @@
                 </div>
 
                 <div class="form_verify w70 mw100 borderRadius shadow-normal">
-                    <h4>Electronic Signature</h4>
+                    <h4 onclick="toggleActive(this,'-1')" data-group='accver'>Electronic Signature</h4>
                     <div class="form_verify_i">
                         <div class="form-group">
                             <label for="txtFullName">Full Name:</label>
@@ -192,14 +219,17 @@
                             <asp:TextBox ID="txtJobTitle" runat="server" CssClass="form-control" placeholder='' ClientIDMode="Static"></asp:TextBox>
                         </div>
                         <div class="form-group">
-                            I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date.
-                            <br />
-                            <input type="checkbox" value="1" /> I agree
+                            <div class="custom-checkbox">
+                                <input type="checkbox" name="term" id="term" value="1" />
+                                <label for="term" class="t-6">I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date.</label>
+                            </div>
                         </div>
                 </div>
             </div>
 
-            <asp:Button id="butSave" runat="server" Text="Submit" CssClass="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter"  ClientIDMode="Static"/>
+            <asp:Button id="butSave" runat="server" Text="Submit" CssClass="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter mt-5"  ClientIDMode="Static"/>
+
+            <a href="/" class="muted AlignCenter mt-3">Cancel</a>
 
             </ContentTemplate>
             <Triggers>
@@ -222,9 +252,17 @@
             });
         }
 
+        function dropzones() {
+            var myDropzone = new Dropzone("#docUpload", { url: ".Personal" });
+        }
+
         head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
             assignDateFields();
+        });  
 
+        head.load({ dz: "/Scripts/dropzone/dropzone.min.js" }, function () {
+            head.load({ dzcss: "/Scripts/dropzone/dropzone.min.css" });
+            dropzones();
         });    
     </script>
 </asp:Content>
