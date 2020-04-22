@@ -385,6 +385,8 @@ body.accver .foot-termLinks a {}
 .verify_check { border: 1px solid #dde3e8; padding: 13px; font-weight: 600; font-size: 11px; line-height: 17px; text-decoration: none !important; user-select: none; pointer-events: none; color: #29313e; }
 .verify_check svg { fill: #29313e; width: 16px; height: 16px; }
 
+.accver_verify > input[readonly] + .input-group-append { display: none !important; }
+
 .file-dz { border: 2px dashed #0087F7; border-radius: 5px; background: white; }
 body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-weight:600; margin-bottom:10px;}
 /*.statusBadge { display: block; font-size: 13px; }
