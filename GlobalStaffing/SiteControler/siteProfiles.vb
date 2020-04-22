@@ -592,12 +592,12 @@ Public Class siteProfiles
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow " & If(Common.ConvertBoolean(R("active")), "", "deactive") & """ onclick=""gridToggleRow(this)"">", "") &
             "                <td>" & name & "</td>" &
-            "                <td>" & address & "</td>" &
+            "                <td class='d-none d-lg-table-cell'>" & address & "</td>" &
             "                <td class='d-none d-lg-table-cell'>" & Left(R("description").ToString, 20) & If(Len(R("description").ToString) > 20, "...", "") & "</td>" &
             If(screenMode = "vendor", "                <td Class=""text-center d-none d-lg-table-cell"">" & R("toCoinCode").ToString & "</td>", "") &
             If(screenMode = "vendor", "                <td class='d-none d-lg-table-cell nowrap'>" & limit & "</td>", "") &
             If(screenMode = "bank" OrElse screenMode = "wire", "                <td Class=""text-center d-none d-lg-table-cell"">" & bank.ToString & "</td>", "") &
-            "                <td>" & Activity & "</td>" &
+            "                <td class='d-none d-lg-table-cell'>" & Activity & "</td>" &
             "                <td style='display:none'>" & R("destinationWallet").ToString & "</td>" &
             If(Common.ConvertBoolean(R("locked")) = False,
             "                <td Class=""action wBtn"">" &

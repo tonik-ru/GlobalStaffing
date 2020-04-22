@@ -183,7 +183,7 @@ Public Class SiteMaster
                 Case "login_aspx"
                     Body.Attributes("class") &= " altStyle"
                 Case "accountverification_aspx"
-                    Body.Attributes("class") &= " altStyle"
+                    Body.Attributes("class") &= " accver"
             End Select
 
         Catch ex As Exception

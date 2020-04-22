@@ -371,7 +371,7 @@ var overlayBox = {
                 }
 
                 /* If OverlayBox is smaller than Window */
-                if (WW <= 767 && !settings.mobileSleek ) {
+                if (WW <= 767 && !settings.mobileSleek) {
                     /* if mobile */
                     $("html").addClass("oBoxMobile");
                     $('.OverlayBoxWrapper').css({ "width": "100%", "height": "100%" });
@@ -525,6 +525,7 @@ var overlayBox = {
             $('.OverlayBoxWrapper').css({ "position": "fixed", "top": "0px", "left": "0px", "height": WH, "width": WW, "overflow-y": "auto", "overflow-x": "hidden" });
         }
         catchEnterKey(true);
+
     }
 };
 

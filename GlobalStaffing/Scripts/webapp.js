@@ -1380,6 +1380,7 @@ function toggleActive(a, b, c, d) {
                     if (target != element && target.closest(element).length <= 0) {
                         element.removeClass("active");
                         $("body").unbind("click.toggleActiveFunction");
+                        $("body").unbind("resize.contextmenu");
                     }
                 });
             }, 0);
@@ -1423,9 +1424,11 @@ function gsContextMenu(x, e) {
                 $("body").removeClass("hideScrollBar contextOpen");
             }
             $("body").unbind("click.toggleActiveFunction");
+            $("body").unbind("resize.contextmenu");
         } else {
             $(".gsContextMenu.active").removeClass("active");
             $("body").unbind("click.toggleActiveFunction");
+            $("body").unbind("resize.contextmenu");
             cb.addClass("active");
             if (!isMobile && !isDropDown) {
                 setTimeout(function () {
@@ -1488,6 +1491,7 @@ function gsContextMenu(x, e) {
                     cb.removeClass("active");
                     $("#gs_mob_close").remove();
                     $("body").unbind("click.toggleActiveFunction");
+                    $("body").unbind("resize.contextmenu");
                     jQuery.event.trigger('gsContextMenuClose');
                     if ($(".OverlayBoxWrapper").length == 0) {
                         $("body").removeClass("hideScrollBar contextOpen");
@@ -1524,6 +1528,14 @@ function gsContextMenu(x, e) {
             $(window).bind("orientationchange.context", function () {
                 gsContextMenuClose();
             });
+            $(window).bind("resize.contextmenu", function () {
+                setTimeout(function () {
+                    if (isMobile && window.screen.width < 768) {
+                        let ct = context.position().top - 40;
+                        $("#gs_mob_close").css({ "top": ct + "px" });
+                    }
+                }, 300);
+            });
         }, 0);
     });
 
@@ -1538,6 +1550,7 @@ function gsContextMenuClose() {
         $("body").removeClass("hideScrollBar contextOpen");
     }
     $("body").unbind("click.toggleActiveFunction");
+    $("body").unbind("resize.contextmenu");
     $(window).unbind("orientationchange.context");
 }
 

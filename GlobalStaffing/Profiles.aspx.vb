@@ -31,10 +31,10 @@ Public Class Profiles
 
             Select Case screenMode
                 Case "vendor"
-                    screenTitle = "Payee"
+                    screenTitle = "Payees"
                     addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'vendor-1', 0, 600);"" data-title='Add a Payee' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'>Add a Payee</a>"
                 Case "income"
-                    screenTitle = "Customer"
+                    screenTitle = "Customers"
                     addButton = "<a href='javascript:void(0)' id='butAddNew' onclick=""gridEditRow(this, 'income-1', 0, 600);"" data-title='Add a Customer' class='btn btn-primary btn-glow AlignCenter gridAddRowBtn'>Add a Customer</a>"
                 Case "bank"
                     screenTitle = "Bank Withdrawal"
@@ -64,12 +64,12 @@ Public Class Profiles
                     "    <Table id='profilesTable' Class=""cell-valignMiddle"">" &
                     "        <thead>" &
                     "            <th>Name</th>" &
-                    "            <th>Recipient</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Recipient</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">Description</th>" &
-                    If(screenMode = "vendor", "            <th Class=""text-center d-none d-lg-table-cell"">To Coin</th>", "") &
-                    If(screenMode = "vendor", "            <th>Limit</th>", "") &
+                    If(screenMode = "vendor", "            <th class=""text-center d-none d-lg-table-cell"">To Coin</th>", "") &
+                    If(screenMode = "vendor", "            <th class=""d-none d-lg-table-cell"">Limit</th>", "") &
                     If(screenMode = "bank" OrElse screenMode = "wire", "            <th Class=""text-center d-none d-lg-table-cell"">Bank</th>", "") &
-                    "            <th Class=""d-sm-table-cell"">Activity</th>" &
+                    "            <th Class=""d-none d-sm-table-cell"">Activity</th>" &
                     "            <th style='display:none'>Wallet</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &
