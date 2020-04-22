@@ -197,6 +197,17 @@ Public Class siteKyc
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
             Return res
+        ElseIf flag = "phone" Then
+            Dim accountSid = "AC82416426413e621bc89a9e09803767c5"
+            Dim authToken = "your_auth_token"
+
+            TwilioClient.Init(accountSid, authToken);
+
+        var message = MessageResource.Create(
+            body:  "This is the ship that made the Kessel Run in fourteen parsecs?",
+            from: New Twilio.Types.PhoneNumber("+15017122661"),
+            to: New Twilio.Types.PhoneNumber("+15558675310")
+        );
         End If
     End Function
 
