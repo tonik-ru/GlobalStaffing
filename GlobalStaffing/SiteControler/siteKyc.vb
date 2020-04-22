@@ -1,5 +1,7 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports Twilio
+Imports Twilio.Rest.Api.V2010.Account
 
 Public Class siteKyc
     Public Shared Function Edit(Request As HttpRequestMessage) As HttpResponseMessage
@@ -176,6 +178,7 @@ Public Class siteKyc
 
         Dim verifyCode As String = KYC.GetVerificationCode(False)
         SessionBasket.KYC(ReqParams("id")) = KYC
+        Dim res As HttpResponseMessage
 
         If flag = "email" Then
             Dim Email As System.Net.Mail.MailMessage
@@ -195,20 +198,30 @@ Public Class siteKyc
 
             mailClient.Send(Email)
 
-            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            res = Request.CreateResponse(Net.HttpStatusCode.OK)
             Return res
         ElseIf flag = "phone" Then
             Dim accountSid = "AC82416426413e621bc89a9e09803767c5"
-            Dim authToken = "your_auth_token"
+            Dim authToken = "b4131cb1d6039780a674e7ad01de679f"
+            Dim sourcePhone = "+16466920040"
+            Dim destinationPhone = KYC.Mobile
 
-            TwilioClient.Init(accountSid, authToken);
+            TwilioClient.Init(accountSid, authToken)
 
-        var message = MessageResource.Create(
-            body:  "This is the ship that made the Kessel Run in fourteen parsecs?",
-            from: New Twilio.Types.PhoneNumber("+15017122661"),
-            to: New Twilio.Types.PhoneNumber("+15558675310")
-        );
+            Dim sms = MessageResource.Create(
+                body:="Your verification Code is " & verifyCode & "." & vbCrLf & "Code is valid for 15 minutes",
+                from:=New Twilio.Types.PhoneNumber(sourcePhone),
+                to:=New Twilio.Types.PhoneNumber(destinationPhone)
+            )
+
+            Debug.Print(sms.Sid)
+
+            res = Request.CreateResponse(Net.HttpStatusCode.OK)
+            Return res
         End If
+
+        res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+        Return res
     End Function
 
     Public Shared Function VerifyValidate(Request As HttpRequestMessage) As HttpResponseMessage

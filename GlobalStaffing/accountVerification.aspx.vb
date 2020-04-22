@@ -175,29 +175,45 @@ Public Class accountVerification
                         Exit Sub
                     End If
 
+                    If txtPhone.Text.Trim <> "" Then
+                        If txtPhone.Text.StartsWith("+") = False Then
+                            Master.ShowError("Phone number must include country code")
+                            Exit Sub
+                        End If
+                        txtPhone.Text = txtPhone.Text.Replace(" ", "")
+                    End If
+
                     Dim params As New List(Of SqlParameter)
                     params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
                     params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                     params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
                     params.Add(New SqlParameter("@username", SessionBasket.CurrentVisitor.User.Username))
-                    params.Add(New SqlParameter("@fname", txtFirst.Text))
-                    params.Add(New SqlParameter("@lname", txtLast.Text))
-                    params.Add(New SqlParameter("@emailAddress", txtEmail.Text))
+                    params.Add(New SqlParameter("@fname", txtFirst.Text.Trim))
+                    params.Add(New SqlParameter("@lname", txtLast.Text.Trim))
+                    params.Add(New SqlParameter("@emailAddress", txtEmail.Text.Trim))
                     If txtEmail.Text <> SessionBasket.CurrentVisitor.User.Email Then
                         params.Add(New SqlParameter("@emailAddressVerified", 0))
+                        kyc.EmailVerified = 0
                     End If
-                    params.Add(New SqlParameter("@phoneMobile", txtPhone.Text))
+                    params.Add(New SqlParameter("@phoneMobile", txtPhone.Text.Trim))
                     If txtPhone.Text <> SessionBasket.CurrentVisitor.User.Mobile Then
                         params.Add(New SqlParameter("@phoneMobileVerified", 0))
+                        kyc.MobileVerified = 0
                     End If
                     DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
-                    SessionBasket.CurrentVisitor.User.Fname = txtFirst.Text
-                    SessionBasket.CurrentVisitor.User.Lname = txtLast.Text
-                    SessionBasket.CurrentVisitor.User.Email = txtEmail.Text
-                    SessionBasket.CurrentVisitor.User.Mobile = txtPhone.Text
+                    SessionBasket.CurrentVisitor.User.Fname = txtFirst.Text.Trim
+                    SessionBasket.CurrentVisitor.User.Lname = txtLast.Text.Trim
+                    SessionBasket.CurrentVisitor.User.Email = txtEmail.Text.Trim
+                    SessionBasket.CurrentVisitor.User.Mobile = txtPhone.Text.Trim
                     SessionBasket.CurrentVisitor.IsDirty = True
                     SessionBasket.Visitor = SessionBasket.Visitor
+
+                    kyc.Mobile = txtPhone.Text.Trim
+                    kyc.EmailAddress = txtEmail.Text.Trim
+                    kyc.FirstName = txtFirst.Text.Trim
+                    kyc.LastName = txtLast.Text.Trim
+
             End Select
 
             DateTime.TryParse(txtDOB.Text, kyc.Dob)
