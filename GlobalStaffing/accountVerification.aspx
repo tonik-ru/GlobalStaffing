@@ -176,13 +176,13 @@
                 <div class="form_verify w70 mw100 borderRadius shadow-normal">
                     <h4 onclick="toggleActive(this,'-1')" data-group='accver'>Bank Connection</h4>
                     <div class="form_verify_i">
-                        <asp:DropDownList ID="cboCountryBank" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:DropDownList>
+                        <asp:DropDownList ID="cboCountryBank" runat="server" CssClass="form-control mb-4" ClientIDMode="Static" onchange="setControls()"></asp:DropDownList>
 
-                        <div id="bankUSA">
-                            <a href="">Connect Account</a>
-                            or
+                        <div id="bankUSA" class="d-none">
+                            <a href="" class="btn btn-primary round btn-wide"><svg class="icon-add-plus p-r mr-2 mt--1 svg-17"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span>Connect Account</span></a>
                         </div>
-                        <div id="bankAll">
+
+                        <div id="bankAll" class="d-none">
                             <div class="form-group">
                                 <label for="txtRouting">Routing Number:</label>
                                 <asp:TextBox ID="txtRouting" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
@@ -245,6 +245,22 @@
             __doPostBack('removeDoc', id);
         }
 
+        function setControls() {
+            let cboCountryBank = document.getElementById("cboCountryBank");
+
+            if (cboCountryBank) {
+                let bankUSA = document.getElementById("bankUSA");
+                let bankAll = document.getElementById("bankAll");
+                if (cboCountryBank.value == "US" && cboCountryBank.value != "") {
+                    bankUSA.classList.remove("d-none");
+                    bankAll.classList.add("d-none");
+                } else if(cboCountryBank.value != "US" && cboCountryBank.value != "") {
+                    bankAll.classList.remove("d-none");
+                    bankUSA.classList.add("d-none");
+                }
+            }
+        }
+
         function assignDateFields() {
             var dateFields = document.querySelectorAll(".tinydatepicker-init");
             dateFields.forEach(function (field) {
@@ -253,7 +269,7 @@
         }
 
         function dropzones() {
-            var myDropzone = new Dropzone("#docUpload", { url: ".Personal" });
+            var myDropzone = new Dropzone("#docUpload", { url: "/Verify/Personal" });
         }
 
         head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
@@ -264,5 +280,13 @@
             head.load({ dzcss: "/Scripts/dropzone/dropzone.min.css" });
             dropzones();
         });    
+
+        head.ready(["jquery"], function () {
+            $(document).ready(function () {
+                setControls();
+
+            });
+        });
+
     </script>
 </asp:Content>

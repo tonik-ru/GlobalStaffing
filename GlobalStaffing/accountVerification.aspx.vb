@@ -24,14 +24,14 @@ Public Class accountVerification
 
             If Not Page.IsPostBack Then
                 Dim DS As DataSet = SessionBasket.Countries
-                cboCountry.Items.Add(New ListItem("Choose One", ""))
-                cboCountryBank.Items.Add(New ListItem("Choose One", ""))
+                cboCountry.Items.Add(New ListItem("Choose a country", ""))
+                cboCountryBank.Items.Add(New ListItem("Choose a country", ""))
                 For Each R As DataRow In DS.Tables(0).Rows
                     cboCountry.Items.Add(New ListItem(R("CountryName"), R("countryCode")))
                     cboCountryBank.Items.Add(New ListItem(R("CountryName"), R("countryCode")))
                 Next
 
-                cboDoc.Items.Add(New ListItem("Choose One", ""))
+                cboDoc.Items.Add(New ListItem("Choose a country", ""))
                 Select Case screenMode
                     Case eScreenMode.personal
                         cboDoc.Items.Add(New ListItem("Passport (face photo page)", "1"))
