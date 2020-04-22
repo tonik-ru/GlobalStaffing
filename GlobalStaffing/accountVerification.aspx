@@ -164,11 +164,7 @@
                                     <span class="note needsclick">You can drop multiple files if you wish to upload more than one image.</span>
                                 </div>
                             </div>
-                            <br>
-                                <input type="file" id="iFile" name="iFile" class="form-control-file documentFile" runat="server" multiple />
-                            <small class="db mt-2">You can select multiple files if you wish to upload more than one image.</small>
                         </div>
-                        <asp:Button id="butDoc" runat="server" Text="Upload" CssClass="btn btn-primary btn-wide btn-glow"  ClientIDMode="Static"/>
                         <asp:PlaceHolder ID="phDoc" runat="server" ClientIDMode="Static"></asp:PlaceHolder>
                     </div>
                 </div>
@@ -233,7 +229,6 @@
 
             </ContentTemplate>
             <Triggers>
-                <asp:PostBackTrigger ControlID="butDoc" />
                 <asp:AsyncPostBackTrigger ControlID="butSave"/>
             </Triggers>
             </asp:UpdatePanel>
@@ -269,7 +264,7 @@
         }
 
         function dropzones() {
-            var myDropzone = new Dropzone("#docUpload", { url: "/Verify/Personal" });
+            var myDropzone = new Dropzone("#docUpload", { url: "/api/Site/kycUpload?action=upload&id=<%=kyc.id%>&doc=1"  });
         }
 
         head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {

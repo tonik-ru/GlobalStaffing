@@ -67,15 +67,12 @@ Public Class CustomerApp
     Private _SecretKey As String
     Private _SignerKey As String
 
-    Public Function Clone(newW As NewWallet) As CustomerApp
+    Public Function Clone(newW As WalletBasket) As CustomerApp
         Dim A As CustomerApp = DirectCast(MemberwiseClone(), CustomerApp)
-        A.bankID = newW.address
-        A._SecretKey = newW.privateKey
-        A._SignerKey = newW.signerKey
-        A.secretKeyID = Common.SaveVaultString(A._SecretKey).EncodedKey
-        If Not String.IsNullOrEmpty(newW.signerKey) Then
-            A.signerKeyID = If(Not String.IsNullOrEmpty(newW.signerKey), Common.SaveVaultString(A._SignerKey).EncodedKey, Nothing)
-        End If
+        A.bankID = newW.Address
+        A._SecretKey = newW.Wallet.privateKey
+        A._SignerKey = newW.Wallet.signerKey
+        A.secretKeyID = newW.EncodedKey
         A.ID = -1
         Return A
     End Function

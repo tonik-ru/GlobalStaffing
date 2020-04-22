@@ -1,0 +1,190 @@
+﻿Imports System.Data.SqlClient
+Imports Soss.Client
+Imports VaultClient
+
+Public Class WalletPoolMgr
+    Private Shared sharedLock As New Object
+    Public Const CacheName As String = "globalStaffing"
+
+    Public Const minWallets As Integer = 30
+    Public Const minAge As Integer = 20
+
+    Shared Sub Load()
+        Dim T As Threading.Tasks.Task = Threading.Tasks.Task.Run(Async Function()
+                                                                     Await PrepareWalletsAsync("ETH").ConfigureAwait(False)
+                                                                     Await PrepareWalletsAsync("BTC").ConfigureAwait(False)
+                                                                 End Function)
+    End Sub
+
+    Public Shared ReadOnly Property CN As SqlConnection
+        Get
+            Return New SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        End Get
+    End Property
+
+    Public Shared Async Function PrepareWalletsAsync(CoinCode As String) As Threading.Tasks.Task(Of Boolean)
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        Dim retryPull As Boolean = False
+
+        Select Case CoinCode.ToLower
+            Case "eth", "usdc", "usdt"
+                CoinCode = "eth"
+            Case "btc"
+                CoinCode = "btc"
+            Case Else
+                Throw New Exception("coin is not supported")
+        End Select
+
+
+        Try
+            cache.Insert("lockWallets-" & CoinCode, sharedLock, New CreatePolicy(2), False, False)
+
+            Dim vault As New DataManager(Nothing) With {
+                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+            Dim querySpec As FilterCollection = New FilterCollection()
+            querySpec(0) = New IndexValue(CoinCode)
+            querySpec.MatchOptions = MatchOptions.MatchAll
+
+            Dim result As ICollection = cache.Query(querySpec)
+            Dim cacheCount As Integer = result.Count
+            If cacheCount = 0 Then
+                Dim dt = Await DB.ExecuteDTAsync(CN, "spGetWalletLog", New SqlParameter() {New SqlParameter("@coin", CoinCode)}).ConfigureAwait(False)
+                For Each R As DataRow In dt.Rows
+                    Dim basket As New WalletBasket With {.CreateDate = R("createDate"), .Wallet = New NewWallet}
+                    basket.Wallet.address = R("address")
+                    basket.Wallet.privateKey = Common.Decrypt(R("wKey1"))
+                    basket.EncodedKey = R("wID1").ToString
+                    If R("wKey2").ToString <> "" Then
+                        basket.Wallet.signerKey = Common.Decrypt(R("wKey2"))
+                        basket.EncodedSignKey = R("wID2").ToString
+                    End If
+                    cacheCount += 1
+
+                    Dim key As String = "prepWallet-" & basket.Wallet.address
+                    cache.Insert(key, basket, New CreatePolicy(1440, False), True, False)
+
+                    Dim metadata As New ObjectMetadata()
+                    metadata.IndexCollection(0) = New IndexValue(CoinCode)
+                    cache.SetMetadata(key, metadata, True)
+                Next
+            End If
+
+            If cacheCount <= minWallets Then
+                For i As Integer = minWallets - cacheCount + 2 To 0 Step -1
+                    Dim basket As New WalletBasket With {.CreateDate = Now}
+                    basket.Wallet = Crypto.CreateWallet(CoinCode)
+                    Dim key1 As IStorageKey = vault.AddString(basket.Wallet.privateKey)
+                    basket.EncodedKey = key1.EncodedKey
+
+                    Dim pList As New List(Of SqlParameter)
+                    pList.Add(New SqlParameter("@address", basket.Wallet.address))
+                    pList.Add(New SqlParameter("@coin", CoinCode))
+                    pList.Add(New SqlParameter("@wKey1", Common.Encrypt(basket.Wallet.privateKey)))
+                    pList.Add(New SqlParameter("@wID1", basket.EncodedKey))
+                    If basket.Wallet.signerKey <> "" Then
+                        Dim key2 As IStorageKey = vault.AddString(basket.Wallet.privateKey)
+                        basket.EncodedSignKey = key2.EncodedKey
+                        pList.Add(New SqlParameter("@wKey2", Common.Encrypt(basket.Wallet.signerKey)))
+                        pList.Add(New SqlParameter("@wID2", basket.EncodedSignKey))
+                    End If
+
+                    Dim dt = Await DB.ExecuteDTAsync(CN, "spSaveWalletLog", pList.ToArray).ConfigureAwait(False)
+
+                    Dim key As String = "prepWallet-" & basket.Wallet.address
+                    cache.Insert(key, basket, New CreatePolicy(1440, False), True, False)
+
+                    Dim metadata As New ObjectMetadata()
+                    metadata.IndexCollection(0) = New IndexValue(CoinCode)
+                    cache.SetMetadata(key, metadata, True)
+                Next
+            End If
+        Catch ex As Soss.Client.ObjectExistsException
+            retryPull = True
+        Catch ex As Exception
+            Throw New Exception("Error processing PrepareWalletsAsync", ex)
+        Finally
+            If Not retryPull Then
+                cache.Remove("lockWallets-" & CoinCode)
+            End If
+        End Try
+
+        If retryPull Then
+            Await Threading.Tasks.Task.Delay(15000).ConfigureAwait(False)
+            Return Await PrepareWalletsAsync(CoinCode).ConfigureAwait(False)
+        Else
+            Return True
+        End If
+    End Function
+
+    Public Shared Async Function GetWalletsAsync(CoinCode As String) As Threading.Tasks.Task(Of WalletBasket)
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        Dim retryPull As Boolean
+        Dim retryPulldelay As Integer = 0
+        Dim output As WalletBasket = Nothing
+
+        Select Case CoinCode.ToLower
+            Case "eth", "usdc", "usdt"
+                CoinCode = "eth"
+            Case "btc"
+                CoinCode = "btc"
+            Case Else
+                Throw New Exception("coin is not supported")
+        End Select
+
+        Try
+            cache.Insert("lockWallets-" & CoinCode, sharedLock, New CreatePolicy(2), False, False)
+
+            Dim querySpec As FilterCollection = New FilterCollection()
+            querySpec(0) = New IndexValue(CoinCode)
+            querySpec.MatchOptions = MatchOptions.MatchAll
+
+            Dim result As ICollection = cache.Query(querySpec)
+            If result.Count = 0 Then
+                retryPull = True
+                retryPulldelay = 15
+            Else
+                For Each key As CachedObjectId In result
+                    Dim basket As WalletBasket = CType(key.Value, WalletBasket)
+                    If basket.CreateDate.AddSeconds(minAge) < Now Then
+                        Dim pList As New List(Of SqlParameter)
+                        pList.Add(New SqlParameter("@address", basket.Wallet.address))
+                        pList.Add(New SqlParameter("@coin", CoinCode))
+                        pList.Add(New SqlParameter("@usedDate", Now))
+                        Dim dt = Await DB.ExecuteDTAsync(CN, "spSaveWalletLog", pList.ToArray).ConfigureAwait(False)
+
+                        cache.Remove("prepWallet-" & basket.Wallet.address)
+
+                        output = basket
+                        Exit For
+                    End If
+                Next
+
+                If output Is Nothing Then
+                    retryPull = True
+                    retryPulldelay = 10
+                End If
+            End If
+
+        Catch ex As Soss.Client.ObjectExistsException
+            retryPull = True
+            retryPulldelay = 15
+        Catch ex As Exception
+            Throw New Exception("Error processing PrepareWalletsAsync", ex)
+        Finally
+            If Not retryPull Then
+                cache.Remove("lockWallets-" & CoinCode)
+            End If
+        End Try
+
+        If retryPull Then
+            Await Threading.Tasks.Task.Delay(retryPulldelay * 1000).ConfigureAwait(False)
+            Return Await GetWalletsAsync(CoinCode).ConfigureAwait(False)
+        Else
+            Dim T As Threading.Tasks.Task = Threading.Tasks.Task.Run(Function() PrepareWalletsAsync(CoinCode))
+            Return output
+        End If
+    End Function
+End Class

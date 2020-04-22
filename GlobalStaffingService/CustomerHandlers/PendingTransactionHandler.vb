@@ -324,7 +324,11 @@ Public Class PendingTransactionHandler
     End Function
 
     Private Async Function CreateWallet(ip As IntermediateProfile, coinCode As String) As Task
-        ip.CreateWallet(coinCode)
+        If String.IsNullOrEmpty(ip.entryWallet) Then
+            Dim wallet As GlobalStaffing.WalletBasket = Await GlobalStaffing.WalletPoolMgr.GetWalletsAsync(coinCode).ConfigureAwait(False)
+            ip.SetWallet(wallet.Address, wallet.Wallet.privateKey, wallet.EncodedKey)
+        End If
+
         If String.IsNullOrEmpty(ip.entryWallet) Then
             Throw New Exception("Cannot to create a wallet on intermediate profile")
         End If
@@ -1274,16 +1278,17 @@ Public Class PendingTransactionHandler
                 Dim w = wallets.FirstOrDefault(Function(x) x.Balance = 0)
                 If w Is Nothing Then
                     If wallets.Count < 10 Then
-                        Dim newW = Crypto.CreateWallet(coin.CoinCode)
-                        Dim signerKeyID As String = If(newW.signerKey IsNot Nothing, Common.SaveVaultString(newW.signerKey).EncodedKey, Nothing)
+                        Dim newWallet As GlobalStaffing.WalletBasket = GlobalStaffing.WalletPoolMgr.GetWalletsAsync(coin.CoinCode).GetAwaiter.GetResult
+                        'Dim newW = Crypto.CreateWallet(coin.CoinCode)
+                        'Dim signerKeyID As String = If(newW.signerKey IsNot Nothing, Common.SaveVaultString(newW.signerKey).EncodedKey, Nothing)
 
                         w = New ReserveWallet With {
-                            .address = newW.address,
+                            .address = newWallet.Address,
                             .WalletBalance = 0,
                             .coinCode = coin.CoinCode,
-                            .privateKeyID = Common.SaveVaultString(newW.privateKey).EncodedKey,
+                            .privateKeyID = newWallet.EncodedKey,
                             .reserveID = reserveID,
-                            .signerKeyID = signerKeyID,
+                            .signerKeyID = newWallet.EncodedSignKey,
                             .ID = -1
                             }
                         Dim pList As New List(Of SqlParameter)

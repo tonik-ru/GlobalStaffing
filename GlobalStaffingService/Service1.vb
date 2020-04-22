@@ -83,6 +83,8 @@ Public Class Service1
                 End If
             Next
 
+            GlobalStaffing.WalletPoolMgr.Load()
+
             Dim nextMaintenance As Date = Now.AddHours(1)
             While Not ExitRequested
                 For Each T In Handlers

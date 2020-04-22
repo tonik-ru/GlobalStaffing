@@ -44,7 +44,7 @@ Public Class FloatingWalletHandler
                                                             x.typeID = eAccountType.InterestWalet OrElse
                                                             x.typeID = eAccountType.StorageWallet) AndAlso x.App.recreateInterval > 0)
                                 If W.App.createDate.AddDays(W.App.recreateInterval) <= Now Then
-                                    Dim newW As NewWallet = GetNewWallet(W)
+                                    Dim newW As GlobalStaffing.WalletBasket = Await GlobalStaffing.WalletPoolMgr.GetWalletsAsync(W.CoinCode)
                                     Dim newApp As CustomerApp = W.App.Clone(newW)
                                     Dim pList As New List(Of SqlParameter)
                                     pList.Add(New SqlParameter("@id", newApp.ID))

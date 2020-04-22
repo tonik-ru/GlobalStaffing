@@ -505,6 +505,7 @@ Public Class Crypto
     End Function
 End Class
 
+<Serializable>
 Public Class NewWallet
     Public Property address As String
     Public Property privateKey As String

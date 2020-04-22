@@ -111,4 +111,62 @@ Public Class siteKyc
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
+
+
+    Public Shared Function ProcessUploads(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim KYC As KYC = SessionBasket.KYC(ReqParams("id"))
+        Dim docType As String = ReqParams("doc")
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim errors As New List(Of DataItem)
+        Dim err As Boolean = False
+
+        For Each key As String In Web.HttpContext.Current.Request.Files.AllKeys
+            Dim File As HttpPostedFile = Web.HttpContext.Current.Request.Files(key)
+            If File IsNot Nothing Then
+                If File.ContentLength > 5 * (1024 * 1024) Then
+                    errors.Add(New DataItem With {.ID = File.FileName, .Value = "File cannot exceed 5mb"})
+                    err = True
+                End If
+                If docType = "" Then
+                    errors.Add(New DataItem With {.ID = File.FileName, .Value = "Document Type is required"})
+                    err = True
+                End If
+                Select Case IO.Path.GetExtension(File.FileName).ToLower
+                    Case ".jpeg", ".jpg", ".jpe", ".bmp", ".gif", ".png", ".tif", ".tiff", ".webp"
+                        'good
+                    Case Else
+                        errors.Add(New DataItem With {.ID = File.FileName, .Value = "Invalid file. Please upload image"})
+                        err = True
+                End Select
+
+                Dim m_Bytes As Byte()
+                Using helper As New IO.MemoryStream
+                    File.InputStream.CopyTo(helper)
+                    m_Bytes = helper.ToArray
+                End Using
+
+                Dim doc As New KYCdoc With {.ID = (KYC.Documents.Count + 1) * -1,
+                                            .typeID = docType,
+                                            .Filename = File.FileName}
+                doc.SetImage(m_Bytes)
+                doc.IsDirty = False
+
+                KYC.Documents.Add(doc)
+
+                errors.Add(New DataItem With {.ID = File.FileName, .Value = ""})
+            End If
+        Next
+        KYC.Save(CN)
+        SessionBasket.KYC(KYC.ID) = KYC
+
+
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        js.RecursionLimit = 500
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(If(err = False, Net.HttpStatusCode.OK, Net.HttpStatusCode.Ambiguous))
+        res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
 End Class

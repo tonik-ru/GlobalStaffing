@@ -14,6 +14,8 @@ Public Class Global_asax
                 End Function
 
         Net.ServicePointManager.ServerCertificateValidationCallback = f
+
+        WalletPoolMgr.Load()
     End Sub
 
     Private Sub Global_asax_BeginRequest(sender As Object, e As EventArgs) Handles Me.BeginRequest

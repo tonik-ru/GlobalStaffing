@@ -32,14 +32,9 @@ Public Class NewCustomer
                 Dim userID As Integer = SessionBasket.CurrentVisitor.User.ID
                 Dim appID As Integer
 
-                Dim entryWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet("usdc")
-                Dim entryWalletKey As IStorageKey = vault.AddString(entryWallet.privateKey)
-
-                Dim refundWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet("usdc")
-                Dim refundWalletKey As IStorageKey = vault.AddString(refundWallet.privateKey)
-
-                Dim investWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet("usdc")
-                Dim investWalletKey As IStorageKey = vault.AddString(investWallet.privateKey)
+                Dim entryWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync("usdc").GetAwaiter.GetResult
+                Dim refundWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync("usdc").GetAwaiter.GetResult
+                Dim investWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync("usdc").GetAwaiter.GetResult
 
                 Dim serviceWallet As String = If(txtServiceWallet.Text.Trim = "", "0xDdE504d0d6111c445199aA25e044691cfB6a720e", "")
                 Dim feeServiceWallet As String = "0xe0a4c097a3c82bab66e90aad29559245f84fd36e"
@@ -55,8 +50,8 @@ Public Class NewCustomer
                 params.Add(New SqlParameter("@versionStamp", 0))
                 params.Add(New SqlParameter("@name", txtName.Text))
                 params.Add(New SqlParameter("@activeStatus", 1))
-                params.Add(New SqlParameter("@entryWallet", entryWallet.address))
-                params.Add(New SqlParameter("@privateKeyID", entryWalletKey.EncodedKey))
+                params.Add(New SqlParameter("@entryWallet", entryWallet.Address))
+                params.Add(New SqlParameter("@privateKeyID", entryWallet.EncodedKey))
                 params.Add(New SqlParameter("@serviceWallet", serviceWallet))
                 params.Add(New SqlParameter("@feeserviceWallet", feeServiceWallet))
                 params.Add(New SqlParameter("@serviceFee", Val(txtServiceFee.Text)))
@@ -64,8 +59,8 @@ Public Class NewCustomer
                 params.Add(New SqlParameter("@exchangeFee", Val(txtExchangeFee.Text)))
                 params.Add(New SqlParameter("@fiatCode", "USD"))
                 params.Add(New SqlParameter("@startDate", Today))
-                params.Add(New SqlParameter("@refundWallet", refundWallet.address))
-                params.Add(New SqlParameter("@refundWalletPrivateKeyID", refundWalletKey.EncodedKey))
+                params.Add(New SqlParameter("@refundWallet", refundWallet.Address))
+                params.Add(New SqlParameter("@refundWalletPrivateKeyID", refundWallet.EncodedKey))
                 params.Add(New SqlParameter("@exchangeApiKey", txtExchangeAPIKey.Text))
                 'params.Add(New SqlParameter("@exchangeProxy", txtExchangeProxy.Text))
                 params.Add(New SqlParameter("@exchangeSecretKeyID", exchangeSecretKeyID))
@@ -121,7 +116,7 @@ Public Class NewCustomer
                 params.Add(New SqlParameter("@publicAddressID", publicAddressID))
                 params.Add(New SqlParameter("@type", 1))
                 params.Add(New SqlParameter("@name", "Income"))
-                params.Add(New SqlParameter("@destinationWallet", entryWallet.address))
+                params.Add(New SqlParameter("@destinationWallet", entryWallet.Address))
                 params.Add(New SqlParameter("@createBy", userID))
                 params.Add(New SqlParameter("@toCoinCode", "USDC"))
                 params.Add(New SqlParameter("@fiatLimit7day", 0))
@@ -136,9 +131,9 @@ Public Class NewCustomer
                 params.Add(New SqlParameter("@id", -1))
                 params.Add(New SqlParameter("@customerID", customerID))
                 params.Add(New SqlParameter("@groupID", DBNull.Value))
-                params.Add(New SqlParameter("@name", "Savings Wallet " & Right(investWallet.address, 5)))
+                params.Add(New SqlParameter("@name", "Savings Wallet " & Right(investWallet.Address, 5)))
                 params.Add(New SqlParameter("@updateBy", userID))
-                params.Add(New SqlParameter("@SecretKeyID", investWalletKey.EncodedKey))
+                params.Add(New SqlParameter("@SecretKeyID", investWallet.EncodedKey))
                 params.Add(New SqlParameter("@BankID", investWallet.address))
                 params.Add(New SqlParameter("@locked", 1))
                 DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
@@ -156,9 +151,9 @@ Public Class NewCustomer
 
 
                 Master.ShowInfo("Customer was created successfully" &
-                                "<br/><br/>Entry Wallet: " & entryWallet.address & "<br/>Entry Wallet Private Key: " & entryWallet.privateKey &
-                                "<br/><br/>Refund Wallet: " & refundWallet.address & "<br/>Refund Wallet Private Key: " & refundWallet.privateKey &
-                                "<br/><br/>Invest Wallet: " & investWallet.address & "<br/>Invest Wallet Private Key: " & investWallet.privateKey)
+                                "<br/><br/>Entry Wallet: " & entryWallet.Address & "<br/>Entry Wallet Private Key: " & entryWallet.Wallet.privateKey &
+                                "<br/><br/>Refund Wallet: " & refundWallet.Address & "<br/>Refund Wallet Private Key: " & refundWallet.Wallet.privateKey &
+                                "<br/><br/>Invest Wallet: " & investWallet.Address & "<br/>Invest Wallet Private Key: " & investWallet.Wallet.privateKey)
 
                 PopulateDefaults()
             Else

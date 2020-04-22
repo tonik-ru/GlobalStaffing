@@ -137,6 +137,7 @@
     <Compile Include="Reserve\ReserveTransaction.vb" />
     <Compile Include="Reserve\ReserveWallet.vb" />
     <Compile Include="Transaction.vb" />
+    <Compile Include="WalletBasket.vb" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="My Project\Resources.resx">

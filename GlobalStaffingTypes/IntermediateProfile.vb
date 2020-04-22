@@ -16,14 +16,10 @@
         privateKeyID = GlobalStaffing.Common.ConvertString(R("privateKeyID"))
     End Sub
 
-    Public Sub CreateWallet(coinCode As String)
-        If String.IsNullOrEmpty(entryWallet) Then
-            Dim wallet = GlobalStaffingCrypto.Crypto.CreateWallet(coinCode)
-            Dim key = Common.SaveVaultString(wallet.privateKey)
-            _privateKey = wallet.privateKey
-            privateKeyID = key.EncodedKey
-            entryWallet = wallet.address
-        End If
+    Public Sub SetWallet(Address As String, privateKey As String, EncodedKey As String)
+        _privateKey = privateKey
+        privateKeyID = EncodedKey
+        entryWallet = Address
     End Sub
 
     Public Property ID As Integer

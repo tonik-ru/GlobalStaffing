@@ -1087,10 +1087,10 @@ Public Class siteAccounts
                     ElseIf cboBank.Contains("...") Then
                         cboBank = ""
                     ElseIf cboBank = "< NEW >" Then
-                        Dim newWallet As GlobalStaffingCrypto.NewWallet = GlobalStaffingCrypto.Crypto.CreateWallet(cboCoin)
+                        Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(cboCoin).GetAwaiter.GetResult
 
-                        cboBank = newWallet.address
-                        txtSecretKey = newWallet.privateKey
+                        cboBank = newWallet.Address
+                        txtSecretKey = newWallet.EncodedKey
                     ElseIf cboBank.Length > 10 AndAlso newRow = True Then
                         cboBank = cboBank.Trim
                     End If
@@ -1119,7 +1119,7 @@ Public Class siteAccounts
 
         If errors.Count = 0 Then
             Dim extKey As String = ""
-            If Delete = False AndAlso String.IsNullOrEmpty(txtSecretKey) = False Then
+            If Delete = False AndAlso String.IsNullOrEmpty(txtSecretKey) = False AndAlso cboBank <> "< NEW >" Then
                 Dim vault As New DataManager(Nothing) With {
                         .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                         .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),

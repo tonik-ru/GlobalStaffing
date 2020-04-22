@@ -395,6 +395,7 @@
     <Compile Include="Controller\NewTransfer.vb" />
     <Compile Include="Controller\PlaidTokenController.vb" />
     <Compile Include="Controller\ReservePoolMgr.vb" />
+    <Compile Include="Controller\WalletPoolMgr.vb" />
     <Compile Include="kyc.aspx.designer.vb">
       <DependentUpon>kyc.aspx</DependentUpon>
     </Compile>

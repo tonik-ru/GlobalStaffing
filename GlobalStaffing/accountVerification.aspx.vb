@@ -5,7 +5,7 @@ Public Class accountVerification
     Inherits PageBase
 
     Protected screenMode As eScreenMode
-    Dim kyc As KYC = Nothing
+    Protected kyc As KYC = Nothing
 
     Protected Enum eScreenMode As Integer
         None = 0
@@ -14,6 +14,7 @@ Public Class accountVerification
     End Enum
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
+
             Try
                 screenMode = [Enum].Parse(GetType(eScreenMode), Page.RouteData.Values("type").ToString.ToLower)
             Catch
@@ -31,7 +32,7 @@ Public Class accountVerification
                     cboCountryBank.Items.Add(New ListItem(R("CountryName"), R("countryCode")))
                 Next
 
-                cboDoc.Items.Add(New ListItem("Choose a country", ""))
+                cboDoc.Items.Add(New ListItem("Choose a document type", ""))
                 Select Case screenMode
                     Case eScreenMode.personal
                         cboDoc.Items.Add(New ListItem("Passport (face photo page)", "1"))
@@ -245,47 +246,6 @@ Public Class accountVerification
         End Try
     End Sub
 
-    Private Sub butDoc_Click(sender As Object, e As EventArgs) Handles butDoc.Click
-        Try
-            If iFile.PostedFile IsNot Nothing Then
-                If iFile.PostedFile.ContentLength > 5 * (1024 * 1024) Then
-                    Master.ShowError("File cannot exceed 5mb")
-                    Exit Sub
-                End If
-                If cboDoc.SelectedValue = "" Then
-                    Master.ShowError("Document Type is required")
-                    Exit Sub
-                End If
-                Select Case IO.Path.GetExtension(iFile.PostedFile.FileName).ToLower
-                    Case ".jpeg", ".jpg", ".jpe", ".bmp", ".gif", ".png", ".tif", ".tiff", ".webp"
-                        'good
-                    Case Else
-                        Master.ShowError("Invalid file. Please upload image")
-                        Exit Sub
-                End Select
-
-                Dim m_Bytes As Byte()
-                Using helper As New IO.MemoryStream
-                    iFile.PostedFile.InputStream.CopyTo(helper)
-                    m_Bytes = helper.ToArray
-                End Using
-
-                Dim doc As New KYCdoc With {.ID = (kyc.Documents.Count + 1) * -1,
-                                        .typeID = cboDoc.SelectedValue,
-                                        .Filename = iFile.PostedFile.FileName}
-                doc.SetImage(m_Bytes)
-                doc.IsDirty = False
-
-                kyc.Documents.Add(doc)
-                kyc.Save(CN)
-                SessionBasket.KYC(kyc.ID) = kyc
-
-                RenderDocuments()
-            End If
-        Catch ex As Exception
-            Master.ShowSystemError(ex)
-        End Try
-    End Sub
 
     Private Sub cboCountry_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboCountry.SelectedIndexChanged
         Try

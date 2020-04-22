@@ -456,6 +456,9 @@ Public Class SiteController
     Public Function kycSave() As HttpResponseMessage
         Return SafeFunction(Function() siteKyc.Save(Request))
     End Function
-
+    <HttpPost> <ActionName("kycUpload")>
+    Public Function kycUpload() As HttpResponseMessage
+        Return SafeFunction(Function() siteKyc.ProcessUploads(Request))
+    End Function
 #End Region
 End Class
