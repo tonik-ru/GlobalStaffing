@@ -42,6 +42,9 @@ Public Class KYC
     Public Property UserID As Integer
     Public Property CustomerID As Integer
 
+    Public Property VerificationCode As String
+    Public Property VerificationDate As DateTime
+
     Public Sub New()
     End Sub
 
@@ -136,5 +139,36 @@ Public Class KYC
         Else
             Return "n/a"
         End If
+    End Function
+
+    Public Function GetVerificationCode(AllowLetters As Boolean) As String
+        Dim R As Random = New Random(Now.Millisecond)
+
+        Dim i As Integer
+
+        Dim LetterCode As Integer = 0
+        Dim code As String = ""
+
+        For i = 1 To 7
+            If AllowLetters AndAlso R.Next(1, 3) = 1 Then
+                LetterCode = Math.Min(R.Next(65, 91), 90)
+            Else
+                LetterCode = Math.Min(R.Next(48, 58), 57)
+            End If
+
+            If code <> "" Then
+                If Asc(Right(code, 1)) = LetterCode OrElse Chr(LetterCode) = "O" Then
+                    i = i - 1
+                Else
+                    code &= Chr(LetterCode)
+                End If
+            Else
+                code = Chr(LetterCode)
+            End If
+        Next
+
+        Me.VerificationCode = code
+        Me.VerificationDate = Now
+        Return code
     End Function
 End Class

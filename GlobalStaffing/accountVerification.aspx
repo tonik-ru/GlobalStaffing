@@ -275,6 +275,48 @@
             __doPostBack('removeDoc', id);
         }
 
+        function verify(flag) {
+            loading ? loading.classList.add("visible") : void 0;
+            var content = "";
+
+            postAjax('/api/Site/kycVerify', {id: <%=kyc.id%>, flag: flag}, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                content = "<div class='editModuleBody widget ns'>Enter Code<input type='number' id='txtCode' name='txtCode'/></div><div class='editModuleFooter widget h'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>Approve</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+                overlayBox.setup({
+                    content: content,
+                    width: 550,
+                    customclass: "transferFunds card text-center",
+                    mobileSleek: true,
+                    padding: "0px",
+                    modal: true,
+                    onOpen: function () {
+                        //qTipLoad();
+                    },
+                    onClose: function () {
+
+                    }
+                });
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+            });
+        }
+        function validate(flag) {
+            ;
+
+            loading ? loading.classList.add("visible") : void 0;
+            var content = "";
+
+            postAjax('/api/Site/kycValidate', {id: <%=kyc.id%>, flag: flag, code: document.getElementById("txtCode").value}, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+
+                alert('DONE')
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+            });
+        }
+
         function setControls() {
             let cboCountryBank = document.getElementById("cboCountryBank");
             let cboDoc = document.getElementById("cboDoc");

@@ -169,4 +169,59 @@ Public Class siteKyc
         Return res
     End Function
 
+    Public Shared Function VerifyStart(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim KYC As KYC = SessionBasket.KYC(ReqParams("id"))
+        Dim flag As String = ReqParams("flag")
+
+        Dim verifyCode As String = KYC.GetVerificationCode(False)
+        SessionBasket.KYC(ReqParams("id")) = KYC
+
+        If flag = "email" Then
+            Dim Email As System.Net.Mail.MailMessage
+            Email = New System.Net.Mail.MailMessage("noreply@shoppingcartelite.com", KYC.EmailAddress)
+            Email.Subject = "Verification Code"
+            Email.IsBodyHtml = True
+            Email.Body = "<p>Your verification Code is " & verifyCode & "</p><p>Above code is valid for 15 minutes</p><p>If you didn't request this code please contact us</p>"
+            Email.From = New Net.Mail.MailAddress("noreply@chimpion.io")
+
+            Dim mailClient As New System.Net.Mail.SmtpClient()
+            Dim basicAuthenticationInfo As System.Net.NetworkCredential = New System.Net.NetworkCredential("noreply@chimpion.io", "Sce!123Nks!")
+            mailClient.Host = "mail.chimpion.io"
+            mailClient.Port = 587
+            mailClient.UseDefaultCredentials = False
+            mailClient.Credentials = basicAuthenticationInfo
+            mailClient.DeliveryMethod = Net.Mail.SmtpDeliveryMethod.Network
+
+            mailClient.Send(Email)
+
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            Return res
+        End If
+    End Function
+
+    Public Shared Function VerifyValidate(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim KYC As KYC = SessionBasket.KYC(ReqParams("id"))
+        Dim code As String = ReqParams("code")
+        Dim flag As String = ReqParams("flag")
+
+        If KYC.VerificationCode = code AndAlso KYC.VerificationDate.AddMinutes(15) > Now Then
+            If flag = "email" Then
+                KYC.EmailVerified = 1
+            Else
+                KYC.MobileVerified = 1
+            End If
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            KYC.Save(CN)
+            SessionBasket.KYC(ReqParams("id")) = KYC
+
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            Return res
+        Else
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            Return res
+        End If
+    End Function
+
 End Class
