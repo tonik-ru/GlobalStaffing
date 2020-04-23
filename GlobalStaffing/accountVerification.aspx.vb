@@ -45,7 +45,7 @@ Public Class accountVerification
                     cboCountryBank.Items.Add(New ListItem(R("CountryName"), R("countryCode")))
 
                     If R("countryPhoneCode").ToString <> "" Then
-                        Dim countrybank As ListItem = New ListItem(R("CountryName") + " (+" + R("countryPhoneCode") + ")", R("countryCode"))
+                        Dim countrybank As ListItem = New ListItem(R("CountryName"), R("countryCode"))
                         countrybank.Attributes.Add("data-code", R("countryPhoneCode"))
                         cboPhoneCountry.Items.Add(countrybank)
                         'cboPhoneCountry.Items.Add(New ListItem(R("CountryName"), "+" & R("countryPhoneCode")))

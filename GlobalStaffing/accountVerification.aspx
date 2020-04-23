@@ -51,7 +51,7 @@
                             </div>
                             <div class="col-lg-6">
                                 <div class="form-group">
-                                    <label for="txtSSN">Social Security number:</label>
+                                    <label for="txtSSN">Social Security Number:</label>
                                     <asp:TextBox ID="txtSSN" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
@@ -60,7 +60,7 @@
                         <div class="form-group">
                             <label for="txtPhone">Phone Number:</label>
                             <div class="input-group mb-3 accver_verify">
-                                <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="select2-country" ClientIDMode="Static"></asp:DropDownList>
+                                <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-control select2-country" ClientIDMode="Static"></asp:DropDownList>
                                 <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                 <div class="input-group-append">
                                     <%=phoneVerified %>
@@ -135,7 +135,7 @@
 
                         <div class="form-group">
                             <label for="txtCountry">Country:</label>
-                            <asp:DropDownList ID="cboCountry" runat="server" CssClass="form-control select2-country" ClientIDMode="Static" AutoPostBack="True"></asp:DropDownList>
+                            <asp:DropDownList ID="cboCountry" runat="server" CssClass="form-control select2-country cboCountry" onchange="getStates()" ClientIDMode="Static"></asp:DropDownList>
                         </div>
                         <div class="form-group">
                             <label for="txtAddress1">Address 1:</label>
@@ -398,6 +398,22 @@
             });
         }
 
+        function getStates() {
+            let cboCountry = x0(".cboCountry");
+            console.log(cboCountry.value)
+            if (cboCountry.value != "") {
+                executePost({
+                    send: [{ action: "kycCountryStates" }],
+                    data: "code=" + cboCountry.value,
+                    success: [{ "renderStates": "data" }]
+                });
+            }
+        }
+
+        function renderStates(data) {
+            alert(data)
+        }
+
         function newPlaidAccount(chainFunctionCall) {
             var handler = Plaid.create({
                 clientName: 'Plaid Quickstart',
@@ -466,18 +482,28 @@
         head.ready(["jquery"], function () {
             $(document).ready(function () {
                 setControls();
-
-                head.load({ select2: "/Scripts/select2/select2.min.js" }, { select2css: "/Scripts/select2/select2.min.css" }, function () {
-                    $(".select2-country").select2({
-                        theme: 'bootstrap4',
-                        templateResult: function (item) {
-                            return format(item, false);
-                        }
-                    });
-                });  
-
+                loadSelect2();
             });
         });
+
+        var prm = Sys.WebForms.PageRequestManager.getInstance();
+        prm.add_endRequest(EndRequest);
+
+        function EndRequest(sender, args) {
+            setControls();
+            loadSelect2();
+        }
+
+        function loadSelect2() {
+            head.load({ select2: "/Scripts/select2/select2.min.js" }, { select2css: "/Scripts/select2/select2.min.css" }, function () {
+                $(".select2-country").select2({
+                    theme: 'bootstrap4',
+                    templateResult: function (item) {
+                        return format(item, false);
+                    }
+                });
+            });  
+        }
 
         function format(item, state) {
             let badcode = ["ac", "an", "cs", "yu", "zr", "fx", "tp", "nt", "su"];

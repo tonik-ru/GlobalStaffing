@@ -81,7 +81,15 @@ function execute(event) {
 
     /* auto convert "this" from onclick to DOM object, will only convert it you pass "this" as a part of parameters */
     if (Array.isArray(fnparams)) {
-        fnparams = fnparams.map(string => string.trim());
+        //fnparams = fnparams.map(string => string.trim());
+        fnparams = fnparams.map(function (e) {
+            if (typeof e == "string") {
+                return e.trim();
+            } else {
+                return e;
+            }
+        });
+
         for (var i = 0; i < fnparams.length; i++) {
             if (fnparams[i] == "this") {
                 fnparams[i] = event.srcElement;
