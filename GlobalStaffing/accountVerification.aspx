@@ -369,17 +369,7 @@
                 myDropzone.destroy();
             }
             myDropzone = new Dropzone("#docUpload", {
-                url: "/api/Site/kycUpload?action=upload&id=<%=eScreenMode.personal, "active", "")
-
-#End ExternalSource
-
-#ExternalSource ("D:\Projects\GlobalStaffing\GlobalStaffing\accountVerification.aspx", 5)
-            __o = IIf(screenMode = eScreenMode.business, "active", "")
-
-#End ExternalSource
-
-#ExternalSource ("D:\Projects\GlobalStaffing\GlobalStaffing\accountVerification.aspx", 6)
-        __o = kyc.id%>&doc=" + cboDoc.value,
+                url: "/api/Site/kycUpload?action=upload&id=<%=kyc.id%>&doc=" + cboDoc.value,
                 maxFilesize: 5,
                 maxFiles: 3,
                 acceptedFiles: "image/jpeg,image/png,image/gif",
@@ -450,32 +440,7 @@
                     institution_name: popItPassObject["institution"].name,
                     accounts: popItPassObject["accounts"],
                     userID: <%= GlobalStaffing.SessionBasket.CurrentVisitor.User.ID %>,
-                    customerID: <%=kyc.ID
-
-#End ExternalSource
-
-#ExternalSource ("D:\Projects\GlobalStaffing\GlobalStaffing\accountVerification.aspx", 8)
-        __o = kyc.ID
-
-#End ExternalSource
-
-#ExternalSource ("D:\Projects\GlobalStaffing\GlobalStaffing\accountVerification.aspx", 9)
-        __o = GlobalStaffing.PlaidTokenController.PLAID_ENV
-
-#End ExternalSource
-
-#ExternalSource ("D:\Projects\GlobalStaffing\GlobalStaffing\accountVerification.aspx", 10)
-        __o = GlobalStaffing.PlaidTokenController.PLAID_PUBLIC_KEY
-
-#End ExternalSource
-
-#ExternalSource ("D:\Projects\GlobalStaffing\GlobalStaffing\accountVerification.aspx", 11)
-        __o = GlobalStaffing.SessionBasket.CurrentVisitor.User.ID
-
-#End ExternalSource
-
-#ExternalSource ("D:\Projects\GlobalStaffing\GlobalStaffing\accountVerification.aspx", 12)
-        __o = GlobalStaffing.SessionBasket.CurrentVisitor.ActiveCustomer.ID %>,
+                    customerID: <%=GlobalStaffing.SessionBasket.CurrentVisitor.ActiveCustomer.ID %>,
                     name: bankName
                 }).done(function (data) {
                     loading ? loading.classList.remove("visible") : void 0;
@@ -487,7 +452,7 @@
                  loading ? loading.classList.remove("visible") : void 0;
                  popIt("message", "danger", 350, "Plaid Error", "Plaid could not be added. Please try again or contact our support team.");
              }
-         }
+        }
 
         head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
             assignDateFields();
