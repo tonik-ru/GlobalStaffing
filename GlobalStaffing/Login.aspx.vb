@@ -282,6 +282,7 @@ Public Class Login
     Private Sub CheckCompany()
         Dim V As Visitor = SessionBasket.CurrentVisitor
         optCompnay.Items.Clear()
+        cboGroup.Items.Clear()
 
         If V.DeviceAuthorized = False Then
             RenderCode(V)
@@ -310,6 +311,17 @@ Public Class Login
                     End If
                     optCompnay.Items.Add(New ListItem With {.Text = text, .Value = C.ID, .Selected = C.PreferedCustomer})
                 Next
+
+                If V.Customers.Count > 7 Then
+                    cboGroup.Items.Add(New ListItem("Group", ""))
+                    Dim groups As String() = V.Customers.Where(Function(x) x.Tag <> "").Select(Function(x) x.Tag).Distinct.ToArray
+                    For Each G As String In groups
+                        cboGroup.Items.Add(New ListItem(G, G))
+                    Next
+                    phCompany.Visible = True
+                Else
+                    phCompany.Visible = False
+                End If
                 mvLogin.ActiveViewIndex = eTab.AccountList
             End If
         ElseIf V.ActiveCustomer IsNot Nothing Then

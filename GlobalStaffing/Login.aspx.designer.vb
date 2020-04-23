@@ -221,6 +221,15 @@ Partial Public Class Login
     Protected WithEvents phCompany As Global.System.Web.UI.WebControls.PlaceHolder
     
     '''<summary>
+    '''cboGroup control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboGroup As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
     '''optCompnay control.
     '''</summary>
     '''<remarks>

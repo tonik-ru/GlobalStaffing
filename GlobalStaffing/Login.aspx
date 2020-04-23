@@ -77,7 +77,13 @@
                 <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
                     <h5 class="mb-4">Choose a Company</h5>
                     <div class="loginCompanySelect">
-                        <asp:PlaceHolder ID="phCompany" runat="server"></asp:PlaceHolder>
+                        <asp:PlaceHolder ID="phCompany" runat="server">
+                            <asp:DropDownList ID="cboGroup" runat="server" ClientIDMode="Static"></asp:DropDownList>
+                            <div class="recSearchWrp mt-4">
+                                <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="" onpaste="" placeholder="Search...">
+                            </div>
+                        </asp:PlaceHolder>
                         <asp:RadioButtonList runat="server" ID="optCompnay" RepeatLayout="OrderedList" CssClass="loginCompanyList">
                         </asp:RadioButtonList> 
                     </div>
