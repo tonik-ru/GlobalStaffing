@@ -163,7 +163,7 @@ Public Class accountVerification
             RenderDocuments()
 
         Catch ex As Exception
-            Master.PopError(False, "Problem", ex.ToString)
+            Master.PopError(False, "Error", ex.ToString)
         End Try
     End Sub
 
@@ -287,7 +287,7 @@ Public Class accountVerification
             RenderDocuments()
 
         Catch ex As Exception
-            Master.PopError(False, "Problem", ex.ToString)
+            Master.PopError(False, "Error", ex.ToString)
         End Try
     End Sub
 
@@ -303,7 +303,7 @@ Public Class accountVerification
                 cboState.Items.Add(New ListItem(R("State"), R("Abbr")))
             Next
         Catch ex As Exception
-            Master.PopError(False, "Problem", ex.ToString)
+            Master.PopError(False, "Error", ex.ToString)
         End Try
     End Sub
 End Class
