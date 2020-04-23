@@ -175,9 +175,37 @@
         }
     }
 
+    function editCustomer(id,tag) {
+        overlayBox.setup({
+                content: "<div class='editModuleBody widget ns'>Group Name<input type='text' id='txtTag' name='txtTag' value=\"" + tag + "\"/></div><div class='editModuleFooter widget h'> <a href='javascript:void(0)' onclick='saveCustomer(\"" + id + "\");' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>",
+                width: 550,
+                customclass: "transferFunds card text-center",
+                mobileSleek: true,
+                padding: "0px",
+                modal: true,
+                onOpen: function () {
+                    //qTipLoad();
+                },
+                onClose: function () {
+
+                }
+            });
+    }
+
+    function saveCustomer(id, tag) {
+        loading ? loading.classList.add("visible") : void 0;
+
+        postAjax('/api/Site/usersChangeGroup', { id: id, group: document.getElementById("txtTag").value}, function (data) {
+            loading ? loading.classList.remove("visible") : void 0;
+            alert("done")
+        }, function (data) {
+            loading ? loading.classList.remove("visible") : void 0;
+            ajaxErrorMulti(data, true);
+        });
+    }
 
     window.onload = function () {
-        var box = document.getElementById('<%=hFinger.clientID%>');
+        var box = document.getElementById('<%=hFinger.ClientID%>');
         if (box) {
             window.setTimeout(box.value = collectFingerprint(), 10);
         }

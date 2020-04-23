@@ -303,5 +303,25 @@ Public Class siteUsers
         Return res
     End Function
 
+    Public Shared Function ChangeGroup(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim C As Customer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = ReqParams("id"))
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", C.ID))
+        params.Add(New SqlParameter("@tag", ReqParams("group").Replace(" ", "")))
+
+        params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
+        Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+
+        C.TimeStamp = dt.Rows(0).Item("timeStamp")
+
+        SessionBasket.Visitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
 End Class

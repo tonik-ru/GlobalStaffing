@@ -444,6 +444,11 @@ Public Class SiteController
     Public Function usersChangeMaster() As HttpResponseMessage
         Return SafeFunction(Function() siteUsers.ChangeMaster(Request))
     End Function
+
+    <HttpPost> <ActionName("usersChangeGroup")>
+    Public Function usersChangeGroup() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.ChangeGroup(Request))
+    End Function
 #End Region
 
 

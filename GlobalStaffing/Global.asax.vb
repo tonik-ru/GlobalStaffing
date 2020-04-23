@@ -49,7 +49,12 @@ Public Class Global_asax
 
                 If Request.Url.AbsolutePath.Contains("/api/Site/") OrElse Request.Params("action") <> "" Then
                     'REST API called
-                    If SessionBasket.CurrentVisitor.IsLoggedIn = False Then
+                    If Request.Url.AbsolutePath = "/api/Site/usersChangeGroup" Then
+                        'this API only need USER.  Customer not set yet
+                        If SessionBasket.CurrentVisitor.User Is Nothing Then
+                            Web.HttpContext.Current.Items("sessionExpire") = 1
+                        End If
+                    ElseIf SessionBasket.CurrentVisitor.IsLoggedIn = False Then
                         Web.HttpContext.Current.Items("sessionExpire") = 1
                     End If
                     Exit Sub

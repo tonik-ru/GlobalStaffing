@@ -175,15 +175,17 @@ Public Class siteCommon
     Public Shared Function CustomerStatusCheck(Request As HttpRequestMessage, Sensative As Boolean, ByRef OutputResponse As HttpResponseMessage) As Boolean
         Dim err As String = ""
 
+        Dim Customer As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
+
         If SessionBasket.SystemState <> Customer.eActiveStatus.Active AndAlso SessionBasket.CurrentVisitor.User.SuperUser = False Then
             err = "System is paused"
-        ElseIf SessionBasket.CurrentVisitor.ActiveCustomer.ActiveStatus = Customer.eActiveStatus.Active _
+        ElseIf Customer Is Nothing OrElse Customer.ActiveStatus = Customer.eActiveStatus.Active _
             OrElse (Sensative = False AndAlso SessionBasket.CurrentVisitor.User.SuperUser) Then
 
             OutputResponse = Request.CreateResponse(Net.HttpStatusCode.OK)
             Return True
-        Else
-            err = "Account is in " & SessionBasket.CurrentVisitor.ActiveCustomer.ActiveStatus.ToString & " state"
+        ElseIf Customer IsNot Nothing Then
+            err = "Account is in " & Customer.ActiveStatus.ToString & " state"
         End If
 
         Dim errors As New List(Of DataItem)

@@ -253,7 +253,7 @@ Public Class siteKyc
 
         Dim R As DataRow = SessionBasket.Countries.Tables(0).Select("countryCode='" & ReqParams("code") & "'")(0)
 
-        Dim list As List(Of DataItem) = R.GetChildRows("States").Select(Function(x) New DataItem() With {.ID = R("abbr").ToString, .Value = R("state").ToString}).ToList
+        Dim list As List(Of DataItem) = R.GetChildRows("States").Select(Function(x) New DataItem() With {.ID = x("abbr").ToString, .Value = x("state").ToString}).ToList
 
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500

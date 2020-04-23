@@ -299,7 +299,16 @@ Public Class Login
                 End If
             Else
                 For Each C As Customer In V.Customers
-                    optCompnay.Items.Add(New ListItem With {.Text = C.Name, .Value = C.ID, .Selected = C.PreferedCustomer})
+                    Dim text As String
+                    If C.Tag <> "" Then
+                        text = "<span>" & C.Name & "</span><span style='float:left'>" & C.Tag & "</span>"
+                    Else
+                        text = "<span>" & C.Name & "</span>"
+                    End If
+                    If C.MasterUserID = V.User.ID Then
+                        text &= "<span style='float:right'><a href='#' onclick='editCustomer(" & C.ID & ",""" & C.Tag.Replace("""", "\""") & """);'>Edit</a></span>"
+                    End If
+                    optCompnay.Items.Add(New ListItem With {.Text = text, .Value = C.ID, .Selected = C.PreferedCustomer})
                 Next
                 mvLogin.ActiveViewIndex = eTab.AccountList
             End If
