@@ -59,7 +59,6 @@
                                 <label for="txtPhone">Phone Number:</label>
                                 <div class="input-group mb-3 accver_verify">
                                     <asp:DropDownList ID="cboPhoneCountry" runat="server" ClientIDMode="Static"></asp:DropDownList>
-
                                     <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                     <div class="input-group-append">
                                         <%=phoneVerified %>
@@ -134,7 +133,7 @@
 
                             <div class="form-group">
                                 <label for="txtCountry">Country:</label>
-                                <asp:DropDownList ID="cboCountry" runat="server" CssClass="form-control" ClientIDMode="Static" AutoPostBack="True"></asp:DropDownList>
+                                <asp:DropDownList ID="cboCountry" runat="server" CssClass="form-control select2-country" ClientIDMode="Static" AutoPostBack="True"></asp:DropDownList>
                             </div>
                             <div class="form-group">
                                 <label for="txtAddress1">Address 1:</label>
@@ -161,7 +160,6 @@
                             <div class="form-group">
                                 <label for="cboState">State:</label>
                                 <asp:DropDownList ID="cboState" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:DropDownList>
-                                <asp:TextBox ID="txtState" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                             </div>
                             
                             <a href="javascript:void(0)" onclick="accverNextStep(2)" class="btn btn-primary round fr cb btn-sm mb-4 mt-1">Continue <svg class="icon-angle-down r270 svg-22 p-b" style="margin-top:-2px"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg></a>
@@ -194,8 +192,8 @@
                 <div class="form_verify w70 mw100 borderRadius shadow-normal">
                     <h4 onclick="toggleActive(this,'-1', '', '', false)" data-group='accver'>Bank Connection</h4>
                     <div class="form_verify_i">
-                        <asp:DropDownList ID="cboCountryBank" runat="server" CssClass="form-control mb-4" ClientIDMode="Static" onchange="setControls()"></asp:DropDownList>
-
+                        <asp:DropDownList ID="cboCountryBank" runat="server" CssClass="form-control select2-country" ClientIDMode="Static" onchange="setControls()"></asp:DropDownList>
+                        <br>
                         <div id="bankUSA" class="d-none">
                             <div class="form-group connectAcc">
                                 <label class="db">Connect your bank account</label>
@@ -452,7 +450,7 @@
                  loading ? loading.classList.remove("visible") : void 0;
                  popIt("message", "danger", 350, "Plaid Error", "Plaid could not be added. Please try again or contact our support team.");
              }
-        }
+         }
 
         head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
             assignDateFields();
@@ -467,8 +465,48 @@
             $(document).ready(function () {
                 setControls();
 
+                head.load({ select2: "/Scripts/select2/select2.min.js" }, { select2css: "/Scripts/select2/select2.min.css" }, function () {
+                    $(".select2-country").select2({
+                        theme: 'bootstrap4',
+                        templateResult: function (item) {
+                            return format(item, false);
+                        }
+                    });
+                });  
+
             });
         });
+
+        function format(item, state) {
+            let badcode = ["ac", "an", "cs", "yu", "zr", "fx", "tp", "nt", "su"];
+            if (!item.id) {
+                return item.text;
+            }
+
+            var countryUrl = "https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.4.6/flags/4x3/";
+            var stateUrl = "https://oxguy3.github.io/flags/svg/us/";
+            var itemc = item.element.value.toLowerCase();
+
+            if (badcode.includes(item.id.toLowerCase())) {
+                countryUrl = "/Content/icons/";
+                stateUrl = "/Content/icons/";
+                itemc = "badflag";
+            }
+
+            var url = state ? stateUrl : countryUrl;
+            
+            var img = $("<img>", {
+                class: "img-flag",
+                width: 20,
+                src: url + itemc + ".svg"
+            });
+
+            var span = $("<span>", {
+                text: " " + item.text
+            });
+            span.prepend(img);
+            return span;
+        }
 
     </script>
 </asp:Content>

@@ -19,9 +19,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -219,6 +222,7 @@
     <Content Include="Content\icons\app\transfer-icon.svg" />
     <Content Include="Content\icons\arrow-down-white.svg" />
     <Content Include="Content\icons\arrow-down.svg" />
+    <Content Include="Content\icons\badflag.svg" />
     <Content Include="Content\icons\check-black.svg" />
     <Content Include="Content\icons\check-white.svg" />
     <Content Include="Content\icons\close-white.svg" />
@@ -288,6 +292,8 @@
     <None Include="Scripts\growl\index.html" />
     <Content Include="Scripts\growl\light-theme.min.css" />
     <Content Include="Scripts\overlaybox.js" />
+    <Content Include="Scripts\select2\select2.min.css" />
+    <Content Include="Scripts\select2\select2.min.js" />
     <Content Include="Scripts\smooth-scrollbar.js" />
     <Content Include="Scripts\Sortable.min.js" />
     <Content Include="Scripts\sticky.min.js" />
