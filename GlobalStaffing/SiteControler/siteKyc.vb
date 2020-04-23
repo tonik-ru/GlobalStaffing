@@ -251,7 +251,7 @@ Public Class siteKyc
     Public Shared Function CountryStates(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
-        Dim R As DataRow = SessionBasket.Countries.Tables(0).Select("countryCode='" & ReqParams("abbr") & "'")(0)
+        Dim R As DataRow = SessionBasket.Countries.Tables(0).Select("countryCode='" & ReqParams("code") & "'")(0)
 
         Dim list As List(Of DataItem) = R.GetChildRows("States").Select(Function(x) New DataItem() With {.ID = R("abbr").ToString, .Value = R("state").ToString}).ToList
 
