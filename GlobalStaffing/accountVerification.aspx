@@ -4,6 +4,7 @@
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 <script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
 
+    <div class="page_top_wTabs">
     <div class="accver_top">
         <a id="gsLogo" runat="server" href="/" class="gs-logo-login db fl cl"><img src="/gs-logo-black.png" /></a>
         <a href="/" class="accver_close fr cr btn btn-primary wire black btn-xxs"><svg class="icon-cross-mark"><use xlink:href="/Content/icons/icons.svg#icon-cross-mark"></use></svg>Close</a>
@@ -15,6 +16,7 @@
             <a class="switch_tab <%=IIf(screenMode = eScreenMode.business, "active", "") %>" data-id="personal"  id="lnkKYCb" href="/Verify/Business">Business Verification</a>
         </div>
     </div>
+        </div>
 
         <div class="container page_main clearfix">
             <asp:UpdatePanel ID="updUsers" runat="server">
@@ -58,7 +60,7 @@
                             <div class="form-group">
                                 <label for="txtPhone">Phone Number:</label>
                                 <div class="input-group mb-3 accver_verify">
-                                    <asp:DropDownList ID="cboPhoneCountry" runat="server" ClientIDMode="Static"></asp:DropDownList>
+                                    <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="select2-country" ClientIDMode="Static"></asp:DropDownList>
                                     <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                     <div class="input-group-append">
                                         <%=phoneVerified %>

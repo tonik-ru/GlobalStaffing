@@ -45,7 +45,10 @@ Public Class accountVerification
                     cboCountryBank.Items.Add(New ListItem(R("CountryName"), R("countryCode")))
 
                     If R("countryPhoneCode").ToString <> "" Then
-                        cboPhoneCountry.Items.Add(New ListItem(R("CountryName"), "+" & R("countryPhoneCode")))
+                        Dim countrybank As ListItem = New ListItem(R("CountryName") + " (+" + R("countryPhoneCode") + ")", R("countryCode"))
+                        countrybank.Attributes.Add("data-code", R("countryPhoneCode"))
+                        cboPhoneCountry.Items.Add(countrybank)
+                        'cboPhoneCountry.Items.Add(New ListItem(R("CountryName"), "+" & R("countryPhoneCode")))
                     End If
                 Next
 
@@ -160,7 +163,7 @@ Public Class accountVerification
             RenderDocuments()
 
         Catch ex As Exception
-            Master.ShowSystemError(ex)
+            Master.PopError(False, "Problem", ex.ToString)
         End Try
     End Sub
 
@@ -284,7 +287,7 @@ Public Class accountVerification
             RenderDocuments()
 
         Catch ex As Exception
-            Master.ShowSystemError(ex)
+            Master.PopError(False, "Problem", ex.ToString)
         End Try
     End Sub
 
@@ -300,7 +303,7 @@ Public Class accountVerification
                 cboState.Items.Add(New ListItem(R("State"), R("Abbr")))
             Next
         Catch ex As Exception
-            Master.ShowSystemError(ex)
+            Master.PopError(False, "Problem", ex.ToString)
         End Try
     End Sub
 End Class
