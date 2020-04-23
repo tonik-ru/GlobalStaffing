@@ -7,10 +7,10 @@
                 <h2><%: Title %></h2>
             </div>
             <div class="switch_tabs">
-                <a class="switch_tab" data-id="cus" id="lnkCustomer" runat="server" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Customer Information</a>
-                <a class="switch_tab" id="A1" href="/Users">Users</a>
+                <%If AllowCustomerProfile Then %><a class="switch_tab" data-id="cus" id="lnkCustomer" runat="server" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Customer Information</a><%End if%>
+                <%If AllowUsers Then %><a class="switch_tab" id="A1" href="/Users">Users</a><%End if%>
                 <a class="switch_tab" data-id="security" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'security')">Security</a>
-                <a class="switch_tab" data-id="notify" id="lnkNotify" runat="server" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'notify')">Notifications</a>
+                <%If AllowNotifications Then %><a class="switch_tab" data-id="notify" id="lnkNotify" runat="server" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'notify')">Notifications</a><%End if%>
                 <a class="switch_tab active" id="A2" href="/Billing">Billing</a>
                 <a class="switch_tab" data-id="qb" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'qb')">QuickBooks</a>
             </div>

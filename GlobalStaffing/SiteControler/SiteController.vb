@@ -468,5 +468,9 @@ Public Class SiteController
     Public Function kycValidate() As HttpResponseMessage
         Return SafeFunction(Function() siteKyc.VerifyValidate(Request))
     End Function
+    <HttpPost> <ActionName("kycCountryStates")>
+    Public Function kycCountryStates() As HttpResponseMessage
+        Return SafeFunction(Function() siteKyc.CountryStates(Request))
+    End Function
 #End Region
 End Class

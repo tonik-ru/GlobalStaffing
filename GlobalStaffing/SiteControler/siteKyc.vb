@@ -248,4 +248,20 @@ Public Class siteKyc
         End If
     End Function
 
+    Public Shared Function CountryStates(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim R As DataRow = SessionBasket.Countries.Tables(0).Select("countryCode='" & ReqParams("abbr") & "'")(0)
+
+        Dim list As List(Of DataItem) = R.GetChildRows("States").Select(Function(x) New DataItem() With {.ID = R("abbr").ToString, .Value = R("state").ToString}).ToList
+
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        js.RecursionLimit = 500
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(js.Serialize(list), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+
 End Class

@@ -95,9 +95,9 @@ Public Class SiteMaster
                 AllowDepositSchedule = U.SuperUser OrElse UP.AllowDepositSchedule
                 AllowRecipient = U.SuperUser OrElse UP.AllowRecipient
                 AllowProfiles = U.SuperUser OrElse UP.AllowProfiles
-                AllowUsers = SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission?.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser
-                AllowNotifications = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = SessionBasket.CurrentVisitor.User.ID OrElse SessionBasket.CurrentVisitor?.User?.SuperUser
-                AllowCustomerProfile = SessionBasket.CurrentVisitor.User?.SuperUser
+                AllowUsers = SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission?.AllowUsers OrElse U.SuperUser
+                AllowNotifications = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
+                AllowCustomerProfile = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
             End If
             If SessionBasket.CurrentVisitor?.Customers IsNot Nothing Then
                 AllowSwitch = SessionBasket.CurrentVisitor?.Customers.Count > 1
@@ -227,9 +227,9 @@ Public Class SiteMaster
     Public Sub ShowInfo(text As String)
         divError.Controls.Add(New LiteralControl("<div class='alert alert-success alert-dismissible fade show' role='alert'>" & text & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
     End Sub
-    Public Sub PopError(style As Boolean, title As String, text As String)
+    Public Sub PopError(success As Boolean, title As String, text As String)
         Dim st As String = "danger"
-        If style Then
+        If success Then
             st = "success"
         End If
         'ScriptManager.RegisterStartupScript(Me, Page.GetType, "Script", "popIt('message', " & style & ", 450, " & title & ", " & text & ");", True)

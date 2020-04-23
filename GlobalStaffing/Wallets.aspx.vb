@@ -203,7 +203,7 @@ Public Class Wallets
             blockChainURL = activityURL
         End If
 
-        If W.PrivateKeyID = "" Then
+        If W.PrivateKeyID = "" AndAlso W.Type <> eAccountType.DebitCard Then
             'walletIcon = "<svg class='icon-eye'><use xlink:href='/Content/icons/icons.svg#icon-eye'></use></svg>"
             wIconClass &= " readonly"
         End If

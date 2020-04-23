@@ -6,8 +6,8 @@ Public Class WalletPoolMgr
     Private Shared sharedLock As New Object
     Public Const CacheName As String = "globalStaffing"
 
-    Public Const minWallets As Integer = 30
-    Public Const minAge As Integer = 20
+    Public Const minWallets As Integer = 120
+    Public Const minAge As Integer = 5400 ' 90 min
 
     Shared Sub Load()
         Dim T As Threading.Tasks.Task = Threading.Tasks.Task.Run(Async Function()

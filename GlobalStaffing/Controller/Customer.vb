@@ -2,6 +2,7 @@
 Public Class Customer
     Public Property ID As Integer
     Public Property Name As String
+    Public Property Tag As String
     Public Property ActiveStatus As eActiveStatus
     Public Property ServiceWallet As String
     Public Property ServiceFee As Decimal
@@ -70,6 +71,7 @@ Public Class Customer
         With Me
             .ID = R.Item("id")
             .Name = R.Item("name").ToString
+            .Tag = R.Item("tag").ToString
             .ActiveStatus = Val(R.Item("ActiveStatus"))
             .TempWallet = R.Item("tempWallet").ToString
             .TempWalletPrivateKeyID = R.Item("tempWalletPrivateKeyID").ToString

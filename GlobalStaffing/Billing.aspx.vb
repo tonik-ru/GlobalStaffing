@@ -1,12 +1,22 @@
 ﻿Public Class Billing
     Inherits PageBase
 
+    Public AllowUsers As Boolean = False
+    Public AllowCustomerProfile As Boolean = False
+    Public AllowNotifications As Boolean = False
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
             If Request.QueryString("date") <> "" Then
                 Download()
                 Exit Sub
             End If
+
+            Dim U As User = SessionBasket.CurrentVisitor.User
+            AllowUsers = SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission?.AllowUsers OrElse U.SuperUser
+            AllowNotifications = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
+            AllowCustomerProfile = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
+
 
             If Not Page.IsPostBack Then
                 Dim bal As DataItem = SessionBasket.AvailableFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID)

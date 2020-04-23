@@ -8,6 +8,8 @@ Public Class Settings
     Public Property CustomerID As Integer
     Public AllowUsers As Boolean = False
     Public AllowTransfer As Boolean = False
+    Public AllowCustomerProfile As Boolean = False
+    Public AllowNotifications As Boolean = False
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
@@ -26,11 +28,15 @@ Public Class Settings
             If U IsNot Nothing AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
                 AllowUsers = SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission?.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser
                 AllowTransfer = SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission?.AllowTransfer OrElse SessionBasket.CurrentVisitor?.User?.SuperUser
+                AllowCustomerProfile = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
+                AllowNotifications = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
             End If
 
-            If SessionBasket.CurrentVisitor.User?.SuperUser Then
+            If U.SuperUser OrElse SessionBasket.CurrentVisitor?.ActiveCustomer.MasterUserID = U.ID Then
                 divCustomer.Visible = True
                 lnkCustomer.Visible = True
+                divSettingsFees.Visible = U.SuperUser
+                divSettingsProfile.Visible = U.SuperUser
             Else
                 divCustomer.Visible = False
                 lnkCustomer.Visible = False
@@ -148,7 +154,11 @@ Public Class Settings
             End If
 
         Catch ex As Exception
-            Master.ShowSystemError(ex)
+            If ex.InnerException IsNot Nothing AndAlso (ex.InnerException.Message.Contains("] is not available") OrElse ex.InnerException.Message.Contains("is outdated")) Then
+                Master.PopError(False, "Error", ex.InnerException.Message)
+            Else
+                Master.PopError(False, "Error", ex.ToString)
+            End If
         End Try
     End Sub
 
@@ -278,6 +288,8 @@ Public Class Settings
         Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
         Dim U As User = SessionBasket.CurrentVisitor.User
 
+        txtName.Text = C.Name
+        txtGroup.Text = C.Tag
         txtWallet.Text = C.EntryWallet.Address
         txtPrivateKey.Text = ""
         If C.EntryWallet.PrivateKeyID <> "" Then
@@ -409,6 +421,8 @@ Public Class Settings
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", C.ID))
         params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
+        params.Add(New SqlParameter("@name", txtName.Text))
+        params.Add(New SqlParameter("@tag", txtGroup.Text))
         params.Add(New SqlParameter("@entryWallet", txtWallet.Text.Trim))  'TODO: validate wallet type
         params.Add(New SqlParameter("@tempWallet", txtTempWallet.Text.Trim))  'TODO: validate wallet type
         params.Add(New SqlParameter("@refundWallet", txtRefundWallet.Text.Trim))  'TODO: validate wallet type
@@ -462,7 +476,8 @@ Public Class Settings
             params.Add(New SqlParameter("@outgoingAgreements", 0))
         End If
 
-
+        C.Name = txtName.Text
+        C.Tag = txtGroup.Text
         C.EntryWallet.Address = txtWallet.Text
         C.TempWallet = txtTempWallet.Text
         C.TempWalletAgreementHook = txtTempWalletAgreementHook.Text

@@ -302,6 +302,33 @@ Partial Public Class Settings
     Protected WithEvents cboStatus As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
+    '''txtName control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtName As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtGroup control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtGroup As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''divSettingsProfile control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divSettingsProfile As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''txtTempWallet control.
     '''</summary>
     '''<remarks>
@@ -417,6 +444,15 @@ Partial Public Class Settings
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents chkOutgoinAgreement As Global.System.Web.UI.WebControls.CheckBox
+    
+    '''<summary>
+    '''divSettingsFees control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents divSettingsFees As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
     '''txtExchangeFee control.

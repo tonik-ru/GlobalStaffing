@@ -2586,6 +2586,8 @@ Public Class SessionBasket
                         Using CN
                             Dim DS = DB.ExecuteDS(CN, "spGetCountry", params.ToArray)
                             DS.RemotingFormat = SerializationFormat.Binary
+                            DS.Tables(0).TableName = "Country"
+                            DS.Tables(1).TableName = "State"
                             DS.Relations.Add(New DataRelation("States", DS.Tables(0).Columns("countryCode"), DS.Tables(1).Columns("country")))
                             output = DS
                         End Using
