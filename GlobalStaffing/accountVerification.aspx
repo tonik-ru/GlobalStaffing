@@ -59,6 +59,7 @@
                                 <label for="txtPhone">Phone Number:</label>
                                 <div class="input-group mb-3 accver_verify">
                                     <asp:DropDownList ID="cboPhoneCountry" runat="server" ClientIDMode="Static"></asp:DropDownList>
+
                                     <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                     <div class="input-group-append">
                                         <%=phoneVerified %>
