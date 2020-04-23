@@ -77,6 +77,7 @@
                 <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
                     <h5 class="mb-4">Choose a Company</h5>
                     <div class="loginCompanySelect">
+                        <asp:PlaceHolder ID="phCompany" runat="server"></asp:PlaceHolder>
                         <asp:RadioButtonList runat="server" ID="optCompnay" RepeatLayout="OrderedList" CssClass="loginCompanyList">
                         </asp:RadioButtonList> 
                     </div>
