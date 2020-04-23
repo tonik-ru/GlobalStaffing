@@ -34,7 +34,7 @@ Public Class siteBilling
 
         Dim errors As New List(Of DataItem)
         If Val(ReqParams("chkFund")) <= 0 Then errors.Add(New DataItem With {.ID = "chkFund", .Value = "Amount Missing"})
-        If SessionBasket.CheckAvailableFunds(Customer, Customer.EntryWallet, Val(ReqParams("chkFund")), 0) = False Then
+        If SessionBasket.CheckAvailableFunds(Customer, Customer.EntryWallet, Val(ReqParams("chkFund")), 0) < 0 Then
             errors.Add(New DataItem With {.ID = "chkFund", .Value = "Not enough funds"})
         End If
 

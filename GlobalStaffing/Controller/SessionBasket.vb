@@ -503,6 +503,7 @@ Public Class SessionBasket
                             DS = Await DB.ExecuteDSAsync(CN, "spGetProfiles", params.ToArray).ConfigureAwait(False)
                         End Using
 
+                        DS.RemotingFormat = SerializationFormat.Binary
                         DS.Relations.Add("bankSettings", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("profileID"))
 
                         cache.Insert(key, DS, New CreatePolicy(1440, True), True, False)
@@ -2396,17 +2397,18 @@ Public Class SessionBasket
 
         Return output
     End Function
-    Public Shared Function CheckAvailableFunds(Customer As Customer, Wallet As Account, TransactionAmount As Decimal, Fees As Decimal) As Boolean
+    Public Shared Function CheckAvailableFunds(Customer As Customer, Wallet As Account, TransactionAmount As Decimal, Fees As Decimal) As Decimal
         Dim avail As Decimal = CDec(SessionBasket.AvailableFunds(Customer.ID, Wallet.Address, Wallet.CoinCode).Value) + CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value)
 
         Fees = Fees * 1.15
-        If Fees < 10 Then Fees = 10
+        'If Fees < 10 Then Fees = 10
 
-        If avail - TransactionAmount - Fees < 0 Then
-            Return False
-        Else
-            Return True
-        End If
+        Return avail - TransactionAmount - Fees
+        'If avail - TransactionAmount - Fees < 0 Then
+        '    Return False
+        'Else
+        '    Return True
+        'End If
     End Function
 
 
@@ -2583,6 +2585,7 @@ Public Class SessionBasket
                         Dim CN As SqlConnection = SessionBasket.CN
                         Using CN
                             Dim DS = DB.ExecuteDS(CN, "spGetCountry", params.ToArray)
+                            DS.RemotingFormat = SerializationFormat.Binary
                             DS.Relations.Add(New DataRelation("States", DS.Tables(0).Columns("countryCode"), DS.Tables(1).Columns("country")))
                             output = DS
                         End Using

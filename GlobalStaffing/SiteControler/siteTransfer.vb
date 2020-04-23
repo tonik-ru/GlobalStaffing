@@ -137,11 +137,12 @@ Public Class siteTransfer
             If errors.Count = 0 Then
                 If T.Amount = 0 Then
                     errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount Is required"})
-                ElseIf T.Amount < 12 Then
-                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal Or greater than 11"})
+                ElseIf T.Amount < 12 AndAlso ReservePoolMgr.ReserveType(Profile.Type, eTransactionType.Vendor, T.DestinationWallet, T.FromCoinCode, Profile.toCoinCode, Profile.Anonymous, Profile.withdrawExchangeID) <> ReservePoolMgr.eReserveType.NoReserve Then
+                    errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be greater than 11"})
                 Else
-                    If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, T.Amount, T.EstimatedFees) = False Then
-                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds to initiate transfer"})
+                    Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, T.Amount, T.EstimatedFees)
+                    If avail < 0 Then
+                        errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(T.Amount + avail)})
                     End If
                 End If
             End If
@@ -509,10 +510,10 @@ Public Class siteTransfer
                 End If
             End If
 
-            If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, usdcAmount, Val(ReqParams("hFee"))) = False Then
-                errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds to initiate transfer"})
+            Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, usdcAmount, Val(ReqParams("hFee")))
+            If avail < 0 Then
+                errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(usdcAmount + avail)})
             End If
-
 
             If errors.Count = 0 AndAlso ReqParams.AllKeys.FirstOrDefault(Function(x) x = "txtInvoiceID") Is Nothing Then
                 'not bitpay invoice.  
@@ -710,9 +711,13 @@ Public Class siteTransfer
             End If
             If SessionBasket.AvailableFunds(WalletFrom.Address, WalletFrom.CoinCode) < output.Amount Then
                 output.Errors.Add(New DataItem With {.ID = "txtInvoiceID", .Value = "Amount is required"})
-            ElseIf SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, usdcAmount, Val(ReqParams("hFee"))) = False Then
-                output.Errors.Add(New DataItem With {.ID = "txtInvoiceID", .Value = "Not enough funds to initiate transfer"})
+            Else
+                Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, usdcAmount, Val(ReqParams("hFee")))
+                If avail < 0 Then
+                    output.Errors.Add(New DataItem With {.ID = "txtInvoiceID", .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(usdcAmount + avail)})
+                End If
             End If
+
 
             If output.Errors.Count = 0 Then
                 If SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID <= 0 Then

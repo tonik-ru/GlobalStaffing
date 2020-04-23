@@ -6,12 +6,24 @@ Public Class accountVerification
 
     Protected screenMode As eScreenMode
     Protected kyc As KYC = Nothing
+    Protected phoneVerified As String
+    Protected emailVerified As String
 
     Protected Enum eScreenMode As Integer
         None = 0
         personal = 1
         business = 2
     End Enum
+
+    Const VerifySuccess As String = "<a href='' class='verify_check'>
+                                                <svg class='icon-exclamation-triangle text-danger'><use xlink:href='/Content/icons/icons.svg#icon-exclamation-triangle'></use></svg>
+                                                <span>VERIFIED</span>
+                                            </a>"
+    Const VerifyFail As String = "<a href='' class='verify_check'>
+                                                <svg class='icon-exclamation-triangle text-danger'><use xlink:href='/Content/icons/icons.svg#icon-exclamation-triangle'></use></svg>
+                                                <span>NOT VERIFIED</span>
+                                            </a>"
+
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
 
@@ -27,9 +39,14 @@ Public Class accountVerification
                 Dim DS As DataSet = SessionBasket.Countries
                 cboCountry.Items.Add(New ListItem("Choose a country", ""))
                 cboCountryBank.Items.Add(New ListItem("Choose a country", ""))
+                cboPhoneCountry.Items.Add(New ListItem("Country", ""))
                 For Each R As DataRow In DS.Tables(0).Rows
                     cboCountry.Items.Add(New ListItem(R("CountryName"), R("countryCode")))
                     cboCountryBank.Items.Add(New ListItem(R("CountryName"), R("countryCode")))
+
+                    If R("countryPhoneCode").ToString <> "" Then
+                        cboPhoneCountry.Items.Add(New ListItem(R("CountryName"), "+" & R("countryPhoneCode")))
+                    End If
                 Next
 
                 cboDoc.Items.Add(New ListItem("Choose a document type", ""))
@@ -136,6 +153,9 @@ Public Class accountVerification
                 txtFullName.Text = kyc.ElectronicSignature1
                 txtJobTitle.Text = kyc.ElectronicSignature2
             End If
+
+            phoneVerified = If(kyc.MobileVerified, VerifySuccess, VerifyFail)
+            emailVerified = If(kyc.EmailVerified, VerifySuccess, VerifyFail)
 
             RenderDocuments()
 

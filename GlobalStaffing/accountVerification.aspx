@@ -58,25 +58,20 @@
                             <div class="form-group">
                                 <label for="txtPhone">Phone Number:</label>
                                 <div class="input-group mb-3 accver_verify">
+                                    <asp:DropDownList ID="cboPhoneCountry" runat="server" ClientIDMode="Static"></asp:DropDownList>
                                     <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                     <div class="input-group-append">
-                                        <a href='' class='verify_check'>
-                                            <svg class="icon-exclamation-triangle text-danger"><use xlink:href="/Content/icons/icons.svg#icon-exclamation-triangle"></use></svg>
-                                            <span>NOT VERIFIED</span>
-                                        </a>
+                                        <%=phoneVerified %>
                                         <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="verify('phone')"><span>Verify</span></a>
                                     </div>
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label for="txtPhone">Email Address:</label>
+                                <label for="txtEmail">Email Address:</label>
                                 <div class="input-group mb-3 accver_verify">
                                     <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                     <div class="input-group-append">
-                                        <a href='' class='verify_check'>
-                                            <svg class="icon-exclamation-triangle text-danger"><use xlink:href="/Content/icons/icons.svg#icon-exclamation-triangle"></use></svg>
-                                            <span>NOT VERIFIED</span>
-                                        </a>
+                                        <%=emailVerified %>
                                         <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="verify('email')"><span>Verify</span></a>
                                     </div>
                                 </div>
@@ -373,7 +368,17 @@
                 myDropzone.destroy();
             }
             myDropzone = new Dropzone("#docUpload", {
-                url: "/api/Site/kycUpload?action=upload&id=<%=kyc.id%>&doc=" + cboDoc.value,
+                url: "/api/Site/kycUpload?action=upload&id=<%=eScreenMode.personal, "active", "")
+
+#End ExternalSource
+
+#ExternalSource ("D:\Projects\GlobalStaffing\GlobalStaffing\accountVerification.aspx", 5)
+            __o = IIf(screenMode = eScreenMode.business, "active", "")
+
+#End ExternalSource
+
+#ExternalSource ("D:\Projects\GlobalStaffing\GlobalStaffing\accountVerification.aspx", 6)
+        __o = kyc.id%>&doc=" + cboDoc.value,
                 maxFilesize: 5,
                 maxFiles: 3,
                 acceptedFiles: "image/jpeg,image/png,image/gif",
@@ -444,7 +449,32 @@
                     institution_name: popItPassObject["institution"].name,
                     accounts: popItPassObject["accounts"],
                     userID: <%= GlobalStaffing.SessionBasket.CurrentVisitor.User.ID %>,
-                    customerID: <%=GlobalStaffing.SessionBasket.CurrentVisitor.ActiveCustomer.ID %>,
+                    customerID: <%=kyc.ID
+
+#End ExternalSource
+
+#ExternalSource ("D:\Projects\GlobalStaffing\GlobalStaffing\accountVerification.aspx", 8)
+        __o = kyc.ID
+
+#End ExternalSource
+
+#ExternalSource ("D:\Projects\GlobalStaffing\GlobalStaffing\accountVerification.aspx", 9)
+        __o = GlobalStaffing.PlaidTokenController.PLAID_ENV
+
+#End ExternalSource
+
+#ExternalSource ("D:\Projects\GlobalStaffing\GlobalStaffing\accountVerification.aspx", 10)
+        __o = GlobalStaffing.PlaidTokenController.PLAID_PUBLIC_KEY
+
+#End ExternalSource
+
+#ExternalSource ("D:\Projects\GlobalStaffing\GlobalStaffing\accountVerification.aspx", 11)
+        __o = GlobalStaffing.SessionBasket.CurrentVisitor.User.ID
+
+#End ExternalSource
+
+#ExternalSource ("D:\Projects\GlobalStaffing\GlobalStaffing\accountVerification.aspx", 12)
+        __o = GlobalStaffing.SessionBasket.CurrentVisitor.ActiveCustomer.ID %>,
                     name: bankName
                 }).done(function (data) {
                     loading ? loading.classList.remove("visible") : void 0;

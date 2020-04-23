@@ -271,9 +271,11 @@ Public Class siteGiftCards
         If Val(ReqParams("txtAmount")) <= 1 Then
             errors.Add(New DataItem With {.ID = "critical", .Value = "Amount is missing"})
         End If
-        If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, Val(ReqParams("txtAmount")), Val(ReqParams("hFee"))) = False Then
-            errors.Add(New DataItem With {.ID = "critical", .Value = "Not enough funds to initiate transfer"})
+        Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, Val(ReqParams("txtAmount")), Val(ReqParams("hFee")))
+        If avail < 0 Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(Val(ReqParams("txtAmount")) + avail)})
         End If
+
 
         If errors.Count = 0 Then
             Profile = GetProfile()
@@ -433,7 +435,7 @@ Public Class siteGiftCards
     Private Shared Function BuildProfiles() As String
         Dim DT As DataTable = SessionBasket.Profiles
         Dim rows As DataRow() = DT.Select("destinationWallet like 'card:%'", "active desc,  name")
-        Dim html As New StringBuilder
+            Dim html As New StringBuilder
 
         If rows.Count > 0 Then
             html.Append(

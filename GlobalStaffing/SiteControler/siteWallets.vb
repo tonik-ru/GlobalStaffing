@@ -69,7 +69,7 @@ Public Class siteWallets
         Return res
     End Function
 
-    Private Shared Function GetProfile() As DataRow
+    Private Shared Function GetProfile() As DestinationProfile
         Dim WalletFrom As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Web.HttpContext.Current.Request.Params("cboFrom"))
         Dim WalletTo As Account = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) x.ID = Web.HttpContext.Current.Request.Params("cboTo"))
 
@@ -78,7 +78,7 @@ Public Class siteWallets
         rows = SessionBasket.Profiles.Select("name='" & defaultProfile & "'")
 
         If rows.Count > 0 Then
-            Return rows(0)
+            Return New DestinationProfile(rows(0))
         Else
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             Dim App As DataRow = SessionBasket.Apps.Select("id = " & WalletTo.AppID)(0)
@@ -167,7 +167,7 @@ Public Class siteWallets
 
             SessionBasket.Profiles = Nothing
             rows = SessionBasket.Profiles.Select("id=" & ID)
-            Return rows(0)
+            Return New DestinationProfile(rows(0))
         End If
     End Function
 
@@ -231,12 +231,33 @@ Public Class siteWallets
 
         Dim totalAmount As Decimal = Web.HttpContext.Current.Request.Params("txtAmount")
 
-        If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, totalAmount, Val(Web.HttpContext.Current.Request.Params("hFee"))) = False Then
-            Throw New Exception("Not enough funds to initiate transfer")
+        Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, totalAmount, Val(Web.HttpContext.Current.Request.Params("hFee"))) = False
+        If avail < 0 Then
+            Throw New Exception("Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(totalAmount + avail))
         End If
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim Profile As DataRow = GetProfile()
+        Dim Profile As DestinationProfile = GetProfile()
+
+
+        Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(totalAmount,
+                                                                                     SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode,
+                                                                                     Val(Web.HttpContext.Current.Request.Params("hFee")),
+                                                                                     eDestinationProfileType.BitPay,
+                                                                                     eTransactionType.Vendor,
+                                                                                     Profile.toAddress,
+                                                                                     "USDC",
+                                                                                     Profile.toCoinCode,
+                                                                                     Profile.Anonymous,
+                                                                                     0)
+        If reserveAmount.Value > 0 Then
+            Dim ress As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.GetReserve(reserveAmount.ID, reserveAmount.Value, reserveAmount.Value3, True, 0)
+
+            If ress Is Nothing Then
+                Throw New Exception("Not enough reserve to cover full invoice balance")
+            End If
+        End If
+
 
         Dim DT As DataTable
         Dim params As List(Of SqlParameter)
@@ -248,22 +269,22 @@ Public Class siteWallets
         'Dim fees As Decimal = Math.Max(allFees("NetworkFee"), allFees("MinFee"))
 
 
-        PrivateInvoice.AddressID = Profile.Item("addressID")
+        PrivateInvoice.AddressID = Profile.addressID
         PrivateInvoice.ExchangeFee = 0
         PrivateInvoice.NetworkFee = 0
         Dim newItem As New InvoiceItem
-        newItem.Item = Profile("name")
+        newItem.Item = Profile.Name
         newItem.Price = totalAmount
         newItem.Qty = 1
         newItem.Description = ""
         PrivateInvoice.Items.Add(newItem)
 
 
-        PublicInvoice.AddressID = Profile.Item("publicAddressID")
+        PublicInvoice.AddressID = Profile.publicAddressID
         PublicInvoice.ExchangeFee = 0 'Request.Params("hExchangeFee")
         PublicInvoice.NetworkFee = 0 'Request.Params("hNetworkFee")
         newItem = New InvoiceItem
-        newItem.Item = Profile("name")
+        newItem.Item = Profile.Name
         newItem.Price = totalAmount
         newItem.Qty = 1
         newItem.Description = ""
@@ -275,11 +296,11 @@ Public Class siteWallets
         params.Add(New SqlParameter("@id", 0))
         params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
         params.Add(New SqlParameter("@type", 5))
-        params.Add(New SqlParameter("@destinationProfileID", Profile("id")))
+        params.Add(New SqlParameter("@destinationProfileID", Profile.ID))
         params.Add(New SqlParameter("@fromWallet", SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address))
-        params.Add(New SqlParameter("@toWallet", Profile("destinationWallet").ToString))
+        params.Add(New SqlParameter("@toWallet", Profile.toAddress))
         params.Add(New SqlParameter("@fromCoinCode", "USDC"))
-        params.Add(New SqlParameter("@toCoinCode", Profile("toCoinCode").ToString))
+        params.Add(New SqlParameter("@toCoinCode", Profile.toCoinCode))
         params.Add(New SqlParameter("@fromAmountFiat", totalAmount))
         params.Add(New SqlParameter("@fromAmount", 0))
         params.Add(New SqlParameter("@confirmStatus", 1))
@@ -292,6 +313,13 @@ Public Class siteWallets
 
         DT = DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray)
         Dim transactionID As Integer = DT.Rows(0).Item("id")
+
+        Dim reserves As List(Of GlobalStaffing.ReserveAmount) = ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
+        If reserves IsNot Nothing Then
+            ReservePoolMgr.SaveReserveLock(transactionID, reserves)
+            ReservePoolMgr.ReserveLock(SessionBasket.CurrentVisitor.ActiveCustomer.ID, 0) = Nothing
+            'ReservePoolMgr.ResetPool(SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
+        End If
 
         PrivateInvoice.Save(CN, 1, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
         PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
@@ -330,8 +358,8 @@ Public Class siteWallets
 
             Dim profileId As Integer = 0
             If WalletTo.Type = eAccountType.DebitCard Then
-                Dim Profile As DataRow = GetProfile()
-                profileId = Profile("id")
+                Dim Profile As DestinationProfile = GetProfile()
+                profileId = Profile.ID
             End If
             Dim fees As Decimal
 
@@ -496,14 +524,23 @@ Public Class siteWallets
                 usdcAmount = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(CoinCurrency.CoinCode, "USDC", amount)).GetAwaiter.GetResult())
             End If
 
-            If SessionBasket.AvailableFunds(WalletFrom.Address, WalletFrom.CoinCode) < amount Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount is required"})
+            'If SessionBasket.AvailableFunds(WalletFrom.Address, WalletFrom.CoinCode) < amount Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount is required"})
+
             If usdcAmount < 12 Then
-                errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount must be greater than $11"})
-            Else
-                Dim fees As Decimal = Val(ReqParams("hFee"))
-                If SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, usdcAmount, fees) = False Then
-                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer"})
+                If WalletTo IsNot Nothing AndAlso WalletFrom.CoinCode <> WalletTo.CoinCode Then
+                    errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount must be greater than $11"})
+                ElseIf ReqParams("hProfileID") <> "" Then
+                    Dim Profile As DestinationProfile = SessionBasket.Profiles.Select("id=" & ReqParams("hProfileID")).Select(Function(x) New DestinationProfile(x))(0)
+                    If ReservePoolMgr.ReserveType(Profile.Type, eTransactionType.Vendor, Profile.toAddress, WalletFrom.CoinCode, CoinCurrency.CoinCode, Profile.Anonymous, Profile.withdrawExchangeID) <> ReservePoolMgr.eReserveType.NoReserve Then
+                        errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount must be greater than $11"})
+                    End If
                 End If
+            End If
+
+            Dim fees As Decimal = Val(ReqParams("hFee"))
+            Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, WalletFrom, usdcAmount, fees)
+            If avail < 0 Then
+                errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(usdcAmount + avail)})
             End If
 
         End If
