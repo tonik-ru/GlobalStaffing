@@ -12,7 +12,7 @@ Option Explicit On
 
 
 Partial Public Class accountVerification
-
+    
     '''<summary>
     '''gsLogo control.
     '''</summary>
@@ -21,7 +21,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents gsLogo As Global.System.Web.UI.HtmlControls.HtmlAnchor
-
+    
     '''<summary>
     '''updUsers control.
     '''</summary>
@@ -30,7 +30,16 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents updUsers As Global.System.Web.UI.UpdatePanel
-
+    
+    '''<summary>
+    '''hVerify control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hVerify As Global.System.Web.UI.WebControls.HiddenField
+    
     '''<summary>
     '''divCustomer control.
     '''</summary>
@@ -39,7 +48,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents divCustomer As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
+    
     '''<summary>
     '''lblTitle1 control.
     '''</summary>
@@ -48,7 +57,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lblTitle1 As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
+    
     '''<summary>
     '''txtFirst control.
     '''</summary>
@@ -57,7 +66,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtFirst As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''txtLast control.
     '''</summary>
@@ -66,7 +75,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtLast As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''txtDOB control.
     '''</summary>
@@ -75,7 +84,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtDOB As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''txtSSN control.
     '''</summary>
@@ -84,7 +93,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtSSN As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''cboPhoneCountry control.
     '''</summary>
@@ -93,7 +102,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboPhoneCountry As Global.System.Web.UI.WebControls.DropDownList
-
+    
     '''<summary>
     '''txtPhone control.
     '''</summary>
@@ -102,7 +111,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtPhone As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''txtEmail control.
     '''</summary>
@@ -111,7 +120,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtEmail As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''lblTitle2 control.
     '''</summary>
@@ -120,7 +129,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lblTitle2 As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
+    
     '''<summary>
     '''divBusiness control.
     '''</summary>
@@ -129,7 +138,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents divBusiness As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
+    
     '''<summary>
     '''txtLegalName control.
     '''</summary>
@@ -138,7 +147,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtLegalName As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''cboCompanyType control.
     '''</summary>
@@ -147,7 +156,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboCompanyType As Global.System.Web.UI.WebControls.DropDownList
-
+    
     '''<summary>
     '''txtTaxID control.
     '''</summary>
@@ -156,7 +165,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtTaxID As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''txtWebsite control.
     '''</summary>
@@ -165,7 +174,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtWebsite As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''txtBusinessDate control.
     '''</summary>
@@ -174,7 +183,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtBusinessDate As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''cboPublicBusiness control.
     '''</summary>
@@ -183,7 +192,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboPublicBusiness As Global.System.Web.UI.WebControls.DropDownList
-
+    
     '''<summary>
     '''lblTitle3 control.
     '''</summary>
@@ -192,7 +201,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lblTitle3 As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
+    
     '''<summary>
     '''txtOwner control.
     '''</summary>
@@ -201,7 +210,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtOwner As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''lblTitle4 control.
     '''</summary>
@@ -210,7 +219,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lblTitle4 As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
+    
     '''<summary>
     '''cboCountry control.
     '''</summary>
@@ -219,7 +228,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboCountry As Global.System.Web.UI.WebControls.DropDownList
-
+    
     '''<summary>
     '''txtAddress1 control.
     '''</summary>
@@ -228,7 +237,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtAddress1 As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''txtAddress2 control.
     '''</summary>
@@ -237,7 +246,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtAddress2 As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''txtPostalCode control.
     '''</summary>
@@ -246,7 +255,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtPostalCode As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''txtCity control.
     '''</summary>
@@ -255,7 +264,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtCity As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''cboState control.
     '''</summary>
@@ -264,7 +273,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboState As Global.System.Web.UI.WebControls.DropDownList
-
+    
     '''<summary>
     '''cboDoc control.
     '''</summary>
@@ -273,7 +282,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboDoc As Global.System.Web.UI.WebControls.DropDownList
-
+    
     '''<summary>
     '''phDoc control.
     '''</summary>
@@ -282,7 +291,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents phDoc As Global.System.Web.UI.WebControls.PlaceHolder
-
+    
     '''<summary>
     '''cboCountryBank control.
     '''</summary>
@@ -291,7 +300,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboCountryBank As Global.System.Web.UI.WebControls.DropDownList
-
+    
     '''<summary>
     '''txtRouting control.
     '''</summary>
@@ -300,7 +309,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtRouting As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''txtAccount control.
     '''</summary>
@@ -309,7 +318,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtAccount As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''cboAccountType control.
     '''</summary>
@@ -318,7 +327,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents cboAccountType As Global.System.Web.UI.WebControls.DropDownList
-
+    
     '''<summary>
     '''txtNotes control.
     '''</summary>
@@ -327,7 +336,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtNotes As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''txtFullName control.
     '''</summary>
@@ -336,7 +345,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtFullName As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''txtJobTitle control.
     '''</summary>
@@ -345,7 +354,7 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtJobTitle As Global.System.Web.UI.WebControls.TextBox
-
+    
     '''<summary>
     '''butSave control.
     '''</summary>

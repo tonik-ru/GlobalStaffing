@@ -21,6 +21,7 @@
     <div class="container page_main clearfix">
         <asp:UpdatePanel ID="updUsers" runat="server">
         <ContentTemplate>
+            <asp:HiddenField ID="hVerify" Value="" runat="server" ClientIDMode="Static" />
 
             <div id="divCustomer" runat="server" class="w100">
 
