@@ -2381,6 +2381,34 @@ function profTestProxy(obj, boxID) {
 
 }
 
+function profTestAppApi(obj, id, formID) {
+    var obj = obj;
+
+    head.ready(["jquery"], function () {
+        obj = $(obj);
+        obj.append("<div class='inlineLoader-small'></div>");
+        obj.children("span").css({ "opacity": 0 });
+        $.ajax({
+            type: "POST",
+            url: "/api/Site/checkAppAPI?id=" + id,
+            data: $(document.forms[formID]).serialize(),
+            success: function (data) {
+                obj.find(".inlineLoader-small").remove();
+                obj.children("span").css({ "opacity": 1 });
+                if (data == 'True') {
+                    obj.find("svg").replaceWith('<svg class="icon-checkmark-round text-success"><use xlink:href="/content/icons/icons.svg#icon-checkmark-round"></use></svg>');
+                } else {
+                    obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
+                }
+            }, error: function (data) {
+                obj.find(".inlineLoader-small").remove();
+                obj.children("span").css({ "opacity": 1 });
+                obj.find("svg").replaceWith('<svg class="icon-exclamation-triangle text-danger"><use xlink:href="/content/icons/icons.svg#icon-exclamation-triangle"></use></svg>');
+            }
+        });  
+    });
+
+}
 
 function changeActive(o, type, id, flag) {
     setTimeout(function () {

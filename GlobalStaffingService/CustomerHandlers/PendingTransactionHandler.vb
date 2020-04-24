@@ -137,7 +137,11 @@ Public Class PendingTransactionHandler
             End If
 
         Catch ex As Exception
-            Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
+            If ex.ToString.Contains("There was no endpoint listening at") Then
+                Logger.Log("PendingTransactionHandler.RunAsync", ex)
+            Else
+                Logger.Log("PendingTransactionHandler.RunAsync", New Exception("error on processing transaction " & currentTransaction?.id, ex))
+            End If
             lastException = ex
         End Try
         If lastException IsNot Nothing AndAlso currentTransaction IsNot Nothing Then

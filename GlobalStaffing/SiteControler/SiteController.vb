@@ -42,6 +42,11 @@ Public Class SiteController
     Public Function checkProxy() As HttpResponseMessage
         Return SafeFunction(Function() siteCommon.CheckProxy(Request))
     End Function
+    <HttpPost> <ActionName("checkAppAPI")>
+    Public Function CheckAppAPI() As HttpResponseMessage
+        Return SafeFunction(Function() siteCommon.CheckAppAPI(Request))
+    End Function
+
 
     <HttpPost> <ActionName("GetWallet")>
     Public Function GetWallet() As HttpResponseMessage

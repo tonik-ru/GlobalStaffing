@@ -98,6 +98,42 @@ Public Class siteCommon
         Return res
     End Function
 
+    Public Shared Function CheckAppAPI(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim ID As Integer = ReqParams("id").Replace("app", "")
+        Dim secretkey As String = ReqParams("txtSecretKey")
+        Dim proxy As String = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, ReqParams("cboProxy"), False)
+
+        If secretkey = "" AndAlso ID > 0 Then
+            Dim R As DataRow = SessionBasket.Apps.Select("id=" & ID)(0)
+            secretkey = Common.GetVaultString(R("secretKeyID").ToString)
+        End If
+
+        Dim res As HttpResponseMessage
+
+        If ReqParams("txtAPIkey") <> "" AndAlso secretkey <> "" Then
+            Try
+                Dim ec As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient()
+                Dim response As GlobalStaffingCrypto.ExchangeService.GetBalancesResult = ec.GetBalances(New GlobalStaffingCrypto.ExchangeService.GetBalancesRequest _
+                                                                                                With {.Exchange = ReqParams("cboExchange"),
+                                                                                                      .ExchangeApi = New GlobalStaffingCrypto.ExchangeService.ExchangeApi With {.ApiKey = ReqParams("txtAPIkey"), .ApiSecret = secretkey},
+                                                                                                      .Proxy = New GlobalStaffingCrypto.ExchangeService.ProxyAccount With {.RawData = proxy}
+                                                                                                })
+
+
+                res = Request.CreateResponse(Net.HttpStatusCode.OK)
+                res.Content = New StringContent("True")
+                Return res
+            Catch ex As Exception
+            End Try
+        End If
+
+        res = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+        res.Content = New StringContent("False")
+        Return res
+    End Function
+
+
     Public Shared Function IsAuthenticated(Request As HttpRequestMessage) As HttpResponseMessage
         Dim statusResponse As HttpResponseMessage = Nothing
         If siteCommon.CustomerStatusCheck(Request, True, statusResponse) = False Then
