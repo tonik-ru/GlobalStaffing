@@ -23,6 +23,7 @@
         <ContentTemplate>
             <asp:HiddenField ID="hVerify" Value="" runat="server" ClientIDMode="Static" />
 
+
             <div id="divCustomer" runat="server" class="w100">
 
                 <div class="form_verify w70 mw100 borderRadius shadow-normal active">
