@@ -189,13 +189,15 @@ Public Class accountVerification
         Try
             Select Case screenMode
                 Case eScreenMode.personal
-                    If txtFirst.Text.Trim = "" Then
-                        Master.ShowError("First Name is required")
-                        Exit Sub
-                    End If
-                    If txtEmail.Text.Trim = "" Then
-                        Master.ShowError("Email Address is required")
-                        Exit Sub
+                    If hVerify.Value = "" Then
+                        If txtFirst.Text.Trim = "" Then
+                            Master.ShowError("First Name is required")
+                            Exit Sub
+                        End If
+                        If txtEmail.Text.Trim = "" Then
+                            Master.ShowError("Email Address is required")
+                            Exit Sub
+                        End If
                     End If
 
                     If txtPhone.Text.Trim <> "" Then
