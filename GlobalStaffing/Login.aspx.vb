@@ -312,7 +312,7 @@ Public Class Login
                     optCompnay.Items.Add(New ListItem With {.Text = text, .Value = C.ID, .Selected = C.PreferedCustomer})
                 Next
 
-                If V.Customers.Count > 7 Then
+                If V.Customers.Count > 1 Then
                     cboGroup.Items.Add(New ListItem("Group", ""))
                     Dim groups As String() = V.Customers.Where(Function(x) x.Tag <> "").Select(Function(x) x.Tag).Distinct.ToArray
                     For Each G As String In groups

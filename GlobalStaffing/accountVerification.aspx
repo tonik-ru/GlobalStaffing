@@ -61,12 +61,12 @@
 
                         <div class="form-group">
                             <label for="txtPhone">Phone Number:</label>
-                            <div class="input-group mb-3 accver_verify">
-                                <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-control select2-country" ClientIDMode="Static"></asp:DropDownList>
-                                <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
+                            <div class="input-group mb-3 accver_verify phoneVerify">
+                                <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
+                                <asp:TextBox ID="txtPhone" type="tel" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                 <div class="input-group-append">
                                     <%=phoneVerified %>
-                                    <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="verify('phone')"><span>Verify</span></a>
+                                    <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="preVerify('phone')"><span>Verify</span></a>
                                 </div>
                             </div>
                         </div>
@@ -273,6 +273,13 @@
             __doPostBack('removeDoc', id);
         }
 
+        function preVerify(x) {
+            let hVerify = document.getElementById("hVerify");
+            let butSave = document.getElementById("butSave");
+            hVerify.value = x;
+            butSave.click();
+        }
+
         function verify(flag) {
             loading ? loading.classList.add("visible") : void 0;
             var content = "";
@@ -300,8 +307,6 @@
             });
         }
         function validate(flag) {
-            ;
-
             loading ? loading.classList.add("visible") : void 0;
             var content = "";
 
@@ -402,7 +407,6 @@
 
         function getStates() {
             let cboCountry = x0(".cboCountry");
-            console.log(cboCountry.value)
             if (cboCountry.value != "") {
                 executePost({
                     send: [{ action: "kycCountryStates" }],
@@ -413,7 +417,51 @@
         }
 
         function renderStates(data) {
-            alert(data)
+            let states = data || "";
+            let cboState = document.getElementById("cboState");
+            cboState.innerHTML = "";
+
+            if (states != "") {
+                if (typeof states.ID != "undefined") {
+                    var opt = document.createElement('option');
+                    opt.value = states.ID;
+                    opt.innerHTML = states.Value;
+                    cboState.appendChild(opt);
+                    cboState.setAttribute("disabled", "disabled");
+                } else {
+                    var opt = document.createElement('option');
+                    opt.value = "";
+                    opt.innerHTML = "Choose a state";
+                    cboState.appendChild(opt);
+                    cboState.removeAttribute("disabled");
+                    for (var i = 0; i < states.length; i++) {
+                        if (states[i].Value != "") {
+                            var opt = document.createElement('option');
+                            opt.value = states[i].ID;
+                            opt.innerHTML = states[i].Value;
+                            cboState.appendChild(opt);
+                        }
+                    }
+                }
+                
+            }
+        }
+
+        function phoneCodeInsert(x) {
+            let code = x.options[x.selectedIndex].getAttribute("data-code");
+            let txtPhone = document.getElementById("txtPhone");
+
+            if (code != "" && code != null) {
+                document.querySelector(".phoneVerify").classList.add("csel");
+                txtPhone.value = "+" + code;
+                //$(':focus').blur();
+                $(".select2-phonecode").select2("close");
+                txtPhone.focus();
+                
+            } else {
+                document.querySelector(".phoneVerify").classList.remove("csel");
+                txtPhone.value = "";
+            }
         }
 
         function newPlaidAccount(chainFunctionCall) {
@@ -492,6 +540,16 @@
         prm.add_endRequest(EndRequest);
 
         function EndRequest(sender, args) {
+            let hVerify = document.getElementById("hVerify") || "";
+            let hVerifyV = "";
+            if (hVerify) {
+                hVerifyV = hVerify.value;
+                hVerify.value = "";
+                if (hVerifyV == "phone" || hVerifyV == "email") {
+                    verify(hVerifyV);
+                }
+            }
+ 
             setControls();
             loadSelect2();
         }
@@ -504,10 +562,20 @@
                         return format(item, false);
                     }
                 });
+                $(".select2-phonecode").select2({
+                    theme: 'bootstrap4',
+                    closeOnSelect:false,
+                    templateSelection: function (item) {
+                        return format(item, false, true);
+                    },
+                    templateResult: function (item) {
+                        return format(item, false, false);
+                    }
+                });
             });  
         }
 
-        function format(item, state) {
+        function format(item, state, selection) {
             let badcode = ["ac", "an", "cs", "yu", "zr", "fx", "tp", "nt", "su"];
             if (!item.id) {
                 return item.text;
@@ -535,7 +603,11 @@
                 text: " " + item.text
             });
             span.prepend(img);
-            return span;
+            if (selection) {
+                return img;
+            } else {
+                return span;
+            }
         }
 
     </script>

@@ -397,6 +397,13 @@ body.accver .foot-termLinks a {}
 
 .accver_verify > input[readonly] + .input-group-append { display: none !important; }
 
+.phoneVerify {position:relative; }
+.phoneVerify select { display:none;}
+.phoneVerify .select2 { position: absolute; top: 0; left: 0; z-index: 10; width: auto !important; }
+body.accver .select2-dropdown { min-width: 250px !important; }
+.phoneVerify input { padding-left: 100px; }
+.phoneVerify.csel input { padding-left: 70px; }
+
 .file-dz { border: 2px dashed #0087F7; border-radius: 5px; background: white; }
 body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-weight:600; margin-bottom:10px;}
 /*.statusBadge { display: block; font-size: 13px; }

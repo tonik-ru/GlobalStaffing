@@ -16,7 +16,7 @@ Public Class accountVerification
     End Enum
 
     Const VerifySuccess As String = "<a href='' class='verify_check'>
-                                                <svg class='icon-exclamation-triangle text-danger'><use xlink:href='/Content/icons/icons.svg#icon-exclamation-triangle'></use></svg>
+                                                <svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg>
                                                 <span>VERIFIED</span>
                                             </a>"
     Const VerifyFail As String = "<a href='' class='verify_check'>

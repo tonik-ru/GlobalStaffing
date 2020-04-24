@@ -53,7 +53,6 @@ function execute(event) {
             }
         }
     }
-
     var fnstring = dataF;
     var fn = window[fnstring];
 
@@ -89,7 +88,6 @@ function execute(event) {
                 return e;
             }
         });
-
         for (var i = 0; i < fnparams.length; i++) {
             if (fnparams[i] == "this") {
                 fnparams[i] = event.srcElement;
@@ -104,7 +102,9 @@ function execute(event) {
         fnparams = [fnparams]
     }
     // is object a function?
-    if (typeof fn === "function") fn.apply(null, fnparams);
+    let fnpass = fnparams;
+    if (fnparams.length > 1) { fnpass = [fnparams] }
+    if (typeof fn === "function") fn.apply(null, fnpass);
 }
 
 function executePost(options) {
