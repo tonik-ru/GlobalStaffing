@@ -167,7 +167,7 @@ Public Class Settings
             Master.ShowError("First Name is required")
             Return False
         End If
-        If txtEmail.Text.Trim = "" Then
+        If txtUserEmail.Text.Trim = "" Then
             Master.ShowError("Email Address is required")
             Return False
         End If
@@ -180,6 +180,7 @@ Public Class Settings
         params.Add(New SqlParameter("@fname", txtFirst.Text))
         params.Add(New SqlParameter("@lname", txtLast.Text))
         params.Add(New SqlParameter("@emailAddress", txtUserEmail.Text))
+        params.Add(New SqlParameter("@emailSecurityCode", txtUserEmailSecretCode.Text))
         If txtUserEmail.Text <> SessionBasket.CurrentVisitor.User.Email Then
             params.Add(New SqlParameter("@emailAddressVerified", 0))
         End If
@@ -193,6 +194,7 @@ Public Class Settings
         SessionBasket.CurrentVisitor.User.Lname = txtLast.Text
         SessionBasket.CurrentVisitor.User.Email = txtUserEmail.Text
         SessionBasket.CurrentVisitor.User.Mobile = txtUserMobile.Text
+        SessionBasket.CurrentVisitor.User.emailSecurityCode = txtUserEmailSecretCode.Text
         SessionBasket.CurrentVisitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor
 
@@ -333,14 +335,11 @@ Public Class Settings
         chkOutgoinAgreement.Checked = C.OutgoingAgreements
 
 
-        txtEmail.Text = C.emailAddress
-        txtEmailSecretCode.Text = C.emailSecurityCode
-        txtMobile.Text = C.phoneMobile
-
         txtFirst.Text = U.Fname
         txtLast.Text = U.Lname
         txtUserEmail.Text = U.Email
         txtUserMobile.Text = U.Mobile
+        txtUserEmailSecretCode.Text = U.emailSecurityCode
 
         txtPinOld.Enabled = (SessionBasket.CurrentVisitor.User.Pin <> "")
         butPin.Value = "Change PIN"
@@ -451,9 +450,6 @@ Public Class Settings
         params.Add(New SqlParameter("@accountingCompanyPrivate", txtCompanyPrivate.Text.Replace(" ", "")))
         params.Add(New SqlParameter("@accountingProxyPrivateID", cboProxyPrivate.SelectedValue))
         params.Add(New SqlParameter("@accountingProxyPublicID", cboProxyPublic.SelectedValue))
-        params.Add(New SqlParameter("@emailSecurityCode", txtEmailSecretCode.Text.Trim))
-        params.Add(New SqlParameter("@emailAddress", txtEmail.Text.Trim))
-        params.Add(New SqlParameter("@phoneMobile", txtMobile.Text.Trim))
         params.Add(New SqlParameter("@feeReplenishMin", Val(txtFeeReplenishMin.Text)))
         params.Add(New SqlParameter("@feeExchange", Val(txtExFee.Text)))
         params.Add(New SqlParameter("@feeExchangeMin", Val(txtExMin.Text)))

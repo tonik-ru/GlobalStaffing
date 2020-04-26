@@ -231,14 +231,23 @@ Public Class siteKyc
         Dim flag As String = ReqParams("flag")
 
         If KYC.VerificationCode = code AndAlso KYC.VerificationDate.AddMinutes(15) > Now Then
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@operatorUserID", KYC.UserID))
+            params.Add(New SqlParameter("@customerID", 0))
+            params.Add(New SqlParameter("@id", KYC.UserID))
+
             If flag = "email" Then
+                params.Add(New SqlParameter("@emailAddressVerified", 1))
                 KYC.EmailVerified = 1
             Else
+                params.Add(New SqlParameter("@phoneMobileVerified", 1))
                 KYC.MobileVerified = 1
             End If
-            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-            KYC.Save(CN)
+
             SessionBasket.KYC(ReqParams("id")) = KYC
+
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
             Return res

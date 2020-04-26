@@ -169,6 +169,11 @@
                                 <label for="txtUserMobile">Mobile Phone:</label>
                                 <asp:TextBox ID="txtUserMobile" runat="server" CssClass="form-control mb-3" TextMode="SingleLine"></asp:TextBox>
                             </div>                            
+                            <div class="form-group">
+                                <label for="txtEmailSecretCode">Email Secret Code:</label>
+                                <asp:TextBox ID="txtUserEmailSecretCode" runat="server" CssClass="form-control"></asp:TextBox>
+                                <small>Anti-phishing code can protect you from phishing attempts and frauds. When set, this code will be included in emails from us. Any other emails without this code are scams.</small>
+                            </div>
                             <input id="butSaveUser" type="button" value="Save" onclick="saveUser()" class="btn btn-primary btn-wide btn-glow" />
                         </div>
                     </div>
@@ -220,21 +225,8 @@
                             <div class="form_regular fl cb borderRadius shadow-normal">        
                                 <h5 class="mb-4">Notifications</h5>
                                 <p>Below information will be used for security alerts and notifications regarding your account</p>
-                                <div class="form-group">
-                                    <label for="txtEmailSecretCode">Email Secret Code:</label>
-                                    <asp:TextBox ID="txtEmailSecretCode" runat="server" CssClass="form-control"></asp:TextBox>
-                                    <small>Anti-phishing code can protect you from phishing attempts and frauds. When set, this code will be included in emails from us. Any other emails without this code are scams.</small>
-                                </div>
-                                <div class="form-group">
-                                    <label for="txtEmail">Email Address:</label>
-                                    <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control"></asp:TextBox>
-                                </div>
-                                <div class="form-group">
-                                    <label for="txtMobile">Mobile:</label>
-                                    <asp:TextBox ID="txtMobile" runat="server" CssClass="form-control"></asp:TextBox>
-                                </div>
 
-                                <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary btn-wide btn-glow" />
+
                             </div>
                         </div>
                     </div>

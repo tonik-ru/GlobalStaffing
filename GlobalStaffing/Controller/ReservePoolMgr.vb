@@ -246,17 +246,19 @@ Public Class ReservePoolMgr
         NoReserve = 1
         Input = 2
         Output = 3
+        InputEstimateFee = 4
     End Enum
     Public Shared ReadOnly Property ReserveType(ProfileType As eDestinationProfileType, TransactionType As eTransactionType, ToAddress As String, FromCoinCode As String, ToCoinCode As String, Anonymous As eAnonymousType, WithdrawExchangeID As Integer) As eReserveType
         Get
-            'Dim isSkipReserve As Boolean = (ProfileType = eDestinationProfileType.Wallet OrElse ToAddress.StartsWith("card:") OrElse ToAddress.StartsWith("DebitCard:")) _
-            '                                AndAlso String.Compare(FromCoinCode, ToCoinCode, True) = 0 _
-            '                                AndAlso Not Anonymous
+            Dim isSkipReserve As Boolean = (ProfileType = eDestinationProfileType.Wallet OrElse ToAddress.StartsWith("card:") OrElse ToAddress.StartsWith("DebitCard:")) _
+                                            AndAlso String.Compare(FromCoinCode, ToCoinCode, True) = 0 _
+                                            AndAlso Anonymous = eAnonymousType.None
 
-            Dim isSkipReserve As Boolean = ProfileType = eDestinationProfileType.Wallet AndAlso String.Compare(FromCoinCode, ToCoinCode, True) = 0 AndAlso Anonymous = eAnonymousType.None
 
             If isSkipReserve Then
                 Return eReserveType.NoReserve
+            ElseIf Anonymous = eAnonymousType.None AndAlso WithdrawExchangeID > 0 Then
+                Return eReserveType.InputEstimateFee
             ElseIf Anonymous <> eAnonymousType.None OrElse TransactionType = eTransactionType.Transfer OrElse WithdrawExchangeID > 0 OrElse ToCoinCode.ToLower = "btc" Then
                 Return eReserveType.Input
             Else
@@ -273,7 +275,16 @@ Public Class ReservePoolMgr
         Select Case type
             Case eReserveType.NoReserve
                 Return New DataItem With {.ID = FromCoinCode, .Value = 0, .Value2 = 0, .Value3 = type.ToString}
+            Case eReserveType.InputEstimateFee
+                Dim reserveAmount As Decimal = Fees
+                Dim reserveAmountCoin = GlobalStaffing.CoinRates.GetAmountFromFiatAsync(FromCoinCode, FiatCode, reserveAmount).GetAwaiter.GetResult
 
+                Dim coin = New CryptoCoin With {.CoinCode = FromCoinCode}
+                If coin.isStableCoin Then
+                    reserveAmountCoin = Math.Ceiling(reserveAmountCoin)
+                End If
+
+                Return New DataItem With {.ID = FromCoinCode, .Value = reserveAmountCoin, .Value2 = reserveAmount, .Value3 = reserveAmountCoin, .Value4 = type.ToString}
             Case eReserveType.Input
                 Dim reserveAmount As Decimal = FiatAmount * AnonymousReserve + Fees
                 If reserveAmount < 10 Then reserveAmount = 10

@@ -15,6 +15,8 @@ Public Class User
     Public Property ResetPassRequired As Boolean
     Public Property KYCApproved As Boolean
     Public Property KYCid As Integer
+    Public Property emailSecurityCode As String
+
 
     Public Property SuperUser As Boolean
 

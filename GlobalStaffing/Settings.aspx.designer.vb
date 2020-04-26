@@ -203,6 +203,15 @@ Partial Public Class Settings
     Protected WithEvents txtUserMobile As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''txtUserEmailSecretCode control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtUserEmailSecretCode As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''txtBillToHTML control.
     '''</summary>
     '''<remarks>
@@ -255,33 +264,6 @@ Partial Public Class Settings
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents divNotify As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-    
-    '''<summary>
-    '''txtEmailSecretCode control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtEmailSecretCode As Global.System.Web.UI.WebControls.TextBox
-    
-    '''<summary>
-    '''txtEmail control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtEmail As Global.System.Web.UI.WebControls.TextBox
-    
-    '''<summary>
-    '''txtMobile control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtMobile As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
     '''divCustomer control.

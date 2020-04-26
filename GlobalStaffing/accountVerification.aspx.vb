@@ -31,6 +31,8 @@ Public Class accountVerification
                 screenMode = [Enum].Parse(GetType(eScreenMode), Page.RouteData.Values("type").ToString.ToLower)
             Catch
                 Master.ShowError("Invalid request")
+                kyc = New KYC
+                updUsers.Visible = False
                 Exit Sub
                 screenMode = eScreenMode.None
             End Try

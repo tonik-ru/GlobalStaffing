@@ -31,9 +31,6 @@ Public Class Customer
     Public Property ExchangeSecretKeyID As String
     Public Property ExchangeProxy As String
     Public Property OutgoingAgreements As Boolean
-    Public Property emailSecurityCode As String
-    Public Property emailAddress As String
-    Public Property phoneMobile As String
     Public Property MasterUserID As Integer
     Public Property ReserveID As Integer
     Public Property TimeStamp As Int64

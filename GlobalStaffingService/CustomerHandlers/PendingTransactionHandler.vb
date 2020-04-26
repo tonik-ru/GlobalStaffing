@@ -504,12 +504,12 @@ Public Class PendingTransactionHandler
                 Dim reserveType As GlobalStaffing.ReservePoolMgr.eReserveType
                 reserveType = ReservePoolMgr.ReserveType(P.Type, T.type, T.toAddress, T.fromCoinCode, T.toCoinCode, P.Anonymous, P.withdrawExchangeID)
                 Select Case reserveType
-                    Case ReservePoolMgr.eReserveType.Input, ReservePoolMgr.eReserveType.Output
+                    Case ReservePoolMgr.eReserveType.Input, ReservePoolMgr.eReserveType.InputEstimateFee, ReservePoolMgr.eReserveType.Output
 
                         Dim pool As GlobalStaffing.ReservePool = Nothing
                         Dim rtList = (Await GlobalStaffing.ReservePoolMgr.GetReserveTransactions(T.id).ConfigureAwait(False)).Where(Function(x) x.confirmStatus = 0 OrElse x.confirmStatus = 3).ToList
 
-                        If reserveType = ReservePoolMgr.eReserveType.Input Then
+                        If reserveType = ReservePoolMgr.eReserveType.Input OrElse reserveType = ReservePoolMgr.eReserveType.InputEstimateFee Then
                             If rtList.Count > 0 Then
                                 pool = Await GlobalStaffing.ReservePoolMgr.ReservePoolAsync(reserveID, coin.CoinCode).ConfigureAwait(False)
                             End If
