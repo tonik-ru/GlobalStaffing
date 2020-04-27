@@ -159,20 +159,16 @@
         }
 
         var t1;
-        function calcTransferAmount(x) {
+        function calcTransferAmount(x, t) {
             let input = x || "";
             if (input == "" || input == "switch") {
                 input = x0("#txtAmount");
             }
-
+            let clicked = t || "";
             let isSwitch = false;
             if (x && x == "switch") {
                 isSwitch = true;
             }
-
-            //if ((input.value == "" || input.value == 0) && !isSwitch) {
-            //    return false;
-            //}
 
             body.classList.add("pc");
             clearTimeout(t1);
@@ -181,6 +177,20 @@
                 loading ? loading.classList.add("visible") : void 0;
 
                 let elCV = input.getAttribute("data-val") || "";
+                let cboCurrency = document.getElementById("cboCurrency");
+                let decimals = 2;
+
+                if (isSwitch && cboCurrency && clicked != "") {
+                    if (clicked.getAttribute("data-decimals")) {
+                        cboCurrency.setAttribute("data-decimals", clicked.getAttribute("data-decimals"))
+                    }
+                }
+
+                if (cboCurrency && cboCurrency.getAttribute("data-decimals")) {
+                    decimals = parseInt(cboCurrency.getAttribute("data-decimals"));
+                }
+                let v = Math.fixRounding(parseFloat(input.value).toFixed(decimals), decimals);
+
                 if (input.value == "" || input.value <= 0) {
                     let estm = document.querySelector(".transferFunds_estimate");
                     if (estm) {
@@ -190,14 +200,17 @@
                         return false;
                     }
                 }
+
+                input.value = v;
+
                 if (elCV != "" && !isSwitch) {
-                    if (elCV == input.value) {
+                    if (elCV == v) {
                         loading ? loading.classList.remove("visible") : void 0;
                         return false;
                     }
                 }
-
-                input.setAttribute("data-val", input.value);
+                
+                input.setAttribute("data-val", v);
 
                 head.ready(["jquery"], function () {
                     $.ajax({

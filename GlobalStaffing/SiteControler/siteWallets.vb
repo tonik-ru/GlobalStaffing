@@ -467,7 +467,7 @@ Public Class siteWallets
         'html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeydown='calcTransferAmount(this)'/> " & max & " </div>")
         Dim dd As String = ""
         For Each C As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
-            dd &= "<a href='#' class='gs_cm_item' value='" & C.Key & "' data-decimals='" & C.Value.Value2 & "' onclick='setAmountLimits(""" & C.Key & """); calcTransferAmount(""switch"")'>" & C.Key & "</a>"
+            dd &= "<a href='#' class='gs_cm_item' value='" & C.Key & "' data-decimals='" & C.Value.Value2 & "' onclick='setAmountLimits(""" & C.Key & """); calcTransferAmount(""switch"", this)'>" & C.Key & "</a>"
         Next
         Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = fromCurrency).Value
 

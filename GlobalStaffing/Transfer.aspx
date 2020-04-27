@@ -896,22 +896,34 @@
         }
 
         var ettmr;
-        function estimateTotal(f) {
+        function estimateTotal(f, t) {
             let isSwitch = false;
+            let clicked = t || "";
             if (f && f == "switch") {
                 isSwitch = true;
-            }
+            }            
 
             body.classList.add("pc");
             clearTimeout(ettmr);
             ettmr = setTimeout(function () {
                 body.classList.remove("pc");
                 let txtAmount = document.getElementById("txtAmount");
+                let cboCurrency = document.getElementById("cboCurrency");
+                let decimals = 2;
                 let el = "";
+
+                if (isSwitch && cboCurrency && clicked != "") {
+                    if (clicked.getAttribute("data-decimals")) {
+                        cboCurrency.setAttribute("data-decimals", clicked.getAttribute("data-decimals"))
+                    }
+                }
 
                 if (txtAmount) {
                     el = txtAmount;
-                    let v = Math.fixRounding(parseFloat(el.value).toFixed(2), 2);
+                    if (cboCurrency && cboCurrency.getAttribute("data-decimals")) {
+                        decimals = parseInt(cboCurrency.getAttribute("data-decimals"));
+                    }
+                    let v = Math.fixRounding(parseFloat(el.value).toFixed(decimals), decimals);
                     let elCV = el.getAttribute("data-val") || "";
 
                     if (elCV != "" && !isSwitch) {

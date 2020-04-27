@@ -516,8 +516,8 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 .OverlayBoxWrapper.gridEdit .col-form-label.twoline, .s2fa_box.widget-form .col-form-label.twoline { padding-top: 3px; padding-bottom: 0px; line-height: 15px; }
 .OverlayBoxWrapper.gridEdit .form-group.row .btn, .s2fa_box.widget-form .form-group.row .btn { white-space: nowrap; }
 
-.OverlayBoxWrapper .popupError { display:block; max-width:100%; width:100%; overflow:auto;}
-.OverlayBoxWrapper .popupError .alert, .s2fa_box .popupError .alert { padding: 20px; zoom:0.85; border-bottom-left-radius:0; border-bottom-right-radius:0; margin:0 0 5px 0; text-align:left !important; }
+.OverlayBoxWrapper .popupError { display:block; max-width:100%; width:100%;}
+.OverlayBoxWrapper .popupError .alert, .s2fa_box .popupError .alert { padding: 20px; zoom:0.85; border-bottom-left-radius:0; border-bottom-right-radius:0; margin:0; text-align:left !important; }
 .OverlayBoxWrapper .errorBoxLine, .s2fa_box .errorBoxLine { overflow: auto; font-size: 13px; width: 100%; max-width: 100%; max-height: 120px; -webkit-overflow-scrolling: touch; }
 .OverlayBoxWrapper .popupError > span { display: block; font-size: 12px; color: #7d0000; }
 
@@ -751,7 +751,7 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 .divError { position: relative; display: table; width: 100%; }
 .divError > .alert { margin-bottom: 0; margin-top: 10px; padding:18px;}
 .divError > .alert:first-of-type { margin-top: 40px; }
-.errorBoxLine { display: block; word-break: break-all; white-space: normal; max-height: 200px; overflow-y: auto; font-size:12px; line-height:15px; margin-top:5px;}
+.errorBoxLine { display: block; word-break: break-all; white-space: normal; max-height: 200px; overflow-y: auto; font-size:12px;}
 body .alert-dismissible { padding-right:15px;}
 .divError.floating > .alert { position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; border-radius: 0px !important; max-height: 350px; overflow-y: auto; margin-top: 0; }
 .container.errorboxCont { position:relative; z-index:99;}
