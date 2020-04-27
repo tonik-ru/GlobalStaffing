@@ -1122,27 +1122,29 @@ Public Class siteAccounts
 
         If errors.Count = 0 Then
             Dim extKey As String = ""
-            If Delete = False AndAlso String.IsNullOrEmpty(txtSecretKey) = False AndAlso cboBank <> "< NEW >" Then
-                Dim vault As New DataManager(Nothing) With {
-                        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+            'If Delete = False AndAlso String.IsNullOrEmpty(txtSecretKey) = False AndAlso cboBank <> "< NEW >" Then
+            '    Dim vault As New DataManager(Nothing) With {
+            '            .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+            '            .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+            '            .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
-                If ID > 0 Then
-                    Dim R As DataRow = SessionBasket.Apps.Select("id = " & ID)(0)
-                    extKey = R("SecretKeyID").ToString
-                    If String.IsNullOrEmpty(extKey) = False Then
-                        vault.RemoveData(New StorageKey(extKey))
-                    End If
-                End If
+            '    If ID > 0 Then
+            '        Dim R As DataRow = SessionBasket.Apps.Select("id = " & ID)(0)
+            '        extKey = R("SecretKeyID").ToString
+            '        If String.IsNullOrEmpty(extKey) = False Then
+            '            vault.RemoveData(New StorageKey(extKey))
+            '        End If
+            '    End If
 
-                Dim temp As IStorageKey = vault.AddString(txtSecretKey)
-                txtSecretKey = temp.EncodedKey
-            ElseIf Delete Then
+            '    Dim temp As IStorageKey = vault.AddString(txtSecretKey)
+            '    txtSecretKey = temp.EncodedKey
+            'Else
+            If Delete Then
                 Dim R As DataRow = SessionBasket.Apps.Select("id = " & ID)(0)
                 extKey = R("SecretKeyID").ToString
                 groupID = R("groupID").ToString
             End If
+
 
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
