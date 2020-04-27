@@ -1228,7 +1228,7 @@ html.mobile body.mobileSleek .OverlayBox { height:auto;}
 .OverlayBoxWrapper.cssbg .OverlayBox { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; }
 .OverlayBoxWrapper.cssbg .overlayCSSBG { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; }
 
-.editModuleBody { width:100%; max-width:100%;}
+.editModuleBody { width:100%; max-width:100%; word-break:break-all;}
 
 /* mobileSleek */
 body.mobileSleek .overlayBoxTitle { display: none; }
