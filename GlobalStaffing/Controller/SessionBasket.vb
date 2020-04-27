@@ -2701,9 +2701,9 @@ Public Class SessionBasket
 
     Public Shared Function RoundingDigits(CoinCode As String) As Integer
         Select Case CoinCode.ToLower
-            Case "BTC"
+            Case "btc"
                 Return 8
-            Case "ETH"
+            Case "eth"
                 Return 6
             Case Else
                 Return 2
