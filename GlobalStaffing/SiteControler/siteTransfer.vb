@@ -891,7 +891,7 @@ Public Class siteTransfer
             html.Append("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Oops!</strong><br>" + errors + "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>")
         End If
 
-        Dim name As String = profile.Name.ToString.Replace("[", "").Replace("(", "").Replace("'", "").Replace("-", "")
+        Dim name As String = Profile.Name.ToString.Replace("[", "").Replace("(", "").Replace("'", "").Replace("-", "")
         Dim Initials As String = ""
         If name.Split(" ").Length > 1 Then
             Initials &= Left(Split(name, " ")(0), 1)
@@ -901,17 +901,17 @@ Public Class siteTransfer
             Initials &= Split(name, " ")(0).Substring(1, 1)
         End If
 
-        Dim desc As String = Left(profile.Description, 25)
+        Dim desc As String = Left(Profile.Description, 25)
         If desc = "" Then
-            desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = profile.Type).Value
+            desc = SessionBasket.ProfileTypes.FirstOrDefault(Function(x) x.Key = Profile.Type).Value
         End If
 
         Dim dd As String = ""
-        If profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse profile.Type = eDestinationProfileType.Withdraw Then
+        If Profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse Profile.Type = eDestinationProfileType.Withdraw Then
             dd = ""
         Else
             For Each C As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins.Where(Function(x) x.Key = "USDC" OrElse x.Key = Profile.toCoinCode)
-                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-decimals='" & C.Value.Value2 & "' onclick=""estimateTotal('switch', this)"">" & C.Key & "</a>"
+                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-decimals='" & SessionBasket.RoundingDigits(C.Key) & "' onclick=""estimateTotal('switch', this)"">" & C.Key & "</a>"
             Next
             dd = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
                 <span>" & Profile.toCoinCode & "</span>
@@ -924,7 +924,7 @@ Public Class siteTransfer
         Dim securityType As String = SessionBasket.CurrentVisitor.User.SecurityType
         Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Profile.toCoinCode).Value
 
-        If profile.Type = eDestinationProfileType.BitPay Then
+        If Profile.Type = eDestinationProfileType.BitPay Then
             html.Append("     
             <div id='gcCardInfo' class='gcCardInfo payeeBox' data-name='" & name & "'>
                 <div>
@@ -955,7 +955,7 @@ Public Class siteTransfer
             </div>
 
             <div Class='gc-additional'>
-                <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & Profile.toCoinCode & "' data-decimals='" & coin.Value2 & "'/>
+                <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & Profile.toCoinCode & "' data-decimals='" & SessionBasket.RoundingDigits(Profile.toCoinCode) & "'/>
                 <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
                 <input type='hidden' name='hFee' id='hFee' value='0'/>
                 <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />
@@ -1005,7 +1005,7 @@ Public Class siteTransfer
             </div>
 
             <div Class='gc-additional'>
-                <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & Profile.toCoinCode & "' data-decimals='" & coin.Value2 & "'/>
+                <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & Profile.toCoinCode & "' data-decimals='" & SessionBasket.RoundingDigits(Profile.toCoinCode) & "'/>
                 <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
                 <input type='hidden' name='hFee' id='hFee' value='0'/>
                 <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />

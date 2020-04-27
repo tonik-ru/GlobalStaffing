@@ -184,17 +184,33 @@ Public Class siteAccounts
             "                </td>" &
             If(IncludeRow, "</tr>", "")
     End Function
+
+    Private Shared Function DependancyText(R As DataRow, Type As Integer) As String
+        Dim rows As DataRow() = R.GetChildRows("Relation").Where(Function(z) z("type") = Type).ToArray
+        If rows.Count = 0 Then
+            Return "0"
+        Else
+            Dim profiles As New StringBuilder
+            profiles.Append("<strong class='d-block'>Dependancies:</strong>")
+            For Each x As DataRow In rows
+                profiles.Append(x("name") & "<br/>")
+            Next
+            Return "<span data-tooltip=""" & profiles.ToString & """>" & rows.Count & "</span>"
+        End If
+    End Function
     Private Shared Function BuildWalletRow(R As DataRow, IncludeRow As Boolean) As String
         Dim ExchangeID As ExchangeService.Exchange = Val(R("exchangeID").ToString)
         Dim url As String = If(R("bankName").ToString.ToLower = "btc", "https://www.blockchain.com/btc/address/", "https://etherscan.io/address/") & R("bankID")
         Dim allowExport As Boolean = Common.ConvertBoolean(R("locked")) = False AndAlso SessionBasket.CurrentVisitor.User.SuperUser OrElse SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID = SessionBasket.CurrentVisitor.User.ID
         Dim primaryAccount As Boolean = R("id") = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.AppID
+
+
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ data-rowname=""" & R("name").ToString & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='wrap'>" & R("name").ToString & If(R("name").ToString.EndsWith(Right(R("bankID"), 5)), "", " " & Right(R("bankID"), 5)) & "</td>" &
             "                <td class='nowrap'>" & If(R("bankName").ToString <> "", R("bankName"), "USDC") & "</td>" &
             "                <td class='nowrap'><a href='" & url & "' target='_blank'>" & R("bankID") & "</a></td>" &
-            "                <td class='nowrap'>Profiles: " & R("profileCount").ToString & "<br>Accounts: " & R("accountCount").ToString & "<br>Deposits: " & R("depositCount").ToString & "</td>" &
+            "                <td class='nowrap'>Profiles: " & DependancyText(R, 1) & "<br>Accounts: " & DependancyText(R, 2) & "<br>Deposits: " & DependancyText(R, 3) & "</td>" &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False OrElse primaryAccount,
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
@@ -219,7 +235,7 @@ Public Class siteAccounts
             "                <td class='wrap'>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>" & ExchangeID.ToString & "</td>" &
             "                <td class='wrap'>" & R("apiKey").ToString & "</td>" &
-            "                <td class='nowrap'>Profiles: " & R("profileCount").ToString & "<br>Accounts: " & R("accountCount").ToString & "<br>Deposits: " & R("depositCount").ToString & "</td>" &
+            "                <td class='nowrap'>Profiles: " & DependancyText(R, 1) & "<br>Accounts: " & DependancyText(R, 2) & "<br>Deposits: " & DependancyText(R, 3) & "</td>" &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False,
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
@@ -262,7 +278,7 @@ Public Class siteAccounts
             "                <td class='wrap'>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>Debit Card " & R("bankName").ToString & "</td>" &
             "                <td class='wrap'>" & R("bankID").ToString & "</td>" &
-            "                <td class='nowrap'>Profiles: " & R("profileCount").ToString & "<br>Accounts: " & R("accountCount").ToString & "<br>Deposits: " & R("depositCount").ToString & "</td>" &
+            "                <td class='nowrap'>Profiles: " & DependancyText(R, 1) & "<br>Accounts: " & DependancyText(R, 2) & "<br>Deposits: " & DependancyText(R, 3) & "</td>" &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False,
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
@@ -489,8 +505,8 @@ Public Class siteAccounts
                     <input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("apiKey").ToString & "' " & onChange & " onChange='getProfileBankAccounts(""" & ReqParams("id") & """)' onpaste='getProfileBankAccounts(""" & ReqParams("id") & """)' onkeyup='disableCboBank()'  />
                     </div></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' onChange='getProfileBankAccounts(""" & ReqParams("id") & """)' onpaste='getProfileBankAccounts(""" & ReqParams("id") & """)' onkeyup='disableCboBank()' value='" & If(secretKeyText <> "", secretKeyText, "") & "' " & onChange & " " & If(secretKey <> "" AndAlso secretKeyText = "", "placeholder='< hidden >'", "") & " /></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'>")
-        html.Append("<div class='input_extrabtn short'>")
+        html.Append("<div class='form-group row " & If(Val(R("exchangeID").ToString) = eExchangeType.Binance, "d-none", "") & "'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'>")
+        html.Append("<div class='input_extrabtn short  " & If(Val(R("exchangeID").ToString) = eExchangeType.Binance, "d-none", "") & "'>")
         html.Append("   <a href='javascript:void(0)' class='bankAccountDetails mr-2'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg></a>")
         html.Append("   <select id='cboBank'" & IIf(banks.Contains(">none<") OrElse banks.Contains("couldn't"), " disabled='disabled' ", "") & " name='cboBank' class='form-control mr-1' onChange='showDescriptor()'>")
         html.Append(banks)

@@ -354,21 +354,21 @@ Public Class SessionBasket
             Return DT
         End Get
         Set(value As DataTable)
-            Apps(CurrentVisitor.ActiveCustomer.ID) = value
             If value Is Nothing Then
+                Apps(CurrentVisitor.ActiveCustomer.ID) = Nothing
                 Web.HttpContext.Current.Items("_Apps") = Nothing
             End If
         End Set
     End Property
     Public Shared Property Apps(CustomerID As Integer) As DataTable
         Get
-            Dim DT As DataTable
+            Dim DS As DataSet
 
             Dim key As String = "Apps" & CustomerID
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            DT = CType(cache.Retrieve(key, False), DataTable)
+            DS = CType(cache.Retrieve(key, False), DataSet)
 
-            If DT Is Nothing Then
+            If DS Is Nothing Then
                 Try
                     cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
@@ -377,10 +377,14 @@ Public Class SessionBasket
                         params.Add(New SqlParameter("@customerID", CustomerID))
                         Dim CN As SqlConnection = SessionBasket.CN
                         Using CN
-                            DT = DB.ExecuteDT(CN, "spGetCustomerApps", params.ToArray)
+                            DS = DB.ExecuteDS(CN, "spGetCustomerApps", params.ToArray)
+                            DS.RemotingFormat = SerializationFormat.Binary
+                            DS.Tables(0).TableName = "Profile"
+                            DS.Tables(1).TableName = "Relations"
+                            DS.Relations.Add(New DataRelation("Relation", DS.Tables("Profile").Columns("id"), DS.Tables("Relations").Columns("id")))
                         End Using
 
-                        cache.Insert(key, DT, New CreatePolicy(1440, True), True, False)
+                        cache.Insert(key, DS, New CreatePolicy(1440, True), True, False)
 
                     Catch ex As Exception
                         Throw New Exception("Populate Cache Error", ex)
@@ -388,21 +392,19 @@ Public Class SessionBasket
                         cache.Remove("lock-" & key)
                     End Try
                 Catch ex As Soss.Client.ObjectExistsException
-                    DT = CType(PollForCachedObj(key), DataTable)
+                    DS = CType(PollForCachedObj(key), DataSet)
                 Catch ex As Exception
                     Throw New Exception("Error getting Apps", ex)
                 End Try
             End If
 
-            Return DT
+            Return DS.Tables(0)
         End Get
         Set(value As DataTable)
             Dim key As String = "Apps" & CustomerID
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
             If value Is Nothing Then
                 cache.Remove(key)
-            Else
-                cache.Insert(key, value, New CreatePolicy(1440, True), True, False)
             End If
         End Set
     End Property
@@ -2696,4 +2698,15 @@ Public Class SessionBasket
             cache.Insert(key, value, New CreatePolicy(3, True), True, False)
         End Set
     End Property
+
+    Public Shared Function RoundingDigits(CoinCode As String) As Integer
+        Select Case CoinCode.ToLower
+            Case "BTC"
+                Return 8
+            Case "ETH"
+                Return 6
+            Case Else
+                Return 2
+        End Select
+    End Function
 End Class
