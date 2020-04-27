@@ -106,7 +106,7 @@ function execute(event) {
     // groups array of arrays into a single object with arrays inside (otherwise function apply won't pass proplery all the arrays)
     // example usage: country dropdown on kyc to populate states
     // example of single object where it doesn't group: new wallet create
-    if (fnparams.length > 1 && Object.keys(fnparams[0]) != undefined && Object.keys(fnparams[0]).length > 0 ) { fnpass = [fnparams] }
+    if (fnparams.length > 1 && typeof fnparams[0] == 'object' && fnparams[0].constructor == Object ) { fnpass = [fnparams] }
     if (typeof fn === "function") fn.apply(null, fnpass);
 }
 
