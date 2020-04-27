@@ -283,7 +283,6 @@
         function verify(flag) {
             loading ? loading.classList.add("visible") : void 0;
             var content = "";
-
             postAjax('/api/Site/kycVerify', {id: <%=kyc.id%>, flag: flag}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 content = "<div class='editModuleBody widget ns'>Enter Code<input type='number' id='txtCode' name='txtCode'/></div><div class='editModuleFooter widget h'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>Approve</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";

@@ -103,7 +103,10 @@ function execute(event) {
     }
     // is object a function?
     let fnpass = fnparams;
-    if (fnparams.length > 1) { fnpass = [fnparams] }
+    // groups array of arrays into a single object with arrays inside (otherwise function apply won't pass proplery all the arrays)
+    // example usage: country dropdown on kyc to populate states
+    // example of single object where it doesn't group: new wallet create
+    if (fnparams.length > 1 && Object.keys(fnparams[0]) != undefined && Object.keys(fnparams[0]).length > 0 ) { fnpass = [fnparams] }
     if (typeof fn === "function") fn.apply(null, fnpass);
 }
 
