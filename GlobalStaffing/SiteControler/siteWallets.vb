@@ -212,7 +212,7 @@ Public Class siteWallets
         html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeydown='calcTransferAmount(this)'/> </div>")
         html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Total Including Estimated Fee " & siteCommon.feeInfo & "</span><span class='transferFunds_estimate'>$0.00</span></div>")
 
-        html.Append("<input type='hidden' id='cboCurrency' name='cboCurrency' value='USDC'/>")
+        html.Append("<input type='hidden' id='cboCurrency' name='cboCurrency' value='USDC' data-decimals='2'/>")
         html.Append("<input type='hidden' id='hFee' name='hFee' value='0'/>
                     <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
                      <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />")
@@ -466,9 +466,11 @@ Public Class siteWallets
         html.Append("<span class='transferFunds_lbl'>Amount</span>")
         'html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeydown='calcTransferAmount(this)'/> " & max & " </div>")
         Dim dd As String = ""
-        For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
-            dd &= "<a href='#' class='gs_cm_item' value='" & Coin.Key & "' onclick='setAmountLimits(""" & Coin.Key & """); calcTransferAmount(""switch"")'>" & Coin.Key & "</a>"
+        For Each C As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
+            dd &= "<a href='#' class='gs_cm_item' value='" & C.Key & "' data-decimals='" & C.Value.Value2 & "' onclick='setAmountLimits(""" & C.Key & """); calcTransferAmount(""switch"")'>" & C.Key & "</a>"
         Next
+        Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = fromCurrency).Value
+
         dd = "<div class='gsContextMenu transAssetsMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
                 <span>" & If(fromCurrency <> "", fromCurrency, "USDC") & "</span>
                 <div class='gs_cmw animated fadeIn animated-fast transAssetsOpt'>
@@ -480,7 +482,7 @@ Public Class siteWallets
                     " & dd & "
                     <input type ='number' name='txtAmount' id='txtAmount' class='form-control text-center req' placeholder='Amount' onkeyup='calcTransferAmount(this)' style='border-left: 1px solid #ced4da;border-radius: 0;background: transparent;'>
                 </div>")
-        html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "'/>")
+        html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "' data-decimals='" & coin.Value2 & "'/>")
         html.Append("<input type='hidden' name='hFee' id='hFee' value='0'/>
                      <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
                      <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />")

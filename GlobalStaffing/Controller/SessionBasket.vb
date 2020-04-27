@@ -884,24 +884,25 @@ Public Class SessionBasket
                             accounts.Add(New DataItem With {.Value3 = 1,
                                          .ID = R("id"),
                                          .Value = R("beneficiaryCompanyName") & " " & Right(R("accountNumber").ToString, 4),
-                                         .Value2 = "beneficiaryName: " & R("beneficiaryName").ToString & "<br/>" &
-                                                 "beneficiaryCompanyName: " & R("beneficiaryCompanyName").ToString & "<br/>" &
-                                                 "country: " & R("country").ToString & "<br/>" &
-                                                 "Address: " & R("beneficiaryAddress").ToString & "<br/>" &
-                                                 "Address2: " & R("beneficiaryAddress2").ToString & "<br/>" &
-                                                 "City: " & R("beneficiaryCity").ToString & "<br/>" &
-                                                 "EinTin: " & R("beneficiaryEinTin").ToString & "<br/>" &
-                                                 "PhoneNumber: " & R("beneficiaryPhoneNumber").ToString & "<br/>" &
-                                                 "LandlineNumber: " & R("beneficiaryLandlineNumber").ToString & "<br/>" &
-                                                 "EmailAddress: " & R("beneficiaryEmailAddress").ToString & "<br/>" &
-                                                 "beneficiaryType: " & R("beneficiaryType").ToString & "<br/>" &
-                                                 "currency: " & R("currency").ToString & "<br/>" &
-                                                 "firstName: " & R("firstNameOnAccount").ToString & "<br/>" &
-                                                 "lastName: " & R("lastNameOnAccount").ToString & "<br/>" &
-                                                 "accountNumber: " & R("accountNumber").ToString & "<br/>" &
-                                                 "routingNumber: " & R("routingNumber").ToString & "<br/>" &
-                                                 "swiftBic: " & R("swiftBic").ToString & "<br/>" &
-                                                 "accountType: " & R("accountType").ToString & "<br/>"
+                                         .Value2 = "<strong class='d-block'>Beneficiary:</strong>
+                                                 " & R("beneficiaryName").ToString & "<br/>
+                                                 " & R("beneficiaryCompanyName").ToString & "<br/>
+                                                 " & R("country").ToString & "<br/>
+                                                 " & R("beneficiaryAddress").ToString & If(R("beneficiaryAddress2").ToString <> "", "<br/>" & R("beneficiaryAddress2").ToString, "") & "<br/>
+                                                 " & R("beneficiaryCity").ToString & "<br/>
+                                                 <br/><strong class='d-block'>Company:</strong>                                                 
+                                                 <u>Ein/Tin</u>: " & R("beneficiaryEinTin").ToString & "<br/>
+                                                 <u>Phone</u>: " & R("beneficiaryPhoneNumber").ToString & "<br/>
+                                                 <u>Landline</u>: " & R("beneficiaryLandlineNumber").ToString & "<br/>
+                                                 <u>Email</u>: " & R("beneficiaryEmailAddress").ToString & "<br/>
+                                                 <br/><strong class='d-block'><u>Bank:</u></strong>
+                                                 <u>Type</u>: " & If(R("beneficiaryType").ToString = "0", "Individual", "Corporate") & "<br/>
+                                                 <u>Currency</u>: " & R("currency").ToString & "<br/>
+                                                 <u>Name</u>: " & R("firstNameOnAccount").ToString & " " & R("lastNameOnAccount").ToString & "<br/>
+                                                 <u>Account Number</u>: " & R("accountNumber").ToString & "<br/>
+                                                 <u>Routing Number</u>: " & R("routingNumber").ToString & "<br/>
+                                                 <u>SwiftBic</u>: " & R("swiftBic").ToString & "<br/>
+                                                 <u>AccountType</u>: " & If(R("accountType").ToString = "0", "Checking", "Saving") & "<br/>"
                                            })
 
                         Next

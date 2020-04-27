@@ -728,7 +728,7 @@ Public Class siteProfiles
                 Wallet = ""
             End If
             If (Anonymous <> eAnonymousType.None OrElse CoinCode.ToLower = "btc") AndAlso accountingCompanySale <> "" Then
-                errors.Add(New DataItem With {.ID = "txtSalesQB", .Value = "Sales QB is available for Special Transfer with ETH based tokens"})
+                errors.Add(New DataItem With {.ID = "txtSalesQB", .Value = "Sales QB is available for non-Anonymous with ETH based tokens"})
             End If
         End If
 

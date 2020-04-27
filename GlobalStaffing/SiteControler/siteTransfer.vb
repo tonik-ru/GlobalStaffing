@@ -910,8 +910,8 @@ Public Class siteTransfer
         If profile.withdrawExchangeID > ExchangeService.Exchange.None OrElse profile.Type = eDestinationProfileType.Withdraw Then
             dd = ""
         Else
-            For Each Coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins.Where(Function(x) x.Key = "USDC" OrElse x.Key = Profile.toCoinCode)
-                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & Coin.Key & "' onclick=""estimateTotal('switch')"">" & Coin.Key & "</a>"
+            For Each C As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins.Where(Function(x) x.Key = "USDC" OrElse x.Key = Profile.toCoinCode)
+                dd &= "<a href='javascript:void(0)' class='gs_cm_item' value='" & C.Key & "' data-decimals='" & C.Value.Value2 & "' onclick=""estimateTotal('switch')"">" & C.Key & "</a>"
             Next
             dd = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
                 <span>" & Profile.toCoinCode & "</span>
@@ -922,6 +922,7 @@ Public Class siteTransfer
         End If
 
         Dim securityType As String = SessionBasket.CurrentVisitor.User.SecurityType
+        Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = Profile.toCoinCode).Value
 
         If profile.Type = eDestinationProfileType.BitPay Then
             html.Append("     
@@ -954,7 +955,7 @@ Public Class siteTransfer
             </div>
 
             <div Class='gc-additional'>
-                <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & Profile.toCoinCode & "'/>
+                <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & Profile.toCoinCode & "' data-decimals='" & coin.Value2 & "'/>
                 <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
                 <input type='hidden' name='hFee' id='hFee' value='0'/>
                 <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />
@@ -1004,7 +1005,7 @@ Public Class siteTransfer
             </div>
 
             <div Class='gc-additional'>
-                <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & Profile.toCoinCode & "'/>
+                <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & Profile.toCoinCode & "' data-decimals='" & coin.Value2 & "'/>
                 <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
                 <input type='hidden' name='hFee' id='hFee' value='0'/>
                 <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />

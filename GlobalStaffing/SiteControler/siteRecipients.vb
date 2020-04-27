@@ -175,7 +175,11 @@ Public Class siteRecipients
                 Try
                     AccountingCategory = client.CreateCategory(qbClient, QbOnline.QbMain.eAccountType.Expense, ReqParams("hCategory"), QbOnline.QbMain.eAccountClassification.Expense, "OfficeGeneralAdministrativeExpenses")
                 Catch ex As Exception
-                    errors.Add(New DataItem With {.ID = "cboCategory", .Value = "Category could not be saved - " & ex.ToString})
+                    If ex.ToString.Contains("subscription period ended") Then
+                        errors.Add(New DataItem With {.ID = "cboCategory", .Value = "Category could not be saved - Your Quickbooks billing subscription has expired, please renew it and try again"})
+                    Else
+                        errors.Add(New DataItem With {.ID = "cboCategory", .Value = "Category could not be saved - " & ex.ToString})
+                    End If
                 End Try
                 resetQB = True
             End If

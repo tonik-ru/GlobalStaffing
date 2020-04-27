@@ -506,7 +506,7 @@ Public Class siteAccounts
         End If
 
 
-        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & html2.ToString & "<div class='profileBankAccWrp'></div></form>"
+        Return "<form name='frmEdit' id='frmEdit'>" & html.ToString & html2.ToString & "<div class='profileBankAccWrp'></div></form><script>showDescriptor();</script>"
     End Function
     Private Shared Function BuildEditDebit(ID As String) As String
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
