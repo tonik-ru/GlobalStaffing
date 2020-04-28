@@ -5,7 +5,7 @@ body.pc .btn { opacity: 0.3; filter: grayscale(1); transition:all 0.2s ease;}
 .s2fa_box { background:white; border-radius:5px; position:fixed; z-index:1001; top:0px; left:50%;}
 .s2fa_boxinr { display:table; width:100%; clear:both; }
 .s2fa_content { padding: 40px; display: table; width: 100%; }
-.s2fa_content .payBill-confirm-icon { width: 50px; height: 50px; text-align: center; float: none; margin: 0 auto 20px auto; display: block; }
+.s2fa_content .payBill-confirm-icon { width: 50px; height: 50px; text-align: center; float: none; margin: 0 auto 20px auto; display: block; user-select:none; }
 .s2fa_content h2 { font-size: 29px; line-height: 33px; text-align: center; margin-bottom: 20px; display: block; }
 .s2fa_content p { display: block; font-size: 15px; line-height: 24px; margin-bottom: 20px; display: block; }
 .s2fa_amcf {font-size:12px; line-height:22px;}
@@ -63,3 +63,21 @@ body.pc .btn { opacity: 0.3; filter: grayscale(1); transition:all 0.2s ease;}
 
 .dp-below { z-index:1005;}
 .dp-modal { z-index:1005; background:none !important;}
+
+/* CSS Animations */
+.success-area { animation: sa-shadow 2.5s ease; position:relative; }
+@keyframes sa-shadow {
+    0% { box-shadow: 0px 0px -5px 0px rgba(21, 187, 10, 0); }
+    40% { box-shadow: 0px 0px 30px 0px rgba(21, 187, 10, 0.20); }
+    80% { box-shadow: 0px 0px 10px -20px rgba(21, 187, 10, 0.10); }
+    100% { box-shadow: 0px 0px 0 0 rgba(21, 187, 10, 0); }
+}
+.success-area:before { animation: sa-check 2.5s ease; content: ""; opacity:0; position: absolute; top: -20px; left: -20px; width: 40px; height: 40px; z-index: 100; background: url(/Content/icons/check-white.svg) center center no-repeat; background-color: #34AE22; background-size: 20px; border-radius: 50%; padding: 10px; box-shadow: 0px 7px 19px rgba(10, 132, 46, 0.39); }
+@keyframes sa-check {
+    0% { opacity:0; transform:scale(0); }
+    6% { opacity: 1; transform: scale(1.2); }
+    10% { opacity: 1; transform: scale(0.9); }
+    14% { opacity: 1; transform: scale(1); }
+    90% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0); }
+}

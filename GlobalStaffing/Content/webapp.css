@@ -364,7 +364,7 @@ body.accver .divError > .alert:first-of-type { margin-top:0;}
 a.accver_close { border:none !important; font-size:14px; position:relative; margin-top:-2px;}
 a.accver_close svg {width:18px; height:18px; margin-right:5px; }
 .accver_tabs { padding: 20px 0; }
-body.accver h2 { font-size: 24px; font-weight: 600; margin-bottom: 20px; }
+body.accver .page_main h2 { font-size: 24px; font-weight: 600; margin-bottom: 20px; }
 .form_verify { background: white; padding: 0; display: table; margin: 0 auto 0 auto; max-width: 660px; width: 100%; }
 .form_verify > h4 { padding: 30px; margin: 0;  font-size: 16px; line-height: 18px; text-align: left; font-weight: 600; background: #f5f6f9; background: linear-gradient(133deg, #fbfbfb 0%, #f6f7f9 100%); border: 1px solid #e4e7f7; border-bottom:none;}
 .form_verify:first-of-type > h4 { border-top-left-radius: 5px; border-top-right-radius: 5px; }
@@ -393,7 +393,7 @@ body.accver .foot-termLinks a {}
 .accver_verify.disabled .btn-icon { background: #d6d8e0; }
 .verify_trig { padding:10px 20px; text-align: center; outline: none !important; box-shadow: none !important; }
 .verify_check { border: 1px solid #dde3e8; padding: 13px; font-weight: 600; font-size: 11px; line-height: 17px; text-decoration: none !important; user-select: none; pointer-events: none; color: #29313e; }
-.verify_check svg { fill: #29313e; width: 16px; height: 16px; }
+.verify_check svg { fill: #29313e; width: 16px; height: 16px;  margin-right:2px;}
 
 .accver_verify > input[readonly] + .input-group-append { display: none !important; }
 

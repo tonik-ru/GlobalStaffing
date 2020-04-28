@@ -2159,8 +2159,8 @@ var show2faPopup = {
                         form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
                             "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Pin Code' value='' autocomplete='off'/>";
                     }
-                    content = "<div class='s2fa_content text-center'>" +
-                        "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
+                    content ="<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
+                        "<div class='s2fa_content text-center'>" +
                         "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />" +
                         text +
                         "<form name='frm2fa' id='frm2fa' autocomplete='new-password'>" +
@@ -2677,6 +2677,19 @@ function searchTable(x) {
     }, 250);
 }
 
+function highlightArea(success, element) {
+    let s = true;
+    let e = element || "";
+    if (success == false) { s = false; }
+    if (element != "") {
+        if (s) {
+            element.classList.add("success-area");
+            setTimeout(function () {
+                element.classList.remove("success-area");
+            }, 3000);
+        }
+    }
+}
 
 function collectFingerprint() {
     //plugin list

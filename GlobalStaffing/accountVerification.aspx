@@ -64,7 +64,7 @@
                             <div class="input-group mb-3 accver_verify phoneVerify">
                                 <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
                                 <asp:TextBox ID="txtPhone" type="tel" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
-                                <div class="input-group-append">
+                                <div class="input-group-append valbox_phone">
                                     <%=phoneVerified %>
                                     <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="preVerify('phone')"><span>Verify</span></a>
                                 </div>
@@ -72,9 +72,9 @@
                         </div>
                         <div class="form-group">
                             <label for="txtEmail">Email Address:</label>
-                            <div class="input-group mb-3 accver_verify">
+                            <div class="input-group mb-3 accver_verify emailVerify">
                                 <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
-                                <div class="input-group-append">
+                                <div class="input-group-append valbox_email">
                                     <%=emailVerified %>
                                     <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="verify('email')"><span>Verify</span></a>
                                 </div>
@@ -194,22 +194,24 @@
             </div>
 
             <div class="form_verify w70 mw100 borderRadius shadow-normal">
-                <h4 onclick="toggleActive(this,'-1', '', '', false)" data-group='accver'>Bank Connection</h4>
+                <h4 onclick="toggleActive(this,'-1', '', '', true)" data-group='accver'>Bank Connection</h4>
                 <div class="form_verify_i">
-                    <asp:DropDownList ID="cboCountryBank" runat="server" CssClass="form-control select2-country" ClientIDMode="Static" onchange="setControls()"></asp:DropDownList>
-                    <br>
-                    <div id="bankUSA" class="d-none">
+                    <asp:DropDownList ID="cboCountryBank" runat="server" CssClass="form-control select2-country" ClientIDMode="Static" Visible="false" onchange="setControls()"></asp:DropDownList>
+                    <div id="bankUSA">
                         <div class="form-group connectAcc">
-                            <label class="db">Connect your bank account</label>
+                            <h5 class="db mt-0 mb-1">Connect your bank account (US only)</h5>
+                            <small class="db mt-1 mb-4">You can use Plaid to easily connect your bank account (US only), otherwise please enter them manually below.</small>
                             <a href="javascript:void(0)" onclick="newPlaidAccount()" class="btn btn-default round"><svg class="icon-add-plus p-r mr-2 svg-14"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span>Connect Account</span></a>
                         </div>
                         <div class="form-group connectedAcc d-none">
                             <label class="db">Connected bank account</label>
                             <p class="text-success t-6"><svg class="icon-checkmark-round svg-20"><use xlink:href="/Content/icons/icons.svg#icon-checkmark-round"></use></svg> Successfully connected bank account.</p>
                         </div>
+                        <hr class="mt-4 mb-4">
                     </div>
 
-                    <div id="bankAll" class="d-none">
+                    <div id="bankAll" >
+                        <h5 class="db mt-0 mb-4">Enter your bank account information</h5>
                         <div class="form-group">
                             <label for="txtRouting">Routing Number:</label>
                             <asp:TextBox ID="txtRouting" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
@@ -232,7 +234,7 @@
                         </div>
                     </div>
                         
-                    <a href="javascript:void(0)" id="bankNextBtn" onclick="accverNextStep(4)" class="btn btn-primary round fr cb btn-sm mb-4 mt-1 d-none">Continue <svg class="icon-angle-down r270 svg-22 p-b" style="margin-top:-2px"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg></a>
+                    <a href="javascript:void(0)" id="bankNextBtn" onclick="accverNextStep(4)" class="btn btn-primary round fr cb btn-sm mb-4 mt-1">Continue <svg class="icon-angle-down r270 svg-22 p-b" style="margin-top:-2px"><use xlink:href="/Content/icons/icons.svg#icon-angle-down"></use></svg></a>
                 </div>
             </div>
 
@@ -283,22 +285,19 @@
         function verify(flag) {
             loading ? loading.classList.add("visible") : void 0;
             var content = "";
+            let ttl = "Phone";
+            let icon = "phone-ver.svg";
+            if (flag == "email") {
+                ttl = "Email Addess";
+                icon = "email-ver.svg";
+            }
             postAjax('/api/Site/kycVerify', {id: <%=kyc.id%>, flag: flag}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-                content = "<div class='editModuleBody widget ns'>Enter Code<input type='number' id='txtCode' name='txtCode'/></div><div class='editModuleFooter widget h'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>Approve</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
-                overlayBox.setup({
+                content = "<div class='s2fa_content text-center'><img src='/Content/icons/app/"+ icon +"' class='payBill-confirm-icon'><h2>"+ ttl +" Verification</h2><p>Please enter your verification code</p><input type='number' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Code...'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>Verify</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
+                show2faPopup.setup({
                     content: content,
-                    width: 550,
-                    customclass: "transferFunds card text-center",
-                    mobileSleek: true,
-                    padding: "0px",
-                    modal: true,
-                    onOpen: function () {
-                        //qTipLoad();
-                    },
-                    onClose: function () {
-
-                    }
+                    customclass: "editModule popIt text-center ",
+                    width: 400
                 });
             }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
@@ -306,13 +305,17 @@
             });
         }
         function validate(flag) {
+            var validate = flag;
             loading ? loading.classList.add("visible") : void 0;
-            var content = "";
-
             postAjax('/api/Site/kycValidate', {id: <%=kyc.id%>, flag: flag, code: document.getElementById("txtCode").value}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
-
-                alert('DONE')
+                if (validate == "phone") {
+                    x0(".valbox_phone .verify_check").innerHTML = "<svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span>";
+                    highlightArea(true, x0(".phoneVerify"));
+                } else if (validate == "email") {
+                    x0(".valbox_email").innerHTML = "<svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span>";
+                    highlightArea(true, x0(".emailVerify"));
+                }
             }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 ajaxErrorMulti(data, true);
@@ -323,25 +326,6 @@
             let cboCountryBank = document.getElementById("cboCountryBank");
             let cboDoc = document.getElementById("cboDoc");
 
-            if (cboCountryBank) {
-                let bankUSA = document.getElementById("bankUSA");
-                let bankAll = document.getElementById("bankAll");
-                let bankNextBtn = document.getElementById("bankNextBtn");
-                let connectedAcc = document.querySelector(".connectedAcc");
-                if (cboCountryBank.value == "US" && cboCountryBank.value != "") {
-                    bankUSA.classList.remove("d-none");
-                    bankAll.classList.add("d-none");
-
-                    bankNextBtn.classList.add("d-none");
-                    if (!connectedAcc.classList.contains("d-none")) {
-                        bankNextBtn.classList.remove("d-none");
-                    }
-                } else if(cboCountryBank.value != "US" && cboCountryBank.value != "") {
-                    bankAll.classList.remove("d-none");
-                    bankUSA.classList.add("d-none");
-                    bankNextBtn.classList.remove("d-none");
-                }
-            }
             if (cboDoc) {
                 if (cboDoc.value == "") {
                     document.getElementById("docUpload").classList.add("d-none");
@@ -511,7 +495,6 @@
                     loading ? loading.classList.remove("visible") : void 0;
                     document.querySelector(".connectAcc").classList.add("d-none");
                     document.querySelector(".connectedAcc").classList.remove("d-none");
-                    document.getElementById("bankNextBtn").classList.remove("d-none");
                 });
              } else {
                  loading ? loading.classList.remove("visible") : void 0;

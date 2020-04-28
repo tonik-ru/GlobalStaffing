@@ -15,14 +15,14 @@ Public Class accountVerification
         business = 2
     End Enum
 
-    Const VerifySuccess As String = "<a href='' class='verify_check'>
+    Const VerifySuccess As String = "<span class='verify_check'>
                                                 <svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg>
                                                 <span>VERIFIED</span>
-                                            </a>"
-    Const VerifyFail As String = "<a href='' class='verify_check'>
+                                            </span>"
+    Const VerifyFail As String = "<span class='verify_check'>
                                                 <svg class='icon-exclamation-triangle text-danger'><use xlink:href='/Content/icons/icons.svg#icon-exclamation-triangle'></use></svg>
                                                 <span>NOT VERIFIED</span>
-                                            </a>"
+                                            </span>"
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
