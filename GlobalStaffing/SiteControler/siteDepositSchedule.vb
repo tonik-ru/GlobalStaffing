@@ -189,7 +189,7 @@ Public Class siteDepositSchedule
         For Each X As DataRow In SessionBasket.Apps.Select("isnull(locked,0)=0 and secretKeyId is not null")
             Dim exchange As String = "0"
             Select Case Val(X("exchangeID").ToString)
-                Case ExchangeService.Exchange.SendWyre, ExchangeService.Exchange.SendWyreExternal
+                Case ExchangeService.Exchange.SendWyre
                     exchange = ExchangeService.Exchange.SendWyre
                 Case ExchangeService.Exchange.Coinbase
                     exchange = ExchangeService.Exchange.Coinbase
@@ -277,7 +277,7 @@ Public Class siteDepositSchedule
             If errors.Count = 0 Then
                 app = SessionBasket.Apps.Select("id = " & fromAppID)(0)
                 Select Case Val(app("exchangeID").ToString)
-                    Case ExchangeService.Exchange.SendWyre, ExchangeService.Exchange.SendWyreExternal
+                    Case ExchangeService.Exchange.SendWyre
                         If String.IsNullOrEmpty(fromBankID) Then
                             Dim match = System.Text.RegularExpressions.Regex.Match(app("bankName"), "^(.*)(?'mask'\d\d\d\d)$")
                             If match.Success Then

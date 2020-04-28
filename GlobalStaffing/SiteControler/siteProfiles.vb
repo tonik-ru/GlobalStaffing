@@ -46,9 +46,9 @@ Public Class siteProfiles
                 secretKey = rows(0)("withdrawsecretKeyID").ToString
             End If
         End If
-        If ExchangeID = ExchangeService.Exchange.SendWyreExternal Then
-            apiK = ID
-        End If
+        'If ExchangeID = ExchangeService.Exchange.SendWyreExternal Then
+        '    apiK = ID
+        'End If
         If secretKey <> "" AndAlso apiK <> "" Then
             Try
                 list = SessionBasket.ExchangeBankAccounts(ExchangeID, apiK, secretKey, Proxy)
@@ -706,7 +706,7 @@ Public Class siteProfiles
             '    If CoinCode.ToLower <> "btc" AndAlso CoinCode.ToLower <> "eth" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only BTC or ETH allowed with Bitpay"})
             'Else
 
-            If withdrawApp IsNot Nothing AndAlso (withdrawApp("exchangeID") = ExchangeService.Exchange.Coinbase OrElse withdrawApp("exchangeID") = ExchangeService.Exchange.SendWyre OrElse withdrawApp("exchangeID") = ExchangeService.Exchange.SendWyreExternal) Then
+            If withdrawApp IsNot Nothing AndAlso (withdrawApp("exchangeID") = ExchangeService.Exchange.Coinbase OrElse withdrawApp("exchangeID") = ExchangeService.Exchange.SendWyre) Then
                 If CoinCode.ToLower = "usdt" Then
                     errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Only USDT allowed with Coinbase or SendWyre"})
                 End If
@@ -718,7 +718,7 @@ Public Class siteProfiles
                 Else
                     Wallet = ""
                 End If
-            ElseIf withdrawApp IsNot Nothing AndAlso (withdrawApp("exchangeID") = ExchangeService.Exchange.SendWyreExternal OrElse withdrawApp("exchangeID") = ExchangeService.Exchange.SendWyre) Then
+            ElseIf withdrawApp IsNot Nothing AndAlso withdrawApp("exchangeID") = ExchangeService.Exchange.SendWyre Then
                 Wallet = ""
             ElseIf String.IsNullOrEmpty(Wallet) = False AndAlso Wallet.Contains("...") = False AndAlso TypeID <> eDestinationProfileType.Withdraw Then
                 If Wallet <> "" AndAlso Common.isValidCoinAddress(CoinCode, Wallet) = False Then

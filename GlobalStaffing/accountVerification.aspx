@@ -23,7 +23,7 @@
         <ContentTemplate>
             <asp:HiddenField ID="hVerify" Value="" runat="server" ClientIDMode="Static" />
 
-            <div id="kyc_form">
+            <div id="kyc_form" runat="server">
 
                 <div id="divCustomer" runat="server" class="w100">
 
@@ -198,7 +198,7 @@
                     <h4 onclick="toggleActive(this,'-1', '', '', true)" data-group='accver'>Bank Connection</h4>
                     <div class="form_verify_i">
                         <asp:DropDownList ID="cboCountryBank" runat="server" CssClass="form-control select2-country" ClientIDMode="Static" Visible="false" onchange="setControls()"></asp:DropDownList>
-                        <div id="bankUSA">
+                        <div id="bankUSA" runat="server">
                             <div class="form-group connectAcc">
                                 <h5 class="db mt-0 mb-1">Connect your bank account (US only)</h5>
                                 <small class="db mt-1 mb-4">You can use Plaid to easily connect your bank account (US only), otherwise please enter them manually below.</small>
@@ -256,8 +256,8 @@
                                 <label for="term" class="t-6">I confirm that all information submitted, to the best of my knowledge, is true, accurate and up-to-date.</label>
                             </div>
                         </div>
+                    </div>
                 </div>
-            </div>
 
                 <asp:Button id="butSave" runat="server" Text="Submit" CssClass="btn btn-primary btn-lg btn-wide round btn-glow AlignCenter mt-5"  ClientIDMode="Static"/>
 
@@ -265,7 +265,7 @@
 
             </div> <!-- end kyc_form -->
 
-            <div id="kyc_form_success">
+            <div id="kyc_form_success" runat="server">
                 <div class="w70 mw100 borderRadius shadow-normal dt AlignCenter p30">
                     <svg class="icon-checkmark-round svg-40 text-success mb-3"><use xlink:href="/Content/icons/icons.svg#icon-checkmark-round"></use></svg>
                     <h5>Verfication Submitted Successfully</h5>
@@ -500,7 +500,7 @@
                 accounts: metadata["accounts"],
                 userID: <%= GlobalStaffing.SessionBasket.CurrentVisitor.User.ID %>,
                 customerID: <%=GlobalStaffing.SessionBasket.CurrentVisitor.ActiveCustomer.ID %>,
-                name: "New Plaid Connection"
+                name: "Primary Bank"
             }).done(function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 document.querySelector(".connectAcc").classList.add("d-none");

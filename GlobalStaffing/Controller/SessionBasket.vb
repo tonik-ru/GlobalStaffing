@@ -875,43 +875,44 @@ Public Class SessionBasket
                 Try
                     accounts = New List(Of DataItem)
 
-                    If ExchangeID = ExchangeService.Exchange.SendWyreExternal Then
-                        Dim CN As SqlConnection = SessionBasket.CN
-                        Dim DT As DataTable
-                        Using CN
-                            DT = DB.ExecuteDT(CN, "spGetWithdrawBanks", New SqlParameter() {New SqlParameter("@appID", APIKey)})
-                        End Using
+                    'If ExchangeID = ExchangeService.Exchange.SendWyreExternal Then
+                    '    Dim CN As SqlConnection = SessionBasket.CN
+                    '    Dim DT As DataTable
+                    '    Using CN
+                    '        DT = DB.ExecuteDT(CN, "spGetWithdrawBanks", New SqlParameter() {New SqlParameter("@appID", APIKey)})
+                    '    End Using
 
-                        For Each R As DataRow In DT.Rows
-                            accounts.Add(New DataItem With {.Value3 = 1,
-                                         .ID = R("id"),
-                                         .Value = R("beneficiaryCompanyName") & " " & Right(R("accountNumber").ToString, 4),
-                                         .Value2 = "<strong class='d-block'>Beneficiary:</strong>
-                                                 " & R("beneficiaryName").ToString & "<br/>
-                                                 " & R("beneficiaryCompanyName").ToString & "<br/>
-                                                 " & R("country").ToString & "<br/>
-                                                 " & R("beneficiaryAddress").ToString & If(R("beneficiaryAddress2").ToString <> "", "<br/>" & R("beneficiaryAddress2").ToString, "") & "<br/>
-                                                 " & R("beneficiaryCity").ToString & "<br/>
-                                                 <br/><strong class='d-block'>Company:</strong>                                                 
-                                                 <u>Ein/Tin</u>: " & R("beneficiaryEinTin").ToString & "<br/>
-                                                 <u>Phone</u>: " & R("beneficiaryPhoneNumber").ToString & "<br/>
-                                                 <u>Landline</u>: " & R("beneficiaryLandlineNumber").ToString & "<br/>
-                                                 <u>Email</u>: " & R("beneficiaryEmailAddress").ToString & "<br/>
-                                                 <br/><strong class='d-block'><u>Bank:</u></strong>
-                                                 <u>Type</u>: " & If(R("beneficiaryType").ToString = "0", "Individual", "Corporate") & "<br/>
-                                                 <u>Currency</u>: " & R("currency").ToString & "<br/>
-                                                 <u>Name</u>: " & R("firstNameOnAccount").ToString & " " & R("lastNameOnAccount").ToString & "<br/>
-                                                 <u>Account Number</u>: " & R("accountNumber").ToString & "<br/>
-                                                 <u>Routing Number</u>: " & R("routingNumber").ToString & "<br/>
-                                                 <u>SwiftBic</u>: " & R("swiftBic").ToString & "<br/>
-                                                 <u>AccountType</u>: " & If(R("accountType").ToString = "0", "Checking", "Saving") & "<br/>"
-                                           })
+                    '    For Each R As DataRow In DT.Rows
+                    '        accounts.Add(New DataItem With {.Value3 = 1,
+                    '                     .ID = R("id"),
+                    '                     .Value = R("beneficiaryCompanyName") & " " & Right(R("accountNumber").ToString, 4),
+                    '                     .Value2 = "<strong class='d-block'>Beneficiary:</strong>
+                    '                             " & R("beneficiaryName").ToString & "<br/>
+                    '                             " & R("beneficiaryCompanyName").ToString & "<br/>
+                    '                             " & R("country").ToString & "<br/>
+                    '                             " & R("beneficiaryAddress").ToString & If(R("beneficiaryAddress2").ToString <> "", "<br/>" & R("beneficiaryAddress2").ToString, "") & "<br/>
+                    '                             " & R("beneficiaryCity").ToString & "<br/>
+                    '                             <br/><strong class='d-block'>Company:</strong>                                                 
+                    '                             <u>Ein/Tin</u>: " & R("beneficiaryEinTin").ToString & "<br/>
+                    '                             <u>Phone</u>: " & R("beneficiaryPhoneNumber").ToString & "<br/>
+                    '                             <u>Landline</u>: " & R("beneficiaryLandlineNumber").ToString & "<br/>
+                    '                             <u>Email</u>: " & R("beneficiaryEmailAddress").ToString & "<br/>
+                    '                             <br/><strong class='d-block'><u>Bank:</u></strong>
+                    '                             <u>Type</u>: " & If(R("beneficiaryType").ToString = "0", "Individual", "Corporate") & "<br/>
+                    '                             <u>Currency</u>: " & R("currency").ToString & "<br/>
+                    '                             <u>Name</u>: " & R("firstNameOnAccount").ToString & " " & R("lastNameOnAccount").ToString & "<br/>
+                    '                             <u>Account Number</u>: " & R("accountNumber").ToString & "<br/>
+                    '                             <u>Routing Number</u>: " & R("routingNumber").ToString & "<br/>
+                    '                             <u>SwiftBic</u>: " & R("swiftBic").ToString & "<br/>
+                    '                             <u>AccountType</u>: " & If(R("accountType").ToString = "0", "Checking", "Saving") & "<br/>"
+                    '                       })
 
-                        Next
-                    ElseIf ExchangeID = ExchangeService.Exchange.Binance Then
-                        'no banks in binance
-                    Else
-                        If SecretID = "" Then
+                    '    Next
+                    'Else
+                    If ExchangeID = ExchangeService.Exchange.Binance Then
+                            'no banks in binance
+                        Else
+                            If SecretID = "" Then
                             Return Nothing
                         End If
 
@@ -2132,7 +2133,7 @@ Public Class SessionBasket
                     Dim exchangeID As Integer = 1 'Binance
 
                     ExchangeInfo2 = New ExchangeService.ExchangeAccountAuth With {
-                        .Exchange = If(Profile.withdrawExchangeID = ExchangeService.Exchange.SendWyreExternal, ExchangeService.Exchange.SendWyre, Profile.withdrawExchangeID),
+                        .Exchange = Profile.withdrawExchangeID,
                         .Proxy = New ExchangeService.ProxyAccount() With {.RawData = Profile.withdrawProxy},
                         .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
                         .Credentials = New ExchangeService.ExchangeApi With {
@@ -2143,7 +2144,7 @@ Public Class SessionBasket
                 End If
 
                 Dim BankPaymentMethodInfo As ExchangeService.BankPaymentMethodInfo = Nothing
-                If Profile.withdrawExchangeID = ExchangeService.Exchange.SendWyreExternal Then
+                If Profile.BankSettings IsNot Nothing Then
                     BankPaymentMethodInfo = New ExchangeService.BankPaymentMethodInfo With {
                         .BeneficiaryName = Profile.BankSettings.BeneficiaryName,
                         .BeneficiaryCompanyName = Profile.BankSettings.BeneficiaryCompanyName,
@@ -2166,7 +2167,7 @@ Public Class SessionBasket
                     }
                 End If
 
-                BankInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId = If(Profile.withdrawExchangeID <> ExchangeService.Exchange.SendWyreExternal AndAlso withdrawBankID <> "", withdrawBankID, Nothing),
+                BankInfo = New ExchangeService.WithdrawToBankInfo With {.BankAccountId = If(withdrawBankID <> "", withdrawBankID, Nothing),
                                                                                           .SendWyreBankPaymentMethod = BankPaymentMethodInfo}
             ElseIf taskDestination <> ExchangeService.TaskDestination.BitpayInvoice AndAlso taskDestination <> ExchangeService.TaskDestination.DebitCard Then
                 ReserveExists = True

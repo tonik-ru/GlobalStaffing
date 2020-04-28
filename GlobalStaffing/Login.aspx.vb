@@ -314,7 +314,7 @@ Public Class Login
 
                 If V.Customers.Count > 7 Then
                     cboGroup.Items.Add(New ListItem("Group", ""))
-                    Dim groups As String() = V.Customers.Where(Function(x) x.Tag <> "").Select(Function(x) x.Tag).Distinct.ToArray
+                    Dim groups As String() = V.Customers.Where(Function(x) x.Tag <> "").Select(Function(x) x.Tag.ToUpper).Distinct.ToArray
                     For Each G As String In groups
                         cboGroup.Items.Add(New ListItem(G, G))
                     Next

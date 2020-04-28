@@ -277,7 +277,7 @@ Public Class siteTransactions
                                         End If
                                     End If
 
-                                    If (ExchangeID = ExchangeService.Exchange.SendWyre OrElse ExchangeID = ExchangeService.Exchange.SendWyreExternal) Then
+                                    If (ExchangeID = ExchangeService.Exchange.SendWyre) Then
                                         openSendWyre = R("exchangeTicketID").ToString
                                     End If
                             End Select

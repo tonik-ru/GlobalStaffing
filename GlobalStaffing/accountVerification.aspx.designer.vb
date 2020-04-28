@@ -41,6 +41,15 @@ Partial Public Class accountVerification
     Protected WithEvents hVerify As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''kyc_form control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents kyc_form As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''divCustomer control.
     '''</summary>
     '''<remarks>
@@ -302,6 +311,15 @@ Partial Public Class accountVerification
     Protected WithEvents cboCountryBank As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
+    '''bankUSA control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents bankUSA As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''txtRouting control.
     '''</summary>
     '''<remarks>
@@ -363,4 +381,13 @@ Partial Public Class accountVerification
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents butSave As Global.System.Web.UI.WebControls.Button
+    
+    '''<summary>
+    '''kyc_form_success control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents kyc_form_success As Global.System.Web.UI.HtmlControls.HtmlGenericControl
 End Class

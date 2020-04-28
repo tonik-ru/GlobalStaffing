@@ -8,25 +8,24 @@ Public Class BankSettings
     Public Sub New(R As DataRow)
         ID = ConvertInteger(R("ID"))
         profileID = ConvertInteger(R("profileID"))
-        createDate = ConvertDate(R("createDate"))
-        BeneficiaryName = ConvertString(R("beneficiaryName"))
-        BeneficiaryCompanyName = ConvertString(R("beneficiaryCompanyName"))
+        BeneficiaryName = ConvertString(R("company"))
+        BeneficiaryCompanyName = ConvertString(R("company"))
         Country = ConvertString(R("country"))
-        BeneficiaryAddress = ConvertString(R("beneficiaryAddress"))
-        BeneficiaryAddress2 = ConvertString(R("beneficiaryAddress2"))
-        BeneficiaryCity = ConvertString(R("beneficiaryCity"))
-        BeneficiaryEinTin = ConvertString(R("beneficiaryEinTin"))
-        BeneficiaryPhoneNumber = ConvertString(R("beneficiaryPhoneNumber"))
-        BeneficiaryLandlineNumber = ConvertString(R("beneficiaryLandlineNumber"))
-        BeneficiaryEmailAddress = ConvertString(R("beneficiaryEmailAddress"))
-        BeneficiaryType = ConvertString(R("beneficiaryType"))
-        Currency = ConvertString(R("currency"))
-        FirstNameOnAccount = ConvertString(R("firstNameOnAccount"))
-        LastNameOnAccount = ConvertString(R("lastNameOnAccount"))
-        AccountNumber = ConvertString(R("accountNumber"))
-        RoutingNumber = ConvertString(R("routingNumber"))
-        SwiftBic = ConvertString(R("swiftBic"))
-        AccountType = ConvertString(R("accountType"))
+        BeneficiaryAddress = ConvertString(R("address1"))
+        BeneficiaryAddress2 = ConvertString(R("address2"))
+        BeneficiaryCity = ConvertString(R("city"))
+        BeneficiaryEinTin = ConvertString(R("ein"))
+        BeneficiaryPhoneNumber = ConvertString(R("phone"))
+        BeneficiaryLandlineNumber = ConvertString(R("phone"))
+        BeneficiaryEmailAddress = ConvertString(R("emailAddress"))
+        BeneficiaryType = ConvertString(R("bankCompanyType"))
+        Currency = ConvertString(R("bankCurrency"))
+        FirstNameOnAccount = ConvertString(R("bankFirstName"))
+        LastNameOnAccount = ConvertString(R("bankLastName"))
+        AccountNumber = ConvertString(R("bankAccountNum"))
+        RoutingNumber = ConvertString(R("bankRoutingNum"))
+        SwiftBic = ConvertString(R("bankSwiftBic"))
+        AccountType = ConvertString(R("bankAccountType"))
     End Sub
 
     Private Function ConvertInteger(DBField As Object, Optional nullValue As Integer = 0) As Integer
@@ -57,6 +56,5 @@ Public Class BankSettings
 
     Public Property ID As Integer
     Public Property profileID As Integer
-    Public Property createDate As Date
 
 End Class

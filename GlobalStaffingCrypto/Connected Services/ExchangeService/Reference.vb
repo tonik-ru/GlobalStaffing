@@ -1339,9 +1339,9 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         BitPay = 4
-        
-        <System.Runtime.Serialization.EnumMemberAttribute()>  _
-        SendWyreExternal = 5
+
+        <System.Runtime.Serialization.EnumMemberAttribute()>
+        SendWyreExternal111111 = 5
     End Enum
     
     <System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0"),  _

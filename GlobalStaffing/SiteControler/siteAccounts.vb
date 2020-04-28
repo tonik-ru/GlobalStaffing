@@ -304,9 +304,9 @@ Public Class siteAccounts
                 secretKey = rows(0)("secretKeyID").ToString
             End If
         End If
-        If ExchangeID = ExchangeService.Exchange.SendWyreExternal Then
-            apiK = ID
-        End If
+        'If ExchangeID = ExchangeService.Exchange.SendWyreExternal Then
+        '    apiK = ID
+        'End If
         If secretKey <> "" AndAlso apiK <> "" Then
             Try
                 list = SessionBasket.ExchangeBankAccounts(ExchangeID, apiK, secretKey, Proxy)
@@ -494,7 +494,7 @@ Public Class siteAccounts
         html.Append("<option value='1' " & If(R("exchangeID").ToString = "1", " selected='selected' ", "") & ">Binance</Option>")
         html.Append("<option value='2' " & If(R("exchangeID").ToString = "2", " selected='selected' ", "") & ">Coinbase</Option>")
         html.Append("<option value='3' " & If(R("exchangeID").ToString = "3", " selected='selected' ", "") & ">SendWyre</Option>")
-        html.Append("<option value='5' " & If(R("exchangeID").ToString = "5", " selected='selected' ", "") & ">SendWyre External</Option>")
+        'html.Append("<option value='5' " & If(R("exchangeID").ToString = "5", " selected='selected' ", "") & ">SendWyre External</Option>")
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='' value='" & R("name").ToString & "' /> </div></div>")
         Dim onChange As String = If(R("exchangeID").ToString = "5", " onChange='getProfileBankAccounts(""" & ReqParams("id") & """)' ", "")
@@ -1121,7 +1121,7 @@ Public Class siteAccounts
                 'End If
             ElseIf mode = "app" Then
                 Select Case ExchangeID
-                    Case ExchangeService.Exchange.SendWyre, ExchangeService.Exchange.SendWyreExternal
+                    Case ExchangeService.Exchange.SendWyre
                         If SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and apiKey = '" & txtAPIkey & "' and bankID = '" & cboBank & "'").Count > 0 Then
                             errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Another App with this API key and Bank already exists"})
                         End If
@@ -1258,79 +1258,79 @@ Public Class siteAccounts
         If errors.Count = 0 Then
             Dim ExchangeID As ExchangeService.Exchange = Val(ReqParams("cboExchange"))
 
-            If ExchangeID = ExchangeService.Exchange.SendWyreExternal Then
-                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            'If ExchangeID = ExchangeService.Exchange.SendWyreExternal Then
+            '    Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-                Dim list As New List(Of SqlParameter)
+            '    Dim list As New List(Of SqlParameter)
 
-                list.Add(New SqlParameter("@appID", ReqParams("id")))
-                list.Add(New SqlParameter("@BeneficiaryType", ReqParams("cboWireType")))
-                list.Add(New SqlParameter("@FirstNameOnAccount", ReqParams("txtWireFirst")))
-                list.Add(New SqlParameter("@LastNameOnAccount", ReqParams("txtWireLast")))
-                list.Add(New SqlParameter("@BeneficiaryCompanyName", ReqParams("txtWireCompany")))
-                list.Add(New SqlParameter("@Country", ReqParams("cboWireCountry")))
-                list.Add(New SqlParameter("@BeneficiaryName", ReqParams("txtWireName")))
-                list.Add(New SqlParameter("@BeneficiaryAddress", ReqParams("txtWireAddress")))
-                list.Add(New SqlParameter("@BeneficiaryAddress2", ReqParams("txtWireAddress2")))
-                list.Add(New SqlParameter("@BeneficiaryCity", ReqParams("txtWireCity")))
-                list.Add(New SqlParameter("@BeneficiaryEinTin", ReqParams("txtWireEIN")))
-                list.Add(New SqlParameter("@BeneficiaryPhoneNumber", ReqParams("txtWirePhone")))
-                list.Add(New SqlParameter("@BeneficiaryLandlineNumber", ReqParams("txtWireLandPhone")))
-                list.Add(New SqlParameter("@BeneficiaryEmailAddress", ReqParams("txtWireEmail")))
-                list.Add(New SqlParameter("@Currency", ReqParams("cboWireCurrency")))
-                list.Add(New SqlParameter("@AccountNumber", ReqParams("txtWireAccount")))
-                list.Add(New SqlParameter("@RoutingNumber", ReqParams("txtWireRouting")))
-                list.Add(New SqlParameter("@AccountType", ReqParams("cboWireAccount")))
-                list.Add(New SqlParameter("@SwiftBic", ReqParams("txtWireSwift")))
+            '    list.Add(New SqlParameter("@appID", ReqParams("id")))
+            '    list.Add(New SqlParameter("@BeneficiaryType", ReqParams("cboWireType")))
+            '    list.Add(New SqlParameter("@FirstNameOnAccount", ReqParams("txtWireFirst")))
+            '    list.Add(New SqlParameter("@LastNameOnAccount", ReqParams("txtWireLast")))
+            '    list.Add(New SqlParameter("@BeneficiaryCompanyName", ReqParams("txtWireCompany")))
+            '    list.Add(New SqlParameter("@Country", ReqParams("cboWireCountry")))
+            '    list.Add(New SqlParameter("@BeneficiaryName", ReqParams("txtWireName")))
+            '    list.Add(New SqlParameter("@BeneficiaryAddress", ReqParams("txtWireAddress")))
+            '    list.Add(New SqlParameter("@BeneficiaryAddress2", ReqParams("txtWireAddress2")))
+            '    list.Add(New SqlParameter("@BeneficiaryCity", ReqParams("txtWireCity")))
+            '    list.Add(New SqlParameter("@BeneficiaryEinTin", ReqParams("txtWireEIN")))
+            '    list.Add(New SqlParameter("@BeneficiaryPhoneNumber", ReqParams("txtWirePhone")))
+            '    list.Add(New SqlParameter("@BeneficiaryLandlineNumber", ReqParams("txtWireLandPhone")))
+            '    list.Add(New SqlParameter("@BeneficiaryEmailAddress", ReqParams("txtWireEmail")))
+            '    list.Add(New SqlParameter("@Currency", ReqParams("cboWireCurrency")))
+            '    list.Add(New SqlParameter("@AccountNumber", ReqParams("txtWireAccount")))
+            '    list.Add(New SqlParameter("@RoutingNumber", ReqParams("txtWireRouting")))
+            '    list.Add(New SqlParameter("@AccountType", ReqParams("cboWireAccount")))
+            '    list.Add(New SqlParameter("@SwiftBic", ReqParams("txtWireSwift")))
 
-                Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveWithdrawBank", list.ToArray)
-                SessionBasket.ResetExchangeBankAccounts(ReqParams("id"))
-            Else 'sendwyre internal
-                Dim secretKey As String
-                If ReqParams("txtSecretKey") <> "" Then
-                    secretKey = ReqParams("txtSecretKey")
-                Else
-                    Dim vault As New VaultClient.DataManager(Nothing) With {
+            '    Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveWithdrawBank", list.ToArray)
+            '    SessionBasket.ResetExchangeBankAccounts(ReqParams("id"))
+            'Else 'sendwyre internal
+            Dim secretKey As String
+            If ReqParams("txtSecretKey") <> "" Then
+                secretKey = ReqParams("txtSecretKey")
+            Else
+                Dim vault As New VaultClient.DataManager(Nothing) With {
                                 .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                                 .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
                                 .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
-                    Dim rows As DataRow() = SessionBasket.Apps.Select("id = " & ReqParams("id"))
-                    secretKey = vault.GetString(0, New VaultClient.StorageKey(rows(0)("secretKeyID")))
-                End If
-
-                Dim client As New ExchangeService.TokensExchangeServiceClient
-                Dim req As New ExchangeService.CreatePaymentMethodRequest
-                Dim p As New ExchangeService.BankPaymentMethodInfo
-                req.PaymentMethod = p
-                p.BeneficiaryType = ReqParams("cboWireType")
-                p.FirstNameOnAccount = ReqParams("txtWireFirst")
-                p.LastNameOnAccount = ReqParams("txtWireLast")
-                p.BeneficiaryCompanyName = ReqParams("txtWireCompany")
-                p.Country = ReqParams("cboWireCountry")
-                p.BeneficiaryName = ReqParams("txtWireName")
-                p.BeneficiaryAddress = ReqParams("txtWireAddress")
-                p.BeneficiaryAddress2 = ReqParams("txtWireAddress2")
-                p.BeneficiaryCity = ReqParams("txtWireCity")
-
-                p.BeneficiaryEinTin = ReqParams("txtWireEIN")
-                p.BeneficiaryPhoneNumber = ReqParams("txtWirePhone")
-                p.BeneficiaryLandlineNumber = ReqParams("txtWireLandPhone")
-                p.BeneficiaryEmailAddress = ReqParams("txtWireEmail")
-                p.Currency = ReqParams("cboWireCurrency")
-                p.AccountNumber = ReqParams("txtWireAccount")
-                p.RoutingNumber = ReqParams("txtWireRouting")
-                p.AccountType = ReqParams("cboWireAccount")
-                p.SwiftBic = ReqParams("txtWireSwift")
-
-                Dim proxy As String = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, Val(ReqParams("cboProxy")), True)
-
-                req.Proxy = New ExchangeService.ProxyAccount With {.RawData = proxy}
-                req.ExchangeAccount = New ExchangeService.ExchangeApi With {.ApiKey = ReqParams("txtAPIkey"), .ApiSecret = secretKey}
-
-                client.CreateSendWyrePaymentMethod(req)
-                SessionBasket.ResetExchangeBankAccounts(ReqParams("txtAPIkey"))
+                Dim rows As DataRow() = SessionBasket.Apps.Select("id = " & ReqParams("id"))
+                secretKey = vault.GetString(0, New VaultClient.StorageKey(rows(0)("secretKeyID")))
             End If
+
+            Dim client As New ExchangeService.TokensExchangeServiceClient
+            Dim req As New ExchangeService.CreatePaymentMethodRequest
+            Dim p As New ExchangeService.BankPaymentMethodInfo
+            req.PaymentMethod = p
+            p.BeneficiaryType = ReqParams("cboWireType")
+            p.FirstNameOnAccount = ReqParams("txtWireFirst")
+            p.LastNameOnAccount = ReqParams("txtWireLast")
+            p.BeneficiaryCompanyName = ReqParams("txtWireCompany")
+            p.Country = ReqParams("cboWireCountry")
+            p.BeneficiaryName = ReqParams("txtWireName")
+            p.BeneficiaryAddress = ReqParams("txtWireAddress")
+            p.BeneficiaryAddress2 = ReqParams("txtWireAddress2")
+            p.BeneficiaryCity = ReqParams("txtWireCity")
+
+            p.BeneficiaryEinTin = ReqParams("txtWireEIN")
+            p.BeneficiaryPhoneNumber = ReqParams("txtWirePhone")
+            p.BeneficiaryLandlineNumber = ReqParams("txtWireLandPhone")
+            p.BeneficiaryEmailAddress = ReqParams("txtWireEmail")
+            p.Currency = ReqParams("cboWireCurrency")
+            p.AccountNumber = ReqParams("txtWireAccount")
+            p.RoutingNumber = ReqParams("txtWireRouting")
+            p.AccountType = ReqParams("cboWireAccount")
+            p.SwiftBic = ReqParams("txtWireSwift")
+
+            Dim proxy As String = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, Val(ReqParams("cboProxy")), True)
+
+            req.Proxy = New ExchangeService.ProxyAccount With {.RawData = proxy}
+            req.ExchangeAccount = New ExchangeService.ExchangeApi With {.ApiKey = ReqParams("txtAPIkey"), .ApiSecret = secretKey}
+
+            client.CreateSendWyrePaymentMethod(req)
+            SessionBasket.ResetExchangeBankAccounts(ReqParams("txtAPIkey"))
+            ' End If
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
             Return res

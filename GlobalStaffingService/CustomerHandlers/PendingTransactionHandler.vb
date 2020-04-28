@@ -930,9 +930,9 @@ Public Class PendingTransactionHandler
                 End If
                 Dim withdrawDelay As TimeSpan = P.exchangeDelay
                 Dim accountID As String = If(CType(P.withdrawExchangeID, ExchangeService.Exchange) = ExchangeService.Exchange.BitPay, T.WithdrawInvoiceID, If(Not String.IsNullOrEmpty(P.withdrawBankID), P.withdrawBankID, Nothing))
-                If withdrawExchangeID = ExchangeService.Exchange.SendWyreExternal Then
-                    accountID = Nothing
-                End If
+                'If withdrawExchangeID = ExchangeService.Exchange.SendWyreExternal Then
+                '    accountID = Nothing
+                'End If
 
                 Dim ExchangeInfo1 As ExchangeService.ExchangeAccountAuth = Nothing
                 Dim ExchangeInfo2 As ExchangeService.ExchangeAccountAuth = Nothing

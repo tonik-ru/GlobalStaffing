@@ -39,6 +39,11 @@ Public Class accountVerification
                 screenMode = eScreenMode.None
             End Try
 
+            kyc_form.Visible = True
+            kyc_form_success.Visible = False
+
+            bankUSA.Visible = SessionBasket.Plaids.Tables("Plaid").Rows.Count = 0
+
             If Not Page.IsPostBack Then
                 Dim DS As DataSet = SessionBasket.Countries
                 cboCountry.Items.Add(New ListItem("Choose a country", ""))
@@ -292,7 +297,10 @@ Public Class accountVerification
             End If
             SessionBasket.KYC(kyc.ID) = kyc
 
-            RenderDocuments()
+
+            kyc_form.Visible = False
+            kyc_form_success.Visible = True
+
 
         Catch ex As Exception
             Master.PopError(False, "Error", ex.ToString)

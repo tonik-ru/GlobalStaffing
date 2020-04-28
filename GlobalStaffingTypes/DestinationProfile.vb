@@ -31,6 +31,15 @@ Public Class DestinationProfile
         lastTransaction = GlobalStaffing.Common.ConvertDate(R("lastTransaction"))
         lastAmount = GlobalStaffing.Common.ConvertDecimal(R("lastAmount"))
 
+        '     	  ,ad.bankCompanyType
+        ',ad.bankAccountType
+        ',ad.bankCurrency
+        ',ad.bankFirstName
+        ',ad.bankLastName
+        ',ad.bankAccountNum
+        ',ad.bankRoutingNum
+        ',ad.bankSwiftBic
+
         Dim rows = R.GetChildRows("bankSettings")
         If rows IsNot Nothing AndAlso rows.Count > 0 AndAlso Val(withdrawBankID) > 0 Then
             Dim row = rows.FirstOrDefault(Function(x) GlobalStaffing.Common.ConvertInteger(x("id")) = withdrawBankID)
@@ -48,6 +57,15 @@ Public Class DestinationProfile
     Public Property withdrawAppID As Integer
     Public Property lastTransaction As DateTime
     Public Property lastAmount As Decimal
+
+    Public Property BankCompanyType As Integer
+    Public Property BankAccountType As Integer
+    Public Property BankCurrency As String
+    Public Property BankFirstName As String
+    Public Property BankLastName As String
+    Public Property BankAccountNum As String
+    Public Property BankRoutingNum As String
+    Public Property BankSwiftBic As String
 
     Private withdrawSecretKeyID As String
     Private _withdrawSecretKey As String

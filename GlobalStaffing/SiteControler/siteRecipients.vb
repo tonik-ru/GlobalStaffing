@@ -56,8 +56,8 @@ Public Class siteRecipients
 
         html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
         html.Append("<div class='row gEditPopMainRow'>")
-        html.Append("<div class='col-lg-7 col-sm-12'>")
-
+        html.Append("<div class='col-lg-6 col-sm-12'>")
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Company</span></div>")
         If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Type:</label><div class='col-sm-9'><select id='cboType' onChange='getQBLookup(this)' name='cboType' class='form-control'><option value='1' " & If(R("type").ToString = "1", " selected ", "") & ">Private</option><option value='2' " & If(R("type").ToString = "2", " selected ", "") & ">Public</option><option value='3' " & If(R("type").ToString = "3", " selected ", "") & ">Internal</option></select></div></div>")
         Else
@@ -73,13 +73,37 @@ Public Class siteRecipients
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>State:</label><div class='col-sm-9'><input type='text' id='txtState' name='txtState' class='form-control' value='" & R("state").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Zip:</label><div class='col-sm-9'><input type='text' id='txtZip' name='txtZip' class='form-control' value='" & R("zip").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Phone:</label><div class='col-sm-9'><input type='text' id='txtPhone' name='txtPhone' class='form-control' value='" & R("phone").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>EIN:</label><div class='col-sm-9'><input type='text' id='txtEIN' name='txtEIN' class='form-control' value='" & R("ein").ToString & "'/></div></div>")
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
-        html.Append("<div class='col-lg-5 col-sm-12'>")
+        html.Append("<div class='col-lg-6 col-sm-12'>")
 
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Vendor:</label><div class='col-sm-9'><select id='cboVendor' name='cboVendor' class='form-control' onChange='checkNewVendor(this,""" & Left(R("name").ToString, 16) & """)'>" & venderHTML.ToString & "</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Category:</label><div class='col-sm-9'><select id='cboCategory' name='cboCategory' class='form-control' onChange='checkNewCat(this)'>" & categoryHTML.ToString & "</select></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Agreement:</label><div class='col-sm-9'><select id='cboTrigger' name='cboTrigger' class='form-control'" & If(SessionBasket.CurrentVisitor?.ActiveCustomer?.OutgoingAgreements = False, "disabled='disabled'", "") & " >" & triggerHTML.ToString & "</select></div></div>")
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Quickbooks</span></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Vendor:</label><div class='col-sm-8'><select id='cboVendor' name='cboVendor' class='form-control' onChange='checkNewVendor(this,""" & Left(R("name").ToString, 16) & """)'>" & venderHTML.ToString & "</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Category:</label><div class='col-sm-8'><select id='cboCategory' name='cboCategory' class='form-control' onChange='checkNewCat(this)'>" & categoryHTML.ToString & "</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Agreement:</label><div class='col-sm-8'><select id='cboTrigger' name='cboTrigger' class='form-control'" & If(SessionBasket.CurrentVisitor?.ActiveCustomer?.OutgoingAgreements = False, "disabled='disabled'", "") & " >" & triggerHTML.ToString & "</select></div></div>")
+
+        html.Append("<div class='form-group row rowSeparatorTitle'><span>Bank Wire</span></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Wire Type:</label><div class='col-sm-8'><select id='cboBankCompanyType' name='cboBankCompanyType' class='form-control'>")
+        html.Append("<option value='0'" & If(Val(R("bankCompanyType").ToString) = 0, " selected", "") & ">Individual</Option>")
+        html.Append("<option value='1'" & If(Val(R("bankCompanyType").ToString) = 1, " selected", "") & ">Corporate</Option>")
+        html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Account Type:</label><div class='col-sm-8'><select id='cboBankAccountType' name='cboBankAccountType' class='form-control'>")
+        html.Append("<option value='0'" & If(Val(R("bankAccountType").ToString) = 0, " selected", "") & ">Checking</Option>")
+        html.Append("<option value='1'" & If(Val(R("bankAccountType").ToString) = 1, " selected", "") & ">Saving</Option>")
+        html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Currency:</label><div class='col-sm-8'><select id='cboBankCurrency' name='cboBankCurrency' class='form-control'>")
+        html.Append("<option value=''>Choose One</Option>")
+        html.Append("<option value='EUR'" & If(R("bankCurrency").ToString = "EUR", " selected", "") & ">EUR</Option>")
+        html.Append("<option value='USD'" & If(R("bankCurrency").ToString = "USD", " selected", "") & ">USD</Option>")
+        html.Append("</select></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>First Name:</label><div class='col-sm-8'><input type='text' id='txtBankFirstName' name='txtBankFirstName' class='form-control' value='" & R("bankFirstName").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Last Name:</label><div class='col-sm-8'><input type='text' id='txtBankLastName' name='txtBankLastName' class='form-control' value='" & R("bankLastName").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Account Num:</label><div class='col-sm-8'><input type='text' id='txtBankAccountNum' name='txtBankAccountNum' class='form-control' value='" & R("bankAccountNum").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>Routing Num:</label><div class='col-sm-8'><input type='text' id='txtBankRoutingNum' name='txtBankRoutingNum' class='form-control' value='" & R("bankRoutingNum").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-4 col-form-label'>SWIFT:</label><div class='col-sm-8'><input type='text' id='txtBankSwiftBic' name='txtBankSwiftBic' class='form-control' value='" & R("bankSwiftBic").ToString & "'/></div></div>")
+
+
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow
@@ -100,6 +124,7 @@ Public Class siteRecipients
             TypeID As Integer = ReqParams("cboType"),
             Name As String = ReqParams("txtName"),
             Email As String = ReqParams("txtEmail"),
+            EIN As String = ReqParams("txtEIN"),
             Company As String = ReqParams("txtCompany"),
             Country As String = ReqParams("txtCountry"),
             Address1 As String = ReqParams("txtAddress1"),
@@ -110,7 +135,15 @@ Public Class siteRecipients
             Phone As String = ReqParams("txtPhone"),
             AccountingVendor As String = ReqParams("cboVendor"),
             AccountingCategory As String = ReqParams("cboCategory"),
-            TriggerID As String = ReqParams("cboTrigger")
+            TriggerID As String = ReqParams("cboTrigger"),
+            bankCompanyType As String = ReqParams("cboBankCompanyType"),
+            bankAccountType As String = ReqParams("cboBankAccountType"),
+            bankCurrency As String = ReqParams("cboBankCurrency"),
+            bankFirstName As String = ReqParams("txtBankFirstName"),
+            bankLastName As String = ReqParams("txtBankLastName"),
+            bankAccountNum As String = ReqParams("txtBankAccountNum"),
+            bankRoutingNum As String = ReqParams("txtBankRoutingNum"),
+            bankSwiftBic As String = ReqParams("txtBankSwiftBic")
 
 
         Dim errors As New List(Of DataItem)
@@ -122,6 +155,14 @@ Public Class siteRecipients
             If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Name is required"})
             If String.IsNullOrEmpty(Company) Then errors.Add(New DataItem With {.ID = "txtCompany", .Value = "Company is required"})
             If TypeID = "1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements AndAlso String.IsNullOrEmpty(Email) Then errors.Add(New DataItem With {.ID = "txtEmail", .Value = "Email is required"})
+
+            If bankAccountNum <> "" OrElse bankSwiftBic <> "" Then
+                If String.IsNullOrEmpty(bankCompanyType) Then errors.Add(New DataItem With {.ID = "cboBankCompanyType", .Value = "Company Type is required"})
+                If String.IsNullOrEmpty(bankAccountType) Then errors.Add(New DataItem With {.ID = "cboBankAccountType", .Value = "Account Type is required"})
+                If String.IsNullOrEmpty(bankCurrency) Then errors.Add(New DataItem With {.ID = "cboBankCurrency", .Value = "Currency is required"})
+                If String.IsNullOrEmpty(bankFirstName) Then errors.Add(New DataItem With {.ID = "txtBankFirstName", .Value = "First Name is required"})
+                If String.IsNullOrEmpty(bankLastName) Then errors.Add(New DataItem With {.ID = "txtBankLastName", .Value = "Last Name is required"})
+            End If
         End If
 
         If errors.Count = 0 Then
@@ -204,8 +245,19 @@ Public Class siteRecipients
             params.Add(New SqlParameter("@country", Country))
             params.Add(New SqlParameter("@name", Name))
             params.Add(New SqlParameter("@emailAddress", Email))
+            params.Add(New SqlParameter("@ein", EIN))
             If Val(TriggerID) > 0 Then params.Add(New SqlParameter("@triggerID", TriggerID))
             params.Add(New SqlParameter("@phone", Phone))
+
+            params.Add(New SqlParameter("@bankCompanyType", bankCompanyType))
+            params.Add(New SqlParameter("@bankAccountType", bankAccountType))
+            params.Add(New SqlParameter("@bankCurrency", bankCurrency))
+            params.Add(New SqlParameter("@bankFirstName", bankFirstName))
+            params.Add(New SqlParameter("@bankLastName", bankLastName))
+            params.Add(New SqlParameter("@bankAccountNum", bankAccountNum))
+            params.Add(New SqlParameter("@bankRoutingNum", bankRoutingNum))
+            params.Add(New SqlParameter("@bankSwiftBic", bankSwiftBic))
+
 
             params.Add(New SqlParameter("@type", If(Delete, -1, TypeID)))
             params.Add(New SqlParameter("@accountingVendor", AccountingVendor))
