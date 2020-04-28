@@ -1249,8 +1249,10 @@ function enterTotalAmount(x) {
                             body.classList.remove("pc");
                         },
                         error: function (data) {
-                            c.innerHTML = "Can't Calculate";
                             body.classList.remove("pc");
+                            loading ? loading.classList.remove("visible") : void 0;
+                            ajaxErrorMulti(data, true);
+                            return false;
                         }
                     });
                 }
