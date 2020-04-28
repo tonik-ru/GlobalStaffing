@@ -7,7 +7,9 @@ Public Class accountVerification
     Protected screenMode As eScreenMode
     Protected kyc As KYC = Nothing
     Protected phoneVerified As String
+    Protected phoneVerifiedCls As String
     Protected emailVerified As String
+    Protected emailVerifiedCls As String
 
     Protected Enum eScreenMode As Integer
         None = 0
@@ -160,7 +162,9 @@ Public Class accountVerification
             End If
 
             phoneVerified = If(kyc.MobileVerified, VerifySuccess, VerifyFail)
+            phoneVerifiedCls = If(kyc.MobileVerified, "is_verified", "not_verified")
             emailVerified = If(kyc.EmailVerified, VerifySuccess, VerifyFail)
+            emailVerifiedCls = If(kyc.MobileVerified, "is_verified", "not_verified")
 
             RenderDocuments()
 

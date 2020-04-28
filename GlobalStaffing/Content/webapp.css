@@ -375,7 +375,7 @@ body.accver .page_main h2 { font-size: 24px; font-weight: 600; margin-bottom: 20
 .form_verify h5 { font-size: 16px; font-weight: 600; line-height: 22px; margin: 40px 0 15px; }
 .form_verify_i { padding: 30px; display:none;}
 .form_verify.active .form_verify_i { display:block;}
-.form_verify .form-group label { text-align: left; font-size: 12px; line-height: 25px; font-weight: 600; }
+.form_verify .form-group label { text-align: left; font-size: 12px; line-height: 25px; font-weight: 600; display:block; }
 .form_verify .custom-checkbox label { font-size:14px; line-height:20px;}
 .form_verify .form-control { height: 46px; border: 1px solid #dde3e8; font-size: 14px; }
 .form_verify .form-control::placeholder { color: #9daab7; }
@@ -399,10 +399,15 @@ body.accver .foot-termLinks a {}
 
 .phoneVerify {position:relative; }
 .phoneVerify select { display:none;}
+.phoneVerify > input[readonly] { position:relative; padding-left:15px; z-index:50 !important;}
 .phoneVerify .select2 { position: absolute; top: 0; left: 0; z-index: 10; width: auto !important; }
 body.accver .select2-dropdown { min-width: 250px !important; }
 .phoneVerify input { padding-left: 100px; }
 .phoneVerify.csel input { padding-left: 70px; }
+.phoneVerify.is_verified .select2, .emailVerify.is_verified .select2 { display:none !important;}
+.is_verified input.form-control { padding-left:0.75rem; }
+.is_verified a.verify_trig { display:none !important;}
+.is_verified .valbox_phone { border-top-right-radius:5px; border-bottom-right-radius:5px;}
 
 .file-dz { border: 2px dashed #0087F7; border-radius: 5px; background: white; }
 body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-weight:600; margin-bottom:10px;}

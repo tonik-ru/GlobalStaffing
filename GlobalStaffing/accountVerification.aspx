@@ -10,7 +10,7 @@
             <a href="/" class="accver_close fr cr btn btn-primary wire black btn-xxs"><svg class="icon-cross-mark"><use xlink:href="/Content/icons/icons.svg#icon-cross-mark"></use></svg>Close</a>
         </div>
         <div class="accver_tabs text-center">
-            <h2><%: Title %></h2>
+            <h2 class="mb-4"><%: Title %></h2>
             <div class="switch_tabs buttons AlignCenter">
                 <a class="switch_tab <%=IIf(screenMode = eScreenMode.personal, "active", "") %>" data-id="personal"  id="lnkKYCp" href="/Verify/Personal">Personal Verification</a>
                 <a class="switch_tab <%=IIf(screenMode = eScreenMode.business, "active", "") %>" data-id="personal"  id="lnkKYCb" href="/Verify/Business">Business Verification</a>
@@ -61,7 +61,7 @@
 
                         <div class="form-group">
                             <label for="txtPhone">Phone Number:</label>
-                            <div class="input-group mb-3 accver_verify phoneVerify">
+                            <div class="input-group mb-3 accver_verify phoneVerify <%=phoneVerifiedCls %>">
                                 <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
                                 <asp:TextBox ID="txtPhone" type="tel" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                 <div class="input-group-append valbox_phone">
@@ -72,7 +72,7 @@
                         </div>
                         <div class="form-group">
                             <label for="txtEmail">Email Address:</label>
-                            <div class="input-group mb-3 accver_verify emailVerify">
+                            <div class="input-group mb-3 accver_verify emailVerify <%=emailVerifiedCls %>">
                                 <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                 <div class="input-group-append valbox_email">
                                     <%=emailVerified %>
@@ -127,7 +127,7 @@
                             <h5 id="lblTitle3" runat="server">Beneficial Owners</h5>
 
                             <div class="form-group">
-                                Directly or indirectly owns more than 25% of the Applicant or has effective control over the Applicant
+                                <p>Directly or indirectly owns more than 25% of the Applicant or has effective control over the Applicant.</p>
                                 <label for="txtOwner">First and Last Name:</label>
                                 <asp:TextBox ID="txtOwner" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                             </div>
@@ -447,7 +447,7 @@
             }
         }
 
-        function newPlaidAccount(chainFunctionCall) {
+        function newPlaidAccount() {
             var handler = Plaid.create({
                 clientName: 'Plaid Quickstart',
                 env: '<%= GlobalStaffing.PlaidTokenController.PLAID_ENV %>',
@@ -456,50 +456,43 @@
               onLoad: function () {
                   // Optional, called when Link loads
               },
-              onSuccess: function (public_token, metadata) {
-                  popIt("form", "single", 500, "Bank name", {
-                      text: "Enter name for selected bank",
-                      input: [{ id: "bankAddName", value: metadata["institution"].name, class: "form-control fancy AlignCenter", style: "width:100%;" }],
-                      footlink: [{ name: "OK", onclick: "bankAddFinalize(\"" + public_token + "\", " + chainFunctionCall + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
-                      toggle: [{ id: "createAcc", class: "AlignCenter", label: "Create a New Account", checked: false, runAfter: "bridgeNewAccount()" }],
-                      passObject: metadata
-                  });
+                onSuccess: function (public_token, metadata) {
+                    bankAddFinalize(public_token, metadata);
+                  //popIt("form", "single", 500, "Bank name", {
+                  //    text: "Enter name for selected bank",
+                  //    input: [{ id: "bankAddName", value: metadata["institution"].name, class: "form-control fancy AlignCenter", style: "width:100%;" }],
+                  //    footlink: [{ name: "OK", onclick: "bankAddFinalize(\"" + public_token + "\", " + chainFunctionCall + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                  //    toggle: [{ id: "createAcc", class: "AlignCenter", label: "Create a New Account", checked: false, runAfter: "bridgeNewAccount()" }],
+                  //    passObject: metadata
+                  //});
               },
-              onExit: function (err, metadata) {
-                  console.log(err);
-                  if (err != null) {
-                      // The user encountered a Plaid API error prior to exiting.
-                  }
+                onExit: function (err, metadata) {
+                    if (err != null && err != "") {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        popIt("message", "danger", 350, "Plaid Error", "Plaid could not be added. Please try again or contact our support team.");
+                    }
               },
               onEvent: function (eventName, metadata) {
               }
           })
-
             handler.open();
         }
 
-        function bankAddFinalize(token, chainFunctionCall) {
-            const chain = chainFunctionCall || "";
-            if (popItPassObject) {
-                loading ? loading.classList.add("visible") : void 0;
-                var bankName = document.getElementById("bankAddName").value;
-                $.post(window.location.protocol + "//" + window.location.host + '/api/PlaidToken/RetrieveToken', {
-                    public_token: token,
-                    institution_id: popItPassObject["institution"].institution_id,
-                    institution_name: popItPassObject["institution"].name,
-                    accounts: popItPassObject["accounts"],
-                    userID: <%= GlobalStaffing.SessionBasket.CurrentVisitor.User.ID %>,
-                    customerID: <%=GlobalStaffing.SessionBasket.CurrentVisitor.ActiveCustomer.ID %>,
-                    name: bankName
-                }).done(function (data) {
-                    loading ? loading.classList.remove("visible") : void 0;
-                    document.querySelector(".connectAcc").classList.add("d-none");
-                    document.querySelector(".connectedAcc").classList.remove("d-none");
-                });
-             } else {
-                 loading ? loading.classList.remove("visible") : void 0;
-                 popIt("message", "danger", 350, "Plaid Error", "Plaid could not be added. Please try again or contact our support team.");
-             }
+        function bankAddFinalize(token, metadata) {
+            loading ? loading.classList.add("visible") : void 0;
+            $.post(window.location.protocol + "//" + window.location.host + '/api/PlaidToken/RetrieveToken', {
+                public_token: token,
+                institution_id: metadata["institution"].institution_id,
+                institution_name: metadata["institution"].name,
+                accounts: metadata["accounts"],
+                userID: <%= GlobalStaffing.SessionBasket.CurrentVisitor.User.ID %>,
+                customerID: <%=GlobalStaffing.SessionBasket.CurrentVisitor.ActiveCustomer.ID %>,
+                name: "New Plaid Connection"
+            }).done(function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                document.querySelector(".connectAcc").classList.add("d-none");
+                document.querySelector(".connectedAcc").classList.remove("d-none");
+            });
          }
 
         head.load({ tinypicker: "/Scripts/tiny-date-picker.min.js" }, { tinypickercss: "/Scripts/tiny-date-picker.min.css" }, function () {
