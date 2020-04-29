@@ -35,7 +35,7 @@ Public Class WebForm1
                             SessionBasket.Profiles = Nothing
                     End Select
                     Response.Write("<p>Tokent saved successfully. Company:</p>" & company)
-                    Response.Write("<p><b>Relogin to start using the QBO Connection</b></p>")
+                    Response.Write("<p><b>You must <u>Relogin</u> to start using this QBO Connection</b></p>")
                 Else
                     Response.Write("<p>Tokent couldn't be updated: for </p>" & company)
                 End If

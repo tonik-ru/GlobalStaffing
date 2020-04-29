@@ -383,7 +383,7 @@ Public Class Eth
             toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(startblock + blockCount - 1)
         End If
         Dim restart = False
-        If blockCount > 1000 Then
+        If blockCount > 5000 Then
             restart = True
         Else
             Dim filter As NewFilterInput
@@ -460,7 +460,7 @@ Public Class Eth
             toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(startblock + blockCount - 1)
         End If
         Dim restart = False
-        If blockCount > 1000 Then
+        If blockCount > 5000 Then
             restart = True
         Else
             Dim filter As NewFilterInput
@@ -587,7 +587,7 @@ Public Class Eth
         If blockCount > 0 Then
             toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(startBlock + blockCount - 1)
         End If
-        If blockCount > 1000 Then
+        If blockCount > 5000 Then
             restart = True
         Else
             Dim filter As NewFilterInput
