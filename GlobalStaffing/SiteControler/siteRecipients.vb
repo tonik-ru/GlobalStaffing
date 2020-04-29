@@ -66,11 +66,23 @@ Public Class siteRecipients
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name:</label><div class='col-sm-9'><input type='text' id='txtName' name='txtName' class='form-control' value='" & R("name").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Email:</label><div class='col-sm-9'><input type='text' id='txtEmail' name='txtEmail' class='form-control' value='" & R("emailAddress").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label twoline'>Company /<br>Full Name:</label><div class='col-sm-9'><input type='text' id='txtCompany' name='txtCompany' class='form-control' value='" & R("company").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Country:</label><div class='col-sm-9'><input type='text' id='txtCountry' name='txtCountry' class='form-control' value='" & R("country").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Country:</label><div class='col-sm-9'><select id='cboCountry' name='cboCountry' class='form-control select2-country cboCountry' onchange='getStates()'>")
+        html.Append("<option value=''>Choose country</Option>")
+        Dim DS As DataSet = SessionBasket.Countries
+        For Each cR As DataRow In DS.Tables(0).Rows
+            html.Append("<option value='" & cR("countryCode") & "'" & If(cR("countryCode").ToString = R("country").ToString, " selected", "") & ">" & cR("CountryName") & "</Option>")
+        Next
+        html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Address 1:</label><div class='col-sm-9'><input type='text' id='txtAddress1' name='txtAddress1' class='form-control' value='" & R("address1").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Address 2:</label><div class='col-sm-9'><input type='text' id='txtAddress2' name='txtAddress2' class='form-control' value='" & R("address2").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>City:</label><div class='col-sm-9'><input type='text' id='txtCity' name='txtCity' class='form-control' value='" & R("city").ToString & "'/></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>State:</label><div class='col-sm-9'><input type='text' id='txtState' name='txtState' class='form-control' value='" & R("state").ToString & "'/></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>State:</label><div class='col-sm-9'><select id='cboState' name='cboState' class='form-control'>")
+        If R("state").ToString <> "" Then
+            html.Append("<option value='" & R("state") & "' selected>" & R("state") & "</Option>")
+        Else
+            html.Append("<option value='' selected>None</Option>")
+        End If
+        html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Zip:</label><div class='col-sm-9'><input type='text' id='txtZip' name='txtZip' class='form-control' value='" & R("zip").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Phone:</label><div class='col-sm-9'><input type='text' id='txtPhone' name='txtPhone' class='form-control' value='" & R("phone").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>EIN:</label><div class='col-sm-9'><input type='text' id='txtEIN' name='txtEIN' class='form-control' value='" & R("ein").ToString & "'/></div></div>")
@@ -126,11 +138,11 @@ Public Class siteRecipients
             Email As String = ReqParams("txtEmail"),
             EIN As String = ReqParams("txtEIN"),
             Company As String = ReqParams("txtCompany"),
-            Country As String = ReqParams("txtCountry"),
+            Country As String = ReqParams("cboCountry"),
             Address1 As String = ReqParams("txtAddress1"),
             Address2 As String = ReqParams("txtAddress2"),
             City As String = ReqParams("txtCity"),
-            State As String = ReqParams("txtState"),
+            State As String = ReqParams("cboState"),
             Zip As String = ReqParams("txtZip"),
             Phone As String = ReqParams("txtPhone"),
             AccountingVendor As String = ReqParams("cboVendor"),
@@ -331,13 +343,24 @@ Public Class siteRecipients
             End If
         End If
 
+        Dim country As String = ""
+        If R("country").ToString <> "" Then
+            Dim rows As DataRow() = SessionBasket.Countries.Tables(0).Select("countrycode='" & R("country") & "'")
+            If rows.Count > 0 Then
+                country = rows(0)("countryName")
+            Else
+                country = "unknown"
+            End If
+        Else
+            country = "--"
+        End If
 
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                " & typeName &
             "                <td>" & R("name").ToString & "</td>" &
             "                <td>" & R("Company").ToString & "</td>" &
-            "                <td Class=""text-center d-none d-lg-table-cell"">" & R("country").ToString & "</td>" &
+            "                <td Class=""text-center d-none d-lg-table-cell"">" & country & "</td>" &
             "                <td Class=""multiline d-none d-sm-table-cell"">" &
                                 R("address1").ToString & " " & R("address2").ToString & "<br/>" & R("city").ToString & If(R("address1").ToString <> "", ", ", "") & R("state").ToString & " " & R("zip").ToString & "<br/>" & R("phone").ToString &
             "                </td>" &

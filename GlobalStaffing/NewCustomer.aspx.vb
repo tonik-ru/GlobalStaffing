@@ -80,7 +80,7 @@ Public Class NewCustomer
                 params.Add(New SqlParameter("@feeAnonymousMin", 3))
                 params.Add(New SqlParameter("@feeAnonymousMax", 0))
                 params.Add(New SqlParameter("@feeAnonymousType", 2))
-                params.Add(New SqlParameter("@feeCard", 4))
+                params.Add(New SqlParameter("@feeCard", 2))
                 params.Add(New SqlParameter("@feeCardType", 0.5))
 
 

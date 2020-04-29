@@ -3048,3 +3048,44 @@ head.ready(["jquery"], function () {
 
 });
 
+
+function getStates() {
+    let cboCountry = x0(".cboCountry");
+    if (cboCountry.value != "") {
+        executePost({
+            send: [{ action: "kycCountryStates" }],
+            data: "code=" + cboCountry.value,
+            success: [{ "renderStates": "data" }]
+        });
+    }
+}
+function renderStates(data) {
+    let states = data || "";
+    let cboState = document.getElementById("cboState");
+    cboState.innerHTML = "";
+
+    if (states != "") {
+        if (typeof states.ID != "undefined") {
+            var opt = document.createElement('option');
+            opt.value = states.ID;
+            opt.innerHTML = states.Value;
+            cboState.appendChild(opt);
+            cboState.setAttribute("readonly", "readonly");
+        } else {
+            var opt = document.createElement('option');
+            opt.value = "";
+            opt.innerHTML = "Choose a state";
+            cboState.appendChild(opt);
+            cboState.removeAttribute("readonly");
+            for (var i = 0; i < states.length; i++) {
+                if (states[i].Value != "") {
+                    var opt = document.createElement('option');
+                    opt.value = states[i].ID;
+                    opt.innerHTML = states[i].Value;
+                    cboState.appendChild(opt);
+                }
+            }
+        }
+
+    }
+}

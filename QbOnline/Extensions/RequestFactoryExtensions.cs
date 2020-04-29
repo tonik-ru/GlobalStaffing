@@ -15,6 +15,7 @@ namespace QbOnline.Extensions
         {
             var client = factory.CreateClient();
             client.BaseUrl = new Uri(endpoint.BaseUri);
+            client.Timeout = 10000;
             return client;
         }
 

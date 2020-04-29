@@ -1211,6 +1211,8 @@ Public Class SessionBasket
                 Catch ex As Exception
                     If ex.ToString.Contains("Refresh QuickBooks Authorization") Then
                         cache.Insert(key, New List(Of DataItem), New CreatePolicy(360, True), True, False)
+                    ElseIf ex.ToString.Contains("invalid_grant") Then
+                        cache.Insert(key, New List(Of DataItem), New CreatePolicy(360, True), True, False)
                     Else
                         Throw New Exception("Populate Cache Error", ex)
                     End If
@@ -1288,6 +1290,8 @@ Public Class SessionBasket
 
                 Catch ex As Exception
                     If ex.ToString.Contains("Refresh QuickBooks Authorization") Then
+                        cache.Insert(key, New List(Of DataItem), New CreatePolicy(360, True), True, False)
+                    ElseIf ex.ToString.Contains("invalid_grant") Then
                         cache.Insert(key, New List(Of DataItem), New CreatePolicy(360, True), True, False)
                     Else
                         Throw New Exception("Populate Cache Error", ex)
