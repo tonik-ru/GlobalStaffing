@@ -3,6 +3,7 @@ Imports System.Threading
 Imports GlobalStaffingCrypto
 Imports Nethereum.ABI.FunctionEncoding.Attributes
 Imports Nethereum.Contracts
+Imports Nethereum.Hex.HexConvertors.Extensions
 Imports Nethereum.Hex.HexTypes
 Imports Nethereum.JsonRpc.Client
 Imports Nethereum.RPC.Eth.DTOs
@@ -365,8 +366,84 @@ Public Class Eth
         Return Nothing
     End Function
 
+    Private Shared Async Function GetIncomingTransactionsEthAsync(incomingAddress As String, startblock As BigInteger, web3 As Web3, blockCount As BigInteger) As Task(Of List(Of Nethereum.Contracts.EventLog(Of EventDTO)))
+        Dim events As [Event](Of EventDTO)
+
+        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+        Try
+            events = web3.Eth.GetEvent(Of EventDTO)()
+        Finally
+            NodeAccessLimit.Release(1)
+        End Try
+
+
+        Dim fromBlock As New Nethereum.RPC.Eth.DTOs.BlockParameter(startblock)
+        Dim toBlock As Nethereum.RPC.Eth.DTOs.BlockParameter = Nothing
+        If blockCount > 0 Then
+            toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(startblock + blockCount - 1)
+        End If
+        Dim restart = False
+        If blockCount > 1000 Then
+            restart = True
+        Else
+            Dim filter As NewFilterInput
+
+            Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+            Try
+                filter = events.CreateFilterInput(Of String, String)(Nothing, incomingAddress, fromBlock, toBlock)
+            Finally
+                NodeAccessLimit.Release(1)
+            End Try
+            Try
+                Dim changes As List(Of EventLog(Of EventDTO))
+
+                Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+                Try
+                    changes = Await events.GetAllChanges(filter).ConfigureAwait(False)
+                Finally
+                    NodeAccessLimit.Release(1)
+                End Try
+                Return changes.Where(Function(x) x.Log.Removed = False).ToList
+            Catch ex As Exception
+                If ex.Message.IndexOf("more than 1000 results") > 0 Then
+                    restart = True
+                End If
+            End Try
+        End If
+        If restart AndAlso blockCount <> 1 Then
+            Dim res As New List(Of Nethereum.Contracts.EventLog(Of EventDTO))
+            Dim latestBlock = toBlock?.BlockNumber.Value ' be Nothing only if blockCount=0 
+
+            If blockCount = 0 Then
+                Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+                Try
+                    latestBlock = (Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)).Value
+                Finally
+                    NodeAccessLimit.Release(1)
+                End Try
+                blockCount = latestBlock - startblock + 1
+                toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(latestBlock)
+            End If
+            blockCount /= 2
+            While blockCount > 0 AndAlso startblock < latestBlock
+                If (startblock + blockCount) > latestBlock Then
+                    blockCount = latestBlock - startblock + 1
+                End If
+                Dim changes = Await GetIncomingTransactionsEthAsync(incomingAddress, startblock, web3, blockCount).ConfigureAwait(False)
+                If changes IsNot Nothing Then
+                    res.AddRange(changes)
+                    startblock += blockCount
+                End If
+            End While
+            Return res
+        End If
+        Return Nothing
+    End Function
+
     Private Shared Async Function GetIncomingTransactionsAsync(incomingAddress As String, startblock As BigInteger, coin As CryptoCoin, web3 As Web3, blockCount As BigInteger) As Task(Of List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO)))
         If coin.CoinCode.ToLower = "btc" Then Return New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
+        'If coin.CoinCode.ToLower = "eth" Then Return Await GetIncomingTransactionsEthAsync(incomingAddress, startblock, web3, blockCount)
+
         Dim events As [Event](Of TransferEventDTO)
 
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
@@ -382,30 +459,34 @@ Public Class Eth
         If blockCount > 0 Then
             toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(startblock + blockCount - 1)
         End If
-        Dim filter As NewFilterInput
-
-        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
-        Try
-            filter = events.CreateFilterInput(Of String, String)(Nothing, incomingAddress, fromBlock, toBlock)
-        Finally
-            NodeAccessLimit.Release(1)
-        End Try
         Dim restart = False
-        Try
-            Dim changes As List(Of EventLog(Of TransferEventDTO))
+        If blockCount > 1000 Then
+            restart = True
+        Else
+            Dim filter As NewFilterInput
 
             Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
-                changes = Await events.GetAllChanges(filter).ConfigureAwait(False)
+                filter = events.CreateFilterInput(Of String, String)(Nothing, incomingAddress, fromBlock, toBlock)
             Finally
                 NodeAccessLimit.Release(1)
             End Try
-            Return changes.Where(Function(x) x.Log.Removed = False).ToList
-        Catch ex As Exception
-            If ex.Message.IndexOf("more than 1000 results") > 0 Then
-                restart = True
-            End If
-        End Try
+            Try
+                Dim changes As List(Of EventLog(Of TransferEventDTO))
+
+                Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+                Try
+                    changes = Await events.GetAllChanges(filter).ConfigureAwait(False)
+                Finally
+                    NodeAccessLimit.Release(1)
+                End Try
+                Return changes.Where(Function(x) x.Log.Removed = False).ToList
+            Catch ex As Exception
+                If ex.Message.IndexOf("more than 1000 results") > 0 Then
+                    restart = True
+                End If
+            End Try
+        End If
         If restart AndAlso blockCount <> 1 Then
             Dim res As New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
             Dim latestBlock = toBlock?.BlockNumber.Value ' be Nothing only if blockCount=0 
@@ -493,6 +574,7 @@ Public Class Eth
 
     Private Shared Async Function GetTransactionsAsync(incomingAddress As String, startBlock As BigInteger, coin As CryptoCoin, web3 As Web3, blockCount As BigInteger) As Task(Of List(Of EventLog(Of TransferEventDTO)))
         If coin.CoinCode.ToLower = "btc" Then Return New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
+        Dim restart = False
         Dim events As [Event](Of TransferEventDTO)
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
@@ -505,28 +587,31 @@ Public Class Eth
         If blockCount > 0 Then
             toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(startBlock + blockCount - 1)
         End If
-        Dim filter As NewFilterInput
-        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
-        Try
-            filter = events.CreateFilterInput(Of String, String)(incomingAddress, Nothing, fromBlock, toBlock)
-        Finally
-            NodeAccessLimit.Release(1)
-        End Try
-        Dim restart = False
-        Try
-            Dim changes As List(Of EventLog(Of TransferEventDTO))
+        If blockCount > 1000 Then
+            restart = True
+        Else
+            Dim filter As NewFilterInput
             Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
-                changes = Await events.GetAllChanges(filter).ConfigureAwait(False)
+                filter = events.CreateFilterInput(Of String, String)(incomingAddress, Nothing, fromBlock, toBlock)
             Finally
                 NodeAccessLimit.Release(1)
             End Try
-            Return changes.Where(Function(x) x.Log.Removed = False).ToList
-        Catch ex As Exception
-            If ex.Message.IndexOf("more than 1000 results") > 0 Then
-                restart = True
-            End If
-        End Try
+            Try
+                Dim changes As List(Of EventLog(Of TransferEventDTO))
+                Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+                Try
+                    changes = Await events.GetAllChanges(filter).ConfigureAwait(False)
+                Finally
+                    NodeAccessLimit.Release(1)
+                End Try
+                Return changes.Where(Function(x) x.Log.Removed = False).ToList
+            Catch ex As Exception
+                If ex.Message.IndexOf("more than 1000 results") > 0 Then
+                    restart = True
+                End If
+            End Try
+        End If
         If restart AndAlso blockCount <> 1 Then
             Dim res As New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
             Dim latestBlock = toBlock?.BlockNumber.Value ' be Nothing only if blockCount=0 
@@ -586,9 +671,11 @@ Public Class Eth
             Finally
                 NodeAccessLimit.Release(1)
             End Try
+            ret.To = T.To
             If T.Value.Value.IsZero Then
                 ret.ContractAddress = tr.Logs(0)("address").ToString
                 T.Value = New HexBigInteger(tr.Logs(0)("data").ToString)
+                ret.To = T.Input.HexToByteArray().Skip(16).Take(20).ToArray.ToHex(False)
             End If
             ret.coinCode = coin.CoinCode
             ret.txID = T.TransactionHash
@@ -599,7 +686,6 @@ Public Class Eth
             ret.Nonce = T.Nonce.Value
             ret.amount = T.Value.Value
             ret.From = T.From
-            ret.To = T.To
             If ret.blockNum > 0 Then
                 Dim blocks As HexBigInteger
 
@@ -624,5 +710,36 @@ Public Class Eth
             Return ret
         End If
         Return Nothing
+    End Function
+
+    Public Shared Async Function LastBlock() As Task(Of BigInteger)
+        Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+        Dim hex = Await web3.Eth.Blocks.GetBlockNumber().SendRequestAsync().ConfigureAwait(False)
+        Return hex.Value
+    End Function
+
+    Friend Shared Async Function AdjustGasPriceAsync(txID As String, privateKey As String, coin As CryptoCoin) As Task(Of String)
+        Dim details = Await GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
+        Dim newGasSpeed As String = Nothing
+        If _RecommendedGasPrice.Keys.Contains("Adjust" + txID) Then
+            _RecommendedGasPrice.Remove("Adjust" + txID)
+        End If
+        Dim levels = _RecommendedGasPrice.Where(Function(x) x.Value > details.gasPrice AndAlso Not x.Key.StartsWith("Adjust")).OrderBy(Function(y) y.Value)
+        If levels.Count() = 0 Then
+            If details.gasPrice < 100000000000 Then
+                newGasSpeed = "Adjust" + txID
+                _RecommendedGasPrice(newGasSpeed) = details.gasPrice + 2 * Math.Pow(10, 9) ' add +2 GWei, Wei to GWei conversion is multiply by 1e9
+            Else
+                Return txID
+            End If
+        Else
+            newGasSpeed = levels.First.Key
+        End If
+        Return (Await SendAsync(details.From, privateKey, details.To, coin, CDec(details.amount), newGasSpeed, 3, details.Nonce).ConfigureAwait(False))
+    End Function
+
+    Public Shared Async Function LoadBlock(number As BigInteger) As Task(Of BlockWithTransactions)
+        Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+        Return Await web3.Eth.Blocks.GetBlockWithTransactionsByNumber().SendRequestAsync(New BlockParameter(number)).ConfigureAwait(False)
     End Function
 End Class
