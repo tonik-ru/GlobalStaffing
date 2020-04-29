@@ -426,7 +426,16 @@
         }
 
         function payeeEdit(id) {
+            <%If screenMode = "bill" Then%>
             let vendor = "vendor" + id;
+            let w = 600;
+            <%elseIf screenMode = "withdraw" Then%>
+            let vendor = "bank" + id;
+            let w = 980;
+            <%else%>
+            let vendor = "wire" + id;
+            let w = 980;
+            <%End if%>
             loading ? loading.classList.add("visible") : void 0;
 
             postAjax("/api/Site/profilesEdit", { id: vendor }, function (data) {
@@ -435,7 +444,7 @@
 
                 overlayBox.setup({
                     content: content,
-                    width: 600,
+                    width: w,
                     customclass: "editModule gridEdit widget-form",
                     modal: true,
                     mobileSleek: true,

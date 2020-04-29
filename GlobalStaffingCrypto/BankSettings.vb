@@ -6,7 +6,7 @@ Public Class BankSettings
     Inherits ExchangeService.BankPaymentMethodInfo
 
     Public Sub New(R As DataRow)
-        ID = ConvertInteger(R("ID"))
+        'ID = ConvertInteger(R("ID"))
         profileID = ConvertInteger(R("profileID"))
         BeneficiaryName = ConvertString(R("company"))
         BeneficiaryCompanyName = ConvertString(R("company"))
@@ -54,7 +54,7 @@ Public Class BankSettings
         End If
     End Function
 
-    Public Property ID As Integer
+    'Public Property ID As Integer
     Public Property profileID As Integer
 
 End Class

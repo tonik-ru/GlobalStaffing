@@ -54,9 +54,9 @@ Public Class Profiles
                     ElseIf screenMode = "income" Then
                         rows = DT.Select("isnull(incomingTransfer,0) <> 0 or isnull(incomingWallet,'') <> '' and isnull(withdrawExchangeID,0) = 0", "active desc,  name")
                     ElseIf screenMode = "bank" Then
-                        rows = DT.Select("isnull(withdrawExchangeID,0) in (1,2,3,4) and isnull(bankID,'') <> ''", "active desc, name")
+                        rows = DT.Select("isnull(withdrawExchangeID,0) in (1,2,3,4) and isnull(withdrawBankID,'') <> ''", "active desc, name")
                     ElseIf screenMode = "wire" Then
-                        rows = DT.Select("isnull(withdrawExchangeID,0) in (3,5) or isnull(bankID,'') = ''", "active desc, name")
+                        rows = DT.Select("isnull(withdrawExchangeID,0) in (3,5) and isnull(withdrawBankID,'') = ''", "active desc, name")
                     End If
                 End If
 

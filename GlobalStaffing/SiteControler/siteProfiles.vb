@@ -19,9 +19,9 @@ Public Class siteProfiles
         ElseIf id.StartsWith("income") Then
             res.Content = New StringContent(BuildEditPopupIncome(id.Replace("income", "")))
         ElseIf id.StartsWith("bank") Then
-            res.Content = New StringContent(BuildEditPopupBank(id.Replace("bank", "")))
+            res.Content = New StringContent(BuildEditPopupBank(id))
         ElseIf id.StartsWith("wire") Then
-            res.Content = New StringContent(BuildEditPopupBank(id.Replace("wire", "")))
+            res.Content = New StringContent(BuildEditPopupBank(id))
         Else
             Throw New Exception("screeen mode is not resolved")
         End If
@@ -351,11 +351,19 @@ Public Class siteProfiles
     Private Shared Function BuildEditPopupBank(ID As String) As String
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
+        Dim screenMode As String = ""
         Dim secretKey As String = ""
         Dim DT As DataTable = SessionBasket.Profiles
         Dim pRow As DataRow = Nothing
         Dim Profile As DestinationProfile = Nothing
         Dim newRow As Boolean = False
+
+        If ID.StartsWith("bank") Then
+            screenMode = "bank"
+        ElseIf ID.StartsWith("wire") Then
+            screenMode = "wire"
+        End If
+        ID = ID.Replace(screenMode, "")
 
         If ID <> "-1" AndAlso ID <> "" Then
             pRow = DT.Select("id=" & ID)(0)
@@ -445,7 +453,13 @@ Public Class siteProfiles
 
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Bank Account</span></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawApp' name='cboWithdrawApp' class='form-control'><option value=''>None</option>")
-        For Each aR As DataRow In SessionBasket.Apps.Select("exchangeID > 0")
+        Dim rows As DataRow()
+        If screenMode = "bank" Then
+            rows = SessionBasket.Apps.Select("exchangeID > 0 and isnull(bankID,'') <> ''")
+        Else
+            rows = SessionBasket.Apps.Select("exchangeID in (3,5) and isnull(bankID,'') = ''")
+        End If
+        For Each aR As DataRow In rows
             html.Append("<option value='" & aR("id") & "' " & If(Profile.withdrawAppID = aR("id"), " selected='selected' ", "") & ">" & aR("name") & " (" & aR("bankName").ToString & ")</Option>")
         Next
         html.Append("</select></div></div>")
