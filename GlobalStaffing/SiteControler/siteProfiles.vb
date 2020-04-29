@@ -414,8 +414,14 @@ Public Class siteProfiles
         html.Append("<div class='col-lg-6 col-sm-12'>")
 
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Wallet</span></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & If(SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice, "Private ", "") & "Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>" & If(ID = "-1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements = False, "<option value='new'>< NEW ></option>", ""))
-        For Each rowA As DataRow In SessionBasket.Addresses.Select("type=1")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>" & If(SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice, "Private ", "") & "Recipient:</label><div class='col-sm-9'><select id='cboAddress' name='cboAddress' onChange='prefillName(this)' class='form-control'><option value=''>Select One</option>" & If(ID = "-1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements = False AndAlso screenMode <> "wire", "<option value='new'>< NEW ></option>", ""))
+        Dim rows As DataRow()
+        If screenMode = "wire" Then
+            rows = SessionBasket.Addresses.Select("type=1 and bankAccountNum <> ''")
+        Else
+            rows = SessionBasket.Addresses.Select("type=1")
+        End If
+        For Each rowA As DataRow In rows
             html.Append("<option value='" & rowA("id") & "' " & If(ID <> "-1" AndAlso Profile.addressID = rowA("id").ToString, " selected='selected' ", "") & ">" & rowA("Name") & "</Option>") '& If(rowA("type").ToString = "1", " (Private) ", "") & If(rowA("type").ToString = "2", " (public) ", "") & If(rowA("type").ToString = "3", " (Internal) ", "")
         Next
         html.Append("</select></div></div>")
@@ -453,15 +459,18 @@ Public Class siteProfiles
 
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Bank Account</span></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawApp' name='cboWithdrawApp' class='form-control'><option value=''>None</option>")
-        Dim rows As DataRow()
-        If screenMode = "bank" Then
-            rows = SessionBasket.Apps.Select("exchangeID > 0 and isnull(bankID,'') <> ''")
-        Else
+        If screenMode = "wire" Then
             rows = SessionBasket.Apps.Select("exchangeID in (3,5) and isnull(bankID,'') = ''")
+            For Each aR As DataRow In rows
+                html.Append("<option value='" & aR("id") & "' " & If(Profile.withdrawAppID = aR("id"), " selected='selected' ", "") & ">" & aR("name") & If(Profile.BankSettings IsNot Nothing, " (" & Profile.BankSettings.AccountNumber & ")", "") & "</Option>")
+            Next
+        Else
+            rows = SessionBasket.Apps.Select("exchangeID > 0 and isnull(bankID,'') <> ''")
+            For Each aR As DataRow In rows
+                html.Append("<option value='" & aR("id") & "' " & If(Profile.withdrawAppID = aR("id"), " selected='selected' ", "") & ">" & aR("name") & " (" & aR("bankName").ToString & ")</Option>")
+            Next
         End If
-        For Each aR As DataRow In rows
-            html.Append("<option value='" & aR("id") & "' " & If(Profile.withdrawAppID = aR("id"), " selected='selected' ", "") & ">" & aR("name") & " (" & aR("bankName").ToString & ")</Option>")
-        Next
+
         html.Append("</select></div></div>")
 
         If SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice Then

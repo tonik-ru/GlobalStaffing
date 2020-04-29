@@ -157,11 +157,15 @@ Public Class siteRecipients
             If TypeID = "1" AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.OutgoingAgreements AndAlso String.IsNullOrEmpty(Email) Then errors.Add(New DataItem With {.ID = "txtEmail", .Value = "Email is required"})
 
             If bankAccountNum <> "" OrElse bankSwiftBic <> "" Then
-                If String.IsNullOrEmpty(bankCompanyType) Then errors.Add(New DataItem With {.ID = "cboBankCompanyType", .Value = "Company Type is required"})
-                If String.IsNullOrEmpty(bankAccountType) Then errors.Add(New DataItem With {.ID = "cboBankAccountType", .Value = "Account Type is required"})
-                If String.IsNullOrEmpty(bankCurrency) Then errors.Add(New DataItem With {.ID = "cboBankCurrency", .Value = "Currency is required"})
-                If String.IsNullOrEmpty(bankFirstName) Then errors.Add(New DataItem With {.ID = "txtBankFirstName", .Value = "First Name is required"})
-                If String.IsNullOrEmpty(bankLastName) Then errors.Add(New DataItem With {.ID = "txtBankLastName", .Value = "Last Name is required"})
+                If TypeID <> 1 Then
+                    errors.Add(New DataItem With {.ID = "cboBankCompanyType", .Value = "Bany Wire Information available only for [Private] type"})
+                Else
+                    If String.IsNullOrEmpty(bankCompanyType) Then errors.Add(New DataItem With {.ID = "cboBankCompanyType", .Value = "Company Type is required"})
+                    If String.IsNullOrEmpty(bankAccountType) Then errors.Add(New DataItem With {.ID = "cboBankAccountType", .Value = "Account Type is required"})
+                    If String.IsNullOrEmpty(bankCurrency) Then errors.Add(New DataItem With {.ID = "cboBankCurrency", .Value = "Currency is required"})
+                    If String.IsNullOrEmpty(bankFirstName) Then errors.Add(New DataItem With {.ID = "txtBankFirstName", .Value = "First Name is required"})
+                    If String.IsNullOrEmpty(bankLastName) Then errors.Add(New DataItem With {.ID = "txtBankLastName", .Value = "Last Name is required"})
+                End If
             End If
         End If
 

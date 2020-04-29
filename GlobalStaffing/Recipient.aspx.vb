@@ -24,12 +24,7 @@ Public Class Recipient
                 If SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPrivate <> "" Then
                     Try
                         Dim x = SessionBasket.QBvendors(1)
-                    Catch ex As Exception
-                        Master.ShowError(ex.Message)
-                    End Try
-
-                    Try
-                        Dim x = SessionBasket.QBcategories(1)
+                        x = SessionBasket.QBcategories(1)
                     Catch ex As Exception
                         Master.ShowError(ex.Message)
                     End Try
@@ -37,12 +32,7 @@ Public Class Recipient
                 If SessionBasket.CurrentVisitor.ActiveCustomer.AccountingCompanyPublic <> "" Then
                     Try
                         Dim x = SessionBasket.QBvendors(2)
-                    Catch ex As Exception
-                        Master.ShowError(ex.Message)
-                    End Try
-
-                    Try
-                        Dim x = SessionBasket.QBcategories(2)
+                        x = SessionBasket.QBcategories(2)
                     Catch ex As Exception
                         Master.ShowError(ex.Message)
                     End Try

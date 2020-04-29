@@ -398,19 +398,24 @@ Public Class siteAccounts
             R("id") = -1
         End If
         Dim html As New StringBuilder
-
+        Dim exchangeID As eExchangeType = Common.ConvertInteger(R("ExchangeID"))
         Dim errors As String = ""
         Dim banks As String = ""
 
         Try
             Dim proxy As String = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, Val(R("proxyID").ToString), True)
-            banks = GetBankAccountsString(Common.ConvertInteger(R("ExchangeID")), R("apiKey").ToString, secretKey, proxy, R("id").ToString, If(Val(ReqParams("clonefromid")) > 0, "", R("BankID").ToString))
+            banks = GetBankAccountsString(exchangeID, R("apiKey").ToString, secretKey, proxy, R("id").ToString, If(Val(ReqParams("clonefromid")) > 0, "", R("BankID").ToString))
+            If exchangeID = eExchangeType.SendWyre Then
+                If banks.Contains(">none<") = False AndAlso banks.Contains("couldn't") = False Then
+                    banks = "<option value='' data-description='Dynaminic information based on Address Book'>Profile defined</option>" & banks
+                End If
+            End If
         Catch ex As Exception
             errors = ex.Message
         End Try
 
         Dim proxyDD As New StringBuilder
-        proxyDD.Append("<select id='cboProxy' name='cboProxy' class='form-control' onChange='getProfileBankAccounts(""" & ReqParams("id") & """)'><option value='-1'>Default</option>")
+        proxyDD.Append("<Select id='cboProxy' name='cboProxy' class='form-control' onChange='getProfileBankAccounts(""" & ReqParams("id") & """)'><option value='-1'>Default</option>")
         For Each pR As DataRow In SessionBasket.ProxyZones(SessionBasket.CurrentVisitor.ActiveCustomer.ID).Select("proxyZoneId <> 1")
             If Val(R("proxyID").ToString) = pR("id") Then
                 proxyDD.Append("<option selected value='" & pR("id") & "'>" & pR("name") & "</option>")
@@ -491,9 +496,9 @@ Public Class siteAccounts
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Connector:</label><div class='col-sm-9'><select id='cboExchange' name='cboExchange' onChange='getProfileBankAccounts(""" & ReqParams("id") & """); cboExchangeChange()' class='form-control'><option value=''>None</option>")
-        html.Append("<option value='1' " & If(R("exchangeID").ToString = "1", " selected='selected' ", "") & ">Binance</Option>")
-        html.Append("<option value='2' " & If(R("exchangeID").ToString = "2", " selected='selected' ", "") & ">Coinbase</Option>")
-        html.Append("<option value='3' " & If(R("exchangeID").ToString = "3", " selected='selected' ", "") & ">SendWyre</Option>")
+        html.Append("<option value='1' " & If(exchangeID = eExchangeType.Binance, " selected='selected' ", "") & ">Binance</Option>")
+        html.Append("<option value='2' " & If(exchangeID = eExchangeType.Coinbase, " selected='selected' ", "") & ">Coinbase</Option>")
+        html.Append("<option value='3' " & If(exchangeID = eExchangeType.SendWyre, " selected='selected' ", "") & ">SendWyre</Option>")
         'html.Append("<option value='5' " & If(R("exchangeID").ToString = "5", " selected='selected' ", "") & ">SendWyre External</Option>")
         html.Append("</select></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Name</label><div class='col-sm-9'> <input id='txtAppName' name='txtAppName' class='form-control' placeholder='' value='" & R("name").ToString & "' /> </div></div>")
@@ -505,8 +510,8 @@ Public Class siteAccounts
                     <input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("apiKey").ToString & "' " & onChange & " onChange='getProfileBankAccounts(""" & ReqParams("id") & """)' onpaste='getProfileBankAccounts(""" & ReqParams("id") & """)' onkeyup='disableCboBank()'  />
                     </div></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' onChange='getProfileBankAccounts(""" & ReqParams("id") & """)' onpaste='getProfileBankAccounts(""" & ReqParams("id") & """)' onkeyup='disableCboBank()' value='" & If(secretKeyText <> "", secretKeyText, "") & "' " & onChange & " " & If(secretKey <> "" AndAlso secretKeyText = "", "placeholder='< hidden >'", "") & " /></div></div>")
-        html.Append("<div class='form-group row " & If(Val(R("exchangeID").ToString) = eExchangeType.Binance, "d-none", "") & "'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'>")
-        html.Append("<div class='input_extrabtn short  " & If(Val(R("exchangeID").ToString) = eExchangeType.Binance, "d-none", "") & "'>")
+        html.Append("<div class='form-group row " & If(exchangeID = eExchangeType.Binance, "d-none", "") & "'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'>")
+        html.Append("<div class='input_extrabtn short  " & If(exchangeID = eExchangeType.Binance, "d-none", "") & "'>")
         html.Append("   <a href='javascript:void(0)' class='bankAccountDetails mr-2'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg></a>")
         html.Append("   <select id='cboBank'" & IIf(banks.Contains(">none<") OrElse banks.Contains("couldn't"), " disabled='disabled' ", "") & " name='cboBank' class='form-control mr-1' onChange='showDescriptor()'>")
         html.Append(banks)
