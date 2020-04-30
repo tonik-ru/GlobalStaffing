@@ -316,6 +316,7 @@ Public Class siteUsers
         params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
         Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
 
+        C.Tag = ReqParams("group").Replace(" ", "")
         C.TimeStamp = dt.Rows(0).Item("timeStamp")
 
         SessionBasket.Visitor.IsDirty = True
