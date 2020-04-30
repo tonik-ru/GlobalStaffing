@@ -8,7 +8,7 @@
         <div runat="server" id="divError" class="divError">
         </div>
 
-        <input type="hidden" id="hCompany" runat="server" />
+        <input type="hidden" id="hCompany" runat="server"  />
 
         <asp:MultiView ID="mvLogin" runat="server">
             <asp:View ID="viewLogin" runat="server">
@@ -77,8 +77,8 @@
 
             <asp:View ID="viewCompany" runat="server">
                 <div Class="grid_regular borderRadius shadow-normal loginBoxWrp p0">
-                    <div class="p30 pb15 pt20 bg-lightgrey login_selcomp_hdr">
-                        <h5 class="mb-3">Choose a Company</h5>
+                    <div id="login_selcomp_hdr" runat="server" class="p30 pb15 pt20 bg-lightgrey login_selcomp_hdr">
+                        <h5 class="mb-0">Choose a Company</h5>
                         <div class="loginCompanySelect">
                             <asp:PlaceHolder ID="phCompany" runat="server">
                                 <div class="d-flex">
@@ -231,10 +231,13 @@ function searchUsers() {
 
     var companySelect = document.querySelector(".loginCompanyList");
     if (companySelect) {
-        companySelect.addEventListener("click",function(e) {
-            if (e.target && e.target.matches("label")) {
+        companySelect.addEventListener("click", function (e) {
+            if (e.target && e.target.matches("label") || (e.target && e.target.closest("label"))) {
+                if (e.target.classList.contains("log_cmpt_edit") || e.target.closest(".log_cmpt_edit")) { return false;}
                 setTimeout(function () {
                     var clickButton = document.getElementById("<%= lnkCompany.ClientID %>");
+                    let id = e.target.closest("li").querySelector("input").value;
+                    document.getElementById("<%=hCompany.ClientID %>").value = id
                     clickButton.click();
 			}, 250);
         }
@@ -285,9 +288,22 @@ function searchUsers() {
 
         postAjax('/api/Site/usersChangeGroup', { id: id, group: document.getElementById("txtTag").value}, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
+            document.querySelector(".cur_edt").innerHTML = data;
+            let loginCompanyList = document.querySelector(".loginCompanyList");
+            let cnt = 0;
+            loginCompanyList.querySelectorAll("li").forEach(function (ele) {
+                let t = ele.querySelector(".log_cmpt_comp") || "";
+                if (t != "") {
+                    cnt += 1;
+                }
+            });
+            if (cnt > 0) {
+                loginCompanyList.classList.remove("no_groups");
+            } else {
+                loginCompanyList.classList.add("no_groups");
+            }
             overlayBoxClose();
             highlightArea(true, document.querySelector(".cur_edt"));
-            //window.location.reload();
             editCusClose();
         }, function (data) {
             loading ? loading.classList.remove("visible") : void 0;

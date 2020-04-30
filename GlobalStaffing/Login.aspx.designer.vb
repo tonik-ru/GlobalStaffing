@@ -221,6 +221,15 @@ Partial Public Class Login
     Protected WithEvents viewCompany As Global.System.Web.UI.WebControls.View
     
     '''<summary>
+    '''login_selcomp_hdr control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents login_selcomp_hdr As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''phCompany control.
     '''</summary>
     '''<remarks>
