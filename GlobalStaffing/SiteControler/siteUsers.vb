@@ -322,11 +322,11 @@ Public Class siteUsers
         SessionBasket.Visitor = SessionBasket.Visitor
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(LoginCompanyItem(C, SessionBasket.CurrentVisitor.User.ID))
+        res.Content = New StringContent(LoginCompanyItem(C, SessionBasket.CurrentVisitor.User.ID, False))
         Return res
     End Function
 
-    Public Shared Function LoginCompanyItem(C As Customer, UserID As Integer) As String
+    Public Shared Function LoginCompanyItem(C As Customer, UserID As Integer, IncludeLI As Boolean) As String
         Dim text As String
         If C.Tag <> "" Then
             text = "<div class='log_cmpt_grp'> 
@@ -340,11 +340,11 @@ Public Class siteUsers
         End If
         text &= "</div>" 'end log_cmpt_grp
 
-        Return "<li>
-                <input id='optCompnay" & C.ID & "' name='optCompany' type='radio' value='" & C.ID & "'>
+        Return If(IncludeLI, "<li>", "") &
+                "<input id='optCompnay" & C.ID & "' name='optCompany' type='radio' value='" & C.ID & "'>
                 <label for='optCompnay" & C.ID & "'>
                 " & text & "
                 </label>
-                </li>"
+                " & If(IncludeLI, "</li>", "")
     End Function
 End Class

@@ -305,7 +305,7 @@ Public Class Login
                         groupCount += 1
                     End If
 
-                    companyHTML.Append(siteUsers.LoginCompanyItem(C, V.User.ID))
+                    companyHTML.Append(siteUsers.LoginCompanyItem(C, V.User.ID, True))
                 Next
                 If groupCount = 0 Then
                     cboGroup.CssClass &= " d-none"
