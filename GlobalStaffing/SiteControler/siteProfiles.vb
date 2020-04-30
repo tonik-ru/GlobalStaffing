@@ -924,7 +924,7 @@ Public Class siteProfiles
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        Dim id As String = ReqParams("id").Replace("vendor", "")
+        Dim id As String = ReqParams("id").Replace("vendor", "").Replace("income", "").Replace("bank", "").Replace("wire", "")
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@id", id))
         params.Add(New SqlParameter("@active", ReqParams("flag")))

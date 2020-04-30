@@ -27,5 +27,7 @@ Public Class BundleConfig
         ' ready for production, use the build tool at https://modernizr.com to pick only the tests you need
         bundles.Add(New ScriptBundle("~/bundles/modernizr").Include(
                         "~/Scripts/modernizr-*"))
+
+        BundleTable.EnableOptimizations = True
     End Sub
 End Class

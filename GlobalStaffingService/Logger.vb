@@ -46,7 +46,11 @@
                         Next
                     End If
                     errorCache.Rows.Add(where, msg, Now)
-                    SendEmailNotification(id, e.Message)
+                    If e.InnerException Is Nothing Then
+                        SendEmailNotification(id, e.Message)
+                    Else
+                        SendEmailNotification(id, e.Message & " - " & Left(e.InnerException.Message, 150))
+                    End If
                 End If
             End SyncLock
         End If

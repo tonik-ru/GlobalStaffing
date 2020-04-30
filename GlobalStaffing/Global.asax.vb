@@ -106,7 +106,7 @@ Public Class Global_asax
                         End If
 
                         Dim U As User = SessionBasket.CurrentVisitor.User
-                            Dim UP As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
+                        Dim UP As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
 
                         If U.SuperUser = False AndAlso UP.AllowProfiles = False Then
                             Select Case Request.Url.AbsolutePath.ToLower
@@ -212,18 +212,32 @@ Public Class Global_asax
                             End Select
                         End If
 
+
                         SessionBasket.WaitingURL = ""
-                        Case "newcustomer"
-                            If SessionBasket.CurrentVisitor.IsLoggedIn = False OrElse SessionBasket.CurrentVisitor.User.SuperUser = False Then
-                                SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
-                                Response.Redirect("~/Login?permission=0", True)
-                            End If
-                        Case Else
-                            If Request.Url.AbsolutePath.ToLower <> "/login" Then
-                                SessionBasket.WaitingURL = ""
-                            End If
-                    End Select
-                End If
+                    Case "/newcustomer"
+                        If SessionBasket.CurrentVisitor.IsLoggedIn = False OrElse SessionBasket.CurrentVisitor.User.SuperUser = False Then
+                            SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
+                            Response.Redirect("~/Login?permission=0", True)
+                            Exit Sub
+                        End If
+                    Case "/cashflow"
+                        If SessionBasket.CurrentVisitor.IsLoggedIn = False OrElse SessionBasket.CurrentVisitor.ActiveCustomer.IsMaster = False Then
+                            SessionBasket.WaitingURL = "~" & Request.Url.AbsolutePath
+                            Response.Redirect("~/Login?permission=0", True)
+                            Exit Sub
+                        End If
+                    Case Else
+                        If Request.Url.AbsolutePath.ToLower <> "/login" Then
+                            SessionBasket.WaitingURL = ""
+                        End If
+                End Select
+
+                Dim Theme As Theme = SessionBasket.CurrentTheme(Request.Url.Host)
+                Dim B As Bundle = System.Web.Optimization.BundleTable.Bundles.GetBundleFor("~/Content/css")
+                B.Include("~/ContentTheme/" & Theme.ID & "/webapp-theme.css")
+                B = System.Web.Optimization.BundleTable.Bundles.GetBundleFor("~/Content/csslow")
+                B.Include("~/ContentTheme/" & Theme.ID & "/webapp_low-theme.css")
+            End If
         Catch ex As Exception
 
         End Try

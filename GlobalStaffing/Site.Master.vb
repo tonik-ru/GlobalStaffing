@@ -17,6 +17,8 @@ Public Class SiteMaster
     Public AllowUsers As Boolean = False
     Public AllowCustomerProfile As Boolean = False
     Public AllowNotifications As Boolean = False
+    Public IsMaster As Boolean = False
+    Public IsSuperUser As Boolean = False
     Public version = 1.2
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
@@ -98,6 +100,9 @@ Public Class SiteMaster
                 AllowUsers = SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission?.AllowUsers OrElse U.SuperUser
                 AllowNotifications = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
                 AllowCustomerProfile = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
+
+                IsMaster = SessionBasket.CurrentVisitor.ActiveCustomer.IsMaster
+                IsSuperUser = U.SuperUser
             End If
             If SessionBasket.CurrentVisitor?.Customers IsNot Nothing Then
                 AllowSwitch = SessionBasket.CurrentVisitor?.Customers.Count > 1
@@ -128,11 +133,11 @@ Public Class SiteMaster
                 End If
 
                 Dim userPopup As String = "<div class='userSettingsPopup animated animated-fast fadeIn'>" &
-                If(SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/NewCustomer'>New Customer</a>", "") &
-                If(SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Reserves'>Reserves</a>", "") &
-                If(SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Exchanges'>Exchanges</a>", "") &
-                If(SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/Proxies'>Proxies</a>", "") &
-                If(SessionBasket.CurrentVisitor?.User?.SuperUser, "<a href='/kyc'>KYCs</a>", "") &
+                If(IsSuperUser, "<a href='/NewCustomer'>New Customer</a>", "") &
+                If(IsSuperUser, "<a href='/Reserves'>Reserves</a>", "") &
+                If(IsSuperUser, "<a href='/Exchanges'>Exchanges</a>", "") &
+                If(IsSuperUser, "<a href='/Proxies'>Proxies</a>", "") &
+                If(IsSuperUser, "<a href='/kyc'>KYCs</a>", "") &
                 "</div>"
                 Dim userAction As String = If(SessionBasket.CurrentVisitor?.Customers.Count > 1, "<a href='/?switchcompany=1' class='userHdr_switch' data-tooltip='Switch Account'><svg class='icon-refresh'><use xlink:href='/content/icons/icons.svg#icon-refresh'></use></svg></a>", "") & "<a href='/?logoff=1' class='userHdr_logout' data-tooltip='Logoff'><svg class='icon-power-off'><use xlink:href='/content/icons/icons.svg#icon-power-off'></use></svg></a>"
                 WelcomeText = "<div id='WelcomeName'><span class='wnusersspn'>Welcome <a href='javascript:void(0)' onclick=""redirectStorage('/settings', 'switchTabsClick', 'personal')"" class='wnuserslnk'>" & WelcomeText & "</a>" & If(SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser, userPopup, "") & "</span></div>" & userAction '<a href='/?logoff=1' class='badge badge-primary' data-tooltip='Logoff' ><svg class='icon-power-off'><use xlink:href='/Content/icons/icons.svg#icon-power-off'></use></svg></a>
@@ -145,10 +150,10 @@ Public Class SiteMaster
                 divAvailableFundsHam.Visible = True
                 menu.Visible = True
 
-                If SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser Then
+                If SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse IsSuperUser Then
                     hamAdditional &= "<a href='/Users'>Users</a><a href='/NewCustomer'>New Customer</a>"
                 End If
-                If SessionBasket.CurrentVisitor?.User?.SuperUser Then
+                If IsSuperUser Then
                     hamAdditional &= "<a href='/Exchanges'>Exchanges</a><a href='/Proxies'>Proxies</a>"
                 End If
                 If SessionBasket.CurrentVisitor?.Customers.Count > 1 Then

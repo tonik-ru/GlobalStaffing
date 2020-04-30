@@ -2714,4 +2714,51 @@ Public Class SessionBasket
                 Return 2
         End Select
     End Function
+
+    Public Shared Function CurrentTheme(URL As String) As Theme
+        Dim key As String = "themes"
+
+        Dim theme As Theme = Nothing
+        Dim List As List(Of Theme) = Nothing
+
+        theme = CType(Web.HttpContext.Current.Items(key), Theme)
+        If theme IsNot Nothing Then
+            Return theme
+        End If
+
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        List = CType(cache.Retrieve(key, False), List(Of Theme))
+
+        If List Is Nothing Then
+            Try
+                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                Try
+                    Dim CN As SqlConnection = SessionBasket.CN
+                    Using CN
+                        Dim DT = DB.ExecuteDT(CN, "spGetThemes", Nothing)
+                        List = DT.Select.Select(Function(x) New Theme(x)).tolist
+                        cache.Insert(key, List, New CreatePolicy(60, True), True, False)
+                    End Using
+
+                Catch ex As Exception
+                    Throw New Exception("Populate Cache Error", ex)
+                Finally
+                    cache.Remove("lock-" & key)
+                End Try
+            Catch ex As Soss.Client.ObjectExistsException
+                List = CType(PollForCachedObj(key), List(Of Theme))
+            Catch ex As Exception
+                Throw New Exception("Error getting Themes", ex)
+            End Try
+        End If
+
+        theme = List.FirstOrDefault(Function(x) x.URL = URL)
+        If theme Is Nothing Then
+            theme = List(0)
+        End If
+
+        Web.HttpContext.Current.Items(key) = theme
+        Return theme
+    End Function
 End Class

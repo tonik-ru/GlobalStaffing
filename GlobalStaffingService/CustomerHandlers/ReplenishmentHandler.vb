@@ -166,7 +166,7 @@ Public Class ReplenishmentHandler
 
             Dim reserves As List(Of GlobalStaffing.ReserveAmount) = GlobalStaffing.ReservePoolMgr.ReserveLock(CustomerID, reserveID)
             If reserves IsNot Nothing Then
-                GlobalStaffing.ReservePoolMgr.SaveReserveLock(transactionID, reserves)
+                Await GlobalStaffing.ReservePoolMgr.SaveReserveLock(CustomerID, transactionID, reserves).ConfigureAwait(False)
                 GlobalStaffing.ReservePoolMgr.ReserveLock(CustomerID, 0) = Nothing
             End If
 

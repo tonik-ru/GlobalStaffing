@@ -1,0 +1,148 @@
+﻿Imports System.Data.SqlClient
+Imports System.Net.Http
+
+Public Class siteCashflow
+    Private Shared Function FindKey(ID As String) As String
+        Return Web.HttpContext.Current.Request.Params.AllKeys.FirstOrDefault(Function(x) x.ToLower.EndsWith(ID.ToLower))
+    End Function
+
+    Public Shared Function Search(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim html As String = Search()
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(html)
+        Return res
+    End Function
+
+
+    Private Shared Function Search() As String
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim html As New StringBuilder
+        Dim totalMoney As Decimal
+        Dim totalTransactions As Integer
+        Dim pendingRefund As Decimal
+
+        Try
+            pendingRefund = SessionBasket.PendingRefunds.FirstOrDefault(Function(x) x.Key = SessionBasket.CurrentVisitor.ActiveCustomer.RefundWallet).Value
+        Catch
+        End Try
+
+
+        html.AppendLine("<div class='trans_resultsHead'>")
+        html.Append("<div class='trans_resLine left'><span><span class='muted'>Transactions</span> ~totalTransactions~</span></div>")
+        Select Case ReqParams("type")
+            Case 1 'payout 
+                html.Append("<div class='trans_resLine left'><span><span class='muted'>Total</span> ~totalMoney~</span></div>")
+            Case 2 'earning
+                html.Append("<div class='trans_resLine left'><span><span class='muted'>Earned</span> ~totalCredits~</span></div><div class='trans_resLine left'><span><span class='muted'>Reserve Debit</span> ~totalReserve~</span><span></div>")
+        End Select
+        html.Append("<div class='trans_resLine right'><a href=""javascript:void(download('" & ReqParams("type") & "'))"" class='btn btn-secondary btn-sm black wire downloadCSV'>Download</a></div>")
+        html.AppendLine("</div>")
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Select Case ReqParams("type")
+            Case 1 'payout
+                html.Append(
+                        "    <Table Class=""cell-valignMiddle"">
+                                <thead>
+                                <tbody>
+                                    <th>No records were found</th>
+                                </tbody>
+                            </table>")
+
+                Return "<div Class='grid_regular borderRadius shadow-normal'>" &
+                html.ToString.Replace("~totalTransactions~", totalTransactions).Replace("~totalMoney~", FormatCurrency(totalMoney)) &
+                "</div>"
+
+            Case 2 'earning
+                Dim params As New List(Of SqlParameter)
+                If ReqParams(FindKey("txtFromDate")) <> "" Then params.Add(New SqlParameter("@fromDt", ReqParams(FindKey("txtFromDate"))))
+                If ReqParams(FindKey("txtToDate")) <> "" Then params.Add(New SqlParameter("@toDt", ReqParams(FindKey("txtToDate"))))
+                If ReqParams(FindKey("hCustomerID")) <> "" Then params.Add(New SqlParameter("@customerID", ReqParams(FindKey("hCustomerID"))))
+                params.Add(New SqlParameter("@type", 1))
+
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactionFees", params.ToArray)
+
+                If DT.Rows.Count = 0 Then
+                    html.Append(
+                        "    <Table Class=""cell-valignMiddle"">
+                                <thead>
+                                <tbody>
+                                    <th>No records were found</th>
+                                </tbody>
+                            </table>")
+                Else
+                    Dim summary As New Dictionary(Of String, Decimal)
+                    Dim details As New Dictionary(Of String, StringBuilder)
+
+                    For Each R As DataRow In DT.Rows
+                        If R("spent") > 0 Then
+                            'fee account replenishment
+                            Continue For
+                        End If
+
+                        totalTransactions += 1
+                        totalMoney += (R("amount") - R("spent")) * -1
+
+                        If summary.ContainsKey(R("Name")) = False Then
+                            summary.Add(R("Name"), 0)
+                            details.Add(R("Name"), New StringBuilder)
+                        End If
+                        summary(R("Name")) += (R("amount") - R("spent")) * -1
+                        details(R("name")).Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">
+                                        <td>" & CDate(R("dt")).ToShortDateString & "</td>
+                                        <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(R("amount") * -1) & "</td>
+                                        <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(R("spent") * -1) & "</td>
+                                        <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency((R("amount") - R("spent")) * -1) & "</td>
+                                   </tr>")
+                    Next
+
+
+
+                    html.Append("<Table Class=""cell-valignMiddle"">
+                                <thead>
+                                    <th Class=""d-none d-sm-table-cell"">Customer</th>
+                                    <th Class=""text-center d-none d-lg-table-cell"">Earning</th>
+                                </thead>
+                                <tbody>")
+                    For Each item In summary.Select(Function(x) New ListItem(x.Key, x.Value)).OrderByDescending(Function(x) CDec(x.Value))
+                        html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(Of this)"">
+                                        <td>" & item.Text & "</td>
+                                        <td Class= ""text-center d-none d-lg-table-cell"">" & FormatCurrency(item.Value) & "</td>
+                                   </tr>")
+
+                        html.Append("<tr>
+                                    <td colspan ='5'>
+                                       <Table Class="" cell-valignMiddle"">
+                                           <thead>
+                                               <th Class="" d-none d-sm-table-cell"">Date</th>
+                                               <th Class="" text-center d-none d-lg-table-cell"">Charged</th>
+                                               <th Class="" text-center d-none d-lg-table-cell"">Spent</th>
+                                               <th Class="" text-center d-none d-lg-table-cell"">Earning</th>
+                                           </thead>
+                                           <tbody>
+                                            " & details(item.Text).ToString & "
+                                           </tbody>
+                                       </table>
+                                   </td></tr>")
+                    Next
+                    html.Append(
+                          "  </tbody>" &
+                          "</table>")
+
+
+                End If
+
+
+                Return "<div Class='grid_regular borderRadius shadow-normal'>" &
+                html.ToString.Replace("~totalTransactions~", totalTransactions).Replace("~totalCredits~", FormatCurrency(totalMoney)).Replace("~totalReserve~", 0) &
+                "</div>"
+            Case Else
+            Return ""
+            End Select
+            End Function
+        End Class

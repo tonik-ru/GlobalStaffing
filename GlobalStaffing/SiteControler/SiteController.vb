@@ -483,4 +483,14 @@ Public Class SiteController
         Return SafeFunction(Function() siteKyc.CountryStates(Request))
     End Function
 #End Region
+
+
+#Region "Cashflow"
+    <HttpPost> <ActionName("cashflowSearch")>
+    Public Function cashflowSearch() As HttpResponseMessage
+        Return SafeFunction(Function() siteCashflow.Search(Request))
+    End Function
+#End Region
+
+
 End Class

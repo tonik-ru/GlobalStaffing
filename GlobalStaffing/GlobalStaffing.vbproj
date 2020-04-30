@@ -19,12 +19,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -214,7 +211,10 @@
     <Content Include="Accounts.aspx" />
     <Content Include="accountVerification.aspx" />
     <Content Include="Billing.aspx" />
+    <Content Include="Cashflow.aspx" />
     <Content Include="Contact.aspx" />
+    <Content Include="ContentTheme\1\webapp-theme.css" />
+    <Content Include="ContentTheme\1\webapp_low-theme.css" />
     <Content Include="Content\animate.css" />
     <Content Include="Content\icons\app\2fa-icon.svg" />
     <Content Include="Content\icons\app\confirmation.svg" />
@@ -373,7 +373,9 @@
     <Content Include="Web.config">
       <SubType>Designer</SubType>
     </Content>
-    <Content Include="Bundle.config" />
+    <Content Include="Bundle.config">
+      <SubType>Designer</SubType>
+    </Content>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Accounts.aspx.designer.vb">
@@ -397,6 +399,13 @@
       <DependentUpon>Billing.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
+    <Compile Include="Cashflow.aspx.designer.vb">
+      <DependentUpon>Cashflow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Cashflow.aspx.vb">
+      <DependentUpon>Cashflow.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
     <Compile Include="Contact.aspx.designer.vb">
       <DependentUpon>Contact.aspx</DependentUpon>
     </Compile>
@@ -413,6 +422,7 @@
     <Compile Include="Controller\NewTransfer.vb" />
     <Compile Include="Controller\PlaidTokenController.vb" />
     <Compile Include="Controller\ReservePoolMgr.vb" />
+    <Compile Include="Controller\Theme.vb" />
     <Compile Include="Controller\WalletPoolMgr.vb" />
     <Compile Include="kyc.aspx.designer.vb">
       <DependentUpon>kyc.aspx</DependentUpon>
@@ -430,6 +440,7 @@
     </Compile>
     <Compile Include="SiteControler\siteAccounts.vb" />
     <Compile Include="SiteControler\siteBilling.vb" />
+    <Compile Include="SiteControler\siteCashflow.vb" />
     <Compile Include="SiteControler\siteCommon.vb" />
     <Compile Include="SiteControler\SiteController.vb" />
     <Compile Include="Controller\UserPermission.vb" />
@@ -672,6 +683,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
+    <Folder Include="ContentTheme\2\" />
     <Folder Include="Content\images\giftcards\" />
   </ItemGroup>
   <ItemGroup>

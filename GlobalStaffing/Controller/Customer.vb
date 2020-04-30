@@ -62,6 +62,8 @@ Public Class Customer
     Public Property feeReplenishMin As Decimal
     Public Property feeReplenishAmount As Decimal
 
+    Public Property IsMaster As Boolean
+
     Public Sub New()
     End Sub
     Public Sub New(R As DataRow, coinsRows As DataRow(), accountRows As DataRow())
@@ -175,6 +177,7 @@ Public Class Customer
                 Me.Accounts.Sort()
             End If
 
+            .IsMaster = Val(System.Configuration.ConfigurationManager.AppSettings("masterCustomer")) = Me.ID
             .TimeStamp = R.Item("timeStamp").ToString
         End With
     End Sub
