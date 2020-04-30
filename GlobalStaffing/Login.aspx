@@ -282,10 +282,10 @@ function searchUsers() {
 
         postAjax('/api/Site/usersChangeGroup', { id: id, group: document.getElementById("txtTag").value}, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
-            //overlayBoxClose();
-            //highlightArea(true, document.querySelector(".cur_edt"));
-            window.location.reload();
-            //editCusClose();
+            overlayBoxClose();
+            highlightArea(true, document.querySelector(".cur_edt"));
+            //window.location.reload();
+            editCusClose();
         }, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
             ajaxErrorMulti(data, true);
