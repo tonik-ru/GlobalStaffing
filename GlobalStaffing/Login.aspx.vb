@@ -281,7 +281,6 @@ Public Class Login
 
     Private Sub CheckCompany()
         Dim V As Visitor = SessionBasket.CurrentVisitor
-        optCompnay.Items.Clear()
         cboGroup.Items.Clear()
 
         If V.DeviceAuthorized = False Then
@@ -299,28 +298,24 @@ Public Class Login
                     Response.Redirect(SessionBasket.WaitingURL, True)
                 End If
             Else
-                Dim count As Integer = 0
+                Dim groupCount As Integer = 0
+                Dim companyHTML As New StringBuilder
                 For Each C As Customer In V.Customers
-                    Dim text As String
                     If C.Tag <> "" Then
-                        text = "<div class='log_cmpt_grp'>"
-                        text &= "<span class='log_cmpt_comp'>" & C.Tag & "</span><span class='log_cmpt_name'>" & C.Name & "</span>"
-                        count += 1
-                    Else
-                        text = "<div class='log_cmpt_grp no_group'>"
-                        text &= "<span class='log_cmpt_name'>" & C.Name & "</span>"
+                        groupCount += 1
                     End If
-                    If C.MasterUserID = V.User.ID Then
-                        text &= "<a href='#' class='log_cmpt_edit' onclick='editCustomer(" & C.ID & ",""" & C.Tag.Replace("""", "\""") & """, this);'><svg class='icon-pencil-square-o'><use xlink:href='/Content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>"
-                    End If
-                    text &= "</div>" 'end log_cmpt_grp
-                    If count = 0 Then
-                        optCompnay.CssClass &= " no_groups"
-                        cboGroup.CssClass &= " d-none"
-                        recSearchWrp.Attributes("class") = "recSearchWrp p0 small-text w100"
-                    End If
-                    optCompnay.Items.Add(New ListItem With {.Text = text, .Value = C.ID, .Selected = C.PreferedCustomer})
+
+                    companyHTML.Append(siteUsers.LoginCompanyItem(C, V.User.ID))
                 Next
+                If groupCount = 0 Then
+                    cboGroup.CssClass &= " d-none"
+                    recSearchWrp.Attributes("class") = "recSearchWrp p0 small-text w100"
+
+                    divCompany.InnerHtml = "<ol class='loginCompanyList no_groups'>" & companyHTML.ToString & "</ol>"
+                Else
+                    divCompany.InnerHtml = "<ol class='loginCompanyList'>" & companyHTML.ToString & "</ol>"
+                End If
+
 
                 If V.Customers.Count > 7 Then
                     cboGroup.Items.Add(New ListItem("Filter Groups", ""))
@@ -351,8 +346,8 @@ Public Class Login
                 Exit Sub
             End If
 
-            If optCompnay.SelectedValue <> "" Then
-                SessionBasket.CurrentVisitor.ActiveCustomer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = optCompnay.SelectedValue)
+            If hCompany.Value <> "" Then
+                SessionBasket.CurrentVisitor.ActiveCustomer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = hCompany.Value)
                 SessionBasket.CurrentVisitor.IsDirty = True
                 SessionBasket.Visitor = SessionBasket.Visitor
                 CheckCompany()

@@ -322,6 +322,29 @@ Public Class siteUsers
         SessionBasket.Visitor = SessionBasket.Visitor
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(LoginCompanyItem(C, SessionBasket.CurrentVisitor.User.ID))
         Return res
+    End Function
+
+    Public Shared Function LoginCompanyItem(C As Customer, UserID As Integer) As String
+        Dim text As String
+        If C.Tag <> "" Then
+            text = "<div class='log_cmpt_grp'> 
+                <span class='log_cmpt_comp'>" & C.Tag & "</span><span class='log_cmpt_name'>" & C.Name & "</span>"
+        Else
+            text = "<div class='log_cmpt_grp no_group'>
+                <span class='log_cmpt_name'>" & C.Name & "</span>"
+        End If
+        If C.MasterUserID = UserID Then
+            text &= "<a href='#' class='log_cmpt_edit' onclick='editCustomer(" & C.ID & ",""" & C.Tag.Replace("""", "\""") & """, this);'><svg class='icon-pencil-square-o'><use xlink:href='/Content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>"
+        End If
+        text &= "</div>" 'end log_cmpt_grp
+
+        Return "<li>
+                <input id='optCompnay" & C.ID & "' name='optCompany' type='radio' value='" & C.ID & "'>
+                <label for='optCompnay" & C.ID & "'>
+                " & text & "
+                </label>
+                </li>"
     End Function
 End Class

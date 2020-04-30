@@ -69,7 +69,11 @@ Public Class siteRecipients
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Country:</label><div class='col-sm-9'><select id='cboCountry' name='cboCountry' class='form-control select2-country cboCountry' onchange='getStates()'>")
         html.Append("<option value=''>Choose country</Option>")
         Dim DS As DataSet = SessionBasket.Countries
+        Dim selectedCountry As DataRow = Nothing
         For Each cR As DataRow In DS.Tables(0).Rows
+            If cR("countryCode").ToString = R("country").ToString Then
+                selectedCountry = cR
+            End If
             html.Append("<option value='" & cR("countryCode") & "'" & If(cR("countryCode").ToString = R("country").ToString, " selected", "") & ">" & cR("CountryName") & "</Option>")
         Next
         html.Append("</select></div></div>")
@@ -77,8 +81,10 @@ Public Class siteRecipients
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Address 2:</label><div class='col-sm-9'><input type='text' id='txtAddress2' name='txtAddress2' class='form-control' value='" & R("address2").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>City:</label><div class='col-sm-9'><input type='text' id='txtCity' name='txtCity' class='form-control' value='" & R("city").ToString & "'/></div></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>State:</label><div class='col-sm-9'><select id='cboState' name='cboState' class='form-control'>")
-        If R("state").ToString <> "" Then
-            html.Append("<option value='" & R("state") & "' selected>" & R("state") & "</Option>")
+        If selectedCountry IsNot Nothing Then
+            For Each cR As DataRow In selectedCountry.GetChildRows("States")
+                html.Append("<option value='" & cR("abbr").ToString.Replace("XX", "") & "'" & If(cR("abbr") = R("state").ToString, " selected", "") & ">" & If(cR("state").ToString = "", cR("abbr").ToString, cR("state").ToString.Replace("XX", "None")) & "</Option>")
+            Next
         Else
             html.Append("<option value='' selected>None</Option>")
         End If

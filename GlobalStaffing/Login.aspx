@@ -8,6 +8,8 @@
         <div runat="server" id="divError" class="divError">
         </div>
 
+        <input type="hidden" id="hCompany" runat="server" />
+
         <asp:MultiView ID="mvLogin" runat="server">
             <asp:View ID="viewLogin" runat="server">
                 <div class="login_box_wrp">
@@ -91,8 +93,9 @@
                         </div>
                     </div>
                     <div class="p30 pt15 pb10 db w100 loginCompanyLst">
-                        <asp:RadioButtonList runat="server" ID="optCompnay" RepeatLayout="OrderedList" CssClass="loginCompanyList">
-                        </asp:RadioButtonList> 
+                        <div id="divCompany" runat="server">
+
+                        </div>
                     </div>
                     <asp:Button ID="lnkCompany" runat="server" Text="Proceed" CssClass="btn btn-primary btn-sm btn-wide ch_comp_proc" />
                     <a href='/?logoff=1' class='logoff btn btn-default AlignCenter btn-sm btn-widi mb-4' style='font-size:12px; line-height:24px;'>Logoff</a>

@@ -41,6 +41,15 @@ Partial Public Class Login
     Protected WithEvents divError As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
+    '''hCompany control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hCompany As Global.System.Web.UI.HtmlControls.HtmlInputHidden
+    
+    '''<summary>
     '''mvLogin control.
     '''</summary>
     '''<remarks>
@@ -239,13 +248,13 @@ Partial Public Class Login
     Protected WithEvents recSearchWrp As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
-    '''optCompnay control.
+    '''divCompany control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents optCompnay As Global.System.Web.UI.WebControls.RadioButtonList
+    Protected WithEvents divCompany As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
     '''lnkCompany control.
