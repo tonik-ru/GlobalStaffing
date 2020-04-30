@@ -230,6 +230,15 @@ Partial Public Class Login
     Protected WithEvents cboGroup As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
+    '''recSearchWrp control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents recSearchWrp As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''optCompnay control.
     '''</summary>
     '''<remarks>

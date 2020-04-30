@@ -252,6 +252,7 @@ input.match_context_dd, input.form-control.match_context_dd { padding: 10px 25px
 .row.tight > .col { padding-left: 5px; padding-right: 5px; }
 
 .form-control.error, input.error, select.error, textarea.error { border: 1px solid #de6b6b !important; background: #fffafa !important; }
+.form-control.small-text { font-size:13px;}
 
 option.dataUnusable { color: #a7a7a7; font-style: italic; }
 
@@ -1043,7 +1044,9 @@ td.txID input { padding: 4px; width: 80px; max-width: 100px; text-align: center;
 .recSearchWrp { padding: 0 20px 20px 20px; position: relative; }
 .recSearchWrp.partofTblStyl { background: #fbfbfb; padding: 20px 20px; border-bottom: 1px solid #e6e6e6; border-top: 1px solid #e6e6e6; }
 .recSearchWrp > span { position: absolute; top: 12px; left: 32px; width: 16px; height: 16px; display: block; }
-.recSearchWrp.partofTblStyl > span {top:31px;}
+.recSearchWrp.p0 > span { left:12px;}
+.recSearchWrp.small-text > span { top:10px; }
+.recSearchWrp.partofTblStyl > span { top: 31px; }
 .recSearchWrp > span svg { width: 16px; height: 16px; fill: #b9b9b9; position: relative; margin-top: -10px; }
 .recSearchWrp > input { padding-left: 35px; }
 
@@ -1103,7 +1106,7 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .login2FA_right { float: left; clear: none; width: 50%; padding: 20px 30px 30px 30px; }
 .loginBoxWrp { width: 100%; text-align:center;}
 .loginBoxWrp.nb { background:none !important;}
-.loginBoxWrp h5 { font-size: 16px; }
+.loginBoxWrp h5 { font-size: 16px; font-weight:600;}
 .login2FAQRImg { text-align: center; padding-bottom: 10px; }
 .login2FA_left .h4 { display: block; font-size: 17px; font-weight: 600; line-height: 18px; margin: 0; padding: 0; }
 .login2FA_left .h4:before { content: "Step 1"; color: black; font-size: 13px; font-weight: 600; text-align: center; display: block; width: 100%; padding: 4px 0; }
@@ -1139,11 +1142,26 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .g-recaptcha {width:auto; display:table; margin:5px auto 15px auto; }
 
 /* company select */
-.loginCompanySelect { max-height: 45vh; overflow: auto; overflow-x: visible;margin-bottom:20px; }
-.loginCompanyList { margin: 0; padding: 0; list-style: none; }
-.loginCompanyList li { margin: 0; padding: 0; }
-.loginCompanyList li label { display: block; text-align: center; padding: 8px; background: white; border:2px solid #eaeaea; border-radius: 5px; cursor: pointer; margin: 0 0 5px 0; }
-.loginCompanyList li label:hover { border-color: #91b99a; font-weight:600; }
+.loginCompanySelect { max-height: 45vh; overflow: auto; overflow-x: visible; }
+.loginCompanyList { margin: 0; padding: 0; list-style: none; display:table; width:100%;}
+.loginCompanyLst { overflow-y: auto; max-height: 400px;  display:block; width:100%;}
+.login_selcomp_hdr { box-shadow: 0 8px 12px -4px rgba(5, 21, 62, 0.07); border-bottom: 1px solid #d2d5d8; }
+.loginCompanyList li { margin: 0; padding: 0 5px 10px 5px; float: left; clear: none; width: 50%; }
+.loginCompanyList li:nth-of-type(odd) {padding-left:0;}
+.loginCompanyList li:nth-of-type(even) { padding-right: 0; }
+.loginCompanyList li label { display: block; width:100%; text-align: center; padding: 10px 12px; background: white; border: 2px solid #eaeaea; border-radius: 5px; cursor: pointer; margin: 0; }
+.log_cmpt_grp { display: block; white-space: nowrap; overflow: hidden; width: 100%; height: 37px; position: relative; text-align: left; }
+.log_cmpt_grp.no_group { padding-top: 8px; }
+.log_cmpt_comp { display: block; font-size: 12px; line-height: 14px; margin-bottom: 2px; color: #8a97a5; }
+.log_cmpt_name { display: block; font-size: 15px; line-height: 21px;}
+a.log_cmpt_edit { display:block; position:absolute; top:7px; right:-2px; z-index:10; }
+.loginCompanyList.no_groups .log_cmpt_grp { height: 22px; }
+.loginCompanyList.no_groups .log_cmpt_grp.no_group { padding-top:0;}
+.loginCompanyList.no_groups a.log_cmpt_edit { top:0;}
+a.log_cmpt_edit svg { width: 20px; height: 20px; fill: #878f9e; }
+a.log_cmpt_edit:hover svg { fill:black;}
+.log_cmpt_grp > div { width: 33%; }
+.loginCompanyList li label:hover { border-color: #91b99a; }
 .loginCompanyList li input { display: none; }
 .loginCompanyList li input[type="radio"]:checked + label {  border-color: #91b99a; font-weight: 600; }
 .ch_comp_proc { display:none;}

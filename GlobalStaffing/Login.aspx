@@ -74,21 +74,28 @@
             </asp:View>
 
             <asp:View ID="viewCompany" runat="server">
-                <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
-                    <h5 class="mb-4">Choose a Company</h5>
-                    <div class="loginCompanySelect">
-                        <asp:PlaceHolder ID="phCompany" runat="server">
-                            <asp:DropDownList ID="cboGroup" runat="server" ClientIDMode="Static"></asp:DropDownList>
-                            <div class="recSearchWrp mt-4">
-                                <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="" onpaste="" placeholder="Search...">
-                            </div>
-                        </asp:PlaceHolder>
+                <div Class="grid_regular borderRadius shadow-normal loginBoxWrp p0">
+                    <div class="p30 pb15 pt20 bg-lightgrey login_selcomp_hdr">
+                        <h5 class="mb-3">Choose a Company</h5>
+                        <div class="loginCompanySelect">
+                            <asp:PlaceHolder ID="phCompany" runat="server">
+                                <div class="d-flex">
+                                    <asp:DropDownList ID="cboGroup" runat="server"  CssClass="form-control small-text mr-3 w35" onchange="filterGroup(this)" ClientIDMode="Static"></asp:DropDownList>
+
+                                    <div id="recSearchWrp" runat="server" class="recSearchWrp p0 w65 small-text">
+                                        <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                                        <input type="text" id="recSearch" class="recSearch form-control small-text" onkeyup="searchUsers()" onpaste="searchUsers()" placeholder="Search...">
+                                    </div>
+                                </div>
+                            </asp:PlaceHolder>
+                        </div>
+                    </div>
+                    <div class="p30 pt15 pb10 db w100 loginCompanyLst">
                         <asp:RadioButtonList runat="server" ID="optCompnay" RepeatLayout="OrderedList" CssClass="loginCompanyList">
                         </asp:RadioButtonList> 
                     </div>
                     <asp:Button ID="lnkCompany" runat="server" Text="Proceed" CssClass="btn btn-primary btn-sm btn-wide ch_comp_proc" />
-                    <a href='/?logoff=1' class='logoff btn btn-default AlignCenter btn-sm btn-widi' style='font-size:12px; line-height:24px;'>Logoff</a>
+                    <a href='/?logoff=1' class='logoff btn btn-default AlignCenter btn-sm btn-widi mb-4' style='font-size:12px; line-height:24px;'>Logoff</a>
                 </div>
             </asp:View>
 
@@ -152,6 +159,73 @@
     //document.forms[0].submit();
   }
 
+var recSearchTmr;
+function searchUsers() {
+    clearTimeout(recSearchTmr);
+    recSearchTmr = setTimeout(function () {
+        var icon = $(".recSearchWrp:visible").find("span");
+        icon.html("<div class='inlineLoader-small'></div>");
+        var input, filter, table, tr, td, i, txtValue;
+        input = $(".recSearch:visible");
+        filter = input[0].value.toUpperCase();
+        table = x0(".loginCompanyList");
+        tr = table.querySelectorAll("li");
+        let cboGroup = document.getElementById("cboGroup").value.toString().toLowerCase() || "";
+
+        // Loop through all table rows, and hide those who don't match the search query
+        for (i = 0; i < tr.length; i++) {
+            td = tr[i].querySelectorAll(".log_cmpt_grp span");
+            var found = false;
+            var isFiltered = false;
+            var groupName = tr[i].querySelector(".log_cmpt_comp");
+            tdsearch: for (a = 0; a < td.length; a++) {
+                if (td[a]) {
+                    txtValue = td[a].textContent || td[a].innerText;
+                    if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                        found = true;
+                        if (cboGroup != "" && cboGroup != 0 && cboGroup != "0") {
+                            if ((groupName == null) || groupName && groupName.innerText.toString().toLowerCase() != cboGroup) {
+                                found = false;
+                            }
+                        }
+                        break tdsearch;
+                    } else {
+                        //tr[i].style.display = "none";
+                        found = false;
+                    }
+                }
+            }
+            if (found) {
+                tr[i].style.display = "";
+            } else {
+                tr[i].style.display = "none";
+            }
+        }
+        setTimeout(function () {
+            icon.html(icon[0].getAttribute("data-icon"));
+        }, 100);
+    }, 250);
+}
+
+    function filterGroup(x) {
+        let group = x.value.toString().toLowerCase();
+        let li = document.querySelectorAll(".loginCompanyList li");
+        let recSearch = document.getElementById("recSearch");
+        recSearch.value = "";
+        if (group != 0 && group != "") {
+            li.forEach(function (ele) {
+                ele.style.display = "none";
+                if (ele.querySelector(".log_cmpt_comp") && ele.querySelector(".log_cmpt_comp").innerText.toString().toLowerCase() == group) {
+                    ele.style.display = "";
+                }
+            });
+        } else {
+            li.forEach(function (ele) {
+                ele.style.display = "";
+            });
+        }
+    }
+
     var companySelect = document.querySelector(".loginCompanyList");
     if (companySelect) {
         companySelect.addEventListener("click",function(e) {
@@ -182,21 +256,25 @@
         }
     }
 
-    function editCustomer(id,tag) {
-        overlayBox.setup({
-                content: "<div class='editModuleBody widget ns'>Group Name<input type='text' id='txtTag' name='txtTag' value=\"" + tag + "\"/></div><div class='editModuleFooter widget h'> <a href='javascript:void(0)' onclick='saveCustomer(\"" + id + "\");' class='btn btn-primary'>Save</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>",
-                width: 550,
-                customclass: "transferFunds card text-center",
-                mobileSleek: true,
-                padding: "0px",
-                modal: true,
-                onOpen: function () {
-                    //qTipLoad();
-                },
-                onClose: function () {
+    function editCustomer(id, tag, element) {
+        element.classList.add("edcs_tmpc");
+        popIt("form", "single", 400, "Group name", {
+            text: "Enter a group name for a selected company",
+            input: [{ id: "txtTag", value: tag, class: "form-control fancy AlignCenter", style: "width:100%;" }],
+            footlink: [{ name: "OK", onclick: "saveCustomer(\"" + id + "\")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+            onopen: "markCompany()",
+            onclose: "editCusClose()"
+        });
+    }
 
-                }
-            });
+    function markCompany(x) {
+        let edtb = document.querySelector(".edcs_tmpc");
+        edtb.closest("li").classList.add("cur_edt");
+        edtb.classList.remove("edcs_tmpc");
+    }
+
+    function editCusClose() {
+        document.querySelector(".cur_edt").classList.remove("cur_edt");
     }
 
     function saveCustomer(id, tag) {
@@ -204,7 +282,10 @@
 
         postAjax('/api/Site/usersChangeGroup', { id: id, group: document.getElementById("txtTag").value}, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
-            alert("done")
+            //overlayBoxClose();
+            //highlightArea(true, document.querySelector(".cur_edt"));
+            window.location.reload();
+            //editCusClose();
         }, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
             ajaxErrorMulti(data, true);

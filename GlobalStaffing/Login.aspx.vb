@@ -299,21 +299,33 @@ Public Class Login
                     Response.Redirect(SessionBasket.WaitingURL, True)
                 End If
             Else
+                Dim count As Integer = 0
                 For Each C As Customer In V.Customers
                     Dim text As String
                     If C.Tag <> "" Then
-                        text = "<span>" & C.Name & "</span><span style='float:left'>" & C.Tag & "</span>"
+                        text = "<div class='log_cmpt_grp'>"
+                        text &= "<span class='log_cmpt_comp'>" & C.Tag & "</span><span class='log_cmpt_name'>" & C.Name & "</span>"
+                        count += 1
                     Else
-                        text = "<span>" & C.Name & "</span>"
+                        text = "<div class='log_cmpt_grp no_group'>"
+                        text &= "<span class='log_cmpt_name'>" & C.Name & "</span>"
                     End If
                     If C.MasterUserID = V.User.ID Then
-                        text &= "<span style='float:right'><a href='#' onclick='editCustomer(" & C.ID & ",""" & C.Tag.Replace("""", "\""") & """);'>Edit</a></span>"
+                        text &= "<a href='#' class='log_cmpt_edit' onclick='editCustomer(" & C.ID & ",""" & C.Tag.Replace("""", "\""") & """, this);'><svg class='icon-pencil-square-o'><use xlink:href='/Content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>"
+                    End If
+                    text &= "</div>" 'end log_cmpt_grp
+                    If count = 0 Then
+                        optCompnay.CssClass &= " no_groups"
+                        cboGroup.CssClass &= " d-none"
+                        recSearchWrp.Attributes("class") = "recSearchWrp p0 small-text w100"
                     End If
                     optCompnay.Items.Add(New ListItem With {.Text = text, .Value = C.ID, .Selected = C.PreferedCustomer})
                 Next
 
                 If V.Customers.Count > 7 Then
-                    cboGroup.Items.Add(New ListItem("Group", ""))
+                    cboGroup.Items.Add(New ListItem("Filter Groups", ""))
+                    cboGroup.Items(0).Attributes.Add("disabled selected", "")
+                    cboGroup.Items.Add(New ListItem("All", "0"))
                     Dim groups As String() = V.Customers.Where(Function(x) x.Tag <> "").Select(Function(x) x.Tag.ToUpper).Distinct.ToArray
                     For Each G As String In groups
                         cboGroup.Items.Add(New ListItem(G, G))
