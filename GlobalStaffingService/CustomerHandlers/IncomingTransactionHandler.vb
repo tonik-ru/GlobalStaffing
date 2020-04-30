@@ -16,6 +16,7 @@ Public Class IncomingTransactionHandler
             End If
 
             Dim trans = Await Crypto.GetNewTransactionsAsync(IncomingAddress, Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower).ToList, StartDate.ToUniversalTime, LastBlock + 1).ConfigureAwait(False)
+            Dim lastBlockRead = Await Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False)
             If trans IsNot Nothing AndAlso trans.Count > 0 Then
                 Dim pList As New List(Of SqlParameter)
                 Dim ethReplAddr As String = Nothing
@@ -95,12 +96,17 @@ Public Class IncomingTransactionHandler
                         End If
                     End If
                 Next
-                LastBlock = CULng(trans.Max(Function(x) x.BlockNumber))
+                lastBlock = CULng(trans.Max(Function(x) x.BlockNumber))
                 pList.Clear()
                 pList.Add(New SqlParameter("@id", CustomerID))
-                pList.Add(New SqlParameter("@lastBlock", CLng(LastBlock)))
+                pList.Add(New SqlParameter("@lastBlock", CLng(lastBlock)))
                 Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)
                 If trans.Count > 0 Then GlobalStaffing.SessionBasket.ResetAvailableFunds(IncomingAddress, "USDC")
+            Else
+                Dim pList As New List(Of SqlParameter)
+                pList.Add(New SqlParameter("@id", CustomerID))
+                pList.Add(New SqlParameter("@lastBlock", CLng(lastBlockRead - 1)))
+                Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)
             End If
 
         Catch ex As Exception

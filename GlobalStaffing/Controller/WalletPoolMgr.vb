@@ -144,6 +144,7 @@ Public Class WalletPoolMgr
 
             Dim result As ICollection = cache.Query(querySpec)
             If result.Count = 0 Then
+                cache.Remove("lockWallets-" & CoinCode)
                 retryPull = True
                 retryPulldelay = 15
             Else

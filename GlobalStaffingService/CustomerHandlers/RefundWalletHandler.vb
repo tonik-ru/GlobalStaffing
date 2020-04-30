@@ -41,8 +41,8 @@ Public Class RefundWalletHandler
             DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", CustomerID), New SqlParameter("@type", 8), New SqlParameter("@status", 0)}).ConfigureAwait(False)
 
             txList = DT.Select().Select(Function(x) New Transaction(CN, x)).ToList
-
             Dim trans = Await Crypto.GetNewTransactionsAsync(RefundWallet, Coins.Where(Function(x) x.CoinCode.ToLower <> "btc").ToList, StartDate.ToUniversalTime, RefundWalletLastBlock + 1).ConfigureAwait(False)
+            Dim lastBlockRead = Await Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False)
             If trans IsNot Nothing AndAlso trans.Count > 0 Then
                 Dim ethReplAddr = Eth.GetWalletAddress(PendingTransactionHandler.RefundReplenishment.PrivateKey).ToLower
                 Dim pList As New List(Of SqlParameter)
@@ -105,13 +105,18 @@ Public Class RefundWalletHandler
                     End If
                 Next
 
-                LastBlock = CULng(trans.Max(Function(x) x.BlockNumber))
+                lastBlock = CULng(trans.Max(Function(x) x.BlockNumber))
                 pList.Clear()
                 pList.Add(New SqlParameter("@id", CustomerID))
-                pList.Add(New SqlParameter("@refundWalletlastBlock", CLng(LastBlock)))
+                pList.Add(New SqlParameter("@refundWalletlastBlock", CLng(lastBlock)))
                 Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)
 
                 GlobalStaffing.SessionBasket.ResetAvailableFunds(IncomingAddress, "USDC")
+            Else
+                Dim pList As New List(Of SqlParameter)
+                pList.Add(New SqlParameter("@id", CustomerID))
+                pList.Add(New SqlParameter("@refundWalletlastBlock", CLng(lastBlockRead - 1)))
+                Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)
             End If
 
         Catch ex As Exception

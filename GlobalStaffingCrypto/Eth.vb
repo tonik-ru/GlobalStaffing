@@ -192,7 +192,7 @@ Public Class Eth
 
         'Dim account = New Account(privateKey)
         Dim startBlk As New BigInteger(startBlock)
-        If startBlk = 0 Then
+        If startBlk < 2 Then
             startBlk = Await FindStartBlock(startDate).ConfigureAwait(False)
         End If
 
@@ -219,20 +219,24 @@ Public Class Eth
         Dim lo As BigInteger = StartBlock
         Dim hi As BigInteger = latest.Value - 1
         If blockDates.Count > 0 Then
-
-            For Each item In blockDates
-                If item.Value < startDate Then
-                    If lo < item.Key Then
-                        lo = item.Key + 1
+            Await blockDatesLock.WaitAsync().ConfigureAwait(False)
+            Try
+                For Each item In blockDates
+                    If item.Value < startDate Then
+                        If lo < item.Key Then
+                            lo = item.Key + 1
+                        End If
+                    ElseIf item.Value > startDate Then
+                        If hi > item.Key Then
+                            hi = item.Key - 1
+                        End If
+                    Else
+                        Return item.Key
                     End If
-                ElseIf item.Value > startDate Then
-                    If hi > item.Key Then
-                        hi = item.Key - 1
-                    End If
-                Else
-                    Return item.Key
-                End If
-            Next
+                Next
+            Finally
+                blockDatesLock.Release()
+            End Try
         End If
         While lo < hi
             Dim pos As BigInteger = lo + ((hi - lo) >> 1)
@@ -345,7 +349,7 @@ Public Class Eth
         Return dt
     End Function
 
-    Friend Shared Async Function GetLastBlockAsync() As Task(Of Decimal)
+    Friend Shared Async Function GetLastBlockAsync() As Task(Of ULong)
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
@@ -367,10 +371,10 @@ Public Class Eth
     End Function
 
     Private Shared GetLastBlockDt As DateTime
-    Private Shared GetLastBlockValue As BigInteger
-    Private Shared Async Function GetLastBlock(web3 As Web3) As Task(Of BigInteger)
+    Private Shared GetLastBlockValue As ULong
+    Public Shared Async Function GetLastBlock() As Task(Of ULong)
         If GetLastBlockDt.AddMinutes(2) < Now Then
-            GetLastBlockValue = (Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)).Value
+            GetLastBlockValue = Await GetLastBlockAsync.ConfigureAwait(False) ' (Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)).Value
             GetLastBlockDt = Now
         End If
         Return GetLastBlockValue
@@ -392,7 +396,7 @@ Public Class Eth
         If blockCount > 0 Then
             toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(startblock + blockCount - 1)
         Else
-            toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(Await GetLastBlock(web3).ConfigureAwait(False))
+            toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(Await GetLastBlock().ConfigureAwait(False))
             blockCount = toBlock.BlockNumber.Value - fromBlock.BlockNumber.Value + 1
         End If
         Dim restart = False
@@ -473,7 +477,7 @@ Public Class Eth
         If blockCount > 0 Then
             toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(startblock + blockCount - 1)
         Else
-            toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(Await GetLastBlock(web3).ConfigureAwait(False))
+            toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(Await GetLastBlock().ConfigureAwait(False))
             blockCount = toBlock.BlockNumber.Value - fromBlock.BlockNumber.Value + 1
         End If
         Dim restart = False
@@ -519,17 +523,27 @@ Public Class Eth
                 blockCount = latestBlock - startblock + 1
                 toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(latestBlock)
             End If
-            blockCount /= 2
-            While blockCount > 0 AndAlso startblock < latestBlock
-                If (startblock + blockCount) > latestBlock Then
-                    blockCount = latestBlock - startblock + 1
-                End If
-                Dim changes = Await GetIncomingTransactionsAsync(incomingAddress, startblock, coin, web3, blockCount).ConfigureAwait(False)
+            startblock = fromBlock.BlockNumber.Value
+            While startblock < toBlock.BlockNumber.Value
+                Dim changes = Await GetIncomingTransactionsAsync(incomingAddress, startblock, coin, web3, 2000).ConfigureAwait(False)
                 If changes IsNot Nothing Then
                     res.AddRange(changes)
-                    startblock += blockCount
                 End If
+                startblock += 2000
             End While
+
+            'blockCount /= 2
+            'While blockCount > 0 AndAlso startblock < latestBlock
+            '    If (startblock + blockCount) > latestBlock Then
+            '        blockCount = latestBlock - startblock + 1
+            '    End If
+            '    Dim changes = Await GetIncomingTransactionsAsync(incomingAddress, startblock, coin, web3, blockCount).ConfigureAwait(False)
+            '    If changes IsNot Nothing Then
+            '        res.AddRange(changes)
+            '        startblock += blockCount
+            '    End If
+
+            'End While
             Return res
         End If
         Return Nothing
@@ -605,7 +619,7 @@ Public Class Eth
         If blockCount > 0 Then
             toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(startBlock + blockCount - 1)
         Else
-            toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(Await GetLastBlock(web3).ConfigureAwait(False))
+            toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(Await GetLastBlock().ConfigureAwait(False))
             blockCount = toBlock.BlockNumber.Value - fromBlock.BlockNumber.Value + 1
         End If
         If blockCount > 2000 Then
