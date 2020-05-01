@@ -1,4 +1,4 @@
-﻿html, body { overflow: visible; min-height:100vh;}
+﻿html, body { overflow: visible; overflow-y:auto; min-height:100vh;}
 body { background: #fbfbfb; font-family: 'Open Sans', sans-serif; overflow-x: hidden; font-size: 14px; color: #13171E; }
 body form {height:100%; overflow:visible !important;}
 body.hideScrollBar { overflow:hidden;}
@@ -1152,7 +1152,7 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .log_cmpt_grp { display: block; white-space: nowrap; overflow: hidden; width: 100%; height: 31px; position: relative; text-align: left; }
 .log_cmpt_grp.no_group { padding-top: 4px; }
 .log_cmpt_comp { display: block; font-size: 12px; line-height: 12px; margin-bottom: 0; color: #8a97a5; }
-.log_cmpt_name { display: block; font-size: 15px; line-height: 21px;}
+.log_cmpt_name { display: block; font-size: 15px; line-height: 19px;}
 a.log_cmpt_edit { display:block; position:absolute; top:3px; right:-2px; z-index:10; }
 .loginCompanyList.no_groups .log_cmpt_grp { height: 22px; }
 .loginCompanyList.no_groups .log_cmpt_grp.no_group { padding-top:0;}
@@ -1787,6 +1787,30 @@ body .growl-notification__image { min-width: 28px;}
     .mmt--4 { margin-top: -1.5rem !important; }
     .mmt--5 { margin-top: -3rem !important; }
 
+    .mp0 { padding: 0 !important; }
+
+    .mp5 { padding: 5px !important; }
+    .mp10 { padding: 10px !important; }
+    .mp15 { padding: 15px !important; }
+    .mp20 { padding: 20px !important; }
+    .mp30 { padding: 30px !important; }
+
+    .mpt5 { padding-top: 5px !important; }
+    .mpt10 { padding-top: 10px !important; }
+    .mpt15 { padding-top: 15px !important; }
+    .mpt20 { padding-top: 20px !important; }
+    .mpt30 { padding-top: 30px !important; }
+    .mpt40 { padding-top: 40px !important; }
+    .mpt50 { padding-top: 50px !important; }
+
+    .mpb5 { padding-bottom: 5px !important; }
+    .mpb10 { padding-bottom: 10px !important; }
+    .mpb15 { padding-bottom: 15px !important; }
+    .mpb20 { padding-bottom: 20px !important; }
+    .mpb30 { padding-bottom: 30px !important; }
+    .mpb40 { padding-bottom: 40px !important; }
+    .mpb50 { padding-bottom: 50px !important; }
+
     .mh1 { font-size: 2.5rem; }
     .mh2 { font-size: 2rem; }
     .mh3 { font-size: 1.75rem; }
@@ -1799,6 +1823,7 @@ body .growl-notification__image { min-width: 28px;}
     .mpf { position:fixed;}
 
     .form-control { height: 42px; padding: 0.5rem 0.75rem ;}
+    .form-control.small-text { height: 36px;}
 
     .gsContextMenu:after { background: url("/Content/icons/menu-dots.svg") center center no-repeat; background-size: 20px 20px; }
 
@@ -2032,8 +2057,8 @@ body .growl-notification__image { min-width: 28px;}
 
     /* content*/
     .pageWrap { padding-top: 55px; max-width:100%; overflow-x:hidden; }
-
-    .altStylePage_wrp { width: 100%; padding-left:15px; padding-right:15px; }
+    body.altStyle .pageWrap { padding-top:0;}
+    .altStylePage_wrp { width: 100%; padding:20px 15px 20px 15px;}
     .altStylePage_wrp.login {  }
 
 
@@ -2048,8 +2073,8 @@ body .growl-notification__image { min-width: 28px;}
     .login2FA_left { width: 100%; clear: both; border-right: none; border-bottom: 1px solid #e4e4e4; }
     .login2FA_right { width: 100%; clear: both; }
     .login_pass_note { font-size: 11px; }
-    .login_fields input.form-control { font-size: 14px; }
-
+    .login_fields input.form-control { font-size: 16px; height:52px; line-height:28px; }
+    .loginCompanyLst { max-height:45vh;}
 
     table tr.gridRow { cursor: pointer; }
     table tr.gridRow.gridRowToggled td { border-bottom: 1px solid transparent; }
@@ -2162,6 +2187,30 @@ body .growl-notification__image { min-width: 28px;}
     .tmt--3 { margin-top: -1rem !important; }
     .tmt--4 { margin-top: -1.5rem !important; }
     .tmt--5 { margin-top: -3rem !important; }
+
+    .tp0 { padding: 0 !important; }
+
+    .tp5 { padding: 5px !important; }
+    .tp10 { padding: 10px !important; }
+    .tp15 { padding: 15px !important; }
+    .tp20 { padding: 20px !important; }
+    .tp30 { padding: 30px !important; }
+
+    .tpt5 { padding-top: 5px !important; }
+    .tpt10 { padding-top: 10px !important; }
+    .tpt15 { padding-top: 15px !important; }
+    .tpt20 { padding-top: 20px !important; }
+    .tpt30 { padding-top: 30px !important; }
+    .tpt40 { padding-top: 40px !important; }
+    .tpt50 { padding-top: 50px !important; }
+
+    .tpb5 { padding-bottom: 5px !important; }
+    .tpb10 { padding-bottom: 10px !important; }
+    .tpb15 { padding-bottom: 15px !important; }
+    .tpb20 { padding-bottom: 20px !important; }
+    .tpb30 { padding-bottom: 30px !important; }
+    .tpb40 { padding-bottom: 40px !important; }
+    .tpb50 { padding-bottom: 50px !important; }
 
     .th1 { font-size: 2.5rem; }
     .th2 { font-size: 2rem; }

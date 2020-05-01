@@ -77,14 +77,14 @@
 
             <asp:View ID="viewCompany" runat="server">
                 <div Class="grid_regular borderRadius shadow-normal loginBoxWrp p0">
-                    <div id="login_selcomp_hdr" runat="server" class="p30 pb15 pt20 bg-lightgrey login_selcomp_hdr">
+                    <div id="login_selcomp_hdr" runat="server" class="p30 pb15 pt20 mp15 bg-lightgrey login_selcomp_hdr">
                         <h5 class="mb-0">Choose a Company</h5>
                         <div class="loginCompanySelect">
                             <asp:PlaceHolder ID="phCompany" runat="server">
                                 <div class="d-flex">
-                                    <asp:DropDownList ID="cboGroup" runat="server"  CssClass="form-control small-text mr-3 w35" onchange="filterGroup(this)" ClientIDMode="Static"></asp:DropDownList>
+                                    <asp:DropDownList ID="cboGroup" runat="server"  CssClass="form-control small-text mr-3 w35 mw45" onchange="filterGroup(this)" ClientIDMode="Static"></asp:DropDownList>
 
-                                    <div id="recSearchWrp" runat="server" class="recSearchWrp p0 w65 small-text">
+                                    <div id="recSearchWrp" runat="server" class="recSearchWrp p0 w65 mw55 small-text">
                                         <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
                                         <input type="text" id="recSearch" class="recSearch form-control small-text" onkeyup="searchUsers()" onpaste="searchUsers()" placeholder="Search...">
                                     </div>
@@ -92,7 +92,7 @@
                             </asp:PlaceHolder>
                         </div>
                     </div>
-                    <div class="p30 pt15 pb10 db w100 loginCompanyLst">
+                    <div class="p30 pt15 pb10 mp15 db w100 loginCompanyLst">
                         <div id="divCompany" runat="server">
 
                         </div>
