@@ -1,7 +1,8 @@
-﻿html, body { overflow: visible; overflow-y:auto; min-height:100vh;}
+﻿html, body { overflow: visible; overflow-y: auto; }
+html.altStyle, body.altStyle { height: 100vh; height: calc(var(--vh, 1vh) * 100);}
 body { background: #fbfbfb; font-family: 'Open Sans', sans-serif; overflow-x: hidden; font-size: 14px; color: #13171E; }
 body form {height:100%; overflow:visible !important;}
-body.hideScrollBar { overflow:hidden;}
+body.hideScrollBar, html.hideScrollBar { overflow: hidden !important; }
 
 /* general styles*/
 .borderRadius { border-radius: 5px; }
@@ -347,12 +348,13 @@ input.copied { background: #f5f5f5; }
 input.copied:focus { outline: none !important; }
 
 .container.page_main {margin-top:40px;}
-.pageWrap { height: 100%; width: 100%; min-height: 100vh; }
+.pageWrap { height: 100%; width: 100%; }
+/*body.hideScrollBar .pageWrap, body.modal-open .pageWrap { overflow: hidden !important; }*/
 body.notReady .container.errorboxCont { display: none; }
 
 /* altstyle */
-body.altStyle .pageWrap { display: table; min-height: 100vh; height: 100vh; }
-body.altStyle form { min-height:100vh; height:100vh;}
+body.altStyle .pageWrap { display: table;}
+body.altStyle form { }
 
 /* account verification page */
 body.accver { background: linear-gradient(153deg, rgb(255, 255, 255) 0%, rgb(245, 245, 245) 100%); }
@@ -860,7 +862,6 @@ body .alert-dismissible { padding-right:15px;}
 .selPayee_desc { font-size:13px; margin-top:2px;}
 
 .payee_to { margin-bottom:10px;}
-.payee_to * { white-space: nowrap; }
 .payee_to > div { vertical-align: middle; }
 .payee_to > div:nth-child(1) { font-size: 19px; font-weight: bold; }
 .payee_to > div:nth-child(2) { }
@@ -892,6 +893,7 @@ body .alert-dismissible { padding-right:15px;}
 .tra_invoice.active .tra_invoice_body { display: table; }
 .invoiceToolbar { position: absolute; top: 50%; right: 15px; z-index: 10; transform: translate(0,-50%); }
 .invoiceToolbar a { color: black; text-decoration: none; display:inline-block; font-size: 12px; background: #e8e8e8; padding: 1px 7px; margin: 0 3px; border-radius: 5px; }
+.invoiceToolbar a svg { width:14px; height:14px; position:relative; top:-1px;}
 .invoiceToolbar a:hover { background: #ccc; }
 
 
@@ -1153,7 +1155,8 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .log_cmpt_grp.no_group { padding-top: 4px; }
 .log_cmpt_comp { display: block; font-size: 12px; line-height: 12px; margin-bottom: 0; color: #8a97a5; }
 .log_cmpt_name { display: block; font-size: 15px; line-height: 19px;}
-a.log_cmpt_edit { display:block; position:absolute; top:3px; right:-2px; z-index:10; }
+a.log_cmpt_edit { display:block; position:absolute; top:3px; right:-2px; z-index:10; opacity:0; }
+label:hover a.log_cmpt_edit { opacity:1;}
 .loginCompanyList.no_groups .log_cmpt_grp { height: 22px; }
 .loginCompanyList.no_groups .log_cmpt_grp.no_group { padding-top:0;}
 .loginCompanyList.no_groups a.log_cmpt_edit { top:0;}
@@ -1705,7 +1708,8 @@ body .growl-notification__image { min-width: 28px;}
 /* ==========================================================================
    MOBILE ONLY
    ========================================================================== */
-@media (max-width: 767px) { /* OVERLAYBOX MOBILE SPECIAL */ .OverlayBoxWrapper { width: 100% !important; height: 100% !important; left: 0 !important; padding: 60px 20px 20px 20px; border-radius: 0; }
+@media (max-width: 767px) {
+    /* OVERLAYBOX MOBILE SPECIAL */ .OverlayBoxWrapper { width: 100% !important; height: 100% !important; left: 0 !important; padding: 60px 20px 20px 20px; border-radius: 0; }
     body:not(.mobileSleek) .OverlayBoxWrapper { top: 0 !important; }
     body.mobileSleek .OverlayBoxWrapper { padding:0; border-radius:5px;}
 
@@ -1748,9 +1752,9 @@ body .growl-notification__image { min-width: 28px;}
 
     .mmaxw100 { max-width:100% !important;}
 
-    .mtc { text-align: center; }
-    .mtl { text-align:left;}
-    .mtr { text-align:right;}
+    .mtc { text-align: center !important; }
+    .mtl { text-align:left !important;}
+    .mtr { text-align:right !important;}
 
     .mmb-0 { margin-bottom: 0 !important; }
     .mmb-1 { margin-bottom: 0.25rem !important; }
@@ -1895,11 +1899,11 @@ body .growl-notification__image { min-width: 28px;}
     .gsContextMenu, .gsContextMenu * { user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; }
     .gsContextMenu.active:before, .grid_regular .gsContextMenu.active:before, td.action .gsContextMenu.active:before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: 100; background: black; opacity: 0.3; display: block; }
     .gs_cmw { z-index: 200; }
-    .gs_cmw, .gsContextMenu[data-dropdown] .gs_cmw, body.mobileSleek .OverlayBox .gsContextMenu[data-dropdown] .gs_cmw { position: fixed !important; min-height: 35vh !important; max-height: 75vh !important; top: auto !important; left: 0 !important; right: auto !important; bottom: 0 !important; width: 100% !important; max-width: 85vh !important; max-height: auto !important; -webkit-overflow-scrolling: touch !important; border-radius: 0 !important; overflow: auto !important; overflow-x: visible !important; }
+    .gs_cmw, .gsContextMenu[data-dropdown] .gs_cmw, body.mobileSleek .OverlayBox .gsContextMenu[data-dropdown] .gs_cmw { position: fixed !important; min-height: 35vh !important; max-height: 75vh !important; top: auto !important; left: 0 !important; right: auto !important; bottom: 0 !important; width: 100% !important; max-width: 85vh !important; max-height: auto !important; -webkit-overflow-scrolling: touch !important; border-radius: 0 !important; overflow: auto !important; overflow-x: hidden !important; }
     .gs_cmw { max-width: 100% !important;  }
     html.landscape .gs_cmw { max-height: 66vh !important; }
     .gs_cmw:before { display: none; }
-    #gs_mob_close { width: 50px; height: 30px; position: fixed; top: -40px; right: 0; z-index:201; background: url("/Content/icons/close-white.svg") center center no-repeat; background-size: 20px 20px; }
+    #gs_mob_close { width: 50px; height: 30px; position: fixed; top: -40px; right: 10px; z-index:201; background: url("/Content/icons/close-white.svg") center center no-repeat; background-size: 20px 20px; }
     .gs_cm_item { padding: 15px; }
     .gs_cm_ni {padding:15px;}
     .gs_cm_title_cmnd { position:absolute; right:15px;}
@@ -2024,6 +2028,28 @@ body .growl-notification__image { min-width: 28px;}
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* ==========================================================================
    MOBILE AND TABLET ONLY
    ========================================================================== */
@@ -2041,8 +2067,10 @@ body .growl-notification__image { min-width: 28px;}
 
     body.altStyle { background: url(/content/images/altStyle-1.jpg) center center no-repeat; background-size: cover; }
     body.altStyle .main_hdr { display: none; }
-    body.altStyle .body-content { position: relative; display: table-cell; width: 100%; height: 100%; vertical-align: middle; padding: 5px 0; }
+    body.altStyle .body-content { position: relative; display: table-cell; width: 100%; height: 100%; vertical-align: middle; padding: 0;}
+    body.altStyle .grid_regular { margin-bottom: 0; }
 
+    .divError.floating > .alert { top: 57px; }
 
     /* hamburger */
     a.hamTgl { background: none; height: 55px; width: 70px; }
@@ -2062,7 +2090,7 @@ body .growl-notification__image { min-width: 28px;}
     .altStylePage_wrp.login {  }
 
 
-    body.altStyle footer { color: white; font-weight: 600; margin: 30px auto; padding: 0; }
+    body.altStyle footer { color: white; font-weight: 600; margin: 0; padding: 0; }
     body.altStyle footer > span { display: block; width: 100%; max-width: 400px; text-align: center !important; float: none; clear: both; margin: 5px auto; font-size: 11px; }
     body.altStyle .foot-termLinks a { color: white; }
 
@@ -2074,7 +2102,9 @@ body .growl-notification__image { min-width: 28px;}
     .login2FA_right { width: 100%; clear: both; }
     .login_pass_note { font-size: 11px; }
     .login_fields input.form-control { font-size: 16px; height:52px; line-height:28px; }
-    .loginCompanyLst { max-height:45vh;}
+    .loginCompanyLst { max-height:100%;}
+    a.log_cmpt_edit { opacity:1; }
+    a.log_cmpt_edit svg { fill: #bbc1cc; }
 
     table tr.gridRow { cursor: pointer; }
     table tr.gridRow.gridRowToggled td { border-bottom: 1px solid transparent; }
@@ -2095,6 +2125,14 @@ body .growl-notification__image { min-width: 28px;}
     body.contextOpen .divCards .gcBox .gsContextMenu { z-index:auto;}
     .gs_cm_ni.pb_c_lastp { margin-bottom:0; padding-bottom:0;}
     .gs_cm_ni.pb_c_paydtl table td{padding-left:0px; font-size:13px; padding-right:10px; }
+
+    /* invoice mode */
+    .tra_invoice_fields_left .tra_invoice_item { width:55%;}
+    .tra_invoice_fields_left .tra_invoice_qty { width:20%;}
+    .tra_invoice_fields_left { border-right: none; border-top-right-radius:5px; }
+    .tra_invoice_fields_left .tra_invoice_price { width: 25%; border-top-right-radius: 5px; }
+    .tra_invoice_fields_left .tra_invoice_price input { border-top-right-radius:5px;}
+    .tra_invoiceRemoveItem { left: 10px; right: auto; bottom: 5px; }
 }
 /* ==========================================================================
    END MOBILE AND TABLET ONLY
@@ -2115,17 +2153,17 @@ body .growl-notification__image { min-width: 28px;}
     .dAlignCenter, .btn.dAlignCenter { text-align: center; display: table; margin-left: auto; margin-right: auto; }
     .dAlignRight, .btn.dAlignRight { text-align: right; margin-left: auto; margin-right: 0; display: table; }
 
-    .ttc { text-align: center; }
-    .ttl { text-align: left; }
-    .ttr { text-align: right; }
+    .ttc { text-align: center !important; }
+    .ttl { text-align: left !important; }
+    .ttr { text-align: right !important; }
 
-    .tfl { float: left; }
-    .tfr { float: right; }
-    .tfn { float: none; }
-    .tcl { clear: left; }
-    .tcr { clear: right; }
-    .tcb { clear: both; }
-    .tcn { clear: none; }
+    .tfl { float: left !important; }
+    .tfr { float: right !important; }
+    .tfn { float: none !important; }
+    .tcl { clear: left !important; }
+    .tcr { clear: right !important; }
+    .tcb { clear: both !important; }
+    .tcn { clear: none !important; }
 
     .tdb { display: block; }
     .tdn { display: none; }

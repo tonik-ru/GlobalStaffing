@@ -87,10 +87,10 @@ Public Class Wallets
         html.Append(
                     "    <Table Class=""cell-valignMiddle"">" &
                     "        <thead>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Date</th>" &
+                    "            <th >Date</th>" &
                     "            <th Class=""d-none d-sm-table-cell"">Account</th>" &
-                    "            <th Class=""d-none d-lg-table-cell"">Recipient</th>" &
-                    "            <th Class=""d-none d-lg-table-cell text-right"">Amount</th>" &
+                    "            <th >Recipient</th>" &
+                    "            <th Class=""text-right"">Amount</th>" &
                     "        </thead>" &
                     "        <tbody>")
         Dim count As Integer = 0
@@ -129,8 +129,8 @@ Public Class Wallets
                 html.Append("<tr Class=""gridRow " & If(pending, "pending", "") & """ onclick=""gridToggleRow(this)"">" &
                     "                <td>" & CDate(R("createDate")).ToShortDateString & "</td>" &
                     "                <td Class=""d-none d-sm-table-cell"">" & W.DisplayName & "</td>" &
-                    "                <td Class=""d-none d-lg-table-cell"">" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
-                    "                <td Class=""d-none d-lg-table-cell nowrap text-right""><span>" & amount & "</span></td>" &
+                    "                <td >" & R("name").ToString & If(R("description").ToString <> "", "<br/><span class='muted smaller'>" & R("description").ToString & "</span>", "") & "</td>" &
+                    "                <td Class=""nowrap text-right""><span>" & amount & "</span></td>" &
                     "           </tr>")
 
                 If count > 13 Then

@@ -337,7 +337,7 @@ Public Class siteUsers
                 <span class='log_cmpt_name'>" & C.Name & "</span>"
         End If
         If C.MasterUserID = UserID Then
-            text &= "<a href='#' class='log_cmpt_edit' onclick='editCustomer(" & C.ID & ",""" & C.Tag.Replace("""", "\""") & """, this);'><svg class='icon-pencil-square-o'><use xlink:href='/Content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>"
+            text &= "<a href='#' class='log_cmpt_edit' data-tooltip='Edit group name' onclick='editCustomer(" & C.ID & ",""" & C.Tag.Replace("""", "\""") & """, this);'><svg class='icon-pencil-square-o'><use xlink:href='/Content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>"
         End If
         text &= "</div>" 'end log_cmpt_grp
 

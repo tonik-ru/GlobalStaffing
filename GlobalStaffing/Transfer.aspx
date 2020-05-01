@@ -85,7 +85,7 @@
                         <asp:HiddenField ID="hFeeReplenish" Value="" ClientIDMode="Static" runat="server" />
                         <asp:HiddenField ID="hTransactionAmount" Value="" ClientIDMode="Static" runat="server" />
 
-                        <div class="tra_b2">
+                        <div class="tra_b2 mfn mw100 tfn tw100">
                             <div class="selectedPayeeWrp dt w100">
                                 <div class="payee_box_info shadow-normal fl cb borderRadius">
                                     <span class="payee_title">Payee Information</span>
@@ -153,9 +153,9 @@
                     </ContentTemplate>
                     </asp:UpdatePanel>
 
-                    <div class="tra_b1">
+                    <div class="tra_b1 mfn mw100 tfn tw100 mmt-3">
                         <div class="form-group row">
-	                        <label for="colFormLabel" class="col-sm-5 col-form-label">Frequency:</label>
+	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl">Frequency:</label>
 	                        <div class="col-sm-7">
                                 <asp:UpdatePanel runat="server">
                                 <ContentTemplate >
@@ -171,7 +171,7 @@
                         </div>
 
                         <div class="form-group row">
-	                        <label for="colFormLabel" class="col-sm-5 col-form-label">Payment date:</label>
+	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl">Payment date:</label>
 	                        <div class="col-sm-7 tra_payDateWrp">
                                 <asp:TextBox ID="cboPayDate" CssClass="tinydatepicker-init form-control" disabled runat="server" placeholder="Today" ></asp:TextBox>
                                 <asp:DropDownList ID="cboPayTime" CssClass="form-control" runat="server" disabled placeholder="Time" >
@@ -230,21 +230,21 @@
                         </div>
 
                         <div class="form-group row">
-	                        <label for="colFormLabel" class="col-sm-5 col-form-label">Invoice Number:</label>
+	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl">Invoice Number:</label>
 	                        <div class="col-sm-7">
                                 <asp:TextBox ID="txtInvoice" CssClass="form-control" runat="server" disabled placeholder="(optional)" ></asp:TextBox>
 	                        </div>
                         </div>
 
                         <div class="form-group row">
-	                        <label for="colFormLabel" class="col-sm-5 col-form-label">Invoice Date:</label>
+	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl">Invoice Date:</label>
 	                        <div class="col-sm-7">
                                 <asp:TextBox ID="txtDate" CssClass="tinydatepicker-init form-control" runat="server" disabled placeholder="(optional)" ></asp:TextBox>
 	                        </div>
                         </div>
 
                         <div class="form-group row">
-	                        <label for="colFormLabel" class="col-sm-5 col-form-label">Reference:</label>
+	                        <label for="colFormLabel" class="col-sm-5 col-form-label mtl">Reference:</label>
 	                        <div class="col-sm-7">
                                 <asp:TextBox ID="txtReference" CssClass="form-control" runat="server" placeholder="(optional)" disabled></asp:TextBox>
 	                        </div>

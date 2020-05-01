@@ -25,7 +25,6 @@
             } else {
                 realDevice = "mobile";
             }
-
             if (typeof x != "undefined" && x != "") {
                 var method = "resize";
             } else {
@@ -146,8 +145,7 @@
 
         /* global function to get queryselectorall anywhere // function x() shorthand function x0() */
         x = ex => (document.querySelectorAll(ex));
-        x0 = ex => (document.querySelector(ex) || 0);
-        
+        x0 = ex => (document.querySelector(ex) || 0);        
 
         head.load({ jquery: "https://code.jquery.com/jquery-2.2.4.min.js" }, { bootstrap: "/Scripts/bootstrap.min.js" }, { qtip: "https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.js" }, function () { });
 
@@ -157,7 +155,28 @@
 
 </head>
 <body id="Body" runat="server">
-    <script>body = x0("body");</script>
+    <script>
+        body = x0("body");
+        if (body.classList.contains("altStyle")) {
+            document.documentElement.classList.add("altStyle");
+        } else {
+            document.documentElement.classList.remove("altStyle");
+        }
+
+
+        // optimization for height 100vh, mobile toolbar workaround
+        // Set the value in the --vh custom property to the root of the document
+        // helps html, body in webapp.css height calculation
+        let vh = window.innerHeight * 0.01;
+        document.documentElement.style.setProperty('--vh', `${vh}px`);
+        window.addEventListener('resize', () => {
+            setTimeout(function () {
+                let vh = window.innerHeight * 0.01;
+                document.documentElement.style.setProperty('--vh', `${vh}px`);
+            }, 300);
+        });
+
+    </script>
      <div class="loadingAnimation"></div>
     <form runat="server">
         <script>
@@ -310,7 +329,7 @@
             <div class="w100 body-content">
                 <asp:UpdatePanel runat="server">
                     <ContentTemplate>
-                        <div class="container errorboxCont animated animated-fast fadeIn">
+                        <div class="container errorboxCont">
                             <div runat="server" id="divError" class="divError"></div>
                         </div>
                     </ContentTemplate> 

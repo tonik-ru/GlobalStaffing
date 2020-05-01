@@ -1475,7 +1475,7 @@ function gsContextMenu(x, e) {
             $("#gs_mob_close").remove();
             jQuery.event.trigger('gsContextMenuClose');
             if ($(".OverlayBoxWrapper").length == 0) {
-                $("body").removeClass("hideScrollBar contextOpen");
+                $("body, html").removeClass("hideScrollBar contextOpen");
             }
             $("body").unbind("click.toggleActiveFunction");
             $("body").unbind("resize.contextmenu");
@@ -1504,7 +1504,7 @@ function gsContextMenu(x, e) {
                 }, 0);
             } else {
                 if (isMobile && window.screen.width < 768) {
-                    $("body").addClass("hideScrollBar contextOpen");
+                    $("body, html").addClass("hideScrollBar contextOpen");
                     let ct = context.position().top - 40;
                     context.before("<div id='gs_mob_close' style='top:" + ct+"px;'></div>");
                 } else {
@@ -1548,7 +1548,7 @@ function gsContextMenu(x, e) {
                     $("body").unbind("resize.contextmenu");
                     jQuery.event.trigger('gsContextMenuClose');
                     if ($(".OverlayBoxWrapper").length == 0) {
-                        $("body").removeClass("hideScrollBar contextOpen");
+                        $("body, html").removeClass("hideScrollBar contextOpen");
                     }
                 }
                 if (runUpdate) {
@@ -1601,7 +1601,7 @@ function gsContextMenuClose() {
     $("#gs_mob_close").remove();
     jQuery.event.trigger('gsContextMenuClose');
     if ($(".OverlayBoxWrapper").length == 0) {
-        $("body").removeClass("hideScrollBar contextOpen");
+        $("body, html").removeClass("hideScrollBar contextOpen");
     }
     $("body").unbind("click.toggleActiveFunction");
     $("body").unbind("resize.contextmenu");
@@ -1625,7 +1625,7 @@ function ham() {
                 
                // document.body.removeEventListener('touchmove', hamScrollHandle, false);
                 document.body.removeEventListener('click', hamHandleClick);
-                $("body").removeClass("modal-open");
+                $("body, html").removeClass("hideScrollBar");
             }, 300);
 
         } else {
@@ -1638,7 +1638,7 @@ function ham() {
             setTimeout(function () {
                 document.body.addEventListener('click', hamHandleClick);
             }, 50);
-            $("body").addClass("modal-open");
+            $("body, html").addClass("hideScrollBar");
         }
     });
 }
