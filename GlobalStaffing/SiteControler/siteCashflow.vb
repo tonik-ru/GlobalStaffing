@@ -76,7 +76,7 @@ Public Class siteCashflow
                                 </tbody>
                             </table>")
                 Else
-                    Dim summary As New Dictionary(Of String, Decimal)
+                    Dim summary As New Dictionary(Of String, DataItem)
                     Dim details As New Dictionary(Of String, StringBuilder)
 
                     For Each R As DataRow In DT.Rows
@@ -89,10 +89,11 @@ Public Class siteCashflow
                         totalMoney += (R("amount") - R("spent")) * -1
 
                         If summary.ContainsKey(R("Name")) = False Then
-                            summary.Add(R("Name"), 0)
+                            summary.Add(R("Name"), New DataItem)
                             details.Add(R("Name"), New StringBuilder)
                         End If
-                        summary(R("Name")) += (R("amount") - R("spent")) * -1
+                        summary(R("Name")).Value += CDec((R("amount") - R("spent")) * -1)
+                        summary(R("Name")).Value2 += CDec(R("transactionAmount"))
                         details(R("name")).Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">
                                         <td>" & CDate(R("dt")).ToShortDateString & "</td>
                                         <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(R("amount") * -1) & "</td>
@@ -106,13 +107,15 @@ Public Class siteCashflow
                     html.Append("<Table Class=""cell-valignMiddle"">
                                 <thead>
                                     <th Class=""d-none d-sm-table-cell"">Customer</th>
+                                    <th Class=""text-center d-none d-lg-table-cell"">Transaction Volume</th>
                                     <th Class=""text-center d-none d-lg-table-cell"">Earning</th>
                                 </thead>
                                 <tbody>")
-                    For Each item In summary.Select(Function(x) New ListItem(x.Key, x.Value)).OrderByDescending(Function(x) CDec(x.Value))
+                    For Each item In summary.OrderByDescending(Function(x) CDec(x.Value.Value))
                         html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(Of this)"">
-                                        <td>" & item.Text & "</td>
-                                        <td Class= ""text-center d-none d-lg-table-cell"">" & FormatCurrency(item.Value) & "</td>
+                                        <td>" & item.Key & "</td>
+                                        <td Class= ""text-center d-none d-lg-table-cell"">" & FormatCurrency(item.Value.Value2) & "</td>
+                                        <td Class= ""text-center d-none d-lg-table-cell"">" & FormatCurrency(item.Value.Value) & "</td>
                                    </tr>")
 
                         html.Append("<tr>
@@ -125,7 +128,7 @@ Public Class siteCashflow
                                                <th Class="" text-center d-none d-lg-table-cell"">Earning</th>
                                            </thead>
                                            <tbody>
-                                            " & details(item.Text).ToString & "
+                                            " & details(item.Key).ToString & "
                                            </tbody>
                                        </table>
                                    </td></tr>")
