@@ -1534,7 +1534,7 @@ a.usrGC_stat:before {left:5px;}
 /*readonly wallet*/
 /*.walletBox.readonly .title-bar .w_icon { color: #a5adbb; border-color: #a5adbb; }
 .readonly .w_type { color: #6f7d94; }*/
-.w_rdonly { display: block; width: 26px; height: 26px; position: absolute; top: calc(50% - 13px); right: -55px; border-radius: 50%; padding: 4px 0 0 0; text-align: center; background: #ffffff; border: 1px solid #ccd1dc; }
+.w_rdonly { display: block; width: 26px; height: 26px; float: right; clear: none; border-radius: 50%; padding: 4px 0 0 0; margin: 7px; text-align: center; background: #ffffff; border: 1px solid #ccd1dc; }
 .w_rdonly svg { width: 18px !important; height: 18px !important; position: relative; margin-top: -2px; fill: #818c9c; }
 
 .w_edit { position: relative; }
@@ -1908,6 +1908,7 @@ body .growl-notification__image { min-width: 28px;}
     .gs_cm_ni {padding:15px;}
     .gs_cm_title_cmnd { position:absolute; right:15px;}
     /* mobileSleek design */
+
     /* DASHBOARD WALLETS*/
     .dashAccountsList { margin-bottom: 30px; }
     .wallets_twrp .h5 { font-size: 23px; }
@@ -1925,14 +1926,21 @@ body .growl-notification__image { min-width: 28px;}
     .w_cline .w_c_curr, .w_cline .w_c_curr a { font-size: 18px; line-height: 19px; }
     .dsh_coin { margin: 0px 0 0 8px; top: -1px; }
     .dashShowAddrbtn img { width:28px;}
+    .dashShowAddrbtn img { width:28px;}
     .walletBox .title-bar .w_top_right > a { display: none; }
     .walletBox.moneymarket .w_c_br .w_cline > span.muted { font-size: 8px; }
     .walletBox.moneymarket .w_c_br .w_cline:nth-child(3) { display:none;}
     .dashShowAddrbtn { bottom:20px;}
+    .w_top_right { min-width: 85px;}
+    .w_top_right .gsContextMenu { margin-left: 5px; }
+    .dash_wal_hdr { max-width: calc(100% - 50px); }
+    .w_rdonly { right:-32px;}
+    .w_c_bl.exchange, .w_c_bl.debit { width: 100%; }
+    .w_c_br.exchange, w_c_br.debit { width: auto; }
+    .w_cline .w_c_blncSml { font-size:15px; line-height:15px;}
     /* EDIT MODULE GENERAL OVERLAYBOX POPUP - REUSING */
-
     /* content pages */
-    .content_title h2 { font-size: 23px; line-height: 1.2; width:100%; display:block; text-align:center;}
+    .content_title h2 { font-size: 23px; line-height: 1.2; width: 100%; display: block; text-align: center; }
     .content_title.m2 { margin-bottom:35px;}
 
     .recSearchWrp > span { top: 14px;}

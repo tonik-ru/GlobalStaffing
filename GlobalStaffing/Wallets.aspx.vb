@@ -212,9 +212,8 @@ Public Class Wallets
         html.Append("            <div Class='title-bar dt w100'>")
         html.Append("                <div Class='dtc text-left align-vm'>")
         html.Append("                    <div class='w_icon'>" & walletIcon & "</div>")
-        html.Append("                    <div Class='fl cn p-r'>")
+        html.Append("                    <div Class='fl cn p-r dash_wal_hdr'>")
         html.Append("                        <span Class='w_currency'>" & W.TypeName & " Account</span><a href='" & activityURL & "' class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></span>")
-        html.Append(If(W.PrivateKeyID = "" AndAlso W.Type <> eAccountType.DebitCard, " <span class='w_rdonly ns' data-tooltip='Read-only Account'><svg class='icon-eye'><use xlink:href='/Content/icons/icons.svg#icon-eye'></use></svg></span>", ""))
         html.Append("                    </div>")
         html.Append("                </div>")
         html.Append("                <div Class='dtc align-vm w_top_right'>")
@@ -305,39 +304,42 @@ Public Class Wallets
             End If
         End If
 
+        html.Append(If(W.PrivateKeyID = "" AndAlso W.Type <> eAccountType.DebitCard, " <span class='w_rdonly ns' data-tooltip='Read-only Account'><svg class='icon-eye'><use xlink:href='/Content/icons/icons.svg#icon-eye'></use></svg></span>", ""))
+
+
         html.Append("                </div> ")
         html.Append("            </div>")
         html.Append("            <div Class='wallet-content'>")
         Select Case W.Type
             Case eAccountType.IncomeWallet, eAccountType.StorageWallet
-                html.Append("<div class='w_c_bl'>")
+                html.Append("<div class='w_c_bl storage'>")
                 html.Append("   <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span>" & coin & "<span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
                 html.Append("</div>")
-                html.Append("<div class='w_c_br'>")
+                html.Append("<div class='w_c_br storage'>")
                 html.Append("                <div Class='w_cline'>     <a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "', '<small>" & W.TypeName & " Account</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" data-wa='" & W.Address & "' data-tooltip='Show Account Address' class='dashShowAddrbtn'><img src='/Content/icons/app/qr.svg' /></a>        </div>")
                 html.Append("</div>")
             Case eAccountType.Bank, eAccountType.DebitCard
-                html.Append("<div class='w_c_bl'>")
+                html.Append("<div class='w_c_bl debit'>")
                 html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6' id='bankBalance" & W.ID & "'>" & If(W.BalanceLastCheckDt = DateTime.MinValue, "--", FormatCurrency(balance)) & "</span> <span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
                 html.Append("</div>")
-                html.Append("<div class='w_c_br'>")
+                html.Append("<div class='w_c_br debit'>")
                 html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb ' id='bankDate" & W.ID & "'>" & If(W.BalanceLastCheckDt = DateTime.MinValue, "--", W.BalanceLastCheckDt.ToShortDateString) & "</span><span class='fl cb muted'>Last Check</span></div>")
                 html.Append("</div>")
             Case eAccountType.Exchange
-                html.Append("<div class='w_c_bl'>")
+                html.Append("<div class='w_c_bl exchange'>")
                 html.Append("                <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & If(W.BalanceLastCheckDt = DateTime.MinValue, "--", FormatCurrency(balance)) & "</span> <span style='padding-left:10px; font-size:14px;' class='muted'>(combined)</span> <span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
                 html.Append("</div>")
-                html.Append("<div class='w_c_br'>")
+                html.Append("<div class='w_c_br exchange'>")
                 html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb '>" & If(W.BalanceLastCheckDt = DateTime.MinValue, "--", W.BalanceLastCheckDt.ToShortDateString) & "</span><span class='fl cb muted'>Last Check</span>
                                             " & If(W.BalanceLastError = "", "", "<span class='gridErrorSymb' data-tooltip='" & Left(W.BalanceLastError, 200) & "'><svg class='icon-exclamation-triangle'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg></span>") & "
                                              </div>")
                 html.Append("</div>")
             Case eAccountType.InterestWalet
-                html.Append("<div class='w_c_bl'>")
+                html.Append("<div class='w_c_bl interest'>")
                 html.Append("                <div Class='w_cline fl cb'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span><span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
                 html.Append("                <div Class='w_cline fl cb'><span class='w_c_blncSml fl cb w_c_curr'>$0</span><span class='fl cb w_c_blnc muted'>Invested</span></div>")
                 html.Append("</div>")
-                html.Append("<div class='w_c_br'>")
+                html.Append("<div class='w_c_br interest'>")
                 html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>" & W.InvestAPR & "%</span><span class='fl cb muted'>Interest Rate</span></div>")
                 html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>$0</span><span class='fl cb muted'>Earned Interests</span></div>")
                 html.Append("                <div Class='w_cline'><span class='w_c_blncSml fl cb'>$0</span><span class='fl cb muted'>Unpaid Interests</span></div>")
