@@ -1151,15 +1151,12 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .login_selcomp_hdr { box-shadow: 0 8px 12px -4px rgba(5, 21, 62, 0.07); border-bottom: 1px solid #d2d5d8; }
 .loginCompanyList li { margin: 0; padding: 0 0 5px 0; display:block; width: 100%; }
 .loginCompanyList li label { display: block; width:100%; text-align: center; padding: 6px 12px; background: white; border: 2px solid #eaeaea; border-radius: 5px; cursor: pointer; margin: 0; }
-.log_cmpt_grp { display: block; white-space: nowrap; overflow: hidden; width: 100%; height: 31px; position: relative; text-align: left; }
-.log_cmpt_grp.no_group { padding-top: 4px; }
-.log_cmpt_comp { display: block; font-size: 12px; line-height: 12px; margin-bottom: 0; color: #8a97a5; }
-.log_cmpt_name { display: block; font-size: 15px; line-height: 19px;}
-a.log_cmpt_edit { display:block; position:absolute; top:3px; right:-2px; z-index:10; opacity:0; }
+.log_cmpt_grp { display: block; white-space: nowrap; overflow: hidden; width: 100%; height: 34px; position: relative; text-align: left; }
+.log_cmpt_grp.no_group { padding-top: 9px; }
+.log_cmpt_comp { display: block; font-size: 12px; line-height: 12px; margin: 1px 0 3px; color: #8a97a5; text-align:center; }
+.log_cmpt_name { display: block; font-size: 15px; line-height: 16px; text-align:center;}
+a.log_cmpt_edit { display:block; position:absolute; top:5px; right:-2px; z-index:10; opacity:0; }
 label:hover a.log_cmpt_edit { opacity:1;}
-.loginCompanyList.no_groups .log_cmpt_grp { height: 22px; }
-.loginCompanyList.no_groups .log_cmpt_grp.no_group { padding-top:0;}
-.loginCompanyList.no_groups a.log_cmpt_edit { top:0;}
 a.log_cmpt_edit svg { width: 20px; height: 20px; fill: #878f9e; }
 a.log_cmpt_edit:hover svg { fill:black;}
 .log_cmpt_grp > div { width: 33%; }
