@@ -545,7 +545,7 @@ table.modv2 > tbody > tr[onclick]:hover { box-shadow: 0px 0px 10px rgba(5, 38, 9
 table.modv2 > tbody > tr[onclick].active { }
 table.collapsible > tbody > tr:not([onclick]).active {  }
 table.collapsible > tbody > tr:not([onclick]).active { display: table-row; }
-table.collapsible > tbody > tr[onclick].active > td { background: #F5F5F5; border-color: #e0e2e6; }
+table.collapsible > tbody > tr[onclick].active > td { background: #F5F5F5; border-color: #e0e2e6; transition: all 0.2s ease;  font-size:15px;}
 table.collapsible.colActive > tbody > tr:not(.active) { opacity:0.6;}
 table.collapsible > tbody > tr:not([onclick]).active > td { background: #f8f8f9; position:relative; padding:20px;}
 table.collapsible > tbody > tr:not([onclick]).active > td table { background: white; border-radius: 5px; box-shadow: 0px 0px 10px rgba(5, 38, 95, 0.05); }
