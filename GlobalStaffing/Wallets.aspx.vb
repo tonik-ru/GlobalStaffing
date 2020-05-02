@@ -216,7 +216,7 @@ Public Class Wallets
         html.Append("                        <span Class='w_currency'>" & W.TypeName & " Account</span><a href='" & activityURL & "' class='w_type'>" & W.DisplayName & "<svg class='icon-angle-down r270'><use xlink:href='/content/icons/icons.svg#icon-angle-down'></use></svg></a></span>")
         html.Append("                    </div>")
         html.Append("                </div>")
-        html.Append("                <div Class='dtc align-vm w_top_right'>")
+        html.Append("                <div Class='dtc align-vm w_top_right " & If(W.PrivateKeyID = "" AndAlso W.Type <> eAccountType.DebitCard, "shows_ro", "") & "'>")
 
         html.Append("<div class='gsContextMenu fr cn' onclick='gsContextMenu(this,event)'>")
         html.Append("<div class='gs_cmw animated fadeIn animated-fast'>")

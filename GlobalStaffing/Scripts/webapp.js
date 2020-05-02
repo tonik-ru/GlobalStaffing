@@ -1355,13 +1355,13 @@ function quickDeposit(account) {
 }
 
 /* TOGGLE ACTIVE TOGGLEACTIVE CLASS */
-function toggleActive(a, b, c, d, e) {
+function toggleActive(el, parnt, closeonblur, run, slidetoview) {
     head.ready(["jquery"], function () {
-        var element = $(a);
-        var elVani = a;
-        var parent = b;
-        var closeOnBlur = c;
-        var runFunction = d;
+        var element = $(el);
+        var elVani = el;
+        var parent = parnt;
+        var closeOnBlur = closeonblur;
+        var runFunction = run;
         let group = false;
         let slideIntoView = false;
         let groupEl = "";
@@ -1369,7 +1369,7 @@ function toggleActive(a, b, c, d, e) {
             group = true;
             groupEl = document.querySelectorAll("[data-group='" + elVani.getAttribute("data-group") + "']");
         }
-        if (e != undefined && e == true) {
+        if (slidetoview != undefined && slidetoview == true) {
             slideIntoView = true;
         }
 
@@ -1778,6 +1778,30 @@ function inputNumCheck(x) {
 
 }
 
+function tableCollapseRow(element, command) {
+    let trig = element || "";
+    let com = command || "";
+    if (trig != "") {
+        if (trig.classList.contains("active")) {
+            trig.classList.remove("active");
+            trig.closest("table").classList.remove("colActive");
+            if (com == "next") {
+                let n = trig.nextSibling;
+                n.classList.remove("active");
+            }
+        } else {
+            let tbl = trig.closest("table");
+            tbl.querySelectorAll(".active").forEach(function (ele) { ele.classList.remove("active") });
+            tbl.classList.add("colActive");
+            trig.classList.add("active");
+            if (com == "next") {
+                let n = trig.nextSibling;
+                n.classList.add("active");
+            }
+        }
+    }
+}
+
 /* SWITCH TABS */
 document.addEventListener('click', function (e) {
     if (e.target.classList.contains("switch_tab")) {
@@ -1939,7 +1963,7 @@ function feeValidate(a) {
             else
                 popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. Not Enough Funds.");
         } else if (a.result == "confirm") {
-            popIt("form", "single", 400, "Fee Charge Confirmation", {
+            popIt("form", "single", 440, "Fee Charge Confirmation", {
                 icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
                 text: "<span class='db text-center'>Please confirm a fee charge of <b>" + formatter.format(a.needed) + "</b> from your account for this transaction.</span>",
                 footlink: [{ name: "Confirm", onclick: "show2fa(\"popItPassObject\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }],

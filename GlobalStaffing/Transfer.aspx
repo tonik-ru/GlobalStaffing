@@ -538,7 +538,7 @@
             } else if (d.result == "fail") {
                 popIt("message", "danger", 430, "Transfer Failed", "Your transfer request couldn't get processed. Not Enough Funds.");
             } else if (d.result == "confirm") {
-                popIt("form", "single", 400, "Fee Charge Confirmation", {
+                popIt("form", "single", 440, "Fee Charge Confirmation", {
                     icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
                     text: "<span class='db text-center'>Please confirm a fee charge of <b>" + formatter.format(d.needed) + "</b> from your account for this transaction.</span>",
                     footlink: [{ name: "Confirm", onclick: "run2fa()" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],

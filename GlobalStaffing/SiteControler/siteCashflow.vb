@@ -106,7 +106,7 @@ Public Class siteCashflow
 
 
 
-                    html.Append("<Table Class=""cell-valignMiddle"">
+                    html.Append("<Table id='cashflowEarnings' Class=""cell-valignMiddle tlf modv2 noAction collapsible"">
                                 <thead>
                                     <th Class=""d-none d-sm-table-cell"">Customer</th>
                                     <th Class=""text-center d-none d-lg-table-cell"">Transaction Volume</th>
@@ -114,14 +114,14 @@ Public Class siteCashflow
                                 </thead>
                                 <tbody>")
                     For Each item In summary.OrderByDescending(Function(x) CDec(x.Value.Value))
-                        html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(Of this)"">
+                        html.Append("<tr Class=""gridRow"" onclick=""tableCollapseRow(this,'next')"">
                                         <td>" & item.Key & "</td>
                                         <td Class= ""text-center d-none d-lg-table-cell"">" & FormatCurrency(item.Value.Value2) & "</td>
                                         <td Class= ""text-center d-none d-lg-table-cell"">" & FormatCurrency(item.Value.Value) & "</td>
                                    </tr>")
 
-                        html.Append("<tr>
-                                    <td colspan ='5'>
+                        html.Append("<tr class='animated slideDown animated-fast'>
+                                    <td colspan='3'>
                                        <Table Class="" cell-valignMiddle"">
                                            <thead>
                                                <th Class="" d-none d-sm-table-cell"">Date</th>

@@ -293,8 +293,14 @@
                 } else {
                     assets.forEach(function (el) {
                         el.classList.add("d-none");
-                        document.querySelector(".transAssetsOpt a[value='" + cboFromAst + "']").classList.remove("d-none");
-                        document.querySelector(".transAssetsOpt a[value='" + cboToAst + "']").classList.remove("d-none");
+                        let tFrom = document.querySelector(".transAssetsOpt a[value='" + cboFromAst + "']");
+                        let tTo = document.querySelector(".transAssetsOpt a[value='" + cboToAst + "']");
+                        if (tFrom) {
+                            tFrom.classList.remove("d-none");
+                        }
+                        if (tTo) {
+                            tTo.classList.remove("d-none");
+                        }
                     });
                 }
                 document.querySelector(".transAssetsOpt a[value='USDC']").classList.remove("d-none");
