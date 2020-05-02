@@ -1802,6 +1802,42 @@ function tableCollapseRow(element, command) {
     }
 }
 
+var acTmr;
+function searchAutoComplete(element, url) {
+    clearTimeout(acTmr);
+    acTmr = setTimeout(function () {
+    if (element == null || (element != null && element.value == "")) {
+        $(".ac_popupWrap").remove();
+        $(".ac_wrap_tmp").contents().unwrap();
+        document.body.removeEventListener('click', searchAcOpened);
+        return false;
+    }
+        if (typeof jQuery == "function") {
+            let t = element.offsetTop;
+            let l = element.offsetLeft;
+            let parent = element.parentElement;
+            if (!parent.classList.contains("ac_wrap_tmp")) {
+                let jEl = $(element);
+                jEl.wrap("<div class='ac_wrap_tmp'></div>");
+                jEl.focus();
+                $(".ac_wrap_tmp").append("<div class='ac_popupWrap'><div id='ac_popBox' class='ac_popupInr'><div class='inlineLoader-small'></div></div></div>");
+            }
+            setTimeout(function () {
+                document.body.addEventListener('click', searchAcOpened);
+            }, 50);
+        }
+    }, 500);
+}
+
+var searchAcOpened = function (e2) {
+    var t = $(e2.target);
+    if (t && (t.hasClass("ac_wrap_tmp") || t.closest(".ac_wrap_tmp").length > 0)) {
+    } else {
+        document.body.removeEventListener('click', searchAcOpened);
+        searchAutoComplete();
+    }
+};
+
 /* SWITCH TABS */
 document.addEventListener('click', function (e) {
     if (e.target.classList.contains("switch_tab")) {
