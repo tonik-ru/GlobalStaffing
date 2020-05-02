@@ -537,7 +537,7 @@ table.modv2 > thead > tr > th { border-top: 1px solid #dfe2ef; border-bottom: 1p
 table.modv2 > tbody > tr > td { padding: 17px 10px; border-bottom: 1px solid #eaecef; }
 table.modv2 > tbody > tr:not([onclick]) { display:none;}
 table.modv2 > tbody > tr[onclick] > td:last-of-type { position: relative; }
-table.modv2 > tbody > tr[onclick] > td:last-of-type:after { content: ""; display: block; width: 16px; height: 16px; background: url("/Content/icons/arrow-down.svg"); opacity: 0.4; background-size: 16px; position: absolute; top: calc(50% - 8px); right: 10px; z-index: 100; transition:all 0.2s ease; }
+table.modv2 > tbody > tr[onclick] > td:last-of-type:after { content: ""; display: block; width: 16px; height: 16px; background: url("/Content/icons/arrow-down.svg"); opacity: 0.4; background-size: 16px; position: absolute; top: calc(50% - 8px); right: 20px; z-index: 100; transition:all 0.2s ease; }
 table.modv2 > tbody > tr[onclick].active > td {font-weight:600;}
 table.modv2 > tbody > tr[onclick].active > td:last-of-type:after { transform: rotate(180deg); opacity: 1; }
 table.modv2 > tbody > tr[onclick]:hover > td:last-of-type:after { opacity: 1; }
@@ -545,9 +545,9 @@ table.modv2 > tbody > tr[onclick]:hover { box-shadow: 0px 0px 10px rgba(5, 38, 9
 table.modv2 > tbody > tr[onclick].active { }
 table.collapsible > tbody > tr:not([onclick]).active {  }
 table.collapsible > tbody > tr:not([onclick]).active { display: table-row; }
-table.collapsible > tbody > tr[onclick].active > td { background: #F5F5F5; border-color: #e0e2e6; transition: all 0.2s ease;  font-size:15px;}
+table.collapsible > tbody > tr[onclick].active > td { background: #F5F5F5; border-color: #F5F5F5; transition: all 0.2s ease; font-size: 15px; }
 table.collapsible.colActive > tbody > tr:not(.active) { opacity:0.6;}
-table.collapsible > tbody > tr:not([onclick]).active > td { background: #f8f8f9; position:relative; padding:20px;}
+table.collapsible > tbody > tr:not([onclick]).active > td { background: #F5F5F5; position: relative; padding: 0 20px 20px 20px; }
 table.collapsible > tbody > tr:not([onclick]).active > td table { background: white; border-radius: 5px; box-shadow: 0px 0px 10px rgba(5, 38, 95, 0.05); }
 table.collapsible > tbody > tr:not([onclick]).active > td table th { background: white; border-bottom: 1px solid #dcddde; padding: 14px 8px; }
 table.collapsible > tbody > tr:not([onclick]).active > td table th:first-of-type {padding-left:20px;}
