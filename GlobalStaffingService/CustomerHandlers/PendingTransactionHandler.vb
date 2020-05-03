@@ -310,6 +310,13 @@ Public Class PendingTransactionHandler
 
         Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
 
+        If newConfirmStatus = eTransactionStatus.Cancelled Then
+            Await FakeRefund(T).ConfigureAwait(False)
+            GlobalStaffing.SessionBasket.ResetAvailableFunds(T.fromAddress, T.fromCoinCode)
+            If String.IsNullOrEmpty(T.toAddress) = False Then
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(T.toAddress, T.toCoinCode)
+            End If
+        End If
     End Function
 
     Private Async Function PrepareIntermediateForExchangeAsync(interWallets As List(Of GlobalStaffingCrypto.WalletAccount), exchangeSplit As Integer, toCoinCode As String, existingProfile As IntermediateProfile) As Task
@@ -438,7 +445,7 @@ Public Class PendingTransactionHandler
             If newConfirmStatus = eTransactionStatus.Cancelled AndAlso T.confirmStatus <> eTransactionStatus.Cancelled Then
                 resetCache = True
                 pList.Clear()
-                Await FakeRefund(T)
+                Await FakeRefund(T).ConfigureAwait(False)
             End If
         Else
             pList.Add(New SqlParameter("@id", T.id))

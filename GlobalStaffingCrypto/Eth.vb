@@ -36,6 +36,8 @@ Public Class Eth
     Private Shared defaultGasSpeed As String = "average"
     Private Shared _RecommendedGasPrice As New Dictionary(Of String, BigInteger)
     Private Shared NodeAccessLimit As New SemaphoreSlim(1, 20)
+    Private Shared NodeHeavyAccessLimit As New SemaphoreSlim(1, 20)
+
     Public Shared Property RecommendedGasPrice(gasSpeed As String) As BigInteger
         Get
             SyncLock syncRecommendedGasPrice
@@ -383,11 +385,11 @@ Public Class Eth
     Private Shared Async Function GetIncomingTransactionsEthAsync(incomingAddress As String, startblock As BigInteger, web3 As Web3, blockCount As BigInteger) As Task(Of List(Of Nethereum.Contracts.EventLog(Of EventDTO)))
         Dim events As [Event](Of EventDTO)
 
-        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+        Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             events = web3.Eth.GetEvent(Of EventDTO)()
         Finally
-            NodeAccessLimit.Release(1)
+            NodeHeavyAccessLimit.Release(1)
         End Try
 
 
@@ -405,21 +407,21 @@ Public Class Eth
         Else
             Dim filter As NewFilterInput
 
-            Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+            Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
                 filter = events.CreateFilterInput(Of String, String)(Nothing, incomingAddress, fromBlock, toBlock)
             Finally
-                NodeAccessLimit.Release(1)
+                NodeHeavyAccessLimit.Release(1)
             End Try
             Await Log(incomingAddress & " - " & fromBlock.BlockNumber.Value.ToString & " / " & toBlock?.BlockNumber.Value.ToString & " - " & blockCount.ToString).ConfigureAwait(False)
             Try
                 Dim changes As List(Of EventLog(Of EventDTO))
 
-                Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+                Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
                 Try
                     changes = Await events.GetAllChanges(filter).ConfigureAwait(False)
                 Finally
-                    NodeAccessLimit.Release(1)
+                    NodeHeavyAccessLimit.Release(1)
                 End Try
                 Return changes.Where(Function(x) x.Log.Removed = False).ToList
             Catch ex As Exception
@@ -433,11 +435,11 @@ Public Class Eth
             Dim latestBlock = toBlock?.BlockNumber.Value ' be Nothing only if blockCount=0 
 
             If blockCount = 0 Then
-                Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+                Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
                 Try
                     latestBlock = (Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)).Value
                 Finally
-                    NodeAccessLimit.Release(1)
+                    NodeHeavyAccessLimit.Release(1)
                 End Try
                 blockCount = latestBlock - startblock + 1
                 toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(latestBlock)
@@ -464,11 +466,11 @@ Public Class Eth
 
         Dim events As [Event](Of TransferEventDTO)
 
-        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+        Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             events = web3.Eth.GetEvent(Of TransferEventDTO)(coin.ContractAddress)
         Finally
-            NodeAccessLimit.Release(1)
+            NodeHeavyAccessLimit.Release(1)
         End Try
 
 
@@ -486,21 +488,21 @@ Public Class Eth
         Else
             Dim filter As NewFilterInput
 
-            Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+            Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
                 filter = events.CreateFilterInput(Of String, String)(Nothing, incomingAddress, fromBlock, toBlock)
             Finally
-                NodeAccessLimit.Release(1)
+                NodeHeavyAccessLimit.Release(1)
             End Try
             Await Log(incomingAddress & " - " & fromBlock.BlockNumber.Value.ToString & " / " & toBlock?.BlockNumber.Value.ToString & " - " & blockCount.ToString).ConfigureAwait(False)
             Try
                 Dim changes As List(Of EventLog(Of TransferEventDTO))
 
-                Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+                Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
                 Try
                     changes = Await events.GetAllChanges(filter).ConfigureAwait(False)
                 Finally
-                    NodeAccessLimit.Release(1)
+                    NodeHeavyAccessLimit.Release(1)
                 End Try
                 Return changes.Where(Function(x) x.Log.Removed = False).ToList
             Catch ex As Exception
@@ -514,11 +516,11 @@ Public Class Eth
             Dim latestBlock = toBlock?.BlockNumber.Value ' be Nothing only if blockCount=0 
 
             If blockCount = 0 Then
-                Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+                Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
                 Try
                     latestBlock = (Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)).Value
                 Finally
-                    NodeAccessLimit.Release(1)
+                    NodeHeavyAccessLimit.Release(1)
                 End Try
                 blockCount = latestBlock - startblock + 1
                 toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(latestBlock)
@@ -608,11 +610,11 @@ Public Class Eth
         If coin.CoinCode.ToLower = "btc" Then Return New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
         Dim restart = False
         Dim events As [Event](Of TransferEventDTO)
-        Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+        Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             events = web3.Eth.GetEvent(Of TransferEventDTO)(coin.ContractAddress)
         Finally
-            NodeAccessLimit.Release(1)
+            NodeHeavyAccessLimit.Release(1)
         End Try
         Dim fromBlock As New Nethereum.RPC.Eth.DTOs.BlockParameter(startBlock)
         Dim toBlock As Nethereum.RPC.Eth.DTOs.BlockParameter = Nothing
@@ -626,21 +628,21 @@ Public Class Eth
             restart = True
         Else
             Dim filter As NewFilterInput
-            Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+            Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
                 filter = events.CreateFilterInput(Of String, String)(incomingAddress, Nothing, fromBlock, toBlock)
             Finally
-                NodeAccessLimit.Release(1)
+                NodeHeavyAccessLimit.Release(1)
             End Try
             Await Log(incomingAddress & " - " & fromBlock.BlockNumber.Value.ToString & " / " & toBlock?.BlockNumber.Value.ToString & " - " & blockCount.ToString).ConfigureAwait(False)
 
             Try
                 Dim changes As List(Of EventLog(Of TransferEventDTO))
-                Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+                Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
                 Try
                     changes = Await events.GetAllChanges(filter).ConfigureAwait(False)
                 Finally
-                    NodeAccessLimit.Release(1)
+                    NodeHeavyAccessLimit.Release(1)
                 End Try
                 Return changes.Where(Function(x) x.Log.Removed = False).ToList
             Catch ex As Exception
@@ -654,11 +656,11 @@ Public Class Eth
             Dim latestBlock = toBlock?.BlockNumber.Value ' be Nothing only if blockCount=0 
 
             If blockCount = 0 Then
-                Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
+                Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
                 Try
                     latestBlock = (Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)).Value
                 Finally
-                    NodeAccessLimit.Release(1)
+                    NodeHeavyAccessLimit.Release(1)
                 End Try
                 blockCount = latestBlock - startBlock + 1
                 toBlock = New Nethereum.RPC.Eth.DTOs.BlockParameter(latestBlock)

@@ -109,7 +109,7 @@ Public Class siteCashflow
                     html.Append("<Table id='cashflowEarnings' Class=""cell-valignMiddle tlf modv2 noAction collapsible"">
                                 <thead>
                                     <th Class=""d-none d-sm-table-cell"">Customer</th>
-                                    <th Class=""text-center d-none d-lg-table-cell"">Transaction Volume</th>
+                                    <th Class=""text-center d-none d-lg-table-cell"">Volume</th>
                                     <th Class=""text-center d-none d-lg-table-cell"">Earning</th>
                                 </thead>
                                 <tbody>")

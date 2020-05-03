@@ -2398,7 +2398,11 @@ Public Class SessionBasket
             output.Add("result", "fail")
             output.Add("message", "Not Enough Funds in Fee Account. Auto-Replenishment is OFF")
         Else
-            output.Add("result", "confirm")
+            If need <= Customer.feeReplenishAmount * 2 Then
+                output.Add("result", "success")
+            Else
+                output.Add("result", "confirm")
+            End If
             output.Add("message", "")
         End If
         output.Add("needed", need)
