@@ -13,6 +13,11 @@ Public Class ReserveWallet
         signerKeyID = Common.ConvertString(R("signerKeyID"))
         WalletBalance = Common.ConvertDecimal(R("balance"))
         PendingBalance = Common.ConvertDecimal(R("pendingBalance"))
+
+        If R.Table.Columns.Contains("replenishProfileID") Then
+            ReplenishCustomerID = Common.ConvertInteger(R("ReplenishCustomerID"))
+            ReplenishProfileID = Common.ConvertInteger(R("replenishProfileID"))
+        End If
     End Sub
 
     Public Property ID As Integer
@@ -23,6 +28,9 @@ Public Class ReserveWallet
     Public Property reserveID As Integer
     Public Property WalletBalance As Decimal
     Public Property PendingBalance As Decimal
+
+    Property ReplenishCustomerID As Integer
+    Property ReplenishProfileID As Integer
 
     Public ReadOnly Property Balance As Decimal
         Get

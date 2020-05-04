@@ -29,8 +29,9 @@ Public Class siteCashflow
                 html.Append("<div class='trans_resLine left'><span><span class='muted'>Total</span> ~totalMoney~</span></div>")
             Case 2 'earning
                 html.Append("<div class='trans_resLine left'><span><span class='muted'>Earned</span> ~totalEarned~</span></div>
-                             <div class='trans_resLine left'><span><span class='muted'>Reserve Spent</span> ~totalReserve~</span><span></div>
                              <div class='trans_resLine left'><span><span class='muted'>New Money</span> ~totalMoney~</span></div>
+                             <div class='trans_resLine left'><span><span class='muted'>&nbsp;</span>&nbsp;</span><span></div>
+                             <div class='trans_resLine left'><span><span class='muted'>Reserve Spent</span> ~totalReserve~</span><span></div>
                              <div class='trans_resLine left'><span><span class='muted'>Current Liability</span> ~totalLiability~</span></div>")
         End Select
         html.Append("<div class='trans_resLine right'><a href=""javascript:void(download('" & ReqParams("type") & "'))"" class='btn btn-secondary btn-sm black wire downloadCSV'>Download</a></div>")
@@ -63,7 +64,7 @@ Public Class siteCashflow
 
                 Dim totalTransactions As Integer
                 Dim totalEarned As Decimal
-                Dim totalReserve As Decimal
+                Dim totalReserve As Decimal = DS.Tables(1).Rows(0)("reserveSpent")
                 Dim totalMoney As Decimal
                 Dim totalLiability As Decimal = DS.Tables(1).Rows(0)("amount")
 
@@ -88,7 +89,6 @@ Public Class siteCashflow
 
                         totalTransactions += 1
                         totalEarned += (R("amount") - R("spent") - R("reserveSpent")) * -1
-                        totalReserve += R("reserveSpent")
 
                         If summary.ContainsKey(R("Name")) = False Then
                             summary.Add(R("Name"), New DataItem)
@@ -146,7 +146,7 @@ Public Class siteCashflow
                 Return "<div Class='grid_regular borderRadius shadow-normal'>" &
                 html.ToString.Replace("~totalTransactions~", totalTransactions).
                     Replace("~totalEarned~", FormatCurrency(totalEarned)).
-                    Replace("~totalReserve~", FormatCurrency(totalReserve * -1)).
+                    Replace("~totalReserve~", FormatCurrency(totalReserve)).
                     Replace("~totalMoney~", FormatCurrency(totalMoney)).
                     Replace("~totalLiability~", FormatCurrency(totalLiability)) &
                 "</div>"

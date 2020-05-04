@@ -177,7 +177,7 @@ Public Class Customer
                 Me.Accounts.Sort()
             End If
 
-            .IsMaster = Val(System.Configuration.ConfigurationManager.AppSettings("masterCustomer")) = Me.ID
+            .IsMaster = Common.ConvertBoolean(R("masterCustomerID"))
             .TimeStamp = R.Item("timeStamp").ToString
         End With
     End Sub

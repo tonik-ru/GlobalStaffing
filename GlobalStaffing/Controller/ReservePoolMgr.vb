@@ -20,7 +20,7 @@ Public Class ReservePoolMgr
     Public Shared Async Function LoadAsync() As Threading.Tasks.Task(Of List(Of GlobalStaffing.ReservePool))
         Dim output As List(Of GlobalStaffing.ReservePool) = Nothing
 
-        Dim ds As DataSet = Await DB.ExecuteDSAsync(CN, "spGetReservePool", New SqlParameter() {New SqlParameter("customerID", -1)}).ConfigureAwait(False)
+        Dim ds As DataSet = Await DB.ExecuteDSAsync(CN, "spGetReservePool", New SqlParameter() {New SqlParameter("@customerID", -1)}).ConfigureAwait(False)
         ds.Relations.Add("Wallets", ds.Tables(0).Columns("id"), ds.Tables(1).Columns("reserveID"))
         output = ds.Tables(0).Select().Select(Function(x) New GlobalStaffing.ReservePool(x)).ToList
 

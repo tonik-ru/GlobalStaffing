@@ -6,6 +6,7 @@ Public Class DestinationProfile
     Public Sub New(R As DataRow)
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
         Name = GlobalStaffing.Common.ConvertString(R("name"))
+
         Description = R("description").ToString
         withdrawBankName = R("withdrawBankName").ToString
         addressID = GlobalStaffing.Common.ConvertInteger(R("addressID"))

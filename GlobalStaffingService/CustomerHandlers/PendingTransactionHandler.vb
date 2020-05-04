@@ -266,6 +266,7 @@ Public Class PendingTransactionHandler
                         If Not forceTransfer Then Return
                     End If
                 End If
+
                 If T.fromCoinCode = T.toCoinCode AndAlso P.Anonymous = eAnonymousType.None AndAlso P.Type = eDestinationProfileType.Wallet AndAlso P.exchangeSplit <= 1 Then
                     'Send coins to destination wallet
                     Dim te = Await Crypto.SendAsync(T.fromAddress, Wfrom.PrivateKey, T.toAddress, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
@@ -1385,7 +1386,6 @@ Public Class PendingTransactionHandler
             End If
         End If
     End Function
-
 End Class
 
 Public Class EthReplenishment
