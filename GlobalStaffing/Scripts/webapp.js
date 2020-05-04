@@ -416,6 +416,8 @@ function gridEditSave(x, id, formID, action, chainFunctionCall, redirectAfterSav
                         } else {
                             if (pos) {
                                 pos.innerHTML += data;
+                            } else {
+                                window.location.reload();
                             }
                         }
                     }
