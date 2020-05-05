@@ -1,4 +1,4 @@
-﻿html, body { overflow: visible; overflow-y: auto; }
+﻿html, body { overflow: visible; overflow-y: auto; min-height:100vh;}
 html.altStyle, body.altStyle { height: 100vh; height: calc(var(--vh, 1vh) * 100);}
 body { background: #fbfbfb; font-family: 'Open Sans', sans-serif; overflow-x: hidden; font-size: 14px; color: #13171E; }
 body form {height:100%; overflow:visible !important;}
