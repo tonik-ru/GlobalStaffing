@@ -60,7 +60,8 @@ Public Class Profiles
                     End If
                 End If
 
-                html.Append(
+                If rows IsNot Nothing AndAlso rows.Count > 0 Then
+                    html.Append(
                     "    <Table id='profilesTable' Class=""cell-valignMiddle"">" &
                     "        <thead>" &
                     "            <th>Name</th>" &
@@ -75,8 +76,6 @@ Public Class Profiles
                     "        </thead>" &
                     "        <tbody>")
 
-                If rows IsNot Nothing AndAlso rows.Count > 0 Then
-
                     For Each R As DataRow In rows
                         html.Append(siteProfiles.BuildGridRow(screenMode, R, True))
                     Next
@@ -86,9 +85,6 @@ Public Class Profiles
                     "    </table>")
 
                 Else
-                    html.Append(
-                    "        </tbody>" &
-                    "    </table>")
 
                     html.Append("<div class='missingDataMessage mis_payee' id='noWalletsMsg' runat='server'>
                                     <img src='/Content/images/modules/missingWallet@2x.png' width='102' alt='Missing " & screenTitle & "s' />

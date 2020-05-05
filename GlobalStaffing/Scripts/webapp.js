@@ -239,7 +239,7 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
     if (size != undefined && size != null) {
         popSize = size;
     }
-    
+    debugger
     if (!el.toString().endsWith("-1")) {
         if (id != null && id != -1 && id.toString().indexOf("-1") <= -1) {
             if (el.closest(".gridRow")) {

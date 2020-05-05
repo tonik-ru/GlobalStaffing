@@ -697,6 +697,7 @@ Public Class siteProfiles
                 If String.IsNullOrEmpty(PublicAddressID) Then errors.Add(New DataItem With {.ID = "cboPublicAddress", .Value = "Public Recipient is required"})
             End If
             If String.IsNullOrEmpty(CoinCode) Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "To Coin is required"})
+            If screenMode = "bank" AndAlso Val(withdrawAppID) = 0 Then errors.Add(New DataItem With {.ID = "cboWithdrawApp", .Value = "Withdraw Bank is required"})
             'If Val(TypeID) <> 1 Then
             '    If Val(ExchangeID) <> 4 Then 'not movo
             '        If ExchangeID <> "" Then

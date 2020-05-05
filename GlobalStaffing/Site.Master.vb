@@ -33,6 +33,7 @@ Public Class SiteMaster
 
             If Request.QueryString("logoff") = "1" Then
                 SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
+                SessionBasket.CurrentVisitor.Customers = Nothing
                 SessionBasket.CurrentVisitor.User = Nothing
                 SessionBasket.Visitor.IsDirty = True
                 SessionBasket.Visitor = SessionBasket.Visitor
