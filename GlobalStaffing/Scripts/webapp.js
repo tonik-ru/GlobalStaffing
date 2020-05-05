@@ -868,7 +868,7 @@ function ajaxErrorMulti(data, scroll) {
                 }
             }
         } else {
-            if (errorData.responseText != undefined && errorData.responseText.toString().indexOf("[") > -1 && errorData.responseJSON.Message == undefined) {
+            if (errorData.responseText != undefined && errorData.responseText.toString().startsWith("[") && errorData.responseJSON.Message == undefined) {
                 errorData = data.responseJSON;
 
                 for (let i = 0; i < errorData.length; i++) {
