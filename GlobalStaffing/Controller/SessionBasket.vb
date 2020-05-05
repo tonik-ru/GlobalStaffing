@@ -142,6 +142,10 @@ Public Class SessionBasket
                         End If
                     End If
                 End If
+            Else
+                If V.ActiveCustomer IsNot Nothing Then 'make sure correct reference is used
+                    V.ActiveCustomer = V.Customers.FirstOrDefault(Function(x) x.ID = V.ActiveCustomer.ID)
+                End If
             End If
 
             If V Is Nothing Then

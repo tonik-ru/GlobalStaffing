@@ -87,7 +87,7 @@ Public Class Schedule
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                     <div class='gs_cmw animated fadeIn animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
-                                        <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & If(R("interval") = 0, "t" & R("transactionID"), "s" & R("id")) & "')"">Remove</a>
+                                        <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & If(R("interval") = 0, "t" & R("transactionID"), "s" & R("id")) & "',undefined,undefined,'Schedule Removal')"">Remove</a>
                                     </div>
                                  </div>" &
             "                </td>", "<td></td>") &

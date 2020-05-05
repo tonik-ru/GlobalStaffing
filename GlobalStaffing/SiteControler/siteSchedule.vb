@@ -46,7 +46,7 @@ Public Class siteSchedule
     Public Shared Function Save(Request As HttpRequestMessage, Delete As Boolean) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
-        Dim id As Integer = ReqParams("id"),
+        Dim id As Integer = ReqParams("id").Replace("s", ""),
             Profile As Integer = ReqParams("cboProfile"),
             StartDate As DateTime = ReqParams("txtStartDate"),
             Interval As Integer = ReqParams("cboInterval"),

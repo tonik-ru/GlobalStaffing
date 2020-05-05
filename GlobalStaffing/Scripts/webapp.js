@@ -880,10 +880,12 @@ function ajaxErrorMulti(data, scroll) {
                 }
             } else if (errorData.responseText != undefined && errorData.responseJSON.Message != undefined) {
                 text += "<span class='errorBoxLine'>" + errorData.responseJSON.Message + "</span>";
+            } else if (errorData.responseText != undefined && errorData.responseJSON != undefined) {
+                text += "<span class='errorBoxLine'>" + errorData.responseJSON + "</span>";
             } else if (typeof errorData == "string" && errorData.startsWith('{"Message"')) {
                 let d = JSON.parse(errorData);
                 text += "<span class='errorBoxLine'>" + d.Message + "</span>";
-            } else if (errorData.responseText != undefined && errorData.responseText.toString().indexOf("[") < 0) {
+            } else if (errorData.responseText != undefined && errorData.responseText.toString().startsWith("[")) {
                 text = errorData.responseText.toString();
             } else {
                 text = errorData.toString();

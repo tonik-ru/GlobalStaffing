@@ -507,7 +507,7 @@ Public Class Settings
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
         C.TimeStamp = DT.Rows(0).Item("timeStamp")
 
-        CType(Page.Master, SiteMaster).ShowInfo("Save Successful")
+        CType(Page.Master, SiteMaster).PopError(True, "Save Successful", "")
 
         SessionBasket.Visitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor

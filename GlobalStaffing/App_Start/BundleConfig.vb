@@ -28,8 +28,8 @@ Public Class BundleConfig
         bundles.Add(New ScriptBundle("~/bundles/modernizr").Include(
                         "~/Scripts/modernizr-*"))
 
-        If Val(ConfigurationManager.AppSettings.Item("plaidEnv")) = 2 Then 'production
-            BundleTable.EnableOptimizations = True
-        End If
+        'If Val(ConfigurationManager.AppSettings.Item("plaidEnv")) = 2 Then 'production
+        '    BundleTable.EnableOptimizations = True
+        'End If
     End Sub
 End Class

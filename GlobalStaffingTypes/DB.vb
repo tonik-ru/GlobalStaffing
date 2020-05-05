@@ -45,11 +45,15 @@ Public Class DB
             err = ex
         End Try
 
-        Dim pText As String = ""
-        If params IsNot Nothing AndAlso params.Length > 0 Then
-            pText = String.Join(",", params.Select(Function(x) ParamText(x)))
+        If err.ToString.Contains(" outdated") Then
+            Throw New Exception(err.Message)
+        Else
+            Dim pText As String = ""
+            If params IsNot Nothing AndAlso params.Length > 0 Then
+                pText = String.Join(",", params.Select(Function(x) ParamText(x)))
+            End If
+            Throw New Exception("SqlError: " + text + " " & pText, err)
         End If
-        Throw New Exception("SqlError: " + text + " " & pText, err)
     End Function
 
     Public Shared Async Function ExecuteDTAsync(CN As SqlConnection, text As String, params As SqlParameter()) As Task(Of DataTable)

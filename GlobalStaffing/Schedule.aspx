@@ -16,4 +16,10 @@
             </div>
         </div>
     </div>
+
+    <script>
+        rajaxSaveURL = "scheduleSave";
+        rajaxEditURL = "scheduleEdit";
+        rajaxRemoveURL = "scheduleRemove";
+    </script>
 </asp:Content>
