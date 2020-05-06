@@ -33,9 +33,8 @@ Public Class siteAccounts
             Case 4 'Wallets
                 Dim DT As DataTable = SessionBasket.Apps
                 Dim rows As DataRow() = DT.Select("isnull(exchangeID,0)=0 and isnull(plaidID,0)=0 and isnull(cardExternalID,'') = '' and archiveDate is null")
-                If rows.Count > 0 Then
-                    html.Append(
-                        "    <Table id='walletsTable' Class=""cell-valignMiddle"">" &
+                html.Append(
+                        "    <Table id='walletsTable' Class=""cell-valignMiddle " & If(rows.Count = 0, "d-none", "") & """>" &
                         "        <thead>" &
                         "            <th Class=""d-none d-sm-table-cell"">Name</th>" &
                         "            <th Class=""d-none d-sm-table-cell"">Coin</th>" &
@@ -44,21 +43,19 @@ Public Class siteAccounts
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
-
+                If rows.Count > 0 Then
                     For Each R As DataRow In rows
                         html.Append(BuildWalletRow(R, True))
                     Next
-
-                    html.Append(
+                End If
+                html.Append(
                         "        </tbody>" &
                         "    </table>")
-                End If
             Case 2 'Apps
                 Dim DT As DataTable = SessionBasket.Apps
                 Dim rows As DataRow() = DT.Select("isnull(exchangeID,0)>0")
-                If rows.Count > 0 Then
-                    html.Append(
-                        "    <Table id='appsTable2' Class=""cell-valignMiddle tlf"">" &
+                html.Append(
+                        "    <Table id='appsTable2' Class=""cell-valignMiddle tlf " & If(rows.Count = 0, "d-none", "") & """>" &
                         "        <thead>" &
                         "            <th Class=""d-none d-sm-table-cell"">Name</th>" &
                         "            <th Class=""d-none d-sm-table-cell"">Type</th>" &
@@ -68,22 +65,23 @@ Public Class siteAccounts
                         "        </thead>" &
                         "        <tbody>")
 
+                If rows.Count > 0 Then
                     Dim U As User = SessionBasket.CurrentVisitor.User
                     For Each R As DataRow In rows
                         If Common.ConvertBoolean(R("locked")) = False OrElse U.SuperUser Then
                             html.Append(BuildAppRow(R, True))
                         End If
                     Next
+                End If
 
-                    html.Append(
+                html.Append(
                         "        </tbody>" &
                         "    </table>")
-                End If
             Case 3 'Plaid banks
                 Dim DS As DataSet = SessionBasket.Plaids
-                If DS.Tables("Plaid").Rows.Count > 0 Then
-                    html.Append(
-                        "    <Table id='linksTable' Class=""cell-valignMiddle tlf"">" &
+                Dim rows As DataRow() = DS.Tables("Plaid").Select("")
+                html.Append(
+                        "    <Table id='linksTable' Class=""cell-valignMiddle tlf " & If(rows.Count = 0, "d-none", "") & """>" &
                         "        <thead>" &
                         "            <th>Name</th>" &
                         "            <th Class=""d-none d-sm-table-cell"">API Key</th>" &
@@ -91,21 +89,19 @@ Public Class siteAccounts
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
-
-                    For Each R As DataRow In DS.Tables("Plaid").Rows
+                If rows.Count > 0 Then
+                    For Each R As DataRow In rows
                         html.Append(BuildPlaidGridRow(R, True))
                     Next
-
-                    html.Append(
+                End If
+                html.Append(
                         "        </tbody>" &
                         "    </table>")
-                End If
             Case 5 'Bitpay Debit Card
                 Dim DT As DataTable = SessionBasket.Apps
                 Dim rows As DataRow() = DT.Select("cardExternalID is not null")
-                If rows.Count > 0 Then
-                    html.Append(
-                        "    <Table id='appsTable2' Class=""cell-valignMiddle tlf"">" &
+                html.Append(
+                        "    <Table id='appsTable2' Class=""cell-valignMiddle tlf " & If(rows.Count = 0, "d-none", "") & """>" &
                         "        <thead>" &
                         "            <th Class=""d-none d-sm-table-cell"">Name</th>" &
                         "            <th Class=""d-none d-sm-table-cell"">Type</th>" &
@@ -114,15 +110,14 @@ Public Class siteAccounts
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
-
+                If rows.Count > 0 Then
                     For Each R As DataRow In rows
                         html.Append(BuildDebitRow(R, True))
                     Next
-
-                    html.Append(
+                End If
+                html.Append(
                         "        </tbody>" &
                         "    </table>")
-                End If
         End Select
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

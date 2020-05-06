@@ -1853,7 +1853,7 @@ function searchAutoComplete(element, url) {
                 url: url,
                 data: { text: element.value },
                 success: function (data) {
-                    $(".ac_popupWrap").val(data);
+                    $(".ac_popupInr").html(data);
                 },
                 error: function (data) {
                     ajaxErrorMulti(data, true);

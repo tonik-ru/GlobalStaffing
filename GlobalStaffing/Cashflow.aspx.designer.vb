@@ -32,6 +32,15 @@ Partial Public Class Cashflow
     Protected WithEvents hTabActive As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''hCustomerID control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hCustomerID As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''txtScheduleFromDate control.
     '''</summary>
     '''<remarks>
