@@ -247,18 +247,36 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
             } else if (el.closest(".tempTR")) {
                 el.closest(".tempTR").previousSibling.classList.add("editing");
             }
+            let tbl = el.closest("table");
+            if (tbl && tbl.classList.contains("d-none")) {
+                tbl.classList.remove("d-none");
+            }
         } else {
             if (el.closest(".grid_regular")) {
-                el.closest(".grid_regular").querySelector("table").classList.add("editing");
+                let tbl = el.closest(".grid_regular").querySelector("table");
+                if (tbl) {
+                    tbl.classList.add("editing");
+                }
+                if (tbl.classList.contains("d-none")) {
+                    tbl.classList.remove("d-none");
+                }
             } else {
                 head.ready(["jquery"], function () {
-                    $(".grid_regular:visible").find("table").addClass("editing");
+                    let tbl = $(".grid_regular:visible").find("table");
+                    tbl.addClass("editing");
+                    if (tbl.hasClass("d-none")) {
+                        tbl.removeClass("d-none");
+                    }
                 });
             }
         }
     } else {
         head.ready(["jquery"], function () {
-            $(".grid_regular:visible").find("table").addClass("editing");
+            let tbl = $(".grid_regular:visible").find("table");
+            tbl.addClass("editing");
+            if (tbl.hasClass("d-none")) {
+                tbl.removeClass("d-none");
+            }
         });
     }
 
