@@ -48,16 +48,16 @@ Public Class siteSchedule
 
         Dim id As Integer = ReqParams("id").Replace("s", ""),
             Profile As Integer = ReqParams("cboProfile"),
-            StartDate As DateTime = ReqParams("txtStartDate"),
-            Interval As Integer = ReqParams("cboInterval"),
+            StartDate As DateTime = Common.ConvertDate(ReqParams("txtStartDate")),
+            Interval As Integer = Common.ConvertInteger(ReqParams("cboInterval")),
             FromCoinCode As String = ReqParams("cboCoin"),
-            Amount As Decimal = ReqParams("txtAmount")
+            Amount As Decimal = Common.ConvertDecimal(ReqParams("txtAmount"))
 
 
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = id = -1
 
-        If Profile <> "-1" Then
+        If Not Delete AndAlso Profile <> "-1" Then
             If String.IsNullOrEmpty(Profile) Then errors.Add(New DataItem With {.ID = "cboProfile", .Value = "Profile is required"})
             If String.IsNullOrEmpty(Amount) OrElse Val(Amount) <= 0 Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount is required"})
             If String.IsNullOrEmpty(StartDate) OrElse DateTime.TryParse(StartDate, New DateTime) = False Then errors.Add(New DataItem With {.ID = "txtStartDate", .Value = "Start Date is required"})

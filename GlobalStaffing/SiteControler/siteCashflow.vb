@@ -73,9 +73,9 @@ Public Class siteCashflow
                                 </thead>
                                 <tbody>")
                     For Each R As DataRow In DS.Tables(0).Rows
-                        totalTransactions += R("transactions")
                         totalPending += R("pending")
                         totalPaid += R("paid")
+                        totalTransactions += R("transactions")
 
                         html.Append("<tr Class=""gridRow"" onclick=""tableCollapseRow(this,'next')"">
                                         <td>" & R("name").ToString & "</td>
@@ -115,7 +115,7 @@ Public Class siteCashflow
 
 
                 Return "<div Class='grid_regular borderRadius shadow-normal'>" &
-                html.ToString.Replace("~totalTransactions~", 0).Replace("~totalMoney~", FormatCurrency(0)) &
+                html.ToString.Replace("~totalTransactions~", totalTransactions).Replace("~totalPending~", FormatCurrency(totalPending)).Replace("~totalPaid~", FormatCurrency(totalPaid)) &
                 "</div>"
 
             Case 2 'earning
