@@ -26,7 +26,8 @@ Public Class siteCashflow
         html.Append("<div class='trans_resLine left'><span><span class='muted'>Transactions</span> ~totalTransactions~</span></div>")
         Select Case ReqParams("type")
             Case 1 'payout 
-                html.Append("<div class='trans_resLine left'><span><span class='muted'>Total</span> ~totalMoney~</span></div>")
+                html.Append("<div class='trans_resLine left'><span><span class='muted'>Pending</span> ~totalPending~</span></div>
+                             <div class='trans_resLine left'><span><span class='muted'>Paid</span> ~totalPaid~</span></div>")
             Case 2 'earning
                 html.Append("<div class='trans_resLine left'><span><span class='muted'>Earned</span> ~totalEarned~</span></div>
                              <div class='trans_resLine left'><span><span class='muted'>New Money</span> ~totalMoney~</span></div>
@@ -41,13 +42,77 @@ Public Class siteCashflow
 
         Select Case ReqParams("type")
             Case 1 'payout
-                html.Append(
-                        "    <Table Class=""cell-valignMiddle"">
+                Dim params As New List(Of SqlParameter)
+                If ReqParams(FindKey("txtFromDate")) <> "" Then params.Add(New SqlParameter("@fromDt", ReqParams(FindKey("txtFromDate"))))
+                If ReqParams(FindKey("txtToDate")) <> "" Then params.Add(New SqlParameter("@toDt", ReqParams(FindKey("txtToDate"))))
+                If ReqParams(FindKey("hCustomerID")) <> "" Then params.Add(New SqlParameter("@customerID", ReqParams(FindKey("hCustomerID"))))
+
+                Dim DS As DataSet = DB.ExecuteDS(CN, "spGetCommission", params.ToArray)
+                DS.Relations.Add(New DataRelation("Details", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("customerID")))
+
+                Dim totalTransactions As Integer
+                Dim totalPending As Decimal
+                Dim totalPaid As Decimal
+
+                If DS.Tables(0).Rows.Count = 0 Then
+                    html.Append(
+                            "<Table Class=""cell-valignMiddle"">
                                 <thead>
                                 <tbody>
                                     <th>No records were found</th>
                                 </tbody>
                             </table>")
+                Else
+                    html.Append("<Table id='cashflowEarnings' Class=""cell-valignMiddle tlf modv2 noAction collapsible"">
+                                <thead>
+                                    <th Class=""d-none d-sm-table-cell"">Customer</th>
+                                    <th Class=""text-center d-none d-lg-table-cell"">Transactions</th>
+                                    <th Class=""text-center d-none d-lg-table-cell"">Pending</th>
+                                    <th Class=""text-center d-none d-lg-table-cell"">Paid</th>
+                                    <th Class=""text-center d-none d-lg-table-cell"">Earned</th>
+                                </thead>
+                                <tbody>")
+                    For Each R As DataRow In DS.Tables(0).Rows
+                        totalTransactions += R("transactions")
+                        totalPending += R("pending")
+                        totalPaid += R("paid")
+
+                        html.Append("<tr Class=""gridRow"" onclick=""tableCollapseRow(this,'next')"">
+                                        <td>" & R("name").ToString & "</td>
+                                        <td Class= ""text-center d-none d-lg-table-cell"">" & R("transactions").ToString & "</td>
+                                        <td Class= ""text-center d-none d-lg-table-cell"">" & FormatCurrency(R("pending")) & "</td>
+                                        <td Class= ""text-center d-none d-lg-table-cell"">" & FormatCurrency(R("paid")) & "</td>
+                                        <td Class= ""text-center d-none d-lg-table-cell"">" & FormatCurrency(R("pending") + R("paid")) & "</td>
+                                   </tr>")
+
+                        html.Append("<tr class='animated slideDown animated-fast'>
+                                    <td colspan='5'>
+                                       <Table Class="" cell-valignMiddle"">
+                                           <thead>
+                                               <th Class="" d-none d-sm-table-cell"">Date</th>
+                                               <th Class="" text-center d-none d-lg-table-cell"">Transaction</th>
+                                               <th Class="" text-center d-none d-lg-table-cell"">Customer</th>
+                                               <th Class="" text-center d-none d-lg-table-cell"">Earning</th>
+                                           </thead>
+                                           <tbody>")
+                        For Each r2 As DataRow In R.GetChildRows("Details")
+                            html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">
+                                        <td>" & CDate(r2("createDate")).ToShortDateString & "</td>
+                                        <td Class=""text-center d-none d-lg-table-cell"">" & FormatCurrency(r2("transactionAmount")) & "</td>
+                                        <td Class=""text-center d-none d-lg-table-cell"">" & r2("name").ToString & "</td>
+                                        <td Class=""text-center d-none d-lg-table-cell"">" & r2("amount") & "</td>
+                                   </tr>")
+                        Next
+
+                        html.Append("      </tbody>
+                                       </table>
+                                   </td></tr>")
+                    Next
+                    html.Append(
+                      "  </tbody>" &
+                      "</table>")
+                End If
+
 
                 Return "<div Class='grid_regular borderRadius shadow-normal'>" &
                 html.ToString.Replace("~totalTransactions~", 0).Replace("~totalMoney~", FormatCurrency(0)) &

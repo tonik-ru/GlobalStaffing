@@ -29,16 +29,6 @@
             </div>
         </div>
 
-        <div class="exchangeModWrp">
-            <div class="d-table exchangeResults">
-                <table>
-                    <tr>
-                        <td>
-                            <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
-                        </td>
-                    </tr>
-                </table>
-            </div>
-        </div>
+        <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
     </div>
 </asp:Content>

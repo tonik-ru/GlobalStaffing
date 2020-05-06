@@ -16,11 +16,30 @@
                 Dim DS As DataSet = DB.ExecuteDS(CN, "spGetReservePool", Nothing)
                 DS.Relations.Add(New DataRelation("Wallet", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("reserveID")))
 
-                html.Append("<tr><th>Reserve</th><th>Coin</th><th>Wallet</th><th class='text-right'>Amount</th></tr>")
-                For Each R As DataRow In DS.Tables(1).Rows
+                Dim R As DataRow = DS.Tables(0).Rows(0)
+                html.AppendLine("<div class='trans_results'><div Class='grid_regular borderRadius shadow-normal'>")
+
+                html.AppendLine("<div class='trans_resultsHead'>")
+                html.Append("<div class='trans_resLine left'><span><span class='muted'>USDC</span>
+                                                <table><tr><td class='left'>Used</td><td>" & FormatCurrency(R("reserveUsedUSDC")) & "</td></tr>
+                                                        <tr><td class='left'>Funded</td><td>" & FormatCurrency(R("reserveReplenishUSDC")) & "<td></tr></table></div>
+                             <div class='trans_resLine left'><span><span class='muted'>ETH</span>
+                                                <table><tr><td class='left'>Used</td><td>" & FormatCurrency(R("reserveUsedETH")) & "</td></tr>
+                                                        <tr><td class='left'>Funded</td><td>" & FormatCurrency(R("reserveReplenishETH")) & "<td></tr></table></div>                            
+                             <div class='trans_resLine left'><span><span class='muted'>USDT</span>
+                                                <table><tr><td class='left'>Used</td><td>" & FormatCurrency(R("reserveUsedUSDT")) & "</td></tr>
+                                                        <tr><td class='left'>Funded</td><td>" & FormatCurrency(R("reserveReplenishUSDT")) & "<td></tr></table></div>                            
+                             <div class='trans_resLine left'><span><span class='muted'>BTC</span>
+                                                <table><tr><td class='left'>Used</td><td>" & FormatCurrency(R("reserveUsedBTC")) & "</td></tr>
+                                                        <tr><td class='left'>Funded</td><td>" & FormatCurrency(R("reserveReplenishBTC")) & "<td></tr></table></div>                            
+                            </div>")
+
+
+                html.Append("<table class='cell-valignMiddle'><tr><th>Reserve</th><th>Coin</th><th>Wallet</th><th class='text-right'>Amount</th></tr>")
+                For Each R In DS.Tables(1).Rows
                     If cboAsset.SelectedValue <> "" AndAlso cboAsset.SelectedValue <> R("coinCode").ToString Then
                         Continue For
-                    ElseIf txtBalance.Text <> "" AndAlso val(txtBalance.text) > Val(R("balance").ToString) Then
+                    ElseIf txtBalance.Text <> "" AndAlso Val(txtBalance.Text) > Val(R("balance").ToString) Then
                         Continue For
                     End If
 
@@ -32,7 +51,8 @@
                         </tr>
                     ")
                 Next
-                html.Append("</table>")
+                html.Append("</table>
+                    </div></div>")
                 phList.Controls.Clear()
                 phList.Controls.Add(New LiteralControl(html.ToString))
             End If

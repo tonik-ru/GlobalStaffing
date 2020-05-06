@@ -41,33 +41,6 @@ Partial Public Class Cashflow
     Protected WithEvents hCustomerID As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
-    '''txtScheduleFromDate control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtScheduleFromDate As Global.System.Web.UI.WebControls.TextBox
-    
-    '''<summary>
-    '''txtScheduleToDate control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtScheduleToDate As Global.System.Web.UI.WebControls.TextBox
-    
-    '''<summary>
-    '''choScheduleProfile control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents choScheduleProfile As Global.System.Web.UI.WebControls.DropDownList
-    
-    '''<summary>
     '''txtFromDate control.
     '''</summary>
     '''<remarks>

@@ -269,15 +269,12 @@
     <Content Include="DepositSchedule.aspx" />
     <Content Include="Exchanges.aspx" />
     <Content Include="GiftCards.aspx" />
-    <Content Include="gs-logo-black.png" />
-    <Content Include="gs-logo.png" />
     <Content Include="heartBeat.aspx" />
     <Content Include="invoicePDFitemtemplate.html" />
     <Content Include="invoiceitemtemplate.html" />
     <Content Include="invoicePDFtemplate.html" />
     <Content Include="invoicetemplate.html" />
     <Content Include="kyc.aspx" />
-    <Content Include="logo.png" />
     <Content Include="NewCustomer.aspx" />
     <Content Include="Privacy.aspx" />
     <Content Include="Proxies.aspx" />
@@ -330,7 +327,6 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\Site.css" />
     <Content Include="Default.aspx" />
-    <Content Include="favicon.ico" />
     <Content Include="fonts\glyphicons-halflings-regular.svg" />
     <Content Include="Global.asax" />
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />

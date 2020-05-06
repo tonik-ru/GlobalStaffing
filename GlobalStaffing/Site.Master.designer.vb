@@ -14,6 +14,15 @@ Option Explicit On
 Partial Public Class SiteMaster
     
     '''<summary>
+    '''lnkFavIcon control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents lnkFavIcon As Global.System.Web.UI.HtmlControls.HtmlLink
+    
+    '''<summary>
     '''Body control.
     '''</summary>
     '''<remarks>

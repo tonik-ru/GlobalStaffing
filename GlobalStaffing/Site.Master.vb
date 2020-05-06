@@ -89,6 +89,7 @@ Public Class SiteMaster
             End Select
 
             ThemePath = "/ContentTheme/" & CType(Web.HttpContext.Current.Items("themes"), Theme).ID & "/"
+            lnkFavIcon.Href = ThemePath & "favicon.ico"
 
             Dim U As User = SessionBasket.CurrentVisitor.User
             If U IsNot Nothing AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then

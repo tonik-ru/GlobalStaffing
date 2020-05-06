@@ -25,54 +25,35 @@
         <div class="container page_main clearfix">
             <div class="switch_tabs_component">
 
+                <div class="row tight scheduleBoxWrp">
+                    <div class="col col-sm-4">
+                        <div class="form-group">
+                            <label for="exampleInputEmail1">From:</label>
+                            <asp:TextBox ID="txtFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                        </div>
+                    </div>
+                    <div class="col col-sm-4">
+                        <div class="form-group">
+                            <label for="exampleInputEmail1">To:</label>
+                            <asp:TextBox ID="txtToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                        </div>
+                    </div>
+                    <div class="col col-sm-4">
+                        <div class="form-group">
+                            <label for="exampleInputEmail1">Customer:</label>
+                            <asp:TextBox ID="txtCustomer" runat="server" CssClass="form-control" placeholder="Search customers" onkeyup='searchAutoComplete(this, "/api/Site/cashflowSearchSuggest")' onpaste='searchAutoComplete(this, "/api/Site/cashflowSearchSuggest")' autocomplete="off" TextMode="SingleLine" ClientIDMode="Static"></asp:TextBox>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="switch_tabs_content">
                     <div id="sw_Payout" class="switch_tab_box <%=If(hTabActive.Value = "Payout", "active", "")%>">
-                        <div class="row tight scheduleBoxWrp">
-                            <div class="col col-sm-4">
-                                <div class="form-group">
-                                    <label for="exampleInputEmail1">From:</label>
-                                    <asp:TextBox ID="txtScheduleFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off" ClientIDMode="Static"></asp:TextBox>
-                                </div>
-                            </div>
-                            <div class="col col-sm-4">
-                                <div class="form-group">
-                                    <label for="exampleInputEmail1">To:</label>
-                                    <asp:TextBox ID="txtScheduleToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off" ClientIDMode="Static"></asp:TextBox>
-                                </div>
-                            </div>
-                            <div class="col col-sm-4">
-                                <div class="form-group">
-                                    <label for="exampleInputEmail1">Recipient:</label>
-                                    <asp:DropDownList ID="choScheduleProfile" runat="server" class="form-control" ClientIDMode="Static"></asp:DropDownList>
-                                </div>
-                            </div>
-                        </div>
 
                         <button type="button" value="Search" onclick="search(1);" class="btn btn-primary round btn-lg btn-glow trans_acBtn">Search</button>
                         <div id="divResultPayout" class="trans_results"></div>
                     </div>
 
                     <div id="sw_earning" class="switch_tab_box <%=If(hTabActive.Value = "Earning", "active", "")%>">
-                        <div class="row tight scheduleBoxWrp">
-                            <div class="col col-sm-4">
-                                <div class="form-group">
-                                    <label for="exampleInputEmail1">From:</label>
-                                    <asp:TextBox ID="txtFromDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="From date..." autocomplete="off" ClientIDMode="Static"></asp:TextBox>
-                                </div>
-                            </div>
-                            <div class="col col-sm-4">
-                                <div class="form-group">
-                                    <label for="exampleInputEmail1">To:</label>
-                                    <asp:TextBox ID="txtToDate" runat="server" CssClass="tinydatepicker-init form-control" placeholder="To date..." autocomplete="off" ClientIDMode="Static"></asp:TextBox>
-                                </div>
-                            </div>
-                            <div class="col col-sm-4">
-                                <div class="form-group">
-                                    <label for="exampleInputEmail1">Customer:</label>
-                                    <asp:TextBox ID="txtCustomer" runat="server" CssClass="form-control" placeholder="Search customers" onkeyup='searchAutoComplete(this, "/api/Site/cashflowSearchSuggest")' onpaste='searchAutoComplete(this, "/api/Site/cashflowSearchSuggest")' autocomplete="off" TextMode="SingleLine" ClientIDMode="Static"></asp:TextBox>
-                                </div>
-                            </div>
-                        </div>
 
                         <button type="button" value="Search" onclick="search(2);" class="btn btn-primary round btn-lg btn-glow trans_acBtn">Search</button>
                         <div id="divResultEarning" class="trans_results"></div>    
@@ -83,9 +64,6 @@
 
     </ContentTemplate>
     </asp:UpdatePanel>
-
-    <div id="divResult">
-    </div> 
 
     <script>
         var searchTmr;
