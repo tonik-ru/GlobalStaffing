@@ -10,6 +10,7 @@ Public Class accountVerification
     Protected phoneVerifiedCls As String
     Protected emailVerified As String
     Protected emailVerifiedCls As String
+    Protected ThemePath As String
 
     Protected Enum eScreenMode As Integer
         None = 0
@@ -38,6 +39,7 @@ Public Class accountVerification
                 Exit Sub
                 screenMode = eScreenMode.None
             End Try
+            ThemePath = "/ContentTheme/" & CType(Web.HttpContext.Current.Items("themes"), Theme).ID & "/"
 
             kyc_form.Visible = True
             kyc_form_success.Visible = False

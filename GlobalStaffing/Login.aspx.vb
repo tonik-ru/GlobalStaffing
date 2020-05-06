@@ -6,6 +6,7 @@ Imports VaultClient
 Public Class Login
     Inherits PageBase
 
+    Public ThemePath As String
     Protected qrNeeded As Boolean = False
     Const loginAttempts As Integer = 1
 
@@ -25,6 +26,8 @@ Public Class Login
 
             altStylePage_wrp.Attributes("class") = "altStylePage_wrp"
             gsLogo.Attributes("class") = "gs-logo-login db text-center"
+
+            ThemePath = "/ContentTheme/" & CType(Web.HttpContext.Current.Items("themes"), Theme).ID & "/"
 
             If SessionBasket.IsVisitorBlocked Then
                 LoginShowError("Your access was restricted due to excessive login attempts")

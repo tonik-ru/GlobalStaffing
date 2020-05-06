@@ -5,7 +5,7 @@ Public Class SiteMaster
     Inherits MasterPage
 
     Public WelcomeText As String
-
+    Public ThemePath As String
     Public isMobile As Boolean = False 'make it work like on sce
 
     Public AllowInvoices As Boolean = False
@@ -86,9 +86,9 @@ Public Class SiteMaster
 
                     Response.End()
                     Exit Sub
-                Case "availableFee"
-
             End Select
+
+            ThemePath = "/ContentTheme/" & CType(Web.HttpContext.Current.Items("themes"), Theme).ID & "/"
 
             Dim U As User = SessionBasket.CurrentVisitor.User
             If U IsNot Nothing AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then

@@ -213,8 +213,16 @@
     <Content Include="Billing.aspx" />
     <Content Include="Cashflow.aspx" />
     <Content Include="Contact.aspx" />
+    <Content Include="ContentTheme\1\favicon.ico" />
+    <Content Include="ContentTheme\1\logo-alt.png" />
+    <Content Include="ContentTheme\1\logo.png" />
     <Content Include="ContentTheme\1\webapp-theme.css" />
     <Content Include="ContentTheme\1\webapp_low-theme.css" />
+    <Content Include="ContentTheme\2\favicon.ico" />
+    <Content Include="ContentTheme\2\logo-alt.png" />
+    <Content Include="ContentTheme\2\logo.png" />
+    <Content Include="ContentTheme\2\webapp-theme.css" />
+    <Content Include="ContentTheme\2\webapp_low-theme.css" />
     <Content Include="Content\animate.css" />
     <Content Include="Content\icons\app\2fa-icon.svg" />
     <Content Include="Content\icons\app\confirmation.svg" />
@@ -683,7 +691,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
-    <Folder Include="ContentTheme\2\" />
     <Folder Include="Content\images\giftcards\" />
   </ItemGroup>
   <ItemGroup>

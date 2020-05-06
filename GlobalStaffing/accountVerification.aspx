@@ -6,7 +6,7 @@
 
     <div class="page_top_wTabs">
         <div class="accver_top">
-            <a id="gsLogo" runat="server" href="/" class="gs-logo-login db fl cl"><img src="/gs-logo-black.png" /></a>
+            <a id="gsLogo" runat="server" href="/" class="gs-logo-login db fl cl"><img src="<%=ThemePath %>logo-alt.png" /></a>
             <a href="/" class="accver_close fr cr btn btn-primary wire black btn-xxs"><svg class="icon-cross-mark"><use xlink:href="/Content/icons/icons.svg#icon-cross-mark"></use></svg>Close</a>
         </div>
         <div class="accver_tabs text-center">

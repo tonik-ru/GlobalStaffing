@@ -12,7 +12,7 @@
     </asp:PlaceHolder>
 
     <webopt:bundlereference runat="server" path="~/Content/css" />
-    <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
+    <link href="<%=ThemePath %>favicon.ico" rel="shortcut icon" type="image/x-icon" />
     <script src="/Scripts/head.min.js"></script>
     <script>
         function tabletClass(x) {
@@ -206,7 +206,7 @@
                     <div class="main_hdrInr">
                         <div class="hdr_logo">
                             <div class="logowrp">
-                                <a runat="server" href="~/"><img src="/gs-logo.png" /></a>
+                                <a runat="server" href="~/"><img src="<%=ThemePath %>logo.png" /></a>
                                 <asp:PlaceHolder ID="phCompany" runat="server"></asp:PlaceHolder>
                             </div>
                         </div>

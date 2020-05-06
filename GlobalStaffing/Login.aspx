@@ -3,7 +3,7 @@
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
     <div id="altStylePage_wrp" runat="server">
-        <a id="gsLogo" runat="server" href="~/" class="gs-logo-login db text-center"><img src="/gs-logo-black.png" /></a>
+        <a id="gsLogo" runat="server" href="~/" class="gs-logo-login db text-center"><img src="<%=ThemePath %>logo-alt.png" /></a>
 
         <div runat="server" id="divError" class="divError">
         </div>
