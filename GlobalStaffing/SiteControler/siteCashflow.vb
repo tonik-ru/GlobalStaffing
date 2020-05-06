@@ -152,6 +152,39 @@ Public Class siteCashflow
                 "</div>"
             Case Else
                 Return ""
-            End Select
-            End Function
-        End Class
+        End Select
+    End Function
+
+    Public Shared Function SearchSuggest(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@text", ReqParams("text")))
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetCustomerSearch", params.ToArray)
+
+        Dim html As New StringBuilder
+        If DT.Rows.Count > 0 Then
+            html.Append("<table>
+                            <tr>
+                                <th>Name</th>
+                                <th>Group</th>
+                            </tr>")
+
+            For Each R As DataRow In DT.Rows
+                html.Append("<tr onclick='selectCustomer(" & R("id") & ")'>
+                                <td>" & R("name") & "</td>
+                                <td>" & R("tag").ToString & "</td>
+                            </tr>")
+            Next
+
+            html.Append("</table>")
+        End If
+
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(html.ToString)
+        Return res
+    End Function
+End Class
+

@@ -1829,6 +1829,18 @@ function searchAutoComplete(element, url) {
             setTimeout(function () {
                 document.body.addEventListener('click', searchAcOpened);
             }, 50);
+
+            $.ajax({
+                type: "POST",
+                url: url,
+                data: { text: element.value },
+                success: function (data) {
+                    $(".ac_popupWrap").val(data);
+                },
+                error: function (data) {
+                    ajaxErrorMulti(data, true);
+                }
+            });
         }
     }, 500);
 }

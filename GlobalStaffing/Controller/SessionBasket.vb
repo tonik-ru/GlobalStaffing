@@ -2414,9 +2414,17 @@ Public Class SessionBasket
         Return output
     End Function
     Public Shared Function CheckAvailableFunds(Customer As Customer, Wallet As Account, TransactionAmount As Decimal, Fees As Decimal) As Decimal
+        Fees = Fees * 1.15
+
+        Dim availFeeFund As Decimal = CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value)
+        If Fees > availFeeFund Then
+            If Customer.feeReplenishAmount > 0 Then
+                Fees = Math.Max(Fees, Customer.feeReplenishAmount)
+            End If
+        End If
+
         Dim avail As Decimal = CDec(SessionBasket.AvailableFunds(Customer.ID, Wallet.Address, Wallet.CoinCode).Value) + CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value)
 
-        Fees = Fees * 1.15
         'If Fees < 10 Then Fees = 10
 
         Return avail - TransactionAmount - Fees

@@ -490,6 +490,11 @@ Public Class SiteController
     Public Function cashflowSearch() As HttpResponseMessage
         Return SafeFunction(Function() siteCashflow.Search(Request))
     End Function
+
+    <HttpPost> <ActionName("cashflowSearchSuggest")>
+    Public Function cashflowSearchSuggest() As HttpResponseMessage
+        Return SafeFunction(Function() siteCashflow.SearchSuggest(Request))
+    End Function
 #End Region
 
 
