@@ -230,20 +230,20 @@ Public Class siteCashflow
 
         Dim html As New StringBuilder
         If DT.Rows.Count > 0 Then
-            html.Append("<table>
-                            <tr>
-                                <th>Name</th>
-                                <th>Group</th>
-                            </tr>")
+            html.Append("<div class='gs_searchac'>")
+            '("<div class='gs_searchac_hdr'>
+            '    <span>Name</span>
+            '    <span>Group</span>
+            '</div>")
 
             For Each R As DataRow In DT.Rows
-                html.Append("<tr onclick='selectCustomer(" & R("id") & ")'>
-                                <td>" & R("name") & "</td>
-                                <td>" & R("tag").ToString & "</td>
-                            </tr>")
+                html.Append("<div class='gs_cm_item cf_usr_src_line' value='" & R("id") & "' data-name='" & R("name") & "'>
+                                <span class='cf_usr_src_n'>" & R("name") & "</span>
+                                " & If(R("tag").ToString <> "", "<span class='cf_usr_src_t'>" & R("tag").ToString & "</span>", "") & "
+                            </div>")
             Next
 
-            html.Append("</table>")
+            html.Append("</div>") 'end gs_searchac
         End If
 
 

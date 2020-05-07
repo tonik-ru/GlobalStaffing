@@ -1467,13 +1467,15 @@ function toggleActive(el, parnt, closeonblur, run, slidetoview) {
 
 
 /* CONTEXT MENU */
-function gsContextMenu(x, e) {
+var acTmr;
+function gsContextMenu(element, event) {
     head.ready(["jquery"], function () {
-        var t = $(e.target);
-        var cb = $(x);
+        var t = $(event.target);
+        var cb = $(element);
         var context = cb.find(".gs_cmw");
         var isDropDown = false;
         var runUpdate = false;
+        var isSearch = false;
 
         if (t.hasClass("gs_cmw") || t.hasClass("gs_cm_ni") || t.closest(".gs_cm_ni").length > 0 || t.hasClass("gs_cm_title") || t.closest(".gs_cm_title").length > 0 || t.closest(".gs_cmw").length > 0) {
             return false;
@@ -1487,11 +1489,31 @@ function gsContextMenu(x, e) {
             runUpdate = true;
         }
 
+        if (typeof cb.attr("data-search") != "undefined") {
+            isSearch = true;
+            let cbwrp = cb.closest(".ac_wrap_tmp");
+            if (cbwrp.length <= 0 && cb.val() != "") {
+                cb.wrap("<div class='ac_wrap_tmp'></div>");
+                cb.focus();
+                $(".ac_wrap_tmp").append("<div class='gs_cmw'><div id='ac_popBox' class='ac_popupInr'><div class='inlineLoader-small'></div></div></div>");
+                context = $(".ac_wrap_tmp").find(".gs_cmw");
+                head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
+                    var Scrollbar = window.Scrollbar;
+                    if (context.length > 0) {
+                        context.addClass("wScroll");
+                        Scrollbar.init(context[0]);
+                    }
+                });
+            } else if (cbwrp.length > 0 && cbwrp.find(".inlineLoader-small").length <= 0) {
+                $(".ac_popupInr").html("<div class='inlineLoader-small'></div>");
+            }
+        }
+
         //reset
         context.removeClass("left top bottom right");
         context.css({"top": ""});
 
-        if (cb.hasClass("active")) {
+        if (cb.hasClass("active") && !isSearch) {
             cb.removeClass("active");
             cb.blur();
             $("#gs_mob_close").remove();
@@ -1502,11 +1524,13 @@ function gsContextMenu(x, e) {
             $("body").unbind("click.toggleActiveFunction");
             $("body").unbind("resize.contextmenu");
         } else {
-            $(".gsContextMenu.active").removeClass("active");
-            $("body").unbind("click.toggleActiveFunction");
-            $("body").unbind("resize.contextmenu");
-            cb.addClass("active");
-            if (!isMobile && !isDropDown) {
+            if (!isSearch) {
+                $(".gsContextMenu.active").removeClass("active");
+                $("body").unbind("click.toggleActiveFunction");
+                $("body").unbind("resize.contextmenu");
+                cb.addClass("active");
+            }
+            if (!isMobile && !isDropDown && !isSearch) {
                 setTimeout(function () {
                     if (context.offset().left < 0 || context.offset().left <= 150) {
                         context.addClass("right");
@@ -1517,40 +1541,86 @@ function gsContextMenu(x, e) {
                         context.css({ "top": difference + "px" });
                         if (context.offset().top < headerH) {
                             context.css({ "top": (difference - context.offset().top) + headerH + "px" });
-                        }
-                        //if (context.offset().top < 0) {
-                        //    context.css({ "top": (difference - context.offset().top)  + "px" });
-                        //}
-                        
+                        }                        
                     }
                 }, 0);
             } else {
-                if (isMobile && window.screen.width < 768) {
-                    $("body, html").addClass("hideScrollBar contextOpen");
-                    let ct = context.position().top - 40;
-                    context.before("<div id='gs_mob_close' style='top:" + ct+"px;'></div>");
-                } else {
-                    if (isDropDown) {
-                        const position = cb.attr("data-open-pos") || "";
-                        if (position.indexOf("right") > -1) {
-                            context.css({ "left": "calc(100% - 15px)", "top": "-" + ((context.outerHeight() / 2) - (cb.outerHeight() / 2)) + "px"})
+                if (isSearch) {
+                    let url = cb.attr("data-url") || "";
+                    let time = 500;
+                    if (cb.val() == "") {
+                        time = 50;
+                    }
+                    if (url == "") { return false } else {
+                        clearTimeout(acTmr);
+                        acTmr = setTimeout(function () {
+                            let val = cb.val();
+                            if (val == "") {
+                                $(".ac_wrap_tmp .gs_cmw ").remove();
+                                $(".ac_wrap_tmp").contents().unwrap();
+                                $("body").unbind("click.toggleActiveFunction");
+                                if (runUpdate) {
+                                    // clear control
+                                    var generic = cb.attr("data-update");
+                                    var gControl = $("#" + generic);
+                                    if (gControl[0] && gControl[0].nodeName == "SELECT") {
+                                        gControl.val("");
+                                    } else {
+                                        gControl.val("");
+                                    }
+                                } 
+                                cb.focus();
+                            } else {
+                                cb.focus();
+                                $.ajax({
+                                    type: "POST",
+                                    url: url,
+                                    data: { text: val },
+                                    success: function (data) {
+                                        if (data != "") {
+                                            $(".ac_popupInr").html(data);
+                                        } else {
+                                            $(".ac_wrap_tmp .gs_cmw ").remove();
+                                            $(".ac_wrap_tmp").contents().unwrap();
+                                            $("body").unbind("click.toggleActiveFunction");
+                                            cb.focus();
+                                        }
+                                    },
+                                    error: function (data) {
+                                        ajaxErrorMulti(data, true);
+                                    }
+                                });
+
+                            }
+                        }, time);
+                    }
+                } else { // is not search
+                    if (isMobile && window.screen.width < 768) {
+                        $("body, html").addClass("hideScrollBar contextOpen");
+                        let ct = context.position().top - 40;
+                        context.before("<div id='gs_mob_close' style='top:" + ct+"px;'></div>");
+                    } else {
+                        if (isDropDown) {
+                            const position = cb.attr("data-open-pos") || "";
+                            if (position.indexOf("right") > -1) {
+                                context.css({ "left": "calc(100% - 15px)", "top": "-" + ((context.outerHeight() / 2) - (cb.outerHeight() / 2)) + "px"})
+                            }
+
                         }
-
+                        if (typeof cb.attr("data-scrollto") != "undefined") {
+                            $('html, body').animate({
+                                scrollTop: cb.offset().top - 30
+                            }, 200);
+                        }
+                        head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
+                            var Scrollbar = window.Scrollbar;
+                            var gsCont = cb[0].querySelector('.gs_cmw');
+                            if (gsCont) {
+                                gsCont.classList.add("wScroll");
+                                Scrollbar.init(gsCont);
+                            }
+                        });
                     }
-                    if (typeof cb.attr("data-scrollto") != "undefined") {
-                        $('html, body').animate({
-                            scrollTop: cb.offset().top - 30
-                        }, 200);
-                    }
-                head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
-                    var Scrollbar = window.Scrollbar;
-                    var gsCont = cb[0].querySelector('.gs_cmw');
-                    gsCont.classList.add("wScroll");
-                    if (gsCont) {
-                        Scrollbar.init(gsCont);
-                    }
-                });
-
                 }
             }
             jQuery.event.trigger('gsContextMenuOpen');
@@ -1563,14 +1633,22 @@ function gsContextMenu(x, e) {
                 if (cb.attr("data-selectclose") != undefined) {
                     selectclose = true;
                 }
-                if ((target != cb && target.closest(".gsContextMenu").length <= 0 || target.attr("id") == "gs_mob_close") || (selectclose && target.closest(".gsContextMenu").length > 0)) {
-                    cb.removeClass("active");
-                    $("#gs_mob_close").remove();
-                    $("body").unbind("click.toggleActiveFunction");
-                    $("body").unbind("resize.contextmenu");
-                    jQuery.event.trigger('gsContextMenuClose');
-                    if ($(".OverlayBoxWrapper").length == 0) {
-                        $("body, html").removeClass("hideScrollBar contextOpen");
+                if ((target != cb && target.closest(".gsContextMenu").length <= 0 && !isSearch ||
+                    target.attr("id") == "gs_mob_close") ||
+                    (selectclose && target.closest(".gsContextMenu").length > 0) && !isSearch ||
+                    target != cb && target.closest(".ac_wrap_tmp").length <= 0 && isSearch ||
+                    isSearch && selectclose && (target == $(".gs_cm_item") || target.closest(".gs_cm_item").length > 0)) {
+                        cb.removeClass("active");
+                        $("#gs_mob_close").remove();
+                        $("body").unbind("click.toggleActiveFunction");
+                        $("body").unbind("resize.contextmenu");
+                        jQuery.event.trigger('gsContextMenuClose');
+                        if ($(".OverlayBoxWrapper").length == 0) {
+                            $("body, html").removeClass("hideScrollBar contextOpen");
+                    }
+                    if (cb.closest(".ac_wrap_tmp").length > 0) {
+                        $(".ac_wrap_tmp .gs_cmw ").remove();
+                        $(".ac_wrap_tmp").contents().unwrap();
                     }
                 }
                 if (runUpdate) {
@@ -1593,10 +1671,27 @@ function gsContextMenu(x, e) {
                             gControl.click();
                         } else {
                             gControl.val(value);
-                            let fancyOption = cb.find(".gs_cm_item[value='" + value + "']");
-                            cb.children("span").html(fancyOption.html());
+                            if (isSearch) {
+                                let t = "";
+                                if (target.hasClass("gs_cm_item")) {
+                                    if (target.attr("data-name") != "") {
+                                        t = target.attr("data-name");
+                                    } else {
+                                        t = target.text();
+                                    }
+                                } else if (target.closest(".gs_cm_item").length > 0) {
+                                    if (target.attr("data-name") != "") {
+                                        t = target.closest(".gs_cm_item").attr("data-name");
+                                    } else {
+                                        t = target.closest(".gs_cm_item").text();
+                                    }
+                                }
+                                cb.val(t.trim());
+                            } else {
+                                let fOpt = cb.find(".gs_cm_item[value='" + value + "']");
+                                cb.children("span").html(fOpt.html());
+                            }
                         }
-
                     }
                 }
 
@@ -1824,53 +1919,54 @@ function tableCollapseRow(element, command) {
     }
 }
 
-var acTmr;
-function searchAutoComplete(element, url) {
-    clearTimeout(acTmr);
-    acTmr = setTimeout(function () {
-    if (element == null || (element != null && element.value == "")) {
-        $(".ac_popupWrap").remove();
-        $(".ac_wrap_tmp").contents().unwrap();
-        document.body.removeEventListener('click', searchAcOpened);
-        return false;
-    }
-        if (typeof jQuery == "function") {
-            let t = element.offsetTop;
-            let l = element.offsetLeft;
-            let parent = element.parentElement;
-            if (!parent.classList.contains("ac_wrap_tmp")) {
-                let jEl = $(element);
-                jEl.wrap("<div class='ac_wrap_tmp'></div>");
-                jEl.focus();
-                $(".ac_wrap_tmp").append("<div class='ac_popupWrap'><div id='ac_popBox' class='ac_popupInr'><div class='inlineLoader-small'></div></div></div>");
-            }
-            setTimeout(function () {
-                document.body.addEventListener('click', searchAcOpened);
-            }, 50);
+//var acTmr;
+//function searchAutoComplete(element, url) {
+//    clearTimeout(acTmr);
+//    acTmr = setTimeout(function () {
+//    if (element == null || (element != null && element.value == "")) {
+//        $(".ac_popupWrap").remove();
+//        $(".ac_wrap_tmp").contents().unwrap();
+//        document.body.removeEventListener('click', searchAcOpened);
+//        element.focus();
+//        return false;
+//    }
+//        if (typeof jQuery == "function") {
+//            let t = element.offsetTop;
+//            let l = element.offsetLeft;
+//            let parent = element.parentElement;
+//            if (!parent.classList.contains("ac_wrap_tmp")) {
+//                let jEl = $(element);
+//                jEl.wrap("<div class='ac_wrap_tmp'></div>");
+//                jEl.focus();
+//                $(".ac_wrap_tmp").append("<div class='ac_popupWrap'><div id='ac_popBox' class='ac_popupInr'><div class='inlineLoader-small'></div></div></div>");
+//            }
+//            setTimeout(function () {
+//                document.body.addEventListener('click', searchAcOpened);
+//            }, 50);
 
-            $.ajax({
-                type: "POST",
-                url: url,
-                data: { text: element.value },
-                success: function (data) {
-                    $(".ac_popupInr").html(data);
-                },
-                error: function (data) {
-                    ajaxErrorMulti(data, true);
-                }
-            });
-        }
-    }, 500);
-}
+//            $.ajax({
+//                type: "POST",
+//                url: url,
+//                data: { text: element.value },
+//                success: function (data) {
+//                    $(".ac_popupInr").html(data);
+//                },
+//                error: function (data) {
+//                    ajaxErrorMulti(data, true);
+//                }
+//            });
+//        }
+//    }, 500);
+//}
 
-var searchAcOpened = function (e2) {
-    var t = $(e2.target);
-    if (t && (t.hasClass("ac_wrap_tmp") || t.closest(".ac_wrap_tmp").length > 0)) {
-    } else {
-        document.body.removeEventListener('click', searchAcOpened);
-        searchAutoComplete();
-    }
-};
+//var searchAcOpened = function (e2) {
+//    var t = $(e2.target);
+//    if (t && (t.hasClass("ac_wrap_tmp") || t.closest(".ac_wrap_tmp").length > 0)) {
+//    } else {
+//        document.body.removeEventListener('click', searchAcOpened);
+//        searchAutoComplete();
+//    }
+//};
 
 /* SWITCH TABS */
 document.addEventListener('click', function (e) {

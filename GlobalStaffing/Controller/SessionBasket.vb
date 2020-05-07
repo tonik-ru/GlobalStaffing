@@ -2772,6 +2772,7 @@ Public Class SessionBasket
         theme = List.FirstOrDefault(Function(x) x.URL = URL)
         If theme Is Nothing Then
             theme = List(0)
+            '0 = theme 1
         End If
 
         Web.HttpContext.Current.Items(key) = theme

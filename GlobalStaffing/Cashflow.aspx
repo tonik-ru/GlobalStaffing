@@ -41,7 +41,7 @@
                     <div class="col col-sm-4">
                         <div class="form-group">
                             <label for="exampleInputEmail1">Customer:</label>
-                            <asp:TextBox ID="txtCustomer" runat="server" CssClass="form-control" placeholder="Search customers" onkeyup='searchAutoComplete(this, "/api/Site/cashflowSearchSuggest")' onpaste='searchAutoComplete(this, "/api/Site/cashflowSearchSuggest")' autocomplete="off" TextMode="SingleLine" ClientIDMode="Static"></asp:TextBox>
+                            <asp:TextBox ID="txtCustomer" runat="server" CssClass="form-control" placeholder="Search customers" onkeyup="gsContextMenu(this, event)" onpaste="gsContextMenu(this, event)" data-search="true" data-url="/api/Site/cashflowSearchSuggest" data-update="hCustomerID" data-selectclose="true" autocomplete="off" TextMode="SingleLine" ClientIDMode="Static"></asp:TextBox>
                         </div>
                     </div>
                 </div>
