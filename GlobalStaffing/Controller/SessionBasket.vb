@@ -2716,7 +2716,7 @@ Public Class SessionBasket
         Set(value As Boolean)
             Dim key As String = "transactionCancel" & TransactionID
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            cache.Insert(key, value, New CreatePolicy(3, True), True, False)
+            cache.Insert(key, value, New CreatePolicy(30, True), True, False)
         End Set
     End Property
 

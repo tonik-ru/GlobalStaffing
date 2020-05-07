@@ -1,4 +1,5 @@
-﻿Imports System.Data.SqlClient
+﻿Imports System.Configuration
+Imports System.Data.SqlClient
 Imports System.Threading
 Imports GlobalStaffing
 Imports GlobalStaffingCrypto
@@ -8,11 +9,19 @@ Public Class IntermediateBalanceHandler
     Inherits CommonHandlerBase
 
     Private Shared sync As New SemaphoreSlim(1, 1)
+    Public Shared ReservePools As List(Of GlobalStaffing.ReservePool) = Nothing
+    Private Shared _InterEthReplenishment As EthReplenishment
+
 
     Protected Overrides Async Function RunAsync() As Task
         Try
             Dim dt = Await DB.ExecuteDTAsync(CN, "spGetIntermediateProfile", New SqlParameter() {New SqlParameter("@id", 0)}).ConfigureAwait(False)
-            Dim ipList = dt.Select.Select(Function(x) New IntermediateProfile(x))
+            Dim ipList = dt.Select.Select(Function(x) New IntermediateProfile() With {.ID = x("id"),
+                                              .entryWallet = x("entryWallet").ToString,
+                                              .privateKeyID = x("privateKeyID").ToString,
+                                              .entryWalletBTC = x("entryWalletBTC").ToString,
+                                              .privateKeyIDBTC = x("privateKeyIDBTC").ToString,
+                                              .lastTransaction = Common.ConvertDate(x("lastTransaction"))})
             Dim tasks = ipList.Where(Function(x) Not String.IsNullOrEmpty(x.entryWallet)).Select(Function(y) GetBalances(y))
             Await Task.WhenAll(tasks).ConfigureAwait(False)
         Catch ex As Exception
@@ -21,18 +30,62 @@ Public Class IntermediateBalanceHandler
     End Function
 
     Private Async Function GetBalances(ip As IntermediateProfile) As Task
-        For Each coin In CoinList.SkipWhile(Function(x) x.CoinCode.ToLower = "btc")
+        For Each coin In CoinList.SkipWhile(Function(x) x.CoinCode.ToLower = "btc").OrderByDescending(Function(x) x.CoinCode)
             Dim bal As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(ip.entryWallet, coin).ConfigureAwait(False))
             Dim pList As New List(Of SqlParameter)
+
+            bal = CDec(bal / Math.Pow(10, coin.Decimals))
             pList.Add(New SqlParameter("@profileID", ip.ID))
             pList.Add(New SqlParameter("@coinCode", coin.CoinCode))
-            pList.Add(New SqlParameter("@balance", CDec(bal / Math.Pow(10, coin.Decimals))))
+            pList.Add(New SqlParameter("@balance", bal))
             Await sync.WaitAsync()
             Try
                 Await DB.ExecuteDTAsync(CN, "spSaveIntermediateBalance", pList.ToArray()).ConfigureAwait(False)
             Finally
                 sync.Release()
             End Try
+
+            If coin.CoinCode.ToLower = "eth" AndAlso bal > 0.04 AndAlso ip.lastTransaction.AddDays(2) < Now Then
+                Await SendETHFunds(ip, bal, coin).ConfigureAwait(False)
+            ElseIf coin.CoinCode.ToLower <> "btc" AndAlso bal > 2 AndAlso ip.lastTransaction.AddDays(2) < Now Then
+                Await SendETHFunds(ip, bal, coin).ConfigureAwait(False)
+            End If
         Next
+    End Function
+
+    Public ReadOnly Property IntermediateReplenishment As EthReplenishment
+        Get
+            If _InterEthReplenishment Is Nothing Then
+                _InterEthReplenishment = New EthReplenishment
+                _InterEthReplenishment.AmountFiat = ConfigurationManager.AppSettings.Item("IntermediateReplenishmentAmount")
+                _InterEthReplenishment.LowLimit = ConfigurationManager.AppSettings.Item("IntermediateReplenishmentLowLimit")
+                _InterEthReplenishment.FromAddress = ConfigurationManager.AppSettings.Item("IntermediateReplenishmentFromAddress")
+                _InterEthReplenishment.PrivateKey = ConfigurationManager.AppSettings.Item("IntermediateReplenishmentPrivateKey")
+            End If
+
+            Return _InterEthReplenishment
+        End Get
+    End Property
+
+    Private Async Function SendETHFunds(P As IntermediateProfile, Amount As Decimal, Coin As CryptoCoin) As Task
+        If ReservePools Is Nothing Then
+            ReservePools = Await GlobalStaffing.ReservePoolMgr.LoadAsync.ConfigureAwait(False)
+        End If
+        Dim PP = ReservePools.FirstOrDefault(Function(X) X.ID = 1)
+        Dim W As ReserveWallet = PP.Wallets.Where(Function(x) x.coinCode = coin.CoinCode).OrderByDescending(Function(x) x.WalletBalance).First
+
+        Dim transferCoins As Decimal = Amount
+        If Coin.CoinCode = "ETH" Then
+            transferCoins -= 0.005
+        Else
+            Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, P.entryWallet, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), Coin.CoinCode, "").ConfigureAwait(False)
+        End If
+
+        Debug.Print("From: " & P.entryWallet & " To: " & W.address & " Amount:" & transferCoins)
+        Dim te = Await Crypto.SendAsync(P.entryWallet, P.privateKey, W.address, Coin, transferCoins * Math.Pow(10, Coin.Decimals), Nothing).ConfigureAwait(False)
+        If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
+
+        End If
+
     End Function
 End Class

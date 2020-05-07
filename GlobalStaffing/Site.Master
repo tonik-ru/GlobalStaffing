@@ -290,7 +290,7 @@
                                     <%If AllowSwitch Then %><a class="dropdown-item" href="/?switchcompany=1">Switch Account</a><%End if%>
                                 </div>
                             </div>
-                            <%If IsMaster Then%>
+                            <%If IsMaster AndAlso AllowUsers Then%>
                             <div class="nav_item">
                                 <a href="javascript:void(0)">Backoffice <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn col-2">

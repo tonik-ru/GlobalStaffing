@@ -1,4 +1,7 @@
 ﻿Public Class IntermediateProfile
+    Public Sub New()
+    End Sub
+
     Public Sub New(R As DataRow)
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
         name = GlobalStaffing.Common.ConvertString(R("name"))
@@ -14,6 +17,8 @@
         emailAddress = GlobalStaffing.Common.ConvertString(R("emailAddress"))
         entryWallet = GlobalStaffing.Common.ConvertString(R("entryWallet"))
         privateKeyID = GlobalStaffing.Common.ConvertString(R("privateKeyID"))
+        entryWalletBTC = GlobalStaffing.Common.ConvertString(R("entryWalletBTC"))
+        privateKeyIDBTC = GlobalStaffing.Common.ConvertString(R("privateKeyIDBTC"))
     End Sub
 
     Public Sub SetWallet(Address As String, privateKey As String, EncodedKey As String)
@@ -35,6 +40,9 @@
     Public Property gender As String
     Public Property emailAddress As String
     Public Property entryWallet As String
+    Public Property entryWalletBTC As String
+    Public Property privateKeyIDBTC As String
+    Public Property lastTransaction As DateTime
 
     Public privateKeyID As String
     Private _privateKey As String
