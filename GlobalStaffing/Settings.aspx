@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Settings" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Settings.aspx.vb" Inherits="GlobalStaffing.Settings" %>
+﻿<%@ Page Title="Settings" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Settings.aspx.vb" Inherits="GlobalStaffing.Settings" EnableEventValidation="False" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <script>

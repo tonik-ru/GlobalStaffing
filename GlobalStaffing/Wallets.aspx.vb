@@ -104,11 +104,11 @@ Public Class Wallets
                 Dim amount As String = ""
                 W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("fromWallet").ToString, True) = 0)
                 If W IsNot Nothing Then
-                    amount = FormatCurrency(Val(R("fromAmountFiat"))).Replace("$", "-$")
+                    amount = FormatCurrency(Val(R("fromAmountFiat").ToString)).Replace("$", "-$")
                 Else
                     W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("toWallet").ToString, True) = 0)
                     If W IsNot Nothing Then
-                        amount = "<span class='text-primary'>" & FormatCurrency(R("fromAmountFiat")) & "</span>"
+                        amount = "<span class='text-primary'>" & FormatCurrency(R("fromAmountFiat").ToString) & "</span>"
                     End If
                 End If
                 If W Is Nothing Then

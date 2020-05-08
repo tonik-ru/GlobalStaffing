@@ -13,7 +13,6 @@ Public Class BalanceTrackingHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-
             For Each W In Wallets
                 If Service1.isPaused(CustomerID) Then Return
                 Select Case W.typeID

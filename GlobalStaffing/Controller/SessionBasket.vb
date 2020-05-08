@@ -2439,7 +2439,7 @@ Public Class SessionBasket
 
     Public Shared Function GetTransferFeeWithProfit(Customer As Customer, Fees As ExchangeService.Fee(), fiatGrossAmount As Decimal, fiatReserveAmount As Decimal, Anonymous As eAnonymousType, CardFill As Boolean, TransactionID As Integer) As Decimal
         Dim tempFees As Decimal = fiatReserveAmount
-        Dim spent As Decimal = 0
+
 
         For Each fee In Fees
             If fee.FeeType = ExchangeService.FeeType.ReplenishmentWithdrawal Then
@@ -2448,18 +2448,16 @@ Public Class SessionBasket
                 Else
                     tempFees += fee.AmountUSD / 3000 * fiatGrossAmount
                 End If
-            ElseIf fee.FeeType <> ExchangeService.FeeType.Change Then
-                spent += fee.AmountUSD
-                tempFees += fee.AmountUSD
             Else
                 tempFees += fee.AmountUSD
             End If
         Next
+        Dim spent As Decimal = Math.Max(0, tempFees)
 
         If fiatGrossAmount = 0 Then 'show actual fees.  don't include profits
             Return Math.Ceiling(tempFees * 100) / 100
         Else
-            Dim output As Decimal
+            Dim output As Decimal =0
             If Customer.ExchangeFee > 0 Then
                 output = Math.Ceiling(fiatGrossAmount * Customer.ExchangeFee) / 100
             End If
@@ -2494,7 +2492,7 @@ Public Class SessionBasket
                 End If
             End If
 
-            Return Math.Ceiling((output + tempFees - spent) * 100) / 100
+            Return Math.Ceiling((output + spent) * 100) / 100
         End If
     End Function
 

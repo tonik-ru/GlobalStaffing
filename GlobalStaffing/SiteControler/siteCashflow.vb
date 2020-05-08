@@ -23,17 +23,22 @@ Public Class siteCashflow
         Dim html As New StringBuilder
 
         html.AppendLine("<div class='trans_resultsHead'>")
-        html.Append("<div class='trans_resLine left'><span><span class='muted'>Transactions</span> ~totalTransactions~</span></div>")
+        html.Append("")
         Select Case ReqParams("type")
             Case 1 'payout 
-                html.Append("<div class='trans_resLine left'><span><span class='muted'>Pending</span> ~totalPending~</span></div>
+                html.Append("<div class='trans_resLine left'><span><span class='muted'>Transactions</span> ~totalTransactions~</span></div>
+                             <div class='trans_resLine left'><span><span class='muted'>Pending</span> ~totalPending~</span></div>
                              <div class='trans_resLine left'><span><span class='muted'>Paid</span> ~totalPaid~</span></div>")
             Case 2 'earning
-                html.Append("<div class='trans_resLine left'><span><span class='muted'>Earned</span> ~totalEarned~</span></div>
-                             <div class='trans_resLine left'><span><span class='muted'>New Money</span> ~totalMoney~</span></div>
+                html.Append("<div class='trans_resLine left'><span><span class='muted'>New Money</span> ~totalMoney~</span></div>
+                             <div class='trans_resLine left'><span><span class='muted'>Gross</span> ~totalGross~</span></div>
+                             <div class='trans_resLine left'><span><span class='muted'>Fees</span> ~totalFees~</span></div>
+                             <div class='trans_resLine left'><span><span class='muted'>Reserves</span> ~totalReserve~</span><span></div>
+                             <div class='trans_resLine left'><span><span class='muted'>Commisions</span> ~totalCommisions~</span><span></div>
+                             <div class='trans_resLine left'><span><span class='muted'>Current Liability</span> ~totalLiability~</span></div>
                              <div class='trans_resLine left'><span><span class='muted'>&nbsp;</span>&nbsp;</span><span></div>
-                             <div class='trans_resLine left'><span><span class='muted'>Reserve Spent</span> ~totalReserve~</span><span></div>
-                             <div class='trans_resLine left'><span><span class='muted'>Current Liability</span> ~totalLiability~</span></div>")
+                             <div class='trans_resLine left' style='clear:left;'><span><span class='muted'>NET</span> ~totalEarned~</span></div>
+                             <div class='trans_resLine left'><span><span class='muted'>Available</span> ~totalAvailable~</span></div>")
         End Select
         html.Append("<div class='trans_resLine right'><a href=""javascript:void(download('" & ReqParams("type") & "'))"" class='btn btn-secondary btn-sm black wire downloadCSV'>Download</a></div>")
         html.AppendLine("</div>")
@@ -127,11 +132,14 @@ Public Class siteCashflow
 
                 Dim DS As DataSet = DB.ExecuteDS(CN, "spGetTransactionFees", params.ToArray)
 
-                Dim totalTransactions As Integer
                 Dim totalEarned As Decimal
-                Dim totalReserve As Decimal = DS.Tables(1).Rows(0)("reserveSpent")
+                Dim totalReserve As Decimal = DS.Tables(1).Rows(0)("reserveSpent") * -1
                 Dim totalMoney As Decimal
-                Dim totalLiability As Decimal = DS.Tables(1).Rows(0)("amount")
+                Dim totalGross As Decimal
+                Dim totalFees As Decimal
+                Dim totalCommisions As Decimal
+                Dim totalLiability As Decimal = DS.Tables(1).Rows(0)("amount") - DS.Tables(1).Rows(0)("pendingCommission")
+                Dim totalAvailable As Decimal = SessionBasket.AvailableFunds - totalLiability - Math.Max(0, totalReserve) - 1000
 
                 If DS.Tables(0).Rows.Count = 0 Then
                     html.Append(
@@ -144,6 +152,7 @@ Public Class siteCashflow
                 Else
                     Dim summary As New Dictionary(Of String, DataItem)
                     Dim details As New Dictionary(Of String, StringBuilder)
+                    Dim transactions As New Dictionary(Of String, Integer)
 
                     For Each R As DataRow In DS.Tables(0).Rows
                         If R("spent") > 0 Then
@@ -152,13 +161,17 @@ Public Class siteCashflow
                             Continue For
                         End If
 
-                        totalTransactions += 1
-                        totalEarned += (R("amount") - R("spent") - R("reserveSpent")) * -1
+                        totalGross += R("amount") * -1
+                        totalFees += R("fees") * -1
+                        totalEarned += R("amount") * -1 - R("fees") * -1 - R("commissions")
+                        totalCommisions += R("commissions")
 
                         If summary.ContainsKey(R("Name")) = False Then
                             summary.Add(R("Name"), New DataItem)
                             details.Add(R("Name"), New StringBuilder)
+                            transactions.Add(R("Name"), 0)
                         End If
+                        transactions(R("name")) += 1
                         summary(R("Name")).Value += CDec((R("amount") - R("spent") - R("reserveSpent")) * -1)
                         summary(R("Name")).Value2 += CDec(R("transactionAmount"))
                         details(R("name")).Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">
@@ -174,6 +187,7 @@ Public Class siteCashflow
                     html.Append("<Table id='cashflowEarnings' Class=""cell-valignMiddle tlf modv2 noAction collapsible"">
                                 <thead>
                                     <th Class=""d-none d-sm-table-cell"">Customer</th>
+                                    <th Class=""text-center d-none d-lg-table-cell"">Transactions</th>
                                     <th Class=""text-center d-none d-lg-table-cell"">Volume</th>
                                     <th Class=""text-center d-none d-lg-table-cell"">Earning</th>
                                 </thead>
@@ -181,12 +195,13 @@ Public Class siteCashflow
                     For Each item In summary.OrderByDescending(Function(x) CDec(x.Value.Value))
                         html.Append("<tr Class=""gridRow"" onclick=""tableCollapseRow(this,'next')"">
                                         <td>" & item.Key & "</td>
+                                        <td Class= ""text-center d-none d-lg-table-cell"">" & transactions(item.Key) & "</td>
                                         <td Class= ""text-center d-none d-lg-table-cell"">" & FormatCurrency(item.Value.Value2) & "</td>
                                         <td Class= ""text-center d-none d-lg-table-cell"">" & FormatCurrency(item.Value.Value) & "</td>
                                    </tr>")
 
                         html.Append("<tr class='animated slideDown animated-fast'>
-                                    <td colspan='3'>
+                                    <td colspan='4'>
                                        <Table Class="" cell-valignMiddle"">
                                            <thead>
                                                <th Class="" d-none d-sm-table-cell"">Date</th>
@@ -209,10 +224,13 @@ Public Class siteCashflow
 
 
                 Return "<div Class='grid_regular borderRadius shadow-normal'>" &
-                html.ToString.Replace("~totalTransactions~", totalTransactions).
-                    Replace("~totalEarned~", FormatCurrency(totalEarned)).
+                html.ToString.Replace("~totalEarned~", FormatCurrency(totalEarned)).
                     Replace("~totalReserve~", FormatCurrency(totalReserve)).
                     Replace("~totalMoney~", FormatCurrency(totalMoney)).
+                    Replace("~totalGross~", FormatCurrency(totalGross)).
+                    Replace("~totalFees~", FormatCurrency(totalFees)).
+                    Replace("~totalCommisions~", FormatCurrency(totalCommisions)).
+                    Replace("~totalAvailable~", FormatCurrency(totalAvailable)).
                     Replace("~totalLiability~", FormatCurrency(totalLiability)) &
                 "</div>"
             Case Else

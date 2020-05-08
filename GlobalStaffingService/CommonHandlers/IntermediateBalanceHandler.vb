@@ -8,7 +8,7 @@ Imports GlobalStaffingCrypto
 Public Class IntermediateBalanceHandler
     Inherits CommonHandlerBase
 
-    Private Shared sync As New SemaphoreSlim(1, 1)
+    Private Shared sync As New SemaphoreSlim(1, 100)
     Public Shared ReservePools As List(Of GlobalStaffing.ReservePool) = Nothing
     Private Shared _InterEthReplenishment As EthReplenishment
 
@@ -16,14 +16,16 @@ Public Class IntermediateBalanceHandler
     Protected Overrides Async Function RunAsync() As Task
         Try
             Dim dt = Await DB.ExecuteDTAsync(CN, "spGetIntermediateProfile", New SqlParameter() {New SqlParameter("@id", 0)}).ConfigureAwait(False)
-            Dim ipList = dt.Select.Select(Function(x) New IntermediateProfile() With {.ID = x("id"),
-                                              .entryWallet = x("entryWallet").ToString,
-                                              .privateKeyID = x("privateKeyID").ToString,
-                                              .entryWalletBTC = x("entryWalletBTC").ToString,
-                                              .privateKeyIDBTC = x("privateKeyIDBTC").ToString,
-                                              .lastTransaction = Common.ConvertDate(x("lastTransaction"))})
-            Dim tasks = ipList.Where(Function(x) Not String.IsNullOrEmpty(x.entryWallet)).Select(Function(y) GetBalances(y))
-            Await Task.WhenAll(tasks).ConfigureAwait(False)
+            Parallel.ForEach(dt.Select, New ParallelOptions() With {.MaxDegreeOfParallelism = 10}, Sub(x)
+                                                                                                       Dim p = New IntermediateProfile() With {.ID = x("id"),
+                                                                                                              .entryWallet = x("entryWallet").ToString,
+                                                                                                              .privateKeyID = x("privateKeyID").ToString,
+                                                                                                              .entryWalletBTC = x("entryWalletBTC").ToString,
+                                                                                                              .privateKeyIDBTC = x("privateKeyIDBTC").ToString,
+                                                                                                              .lastTransaction = Common.ConvertDate(x("lastTransaction"))}
+                                                                                                       GetBalances(p).GetAwaiter.GetResult()
+                                                                                                   End Sub)
+
         Catch ex As Exception
             Logger.Log("IntermediateBalanceHandler.RunAsync", ex)
         End Try
@@ -31,25 +33,29 @@ Public Class IntermediateBalanceHandler
 
     Private Async Function GetBalances(ip As IntermediateProfile) As Task
         For Each coin In CoinList.SkipWhile(Function(x) x.CoinCode.ToLower = "btc").OrderByDescending(Function(x) x.CoinCode)
-            Dim bal As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(ip.entryWallet, coin).ConfigureAwait(False))
-            Dim pList As New List(Of SqlParameter)
-
-            bal = CDec(bal / Math.Pow(10, coin.Decimals))
-            pList.Add(New SqlParameter("@profileID", ip.ID))
-            pList.Add(New SqlParameter("@coinCode", coin.CoinCode))
-            pList.Add(New SqlParameter("@balance", bal))
-            Await sync.WaitAsync()
             Try
-                Await DB.ExecuteDTAsync(CN, "spSaveIntermediateBalance", pList.ToArray()).ConfigureAwait(False)
-            Finally
-                sync.Release()
-            End Try
+                Dim bal As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(ip.entryWallet, coin).ConfigureAwait(False))
+                Dim pList As New List(Of SqlParameter)
 
-            If coin.CoinCode.ToLower = "eth" AndAlso bal > 0.04 AndAlso ip.lastTransaction.AddDays(2) < Now Then
-                Await SendETHFunds(ip, bal, coin).ConfigureAwait(False)
-            ElseIf coin.CoinCode.ToLower <> "btc" AndAlso bal > 2 AndAlso ip.lastTransaction.AddDays(2) < Now Then
-                Await SendETHFunds(ip, bal, coin).ConfigureAwait(False)
-            End If
+                bal = CDec(bal / Math.Pow(10, coin.Decimals))
+                pList.Add(New SqlParameter("@profileID", ip.ID))
+                pList.Add(New SqlParameter("@coinCode", coin.CoinCode))
+                pList.Add(New SqlParameter("@balance", bal))
+                Await sync.WaitAsync()
+                Try
+                    Await DB.ExecuteDTAsync(CN, "spSaveIntermediateBalance", pList.ToArray()).ConfigureAwait(False)
+                Finally
+                    sync.Release()
+                End Try
+
+                If coin.CoinCode.ToLower = "eth" AndAlso bal > 0.04 AndAlso ip.lastTransaction.AddDays(2) < Now Then
+                    Await SendETHFunds(ip, bal, coin).ConfigureAwait(False)
+                ElseIf coin.CoinCode.ToLower <> "btc" AndAlso bal > 2 AndAlso ip.lastTransaction.AddDays(2) < Now Then
+                    Await SendETHFunds(ip, bal, coin).ConfigureAwait(False)
+                End If
+            Catch ex As Exception
+                Logger.Log("IntermediateBalanceHandler.GetBalances", New Exception("coin: " & coin.CoinCode & " / walletETH: " & ip.entryWallet & " / wallet BTC:" & ip.entryWalletBTC, ex))
+            End Try
         Next
     End Function
 

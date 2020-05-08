@@ -35,8 +35,8 @@ Public Class Eth
 
     Private Shared defaultGasSpeed As String = "average"
     Private Shared _RecommendedGasPrice As New Dictionary(Of String, BigInteger)
-    Private Shared NodeAccessLimit As New SemaphoreSlim(1, 50)
-    Private Shared NodeHeavyAccessLimit As New SemaphoreSlim(1, 20)
+    Private Shared NodeAccessLimit As New SemaphoreSlim(1, 70)
+    Private Shared NodeHeavyAccessLimit As New SemaphoreSlim(1, 30)
 
     Public Shared Property RecommendedGasPrice(gasSpeed As String) As BigInteger
         Get

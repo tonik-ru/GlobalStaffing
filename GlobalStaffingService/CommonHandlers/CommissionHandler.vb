@@ -14,12 +14,35 @@ Public Class CommissionHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
-            Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCommission", New SqlParameter() {New SqlParameter("@forPayout", 1)}).ConfigureAwait(False)
+            Dim Account As Account = Await MasterAccount.ConfigureAwait(False)
+
+            Dim DS = Await GlobalStaffing.DB.ExecuteDSAsync(CN, "spGetCommission", New SqlParameter() {New SqlParameter("@forPayout", 1), New SqlParameter("@sourceWallet", Account.Address)}).ConfigureAwait(False)
             For Each R As DataRow In DS.Tables(0).Rows
                 Dim tID As Integer = Common.ConvertInteger(R("payoutTransactionID"))
 
                 If tID = 0 Then
-                    Dim Account As Account = Await MasterAccount.ConfigureAwait(False)
+                    Dim dt As DataTable
+
+                    If R("incomeProfileID").ToString = "" Then 'create commission income profile
+                        Dim params As New List(Of SqlParameter)
+                        params = New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@id", -1))
+                        params.Add(New SqlParameter("@versionStamp", 0))
+                        params.Add(New SqlParameter("@customerID", R("customerID")))
+                        params.Add(New SqlParameter("@addressID", R("incomeAddessID")))
+                        params.Add(New SqlParameter("@publicAddressID", R("incomePublicAddressID")))
+                        params.Add(New SqlParameter("@type", 1))
+                        params.Add(New SqlParameter("@name", "Commission"))
+                        params.Add(New SqlParameter("@destinationWallet", R("bankID")))
+                        params.Add(New SqlParameter("@createBy", DBNull.Value))
+                        params.Add(New SqlParameter("@toCoinCode", "USDC"))
+                        params.Add(New SqlParameter("@fiatLimit7day", 0))
+                        params.Add(New SqlParameter("@fiatLimit30day", 0))
+                        params.Add(New SqlParameter("@locked", 1))
+                        params.Add(New SqlParameter("@incomingWallet", Account.Address))
+                        params.Add(New SqlParameter("@anonymousType", 0))
+                        dt = Await DB.ExecuteDTAsync(CN, "spSaveProfile", params.ToArray).ConfigureAwait(False)
+                    End If
 
                     Await ReplenishmentHandler.ReplenishGasIfNeeded(EthReplenishment, Account.Address, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), Account.CoinCode, "").ConfigureAwait(False)
 
@@ -38,8 +61,7 @@ Public Class CommissionHandler
                     pList.Add(New SqlParameter("@confirmDate", Now))
                     pList.Add(New SqlParameter("@destinationProfileID", DS.Tables(1).Rows(0).Item("id")))
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
-
-                    Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+                    dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
                     tID = CInt(dt.Rows(0)("id"))
 
                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCommission", New SqlParameter() {New SqlParameter("@ids", R("ids")), New SqlParameter("payoutTransactionID", tID)}).ConfigureAwait(False)
@@ -48,13 +70,17 @@ Public Class CommissionHandler
 
                 While True
                     Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", {New SqlParameter("@customerID", _MasterCustomer.ID), New SqlParameter("@type", -1), New SqlParameter("@id", tID)}).ConfigureAwait(False)
-                    Dim currentTransaction = New Transaction(CN, R)
-                    If currentTransaction.confirmStatus = eTransactionStatus.Complete Then
-                        Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCommission", New SqlParameter() {New SqlParameter("@ids", R("ids")), New SqlParameter("@status", 2)}).ConfigureAwait(False)
-                    ElseIf currentTransaction.confirmStatus = eTransactionStatus.Cancelled Then
-                        Throw New Exception("Transaction ID " & currentTransaction.id & " cancelled.  Commission IDs effected: " & R("ids"))
+                    If DT.Rows.Count > 0 Then
+                        Dim currentTransaction = New Transaction(CN, DT.Rows(0))
+                        If currentTransaction.confirmStatus = eTransactionStatus.Complete Then
+                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCommission", New SqlParameter() {New SqlParameter("@ids", R("ids")), New SqlParameter("@status", 2)}).ConfigureAwait(False)
+                        ElseIf currentTransaction.confirmStatus = eTransactionStatus.Cancelled Then
+                            Throw New Exception("Transaction ID " & currentTransaction.id & " cancelled.  Commission IDs effected: " & R("ids"))
+                        Else
+                            Await Task.Delay(30000).ConfigureAwait(False)
+                        End If
                     Else
-                        Await Task.Delay(30000).ConfigureAwait(False)
+                        Exit While
                     End If
                 End While
 
