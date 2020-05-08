@@ -171,7 +171,7 @@ Public Class accountVerification
             phoneVerified = If(kyc.MobileVerified, VerifySuccess, VerifyFail)
             phoneVerifiedCls = If(kyc.MobileVerified, "is_verified", "not_verified")
             emailVerified = If(kyc.EmailVerified, VerifySuccess, VerifyFail)
-            emailVerifiedCls = If(kyc.MobileVerified, "is_verified", "not_verified")
+            emailVerifiedCls = If(kyc.EmailVerified, "is_verified", "not_verified")
 
             RenderDocuments()
 

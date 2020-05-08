@@ -77,7 +77,7 @@
                                     <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control" ClientIDMode="Static"></asp:TextBox>
                                     <div class="input-group-append valbox_email">
                                         <%=emailVerified %>
-                                        <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="verify('email')"><span>Verify</span></a>
+                                        <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="preVerify('email')"><span>Verify</span></a>
                                     </div>
                                 </div>
                             </div>
@@ -323,12 +323,13 @@
             postAjax('/api/Site/kycValidate', {id: <%=kyc.id%>, flag: flag, code: document.getElementById("txtCode").value}, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 if (validate == "phone") {
-                    x0(".valbox_phone .verify_check").innerHTML = "<svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span>";
+                    x0(".valbox_phone .verify_check").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
                     highlightArea(true, x0(".phoneVerify"));
                 } else if (validate == "email") {
-                    x0(".valbox_email").innerHTML = "<svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span>";
+                    x0(".valbox_email").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
                     highlightArea(true, x0(".emailVerify"));
                 }
+                close2fa(false);
             }, function (data) {
                 loading ? loading.classList.remove("visible") : void 0;
                 ajaxErrorMulti(data, true);
