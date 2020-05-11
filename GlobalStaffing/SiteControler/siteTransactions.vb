@@ -792,8 +792,11 @@ Public Class siteTransactions
 
         Dim ec As New ExchangeService.TokensExchangeServiceClient()
         Dim status = ec.GetExchangeTaskStatus(ReqParams("transferID"))
-        Dim ID As String = status.WithdrawalToBank.ExchangeWithdrawId
+        If status.WithdrawalToBank Is Nothing Then
+            Throw New Exception("Withdraw Information not available at this time")
+        End If
 
+        Dim ID As String = status.WithdrawalToBank.ExchangeWithdrawId
         If String.IsNullOrEmpty(ID) Then
             Throw New Exception("ID was not available")
         End If

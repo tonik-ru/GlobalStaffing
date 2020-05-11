@@ -133,13 +133,13 @@ Public Class siteCashflow
                 Dim DS As DataSet = DB.ExecuteDS(CN, "spGetTransactionFees", params.ToArray)
 
                 Dim totalEarned As Decimal
-                Dim totalReserve As Decimal = DS.Tables(1).Rows(0)("reserveSpent") * -1
+                Dim totalReserve As Decimal = Math.Max(0, DS.Tables(1).Rows(0)("reserveSpent"))
                 Dim totalMoney As Decimal
                 Dim totalGross As Decimal
                 Dim totalFees As Decimal
                 Dim totalCommisions As Decimal
-                Dim totalLiability As Decimal = DS.Tables(1).Rows(0)("amount") - DS.Tables(1).Rows(0)("pendingCommission")
-                Dim totalAvailable As Decimal = SessionBasket.AvailableFunds - totalLiability - Math.Max(0, totalReserve) - 1000
+                Dim totalLiability As Decimal = DS.Tables(1).Rows(0)("amount") + DS.Tables(1).Rows(0)("pendingCommission")
+                Dim totalAvailable As Decimal = SessionBasket.AvailableFunds - Math.Max(totalLiability, 0) - totalReserve - 1000
 
                 If DS.Tables(0).Rows.Count = 0 Then
                     html.Append(
@@ -163,7 +163,7 @@ Public Class siteCashflow
 
                         totalGross += R("amount") * -1
                         totalFees += R("fees") * -1
-                        totalEarned += R("amount") * -1 - R("fees") * -1 - R("commissions")
+                        totalEarned += (R("amount") * -1) - (R("fees") * -1) - R("commissions")
                         totalCommisions += R("commissions")
 
                         If summary.ContainsKey(R("Name")) = False Then

@@ -43,25 +43,29 @@ Public Class ReserveHandler
                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerReserveWallet", pList.ToArray).ConfigureAwait(False)
                 Next
 
-                If P.ReserveUsedUSDC - P.ReserveReplenishedUSDC > 1000 Then
+                If P.ReserveUSDC - P.AvailableReserve("USDC") > 1000 Then
                     Dim PP = ReservePools.FirstOrDefault(Function(X) X.ID = Pool.ID)
                     Dim W As ReserveWallet = PP.Wallets.Where(Function(x) x.coinCode = "USDC").OrderByDescending(Function(x) x.WalletBalance).First
-                    Await ReplenishReserve(PP.ReserveUsedUSDC - PP.ReserveReplenishedUSDC, W.ReplenishProfileID, W.address, "USDC").ConfigureAwait(False)
+                    Await ReplenishReserve(P.ReserveUSDC - P.AvailableReserve("USDC"), W.ReplenishProfileID, W.address, "USDC").ConfigureAwait(False)
                 End If
-                If P.ReserveUsedETH - P.ReserveReplenishedETH > 1000 Then
-                    Dim PP = ReservePools.FirstOrDefault(Function(X) X.ID = Pool.ID)
-                    Dim W As ReserveWallet = PP.Wallets.Where(Function(x) x.coinCode = "ETH").OrderByDescending(Function(x) x.WalletBalance).First
-                    Await ReplenishReserve(P.ReserveUsedETH - P.ReserveReplenishedETH, W.ReplenishProfileID, W.address, "ETH").ConfigureAwait(False)
-                End If
-                If P.ReserveUsedUSDT - P.ReserveReplenishedUSDT > 1000 Then
+                If P.ReserveUSDT - P.AvailableReserve("USDT") > 1000 Then
                     Dim PP = ReservePools.FirstOrDefault(Function(X) X.ID = Pool.ID)
                     Dim W As ReserveWallet = PP.Wallets.Where(Function(x) x.coinCode = "USDT").OrderByDescending(Function(x) x.WalletBalance).First
-                    Await ReplenishReserve(P.ReserveUsedUSDT - P.ReserveReplenishedUSDT, W.ReplenishProfileID, W.address, "USDT").ConfigureAwait(False)
+                    Await ReplenishReserve(P.ReserveUSDT - P.AvailableReserve("USDT"), W.ReplenishProfileID, W.address, "USDT").ConfigureAwait(False)
                 End If
-                If P.ReserveUsedBTC - P.ReserveReplenishedBTC > 1000 Then
+
+                Dim dollars As Decimal = CoinRates.GetAmountFromCoinAsync("ETH", "USD", Pool.AvailableReserve("ETH")).GetAwaiter.GetResult
+                If P.ReserveETH - dollars > 1000 Then
+                    Dim PP = ReservePools.FirstOrDefault(Function(X) X.ID = Pool.ID)
+                    Dim W As ReserveWallet = PP.Wallets.Where(Function(x) x.coinCode = "ETH").OrderByDescending(Function(x) x.WalletBalance).First
+                    Await ReplenishReserve(P.ReserveETH - dollars, W.ReplenishProfileID, W.address, "ETH").ConfigureAwait(False)
+                End If
+
+                dollars = CoinRates.GetAmountFromCoinAsync("BTC", "USD", Pool.AvailableReserve("BTC")).GetAwaiter.GetResult
+                If P.ReserveBTC - dollars > 1000 Then
                     Dim PP = ReservePools.FirstOrDefault(Function(X) X.ID = Pool.ID)
                     Dim W As ReserveWallet = PP.Wallets.Where(Function(x) x.coinCode = "BTC").OrderByDescending(Function(x) x.WalletBalance).First
-                    Await ReplenishReserve(P.ReserveUsedBTC - P.ReserveReplenishedBTC, W.ReplenishProfileID, W.address, "BTC").ConfigureAwait(False)
+                    Await ReplenishReserve(P.ReserveBTC - dollars, W.ReplenishProfileID, W.address, "BTC").ConfigureAwait(False)
                 End If
             Next
 

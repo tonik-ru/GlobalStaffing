@@ -1019,10 +1019,10 @@ Public Class PendingTransactionHandler
                     End If
 
                     If ExchangeInfo1 Is Nothing OrElse P.Anonymous <> eAnonymousType.None Then
-                        ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
-                            .Exchange = ExchangeService.Exchange.Binance,
-                            .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
-                        }
+                        'ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
+                        '    .Exchange = ExchangeService.Exchange.Binance,
+                        '    .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
+                        '}
                     End If
 
                     If SessionBasket.TransactionCancelPending(T.id) Then
