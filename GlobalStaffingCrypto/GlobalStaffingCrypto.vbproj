@@ -204,6 +204,7 @@
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
     <Compile Include="TransactionDetails.vb" />
+    <Compile Include="TransactionX.vb" />
     <Compile Include="TransferEvent.vb" />
     <Compile Include="BankSettings.vb" />
     <Compile Include="WalletAccount.vb" />

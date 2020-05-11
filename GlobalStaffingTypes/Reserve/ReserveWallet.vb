@@ -43,7 +43,7 @@ Public Class ReserveWallet
         Get
             If String.IsNullOrEmpty(_SignerKey) Then
                 Try
-                    _SignerKey = Common.GetVaultString(signerKeyID)
+                    _SignerKey = Common.GetVaultStringAsync(signerKeyID).GetAwaiter().GetResult()
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception($"Wrong data in signerKeyID column of reserve wallet table for record with ID={ID.ToString()}")
@@ -60,7 +60,7 @@ Public Class ReserveWallet
         Get
             If String.IsNullOrEmpty(_PrivateKey) Then
                 Try
-                    _PrivateKey = Common.GetVaultString(privateKeyID)
+                    _PrivateKey = Common.GetVaultStringAsync(privateKeyID).GetAwaiter().GetResult()
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception($"Wrong data in privateKeyID column of reserve wallet table for record with ID={ID.ToString()}")

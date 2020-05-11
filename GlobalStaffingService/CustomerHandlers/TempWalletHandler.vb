@@ -8,15 +8,16 @@ Imports GlobalStaffingCrypto
 Public Class TempWalletHandler
     Inherits HandlerBase
 
-    Const waitForSignAgrrement As Boolean = False
+    Public Const waitForSignAgrrement As Boolean = False
 
     Protected Overrides Async Function RunAsync() As Task
+        Return
         Try
             If StartDate > Now Then Return
             If String.IsNullOrEmpty(TempWallet) Then Return
 
-            Dim trans = Await Crypto.GetNewTransactionsAsync(TempWallet, Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower).ToList, StartDate.ToUniversalTime, TempWalletLastBlock + 1).ConfigureAwait(False)
-            Dim lastBlockRead = Await Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False)
+            Dim trans = Await GlobalStaffingCrypto.Crypto.GetNewTransactionsAsync(TempWallet, Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower).ToList, StartDate.ToUniversalTime, TempWalletLastBlock + 1).ConfigureAwait(False)
+            Dim lastBlockRead = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False)
             If trans IsNot Nothing AndAlso trans.Count > 0 Then
                 Dim dtUS As String = Today.ToString("MM.dd.yyyy")
                 Dim dtUA As String = Today.ToString("dd.MM.yyyy")

@@ -3,6 +3,7 @@ Imports System.Drawing
 Imports System.Text.RegularExpressions
 Imports VaultClient
 Imports System.Web
+Imports Soss.Client
 
 Public Class Common
     Shared Function ConvertBoolean(ByVal DBField As Object) As Boolean
@@ -381,26 +382,89 @@ Public Class Common
         End If
     End Function
 
-    Public Shared Function GetVaultString(keyID As String) As String
+    Const VaultCacheName As String = "GSVault"
+
+    Private Shared sharedLock As New Object
+
+    Private Shared vaultLock As New Threading.SemaphoreSlim(1, 1)
+
+    Public Shared Async Function GetVaultStringAsync(keyID As String) As Task(Of String)
+        Dim ret As String = ""
         If String.IsNullOrEmpty(keyID) = False Then
-            Dim vault As New DataManager(Nothing) With {
-                    .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-                    .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-                    .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+            If Not Await vaultLock.WaitAsync(15000).ConfigureAwait(False) Then
+                Throw New Exception("Error getting Vault lock")
+            End If
+            Try
 
+                Dim key As String = "vault" & keyID
+                Dim cache As NamedCache = CacheFactory.GetCache(VaultCacheName)
+                ret = TryCast(cache.Retrieve(key, False), String)
+                If ret Is Nothing Then
+                    Dim doPoll As Boolean = False
+                    Try
+                        cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
-            Return vault.GetString(0, New StorageKey(keyID))
-        Else
-            Return ""
+                        Try
+                            Dim vault As New DataManager(Nothing) With {
+                                .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                                .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                                .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+
+                            ret = Encrypt(Await vault.GetStringAsync(New StorageKey(keyID)).ConfigureAwait(False))
+
+                            cache.Insert(key, ret, New CreatePolicy(10, True), True, False)
+
+                        Catch ex As Exception
+                            Throw New Exception("Populate Cache Error", ex)
+                        Finally
+                            cache.Remove("lock-" & key)
+                        End Try
+                    Catch ex As Soss.Client.ObjectExistsException
+                        doPoll = True
+                    Catch ex As Exception
+                        Throw New Exception("Error getting Profiles", ex)
+                    End Try
+                    If doPoll Then ret = TryCast(Await PollForCachedObjAsync(key), String)
+
+                End If
+            Finally
+                vaultLock.Release()
+            End Try
+
         End If
+        If String.IsNullOrEmpty(ret) Then
+            Return ret
+        End If
+        Return Decrypt(ret)
     End Function
 
-    Public Shared Function SaveVaultString(data As String) As IStorageKey
+    Public Shared Async Function SaveVaultStringAsync(data As String) As Task(Of IStorageKey)
         If String.IsNullOrEmpty(data) Then Return Nothing
         Dim vault As New DataManager(Nothing) With {
                     .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
                     .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
                     .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
-        Return vault.AddString(data)
+        Return Await vault.AddStringAsync(data)
     End Function
+
+    Public Shared Async Function PollForCachedObjAsync(key As String) As Threading.Tasks.Task(Of Object)
+        Const POLLING_ATTEMPTS As Integer = 300
+        Const SLEEP_INTERVAL_MS As Integer = 100
+
+        Dim obj As Object = Nothing
+        Dim cache As NamedCache = CacheFactory.GetCache(VaultCacheName)
+
+        For i As Integer = 0 To POLLING_ATTEMPTS
+            Await Task.Delay(SLEEP_INTERVAL_MS).ConfigureAwait(False)
+            obj = cache.Retrieve(key, False)
+            If obj IsNot Nothing Then
+                Return obj
+            End If
+        Next
+
+        'Log(Store, "Object Poll Failed. Key:  " & key)
+
+        Return Nothing
+    End Function
+
 End Class

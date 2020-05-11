@@ -106,7 +106,7 @@ Public Class siteCommon
 
         If secretkey = "" AndAlso ID > 0 Then
             Dim R As DataRow = SessionBasket.Apps.Select("id=" & ID)(0)
-            secretkey = Common.GetVaultString(R("secretKeyID").ToString)
+            secretkey = Common.GetVaultStringAsync(R("secretKeyID").ToString).GetAwaiter().GetResult()
         End If
 
         Dim res As HttpResponseMessage

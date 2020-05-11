@@ -204,10 +204,16 @@ Public Class Crypto
         Return ret
     End Function
 
-    Public Shared Async Function WaitReceipt(coin As CryptoCoin, txID As String) As Task(Of Boolean)
+    Public Shared Async Function WaitReceipt(coin As CryptoCoin, privateKey As String, txID As String) As Task(Of Boolean)
+        Dim start = Now
         Dim receipt = Await Eth.GetTransactionStatusAsync(txID, coin, 2).ConfigureAwait(False)
         While receipt = 4
-            Await Task.Delay(2000).ConfigureAwait(False)
+            If (Now - start).TotalMinutes < 2 Then
+                Await Task.Delay(2000).ConfigureAwait(False)
+            Else
+                Await Eth.AdjustGasPriceAsync(txID, privateKey, coin).ConfigureAwait(False)
+                start = Now
+            End If
             receipt = Await Eth.GetTransactionStatusAsync(txID, coin, 2).ConfigureAwait(False)
         End While
         Return (receipt = 2)
@@ -454,6 +460,9 @@ Public Class Crypto
             }
         Addresses.Add(New AddressInfo With {.Address = fromWallet.address, .Tag = fromWallet.Tag})
 
+        If ExchangeInfo?.Exchange = ExchangeService.Exchange.SendWyreExternal Then ExchangeInfo.Exchange = ExchangeService.Exchange.SendWyre
+        If secondExchange?.Exchange = ExchangeService.Exchange.SendWyreExternal Then secondExchange.Exchange = ExchangeService.Exchange.SendWyre
+
         Dim req As New ExchangeService.CreateExchangeTaskRequestV2 With {
             .Addresses = If(Addresses?.Count > 0, Addresses.ToArray, Nothing),
             .ClientId = If(ClientID > 0, ClientID, Nothing),
@@ -502,6 +511,11 @@ Public Class Crypto
                 ret.ContractAddress = coin.ContractAddress
         End Select
         Return ret
+    End Function
+
+    Public Shared Async Function CancelTask(taskID As Integer) As Task
+        Dim client As New ExchangeService.TokensExchangeServiceClient()
+        Await client.CancelTaskAsync(taskID).ConfigureAwait(False)
     End Function
 End Class
 

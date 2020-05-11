@@ -26,7 +26,7 @@ Public Class FloatingWalletHandler
                     Dim Coins = R.GetChildRows("CustomerCoins").Select(Function(Row) New CryptoCoin() With {.CoinCode = GlobalStaffing.Common.ConvertString(Row("coinCode")), .ContractAddress = GlobalStaffing.Common.ConvertString(Row("contractAddress")), .Decimals = If(Convert.IsDBNull(Row("decimals")), -1, GlobalStaffing.Common.ConvertDecimal(Row("decimals")))}).ToList()
                     Dim Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, Plaids)).ToList()
                     Service1.IncrementWorkingThreads(CustomerID)
-                    Service1.DecrementWorkingThreads(CustomerID)
+                    Service1.DecrementWorkingThreads(CustomerID) ' increment then decrement. Need this to ensure entry for the customer will exists when I set pause on the customer
                     If (Wallets.Exists(Function(x) x.App.recreateInterval > 0)) Then
                         Service1.CustomerSetPause(CustomerID, True)
                         Dim start = Now
@@ -79,21 +79,21 @@ Public Class FloatingWalletHandler
                                 If W.App.createDate.AddDays(W.App.recreateInterval) <= Now Then
                                     Dim newApp As CustomerApp = newApps.FirstOrDefault(Function(x) x.name = W.App.name AndAlso x.groupID = W.App.groupID)
                                     Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.CoinCode.ToLower)
-                                    Dim balance = Await Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)
+                                    Dim balance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)
                                     If balance > 0 Then
                                         If coin.CoinCode.ToLower = "eth" Then
                                             balance -= Eth.RecommendedGasPrice("fastest") * 21000
                                         End If
                                         If balance > 0 Then
-                                            Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, newApp.bankID, coin, balance, Nothing).ConfigureAwait(False)
+                                            Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(W.address, W.PrivateKey, newApp.bankID, coin, balance, Nothing).ConfigureAwait(False)
                                             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
                                         End If
                                     End If
                                     If coin.CoinCode.ToLower <> "eth" AndAlso coin.CoinCode.ToLower <> "btc" Then
                                         coin = PendingTransactionHandler.ethcoin
-                                        balance = Await Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False) - Eth.RecommendedGasPrice("fastest") * 21000
+                                        balance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False) - Eth.RecommendedGasPrice("fastest") * 21000
                                         If balance > 0 Then
-                                            Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, newApp.bankID, coin, balance, Nothing).ConfigureAwait(False)
+                                            Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(W.address, W.PrivateKey, newApp.bankID, coin, balance, Nothing).ConfigureAwait(False)
                                             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
                                         End If
                                     End If
@@ -121,6 +121,6 @@ Public Class FloatingWalletHandler
     Private Shared Function GetNewWallet(W As CustomerAccount) As NewWallet
         Dim coinCode = W.App.bankName
         Dim walletAppID = W.App.ID
-        Return Crypto.CreateWallet(coinCode)
+        Return GlobalStaffingCrypto.Crypto.CreateWallet(coinCode)
     End Function
 End Class

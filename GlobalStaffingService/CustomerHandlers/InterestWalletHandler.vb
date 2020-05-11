@@ -159,7 +159,7 @@ Public Class InterestWalletHandler
                 Await CancelTransactionWithError(T, A, W, T.coinCode & " coin not found").ConfigureAwait(False)
                 Return
             End If
-            Dim te = Await Crypto.SendAsync(W.address, W.PrivateKey, address, coin, T.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
+            Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(W.address, W.PrivateKey, address, coin, T.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                 Await CancelTransactionWithError(T, A, W, "Error on SendAsync: " & te?.LastError.Message).ConfigureAwait(False)
                 Return
@@ -204,7 +204,7 @@ Public Class InterestWalletHandler
         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.coinCode.ToLower)
         Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey, A.InvestUsername, A.InvestPassword)
         If T.typeID = eInvestTransactionType.Deposit Then
-            newConfirmStatus = Await Crypto.GetTransactionStatusAsync(T.txID, coin, 2).ConfigureAwait(False)
+            newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(T.txID, coin, 2).ConfigureAwait(False)
             If newConfirmStatus <> 4 Then
                 pList.Add(New SqlParameter("@id", T.id))
                 pList.Add(New SqlParameter("@customerID", CustomerID))

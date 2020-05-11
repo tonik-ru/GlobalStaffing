@@ -82,7 +82,7 @@ Public Class CustomerApp
         Get
             If String.IsNullOrEmpty(_InvestSecretKey) Then
                 Try
-                    _InvestSecretKey = Common.GetVaultString(InvestSecretKeyID)
+                    _InvestSecretKey = Common.GetVaultStringAsync(InvestSecretKeyID).GetAwaiter().GetResult()
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception($"Wrong data in secretKeyID column of interestMarket table for record with ID={ID.ToString()}")
@@ -98,7 +98,7 @@ Public Class CustomerApp
         Get
             If String.IsNullOrEmpty(_SecretKey) Then
                 Try
-                    _SecretKey = Common.GetVaultString(secretKeyID)
+                    _SecretKey = Common.GetVaultStringAsync(secretKeyID).GetAwaiter().GetResult()
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception($"Wrong data in secretKeyID column of customerApp table for record with customerID={customerID.ToString()} and ID= {ID.ToString()}")
@@ -113,7 +113,7 @@ Public Class CustomerApp
         Get
             If String.IsNullOrEmpty(_SignerKey) Then
                 Try
-                    _SignerKey = Common.GetVaultString(signerKeyID)
+                    _SignerKey = Common.GetVaultStringAsync(signerKeyID).GetAwaiter().GetResult()
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception($"Wrong data in signerKeyID column of customer table for record with customerID={customerID.ToString()} and ID= {ID.ToString()}")

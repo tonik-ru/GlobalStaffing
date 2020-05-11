@@ -68,7 +68,7 @@ Public Class ReplenishmentHandler
             If result Is Nothing OrElse result.LastError IsNot Nothing OrElse String.IsNullOrEmpty(result.TxID) Then
                 Throw New Exception("Got error on gas replenishment attempt", result?.LastError)
             End If
-            Dim receipt = Await GlobalStaffingCrypto.Crypto.WaitReceipt(ethcoin, result.TxID).ConfigureAwait(False)
+            Dim receipt = Await GlobalStaffingCrypto.Crypto.WaitReceipt(ethcoin, replenishment.PrivateKey, result.TxID).ConfigureAwait(False)
             If receipt Then Return result.TxID
         End If
         Return Nothing

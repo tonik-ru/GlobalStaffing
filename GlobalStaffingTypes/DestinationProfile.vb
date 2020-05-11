@@ -57,7 +57,7 @@ Public Class DestinationProfile
         Get
             If String.IsNullOrEmpty(_withdrawSecretKey) Then
                 Try
-                    _withdrawSecretKey = Common.GetVaultString(withdrawSecretKeyID)
+                    _withdrawSecretKey = Common.GetVaultStringAsync(withdrawSecretKeyID).GetAwaiter().GetResult()
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception("Wrong data in withdrawSecretKeyID column of destinationProfile table for record with id=" & ID.ToString())

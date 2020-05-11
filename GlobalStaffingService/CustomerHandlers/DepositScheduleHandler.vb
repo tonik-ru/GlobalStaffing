@@ -94,7 +94,7 @@ Public Class DepositScheduleHandler
             If isBankSource(S) Then
                 'Dim sendWyre = Deposits.FirstOrDefault(Function(x) x.ID = S.sendWyreID)
                 Dim proxy As String = GlobalStaffing.SessionBasket.GetProxy(CustomerID, S.fromApp.proxyID, True)
-                Dim res = Await Crypto.RequestDeposit(S.fromApp.exchangeID, S.fromApp.apiKey, S.fromApp.SecretKey, S.fromApp.bankID, S.toApp.bankID, Coins(0), T.transferAmount, proxy, "D" + T.ID.ToString()).ConfigureAwait(False)
+                Dim res = Await GlobalStaffingCrypto.Crypto.RequestDeposit(S.fromApp.exchangeID, S.fromApp.apiKey, S.fromApp.SecretKey, S.fromApp.bankID, S.toApp.bankID, Coins(0), T.transferAmount, proxy, "D" + T.ID.ToString()).ConfigureAwait(False)
                 If Not String.IsNullOrEmpty(res.LastError) Then
                     Throw New Exception(res.LastError)
                 End If
@@ -107,7 +107,7 @@ Public Class DepositScheduleHandler
                 'Dim privateKey = Service1.GetVaultString(S.fromApp.SecretKey)
                 Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin.CoinCode, FiatCode, T.transferAmount).ConfigureAwait(False)
                 If fromCoin.CoinCode <> toCoin.CoinCode OrElse fromCoin.CoinCode.ToLower = "btc" Then
-                    Dim res = Await Crypto.Exchange(S.fromApp.bankID, S.fromApp.SecretKey, S.toApp.bankID, fromCoin, toCoin, Now.AddHours(4), 0, amount, -1, Nothing, Nothing, False, "", False, PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.EthReplenishment.PrivateKey, "", 0, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, 1D, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", 1, "D" + T.ID.ToString(), 0).ConfigureAwait(False)
+                    Dim res = Await GlobalStaffingCrypto.Crypto.Exchange(S.fromApp.bankID, S.fromApp.SecretKey, S.toApp.bankID, fromCoin, toCoin, Now.AddHours(4), 0, amount, -1, Nothing, Nothing, False, "", False, PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.EthReplenishment.PrivateKey, "", 0, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, 1D, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", 1, "D" + T.ID.ToString(), 0).ConfigureAwait(False)
                     If res IsNot Nothing Then
                         If Not String.IsNullOrEmpty(res.LastError) Then
                             Throw New Exception(res.LastError)
@@ -129,7 +129,7 @@ Public Class DepositScheduleHandler
                         End If
                         Await ReplenishmentHandler.ReplenishGasIfNeeded(repl, S.fromApp.bankID, FiatCode, reserve, fromCoin.CoinCode, "").ConfigureAwait(False)
                     End If
-                    Dim res = Await Crypto.SendAsync(S.fromApp.bankID, S.fromApp.SecretKey, S.toApp.bankID, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
+                    Dim res = Await GlobalStaffingCrypto.Crypto.SendAsync(S.fromApp.bankID, S.fromApp.SecretKey, S.toApp.bankID, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
                     If res IsNot Nothing Then
                         If res.LastError Is Nothing AndAlso Not String.IsNullOrEmpty(res.TxID) Then
                             pList.Add(New SqlParameter("@fromTransactionID", res.TxID))
@@ -170,7 +170,7 @@ Public Class DepositScheduleHandler
             Dim newConfirmStatus = 4
             Dim pList As New List(Of SqlParameter)
             If T.exchangeTicketID > 0 Then
-                Dim result = Await Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
+                Dim result = Await GlobalStaffingCrypto.Crypto.GetExchangeStatusAsync(T.exchangeTicketID).ConfigureAwait(False)
                 If result.Status = ExchangeTaskStatus.StatusCancelled Then
                     newConfirmStatus = 3
                 ElseIf result.Status = ExchangeTaskStatus.StatusCompleted AndAlso Not String.IsNullOrEmpty(result.txID) Then
@@ -193,7 +193,7 @@ Public Class DepositScheduleHandler
                     Logger.Log("DepositScheduleHandler.ProcessPending", $"Coin ({S.fromApp.bankName}) not found for deposit schedule {S.ID.ToString()}")
                     Return
                 End If
-                newConfirmStatus = Await Crypto.GetTransactionStatusAsync(T.fromTransactionID, coin, 12).ConfigureAwait(False)
+                newConfirmStatus = Await GlobalStaffingCrypto.Crypto.GetTransactionStatusAsync(T.fromTransactionID, coin, 12).ConfigureAwait(False)
             End If
             pList.Add(New SqlParameter("@id", T.ID))
             pList.Add(New SqlParameter("@confirmDate", Now))

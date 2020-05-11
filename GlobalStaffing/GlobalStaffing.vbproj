@@ -152,7 +152,8 @@
     <Reference Include="Twilio, Version=5.39.1.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Twilio.5.39.1\lib\net451\Twilio.dll</HintPath>
     </Reference>
-    <Reference Include="VaultClient">
+    <Reference Include="VaultClient, Version=1.1.7418.1569, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
       <HintPath>..\dependancy\VaultClient.dll</HintPath>
     </Reference>
     <Reference Include="WebGrease">

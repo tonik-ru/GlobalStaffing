@@ -176,7 +176,7 @@ Public MustInherit Class HandlerBase
         Get
             If String.IsNullOrEmpty(_ServiceKey) Then
                 Try
-                    _ServiceKey = Common.GetVaultString(serviceKeyID)
+                    _ServiceKey = Common.GetVaultStringAsync(serviceKeyID).GetAwaiter().GetResult()
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception("Wrong data in serviceKeyID column of customer table for record with customerID=" & CustomerID.ToString())
@@ -213,7 +213,7 @@ Public MustInherit Class HandlerBase
         Get
             If String.IsNullOrEmpty(_TempWalletPrivateKey) Then
                 Try
-                    _TempWalletPrivateKey = Common.GetVaultString(tempWalletPrivateKeyID)
+                    _TempWalletPrivateKey = Common.GetVaultStringAsync(tempWalletPrivateKeyID).GetAwaiter().GetResult()
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception("Wrong data in tempWalletPrivateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
@@ -241,7 +241,7 @@ Public MustInherit Class HandlerBase
         Get
             If String.IsNullOrEmpty(_apiSecretKey) Then
                 Try
-                    _apiSecretKey = Common.GetVaultString(secretKeyID)
+                    _apiSecretKey = Common.GetVaultStringAsync(secretKeyID).GetAwaiter().GetResult()
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception("Wrong data in secretKeyID column of customer table for record with customerID=" & CustomerID.ToString())
@@ -269,7 +269,7 @@ Public MustInherit Class HandlerBase
         Get
             If String.IsNullOrEmpty(_ExchangeSecretKey) Then
                 Try
-                    _ExchangeSecretKey = Common.GetVaultString(exchangeSecretKeyID)
+                    _ExchangeSecretKey = Common.GetVaultStringAsync(exchangeSecretKeyID).GetAwaiter().GetResult()
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception("Wrong data in exchangeSecretKeyID column of customer table for record with customerID=" & CustomerID.ToString())
@@ -289,7 +289,7 @@ Public MustInherit Class HandlerBase
         Get
             If String.IsNullOrEmpty(_RefundWalletPrivateKey) Then
                 Try
-                    _RefundWalletPrivateKey = Common.GetVaultString(refundWalletPrivateKeyID)
+                    _RefundWalletPrivateKey = Common.GetVaultStringAsync(refundWalletPrivateKeyID).GetAwaiter().GetResult()
                 Catch ex As Security.Cryptography.CryptographicException
                     If ex.Message.IndexOf("Key does not exist") >= 0 Then
                         Throw New Exception("Wrong data in refundWalletPrivateKeyID column of customer table for record with customerID=" & CustomerID.ToString())
