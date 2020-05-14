@@ -836,6 +836,7 @@ Public Class Eth
 
     Friend Shared Async Function AdjustGasPriceAsync(txID As String, privateKey As String, coin As CryptoCoin) As Task(Of String)
         Dim details = Await GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
+        If details.Nonce = 0 Then Return txID
         Dim newGasSpeed As String = Nothing
         If _RecommendedGasPrice.Keys.Contains("Adjust" + txID) Then
             _RecommendedGasPrice.Remove("Adjust" + txID)
