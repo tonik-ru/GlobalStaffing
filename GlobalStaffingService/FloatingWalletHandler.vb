@@ -19,6 +19,7 @@ Public Class FloatingWalletHandler
                 ds.Relations.Add(New DataRelation("CustomerAccounts", ds.Tables(0).Columns("id"), ds.Tables(2).Columns("customerID")))
                 For Each R As DataRow In ds.Tables(0).Select()
                     Dim CustomerID = GlobalStaffing.Common.ConvertInteger(R("id"))
+                    Dim FiatCode As String = GlobalStaffing.Common.ConvertString(R("fiatCode"))
                     Dim dsPlaids = GlobalStaffing.SessionBasket.Plaids(CustomerID)
                     Dim Plaids = dsPlaids.Tables(1).Select.Select(Function(x) New PlaidAccount(x)).ToList()
                     'PlaidTokens = dsPlaids.Tables(0).Select.Select(Function(x) New PlaidToken(x, Plaids)).ToList()
@@ -83,6 +84,8 @@ Public Class FloatingWalletHandler
                                     If balance > 0 Then
                                         If coin.CoinCode.ToLower = "eth" Then
                                             balance -= Eth.RecommendedGasPrice("fastest") * 21000
+                                        ElseIf coin.CoinCode.ToLower <> "btc" Then
+                                            Await ReplenishmentHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, W.address, FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
                                         End If
                                         If balance > 0 Then
                                             Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(W.address, W.PrivateKey, newApp.bankID, coin, balance, Nothing).ConfigureAwait(False)
