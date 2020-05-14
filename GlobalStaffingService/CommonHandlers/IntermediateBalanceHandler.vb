@@ -51,7 +51,8 @@ Public Class IntermediateBalanceHandler
                 If coin.CoinCode.ToLower = "eth" AndAlso bal > 0.04 AndAlso ip.lastTransaction.AddDays(2) < Now Then
                     Await SendETHFunds(ip, bal, coin).ConfigureAwait(False)
                 ElseIf coin.CoinCode.ToLower <> "btc" AndAlso bal > 2 AndAlso ip.lastTransaction.AddDays(2) < Now Then
-                    Await SendETHFunds(ip, bal, coin).ConfigureAwait(False)
+                    'NEED BTC logic
+                    'Await SendETHFunds(ip, bal, coin).ConfigureAwait(False)
                 End If
             Catch ex As Exception
                 Logger.Log("IntermediateBalanceHandler.GetBalances", New Exception("coin: " & coin.CoinCode & " / walletETH: " & ip.entryWallet & " / wallet BTC:" & ip.entryWalletBTC, ex))
@@ -88,7 +89,7 @@ Public Class IntermediateBalanceHandler
         End If
 
         Debug.Print("From: " & P.entryWallet & " To: " & W.address & " Amount:" & transferCoins)
-        Dim te = Await Crypto.SendAsync(P.entryWallet, P.privateKey, W.address, Coin, transferCoins * Math.Pow(10, Coin.Decimals), Nothing).ConfigureAwait(False)
+        Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(P.entryWallet, P.privateKey, W.address, Coin, transferCoins * Math.Pow(10, Coin.Decimals), Nothing).ConfigureAwait(False)
         If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
 
         End If

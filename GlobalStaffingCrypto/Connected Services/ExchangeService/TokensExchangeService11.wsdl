@@ -27,12 +27,12 @@
   </wsp:Policy>
   <wsdl:types>
     <xsd:schema targetNamespace="http://tempuri.org/Imports">
-      <xsd:import schemaLocation="https://144.168.49.225:23605/TokensExchangeService/?xsd=xsd0" namespace="http://tempuri.org/" />
-      <xsd:import schemaLocation="https://144.168.49.225:23605/TokensExchangeService/?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
-      <xsd:import schemaLocation="https://144.168.49.225:23605/TokensExchangeService/?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" />
-      <xsd:import schemaLocation="https://144.168.49.225:23605/TokensExchangeService/?xsd=xsd3" namespace="http://schemas.datacontract.org/2004/07/TokensExchange.Service.BitPayApi" />
-      <xsd:import schemaLocation="https://144.168.49.225:23605/TokensExchangeService/?xsd=xsd4" namespace="http://schemas.microsoft.com/2003/10/Serialization/Arrays" />
-      <xsd:import schemaLocation="https://144.168.49.225:23605/TokensExchangeService/?xsd=xsd5" namespace="http://schemas.datacontract.org/2004/07/System" />
+      <xsd:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd0" namespace="http://tempuri.org/" />
+      <xsd:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+      <xsd:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" />
+      <xsd:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd3" namespace="http://schemas.datacontract.org/2004/07/TokensExchange.Service.BitPayApi" />
+      <xsd:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd4" namespace="http://schemas.microsoft.com/2003/10/Serialization/Arrays" />
+      <xsd:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd5" namespace="http://schemas.datacontract.org/2004/07/System" />
     </xsd:schema>
   </wsdl:types>
   <wsdl:message name="ITokensExchangeService_CreateExchangeTask_InputMessage">
@@ -480,7 +480,7 @@
   </wsdl:binding>
   <wsdl:service name="TokensExchangeService">
     <wsdl:port name="BasicHttpsBinding_ITokensExchangeService" binding="tns:BasicHttpsBinding_ITokensExchangeService">
-      <soap:address location="https://144.168.49.225:23605/TokensExchangeService/" />
+      <soap:address location="https://144.168.49.225:23505/TokensExchangeService/" />
     </wsdl:port>
   </wsdl:service>
 </wsdl:definitions>

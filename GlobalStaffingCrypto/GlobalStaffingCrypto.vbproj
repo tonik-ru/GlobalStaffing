@@ -269,25 +269,25 @@
     <None Include="Connected Services\ExchangeService\GlobalStaffingCrypto.ExchangeService.WithdrawFundsResult.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Connected Services\ExchangeService\item.xsd">
+    <None Include="Connected Services\ExchangeService\item61.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\ExchangeService\item1.xsd">
+    <None Include="Connected Services\ExchangeService\item62.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\ExchangeService\item2.xsd">
+    <None Include="Connected Services\ExchangeService\item63.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\ExchangeService\item3.xsd">
+    <None Include="Connected Services\ExchangeService\item64.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\ExchangeService\item4.xsd">
+    <None Include="Connected Services\ExchangeService\item65.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\ExchangeService\item5.xsd">
+    <None Include="Connected Services\ExchangeService\item66.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\ExchangeService\TokensExchangeService.wsdl" />
+    <None Include="Connected Services\ExchangeService\TokensExchangeService11.wsdl" />
     <None Include="My Project\Application.myapp">
       <Generator>MyApplicationCodeGenerator</Generator>
       <LastGenOutput>Application.Designer.vb</LastGenOutput>
@@ -320,7 +320,7 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Connected Services\ExchangeService\item.disco" />
+    <None Include="Connected Services\ExchangeService\item11.disco" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
 </Project>

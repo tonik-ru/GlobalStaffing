@@ -38,7 +38,7 @@ Public Class Eth
     Private Shared defaultGasSpeed As String = "average"
     Private Shared _RecommendedGasPrice As New Dictionary(Of String, BigInteger)
     Private Shared NodeAccessLimit As New SemaphoreSlim(1, 70)
-    Private Shared NodeHeavyAccessLimit As New SemaphoreSlim(1, 30)
+    Private Shared NodeHeavyAccessLimit As New SemaphoreSlim(1, 10)
 
     Public Shared Property RecommendedGasPrice(gasSpeed As String) As BigInteger
         Get
@@ -467,26 +467,47 @@ Public Class Eth
         Dim chkSumAddress = Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(incomingAddress)
         Dim coinContractAddress = Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(coin.ContractAddress)
         Dim wc As New WebClient
-        Dim url As String = "http://144.168.49.233:3000/api/ETH/mainnet/address/" + chkSumAddress + "/transactions?type=erc20&normContractAddress=" + coinContractAddress + "&fromBlock=" + startblock.ToString()
-        Dim data As String = Await wc.DownloadStringTaskAsync(url).ConfigureAwait(False)
+        Dim url As String
+        If coin.CoinCode.ToLower = "eth" Then
+            url = "http://144.168.49.233:3000/api/ETH/mainnet/address/" & chkSumAddress & "/transactions?fromBlock=" & startblock.ToString
+        Else
+            url = "http://144.168.49.233:3000/api/ETH/mainnet/address/" & chkSumAddress & "/transactions?type=erc20&normContractAddress=" & coinContractAddress & "&fromBlock=" & startblock.ToString()
+        End If
+
+        Dim data As String
+        Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
+        Try
+            data = Await wc.DownloadStringTaskAsync(url).ConfigureAwait(False)
+        Finally
+            NodeHeavyAccessLimit.Release(1)
+        End Try
+
+
         Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of TransactionX))()
 
         Dim list As New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
         For Each T In trList
+            If T.FromAddress = incomingAddress Then
+                Continue For
+            End If
+
             Dim rec = Await web3.Eth.Transactions.GetTransactionReceipt().SendRequestAsync(T.TxID).ConfigureAwait(False)
-            If rec.Status.Value.IsZero Then Continue For
+            If rec.Status.Value.IsZero Then
+                Continue For
+            End If
+
             Dim ev As New TransferEventDTO
             Dim log As New FilterLog
-            ev.From = T.FromAddress
+            ev.From = T.FromAddress.ToLower
             Dim p = T.AbiType.Params.FirstOrDefault(Function(x) x.Name = "_to")
             If p IsNot Nothing Then
-                ev.To = p.Value
+                ev.To = p.Value.ToLower
             Else
                 'T.Data = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(T.Data))
                 'Dim func = BitConverter.ToInt32(T.Data.HexToByteArray(), 0)
 
                 If rec.Logs.Count > 0 Then
-                    ev.To = rec.Logs(0)("topics").Last.ToString().HexToByteArray().Skip(12).Take(20).ToArray().ToHex(False)
+                    ev.To = rec.Logs(0)("topics").Last.ToString().HexToByteArray().Skip(12).Take(20).ToArray().ToHex(False).ToLower
                 End If
             End If
 
@@ -502,7 +523,7 @@ Public Class Eth
             End If
 
 
-            log.Address = T.FromAddress
+            log.Address = T.FromAddress.ToLower
             log.BlockHash = T.BlockHash
             log.BlockNumber = New HexBigInteger(T.BlockHeight)
             log.Data = T.Data

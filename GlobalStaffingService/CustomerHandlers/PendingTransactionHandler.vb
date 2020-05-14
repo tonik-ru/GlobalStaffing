@@ -601,6 +601,8 @@ Public Class PendingTransactionHandler
                             End If
                         Case ReservePoolMgr.eReserveType.NoReserve
                             newConfirmStatus = eTransactionStatus.Step6
+                        Case Else
+                            Throw New Exception("unexpected reserve type. id:" & T.id)
                     End Select
 
 
@@ -609,7 +611,14 @@ Public Class PendingTransactionHandler
                     newConfirmStatus = eTransactionStatus.Cancelled
                 End If
             End If
+        Else
+            Throw New Exception("unexpected transaction status: " & newConfirmStatus & ". id:" & T.id)
         End If
+
+        If newConfirmStatus = eTransactionStatus.Complete Then
+            Throw New Exception("unexpected Complete status, step5. id:" & T.id)
+        End If
+
         pList.Add(New SqlParameter("@id", T.id))
         pList.Add(New SqlParameter("@customerID", CustomerID))
         pList.Add(New SqlParameter("@createBy", DBNull.Value))
@@ -904,7 +913,7 @@ Public Class PendingTransactionHandler
                     Dim withdrawExchangeID As ExchangeService.Exchange = P.withdrawExchangeID
 
                     Dim ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified
-                    If P.Anonymous <> eAnonymousType.None OrElse String.IsNullOrEmpty(ExchangeApiKey) Then
+                    If String.IsNullOrEmpty(ExchangeApiKey) Then
                         ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
                     End If
 
@@ -1000,8 +1009,8 @@ Public Class PendingTransactionHandler
                     If Not String.IsNullOrEmpty(ExchangeApiKey) Then
                         ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                             .Credentials = New ExchangeService.ExchangeApi() With {
-                                .ApiKey = If(P.Anonymous <> eAnonymousType.None, Nothing, ExchangeApiKey),
-                                .ApiSecret = If(P.Anonymous <> eAnonymousType.None, Nothing, ExchangeSecretKey)
+                                .ApiKey = ExchangeApiKey,
+                                .ApiSecret = ExchangeSecretKey
                             },
                             .Exchange = exchangeID,
                             .ExchangeAccountToUse = ExchangeAccountToUse,
@@ -1018,11 +1027,11 @@ Public Class PendingTransactionHandler
                         }
                     End If
 
-                    If ExchangeInfo1 Is Nothing OrElse P.Anonymous <> eAnonymousType.None Then
-                        'ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
-                        '    .Exchange = ExchangeService.Exchange.Binance,
-                        '    .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
-                        '}
+                    If ExchangeInfo1 Is Nothing Then 'OrElse P.Anonymous <> eAnonymousType.None
+                        ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
+                            .Exchange = ExchangeService.Exchange.Binance,
+                            .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseCarousel
+                        }
                     End If
 
                     If SessionBasket.TransactionCancelPending(T.id) Then
@@ -1050,6 +1059,12 @@ Public Class PendingTransactionHandler
             End If
         End If
         If newConfirmStatus <> eTransactionStatus.Step6 Then
+
+            If newConfirmStatus = eTransactionStatus.Complete Then
+                Throw New Exception("unexpected Complete status, step6. id:" & T.id)
+            End If
+
+
             pList.Add(New SqlParameter("@id", T.id))
             pList.Add(New SqlParameter("@customerID", CustomerID))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
@@ -1119,6 +1134,9 @@ Public Class PendingTransactionHandler
                 End If
             End If
 
+            If newConfirmStatus = eTransactionStatus.Complete Then
+                Throw New Exception("unexpected Complete status, step7. id:" & T.id)
+            End If
 
             pList.Add(New SqlParameter("@id", T.id))
             pList.Add(New SqlParameter("@customerID", CustomerID))

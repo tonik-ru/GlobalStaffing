@@ -1339,8 +1339,8 @@ Namespace ExchangeService
         
         <System.Runtime.Serialization.EnumMemberAttribute()>  _
         BitPay = 4
-
-        <System.Runtime.Serialization.EnumMemberAttribute()>
+        
+        <System.Runtime.Serialization.EnumMemberAttribute()>  _
         SendWyreExternal = 5
     End Enum
     
@@ -1533,6 +1533,9 @@ Namespace ExchangeService
         Private AddressesField() As ExchangeService.AddressInfo
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AnonymousExchangeInfoField As ExchangeService.ExchangeAccountAuth
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private ClientIdField As System.Nullable(Of Integer)
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -1599,6 +1602,19 @@ Namespace ExchangeService
                 If (Object.ReferenceEquals(Me.AddressesField, value) <> true) Then
                     Me.AddressesField = value
                     Me.RaisePropertyChanged("Addresses")
+                End If
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property AnonymousExchangeInfo() As ExchangeService.ExchangeAccountAuth
+            Get
+                Return Me.AnonymousExchangeInfoField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.AnonymousExchangeInfoField, value) <> true) Then
+                    Me.AnonymousExchangeInfoField = value
+                    Me.RaisePropertyChanged("AnonymousExchangeInfo")
                 End If
             End Set
         End Property
@@ -3480,6 +3496,9 @@ Namespace ExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AccountField As String
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private AssetField As String
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -3495,6 +3514,19 @@ Namespace ExchangeService
             End Get
             Set
                 Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property Account() As String
+            Get
+                Return Me.AccountField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.AccountField, value) <> true) Then
+                    Me.AccountField = value
+                    Me.RaisePropertyChanged("Account")
+                End If
             End Set
         End Property
         
@@ -4506,6 +4538,9 @@ Namespace ExchangeService
         Private extensionDataField As System.Runtime.Serialization.ExtensionDataObject
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
+        Private AnonymousExchangeInfoField As ExchangeService.ExchangeAccountAuth
+        
+        <System.Runtime.Serialization.OptionalFieldAttribute()>  _
         Private EnoughReserveField As Boolean
         
         <System.Runtime.Serialization.OptionalFieldAttribute()>  _
@@ -4551,6 +4586,19 @@ Namespace ExchangeService
             End Get
             Set
                 Me.extensionDataField = value
+            End Set
+        End Property
+        
+        <System.Runtime.Serialization.DataMemberAttribute()>  _
+        Public Property AnonymousExchangeInfo() As ExchangeService.ExchangeAccountAuth
+            Get
+                Return Me.AnonymousExchangeInfoField
+            End Get
+            Set
+                If (Object.ReferenceEquals(Me.AnonymousExchangeInfoField, value) <> true) Then
+                    Me.AnonymousExchangeInfoField = value
+                    Me.RaisePropertyChanged("AnonymousExchangeInfo")
+                End If
             End Set
         End Property
         

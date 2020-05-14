@@ -282,8 +282,13 @@ Public Class siteUsers
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
+        Dim id As Integer = Val(ReqParams("id"))
+        If id = 0 Then
+            id = SessionBasket.CurrentVisitor.ActiveCustomer.ID
+        End If
+
         Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@id", ReqParams("id")))
+        params.Add(New SqlParameter("@id", id))
         params.Add(New SqlParameter("@masterUserID", ReqParams("cboMaster")))
         params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
         params.Add(New SqlParameter("@versionStamp", SessionBasket.CurrentVisitor.ActiveCustomer.TimeStamp))

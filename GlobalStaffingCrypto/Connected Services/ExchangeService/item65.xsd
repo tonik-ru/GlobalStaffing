@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/TokensExchange.Service.BitPayApi" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/TokensExchange.Service.BitPayApi" xmlns:xs="http://www.w3.org/2001/XMLSchema">
-  <xs:import schemaLocation="https://144.168.49.225:23605/TokensExchangeService/?xsd=xsd4" namespace="http://schemas.microsoft.com/2003/10/Serialization/Arrays" />
-  <xs:import schemaLocation="https://144.168.49.225:23605/TokensExchangeService/?xsd=xsd5" namespace="http://schemas.datacontract.org/2004/07/System" />
+  <xs:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd4" namespace="http://schemas.microsoft.com/2003/10/Serialization/Arrays" />
+  <xs:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd5" namespace="http://schemas.datacontract.org/2004/07/System" />
   <xs:complexType name="GetTransactionHistoryResponse">
     <xs:sequence>
       <xs:element minOccurs="0" name="Data" nillable="true" type="tns:TransactionHistory" />

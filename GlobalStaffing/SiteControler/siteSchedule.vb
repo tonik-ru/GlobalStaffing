@@ -73,7 +73,7 @@ Public Class siteSchedule
             params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
             params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
             params.Add(New SqlParameter("@destinationProfileID", If(Delete, -1, Profile)))
-            params.Add(New SqlParameter("@startDate", StartDate))
+            If StartDate > DateTime.MinValue Then params.Add(New SqlParameter("@startDate", StartDate))
             params.Add(New SqlParameter("@interval", Interval))
             params.Add(New SqlParameter("@coinCode", FromCoinCode))
             params.Add(New SqlParameter("@amount", Amount))

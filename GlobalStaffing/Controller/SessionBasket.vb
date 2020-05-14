@@ -2111,7 +2111,7 @@ Public Class SessionBasket
                 RequestRequired = True
             End If
             If Profile.Anonymous <> eAnonymousType.None Then
-                SendAnonymously = True
+                SendAnonymously = Profile.Anonymous = eAnonymousType.Monero
                 RequestRequired = True
             End If
             If Profile.Type = eDestinationProfileType.Exchange Then

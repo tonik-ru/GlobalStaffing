@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xs:schema xmlns:ser="http://schemas.microsoft.com/2003/10/Serialization/" xmlns:tns="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/TokensExchange.Service.Model" xmlns:xs="http://www.w3.org/2001/XMLSchema">
-  <xs:import schemaLocation="https://144.168.49.225:23605/TokensExchangeService/?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+  <xs:import schemaLocation="https://144.168.49.225:23505/TokensExchangeService/?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
   <xs:complexType name="CreateExchangeTaskRequest">
     <xs:sequence>
       <xs:element minOccurs="0" name="Addresses" nillable="true" type="tns:ArrayOfAddressInfo" />
@@ -218,6 +218,7 @@
   <xs:complexType name="CreateExchangeTaskRequestV2">
     <xs:sequence>
       <xs:element minOccurs="0" name="Addresses" nillable="true" type="tns:ArrayOfAddressInfo" />
+      <xs:element minOccurs="0" name="AnonymousExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
       <xs:element minOccurs="0" name="ClientId" nillable="true" type="xs:int" />
       <xs:element minOccurs="0" name="ExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
       <xs:element minOccurs="0" name="ExternalTaskId" nillable="true" type="xs:string" />
@@ -641,6 +642,7 @@
   <xs:element name="ArrayOfBalanceInfo" nillable="true" type="tns:ArrayOfBalanceInfo" />
   <xs:complexType name="BalanceInfo">
     <xs:sequence>
+      <xs:element minOccurs="0" name="Account" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Asset" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Balance" type="xs:decimal" />
       <xs:element minOccurs="0" name="BalanceUSD" type="xs:decimal" />
@@ -784,6 +786,7 @@
   <xs:element name="ForceWithdrawChangeResult" nillable="true" type="tns:ForceWithdrawChangeResult" />
   <xs:complexType name="EstimateTransferRequest">
     <xs:sequence>
+      <xs:element minOccurs="0" name="AnonymousExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
       <xs:element minOccurs="0" name="EnoughReserve" type="xs:boolean" />
       <xs:element minOccurs="0" name="ExchangeInfo" nillable="true" type="tns:ExchangeAccountAuth" />
       <xs:element minOccurs="0" name="Input" nillable="true" type="tns:AssetAmount" />

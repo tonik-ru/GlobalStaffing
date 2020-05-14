@@ -88,7 +88,7 @@ Public Class ReplenishmentHandler
             Dim params As New List(Of SqlParameter)
             params.Add(New SqlParameter("@customerID", CustomerID))
             params.Add(New SqlParameter("@type", -1))
-            params.Add(New SqlParameter("@fromDt", Now.AddHours(-2)))
+            params.Add(New SqlParameter("@fromDt", Now.AddHours(-3)))
             params.Add(New SqlParameter("@toWallet", TargetAddress))
             DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spGetTransactions", params.ToArray).ConfigureAwait(False)
 

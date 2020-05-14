@@ -1069,8 +1069,8 @@ Public Class siteAccounts
 
         Dim ExchangeID As ExchangeService.Exchange = Val(ReqParams("cboExchange"))
         Dim txtAPIkey = Common.ConvertString(ReqParams("txtAPIkey"))
-        Dim txtSecretKey = Common.ConvertString(ReqParams("txtSecretKey"))
-        Dim cboBank = Common.ConvertString(ReqParams("cboBank"))
+        Dim txtSecretKey = Common.ConvertString(ReqParams("txtSecretKey")).Trim
+        Dim cboBank = Common.ConvertString(ReqParams("cboBank")).Trim
         Dim cboCoin = Common.ConvertString(ReqParams("cboCoin"))
         Dim cboProxy = Common.ConvertString(ReqParams("cboProxy"))
         Dim txtAppName = Common.ConvertString(ReqParams("txtAppName"))
@@ -1078,6 +1078,7 @@ Public Class siteAccounts
         Dim recreateInterval As Integer = Val(ReqParams("cboRecreate"))
         Dim cardExternalID As String = ""
         Dim groupID As Object = DBNull.Value
+        Dim clearSecretKey As Boolean = False
 
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = ID = -1
@@ -1101,11 +1102,11 @@ Public Class siteAccounts
             If String.IsNullOrEmpty(txtAppName) Then errors.Add(New DataItem With {.ID = "txtAppName", .Value = "App Name is required"})
 
             If mode = "wallet" Then
-                If newRow AndAlso cboBank.Trim = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Wallet Address is required"})
-                If newRow AndAlso cboBank.Trim <> "< NEW >" AndAlso Common.isValidCoinAddress(cboCoin, cboBank) = False Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Wallet Address is not valid"})
-                If newRow AndAlso txtSecretKey <> "" AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank.Trim & "' and id <> " & ID).Count > 0 Then
+                If newRow AndAlso cboBank = "" Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Wallet Address is required"})
+                If newRow AndAlso cboBank <> "< NEW >" AndAlso Common.isValidCoinAddress(cboCoin, cboBank) = False Then errors.Add(New DataItem With {.ID = "cboBank", .Value = "Wallet Address is not valid"})
+                If newRow AndAlso txtSecretKey <> "" AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank & "' and id <> " & ID).Count > 0 Then
                     errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "This Wallet already exists"})
-                ElseIf newRow AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank.Trim & "' and id <> " & ID & " and bankname = '" & cboCoin & "'").Count > 0 Then
+                ElseIf newRow AndAlso SessionBasket.Apps.Select("bankID = '" & cboBank & "' and id <> " & ID & " and bankname = '" & cboCoin & "'").Count > 0 Then
                     errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "This Wallet already exists"})
                 End If
                 'If newRow AndAlso txtSecretKey.Trim = "" Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Secret Key is required"})
@@ -1116,13 +1117,19 @@ Public Class siteAccounts
                         cboBank = ""
                     ElseIf cboBank.Contains("...") Then
                         cboBank = ""
+                        If String.IsNullOrEmpty(txtSecretKey) = False Then
+                            clearSecretKey = True
+                        End If
                     ElseIf cboBank = "< NEW >" Then
                         Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(cboCoin).GetAwaiter.GetResult
 
                         cboBank = newWallet.Address
                         txtSecretKey = newWallet.EncodedKey
                     ElseIf cboBank.Length > 10 AndAlso newRow = True Then
-                        cboBank = cboBank.Trim
+                        cboBank = cboBank
+                        If String.IsNullOrEmpty(txtSecretKey) = False Then
+                            clearSecretKey = True
+                        End If
                     End If
                 End If
 
@@ -1149,24 +1156,23 @@ Public Class siteAccounts
 
         If errors.Count = 0 Then
             Dim extKey As String = ""
-            'If Delete = False AndAlso String.IsNullOrEmpty(txtSecretKey) = False AndAlso cboBank <> "< NEW >" Then
-            '    Dim vault As New DataManager(Nothing) With {
-            '            .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
-            '            .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
-            '            .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
+            If Delete = False AndAlso clearSecretKey Then
+                Dim vault As New DataManager(Nothing) With {
+                        .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
+                        .Username = ConfigurationManager.AppSettings.Item("VaultUsername"),
+                        .Password = ConfigurationManager.AppSettings.Item("VaultPassword")}
 
-            '    If ID > 0 Then
-            '        Dim R As DataRow = SessionBasket.Apps.Select("id = " & ID)(0)
-            '        extKey = R("SecretKeyID").ToString
-            '        If String.IsNullOrEmpty(extKey) = False Then
-            '            vault.RemoveData(New StorageKey(extKey))
-            '        End If
-            '    End If
+                If ID > 0 Then
+                    Dim R As DataRow = SessionBasket.Apps.Select("id = " & ID)(0)
+                    extKey = R("SecretKeyID").ToString
+                    If String.IsNullOrEmpty(extKey) = False Then
+                        vault.RemoveData(New StorageKey(extKey))
+                    End If
+                End If
 
-            '    Dim temp As IStorageKey = vault.AddString(txtSecretKey)
-            '    txtSecretKey = temp.EncodedKey
-            'Else
-            If Delete Then
+                Dim temp As IStorageKey = vault.AddString(txtSecretKey)
+                txtSecretKey = temp.EncodedKey
+            ElseIf Delete Then
                 Dim R As DataRow = SessionBasket.Apps.Select("id = " & ID)(0)
                 extKey = R("SecretKeyID").ToString
                 groupID = R("groupID").ToString

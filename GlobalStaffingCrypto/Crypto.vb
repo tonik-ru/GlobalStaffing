@@ -120,7 +120,7 @@ Public Class Crypto
                 .ApiSecret = withdrawSecret
             }
         End If
-        Dim accountToUse As ExchangeService.ExchangeAccountUseType = If(Anonymous <> 0, ExchangeService.ExchangeAccountUseType.UseCarousel, If(Not String.IsNullOrEmpty(ExchangeApiKey), ExchangeService.ExchangeAccountUseType.UseSpecified, ExchangeService.ExchangeAccountUseType.UseCarousel))
+        Dim accountToUse As ExchangeService.ExchangeAccountUseType = If(Not String.IsNullOrEmpty(ExchangeApiKey), ExchangeService.ExchangeAccountUseType.UseSpecified, ExchangeService.ExchangeAccountUseType.UseCarousel)
         Dim outputCoin As ExchangeService.Asset
         Select Case (toCoin.CoinCode.ToLower)
             Case "btc"
@@ -165,8 +165,8 @@ Public Class Crypto
             .OutputAmount = outputAmount,
             .Deadline = deadline,
             .Exchange = exchangeID,
-            .ExchangeApiKey = If(Anonymous <> 0, Nothing, ExchangeApiKey),
-            .ExchangeApiSecret = If(Anonymous <> 0, Nothing, ExchangeApiSecret),
+            .ExchangeApiKey = If(String.IsNullOrEmpty(ExchangeApiKey), Nothing, ExchangeApiKey),
+            .ExchangeApiSecret = If(String.IsNullOrEmpty(ExchangeApiKey), Nothing, ExchangeApiSecret),
             .ExchangeProxy = exchangeProxyAccount,
             .ExtensionData = Nothing,
             .FromAddress = fromAddress,
@@ -467,13 +467,14 @@ Public Class Crypto
             .Addresses = If(Addresses?.Count > 0, Addresses.ToArray, Nothing),
             .ClientId = If(ClientID > 0, ClientID, Nothing),
             .ExchangeInfo = ExchangeInfo,
+            .AnonymousExchangeInfo = Nothing,
             .ExternalTaskId = taskID,
             .Input = inputAmount,
             .IntermediateWallets = If(IntermediateWallets?.Count > 0, IntermediateWallets.ToArray, Nothing),
             .Output = output,
             .ReservesAddress = reservesAddress,
             .ReserveWallets = If(rWallets?.Count > 0, rWallets.ToArray, Nothing),
-            .SendAnonymously = Anonymous > 0,
+            .SendAnonymously = Anonymous = 2,
             .TaskDestination = taskDestination,
             .Urgency = urgency,
             .WalletFundsSource = source,

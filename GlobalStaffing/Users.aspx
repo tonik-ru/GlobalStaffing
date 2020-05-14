@@ -49,7 +49,7 @@
 
         function changeMaster() {
             if (confirm("Are you sure?")) {
-                gridEditSave(this, 3, document.forms[0].id, 'usersChangeMaster')
+                gridEditSave(this, 0, document.forms[0].id, 'usersChangeMaster')
             }
         }
 
