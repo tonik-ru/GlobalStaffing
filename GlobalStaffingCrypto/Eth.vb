@@ -469,7 +469,7 @@ Public Class Eth
         Dim wc As New WebClient
         Dim url As String
         If coin.CoinCode.ToLower = "eth" Then
-            url = "http://144.168.49.233:3000/api/ETH/mainnet/address/" & chkSumAddress & "/transactions?fromBlock=" & startblock.ToString
+            url = "http://144.168.49.233:3000/api/ETH/mainnet/address/" & chkSumAddress & "/transactions?type=eth&fromBlock=" & startblock.ToString
         Else
             url = "http://144.168.49.233:3000/api/ETH/mainnet/address/" & chkSumAddress & "/transactions?type=erc20&normContractAddress=" & coinContractAddress & "&fromBlock=" & startblock.ToString()
         End If
