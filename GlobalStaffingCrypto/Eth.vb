@@ -791,7 +791,7 @@ Public Class Eth
                 NodeAccessLimit.Release(1)
             End Try
             ret.To = T.To
-            If T.Value.Value.IsZero AndAlso tr.Logs.Count > 0 Then
+            If T.Value?.Value.IsZero AndAlso tr?.Logs.Count > 0 Then
                 ret.ContractAddress = tr.Logs(0)("address").ToString
                 T.Value = New HexBigInteger(tr.Logs(0)("data").ToString)
                 ret.To = T.Input.HexToByteArray().Skip(16).Take(20).ToArray.ToHex(False)
