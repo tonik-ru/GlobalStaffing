@@ -422,7 +422,7 @@ Public Class Common
                     Catch ex As Soss.Client.ObjectExistsException
                         doPoll = True
                     Catch ex As Exception
-                        Throw New Exception("Error getting Profiles", ex)
+                        Throw New Exception("Error getting Vault String", ex)
                     End Try
                     If doPoll Then ret = TryCast(Await PollForCachedObjAsync(key), String)
 

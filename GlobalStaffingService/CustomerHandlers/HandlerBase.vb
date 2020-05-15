@@ -135,6 +135,9 @@ Public MustInherit Class HandlerBase
         ExchangeApiKey = GlobalStaffing.Common.ConvertString(R("exchangeApiKey"))
         exchangeSecretKeyID = GlobalStaffing.Common.ConvertString(R("exchangeSecretKeyID"))
         ExchangeProxy = GlobalStaffing.Common.ConvertString(R("exchangeProxy"))
+        ExchangeApiKeyA = GlobalStaffing.Common.ConvertString(R("exchangeApiKeyA"))
+        exchangeSecretKeyIDA = GlobalStaffing.Common.ConvertString(R("exchangeSecretKeyIDA"))
+        ExchangeProxyA = GlobalStaffing.Common.ConvertString(R("exchangeProxyA"))
         RefundWallet = GlobalStaffing.Common.ConvertString(R("refundWallet"))
         refundWalletPrivateKeyID = GlobalStaffing.Common.ConvertString(R("refundWalletPrivateKeyID"))
         RefundWalletLastBlock = GlobalStaffing.Common.ConvertLong(R("refundWalletLastBlock"))
@@ -261,8 +264,8 @@ Public MustInherit Class HandlerBase
     Property Wallets As List(Of CustomerAccount)
     Property CN As SqlConnection
     Property Proxy As String
-    Property ExchangeApiKey As String
 
+    Property ExchangeApiKey As String
     Private exchangeSecretKeyID As String
     Private _ExchangeSecretKey As String
     ReadOnly Property ExchangeSecretKey As String
@@ -281,8 +284,28 @@ Public MustInherit Class HandlerBase
         End Get
     End Property
     Property ExchangeProxy As String
-    Property RefundWallet As String
 
+    Property ExchangeApiKeyA As String
+    Private exchangeSecretKeyIDA As String
+    Private _ExchangeSecretKeyA As String
+    ReadOnly Property ExchangeSecretKeyA As String
+        Get
+            If String.IsNullOrEmpty(_ExchangeSecretKeyA) Then
+                Try
+                    _ExchangeSecretKeyA = Common.GetVaultStringAsync(exchangeSecretKeyIDA).GetAwaiter().GetResult()
+                Catch ex As Security.Cryptography.CryptographicException
+                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                        Throw New Exception("Wrong data in exchangeSecretKeyID column of customer table for record with customerID=" & CustomerID.ToString())
+                    End If
+                    Throw New Exception("Unexpected error.", ex)
+                End Try
+            End If
+            Return _ExchangeSecretKeyA
+        End Get
+    End Property
+    Property ExchangeProxyA As String
+
+    Property RefundWallet As String
     Private refundWalletPrivateKeyID As String
     Private _RefundWalletPrivateKey As String
     ReadOnly Property RefundWalletPrivateKey As String

@@ -11,7 +11,7 @@ Public Class TempWalletHandler
     Public Const waitForSignAgrrement As Boolean = False
 
     Protected Overrides Async Function RunAsync() As Task
-        Return
+
         Try
             If StartDate > Now Then Return
             If String.IsNullOrEmpty(TempWallet) Then Return

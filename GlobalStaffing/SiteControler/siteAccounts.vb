@@ -232,8 +232,10 @@ Public Class siteAccounts
     End Function
     Private Shared Function BuildAppRow(R As DataRow, IncludeRow As Boolean) As String
         Dim ExchangeID As String = CType(Val(R("exchangeID").ToString), ExchangeService.Exchange).ToString
-        If Common.ConvertBoolean(R("locked")) Then
+        If Common.ConvertBoolean(R("locked")) AndAlso R("lockedtype").ToString = "1" Then
             ExchangeID &= " (coin-exchange)"
+        ElseIf Common.ConvertBoolean(R("locked")) AndAlso R("lockedtype").ToString = "2" Then
+            ExchangeID &= " (anonymous-exchange)"
         End If
 
         Return _

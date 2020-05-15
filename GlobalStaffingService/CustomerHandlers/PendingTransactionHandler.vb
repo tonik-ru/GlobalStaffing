@@ -984,6 +984,7 @@ Public Class PendingTransactionHandler
                     Dim ExchangeInfo1 As ExchangeService.ExchangeAccountAuth = Nothing
                     Dim ExchangeInfo2 As ExchangeService.ExchangeAccountAuth = Nothing
                     Dim withdrawToBankExchangeInfo As ExchangeService.WithdrawToBankInfo = Nothing
+                    Dim AnonymousExchangeInfo As ExchangeService.ExchangeAccountAuth = Nothing
 
                     If withdrawExchangeID > ExchangeService.Exchange.None Then
                         withdrawToBank = True
@@ -1034,6 +1035,18 @@ Public Class PendingTransactionHandler
                         }
                     End If
 
+                    If P.Anonymous = eAnonymousType.Monero AndAlso Not String.IsNullOrEmpty(ExchangeApiKeyA) Then
+                        AnonymousExchangeInfo = New ExchangeService.ExchangeAccountAuth With {
+                            .Credentials = New ExchangeService.ExchangeApi() With {
+                                .ApiKey = ExchangeApiKeyA,
+                                .ApiSecret = ExchangeSecretKeyA
+                            },
+                            .Exchange = exchangeID,
+                            .ExchangeAccountToUse = ExchangeService.ExchangeAccountUseType.UseSpecified,
+                            .Proxy = If(Not String.IsNullOrEmpty(ExchangeProxyA), New ExchangeService.ProxyAccount With {.RawData = ExchangeProxyA}, Nothing)
+                        }
+                    End If
+
                     If SessionBasket.TransactionCancelPending(T.id) Then
                         Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.fromCoinCode.ToLower)
                         Await Refund(T, coin, info.ip).ConfigureAwait(False)
@@ -1043,7 +1056,7 @@ Public Class PendingTransactionHandler
                     Else
                         Dim res = Await GlobalStaffingCrypto.Crypto.ExchangeV2(fromWallet, T.toAddress, fromAmount, outputAmount, CustomerID, fromCoin, toCoin, toCoin, P.Anonymous,
                             ExchangeInfo1, "T" + T.id.ToString(), P.exchangeSplit, interWallets, reservesAddress, reserveWallets, taskDestination,
-                            T.transactionSpeed + 1, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet).ConfigureAwait(False)
+                            T.transactionSpeed + 1, withdrawToBank, useSecondExchange, withdrawDelay, ExchangeInfo2, withdrawToBankExchangeInfo, rWallet, AnonymousExchangeInfo).ConfigureAwait(False)
                         pList.Add(New SqlParameter("@exchangeTicketID", res.TaskID))
 
                         If T.toAmountFixed = False Then

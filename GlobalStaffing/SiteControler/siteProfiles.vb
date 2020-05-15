@@ -754,6 +754,9 @@ Public Class siteProfiles
             If (Anonymous <> eAnonymousType.None OrElse CoinCode.ToLower = "btc") AndAlso accountingCompanySale <> "" Then
                 errors.Add(New DataItem With {.ID = "txtSalesQB", .Value = "Sales QB is available for non-Anonymous with ETH based tokens"})
             End If
+            If Anonymous = eAnonymousType.Monero AndAlso SessionBasket.Apps.Select("exchangeID=1 and locked=1 and lockedType=2").Count = 0 Then
+                errors.Add(New DataItem With {.ID = "cboAnonymous", .Value = "Anonymous Feature requires secondary exchange app"})
+            End If
         End If
 
 

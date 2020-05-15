@@ -275,7 +275,9 @@ Public Class siteGiftCards
         If avail < 0 Then
             errors.Add(New DataItem With {.ID = "critical", .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(Val(ReqParams("txtAmount")) + avail)})
         End If
-
+        If Val(ReqParams("cboAnonymous")) = 2 AndAlso SessionBasket.Apps.Select("exchangeID=1 and locked=1 and lockedType=2").Count = 0 Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = "Anonymous Feature requires secondary exchange app"})
+        End If
 
         If errors.Count = 0 Then
             Profile = GetProfile()
@@ -796,6 +798,9 @@ Public Class siteGiftCards
 
         If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Payee Name is required"})
         If String.IsNullOrEmpty(CoinCode) Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "To Coin is required"})
+        If Val(Anonymous) = 2 AndAlso SessionBasket.Apps.Select("exchangeID=1 and locked=1 and lockedType=2").Count = 0 Then
+            errors.Add(New DataItem With {.ID = "cboAnonymous", .Value = "Anonymous Feature requires secondary exchange app"})
+        End If
 
         If errors.Count = 0 Then
             Dim params As List(Of SqlParameter)

@@ -392,7 +392,7 @@ Public Class Crypto
         End If
     End Function
 
-    Public Shared Async Function ExchangeV2(fromWallet As WalletAccount, toWallet As String, amount As Decimal, outputAmount As Decimal, ClientID As Integer, fromCoin As CryptoCoin, toCoin As CryptoCoin, nominatedCoin As CryptoCoin, Anonymous As Integer, ExchangeInfo As ExchangeService.ExchangeAccountAuth, taskID As String, splitCount As Integer, interWallets As IEnumerable(Of WalletAccount), reservesAddress As String, reserveWallets As IEnumerable(Of WalletAccount), taskDestination As TaskDestination, urgency As ExchangeUrgency, withdrawToBank As Boolean, useSecondExchange As Boolean, withdrawDelay As TimeSpan, secondExchange As ExchangeAccountAuth, withdrawToBankExchangeInfo As WithdrawToBankInfo, replenishmentWallet As WalletAccount) As Task(Of ExchangeTaskResult)
+    Public Shared Async Function ExchangeV2(fromWallet As WalletAccount, toWallet As String, amount As Decimal, outputAmount As Decimal, ClientID As Integer, fromCoin As CryptoCoin, toCoin As CryptoCoin, nominatedCoin As CryptoCoin, Anonymous As Integer, ExchangeInfo As ExchangeService.ExchangeAccountAuth, taskID As String, splitCount As Integer, interWallets As IEnumerable(Of WalletAccount), reservesAddress As String, reserveWallets As IEnumerable(Of WalletAccount), taskDestination As TaskDestination, urgency As ExchangeUrgency, withdrawToBank As Boolean, useSecondExchange As Boolean, withdrawDelay As TimeSpan, secondExchange As ExchangeAccountAuth, withdrawToBankExchangeInfo As WithdrawToBankInfo, replenishmentWallet As WalletAccount, AnonymousExchangeInfo As ExchangeService.ExchangeAccountAuth) As Task(Of ExchangeTaskResult)
         Dim client As New ExchangeService.TokensExchangeServiceClient()
         Dim Addresses As New List(Of ExchangeService.AddressInfo)
 
@@ -467,7 +467,7 @@ Public Class Crypto
             .Addresses = If(Addresses?.Count > 0, Addresses.ToArray, Nothing),
             .ClientId = If(ClientID > 0, ClientID, Nothing),
             .ExchangeInfo = ExchangeInfo,
-            .AnonymousExchangeInfo = Nothing,
+            .AnonymousExchangeInfo = AnonymousExchangeInfo,
             .ExternalTaskId = taskID,
             .Input = inputAmount,
             .IntermediateWallets = If(IntermediateWallets?.Count > 0, IntermediateWallets.ToArray, Nothing),

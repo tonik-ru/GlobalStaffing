@@ -30,6 +30,9 @@ Public Class Customer
     Public Property ExchangeApiKey As String
     Public Property ExchangeSecretKeyID As String
     Public Property ExchangeProxy As String
+    Public Property ExchangeApiKeyA As String
+    Public Property ExchangeSecretKeyIDA As String
+    Public Property ExchangeProxyA As String
     Public Property OutgoingAgreements As Boolean
     Public Property MasterUserID As Integer
     Public Property ReserveID As Integer
@@ -115,6 +118,9 @@ Public Class Customer
             .ExchangeApiKey = R.Item("exchangeApiKey").ToString
             .ExchangeSecretKeyID = R.Item("exchangeSecretKeyID").ToString
             .ExchangeProxy = R.Item("exchangeProxy").ToString
+            .ExchangeApiKeyA = R.Item("exchangeApiKeyA").ToString
+            .ExchangeSecretKeyIDA = R.Item("exchangeSecretKeyIDA").ToString
+            .ExchangeProxyA = R.Item("exchangeProxyA").ToString
             .OutgoingAgreements = Common.ConvertBoolean(R("outgoingAgreements"))
             .Coins = New List(Of KeyValuePair(Of String, DataItem))
             .HasPublicInvoice = Common.ConvertBoolean(R("publicInvoice"))
