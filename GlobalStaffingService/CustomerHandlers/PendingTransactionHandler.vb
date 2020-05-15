@@ -266,7 +266,15 @@ Public Class PendingTransactionHandler
                                 End If
                             End If
                         End If
-                        If Not forceTransfer Then Return
+                        If Not forceTransfer Then
+                            pList.Add(New SqlParameter("@id", T.id))
+                            pList.Add(New SqlParameter("@customerID", CustomerID))
+                            pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                            pList.Add(New SqlParameter("@confirmStatus", newConfirmStatus))
+
+                            Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                            Return
+                        End If
                     End If
                 End If
 
@@ -1022,7 +1030,7 @@ Public Class PendingTransactionHandler
                     If P.Type = eDestinationProfileType.Withdraw Then
                         ExchangeInfo1 = ExchangeInfo2
                         ExchangeInfo2 = Nothing
-                    ElseIf P.Type = eDestinationProfileType.BitPay AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower Then
+                    ElseIf P.Type = eDestinationProfileType.BitPay AndAlso fromCoin.CoinCode.ToLower = toCoin.CoinCode.ToLower AndAlso P.Anonymous = eAnonymousType.None Then
                         ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                             .Exchange = ExchangeService.Exchange.None
                         }
@@ -1242,8 +1250,8 @@ Public Class PendingTransactionHandler
                             reserveFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.additionalReserve - T.reserveAmount).ConfigureAwait(False)
                         End If
 
-                        Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.Anonymous, isDebitCard, 0)
-                        Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.Anonymous, isDebitCard, T.id)
+                        Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.Anonymous, isDebitCard, 0, P.withdrawExchangeID, T.toCoinCode)
+                        Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.Anonymous, isDebitCard, T.id, P.withdrawExchangeID, T.toCoinCode)
                         Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, 2, Nothing, T.exchangeTicketID).ConfigureAwait(False)
 
                         'If result.Fees IsNot Nothing Then
@@ -1284,8 +1292,8 @@ Public Class PendingTransactionHandler
                         reserveFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(T.fromCoinCode, FiatCode, T.additionalReserve - T.reserveAmount).ConfigureAwait(False)
                     End If
 
-                    Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.Anonymous, isDebitCard, 0)
-                    Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.Anonymous, isDebitCard, T.id)
+                    Dim realFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, 0, reserveFiat, P.Anonymous, isDebitCard, 0, P.withdrawExchangeID, T.toCoinCode)
+                    Dim filedFee = SessionBasket.GetTransferFeeWithProfit(Customer, result.Fees, T.fromAmountFiat, reserveFiat, P.Anonymous, isDebitCard, T.id, P.withdrawExchangeID, T.toCoinCode)
                     Await InsertTransactionFeeAsync(T.id, 0, -realFee, -filedFee, 2, Nothing, T.exchangeTicketID).ConfigureAwait(False)
                 End If
                 If T.type <> eTransactionType.Transfer AndAlso (result.Withdrawals?.Count > 0 OrElse result.Transactions?.Count > 0) Then

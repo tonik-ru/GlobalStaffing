@@ -2081,6 +2081,7 @@ Public Class SessionBasket
         Dim outputAmountAsset As ExchangeService.Asset
         Dim inputAsset As ExchangeService.Asset
         Dim outputAsset As ExchangeService.Asset
+        Dim toAddress As String = Nothing
         Dim NeedSameAssetExchange As Boolean = False
         Dim NeedWalletTransfer As Boolean = False
         Dim WithdrawToBank As Boolean = False
@@ -2092,7 +2093,7 @@ Public Class SessionBasket
         Dim splits As Integer = 0
         Dim taskDestination As ExchangeService.TaskDestination = 0
         Dim cardFill As Boolean = False
-
+        Dim withdrawExchange As ExchangeService.Exchange = ExchangeService.Exchange.None
 
         If ProfileID > 0 Then
             Dim Profile As DestinationProfile
@@ -2106,7 +2107,7 @@ Public Class SessionBasket
             splits = Profile.exchangeSplit
             NeedSameAssetExchange = Profile.Anonymous <> eAnonymousType.None OrElse splits > 0
             NeedWalletTransfer = True
-
+            toAddress = Profile.toAddress
             If NeedSameAssetExchange OrElse OutputAmountCurrency.CoinCode <> InputCoin.CoinCode OrElse InputCoin.CoinCode <> OutputCoin.CoinCode Then
                 RequestRequired = True
             End If
@@ -2133,6 +2134,8 @@ Public Class SessionBasket
             End If
 
             If Profile.withdrawExchangeID > 0 Then
+                withdrawExchange = Profile.withdrawExchangeID
+
                 RequestRequired = True
                 WithdrawToBank = True
 
@@ -2184,7 +2187,7 @@ Public Class SessionBasket
             If Profile.Type = eDestinationProfileType.Withdraw Then
                 ExchangeInfo1 = ExchangeInfo2
                 ExchangeInfo2 = Nothing
-            ElseIf Profile.Type = eDestinationProfileType.BitPay AndAlso InputCoin.CoinCode.ToLower = OutputCoin.CoinCode.ToLower Then
+            ElseIf Profile.Type = eDestinationProfileType.BitPay AndAlso InputCoin.CoinCode.ToLower = OutputCoin.CoinCode.ToLower AndAlso Profile.Anonymous = eAnonymousType.None Then
                 ExchangeInfo1 = New ExchangeService.ExchangeAccountAuth With {
                                                         .Exchange = ExchangeService.Exchange.None
                                                         }
@@ -2278,7 +2281,8 @@ Public Class SessionBasket
                                                                                                     .Asset = inputAsset,
                                                                                                     .ContractAddress = InputCoin.ContractAddress}
                                                                 },
-                .Output = New ExchangeService.AssetOutput With {.Amount = New ExchangeService.AssetAmount With {.Amount = OutputAmount,
+                .Output = New ExchangeService.AssetOutput With {.OutputAddress = toAddress,
+                                                                .Amount = New ExchangeService.AssetAmount With {.Amount = OutputAmount,
                                                                                                                 .Asset = New ExchangeService.AssetInfo With {
                                                                                                                                         .Asset = outputAmountAsset,
                                                                                                                                         .ContractAddress = OutputAmountCurrency.ContractAddress}
@@ -2302,9 +2306,9 @@ Public Class SessionBasket
 
             Dim res As ExchangeService.EstimateTransferResponse = client.EstimateTransfer(req)
             If IncludeProfit Then
-                output = GetTransferFeeWithProfit(Customer, res.Fees, usdcAmount, 0, SendAnonymously, cardFill, 0) + NetworkFee(Customer.EntryWallet.CoinCode)
+                output = GetTransferFeeWithProfit(Customer, res.Fees, usdcAmount, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + NetworkFee(Customer.EntryWallet.CoinCode)
             Else
-                output = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0) + NetworkFee(Customer.EntryWallet.CoinCode)
+                output = GetTransferFeeWithProfit(Customer, res.Fees, 0, 0, SendAnonymously, cardFill, 0, withdrawExchange, OutputCoin.CoinCode) + NetworkFee(Customer.EntryWallet.CoinCode)
             End If
 
         Else
@@ -2437,7 +2441,7 @@ Public Class SessionBasket
 
 
 
-    Public Shared Function GetTransferFeeWithProfit(Customer As Customer, Fees As ExchangeService.Fee(), fiatGrossAmount As Decimal, fiatReserveAmount As Decimal, Anonymous As eAnonymousType, CardFill As Boolean, TransactionID As Integer) As Decimal
+    Public Shared Function GetTransferFeeWithProfit(Customer As Customer, Fees As ExchangeService.Fee(), fiatGrossAmount As Decimal, fiatReserveAmount As Decimal, Anonymous As eAnonymousType, CardFill As Boolean, TransactionID As Integer, WithdrawExchange As ExchangeService.Exchange, toCoinCode As String) As Decimal
         Dim tempFees As Decimal = fiatReserveAmount
         Dim withdrawFees As Decimal = 0
 
@@ -2461,7 +2465,9 @@ Public Class SessionBasket
         If fiatGrossAmount = 0 Then 'show actual fees.  don't include profits
             Return Math.Ceiling(tempFees + withdrawFees * 100) / 100
         Else
-            Dim output As Decimal =0
+            Dim output As Decimal = 0
+            Dim outputWithdrawl As Decimal = 0
+
             If Customer.ExchangeFee > 0 Then
                 output = Math.Ceiling(fiatGrossAmount * Customer.ExchangeFee) / 100
             End If
@@ -2497,8 +2503,18 @@ Public Class SessionBasket
             End If
 
 
+            Select Case WithdrawExchange
+                Case ExchangeService.Exchange.Coinbase
+                    outputWithdrawl = Customer.TotalFee(Customer.eFee.WithdrawCoinbase, withdrawFees, fiatGrossAmount)
+                Case ExchangeService.Exchange.SendWyre
+                    If toCoinCode.ToLower = "USDC" Then
+                        outputWithdrawl = Customer.TotalFee(Customer.eFee.WithdrawSendWyreUSD, withdrawFees, fiatGrossAmount)
+                    Else
+                        outputWithdrawl = Customer.TotalFee(Customer.eFee.WithdrawSyndWyreOTH, withdrawFees, fiatGrossAmount)
+                    End If
+            End Select
 
-            Return Math.Ceiling((output + spent + withdrawFees) * 100) / 100
+            Return Math.Ceiling((output + outputWithdrawl + spent + withdrawFees) * 100) / 100
         End If
     End Function
 

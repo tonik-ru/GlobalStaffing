@@ -572,6 +572,114 @@ Partial Public Class Settings
     Protected WithEvents txtAnonymousMax As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''cboWithdrawCB control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboWithdrawCB As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtWithdrawCBFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtWithdrawCBFee As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtWithdrawCBFeeMin control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtWithdrawCBFeeMin As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtWithdrawCBFeeMax control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtWithdrawCBFeeMax As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''cboWithdrawSWusdc control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboWithdrawSWusdc As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtWithdrawSWusdcFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtWithdrawSWusdcFee As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtWithdrawSWusdcMin control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtWithdrawSWusdcMin As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtWithdrawSWusdcMax control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtWithdrawSWusdcMax As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''cboWithdrawSWoth control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboWithdrawSWoth As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtWithdrawSWothFee control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtWithdrawSWothFee As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtWithdrawSWothMin control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtWithdrawSWothMin As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''txtWithdrawSWothMax control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtWithdrawSWothMax As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''cboCard control.
     '''</summary>
     '''<remarks>

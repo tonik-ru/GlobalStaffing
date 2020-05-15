@@ -82,6 +82,19 @@ Public Class NewCustomer
                 params.Add(New SqlParameter("@feeAnonymousType", 2))
                 params.Add(New SqlParameter("@feeCard", 2))
                 params.Add(New SqlParameter("@feeCardType", 0.5))
+                params.Add(New SqlParameter("@feeWithdrawCB", 100))
+                params.Add(New SqlParameter("@feeWithdrawCBType", 1.5))
+                params.Add(New SqlParameter("@feeWithdrawCBMax", 0))
+                params.Add(New SqlParameter("@feeWithdrawCBMin", 2))
+                params.Add(New SqlParameter("@feeWithdrawSWusdc", 100))
+                params.Add(New SqlParameter("@feeWithdrawSWusdcType", 1.5))
+                params.Add(New SqlParameter("@feeWithdrawSWusdcMax", 0))
+                params.Add(New SqlParameter("@feeWithdrawSWusdcMin", 2))
+                params.Add(New SqlParameter("@feeWithdrawSWoth", 100))
+                params.Add(New SqlParameter("@feeWithdrawSWothType", 1.5))
+                params.Add(New SqlParameter("@feeWithdrawSWothMax", 0))
+                params.Add(New SqlParameter("@feeWithdrawSWothMin", 2))
+
 
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)

@@ -19,12 +19,9 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>
-    </IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>
-    </IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>
-    </IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -218,7 +215,6 @@
     <Content Include="Cashflow.aspx" />
     <Content Include="Contact.aspx" />
     <Content Include="ContentTheme\1\favicon.ico" />
-    <Content Include="ContentTheme\1\home-banner-bg.png" />
     <Content Include="ContentTheme\1\logo-alt.png" />
     <Content Include="ContentTheme\1\logo.png" />
     <Content Include="ContentTheme\1\webapp-theme.css" />

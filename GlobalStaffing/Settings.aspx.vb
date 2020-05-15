@@ -331,6 +331,19 @@ Public Class Settings
         cboAnonymous.SelectedIndex = C.feeAnonymousType
         txtCardFee.Text = C.feeCard
         cboCard.SelectedIndex = C.feeCardType
+        txtWithdrawCBFee.Text = C.feeWithdrawCB
+        txtWithdrawCBFeeMax.Text = C.feeWithdrawCBMax
+        txtWithdrawCBFeeMin.Text = C.feeWithdrawCBMin
+        cboWithdrawCB.SelectedIndex = C.feeWithdrawCBType
+
+        txtWithdrawSWusdcFee.Text = C.feeWithdrawSWusdc
+        txtWithdrawSWusdcMax.Text = C.feeWithdrawSWusdcMax
+        txtWithdrawSWusdcMin.Text = C.feeWithdrawSWusdcMin
+        cboWithdrawSWusdc.SelectedIndex = C.feeWithdrawSWusdc
+        txtWithdrawSWothFee.Text = C.feeWithdrawSWoth
+        txtWithdrawSWothMax.Text = C.feeWithdrawSWothMax
+        txtWithdrawSWothMin.Text = C.feeWithdrawSWothMin
+        cboWithdrawSWoth.SelectedIndex = C.feeWithdrawSWoth
 
         chkOutgoinAgreement.Checked = C.OutgoingAgreements
 
@@ -465,6 +478,19 @@ Public Class Settings
         params.Add(New SqlParameter("@feeAnonymousType", Val(cboAnonymous.SelectedValue)))
         params.Add(New SqlParameter("@feeCard", Val(txtCardFee.Text)))
         params.Add(New SqlParameter("@feeCardType", Val(cboCard.SelectedValue)))
+        params.Add(New SqlParameter("@feeWithdrawCB", Val(txtWithdrawCBFee.Text)))
+        params.Add(New SqlParameter("@feeWithdrawCBMin", Val(txtWithdrawCBFeeMin.Text)))
+        params.Add(New SqlParameter("@feeWithdrawCBMax", Val(txtWithdrawCBFeeMax.Text)))
+        params.Add(New SqlParameter("@feeWithdrawCBType", Val(cboWithdrawCB.SelectedValue)))
+        params.Add(New SqlParameter("@feeWithdrawSWusdc", Val(txtWithdrawSWusdcFee.Text)))
+        params.Add(New SqlParameter("@feeWithdrawSWusdcMin", Val(txtWithdrawSWusdcMin.Text)))
+        params.Add(New SqlParameter("@feeWithdrawSWusdcMax", Val(txtWithdrawSWusdcMax.Text)))
+        params.Add(New SqlParameter("@feeWithdrawSWusdcType", Val(cboWithdrawSWusdc.SelectedValue)))
+        params.Add(New SqlParameter("@feeWithdrawSWoth", Val(txtWithdrawSWothFee.Text)))
+        params.Add(New SqlParameter("@feeWithdrawSWothMin", Val(txtWithdrawSWothMin.Text)))
+        params.Add(New SqlParameter("@feeWithdrawSWothMax", Val(txtWithdrawSWothMax.Text)))
+        params.Add(New SqlParameter("@feeWithdrawSWothType", Val(cboWithdrawSWoth.SelectedValue)))
+
 
         If chkOutgoinAgreement.Checked Then
             params.Add(New SqlParameter("@outgoingAgreements", 1))

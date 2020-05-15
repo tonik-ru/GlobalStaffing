@@ -64,7 +64,18 @@ Public Class Customer
     Public Property feeCardType As eFeeType
     Public Property feeReplenishMin As Decimal
     Public Property feeReplenishAmount As Decimal
-
+    Public Property feeWithdrawCB As Decimal
+    Public Property feeWithdrawCBType As eFeeType
+    Public Property feeWithdrawCBMin As Decimal
+    Public Property feeWithdrawCBMax As Decimal
+    Public Property feeWithdrawSWusdc As Decimal
+    Public Property feeWithdrawSWusdcType As eFeeType
+    Public Property feeWithdrawSWusdcMin As Decimal
+    Public Property feeWithdrawSWusdcMax As Decimal
+    Public Property feeWithdrawSWoth As Decimal
+    Public Property feeWithdrawSWothType As eFeeType
+    Public Property feeWithdrawSWothMin As Decimal
+    Public Property feeWithdrawSWothMax As Decimal
     Public Property IsMaster As Boolean
 
     Public Sub New()
@@ -101,6 +112,18 @@ Public Class Customer
             .feeCardType = Val(R.Item("feeCardType").ToString)
             .feeReplenishAmount = Val(R.Item("feeReplenishAmount").ToString)
             .feeReplenishMin = Val(R.Item("feeReplenishMin").ToString)
+            .feeWithdrawCB = Val(R.Item("feeWithdrawCB").ToString)
+            .feeWithdrawCBType = Val(R.Item("feeWithdrawCBType").ToString)
+            .feeWithdrawCBMin = Val(R.Item("feeWithdrawCBMin").ToString)
+            .feeWithdrawCBMax = Val(R.Item("feeWithdrawCBMax").ToString)
+            .feeWithdrawSWusdc = Val(R.Item("feeWithdrawSWusdc").ToString)
+            .feeWithdrawSWusdcType = Val(R.Item("feeWithdrawSWusdcType").ToString)
+            .feeWithdrawSWusdcMin = Val(R.Item("feeWithdrawSWusdcMin").ToString)
+            .feeWithdrawSWusdcMax = Val(R.Item("feeWithdrawSWusdcMax").ToString)
+            .feeWithdrawSWoth = Val(R.Item("feeWithdrawSWoth").ToString)
+            .feeWithdrawSWothType = Val(R.Item("feeWithdrawSWothType").ToString)
+            .feeWithdrawSWothMin = Val(R.Item("feeWithdrawSWothMin").ToString)
+            .feeWithdrawSWothMax = Val(R.Item("feeWithdrawSWothMax").ToString)
             .fiatCode = R.Item("fiatCode").ToString
             .StartDate = Common.ConvertDate(R.Item("startDate").ToString)
             .AccountingTokenPublic = R.Item("accountingTokenPublic").ToString
@@ -226,6 +249,9 @@ Public Class Customer
         Exchange = 2
         Anonymous = 3
         Card = 4
+        WithdrawCoinbase = 5
+        WithdrawSendWyreUSD = 6
+        WithdrawSyndWyreOTH = 7
     End Enum
 
     Public Enum eActiveStatus As Integer

@@ -116,6 +116,10 @@
                         <td>" & FeeDescription(C.feeWalletType, C.feeWallet, C.feeWalletMin, C.feeWalletMax) & "</td>
                     </tr>
                     <tr>
+                        <td>Other Exchange Operations</td>
+                        <td>" & FeeDescription(C.feeExchangeType, C.feeExchange, C.feeExchangeMin, C.feeExchangeMax) & "</td>
+                    </tr>
+                    <tr>
                         <td>Anonymous</td>
                         <td>" & FeeDescription(C.feeAnonymousType, C.feeAnonymous, C.feeAnonymousMin, C.feeAnonymousMax) & "</td>
                     </tr>
@@ -124,8 +128,16 @@
                         <td>" & FeeDescription(C.feeCardType, C.feeCard, 0, 0) & "</td>
                     </tr>
                     <tr>
-                        <td>Other Exchange Operations</td>
-                        <td>" & FeeDescription(C.feeExchangeType, C.feeExchange, C.feeExchangeMin, C.feeExchangeMax) & "</td>
+                        <td>FIAT Withdrawal Coinbase</td>
+                        <td>" & FeeDescription(C.feeWithdrawCBType, C.feeWithdrawCB, C.feeWithdrawCBMin, C.feeWithdrawCBMax) & "</td>
+                    </tr>
+                    <tr>
+                        <td>FIAT Withdrawal SendWyre (USD)</td>
+                        <td>" & FeeDescription(C.feeWithdrawSWusdcType, C.feeWithdrawSWusdc, C.feeWithdrawSWusdcMin, C.feeWithdrawSWusdcMax) & "</td>
+                    </tr>
+                    <tr>
+                        <td>FIAT Withdrawal SendWyre (Other)</td>
+                        <td>" & FeeDescription(C.feeWithdrawSWothType, C.feeWithdrawSWoth, C.feeWithdrawSWothMin, C.feeWithdrawSWothMax) & "</td>
                     </tr>
                     </table>
                 ")

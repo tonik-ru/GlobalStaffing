@@ -316,6 +316,7 @@
 
                             <div class="form_regular fr cr w48 mw100 mdb borderRadius shadow-normal" id="divSettingsFees" runat="server">
                                 <h4 class="mb-5">Fee Settings</h4>
+
                                 <div class="form-group">
                                     <label for="cboWalletType">Base Transaction Fee %</label>
                                     <asp:TextBox ID="txtExchangeFee" runat="server" CssClass="form-control"></asp:TextBox>
@@ -413,6 +414,93 @@
                                         <label for="txtWalletFee" class="col-sm-3 col-form-label">Max $ Profit:</label>
                                         <div class="col-9">
                                             <asp:TextBox ID="txtAnonymousMax" runat="server" CssClass="form-control"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                </div>
+                                <br><br>
+
+                                <div class="form-group">
+                                    <label for="cboWithdrawCoinbase" class="db mb-3 h6">Coinbase Withdrawal</label>
+                                    <div class="form-group row">
+                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
+                                        <div class="col-9">
+                                            <asp:DropDownList ID="cboWithdrawCB" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Amount:</label>
+                                        <div class="col-9">
+                                            <asp:TextBox ID="txtWithdrawCBFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Min $ Profit:</label>
+                                        <div class="col-9">
+                                            <asp:TextBox ID="txtWithdrawCBFeeMin" runat="server" CssClass="form-control"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Max $ Profit:</label>
+                                        <div class="col-9">
+                                            <asp:TextBox ID="txtWithdrawCBFeeMax" runat="server" CssClass="form-control"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                </div>
+                                <br><br>
+
+                                <div class="form-group">
+                                    <label for="cboWithdrawCoinbase" class="db mb-3 h6">Sendwyre Withdrawal USDC</label>
+                                    <div class="form-group row">
+                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
+                                        <div class="col-9">
+                                            <asp:DropDownList ID="cboWithdrawSWusdc" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Amount:</label>
+                                        <div class="col-9">
+                                            <asp:TextBox ID="txtWithdrawSWusdcFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Min $ Profit:</label>
+                                        <div class="col-9">
+                                            <asp:TextBox ID="txtWithdrawSWusdcMin" runat="server" CssClass="form-control"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Max $ Profit:</label>
+                                        <div class="col-9">
+                                            <asp:TextBox ID="txtWithdrawSWusdcMax" runat="server" CssClass="form-control"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                </div>
+                                <br><br>
+
+                                <div class="form-group">
+                                    <label for="cboWithdrawSWoth" class="db mb-3 h6">Sendwyre Withdrawal Other</label>
+                                    <div class="form-group row">
+                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
+                                        <div class="col-9">
+                                            <asp:DropDownList ID="cboWithdrawSWoth" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Amount:</label>
+                                        <div class="col-9">
+                                            <asp:TextBox ID="txtWithdrawSWothFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Min $ Profit:</label>
+                                        <div class="col-9">
+                                            <asp:TextBox ID="txtWithdrawSWothMin" runat="server" CssClass="form-control"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Max $ Profit:</label>
+                                        <div class="col-9">
+                                            <asp:TextBox ID="txtWithdrawSWothMax" runat="server" CssClass="form-control"></asp:TextBox>
                                         </div>
                                     </div>
                                 </div>

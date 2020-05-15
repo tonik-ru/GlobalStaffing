@@ -37,6 +37,7 @@ Public Class CoinRates
 
             rate = New CoinRates()
             Net.ServicePointManager.SecurityProtocol = Net.SecurityProtocolType.Tls12
+            Dim doPoll As Boolean = False
             Try
                 C.Insert("lock-" & Key, sharedLock, New CreatePolicy(5), False, False)
                 Try
@@ -70,13 +71,18 @@ Public Class CoinRates
                     C.Remove("lock-" & Key)
                 End Try
             Catch ex As Soss.Client.ObjectExistsException
-                rate = CType(SessionBasket.PollForCachedObj("Rate_" & Key), CoinRates)
+                doPoll = True
             Catch ex As Exception
                 Throw New Exception("Error getting coin rates", ex)
             End Try
+            If doPoll Then rate = CType(Await SessionBasket.PollForCachedObjAsync("Rate_" & Key).ConfigureAwait(False), CoinRates)
+
+            If rate Is Nothing Then
+                Throw New Exception("Rate cannot be retrieved " & Key)
+            End If
             Return rate.Rate
 
-            Throw New Exception($"Get rate {FromCurrency}/{ToCurrency} unknown error")
+            'Throw New Exception($"Get rate {FromCurrency}/{ToCurrency} unknown error")
         Catch ex As Net.WebException
             If TypeOf ex?.Response Is Net.HttpWebResponse Then
                 If DirectCast(ex.Response, Net.HttpWebResponse).StatusCode = 429 Then
