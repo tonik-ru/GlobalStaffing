@@ -207,11 +207,11 @@
                         <div class="hdr_logo">
                             <div class="logowrp">
                                 <a runat="server" href="~/"><img src="<%=ThemePath %>logo.png" /></a>
-                                <asp:PlaceHolder ID="phCompany" runat="server"></asp:PlaceHolder>
+                                <%--<asp:PlaceHolder ID="phCompany" runat="server"></asp:PlaceHolder>--%>
                             </div>
                         </div>
                         <div class="hdr_user">
-                            <span class='hdr_userName' >
+                            <span class='hdr_userName <%If isCompany Then %>isCmpny <%End If %>'>
                             <%=WelcomeText %>  
                             </span>
                             <span id="divAvailableFunds" class="divAvailableFunds" runat="server">Available: $0.00</span>
@@ -352,7 +352,7 @@
                 <div class="hamM_in">
                     <div class="hamTop">
                         <div class="hdr_user">
-                            <span class='hdr_userName' >
+                            <span class='hdr_userName <%If isCompany Then %>isCmpny <%End If %>' >
                             <%=WelcomeText %>  
                             </span>
                             <span id="divAvailableFundsHam" class="divAvailableFunds" runat="server">Available: $10,000.00</span>

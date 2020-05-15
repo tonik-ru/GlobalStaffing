@@ -20,6 +20,7 @@ Public Class SiteMaster
     Public IsMaster As Boolean = False
     Public IsSuperUser As Boolean = False
     Public version = 1.2
+    Public Shared isCompany As Boolean = False
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try
@@ -134,16 +135,19 @@ Public Class SiteMaster
                     availText = "<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>"
                 End If
 
-                Dim userPopup As String = "<div class='userSettingsPopup animated animated-fast fadeIn'>" &
+                If SessionBasket.CurrentVisitor?.ActiveCustomer.Name <> "" Then
+                    isCompany = True
+                End If
+                Dim userPopup As String = If(IsSuperUser, "<div class='userSettingsPopup animated animated-fast fadeIn'>", "") & "" &
                 If(IsSuperUser, "<a href='/NewCustomer'>New Customer</a>", "") &
                 If(IsSuperUser, "<a href='/Reserves'>Reserves</a>", "") &
                 If(IsSuperUser, "<a href='/Exchanges'>Exchanges</a>", "") &
                 If(IsSuperUser, "<a href='/Proxies'>Proxies</a>", "") &
                 If(IsSuperUser, "<a href='/kyc'>KYCs</a>", "") &
-                "</div>"
-                Dim userAction As String = If(SessionBasket.CurrentVisitor?.Customers.Count > 1, "<a href='/?switchcompany=1' class='userHdr_switch' data-tooltip='Switch Account'><svg class='icon-refresh'><use xlink:href='/content/icons/icons.svg#icon-refresh'></use></svg></a>", "") & "<a href='/?logoff=1' class='userHdr_logout' data-tooltip='Logoff'><svg class='icon-power-off'><use xlink:href='/content/icons/icons.svg#icon-power-off'></use></svg></a>"
+                If(IsSuperUser, "</div>", "")
+                Dim userAction As String = If(SessionBasket.CurrentVisitor?.Customers.Count > 1, "<a href='/?switchcompany=1' class='userHdr_switch' data-tooltip='Switch Account'><span>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span><svg class='icon-refresh'><use xlink:href='/content/icons/icons.svg#icon-refresh'></use></svg></a>", "") & "<a href='/?logoff=1' class='userHdr_logout' data-tooltip='Logoff'><svg class='icon-power-off'><use xlink:href='/content/icons/icons.svg#icon-power-off'></use></svg></a>"
                 WelcomeText = "<div id='WelcomeName'><span class='wnusersspn'>Welcome <a href='javascript:void(0)' onclick=""redirectStorage('/settings', 'switchTabsClick', 'personal')"" class='wnuserslnk'>" & WelcomeText & "</a>" & If(SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser, userPopup, "") & "</span></div>" & userAction '<a href='/?logoff=1' class='badge badge-primary' data-tooltip='Logoff' ><svg class='icon-power-off'><use xlink:href='/Content/icons/icons.svg#icon-power-off'></use></svg></a>
-                phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>"))
+                'phCompany.Controls.Add(New LiteralControl("<span>" & SessionBasket.CurrentVisitor?.ActiveCustomer.Name & "</span>"))
                 divAvailableFunds.InnerHtml = "Available: <span class='span_hdr_funds'>" & availText & "</span>" &
                 "<a href='/Deposits' class='hdr_depo_icn' title='Deposit'><svg class='icon-plus svg-14'><use xlink:href='/content/icons/icons.svg#icon-plus'></use></svg></a>"
                 divAvailableFundsHam.InnerHtml = "Available: <span class='span_hdr_funds'>" & availText & "</span>" &

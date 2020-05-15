@@ -182,6 +182,7 @@
                     loading ? loading.classList.add("visible") : void 0;
 
                     let hCard = x0("#hCard").value;
+                    //let actionButton = document.getElementById("initiateTransferBtn");
 
                     $.ajax({
                         type: "POST",
@@ -194,10 +195,18 @@
                             x0("#hFee").value = data.fees;
                             x0("#hTransactionAmount").value = data.amount;
                             x0(".transferFunds_estimate").innerHTML = formatter.format(data.total);
+                            //if (actionButton) {
+                            //    actionButton.classList.remove("p_c");
+                            //}
                         },
                         error: function (data) {
                             loading ? loading.classList.remove("visible") : void 0;
                             ajaxErrorMulti(data, true);
+
+                            // prevent main action button to be clicked
+                            //if (actionButton) {
+                            //    actionButton.classList.remove("p_c");
+                            //}
                         }
                     });
                 });

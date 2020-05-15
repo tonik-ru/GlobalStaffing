@@ -32,15 +32,6 @@ Partial Public Class SiteMaster
     Protected WithEvents Body As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
-    '''phCompany control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents phCompany As Global.System.Web.UI.WebControls.PlaceHolder
-    
-    '''<summary>
     '''divAvailableFunds control.
     '''</summary>
     '''<remarks>

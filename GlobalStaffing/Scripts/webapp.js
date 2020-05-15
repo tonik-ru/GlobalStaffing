@@ -239,7 +239,7 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
     if (size != undefined && size != null) {
         popSize = size;
     }
-    debugger
+
     if (!el.toString().endsWith("-1")) {
         if (id != null && id != -1 && id.toString().indexOf("-1") <= -1) {
             if (el.closest(".gridRow")) {
@@ -2189,6 +2189,11 @@ function show2fa(x, feeCheck) {
                         pass = false;
                     }
                 });
+
+                let estm1 = document.querySelector(".transferFunds_estimate");
+                let estm2 = document.querySelector(".feeTermEst");
+                if (estm1 && estm1.innerHTML == "$0.00") { pass = false; }
+                if (estm2 && estm2.innerHTML == "") { pass = false; }
                 if (!pass) {
                     return false;
                 }
@@ -2212,7 +2217,10 @@ function show2fa(x, feeCheck) {
                     }
                 }
             }
-            
+
+            let estm1 = document.querySelector(".transferFunds_estimate");
+            if (estm1 && estm1.innerHTML == "$0.00") { loading ? loading.classList.remove("visible") : void 0; return false; }
+
             $.ajax({
                 type: "POST",
                 url: "/api/Site/walletStartTransferValidate",
