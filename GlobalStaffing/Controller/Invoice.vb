@@ -79,7 +79,7 @@ Public Class Invoice
         Dim html As String = ""
 
         Dim profileR As DataRow = R.GetParentRow("Profiles")
-        Dim profileAddR As DataRow = profileR.GetParentRow("Addresses")
+        Dim profileAddR As DataRow = profileR.GetParentRow(If(Common.ConvertBoolean(R("hasPublicInvoice")), "AddressesPu", "AddressesPr"))
         Dim customerR As DataRow = R.GetParentRow("Customers")
 
 

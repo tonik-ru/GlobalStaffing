@@ -180,7 +180,8 @@
         Dim toDt As DateTime
 
         If DateTime.TryParse(parts(0), fromDt) = False OrElse DateTime.TryParse(parts(1), toDt) = False Then
-            Response.Write("invalid Range")
+            Response.Write("Invalid Date Range")
+            Response.End()
             Exit Sub
         End If
 

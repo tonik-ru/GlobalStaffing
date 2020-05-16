@@ -757,10 +757,16 @@ Public Class siteProfiles
             If Anonymous = eAnonymousType.Monero AndAlso SessionBasket.Apps.Select("exchangeID=1 and locked=1 and lockedType=2").Count = 0 Then
                 errors.Add(New DataItem With {.ID = "cboAnonymous", .Value = "Anonymous Feature requires secondary exchange app"})
             End If
+        ElseIf Delete AndAlso screenMode = "vendor" Then
+            Dim DT As DataTable = SessionBasket.Profiles
+            Dim rows = DT.Select("id=" & Id)
+            If rows(0)("totalSchedules") > 0 Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = rows(0)("totalSchedules").ToString & " Active Payment Schedule(s) exists for [" & rows(0)("name") & "] payee"})
+            End If
         End If
 
 
-        If errors.Count = 0 Then
+            If errors.Count = 0 Then
             'If String.IsNullOrEmpty(SecretKey) = False Then
             '    Dim vault As New DataManager(Nothing) With {
             '            .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
@@ -928,25 +934,42 @@ Public Class siteProfiles
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
+        Dim errors As New List(Of DataItem)
+
         Dim id As String = ReqParams("id").Replace("vendor", "").Replace("income", "").Replace("bank", "").Replace("wire", "")
-        Dim params As New List(Of SqlParameter)
-        params.Add(New SqlParameter("@id", id))
-        params.Add(New SqlParameter("@active", ReqParams("flag")))
-        params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-        params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
 
         Dim DT As DataTable = SessionBasket.Profiles
-        Dim rows As DataRow() = DT.Select("id=" & id)
-        If rows.Count > 0 Then
-            params.Add(New SqlParameter("@versionStamp", rows(0).Item("timeStamp")))
-        Else
-            params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+        Dim rows = DT.Select("id=" & id)
+        If rows(0)("totalSchedules") > 0 Then
+            errors.Add(New DataItem With {.ID = "critical", .Value = rows(0)("totalSchedules").ToString & " Active Payment Schedule(s) exists for [" & rows(0)("name") & "] payee"})
         End If
 
-        DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
-        SessionBasket.Profiles = Nothing
+        If errors.Count = 0 Then
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@id", id))
+            params.Add(New SqlParameter("@active", ReqParams("flag")))
+            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
 
-        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        Return res
+            If rows.Count > 0 Then
+                params.Add(New SqlParameter("@versionStamp", rows(0).Item("timeStamp")))
+            Else
+                params.Add(New SqlParameter("@versionStamp", DBNull.Value))
+            End If
+
+            DT = DB.ExecuteDT(CN, "spSaveProfile", params.ToArray)
+            SessionBasket.Profiles = Nothing
+
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            Return res
+        Else
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+            Return res
+        End If
+
     End Function
 End Class

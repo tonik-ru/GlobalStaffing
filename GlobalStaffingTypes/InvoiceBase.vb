@@ -165,7 +165,8 @@ Public Class InvoiceBase
 
         DS.Relations.Add(New DataRelation("Items", DS.Tables("Order").Columns("id"), DS.Tables("Item").Columns("invoiceID")))
         DS.Relations.Add(New DataRelation("Profiles", DS.Tables("Profile").Columns("id"), DS.Tables("Order").Columns("profileID")))
-        DS.Relations.Add(New DataRelation("Addresses", DS.Tables("Address").Columns("id"), DS.Tables("Profile").Columns("publicAddressID")))
+        DS.Relations.Add(New DataRelation("AddressesPu", DS.Tables("Address").Columns("id"), DS.Tables("Profile").Columns("publicAddressID")))
+        DS.Relations.Add(New DataRelation("AddressesPr", DS.Tables("Address").Columns("id"), DS.Tables("Profile").Columns("addressID")))
         DS.Relations.Add(New DataRelation("Customers", DS.Tables("Customer").Columns("id"), DS.Tables("Order").Columns("customerID")))
 
         Return DS
