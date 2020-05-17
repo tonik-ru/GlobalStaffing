@@ -2131,7 +2131,7 @@ function feeValidate(a) {
         } else if (a.result == "confirm") {
             popIt("form", "single", 440, "Fee Charge Confirmation", {
                 icon: "<svg class='icon-exclamation-triangle text-warning'><use xlink:href='/content/icons/icons.svg#icon-exclamation-triangle'></use></svg>",
-                text: "<span class='db text-center'>Please confirm a fee charge of <b>" + formatter.format(a.needed) + "</b> from your account for this transaction.</span>",
+                text: "<span class='db text-center'>Please confirm a charge of <b>" + formatter.format(a.needed) + "</b> to replenish your Fee Account and complete this transaction.</span>",
                 footlink: [{ name: "Confirm", onclick: "show2fa(\"popItPassObject\")" }, { name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }],
                 passObject: btn.dataset
             }, "", true);

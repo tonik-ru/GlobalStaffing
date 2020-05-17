@@ -82,15 +82,15 @@ Public Class Schedule
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("amount").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & R("coinCode").ToString & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & lastTransaction & "</td>" &
-            If(R("id") > 0,
             "                <td Class=""action"">" &
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                     <div class='gs_cmw animated fadeIn animated-fast'>
-                                        <span class='gs_cm_title'>ID: " & R("id") & "</span>
-                                        <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & If(R("interval") = 0, "t" & R("transactionID"), "s" & R("id")) & "',undefined,undefined,'Schedule Removal')"">Remove</a>
+                                        <span class='gs_cm_title'>ID: " & R("id") & "</span>" &
+            If(R("interval") = 0, "     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""reschedulePayment(this, '" & R("transactionID") & "')"">Reschedule</a>", "") &
+            "                           <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, '" & If(R("interval") = 0, "t" & R("transactionID"), "s" & R("id")) & "',undefined,undefined,'Schedule Removal')"">Remove</a>
                                     </div>
                                  </div>" &
-            "                </td>", "<td></td>") &
+            "                </td>" &
             If(IncludeRow, "</tr>", "")
         '            "                   <a href = ""javascript:void(0)"" onclick=""gridEditRow(this, " & R("id") & ")"">Edit</a>" &
 

@@ -46,8 +46,10 @@ Public Class siteSchedule
     Public Shared Function Save(Request As HttpRequestMessage, Delete As Boolean) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
-        Dim id As Integer = ReqParams("id").Replace("s", ""),
-            Profile As Integer = ReqParams("cboProfile"),
+        Dim type As String = If(ReqParams("id").StartsWith("s"), "schedule", "transaction")
+
+        Dim id As Integer = ReqParams("id").Replace("s", "").Replace("t", ""),
+            Profile As Integer = Val(ReqParams("cboProfile")),
             StartDate As DateTime = Common.ConvertDate(ReqParams("txtStartDate")),
             Interval As Integer = Common.ConvertInteger(ReqParams("cboInterval")),
             FromCoinCode As String = ReqParams("cboCoin"),
@@ -57,31 +59,46 @@ Public Class siteSchedule
         Dim errors As New List(Of DataItem)
         Dim newRow As Boolean = id = -1
 
-        If Not Delete AndAlso Profile <> "-1" Then
+        If Not Delete AndAlso Profile <> "-1" AndAlso type = "schedule" Then
             If String.IsNullOrEmpty(Profile) Then errors.Add(New DataItem With {.ID = "cboProfile", .Value = "Profile is required"})
             If String.IsNullOrEmpty(Amount) OrElse Val(Amount) <= 0 Then errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Amount is required"})
             If String.IsNullOrEmpty(StartDate) OrElse DateTime.TryParse(StartDate, New DateTime) = False Then errors.Add(New DataItem With {.ID = "txtStartDate", .Value = "Start Date is required"})
             If Interval < 1 Then errors.Add(New DataItem With {.ID = "cboInterval", .Value = "Interval is required"})
             If String.IsNullOrEmpty(FromCoinCode) Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "From Coin is required"})
+        ElseIf type = "transaction" Then
+            If StartDate <= Today Then
+                errors.Add(New DataItem With {.ID = "txtStartDate", .Value = "Payment Date must be in the future"})
+            End If
         End If
 
         If errors.Count = 0 Then
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-
             Dim params As New List(Of SqlParameter)
-            params.Add(New SqlParameter("@id", id))
-            params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
-            params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
-            params.Add(New SqlParameter("@destinationProfileID", If(Delete, -1, Profile)))
-            If StartDate > DateTime.MinValue Then params.Add(New SqlParameter("@startDate", StartDate))
-            params.Add(New SqlParameter("@interval", Interval))
-            params.Add(New SqlParameter("@coinCode", FromCoinCode))
-            params.Add(New SqlParameter("@amount", Amount))
 
-            Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveSchedule", params.ToArray)
-            id = DT.Rows(0).Item("id") 'refresh if new record
+            If type = "schedule" Then
+                params.Add(New SqlParameter("@id", id))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@destinationProfileID", If(Delete, -1, Profile)))
+                If StartDate > DateTime.MinValue Then params.Add(New SqlParameter("@startDate", StartDate))
+                params.Add(New SqlParameter("@interval", Interval))
+                params.Add(New SqlParameter("@coinCode", FromCoinCode))
+                params.Add(New SqlParameter("@amount", Amount))
 
-            SessionBasket.Schedules = Nothing
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveSchedule", params.ToArray)
+                id = DT.Rows(0).Item("id") 'refresh if new record
+
+                SessionBasket.Schedules = Nothing
+            ElseIf type = "transaction" Then
+                params.Add(New SqlParameter("@id", id))
+                params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
+                params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@createDate", StartDate))
+                DB.ExecuteDT(CN, "spSaveTransaction", params.ToArray())
+
+                SessionBasket.Schedules = Nothing
+            End If
+
 
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
             Return res

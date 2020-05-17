@@ -2463,7 +2463,7 @@ Public Class SessionBasket
         Dim spent As Decimal = Math.Max(0, tempFees)
 
         If fiatGrossAmount = 0 Then 'show actual fees.  don't include profits
-            Return Math.Ceiling(tempFees + withdrawFees * 100) / 100
+            Return Math.Ceiling((tempFees + withdrawFees) * 100) / 100
         Else
             Dim output As Decimal = 0
             Dim outputWithdrawl As Decimal = 0
@@ -2514,7 +2514,7 @@ Public Class SessionBasket
                     End If
             End Select
 
-            Return Math.Ceiling((output + outputWithdrawl + spent + withdrawFees) * 100) / 100
+            Return Math.Ceiling((output + outputWithdrawl + withdrawFees) * 100) / 100
         End If
     End Function
 
