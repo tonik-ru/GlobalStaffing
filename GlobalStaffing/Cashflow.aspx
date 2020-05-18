@@ -7,7 +7,8 @@
         
         <asp:HiddenField ID="hTabActive" runat="server" />
         <asp:HiddenField ID="hCustomerID" runat="server" ClientIDMode="Static" />
-
+        <asp:HiddenField ID="hCustomerName" runat="server" ClientIDMode="Static" />
+        
         <div class="page_top_wTabs">
             <div class="container">
                 <div class="content_title wMod">

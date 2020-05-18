@@ -101,7 +101,7 @@ Public Class siteProxy
                 End If
 
                 If DS IsNot Nothing Then
-                    html.Append("<a href='#' onclick='newZone(" & ReqParams(FindKey("hCustomerID")) & ")>Create New Zone</a>")
+                    html.Append("<a href='#' onclick='addZone(" & ReqParams(FindKey("hCustomerID")) & ","""")'>Create New Zone</a>")
                 End If
 
                 If DS Is Nothing OrElse DS.Tables(0).Rows.Count = 0 Then
@@ -124,7 +124,7 @@ Public Class siteProxy
                         html.Append("<tr Class=""gridRow"" onclick=""tableCollapseRow(this,'next')"">
                                         <td>" & row("zoneName") & "</td>
                                         <td Class= ""text-center d-none d-lg-table-cell"">" & row.GetChildRows("Items").Count & "</td>
-                                        <td Class= ""text-center d-none d-lg-table-cell"">Add proxy</td>
+                                        <td Class= ""text-center d-none d-lg-table-cell""><a href='#' onclick='addProxy(" & row("id") & ")'>Add proxy</a></td>
                                    </tr>")
 
                         html.Append("<tr class='animated slideDown animated-fast'>
@@ -196,6 +196,49 @@ Public Class siteProxy
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(ret.ToString)
+        Return res
+    End Function
+
+    Public Shared Function Remove(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim ID As Integer = ReqParams("id")
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        DB.ExecuteDT(CN, "spSaveProxy", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", ReqParams("id"))})
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function CreateZone(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim CustomerID As Integer = ReqParams("customerID"),
+            Name As String = ReqParams("name")
+
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        DB.ExecuteDT(CN, "spSaveProxyZone", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", -1), New SqlClient.SqlParameter("@customerID", CustomerID), New SqlClient.SqlParameter("@name", Name)})
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function CreateProxy(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim ZoneID As Integer = ReqParams("zoneID"),
+            Name As String = ReqParams("name"),
+            Url As String = ReqParams("url")
+
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@zoneID", ZoneID))
+        params.Add(New SqlParameter("@name", Name))
+        params.Add(New SqlParameter("@proxy", Url))
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        DB.ExecuteDT(CN, "spSaveProxyZone", params.ToArray)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
 

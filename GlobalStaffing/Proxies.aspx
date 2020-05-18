@@ -5,6 +5,7 @@
     <ContentTemplate>
         <asp:HiddenField ID="hTabActive" runat="server" />
         <asp:HiddenField ID="hCustomerID" runat="server" ClientIDMode="Static" />
+        <asp:HiddenField ID="hCustomerName" runat="server" ClientIDMode="Static" />
 
         <div class="page_top_wTabs">
             <div class="container">
@@ -24,7 +25,17 @@
             <div class="switch_tabs_component">
 
                 <div class="switch_tabs_content">
-                    <div id="sw_Status" class="switch_tab_box <%=If(hTabActive.Value = "Status", "active", "")%>">
+                    <div id="sw_Status" class="switch_tab_box <%=If(hTabActive.Value = "Status", "active", "")
+
+#End ExternalSource
+
+#ExternalSource ("D:\Projects\GlobalStaffing\GlobalStaffing\Proxies.aspx", 3)
+                        __o = If(hTabActive.Value = "Assignment", "active", "")
+
+#End ExternalSource
+
+#ExternalSource ("D:\Projects\GlobalStaffing\GlobalStaffing\Proxies.aspx", 4)
+                        __o = If(hTabActive.Value = "Status", "active", "")%>">
                         <div class="row tight scheduleBoxWrp">
                             <div class="col col-sm-4">
                                 <div class="form-group">
@@ -62,17 +73,79 @@
     </ContentTemplate>
     </asp:UpdatePanel>
 
-    <div class="container page_main clearfix">
-        <div Class="grid_regular borderRadius shadow-normal">
-            <div class="title-withbtn">
-                    <h2><%: Title %></h2>
-                </div>
 
-            <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
-
-        </div>
-    </div>
     <script>
+        function proxyRemovePre(x, id) {
+            var content = "<div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to remove proxy</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='proxyRemove(\"" + id + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+            overlayBox.setup({
+                content: content,
+                width: 500,
+                customclass: "editModule text-center",
+                title: "Account Removal",
+                modal: false
+            });
+        }
+
+        function proxyRemove(id) {
+            loading ? loading.classList.add("visible") : void 0;
+
+            postAjax("/api/Site/proxyRemove?", { id: id }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                overlayBoxClose();
+                alert('do something')
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+            });
+        }
+
+        function addZone(customerID, defaultValue) {
+            popIt('form', 'single', 450, 'New Proxy Zone', {
+                icon: "<svg class='icon-credit-card' style='fill:#214ee2;'><use xlink:href='/content/icons/icons.svg#icon-credit-card'></use></svg>",
+                text: "Please enter a BitPay Card URL to add your card.",
+                input: [{ id: "txtZoneName", class: "form-control AlignCenter w100 required ", value: defaultValue, fancy: true }],
+                footlink: [{ name: "OK", onclick: "createZone(" + customerID + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+            });
+
+        }
+
+        function createZone(customerID) {
+            const e1 = document.getElementById("txtZoneName");
+            if (e1.value != "") {
+                executePost({
+                    send: [{ action: "proxyCreateZone", customerID: customerID, name: e1.value }]
+                    //success: [{ alert("do something") }]
+                });
+            } else {
+                e1 ? e1.classList.add("error") : void 0;
+                return false;
+            }
+        }
+
+        function addProxy(zoneID) {
+            popIt('form', 'single', 450, 'New Proxy Zone', {
+                icon: "<svg class='icon-credit-card' style='fill:#214ee2;'><use xlink:href='/content/icons/icons.svg#icon-credit-card'></use></svg>",
+                text: "Please enter a BitPay Card URL to add your card.",
+                input: [{ id: "txtProxyName", class: "form-control AlignCenter w100 required ", placeholder: "Name...", fancy: true }, { id: "txtProxyURL", class: "form-control AlignCenter w100 required ", placeholder: "URL...", fancy: true }],
+                footlink: [{ name: "OK", onclick: "createProxy(" + zoneID + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+            });
+
+        }
+
+        function createProxy(zoneID) {
+            const e1 = document.getElementById("txtProxyName");
+            const e2 = document.getElementById("txtProxyURL");
+            if (e1.value != "" && e2.value != "") {
+                executePost({
+                    send: [{ action: "proxyCreateProxy", zoneID: zoneID, name: e1.value, url: e2}]
+                    //success: [{ alert("do something") }]
+                });
+            } else {
+                e1 ? e1.classList.add("error") : void 0;
+                return false;
+            }
+        }
+
         var searchTmr;
         function search(type) {
             head.ready(["jquery"], function () {

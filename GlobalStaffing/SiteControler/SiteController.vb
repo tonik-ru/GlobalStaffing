@@ -514,6 +514,21 @@ Public Class SiteController
         Return SafeFunction(Function() siteProxy.CheckProxy(Request))
     End Function
 
+    <HttpPost> <ActionName("proxyRemove")>
+    Public Function proxyRemove() As HttpResponseMessage
+        Return SafeFunction(Function() siteProxy.Remove(Request))
+    End Function
+
+    <HttpPost> <ActionName("proxyCreateZone")>
+    Public Function proxyCreateZone() As HttpResponseMessage
+        Return SafeFunction(Function() siteProxy.CreateZone(Request))
+    End Function
+
+    <HttpPost> <ActionName("proxyCreateProxy")>
+    Public Function proxyCreateProxy() As HttpResponseMessage
+        Return SafeFunction(Function() siteProxy.CreateProxy(Request))
+    End Function
+
 #End Region
 
 End Class
