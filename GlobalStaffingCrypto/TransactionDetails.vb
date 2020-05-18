@@ -24,4 +24,10 @@ Public Class TransactionDetails
             Return CDec(gasUsed * gasPrice) / 1000000000000000000D '1e+18
         End Get
     End Property
+
+    Public ReadOnly Property gasUsedBtc As Decimal
+        Get
+            Return CDec(gasUsed)
+        End Get
+    End Property
 End Class

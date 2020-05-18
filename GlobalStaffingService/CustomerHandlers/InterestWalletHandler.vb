@@ -275,11 +275,11 @@ Public Class InterestWalletHandler
 
     Private Async Function PrepareCoinLoanSubAccount(A As CustomerApp, coinCode As String) As Task(Of String)
         Dim api = New CoinLoanApi.ApiClient(A.InvestAccessKey, A.InvestSecretKey, A.InvestUsername, A.InvestPassword)
-        Dim accList = Await api.GetAccountList(coinCode, coinCode).ConfigureAwait(False)
+        Dim accList = Await api.GetAccountList(coinCode, CustomerID.ToString()).ConfigureAwait(False)
         If accList?.results.Count > 0 Then
             Return accList.results(0).id
         End If
-        Dim accID = Await api.CreateAccount(coinCode, coinCode).ConfigureAwait(False)
+        Dim accID = Await api.CreateAccount(CustomerID.ToString(), coinCode).ConfigureAwait(False)
         If Not String.IsNullOrEmpty(accID) Then
             Dim pList As New List(Of SqlParameter)
             pList.Add(New SqlParameter("@id", A.ID))
@@ -324,7 +324,7 @@ Public Class InterestWalletHandler
         If A.dailyAccrual > A.marketDailyAccrual Then A.dailyAccrual = A.marketDailyAccrual
         pList.Add(New SqlParameter("@dailyAccrual", A.dailyAccrual))
 
-        Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "", pList.ToArray).ConfigureAwait(False)
+        Dim dt = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveInvestBalances", pList.ToArray).ConfigureAwait(False)
         If dt.Rows.Count > 0 Then
             A.id = CInt(dt.Rows(0)("id"))
         End If

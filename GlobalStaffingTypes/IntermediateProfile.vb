@@ -26,6 +26,11 @@
         privateKeyID = EncodedKey
         entryWallet = Address
     End Sub
+    Public Sub SetWalletBTC(Address As String, privateKey As String, EncodedKey As String)
+        _privateKeyBTC = privateKey
+        privateKeyIDBTC = EncodedKey
+        entryWalletBTC = Address
+    End Sub
 
     Public Property ID As Integer
     Public Property name As String
@@ -59,6 +64,24 @@
                 End Try
             End If
             Return _privateKey
+        End Get
+    End Property
+
+    Private _privateKeyBTC As String
+
+    Public ReadOnly Property privateKeyBTC As String
+        Get
+            If String.IsNullOrEmpty(_privateKeyBTC) Then
+                Try
+                    _privateKeyBTC = Common.GetVaultStringAsync(privateKeyIDBTC).GetAwaiter().GetResult()
+                Catch ex As Security.Cryptography.CryptographicException
+                    If ex.Message.IndexOf("Key does not exist") >= 0 Then
+                        Throw New Exception("Wrong data in withdrawSecretKeyID column of destinationProfile table for record with id=" & ID.ToString())
+                    End If
+                    Throw New Exception("Unexpected error.", ex)
+                End Try
+            End If
+            Return _privateKeyBTC
         End Get
     End Property
 
