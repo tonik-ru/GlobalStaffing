@@ -256,7 +256,11 @@ Public Class ReservePoolMgr
 
 
             If isSkipReserve Then
-                Return eReserveType.NoReserve
+                If ToAddress.StartsWith("card:Mastercard") Then
+                    Return eReserveType.InputEstimateFee
+                Else
+                    Return eReserveType.NoReserve
+                End If
             ElseIf Anonymous = eAnonymousType.None AndAlso WithdrawExchangeID > 0 Then
                 Return eReserveType.InputEstimateFee
             ElseIf Anonymous <> eAnonymousType.None OrElse TransactionType = eTransactionType.Transfer OrElse WithdrawExchangeID > 0 OrElse ToCoinCode.ToLower = "btc" Then

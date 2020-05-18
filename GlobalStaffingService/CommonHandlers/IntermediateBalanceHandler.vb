@@ -59,9 +59,11 @@ Public Class IntermediateBalanceHandler
                     sync.Release()
                 End Try
 
-                If coin.CoinCode.ToLower = "eth" AndAlso bal > 0.04 AndAlso ip.lastTransaction.AddDays(2) < Now Then
+                Dim usdBalance As Decimal = Await CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USD", bal).ConfigureAwait(False)
+
+                If coin.CoinCode.ToLower <> "btc" AndAlso usdBalance > 1 AndAlso ip.lastTransaction.AddDays(2) < Now Then
                     Await SendETHFunds(ip, bal, coin).ConfigureAwait(False)
-                ElseIf coin.CoinCode.ToLower <> "btc" AndAlso bal > 2 AndAlso ip.lastTransaction.AddDays(2) < Now Then
+                ElseIf coin.CoinCode.ToLower = "btc" AndAlso usdBalance > 5 AndAlso ip.lastTransaction.AddDays(2) < Now Then
                     'NEED BTC logic
                     'Await SendETHFunds(ip, bal, coin).ConfigureAwait(False)
                 End If
