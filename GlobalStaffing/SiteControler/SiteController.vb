@@ -498,4 +498,22 @@ Public Class SiteController
 #End Region
 
 
+#Region "Proxy"
+    <HttpPost> <ActionName("proxySearch")>
+    Public Function proxySearch() As HttpResponseMessage
+        Return SafeFunction(Function() siteProxy.Search(Request))
+    End Function
+
+    <HttpPost> <ActionName("proxySaveItem")>
+    Public Function proxySaveItem() As HttpResponseMessage
+        Return SafeFunction(Function() siteProxy.SaveItem(Request))
+    End Function
+
+    <HttpPost> <ActionName("proxyCheckProxy")>
+    Public Function proxyCheckProxy() As HttpResponseMessage
+        Return SafeFunction(Function() siteProxy.CheckProxy(Request))
+    End Function
+
+#End Region
+
 End Class

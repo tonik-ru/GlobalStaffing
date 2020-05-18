@@ -7,40 +7,40 @@
                 Throw New Exception("Session Expired")
             End If
 
-            'ajax logic
-            Select Case Request.Params("action")
-                Case "saveProxy"
-                    Response.Clear()
+            ''ajax logic
+            'Select Case Request.Params("action")
+            '    Case "saveProxy"
+            '        Response.Clear()
 
-                    If Request.Params("type") = 6 Then 'external
-                        Dim ec As New ExchangeService.TokensExchangeServiceClient()
-
-
-                        Dim req As New ExchangeService.UpdateCarouselAccountsRequest
-                        req.Accounts = New ExchangeService.ExchangeAccountInfo() {New ExchangeService.ExchangeAccountInfo}
-                        req.Accounts(0).Id = Request.Params("id")
-                        req.Accounts(0).Proxy = New ExchangeService.ProxyAccount With {.RawData = Request.Params("value")}
-                    End If
-
-                    DB.ExecuteDT(CN, "spSaveProxy", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", Request.Params("id")), New SqlClient.SqlParameter("@proxy", Request.Params("value"))})
-                    Response.End()
-                Case "checkProxy"
-                    Dim ret As Boolean = SessionBasket.ProxyCheck(Request.Params("proxy"))
-                    If ret Then
-                        DB.ExecuteDT(CN, "spSaveProxyStatus", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@proxy", Request.Params("proxy")), New SqlClient.SqlParameter("@status", 1)})
-                    End If
-                    Response.Clear()
-                    Response.Write(ret.ToString)
-                    Response.End()
-            End Select
-            If String.IsNullOrEmpty(Request.Params("action")) = False Then
-                Exit Sub
-            End If
+            '        If Request.Params("type") = 6 Then 'external
+            '            Dim ec As New ExchangeService.TokensExchangeServiceClient()
 
 
-            If Not Page.IsPostBack Then
-                PopulateList()
-            End If
+            '            Dim req As New ExchangeService.UpdateCarouselAccountsRequest
+            '            req.Accounts = New ExchangeService.ExchangeAccountInfo() {New ExchangeService.ExchangeAccountInfo}
+            '            req.Accounts(0).Id = Request.Params("id")
+            '            req.Accounts(0).Proxy = New ExchangeService.ProxyAccount With {.RawData = Request.Params("value")}
+            '        End If
+
+            '        DB.ExecuteDT(CN, "spSaveProxy", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", Request.Params("id")), New SqlClient.SqlParameter("@proxy", Request.Params("value"))})
+            '        Response.End()
+            '    Case "checkProxy"
+            '        Dim ret As Boolean = SessionBasket.ProxyCheck(Request.Params("proxy"))
+            '        If ret Then
+            '            DB.ExecuteDT(CN, "spSaveProxyStatus", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@proxy", Request.Params("proxy")), New SqlClient.SqlParameter("@status", 1)})
+            '        End If
+            '        Response.Clear()
+            '        Response.Write(ret.ToString)
+            '        Response.End()
+            'End Select
+            'If String.IsNullOrEmpty(Request.Params("action")) = False Then
+            '    Exit Sub
+            'End If
+
+
+            'If Not Page.IsPostBack Then
+            '    PopulateList()
+            'End If
         Catch ex As Exception
             Master.ShowError(ex.ToString)
         End Try

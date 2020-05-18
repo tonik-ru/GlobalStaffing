@@ -14,6 +14,51 @@ Option Explicit On
 Partial Public Class Proxies
     
     '''<summary>
+    '''updTransaction control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents updTransaction As Global.System.Web.UI.UpdatePanel
+    
+    '''<summary>
+    '''hTabActive control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hTabActive As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''hCustomerID control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hCustomerID As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''cboStatus control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboStatus As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
+    '''txtCustomer control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtCustomer As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
     '''phList control.
     '''</summary>
     '''<remarks>

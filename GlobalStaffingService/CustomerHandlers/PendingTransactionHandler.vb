@@ -1197,7 +1197,7 @@ Public Class PendingTransactionHandler
                     ' check if Anton really didn't get coins
                     If String.IsNullOrEmpty(result.txID) Then
                         Dim info = Await FindIntermediateProfile(T).ConfigureAwait(False)
-                        If info.ip Is Nothing Then
+                        If info.ip IsNot Nothing Then
                             Await Refund(T, coin, info.ip).ConfigureAwait(False)
                             Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
                         End If

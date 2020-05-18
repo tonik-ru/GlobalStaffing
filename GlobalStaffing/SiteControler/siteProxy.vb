@@ -1,0 +1,202 @@
+﻿Imports System.Data.SqlClient
+Imports System.Net.Http
+
+Public Class siteProxy
+    Private Shared Function FindKey(ID As String) As String
+        Return Web.HttpContext.Current.Request.Params.AllKeys.FirstOrDefault(Function(x) x.ToLower.EndsWith(ID.ToLower))
+    End Function
+
+    Public Shared Function Search(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim html As String = Search()
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(html)
+        Return res
+    End Function
+
+    Private Shared Function Search() As String
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim html As New StringBuilder
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Select Case ReqParams("type")
+            Case 1 'proxy status
+                Dim params As New List(Of SqlParameter)
+                If Val(ReqParams(FindKey("cboStatus"))) > 0 Then params.Add(New SqlParameter("@status", ReqParams(FindKey("cboStatus"))))
+
+                Dim DT As DataTable = DB.ExecuteDT(CN, "spGetProxyZone", params.ToArray)
+
+                If DT.Rows.Count = 0 Then
+                    html.Append(
+                            "<Table Class=""cell-valignMiddle"">
+                                <thead>
+                                <tbody>
+                                    <th>No records were found</th>
+                                </tbody>
+                            </table>")
+                Else
+                    html.Append("<Table id='cashflowEarnings' Class=""cell-valignMiddle tlf modv2 noAction collapsible"">
+                                <thead>
+                                    <th Class=""d-none d-sm-table-cell"">Zone</th>
+                                    <th Class=""d-none d-lg-table-cell"">Customers</th>
+                                    <th Class=""d-none d-lg-table-cell"">Status</th>
+                                    <th Class=""d-none d-lg-table-cell"">Checked</th>
+                                    <th Class=""d-none d-lg-table-cell"">Proxy</th>
+                                </thead>
+                                <tbody>")
+
+                    For Each R As DataRow In DT.Rows
+                        Dim status As String = ""
+
+                        Select Case Val(R("status").ToString)
+                            Case 0 : status = "<span class='statusBadge'>None</span>"
+                            Case 1 : status = "<span class='statusBadge'><svg class='icon-circle text-success'><use xlink:href='/content/icons/icons.svg#icon-circle'></use></svg>Good</span>"
+                            Case 2 : status = "<span class='statusBadge'><svg class='icon-circle text-warning'><use xlink:href='/content/icons/icons.svg#icon-circle'></use></svg>Warning</span>"
+                            Case 3 : status = "<span class='statusBadge'><svg class='icon-circle text-danger'><use xlink:href='/content/icons/icons.svg#icon-circle'></use></svg>Bad</span>"
+                        End Select
+
+                        html.Append("
+                            <tr Class=""gridRow"" onclick=""gridToggleRow(this)"">
+                                <td>" & R("zone") & "</td>
+                                <td>" & R("customers") & "</td>
+                                <td>" & status & "</td>
+                                <td>" & Common.ConvertDate(R("lastCheckDate")).ToShortDateString & "</td>
+                                <td class='d-none d-lg-table-cell'>
+                                    <div class='input-group mb-3 proxies_actions'>
+                                        <a href=""javascript:void(0)"" onclick=""testProxy(this, " & R("id") & ")"" class='proxies_check' data-tooltip='Test check proxy' data-icon=""<svg class='icon-exchange'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><svg class='icon-exchange'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg></a>
+                                        <input type='text' class='form-control'  value='" & R("proxy").ToString & "' id='txtProxy" & R("id") & "' oninput='resetProxyTest(this)'/>
+                                        <div class='input-group-append'>
+                                            <a class='btn btn-default btn-icon proxy_save' href=""javascript:void(0)"" onclick=""saveProxy(this, " & R("id") & ")""><span>Save</span></a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>")
+                    Next
+
+
+                    html.Append(
+                      "  </tbody>" &
+                      "</table>")
+                End If
+
+
+                Return "<div Class='grid_regular borderRadius shadow-normal'>" &
+                html.ToString &
+                "</div>"
+
+            Case 2 'assignment
+                Dim params As New List(Of SqlParameter)
+                 Dim DS As DataSet = Nothing 
+
+                If Val(ReqParams(FindKey("hCustomerID"))) > 0 Then
+                    params.Add(New SqlParameter("@customerID", ReqParams(FindKey("hCustomerID"))))
+                    params.Add(New SqlParameter("@details", 1))
+
+                    DS = DB.ExecuteDS(CN, "spGetProxyZone", params.ToArray)
+                    DS.Relations.Add("Items", DS.Tables(0).Columns("zoneID"), DS.Tables(1).Columns("proxyZoneID"))
+                End If
+
+                If DS IsNot Nothing Then
+                    html.Append("<a href='#' onclick='newZone(" & ReqParams(FindKey("hCustomerID")) & ")>Create New Zone</a>")
+                End If
+
+                If DS Is Nothing OrElse DS.Tables(0).Rows.Count = 0 Then
+                    html.Append(
+                        "    <Table Class=""cell-valignMiddle"">
+                                <thead>
+                                <tbody>
+                                    <th>No records were found</th>
+                                </tbody>
+                            </table>")
+                Else
+                    html.Append("<Table id='cashflowEarnings' Class=""cell-valignMiddle tlf modv2 noAction collapsible"">
+                                <thead>
+                                    <th Class=""d-none d-sm-table-cell"">Zone</th>
+                                    <th Class=""text-center d-none d-lg-table-cell"">Proxies</th>
+                                    <th Class=""text-center d-none d-lg-table-cell""></th>
+                                </thead>
+                                <tbody>")
+                    For Each row As DataRow In DS.Tables(0).Rows
+                        html.Append("<tr Class=""gridRow"" onclick=""tableCollapseRow(this,'next')"">
+                                        <td>" & row("zoneName") & "</td>
+                                        <td Class= ""text-center d-none d-lg-table-cell"">" & row.GetChildRows("Items").Count & "</td>
+                                        <td Class= ""text-center d-none d-lg-table-cell"">Add proxy</td>
+                                   </tr>")
+
+                        html.Append("<tr class='animated slideDown animated-fast'>
+                                    <td colspan='4'>
+                                       <Table Class="" cell-valignMiddle"">
+                                           <thead>
+                                               <th Class="" d-none d-sm-table-cell"">Name</th>
+                                               <th Class="" text-center d-none d-lg-table-cell"">Proxy</th>
+                                               <th Class="" text-center d-none d-lg-table-cell""></th>
+                                           </thead>
+                                           <tbody>")
+
+                        For Each row2 As DataRow In row.GetChildRows("Items")
+                            html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">
+                                        <td>" & row2("name") & "</td>
+                                        <td Class=""text-center d-none d-lg-table-cell"">" & row2("proxy") & "</td>
+                                        <td><a href='#' onclick='removeProxy(" & row2("id") & ")'>Remove</a></td>
+                                   </tr>")
+                        Next
+
+                        html.Append("      </tbody>
+                                       </table>
+                                   </td></tr>")
+                    Next
+                    html.Append(
+                          "  </tbody>" &
+                          "</table>")
+
+                End If
+
+
+                Return "<div Class='grid_regular borderRadius shadow-normal'>" &
+                html.ToString &
+                "</div>"
+            Case Else
+                Return ""
+        End Select
+    End Function
+
+    Public Shared Function SaveItem(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        If ReqParams("type") = 6 Then 'external
+            Dim ec As New ExchangeService.TokensExchangeServiceClient()
+
+
+            Dim req As New ExchangeService.UpdateCarouselAccountsRequest
+            req.Accounts = New ExchangeService.ExchangeAccountInfo() {New ExchangeService.ExchangeAccountInfo}
+            req.Accounts(0).Id = ReqParams("id")
+            req.Accounts(0).Proxy = New ExchangeService.ProxyAccount With {.RawData = ReqParams("value")}
+        End If
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        DB.ExecuteDT(CN, "spSaveProxy", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", ReqParams("id")), New SqlClient.SqlParameter("@proxy", ReqParams("value"))})
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
+    Public Shared Function CheckProxy(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim ret As Boolean = SessionBasket.ProxyCheck(ReqParams("proxy"))
+        If ret Then
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+            DB.ExecuteDT(CN, "spSaveProxyStatus", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@proxy", ReqParams("proxy")), New SqlClient.SqlParameter("@status", 1)})
+        End If
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(ret.ToString)
+        Return res
+    End Function
+
+End Class

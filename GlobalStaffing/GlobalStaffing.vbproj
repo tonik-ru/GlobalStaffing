@@ -532,6 +532,7 @@
     <Compile Include="SiteControler\siteGiftCards.vb" />
     <Compile Include="SiteControler\siteKyc.vb" />
     <Compile Include="SiteControler\siteProfiles.vb" />
+    <Compile Include="SiteControler\siteProxy.vb" />
     <Compile Include="SiteControler\siteRecipients.vb" />
     <Compile Include="SiteControler\siteSchedule.vb" />
     <Compile Include="SiteControler\siteTransactions.vb" />
