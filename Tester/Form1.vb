@@ -155,7 +155,7 @@ Public Class Form1
         Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.TempWalletHandler), 2)
         Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.RefundWalletHandler), 61)
 
-
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
 
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler))
 

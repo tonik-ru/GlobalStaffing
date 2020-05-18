@@ -34,7 +34,18 @@ Public Class IntermediateBalanceHandler
     Private Async Function GetBalances(ip As IntermediateProfile) As Task
         For Each coin In CoinList.SkipWhile(Function(x) x.CoinCode.ToLower = "btc").OrderByDescending(Function(x) x.CoinCode)
             Try
-                Dim bal As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(ip.entryWallet, coin).ConfigureAwait(False))
+                Dim wallet As String
+                If coin.CoinCode.ToLower = "btc" Then
+                    wallet = ip.entryWalletBTC
+                Else
+                    wallet = ip.entryWallet
+                End If
+
+                If String.IsNullOrEmpty(wallet) Then
+                    Continue For
+                End If
+
+                Dim bal As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(wallet, coin).ConfigureAwait(False))
                 Dim pList As New List(Of SqlParameter)
 
                 bal = CDec(bal / Math.Pow(10, coin.Decimals))

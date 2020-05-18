@@ -203,8 +203,10 @@ Public Class siteTransactions
                         End Select
 
                         If CDate(R("createDate")) > Now Then
-                            status = "Scheduled - " & Common.DateText(CDate(R("createDate")), 2)
-                            inputNeeded = True
+                            status = "Scheduled - " & Common.DateText(CDate(R("createDate")), 2) &
+                                    "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & ",-1)' style=""display:block;"">Cancel Payment</a>"
+                            inputNeeded = False
+                            cancelAllowed = False
                         ElseIf inputNeeded Then
                             status = "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusPop(" & R("id") & "," & R("exchangeTicketID") & ")' style=""display:block;"">Enter Bitpay URL</a>"
                         ElseIf cancelling Then
@@ -219,7 +221,7 @@ Public Class siteTransactions
                             status = SessionBasket.TransactionStatuses.FirstOrDefault(Function(x) x.Key = confirmStatus).Value
                         End If
                         If inputNeeded OrElse inputResetNeeded Then
-                            status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & "," & R("exchangeTicketID") & ")' style=""display:block;"">Cancel Invoice</a>"
+                            status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")' style=""display:block;"">Cancel Invoice</a>"
                         ElseIf cancelAllowed Then
                             status &= "<a href='javascript:void(0)' class='trans_statusLnk' onclick='transStatusCancel(" & R("id") & "," & Common.ConvertInteger(R("exchangeTicketID")) & ")' style=""display:block;"">Cancel</a>"
                         End If
@@ -628,6 +630,9 @@ Public Class siteTransactions
             Catch ex As Exception
                 Throw New Exception("Transaction cannot be cancelled at this time")
             End Try
+        ElseIf ticketID = -1 Then 'future payment schedule
+            DB.ExecuteDT(CN, "spDeleteTransaction", New SqlParameter() {New SqlParameter("id", ID)})
+            SessionBasket.Schedules = Nothing
         Else
             SessionBasket.TransactionCancelPending(ID) = True
 
