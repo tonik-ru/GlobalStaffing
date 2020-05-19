@@ -20,6 +20,7 @@ Public Class siteProxy
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
         Dim html As New StringBuilder
+        Dim html1 As New StringBuilder
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
@@ -101,7 +102,7 @@ Public Class siteProxy
                 End If
 
                 If DS IsNot Nothing Then
-                    html.Append("<a href='#' onclick='addZone(" & ReqParams(FindKey("hCustomerID")) & ","""")'>Create New Zone</a>")
+                    html1.Append("<a href='#' onclick='addZone(" & ReqParams(FindKey("hCustomerID")) & ","""")' class='btn btn-primary round fr cb mb-3'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'></use></svg>Create New Zone</a>")
                 End If
 
                 If DS Is Nothing OrElse DS.Tables(0).Rows.Count = 0 Then
@@ -128,7 +129,7 @@ Public Class siteProxy
                                    </tr>")
 
                         html.Append("<tr class='animated slideDown animated-fast'>
-                                    <td colspan='4'>
+                                    <td colspan='3'>
                                        <Table Class="" cell-valignMiddle"">
                                            <thead>
                                                <th Class="" d-none d-sm-table-cell"">Name</th>
@@ -156,7 +157,7 @@ Public Class siteProxy
                 End If
 
 
-                Return "<div Class='grid_regular borderRadius shadow-normal'>" &
+                Return html1.ToString & "<div Class='grid_regular borderRadius shadow-normal'>" &
                 html.ToString &
                 "</div>"
             Case Else

@@ -3,7 +3,7 @@
 
     <asp:UpdatePanel ID="updTransaction" runat="server">
     <ContentTemplate>
-        <asp:HiddenField ID="hTabActive" runat="server" />
+        <asp:HiddenField ID="hTabActive" runat="server"  ClientIDMode="Static" />
         <asp:HiddenField ID="hCustomerID" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="hCustomerName" runat="server" ClientIDMode="Static" />
 
@@ -257,5 +257,7 @@
             var par = x.closest(".proxies_actions").querySelector(".proxies_check");
             par.innerHTML = par.getAttribute("data-icon");
         }
+
+       
     </script>
 </asp:Content>

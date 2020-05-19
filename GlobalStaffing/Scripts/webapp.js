@@ -1468,8 +1468,15 @@ function toggleActive(el, parnt, closeonblur, run, slidetoview) {
 
 /* CONTEXT MENU */
 var acTmr;
+var gsCTmr;
 function gsContextMenu(element, event) {
-    head.ready(["jquery"], function () {
+    // prevents page refresh on input enter key in some cases, will unbind after context menu is closed
+    $(document).bind("keydown.gscontext", "form", function (event) {
+        return event.key != "Enter";
+    });
+    clearTimeout(gsCTmr);
+    gsCTmr = setTimeout(function () {
+        head.ready(["jquery"], function () {
         var t = $(event.target);
         var cb = $(element);
         var context = cb.find(".gs_cmw");
@@ -1540,11 +1547,13 @@ function gsContextMenu(element, event) {
             }
             $("body").unbind("click.toggleActiveFunction");
             $("body").unbind("resize.contextmenu");
+            $(document).unbind("keydown.gscontext");
         } else {
             if (!isSearch) {
                 $(".gsContextMenu.active").removeClass("active");
                 $("body").unbind("click.toggleActiveFunction");
                 $("body").unbind("resize.contextmenu");
+                $(document).unbind("keydown.gscontext");
                 cb.addClass("active");
             }
             if (!isMobile && !isDropDown && !isSearch) {
@@ -1704,6 +1713,7 @@ function gsContextMenu(element, event) {
                         $("#gs_mob_close").remove();
                         $("body").unbind("click.toggleActiveFunction");
                         $("body").unbind("resize.contextmenu");
+                        $(document).unbind("keydown.gscontext");
                         jQuery.event.trigger('gsContextMenuClose');
                         if ($(".OverlayBoxWrapper").length == 0) {
                             $("body, html").removeClass("hideScrollBar contextOpen");
@@ -1771,7 +1781,7 @@ function gsContextMenu(element, event) {
             });
         }, 0);
     });
-
+    }, 50);
 }
 
 function gsContextMenuClose() {
@@ -1785,6 +1795,7 @@ function gsContextMenuClose() {
     $("body").unbind("click.toggleActiveFunction");
     $("body").unbind("resize.contextmenu");
     $(window).unbind("orientationchange.context");
+    $(document).unbind("keydown.gscontext");
 }
 
 function ham() {
