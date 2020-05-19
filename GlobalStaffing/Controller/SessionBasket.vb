@@ -1827,7 +1827,7 @@ Public Class SessionBasket
             wc.Proxy = New WebProxy(parts(0) & ":" & parts(1))
             wc.Proxy.Credentials = Creds
             Try
-                Await wc.DownloadStringTaskAsync(url)
+                Await wc.DownloadStringTaskAsync(url).ConfigureAwait(False)
                 Return True
             Catch ex As Exception
                 Return False

@@ -25,17 +25,7 @@
             <div class="switch_tabs_component">
 
                 <div class="switch_tabs_content">
-                    <div id="sw_Status" class="switch_tab_box <%=If(hTabActive.Value = "Status", "active", "")
-
-#End ExternalSource
-
-#ExternalSource ("D:\Projects\GlobalStaffing\GlobalStaffing\Proxies.aspx", 3)
-                        __o = If(hTabActive.Value = "Assignment", "active", "")
-
-#End ExternalSource
-
-#ExternalSource ("D:\Projects\GlobalStaffing\GlobalStaffing\Proxies.aspx", 4)
-                        __o = If(hTabActive.Value = "Status", "active", "")%>">
+                    <div id="sw_Status" class="switch_tab_box <%=If(hTabActive.Value = "Status", "active", "")%>">
                         <div class="row tight scheduleBoxWrp">
                             <div class="col col-sm-4">
                                 <div class="form-group">
