@@ -1142,9 +1142,13 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .log_cmpt_comp { display: block; font-size: 12px; line-height: 12px; margin: 1px 0 3px; color: #8a97a5; text-align:center; }
 .log_cmpt_name { display: block; font-size: 15px; line-height: 16px; text-align:center;}
 a.log_cmpt_edit { display:block; position:absolute; top:5px; right:-2px; z-index:10; opacity:0; }
-a.log_cmpt_pin { display: block; position: absolute; top: 5px; left: -2px; z-index: 10; opacity: 0; }
+a.log_cmpt_pin { display: block; position: absolute; top: 5px; left: 0; z-index: 10; opacity: 0;}
+.loginCompanyListPinned a.log_cmpt_pin { opacity: 1; border:1px solid #bec3cc; border-radius:25px; width:22px; height:22px; text-align:center; padding:1px; position:absolute;}
+.loginCompanyListPinned a.log_cmpt_pin svg { width:16px; height:16px; top:-2px; position:relative;}
+.loginCompanyListPinned a.log_cmpt_pin:after { content: ""; display: block; width: 19px; height: 1px; background: #bbc8d6; position: absolute; top: 9px; left: 0; transform: rotate(45deg); }
 label:hover a.log_cmpt_edit, label:hover a.log_cmpt_pin { opacity: 1; }
 a.log_cmpt_edit svg, a.log_cmpt_pin svg { width: 20px; height: 20px; fill: #878f9e; }
+a.log_cmpt_pin svg { fill: #bec3cc; }
 a.log_cmpt_edit:hover svg { fill:black;}
 .log_cmpt_grp > div { width: 33%; }
 .loginCompanyList li label:hover, .loginCompanyListPinned li label:hover { border-color: #91b99a; }

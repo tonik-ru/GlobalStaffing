@@ -381,13 +381,13 @@ Public Class siteUsers
         If C.Tag <> "" Then
             text &= "<div class='log_cmpt_grp'>"
             If count > 10 Then
-                text &= "<a href='#' class='log_cmpt_pin' data-tooltip='Pin User' onclick='pinCustomer(" & C.ID & ", " & If(C.PreferedCustomer, "true", "false") & ", this);'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>"
+                text &= "<a href='#' class='log_cmpt_pin' data-tooltip='" & If(C.PreferedCustomer, "Unpin User", "Pin User") & "' onclick='pinCustomer(" & C.ID & ", " & If(C.PreferedCustomer, "false", "true") & ", this);'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>"
             End If
             text &= "<span class='log_cmpt_comp'>" & C.Tag & "</span><span class='log_cmpt_name'>" & C.Name & "</span>"
         Else
             text &= "<div class='log_cmpt_grp no_group'>"
             If count > 10 Then
-                text &= "<a href='#' class='log_cmpt_pin' data-tooltip='Pin User' onclick='pinCustomer(" & C.ID & ", " & If(C.PreferedCustomer, "true", "false") & ", this);'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>"
+                text &= "<a href='#' class='log_cmpt_pin' data-tooltip='" & If(C.PreferedCustomer, "Unpin User", "Pin User") & "' onclick='pinCustomer(" & C.ID & ", " & If(C.PreferedCustomer, "false", "true") & ", this);'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>"
             End If
             text &= "<span class='log_cmpt_name'>" & C.Name & "</span>"
         End If
