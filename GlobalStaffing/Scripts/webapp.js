@@ -485,7 +485,7 @@ function gridRowRemove(x, id, arg1, arg2, ttl) {
         title = ttl;
     }
 
-    var content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div> <div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to remove it?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridRowRemoveCall(\"" + id + "\", \"" + arg1 + "\", \"" + arg2 + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
+    var content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div> <div class='editModuleBody'><span class='h6 mt-3 db'>Are you sure you want to proceed?</span></div><div class='editModuleFooter'> <a href='javascript:void(0)' onclick='gridRowRemoveCall(\"" + id + "\", \"" + arg1 + "\", \"" + arg2 + "\")' class='btn btn-danger danger'>Remove</a> <a href='javascript:void(0)' onclick='overlayBoxClose()' class='btn btn-danger'>Cancel</a> </div>";
     overlayBox.setup({
         content: content,
         width: 500,
@@ -1476,6 +1476,22 @@ function gsContextMenu(element, event) {
         var isDropDown = false;
         var runUpdate = false;
         var isSearch = false;
+        let navigating = false;
+        let enter = false;
+
+        if (event != null && (event.code == "ArrowLeft" || event.code == "ArrowRight")) { return false; }
+        if (event != null && event.code == "Enter") {
+            enter = true;
+            let focusedItem = $(".gs_cm_item.focus");
+            if (focusedItem.length > 0) {
+                focusedItem.click();
+                return false;
+            }
+        }
+        if (event != null && (event.code == "ArrowDown" || event.code == "ArrowUp")) {
+            navigating = true;
+            var navDirection = event.code;
+        }
 
         if (t.hasClass("gs_cmw") || t.hasClass("gs_cm_ni") || t.closest(".gs_cm_ni").length > 0 || t.hasClass("gs_cm_title") || t.closest(".gs_cm_title").length > 0 || t.closest(".gs_cmw").length > 0) {
             return false;
@@ -1489,10 +1505,11 @@ function gsContextMenu(element, event) {
             runUpdate = true;
         }
 
+        
         if (typeof cb.attr("data-search") != "undefined") {
             isSearch = true;
             let cbwrp = cb.closest(".ac_wrap_tmp");
-            if (cbwrp.length <= 0 && cb.val() != "") {
+            if (cbwrp.length <= 0 && cb.val() != "" && !navigating) {
                 cb.wrap("<div class='ac_wrap_tmp'></div>");
                 cb.focus();
                 $(".ac_wrap_tmp").append("<div class='gs_cmw'><div id='ac_popBox' class='ac_popupInr'><div class='inlineLoader-small'></div></div></div>");
@@ -1501,10 +1518,10 @@ function gsContextMenu(element, event) {
                     var Scrollbar = window.Scrollbar;
                     if (context.length > 0) {
                         context.addClass("wScroll");
-                        Scrollbar.init(context[0]);
+                        contextScrollbar = Scrollbar.init(context[0]);
                     }
                 });
-            } else if (cbwrp.length > 0 && cbwrp.find(".inlineLoader-small").length <= 0) {
+            } else if (cbwrp.length > 0 && cbwrp.find(".inlineLoader-small").length <= 0 && !navigating) {
                 $(".ac_popupInr").html("<div class='inlineLoader-small'></div>");
             }
         }
@@ -1551,7 +1568,46 @@ function gsContextMenu(element, event) {
                     if (cb.val() == "") {
                         time = 50;
                     }
-                    if (url == "") { return false } else {
+                    if (url == "") {
+                        return false;
+                    } else if (navigating) {
+                        let dd = $(".gs_cmw:visible");
+                        let ddi = dd.find(".gs_cm_item");
+                        if (ddi.length > 0) {
+                            if (ddi.hasClass("focus")) {
+                                let curFoc = dd.find(".gs_cm_item.focus");
+                                if (navDirection == "ArrowDown") {
+                                    if (curFoc.is(":last-child")) {
+                                        return false;
+                                    }
+                                    ddi.removeClass("focus");
+                                    curFoc.next().addClass("focus");
+                                } else {
+                                    if (curFoc.is(":first-child")) {
+                                        return false;
+                                    }
+                                    ddi.removeClass("focus");
+                                    curFoc.prev().addClass("focus");
+                                }
+
+                                if (typeof contextScrollbar != "undefined") {
+                                    let d = $(contextScrollbar.containerEl);
+                                    let dt = d.offset().top;
+                                    let db = dt + d.outerHeight(true);
+
+                                    if (curFoc.offset().top - 50 < dt) {
+                                        contextScrollbar.setPosition(0, contextScrollbar.offset.y - curFoc.outerHeight(true) -50 );
+                                    } else if ((curFoc.offset().top + curFoc.outerHeight(true) + 50) > db) {
+                                        contextScrollbar.setPosition(0, contextScrollbar.offset.y + curFoc.outerHeight(true) + 50 );
+                                    }
+                                }
+
+                            } else {
+                                ddi.first().addClass("focus");
+                            }
+                        }
+                        return false;
+                    } else {
                         clearTimeout(acTmr);
                         acTmr = setTimeout(function () {
                             let val = cb.val();
@@ -1579,6 +1635,12 @@ function gsContextMenu(element, event) {
                                     success: function (data) {
                                         if (data != "") {
                                             $(".ac_popupInr").html(data);
+                                            /* focus on item if only one */
+                                            let dd = $(".gs_cmw:visible");
+                                            let ddi = dd.find(".gs_cm_item");
+                                            if (ddi.length == 1) {
+                                                ddi.addClass("focus");
+                                            }
                                         } else {
                                             $(".ac_wrap_tmp .gs_cmw ").remove();
                                             $(".ac_wrap_tmp").contents().unwrap();

@@ -40,17 +40,20 @@
             document.getElementById("<%=hAction.ClientID %>").value = "save";
             __doPostBack('<%= updUsers.ClientID  %>', id);
         }
-        function removeUser(element, id) {
+<%--        function removeUser(element, id) {
             if (confirm("Are you sure?")) {
                 document.getElementById("<%=hAction.ClientID %>").value = "remove";
                 __doPostBack('<%= updUsers.ClientID  %>', id);
             }
-        }
+        }--%>
 
         function changeMaster() {
-            if (confirm("Are you sure?")) {
-                gridEditSave(this, 0, document.forms[0].id, 'usersChangeMaster')
-            }
+            let cboMaster = document.getElementById("cboMaster");
+            if (cboMaster.selectedIndex <= 0) { return false; }
+            popIt('form', 'single', 450, 'Change Master User', {
+                text: "Master user privileges will be transferred to user <b>\"" + cboMaster.options[cboMaster.selectedIndex].text + "\"</b>. Please confirm the action by pressing on the Confirm button below.",
+                footlink: [{ name: "Confirm", onclick: "gridEditSave(this, 0, document.forms[0].id, \"usersChangeMaster\")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+            });
         }
 
         function inviteComplete() {

@@ -273,6 +273,11 @@ function searchUsers() {
         });
     }
 
+    function pinCustomer(id, pin, element) {
+        // pin true, unpin false
+        // bring back contents of loginCompanyList for both pinned and unpinned
+    }
+
     function markCompany(x) {
         let edtb = document.querySelector(".edcs_tmpc");
         edtb.closest("li").classList.add("cur_edt");

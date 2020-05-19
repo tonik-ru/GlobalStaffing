@@ -175,8 +175,8 @@ Public Class siteUsers
                                         <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, " & R("id") & ", 0)"">Edit</a>
                                         <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""editPassword(this, " & R("id") & ")"">Change Password</a>
                                         <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditSave(this, " & R("id") & ", document.forms[0].id, 'usersReset2fa')"">Reset 2FA</a>
-                                        <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",0)"">Remove From Here</a>
-                                        <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",1)"">Remove From All</a>
+                                        <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",0, '', 'User Removal')"">Remove From Here</a>
+                                        <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",1, '', 'User Removal')"">Remove From All</a>
                                     </div>
                                  </div>" &
             "                </td>", "<td></td>") &
@@ -328,18 +328,25 @@ Public Class siteUsers
         SessionBasket.Visitor = SessionBasket.Visitor
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(LoginCompanyItem(C, SessionBasket.CurrentVisitor.User.ID, False))
+        res.Content = New StringContent(LoginCompanyItem(C, SessionBasket.CurrentVisitor.User.ID, False, 1))
         Return res
     End Function
 
-    Public Shared Function LoginCompanyItem(C As Customer, UserID As Integer, IncludeLI As Boolean) As String
-        Dim text As String
+    Public Shared Function LoginCompanyItem(C As Customer, UserID As Integer, IncludeLI As Boolean, count As Integer) As String
+        Dim text As String = ""
+
         If C.Tag <> "" Then
-            text = "<div class='log_cmpt_grp'> 
-                <span class='log_cmpt_comp'>" & C.Tag & "</span><span class='log_cmpt_name'>" & C.Name & "</span>"
+            text &= "<div class='log_cmpt_grp'>"
+            If count > 10 Then
+                text &= "<a href='#' class='log_cmpt_pin' data-tooltip='Pin User' onclick='pinCustomer(" & C.ID & ", true, this);'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>"
+            End If
+            text &= "<span class='log_cmpt_comp'>" & C.Tag & "</span><span class='log_cmpt_name'>" & C.Name & "</span>"
         Else
-            text = "<div class='log_cmpt_grp no_group'>
-                <span class='log_cmpt_name'>" & C.Name & "</span>"
+            text &= "<div class='log_cmpt_grp no_group'>"
+            If count > 10 Then
+                text &= "<a href='#' class='log_cmpt_pin' data-tooltip='Pin User' onclick='pinCustomer(" & C.ID & ", true, this);'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>"
+            End If
+            text &= "<span class='log_cmpt_name'>" & C.Name & "</span>"
         End If
         If C.MasterUserID = UserID Then
             text &= "<a href='#' class='log_cmpt_edit' data-tooltip='Edit group name' onclick='editCustomer(" & C.ID & ",""" & C.Tag.Replace("""", "\""") & """, this);'><svg class='icon-pencil-square-o'><use xlink:href='/Content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>"

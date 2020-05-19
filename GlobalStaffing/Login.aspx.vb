@@ -308,15 +308,21 @@ Public Class Login
                         groupCount += 1
                     End If
 
-                    companyHTML.Append(siteUsers.LoginCompanyItem(C, V.User.ID, True))
+                    companyHTML.Append(siteUsers.LoginCompanyItem(C, V.User.ID, True, V.Customers.Count))
                 Next
+
+                divCompany.InnerHtml = ""
+
+                'RENDER PINNED USERS
+                divCompany.InnerHtml &= "<ol class='loginCompanyList pinned'>PINNED<br>.<br>.<br>.</ol>"
+
                 If groupCount = 0 Then
                     cboGroup.CssClass &= " d-none"
                     recSearchWrp.Attributes("class") = "recSearchWrp p0 small-text w100"
 
-                    divCompany.InnerHtml = "<ol class='loginCompanyList no_groups'>" & companyHTML.ToString & "</ol>"
+                    divCompany.InnerHtml &= "<ol class='loginCompanyList no_groups'>" & companyHTML.ToString & "</ol>"
                 Else
-                    divCompany.InnerHtml = "<ol class='loginCompanyList'>" & companyHTML.ToString & "</ol>"
+                    divCompany.InnerHtml &= "<ol class='loginCompanyList'>" & companyHTML.ToString & "</ol>"
                 End If
 
 

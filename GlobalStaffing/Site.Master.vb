@@ -135,7 +135,7 @@ Public Class SiteMaster
                     availText = "<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>"
                 End If
 
-                If SessionBasket.CurrentVisitor?.ActiveCustomer.Name <> "" Then
+                If SessionBasket.CurrentVisitor?.Customers.Count > 1 Then
                     isCompany = True
                 End If
                 Dim userPopup As String = If(IsSuperUser, "<div class='userSettingsPopup animated animated-fast fadeIn'>", "") & "" &

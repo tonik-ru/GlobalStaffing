@@ -409,7 +409,8 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 .gs_cm_item.active { font-weight: 600; }
 .gs_cm_item.disabled { opacity: 0.3; pointer-events: none; touch-action: none; }
 .gs_cm_item:hover { font-weight: 600; }
-.gs_cm_item > svg {width:17px; height:17px; position:relative; top:-1px;}
+.gs_cm_item.focus { outline: 2px solid #91b99a; outline-offset: -2px; background: #eff5ef; }
+.gs_cm_item > svg { width: 17px; height: 17px; position: relative; top: -1px; }
 .gs_cm_ni {display:block; width:100%; padding:8px 15px; font-size:14px; line-height:14px; cursor:default;}
 .gs_cm_title { display: block; width: 100%; padding: 15px 15px; margin-bottom: 10px; font-size: 14px; line-height: 14px; font-weight: 600; text-decoration: none !important; background: #e9eaec; border-top-left-radius: 5px; border-top-right-radius: 5px; cursor: text; }
 .gs_cm_title span.usrGCID {font-style:italic; float:right; color:#a9a9a9; white-space:nowrap;}
@@ -1133,7 +1134,8 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .loginCompanySelect { max-height: 45vh; overflow: auto; overflow-x: visible; }
 .loginCompanySelect > .d-flex { margin-top:15px;}
 .loginCompanyList { margin: 0; padding: 0; list-style: none; display: table; width: 100%; }
-.loginCompanyLst { overflow-y: auto; max-height: 400px;  display:block; width:100%;}
+.loginCompanyList.pinned { margin-bottom:20px;}
+.loginCompanyLst { overflow-y: auto; max-height: 400px; display: block; width: 100%; }
 .login_selcomp_hdr { box-shadow: 0 8px 12px -4px rgba(5, 21, 62, 0.07); border-bottom: 1px solid #d2d5d8; }
 .loginCompanyList li { margin: 0; padding: 0 0 5px 0; display:block; width: 100%; }
 .loginCompanyList li label { display: block; width:100%; text-align: center; padding: 6px 12px; background: white; border: 2px solid #eaeaea; border-radius: 5px; cursor: pointer; margin: 0; }
@@ -1142,8 +1144,9 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .log_cmpt_comp { display: block; font-size: 12px; line-height: 12px; margin: 1px 0 3px; color: #8a97a5; text-align:center; }
 .log_cmpt_name { display: block; font-size: 15px; line-height: 16px; text-align:center;}
 a.log_cmpt_edit { display:block; position:absolute; top:5px; right:-2px; z-index:10; opacity:0; }
-label:hover a.log_cmpt_edit { opacity:1;}
-a.log_cmpt_edit svg { width: 20px; height: 20px; fill: #878f9e; }
+a.log_cmpt_pin { display: block; position: absolute; top: 5px; left: -2px; z-index: 10; opacity: 0; }
+label:hover a.log_cmpt_edit, label:hover a.log_cmpt_pin { opacity: 1; }
+a.log_cmpt_edit svg, a.log_cmpt_pin svg { width: 20px; height: 20px; fill: #878f9e; }
 a.log_cmpt_edit:hover svg { fill:black;}
 .log_cmpt_grp > div { width: 33%; }
 .loginCompanyList li label:hover { border-color: #91b99a; }

@@ -31,7 +31,7 @@
                                 <table class="dt AlignCenter text-left">
                                     <tr>
                                         <td>Available:&nbsp;&nbsp;</td>
-                                        <td class="text-right"><b><asp:Label ID="lblAvailBalance" runat="server"></asp:Label></b><span class="dib ml-1" style="width:16px;">&nbsp;</span></td>
+                                        <td class="text-right"><b><asp:Label ID="lblAvailBalance" runat="server"></asp:Label></b></td>
                                     </tr>
                                     <tr>
                                         <td>Pending:&nbsp;&nbsp;</td>
