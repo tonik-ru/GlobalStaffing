@@ -1133,8 +1133,8 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 /* company select */
 .loginCompanySelect { max-height: 45vh; overflow: auto; overflow-x: visible; }
 .loginCompanySelect > .d-flex { margin-top:15px;}
-.loginCompanyList { margin: 0; padding: 0; list-style: none; display: table; width: 100%; }
-.loginCompanyList.pinned { margin-bottom:20px;}
+.loginCompanyList, .loginCompanyListPinned { margin: 0; padding: 0; list-style: none; display: table; width: 100%; }
+.loginCompanyListPinned { margin-bottom: 20px; }
 .loginCompanyLst { overflow-y: auto; max-height: 400px; display: block; width: 100%; }
 .login_selcomp_hdr { box-shadow: 0 8px 12px -4px rgba(5, 21, 62, 0.07); border-bottom: 1px solid #d2d5d8; }
 .loginCompanyList li { margin: 0; padding: 0 0 5px 0; display:block; width: 100%; }

@@ -314,7 +314,7 @@ Public Class Login
                 divCompany.InnerHtml = ""
 
                 'RENDER PINNED USERS
-                divCompany.InnerHtml &= "<ol class='loginCompanyList pinned'>PINNED<br>.<br>.<br>.</ol>"
+                divCompany.InnerHtml &= "<ol class='loginCompanyListPinned'>PINNED<br>.<br>.<br>.</ol>"
 
                 If groupCount = 0 Then
                     cboGroup.CssClass &= " d-none"
