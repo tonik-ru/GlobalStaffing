@@ -156,7 +156,7 @@ Public Class ReservePoolMgr
         Return output
     End Function
 
-    Private Shared Async Function CollectFunds(CoinCode As String, Amount As Decimal, LockAmount As Boolean, pool As ReservePool) As Threading.Tasks.Task(Of List(Of ReserveAmount))
+    Private Shared Async Function CollectFunds(CoinCode As String, Amount As Decimal, LockAmount As Boolean, pool As ReservePool, Optional StackLevel As Integer = 1) As Threading.Tasks.Task(Of List(Of ReserveAmount))
         Dim output As New List(Of ReserveAmount)
         Dim collectedAmount As Decimal = 0
         Dim retryPull As Boolean = False
@@ -223,8 +223,12 @@ Public Class ReservePoolMgr
         End Try
 
         If retryPull Then
+            If StackLevel > 80 Then
+                Throw New Exception("CollectFunds unsuccessful after 80 tries")
+            End If
+
             Await Threading.Tasks.Task.Delay(5000)
-            Return Await CollectFunds(CoinCode, Amount, LockAmount, pool).ConfigureAwait(False)
+            Return Await CollectFunds(CoinCode, Amount, LockAmount, pool, StackLevel + 1).ConfigureAwait(False)
         Else
             Return output
         End If

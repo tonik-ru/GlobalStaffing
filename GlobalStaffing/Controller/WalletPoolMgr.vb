@@ -22,7 +22,7 @@ Public Class WalletPoolMgr
         End Get
     End Property
 
-    Public Shared Async Function PrepareWalletsAsync(CoinCode As String) As Threading.Tasks.Task(Of Boolean)
+    Public Shared Async Function PrepareWalletsAsync(CoinCode As String, Optional StackLevel As Integer = 1) As Threading.Tasks.Task(Of Boolean)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         Dim retryPull As Boolean = False
 
@@ -113,14 +113,18 @@ Public Class WalletPoolMgr
         End Try
 
         If retryPull Then
+            If StackLevel > 80 Then
+                Throw New Exception("PrepareWalletsAsync unsuccessful after 80 tries")
+            End If
+
             Await Threading.Tasks.Task.Delay(15000).ConfigureAwait(False)
-            Return Await PrepareWalletsAsync(CoinCode).ConfigureAwait(False)
+            Return Await PrepareWalletsAsync(CoinCode, StackLevel + 1).ConfigureAwait(False)
         Else
             Return True
         End If
     End Function
 
-    Public Shared Async Function GetWalletsAsync(CoinCode As String) As Threading.Tasks.Task(Of WalletBasket)
+    Public Shared Async Function GetWalletsAsync(CoinCode As String, Optional StackLevel As Integer = 1) As Threading.Tasks.Task(Of WalletBasket)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         Dim retryPull As Boolean
         Dim retryPulldelay As Integer = 0
@@ -169,7 +173,6 @@ Public Class WalletPoolMgr
                     retryPulldelay = 10
                 End If
             End If
-
         Catch ex As Soss.Client.ObjectExistsException
             retryPull = True
             retryPulldelay = 15
@@ -182,8 +185,12 @@ Public Class WalletPoolMgr
         End Try
 
         If retryPull Then
+            If StackLevel > 80 Then
+                Throw New Exception("GetWalletsAsync unsuccessful after 80 tries")
+            End If
+
             Await Threading.Tasks.Task.Delay(retryPulldelay * 1000).ConfigureAwait(False)
-            Return Await GetWalletsAsync(CoinCode).ConfigureAwait(False)
+            Return Await GetWalletsAsync(CoinCode, StackLevel + 1).ConfigureAwait(False)
         Else
             Dim T As Threading.Tasks.Task = Threading.Tasks.Task.Run(Function() PrepareWalletsAsync(CoinCode))
             Return output
