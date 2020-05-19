@@ -274,8 +274,14 @@ function searchUsers() {
     }
 
     function pinCustomer(id, pin, element) {
-        // pin true, unpin false
-        // bring back contents of loginCompanyList for both pinned and unpinned
+        loading ? loading.classList.add("visible") : void 0;
+
+        postAjax('/api/Site/usersPinCustomer', { id: id, pin: pin}, function (data) {
+            alert(data)
+        }, function (data) {
+            loading ? loading.classList.remove("visible") : void 0;
+            ajaxErrorMulti(data, true);
+        });
     }
 
     function markCompany(x) {

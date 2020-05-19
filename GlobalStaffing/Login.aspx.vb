@@ -302,27 +302,33 @@ Public Class Login
                 End If
             Else
                 Dim groupCount As Integer = 0
-                Dim companyHTML As New StringBuilder
+                Dim companyHTMLPinned As New StringBuilder
+                Dim companyHTMLNotPinned As New StringBuilder
                 For Each C As Customer In V.Customers
                     If C.Tag <> "" Then
                         groupCount += 1
                     End If
 
-                    companyHTML.Append(siteUsers.LoginCompanyItem(C, V.User.ID, True, V.Customers.Count))
+                    If C.PreferedCustomer Then
+                        companyHTMLPinned.Append(siteUsers.LoginCompanyItem(C, V.User.ID, True, V.Customers.Count))
+                    Else
+                        companyHTMLNotPinned.Append(siteUsers.LoginCompanyItem(C, V.User.ID, True, V.Customers.Count))
+                    End If
                 Next
 
                 divCompany.InnerHtml = ""
 
-                'RENDER PINNED USERS
-                divCompany.InnerHtml &= "<ol class='loginCompanyListPinned'>PINNED<br>.<br>.<br>.</ol>"
+                If companyHTMLPinned.Length > 0 Then
+                    divCompany.InnerHtml &= "<ol class='loginCompanyListPinned'>" & companyHTMLPinned.ToString & "</ol>"
+                End If
 
                 If groupCount = 0 Then
                     cboGroup.CssClass &= " d-none"
                     recSearchWrp.Attributes("class") = "recSearchWrp p0 small-text w100"
 
-                    divCompany.InnerHtml &= "<ol class='loginCompanyList no_groups'>" & companyHTML.ToString & "</ol>"
+                    divCompany.InnerHtml &= "<ol class='loginCompanyList no_groups'>" & companyHTMLNotPinned.ToString & "</ol>"
                 Else
-                    divCompany.InnerHtml &= "<ol class='loginCompanyList'>" & companyHTML.ToString & "</ol>"
+                    divCompany.InnerHtml &= "<ol class='loginCompanyList'>" & companyHTMLNotPinned.ToString & "</ol>"
                 End If
 
 

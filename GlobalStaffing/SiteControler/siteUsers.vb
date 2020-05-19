@@ -332,6 +332,49 @@ Public Class siteUsers
         Return res
     End Function
 
+    Public Shared Function PinCustomer(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim ID As Integer = Val(ReqParams("id")),
+            Pin As Boolean = Common.ConvertBoolean(ReqParams("pin"))
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim C As Customer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = ID)
+        Dim U As User = SessionBasket.CurrentVisitor.User
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@userID", U.ID))
+        params.Add(New SqlParameter("@customerID", C.ID))
+        params.Add(New SqlParameter("@pin", Pin))
+
+        Dim dt As DataTable = DB.ExecuteDT(CN, "spSavePreferedCustomer", params.ToArray)
+
+        C.PreferedCustomer = Pin
+
+        SessionBasket.Visitor.IsDirty = True
+        SessionBasket.Visitor = SessionBasket.Visitor
+
+        Dim companyHTMLPinned As New StringBuilder
+        Dim companyHTMLNotPinned As New StringBuilder
+        Dim customerCount As Integer = SessionBasket.CurrentVisitor.Customers.Count
+        For Each C In SessionBasket.CurrentVisitor.Customers
+            If C.PreferedCustomer Then
+                companyHTMLPinned.Append(siteUsers.LoginCompanyItem(C, U.ID, True, customerCount))
+            Else
+                companyHTMLNotPinned.Append(siteUsers.LoginCompanyItem(C, U.ID, True, customerCount))
+            End If
+        Next
+
+        Dim output As New Dictionary(Of String, String)
+        output.Add("pinned", companyHTMLPinned.ToString)
+        output.Add("unpinned", companyHTMLNotPinned.ToString)
+
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        js.RecursionLimit = 500
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
     Public Shared Function LoginCompanyItem(C As Customer, UserID As Integer, IncludeLI As Boolean, count As Integer) As String
         Dim text As String = ""
 

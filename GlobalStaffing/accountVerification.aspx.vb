@@ -299,11 +299,10 @@ Public Class accountVerification
             End If
             SessionBasket.KYC(kyc.ID) = kyc
 
-
-            kyc_form.Visible = False
-            kyc_form_success.Visible = True
-
-
+            If hVerify.Value = "" Then
+                kyc_form.Visible = False
+                kyc_form_success.Visible = True
+            End If
         Catch ex As Exception
             Master.PopError(False, "Error", ex.ToString)
         End Try

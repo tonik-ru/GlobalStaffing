@@ -454,6 +454,13 @@ Public Class SiteController
     Public Function usersChangeGroup() As HttpResponseMessage
         Return SafeFunction(Function() siteUsers.ChangeGroup(Request))
     End Function
+
+    <HttpPost> <ActionName("usersPinCustomer")>
+    Public Function usersPinCustomer() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.PinCustomer(Request))
+    End Function
+
+
 #End Region
 
 
