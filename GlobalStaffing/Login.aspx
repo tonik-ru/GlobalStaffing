@@ -274,10 +274,16 @@ function searchUsers() {
     }
 
     function pinCustomer(id, pin, element) {
+        event.stopPropagation();
         loading ? loading.classList.add("visible") : void 0;
-
-        postAjax('/api/Site/usersPinCustomer', { id: id, pin: pin}, function (data) {
-            alert(data)
+        postAjax('/api/Site/usersPinCustomer', { id: id, pin: pin }, function (data) {
+            loading ? loading.classList.remove("visible") : void 0;
+            let d = JSON.parse(data);
+            if (typeof d.pinned != "undefined") {
+                x0(".loginCompanyListPinned").innerHTML = d.pinned;
+            } else if (typeof d.unpinned != "undefined") {
+                 x0(".loginCompanyList").innerHTML = d.unpinned;
+            }
         }, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
             ajaxErrorMulti(data, true);

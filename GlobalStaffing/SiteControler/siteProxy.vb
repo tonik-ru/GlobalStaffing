@@ -39,13 +39,13 @@ Public Class siteProxy
                                 </tbody>
                             </table>")
                 Else
-                    html.Append("<Table id='cashflowEarnings' Class=""cell-valignMiddle tlf modv2 noAction collapsible"">
+                    html.Append("<Table id='cashflowEarnings' Class=""cell-valignMiddle tlf modv2 noAction"">
                                 <thead>
                                     <th Class=""d-none d-sm-table-cell"">Zone</th>
                                     <th Class=""d-none d-lg-table-cell"">Customers</th>
                                     <th Class=""d-none d-lg-table-cell"">Status</th>
                                     <th Class=""d-none d-lg-table-cell"">Checked</th>
-                                    <th Class=""d-none d-lg-table-cell"">Proxy</th>
+                                    <th Class=""d-none d-lg-table-cell w40"">Proxy</th>
                                 </thead>
                                 <tbody>")
 
