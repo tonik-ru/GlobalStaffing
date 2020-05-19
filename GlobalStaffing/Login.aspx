@@ -229,7 +229,8 @@ function searchUsers() {
         }
     }
 
-    var companySelect = document.querySelector(".loginCompanyList");
+    var companySelect = x0(".loginCompanyList");
+    var companySelectPinned = x0(".loginCompanyListPinned")
     if (companySelect) {
         companySelect.addEventListener("click", function (e) {
             if (e.target && e.target.matches("label") || (e.target && e.target.closest("label"))) {
@@ -239,9 +240,22 @@ function searchUsers() {
                     let id = e.target.closest("li").querySelector("input").value;
                     document.getElementById("<%=hCompany.ClientID %>").value = id
                     clickButton.click();
-			}, 250);
-        }
-    });
+			    }, 250);
+            }
+        });
+    }
+    if (companySelectPinned) {
+        companySelectPinned.addEventListener("click", function (e) {
+            if (e.target && e.target.matches("label") || (e.target && e.target.closest("label"))) {
+                if (e.target.classList.contains("log_cmpt_edit") || e.target.closest(".log_cmpt_edit")) { return false;}
+                setTimeout(function () {
+                    var clickButton = document.getElementById("<%= lnkCompany.ClientID %>");
+                    let id = e.target.closest("li").querySelector("input").value;
+                    document.getElementById("<%=hCompany.ClientID %>").value = id
+                    clickButton.click();
+			    }, 250);
+            }
+        });
     }
 
     function twofaManualSet(f) {
