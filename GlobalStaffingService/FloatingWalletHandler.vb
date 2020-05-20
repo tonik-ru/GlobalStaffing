@@ -9,8 +9,6 @@ Public Class FloatingWalletHandler
 
     Public Shared Async Function RunAsync() As Task
         Try
-            Return
-
             If (Now - LastRun).TotalHours >= 1 Then
                 LastRun = Now
                 Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)

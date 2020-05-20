@@ -4,7 +4,7 @@ Imports GlobalStaffing
 Imports GlobalStaffingCrypto
 Imports GlobalStaffingService
 
-<WorkingPeriod(60)>
+<WorkingPeriod(600)>
 Public Class ScheduleHandler
     Inherits HandlerBase
 

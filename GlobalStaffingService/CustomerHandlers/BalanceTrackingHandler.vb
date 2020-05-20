@@ -16,7 +16,7 @@ Public Class BalanceTrackingHandler
             For Each W In Wallets
                 If Service1.isPaused(CustomerID) Then Return
                 Select Case W.typeID
-                    Case GlobalStaffing.eAccountType.StorageWallet, GlobalStaffing.eAccountType.InterestWalet
+                    Case GlobalStaffing.eAccountType.StorageWallet ', GlobalStaffing.eAccountType.InterestWalet
                         Await ProcessWallet(CustomerID, W, Coins.FirstOrDefault(Function(x) x.CoinCode = W.CoinCode), CN).ConfigureAwait(False)
                     Case GlobalStaffing.eAccountType.Bank
                         If W.balanceLastCheckDt.AddDays(1) < Now Then

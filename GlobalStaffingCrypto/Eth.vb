@@ -76,6 +76,9 @@ Public Class Eth
         If coin.CoinCode.ToLower = "btc" Then Return 0
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         Dim result As BigInteger
+
+        Await Log("GetBalanceAsync" & vbTab & System.Environment.StackTrace.Replace(vbCr, " ").Replace(vbLf, " ")).ConfigureAwait(False)
+
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             If coin.CoinCode.ToLower = "eth" Then
@@ -95,6 +98,9 @@ Public Class Eth
         If String.IsNullOrEmpty(txID) Then Return 0
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         Dim T As TransactionReceipt
+
+        Await Log("GetTransactionStatusAsync").ConfigureAwait(False)
+
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             T = Await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txID).ConfigureAwait(False)
@@ -122,6 +128,9 @@ Public Class Eth
         If coin.CoinCode.ToLower = "btc" Then Return 0
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         Dim gasPrice As BigInteger
+
+        Await Log("GetEstimateTransactionFeeAsync").ConfigureAwait(False)
+
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             gasPrice = (Await web3.Eth.GasPrice.SendRequestAsync().ConfigureAwait(False)).Value
@@ -145,6 +154,9 @@ Public Class Eth
     Public Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String, Optional tryCount As Integer = 3, Optional Nonce As BigInteger = Nothing) As Task(Of String)
         Dim needRestart = False
         Dim throwEx As Exception = Nothing
+
+        Await Log("SendAsync").ConfigureAwait(False)
+
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             If coin.CoinCode.ToLower = "btc" Then Return Nothing
@@ -213,6 +225,8 @@ Public Class Eth
     Private Shared Async Function FindStartBlock(startDate As Date, StartBlock As BigInteger) As Task(Of BigInteger)
         Dim latest As HexBigInteger
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
+        Await Log("FindStartBlock").ConfigureAwait(False)
+
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
 
@@ -297,6 +311,8 @@ Public Class Eth
     End Function
 
     Friend Shared Async Function GetTransactionReceiptAsync(coin As CryptoCoin, txID As String) As Task(Of TransactionReceipt)
+        Await Log("GetTransactionReceiptAsync").ConfigureAwait(False)
+
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
@@ -335,6 +351,8 @@ Public Class Eth
     Private Shared blockDatesLock As New SemaphoreSlim(1, 1)
 
     Private Shared Async Function GetBlockDateAsync(web3 As Web3, blockNumber As BigInteger) As Task(Of Date)
+        Await Log("GetBlockDateAsync").ConfigureAwait(False)
+
         Dim dt As Date
         Await blockDatesLock.WaitAsync().ConfigureAwait(False)
         Try
@@ -354,6 +372,8 @@ Public Class Eth
     End Function
 
     Friend Shared Async Function GetLastBlockAsync() As Task(Of ULong)
+        Await Log("GetLastBlockAsync").ConfigureAwait(False)
+
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
@@ -386,6 +406,8 @@ Public Class Eth
 
     Private Shared Async Function GetIncomingTransactionsEthAsync(incomingAddress As String, startblock As BigInteger, web3 As Web3, blockCount As BigInteger) As Task(Of List(Of Nethereum.Contracts.EventLog(Of EventDTO)))
         Dim events As [Event](Of EventDTO)
+
+        Await Log("GetIncomingTransactionsEthAsync").ConfigureAwait(False)
 
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
@@ -491,6 +513,8 @@ Public Class Eth
                 Continue For
             End If
 
+            Await Eth.Log("GetIncomingTransactionsAsync").ConfigureAwait(False)
+
             Dim rec = Await web3.Eth.Transactions.GetTransactionReceipt().SendRequestAsync(T.TxID).ConfigureAwait(False)
             If rec.Status.Value.IsZero Then
                 Continue For
@@ -546,6 +570,8 @@ Public Class Eth
 
         Dim events As [Event](Of TransferEventDTO)
 
+        Await Eth.Log("GetIncomingTransactionsAsync").ConfigureAwait(False)
+
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             events = web3.Eth.GetEvent(Of TransferEventDTO)(coin.ContractAddress)
@@ -596,6 +622,8 @@ Public Class Eth
             Dim latestBlock = toBlock?.BlockNumber.Value ' be Nothing only if blockCount=0 
 
             If blockCount = 0 Then
+                Await Eth.Log("GetIncomingTransactionsAsync").ConfigureAwait(False)
+
                 Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
                 Try
                     latestBlock = (Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)).Value
@@ -690,6 +718,8 @@ Public Class Eth
         If coin.CoinCode.ToLower = "btc" Then Return New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
         Dim restart = False
         Dim events As [Event](Of TransferEventDTO)
+        Await Eth.Log("GetTransactionsAsync").ConfigureAwait(False)
+
         Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             events = web3.Eth.GetEvent(Of TransferEventDTO)(coin.ContractAddress)
@@ -736,6 +766,8 @@ Public Class Eth
             Dim latestBlock = toBlock?.BlockNumber.Value ' be Nothing only if blockCount=0 
 
             If blockCount = 0 Then
+                Await Eth.Log("GetTransactionsAsync").ConfigureAwait(False)
+
                 Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
                 Try
                     latestBlock = (Await web3.Eth.Blocks.GetBlockNumber.SendRequestAsync().ConfigureAwait(False)).Value
@@ -774,6 +806,8 @@ Public Class Eth
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         'Dim T = Await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txID).ConfigureAwait(False)
         Dim T As Transaction
+        Await Eth.Log("GetTransactionDetailsAsync").ConfigureAwait(False)
+
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
             T = Await web3.Eth.Transactions.GetTransactionByHash().SendRequestAsync(txID).ConfigureAwait(False)
@@ -784,6 +818,9 @@ Public Class Eth
         If T IsNot Nothing Then
             Dim ret As New TransactionDetails
             Dim tr As TransactionReceipt
+
+            Await Eth.Log("GetTransactionDetailsAsync").ConfigureAwait(False)
+
             Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
             Try
                 tr = Await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txID).ConfigureAwait(False)
@@ -807,6 +844,8 @@ Public Class Eth
             ret.From = T.From
             If ret.blockNum > 0 Then
                 Dim blocks As HexBigInteger
+                Await Eth.Log("GetTransactionDetailsAsync").ConfigureAwait(False)
+
 
                 Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
                 Try
@@ -856,14 +895,18 @@ Public Class Eth
     End Function
 
     Public Shared Async Function LoadBlock(number As BigInteger) As Task(Of BlockWithTransactions)
+        Await Eth.Log("LoadBlock").ConfigureAwait(False)
+
         Dim web3 As New Web3(Url, Nothing, AuthenticationHeader)
         Return Await web3.Eth.Blocks.GetBlockWithTransactionsByNumber().SendRequestAsync(New BlockParameter(number)).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function Log(text As String) As Task
+        Return
+
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try
-            IO.File.AppendAllText("c:\log\ETHrequest.txt", Now & " - " & text & vbCrLf)
+            IO.File.AppendAllText("c:\log\ETHrequest.txt", Now & vbTab & text & vbCrLf)
         Finally
             NodeAccessLimit.Release(1)
         End Try

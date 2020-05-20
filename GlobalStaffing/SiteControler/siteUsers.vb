@@ -167,7 +167,6 @@ Public Class siteUsers
             "                <td Class=""text-center d-none d-lg-table-cell"">" & If(Common.ConvertBoolean(R("allowUsers")), check, "") & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & If(Common.ConvertBoolean(R("allowDepositSchedule")), check, "") & "</td>" &
             "                <td Class=""text-center d-none d-lg-table-cell"">" & If(Common.ConvertBoolean(R("allowInternalInvoices")), check, "") & "</td>" &
-            If(Not (Common.ConvertBoolean(R("superUser")) AndAlso SessionBasket.CurrentVisitor.User.SuperUser = False),
             "                <td Class=""action"">" &
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
                                     <div class='gs_cmw animated fadeIn animated-fast'>
@@ -179,7 +178,7 @@ Public Class siteUsers
                                         <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",1, '', 'User Removal')"">Remove From All</a>
                                     </div>
                                  </div>" &
-            "                </td>", "<td></td>") &
+            "                </td>" &
             If(IncludeRow, "</tr>", "")
 
     End Function
