@@ -868,7 +868,7 @@ Public Class Eth
             Else
                 ret.ConfirmStatus = 2
             End If
-            If tr.Status.Value = 0 Then
+            If tr?.Status.Value = 0 Then
                 ret.ConfirmStatus = 3
             End If
 
