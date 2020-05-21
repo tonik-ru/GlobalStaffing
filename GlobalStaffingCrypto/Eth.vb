@@ -836,7 +836,11 @@ Public Class Eth
             ret.coinCode = coin.CoinCode
             ret.txID = T.TransactionHash
             ret.gasLimit = T.Gas.Value
-            ret.gasUsed = tr.GasUsed.Value
+            If tr IsNot Nothing AndAlso tr.GasUsed IsNot Nothing Then
+                ret.gasUsed = tr.GasUsed.Value
+            Else
+                ret.gasUsed = 0
+            End If
             ret.gasPrice = T.GasPrice.Value
             ret.blockNum = T.BlockNumber.Value
             ret.Nonce = T.Nonce.Value
