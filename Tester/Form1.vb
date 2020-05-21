@@ -109,11 +109,12 @@ Public Class Form1
 
 
         '**** replace transaction
-        'Dim amount As Decimal = 2
-        'Dim nonce As Numerics.BigInteger = 160
-        'Dim pK = GlobalStaffingService.Service1.GetVaultString("IW40EajDh/Uf03LGpvNVBNAPp+jTvUNGE+36wUqHsT9hHnt4ncobUMjX6AWdPjQPe60ovGQt4izpc+N6HDv2Yd4ewgGBA9LHA2CIxOPKedghaoyITUC+euayTZdQLb57PcC0aCESkasckBLbCdRuwhMC/EqDbk/YE1K3kQVyki6ZxeJDjrdbz04sSsWcjD27")
+        'Dim amount As Decimal = 0
+        'Dim nonce As Numerics.BigInteger = 46
+        'Dim pK As String = GlobalStaffing.Common.GetVaultStringAsync("e6BxmNq68YQqH2IPM78a5WrkUSuF7ZMi6i83AZFm/AE58mVzxDgecULTEbqQdpuf04aK0806C5OVKpReA1HOke1abPRPMy6iGaGTeA66G/0ZF+uKFMON/Ldtm8RM9X5V/IvQ9JT2VNgN2Q3OEyvAu/dqNBVUz3V1VycSt2I1esE=").GetAwaiter().GetResult()
         'Dim from = Eth.GetWalletAddress(pK)
-        'Dim result = Await GlobalStaffingCrypto.Eth.SendAsync(from, pK, "0xDdE504d0d6111c445199aA25e044691cfB6a720e",
+        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
+        'Dim result = Await GlobalStaffingCrypto.Eth.SendAsync(from, pK, "0x3FA2adC7f351F61df6e67896A3516e90b6F555Cb",
         '                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},
         '                                      amount * Math.Pow(10, 6), Nothing, 3, nonce).ConfigureAwait(False)
         'result.ToString()
@@ -145,10 +146,10 @@ Public Class Form1
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 1)
         'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.DailyProxyHandler))
 
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
         GlobalStaffing.WalletPoolMgr.Load()
         Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.ReserveHandler))
-        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 54)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 55)
 
         Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
         Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.ReplenishmentHandler), 33)

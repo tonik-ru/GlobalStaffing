@@ -68,11 +68,7 @@ Public Class SiteMaster
                     End If
 
                     If Request.Params("type") = "2fa" OrElse Request.Params("type") = "2fa-pin" Then
-                        Dim authenticator As New Google.Authenticator.TwoFactorAuthenticator
-                        Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.User.TwoFactorKey, Request.Params("txtCode"), New TimeSpan(0, 0, 60))
-                        If Not IsValid Then
-                            errors.Add(New DataItem With {.ID = "critical", .Value = "Token Validation failed"})
-                        End If
+                        errors.AddRange(SessionBasket.TwoFA(SessionBasket.CurrentVisitor.User, Request.Params("txtCode")))
                     End If
 
                     If errors.Count > 0 AndAlso Request.Params("type") <> "none" Then

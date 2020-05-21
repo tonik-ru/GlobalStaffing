@@ -204,15 +204,17 @@ Public Class PendingTransactionHandler
             If amount <= 0 Then Return
             Dim amountFiat As Decimal = 0 '  amount is already part of waitingTransactions sum '' If(T.fromAddress = IncomingAddress, T.fromAmountFiat, 0)
             Dim cf = SessionBasket.CheckFeeFunds(Customer, T.estimateFee, amountFiat)
+            Dim feeFailed As Boolean = False
             Select Case cf("result")
                 Case "fail"
-                    newConfirmStatus = eTransactionStatus.Cancelled
+                    pList.Add(New SqlParameter("@lastError", "Transfer Destination must be Checking or Saving Wallet."))
+                    feeFAiled = True
                 Case "confirm", "success"
                     If CDec(cf("needed")) > 0 Then
                         Await SendFee(T, CDec(cf("needed"))).ConfigureAwait(False)
                     End If
             End Select
-            If newConfirmStatus <> eTransactionStatus.Cancelled Then
+            If Not feeFailed Then
 
                 'Replenish source wallet with eth for gas if needed before sending coins
                 If fromCoin.isEthBlockchain AndAlso isEthReplenishmentAvailable Then
@@ -240,12 +242,10 @@ Public Class PendingTransactionHandler
                         Dim forceTransfer = False
                         If Wto.typeID <> GlobalStaffing.eAccountType.IncomeWallet AndAlso Wto.typeID <> GlobalStaffing.eAccountType.StorageWallet Then
                             pList.Add(New SqlParameter("@lastError", "Transfer Destination must be Checking or Saving Wallet."))
-                            pList.Add(New SqlParameter("@confirmDate", Now))
                             newConfirmStatus = eTransactionStatus.Cancelled
                         Else
                             If Wfrom.App.InvestTypeID = eInvestAccountType.Unknown Then
                                 pList.Add(New SqlParameter("@lastError", "Interest account not found."))
-                                pList.Add(New SqlParameter("@confirmDate", Now))
                                 newConfirmStatus = eTransactionStatus.Cancelled
                             Else
                                 Dim pl As New List(Of SqlParameter)
@@ -258,7 +258,6 @@ Public Class PendingTransactionHandler
                                         forceTransfer = True ' coins now got from interest market into our interest account and ready to transfer. continue with transfer
                                     ElseIf iaDT.Rows(0)("confirmStatus") = eTransactionStatus.Cancelled Then
                                         pList.Add(New SqlParameter("@lastError", "Interest transaction cancelled."))
-                                        pList.Add(New SqlParameter("@confirmDate", Now))
                                         newConfirmStatus = eTransactionStatus.Cancelled
                                     End If
                                 Else

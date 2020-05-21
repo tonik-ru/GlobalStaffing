@@ -241,7 +241,9 @@ Public Class Login
     Private Sub butAuthenticate_Click(sender As Object, e As EventArgs) Handles butauthenticate.Click
         Try
             Dim authenticator As New TwoFactorAuthenticator
-            Dim IsValid As Boolean = authenticator.ValidateTwoFactorPIN(SessionBasket.CurrentVisitor.User.TwoFactorKey, txtToken.Text, New TimeSpan(0, 0, 60))
+
+
+            Dim IsValid As Boolean = SessionBasket.TwoFA(SessionBasket.CurrentVisitor.User, txtToken.Text).Count = 0
             If IsValid = False Then
                 LoginShowError("Invalid Code")
             Else

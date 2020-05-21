@@ -71,7 +71,6 @@ Public Class Global_asax
                 End If
 
 
-
                 Select Case Request.Url.AbsolutePath.ToLower
                     Case "/transfer", "/pay/bill", "/pay/withdraw", "/pay/wire", "/profiles", "/profile/vendor", "/profile/income", "/profile/bank", "/profile/wire", "/recipient", "/schedule", "/transactions", "/users", "/deposits", "/settings", "/exchanges", "/reserves", "/proxies", "/depositschedule", "/giftcards", "/wallets", "/accounts", "/billing", "/accountverification", "/verify/personal", "/verify/business", "/kyc"
 
@@ -107,6 +106,22 @@ Public Class Global_asax
                         End If
 
                         Dim U As User = SessionBasket.CurrentVisitor.User
+                        If Request.QueryString("switchC") <> "" Then
+                            Dim switchData = Split(Common.Decrypt(Request.QueryString("switchC")), ",")
+                            Dim c As Integer = switchData(0),
+                                d As DateTime = switchData(1)
+                            If SessionBasket.CurrentVisitor.ActiveCustomer.ID <> c Then
+                                Dim Cust As Customer = SessionBasket.CurrentVisitor.Customers.FirstOrDefault(Function(x) x.ID = c)
+                                If Cust IsNot Nothing Then
+                                    V.ActiveCustomer = Cust
+                                    V.IsDirty = True
+                                    SessionBasket.Visitor = V
+                                    Response.Redirect("~/wallets", True)
+                                    Exit Select
+                                End If
+                            End If
+                        End If
+
                         Dim UP As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
 
                         If U.SuperUser = False AndAlso UP.AllowProfiles = False Then

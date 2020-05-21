@@ -327,7 +327,7 @@ Public Class siteUsers
         SessionBasket.Visitor = SessionBasket.Visitor
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(LoginCompanyItem(C, SessionBasket.CurrentVisitor.User.ID, False, 1))
+        res.Content = New StringContent(LoginCompanyItem(C, SessionBasket.CurrentVisitor.User.ID, False, 1, False))
         Return res
     End Function
 
@@ -352,45 +352,42 @@ Public Class siteUsers
         SessionBasket.Visitor.IsDirty = True
         SessionBasket.Visitor = SessionBasket.Visitor
 
-        Dim companyHTMLPinned As New StringBuilder
-        Dim companyHTMLNotPinned As New StringBuilder
-        Dim customerCount As Integer = SessionBasket.CurrentVisitor.Customers.Count
-        For Each C In SessionBasket.CurrentVisitor.Customers
-            If C.PreferedCustomer Then
-                companyHTMLPinned.Append(siteUsers.LoginCompanyItem(C, U.ID, True, customerCount))
-            Else
-                companyHTMLNotPinned.Append(siteUsers.LoginCompanyItem(C, U.ID, True, customerCount))
-            End If
-        Next
-
-        Dim output As New Dictionary(Of String, String)
-        output.Add("pinned", companyHTMLPinned.ToString)
-        output.Add("unpinned", companyHTMLNotPinned.ToString)
-
-        Dim js As New Script.Serialization.JavaScriptSerializer()
-        js.RecursionLimit = 500
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(js.Serialize(output), Encoding.UTF8, "application/json")
+        res.Content = New StringContent(CompanyList(U, False), Encoding.UTF8, "application/json")
         Return res
     End Function
 
-    Public Shared Function LoginCompanyItem(C As Customer, UserID As Integer, IncludeLI As Boolean, count As Integer) As String
+    Public Shared Function AvailableCompanies(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(CompanyList(SessionBasket.CurrentVisitor.User, True), Encoding.UTF8, "application/json")
+        Return res
+    End Function
+
+    Public Shared Function LoginCompanyItem(C As Customer, UserID As Integer, IncludeLI As Boolean, count As Integer, PopupView As Boolean) As String
         Dim text As String = ""
+
+        Dim name As String
+        If PopupView Then
+            Dim link As String = "/wallets?switchC=" & HttpUtility.UrlEncode(Common.Encrypt(C.ID & "," & Now))
+            name = "<a href='" & link & "'>" & C.Name & "</a>"
+        Else
+            name = C.Name
+        End If
 
         If C.Tag <> "" Then
             text &= "<div class='log_cmpt_grp'>"
             If count > 10 Then
                 text &= "<a href='#' class='log_cmpt_pin' data-tooltip='" & If(C.PreferedCustomer, "Unpin User", "Pin User") & "' onclick='pinCustomer(" & C.ID & ", " & If(C.PreferedCustomer, "false", "true") & ", this);'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>"
             End If
-            text &= "<span class='log_cmpt_comp'>" & C.Tag & "</span><span class='log_cmpt_name'>" & C.Name & "</span>"
+            text &= "<span class='log_cmpt_comp'>" & C.Tag & "</span><span class='log_cmpt_name'>" & name & "</span>"
         Else
             text &= "<div class='log_cmpt_grp no_group'>"
             If count > 10 Then
                 text &= "<a href='#' class='log_cmpt_pin' data-tooltip='" & If(C.PreferedCustomer, "Unpin User", "Pin User") & "' onclick='pinCustomer(" & C.ID & ", " & If(C.PreferedCustomer, "false", "true") & ", this);'><svg class='icon-pin'><use xlink:href='/Content/icons/icons.svg#icon-pin'></use></svg></a>"
             End If
-            text &= "<span class='log_cmpt_name'>" & C.Name & "</span>"
+            text &= "<span class='log_cmpt_name'>" & name & "</span>"
         End If
-        If C.MasterUserID = UserID Then
+        If PopupView = False AndAlso C.MasterUserID = UserID Then
             text &= "<a href='#' class='log_cmpt_edit' data-tooltip='Edit group name' onclick='editCustomer(" & C.ID & ",""" & C.Tag.Replace("""", "\""") & """, this);'><svg class='icon-pencil-square-o'><use xlink:href='/Content/icons/icons.svg#icon-pencil-square-o'></use></svg></a>"
         End If
         text &= "</div>" 'end log_cmpt_grp
@@ -401,5 +398,26 @@ Public Class siteUsers
                 " & text & "
                 </label>
                 " & If(IncludeLI, "</li>", "")
+    End Function
+
+    Public Shared Function CompanyList(U As User, PopupView As Boolean) As String
+        Dim companyHTMLPinned As New StringBuilder
+        Dim companyHTMLNotPinned As New StringBuilder
+        Dim customerCount As Integer = SessionBasket.CurrentVisitor.Customers.Count
+        For Each C In SessionBasket.CurrentVisitor.Customers
+            If C.PreferedCustomer Then
+                companyHTMLPinned.Append(siteUsers.LoginCompanyItem(C, U.ID, True, customerCount, PopupView))
+            Else
+                companyHTMLNotPinned.Append(siteUsers.LoginCompanyItem(C, U.ID, True, customerCount, PopupView))
+            End If
+        Next
+
+        Dim output As New Dictionary(Of String, String)
+        output.Add("pinned", companyHTMLPinned.ToString)
+        output.Add("unpinned", companyHTMLNotPinned.ToString)
+
+        Dim js As New Script.Serialization.JavaScriptSerializer()
+        js.RecursionLimit = 500
+        Return js.Serialize(output)
     End Function
 End Class

@@ -460,7 +460,10 @@ Public Class SiteController
         Return SafeFunction(Function() siteUsers.PinCustomer(Request))
     End Function
 
-
+    <HttpPost> <ActionName("usersAvailableCompanies")>
+    Public Function usersAvailableCompanies() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.AvailableCompanies(Request))
+    End Function
 #End Region
 
 
