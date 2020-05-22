@@ -169,15 +169,16 @@ Public Class SessionBasket
                 End If
                 V.IPAddress = ip
 
-                Dim loc As String() = GetLocation(V.IPAddress)
+                Dim ipLocation As IpLocation = GetLocation(V.IPAddress)
                 V.LocationCountry = Context.Request.ServerVariables("HTTP_CF_IPCOUNTRY")
-                V.LocationRegion = loc(1)
-                V.LocationPostal = loc(2)
+                V.LocationRegion = ipLocation.StateCode
+                V.LocationPostal = ipLocation.PostalCode
             End If
 
             Dim C2 As Web.HttpCookie = Context.Request.Cookies("authorizedDevice")
             If C2 IsNot Nothing Then
                 V.authorizedDevice = True
+                V.authorizedDeviceDate = C2.Item("r")
             End If
 
 
@@ -250,9 +251,19 @@ Public Class SessionBasket
 
 
     Private Shared maxMindReader As MaxMind.GeoIP2.DatabaseReader = Nothing
-    Public Shared Function GetLocation(ByVal IP As String) As String()
+    Public Class IpLocation
+        Public CountryCode As String = ""
+        Public StateCode As String = ""
+        Public PostalCode As String = ""
+        Public CountryName As String = ""
+        Public StateName As String = ""
+        Public City As String = ""
+        Public Lat As String = ""
+        Public Lon As String = ""
+    End Class
+    Public Shared Function GetLocation(ByVal IP As String) As IpLocation
         If String.IsNullOrEmpty(IP) Then
-            Return New String() {"", "", "", "", ""}
+            Return New IpLocation
         End If
 
         If maxMindReader Is Nothing Then
@@ -262,34 +273,36 @@ Public Class SessionBasket
         Dim response As New MaxMind.GeoIP2.Responses.CityResponse
 
         If maxMindReader.TryCity(IP, response) = False Then
-            Return New String() {"", "", "", "", ""}
+            Return New IpLocation
         Else
-            Dim country As String = ""
-            Dim state As String = ""
-            Dim postalCode As String = ""
-            Dim lat As String = ""
-            Dim lon As String = ""
+            Dim output As New IpLocation
             Try
-                country = response.Country.IsoCode.ToUpper
+                output.CountryCode = response.Country.IsoCode.ToUpper
+                output.CountryName = response.Country.Name
             Catch
             End Try
             Try
-                state = response.Subdivisions(0).IsoCode.ToLower
+                output.StateCode = response.Subdivisions(0).IsoCode.ToLower
+                output.StateName = response.Subdivisions(0).Name
             Catch
             End Try
             Try
-                postalCode = response.Postal.Code.ToLower
+                output.PostalCode = response.Postal.Code.ToLower
+            Catch
+            End Try
+            Try
+                output.City = response.City.Name
             Catch
             End Try
             Try
                 If response.Location.HasCoordinates Then
-                    lat = response.Location.Latitude
-                    lon = response.Location.Longitude
+                    output.Lat = response.Location.Latitude
+                    output.Lon = response.Location.Longitude
                 End If
             Catch
             End Try
 
-            Return New String() {country, state, postalCode, lat, lon}
+            Return output
         End If
     End Function
 
@@ -1775,25 +1788,81 @@ Public Class SessionBasket
         Return output
     End Function
 
-    Public Shared Function IsVisitorBlocked() As Boolean
-        Dim V As Visitor = CurrentVisitor()
+    Public Shared Property VisitorLoginAttempts(IPAddress As String) As Integer
+        Get
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim key As String = "loginAttempts" & IPAddress
 
+            Dim counter As Integer = CType(cache.Retrieve(key, False), Integer)
+            Return counter
+        End Get
+        Set(value As Integer)
+            Dim V As Visitor = CurrentVisitor()
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim key As String = "loginAttempts" & IPAddress
+
+            cache.Insert(key, value, New CreatePolicy(240, False), True, False)
+
+            If value > 0 Then
+                Dim metadata As New ObjectMetadata()
+                metadata.IndexCollection(0) = New IndexValue("loginAttempts")
+                cache.SetMetadata(key, metadata, True)
+            End If
+        End Set
+    End Property
+
+    Public Shared Function IsVisitorBlocked(IPAddress As String) As Boolean
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        Dim key As String = "block" & V.IPAddress
+        Dim key As String = "block" & IPAddress
 
         Dim blocked As String = CType(cache.Retrieve(key, False), String)
         If String.IsNullOrEmpty(blocked) = False Then
             Return True
         End If
 
-        Dim attempts As Integer = Val(Web.HttpContext.Current.Session("loginAttempts"))
+        Dim attempts As Integer = VisitorLoginAttempts(IPAddress)
 
         If attempts > 10 Then
             cache.Insert(key, Now.ToString, New CreatePolicy(240, True), True, False)
+
+            Dim metadata As New ObjectMetadata()
+            metadata.IndexCollection(0) = New IndexValue("ipBlock")
+            cache.SetMetadata(key, metadata, True)
+
             Return True
         End If
 
         Return False
+    End Function
+
+    Public Shared Function GetAllBlockedIps() As List(Of DataItem)
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+
+        Dim querySpec As FilterCollection = New FilterCollection()
+        querySpec(0) = New IndexValue("ipBlock")
+        querySpec.MatchOptions = MatchOptions.MatchAll
+
+        Dim result As ICollection = cache.Query(querySpec)
+        Dim output As New List(Of DataItem)
+        For Each key As CachedObjectId In result
+            output.Add(New DataItem() With {.ID = key.GetStringKey.Replace("block", ""), .Value = key.Value})
+        Next
+        Return output
+    End Function
+
+    Public Shared Function GetAllLoginAttempts() As List(Of DataItem)
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+
+        Dim querySpec As FilterCollection = New FilterCollection()
+        querySpec(0) = New IndexValue("loginAttempts")
+        querySpec.MatchOptions = MatchOptions.MatchAll
+
+        Dim result As ICollection = cache.Query(querySpec)
+        Dim output As New List(Of DataItem)
+        For Each key As CachedObjectId In result
+            output.Add(New DataItem() With {.ID = key.GetStringKey.Replace("loginAttempts", ""), .Value = key.Value})
+        Next
+        Return output
     End Function
 
     'Public Shared Function RefreshProxyList() As Boolean
@@ -2784,6 +2853,10 @@ Public Class SessionBasket
             Return theme
         End If
 
+        If URL = "" Then
+            Return Nothing
+        End If
+
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         List = CType(cache.Retrieve(key, False), List(Of Theme))
 
@@ -2811,7 +2884,7 @@ Public Class SessionBasket
             End Try
         End If
 
-        theme = List.FirstOrDefault(Function(x) x.URL = URL)
+        theme = List.FirstOrDefault(Function(x) String.Compare(x.URL, URL, True) = 0)
         If theme Is Nothing Then
             theme = List(1)
             '0 = theme 1

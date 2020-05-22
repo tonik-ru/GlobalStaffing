@@ -50,6 +50,15 @@ Partial Public Class Login
     Protected WithEvents hCompany As Global.System.Web.UI.HtmlControls.HtmlInputHidden
     
     '''<summary>
+    '''hCaptchaFlag control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hCaptchaFlag As Global.System.Web.UI.HtmlControls.HtmlInputHidden
+    
+    '''<summary>
     '''mvLogin control.
     '''</summary>
     '''<remarks>

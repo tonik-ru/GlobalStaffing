@@ -9,6 +9,7 @@
         </div>
 
         <input type="hidden" id="hCompany" runat="server"  />
+        <input type="hidden" id="hCaptchaFlag" runat="server"  />
 
         <asp:MultiView ID="mvLogin" runat="server">
             <asp:View ID="viewLogin" runat="server">

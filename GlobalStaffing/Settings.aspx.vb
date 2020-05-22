@@ -376,8 +376,62 @@ Public Class Settings
             End If
         Next
         cboStatusColor()
-    End Sub
 
+
+        PopulateDevices()
+    End Sub
+    Private Sub PopulateDevices()
+
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetUserDevice", New SqlParameter() {New SqlParameter("userid", SessionBasket.CurrentVisitor.User.ID)})
+        Dim html As New StringBuilder
+        html.Append("<table class='cell-valignMiddle noAction'>
+                    <tr>
+                        <th>Device</td>
+                        <th>Recent Signin</td>
+                        <th>Browser</td>
+                        <th>IP Address</td>
+                        <th>Location</td>
+                        <th>First Signin</td>
+                   ")
+        Dim count As Integer = 0
+        If DT.Rows.Count = 0 Then
+            html.Append("<tr><td colspan=5>No Records found</td></tr>")
+        Else
+            For Each R As DataRow In DT.Rows
+                count += 1
+
+                Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(R("ipAddress"))
+                Dim location As String
+                If ipLocation.City <> "" AndAlso ipLocation.StateName <> "" Then
+                    location = ipLocation.City & ", " & ipLocation.StateCode & ", " & ipLocation.CountryCode
+                ElseIf ipLocation.StateName <> "" Then
+                    location = ipLocation.StateName & ", " & ipLocation.CountryCode
+                Else
+                    location = ipLocation.CountryName
+                End If
+
+
+                html.Append("<tr>
+                        <td>" & R("fpOs") & " " & R("fpOsVersion") & "</td>
+                        <td>" & Common.DateText(CDate(R("lastLogin")), 2) & "</td>
+                        <td>" & R("fpBrowser") & "</td>
+                        <td>" & R("ipAddress") & "</td>
+                        <td>" & location & " (approximate)</td>
+                        <td>" & CDate(R("createDate")).ToShortDateString & "</td>
+                        <td Class=""action"">
+                            <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
+                                <div Class='gs_cmw animated fadeIn animated-fast'>
+                                    <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""removeDevice(this, '" & R("ids") & "')"">Invalidate</a>
+                                </div>
+                            </div>
+                       </td>
+                    </tr>")
+            Next
+        End If
+        html.Append("</table>")
+
+        phDevices.Controls.Add(New LiteralControl(html.ToString))
+    End Sub
     Private Sub SaveCustomer()
         Dim C As Customer = SessionBasket.CurrentVisitor.ActiveCustomer
 

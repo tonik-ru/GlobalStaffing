@@ -7,6 +7,8 @@
                 Throw New Exception("Session Expired")
             End If
 
+            hTabActive.Value = "Assignment"
+
             ''ajax logic
             'Select Case Request.Params("action")
             '    Case "saveProxy"

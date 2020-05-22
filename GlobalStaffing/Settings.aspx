@@ -59,7 +59,18 @@
             document.getElementById("<%=hAction.ClientID %>").value = "user";
             __doPostBack('<%= updUsers.ClientID  %>', '');
         }
-        
+
+        function removeDevice(el,ids) {
+            loading ? loading.classList.add("visible") : void 0;
+
+            postAjax('/api/Site/usersInvalidateDevice', {ids: ids}, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                alert("done")
+            }, function (data) {
+                loading ? loading.classList.remove("visible") : void 0;
+                ajaxErrorMulti(data, true);
+            });
+        }
 
         var prm = Sys.WebForms.PageRequestManager.getInstance();
         prm.add_endRequest(function (s, e) {
@@ -175,6 +186,12 @@
                                 <small>Anti-phishing code can protect you from phishing attempts and frauds. When set, this code will be included in emails from us. Any other emails without this code are scams.</small>
                             </div>
                             <input id="butSaveUser" type="button" value="Save" onclick="saveUser()" class="btn btn-primary btn-wide btn-glow" />
+                        </div>
+
+                        <div class="form_regular fl cb borderRadius shadow-normal">
+                            <h5 class="mb-4">Devices</h5>
+                            <p>Where you signed in</p>
+                            <asp:PlaceHolder ID="phDevices" runat="server" ></asp:PlaceHolder>
                         </div>
                     </div>
 

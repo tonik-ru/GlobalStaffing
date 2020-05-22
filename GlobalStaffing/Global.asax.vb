@@ -65,14 +65,14 @@ Public Class Global_asax
                 End If
 
 
-                If Request.Url.AbsolutePath.ToLower <> "/login" AndAlso SessionBasket.IsVisitorBlocked Then
+                If Request.Url.AbsolutePath.ToLower <> "/login" AndAlso SessionBasket.IsVisitorBlocked(SessionBasket.CurrentVisitor.IPAddress) Then
                     Response.Redirect("~/Login", True)
                     Exit Sub
                 End If
 
 
                 Select Case Request.Url.AbsolutePath.ToLower
-                    Case "/transfer", "/pay/bill", "/pay/withdraw", "/pay/wire", "/profiles", "/profile/vendor", "/profile/income", "/profile/bank", "/profile/wire", "/recipient", "/schedule", "/transactions", "/users", "/deposits", "/settings", "/exchanges", "/reserves", "/proxies", "/depositschedule", "/giftcards", "/wallets", "/accounts", "/billing", "/accountverification", "/verify/personal", "/verify/business", "/kyc"
+                    Case "/transfer", "/pay/bill", "/pay/withdraw", "/pay/wire", "/profiles", "/profile/vendor", "/profile/income", "/profile/bank", "/profile/wire", "/recipient", "/schedule", "/transactions", "/users", "/deposits", "/settings", "/exchanges", "/reserves", "/proxies", "/blockedips", "/depositschedule", "/giftcards", "/wallets", "/accounts", "/billing", "/accountverification", "/verify/personal", "/verify/business", "/kyc"
 
                         Dim V As Visitor
                         Try
@@ -217,7 +217,7 @@ Public Class Global_asax
 
                         If U.SuperUser = False Then
                             Select Case Request.Url.AbsolutePath.ToLower
-                                Case "/exchanges", "/proxies", "/reserves", "/kyc"
+                                Case "/exchanges", "/proxies", "/reserves", "/kyc", "/blockedips"
                                     If Request.Params("action") <> "" Then
                                         Web.HttpContext.Current.Items("sessionExpire") = 1
                                     Else
@@ -253,6 +253,8 @@ Public Class Global_asax
                 B.Include("~/ContentTheme/" & Theme.ID & "/webapp-theme.css")
                 B = System.Web.Optimization.BundleTable.Bundles.GetBundleFor("~/Content/csslow")
                 B.Include("~/ContentTheme/" & Theme.ID & "/webapp_low-theme.css")
+
+                Web.HttpContext.Current.Items("_themeID") = Theme.ID
             End If
         Catch ex As Exception
 

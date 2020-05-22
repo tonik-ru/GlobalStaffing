@@ -16,11 +16,14 @@ Public Class Visitor
     Public Property LocationCountry As String
     Public Property LocationRegion As String
     Public Property LocationPostal As String
+    Public Property LocationCity As String
 
     Public Property User As User
     Public Property ActiveCustomer As Customer
 
     Public authorizedDevice As Boolean
+    Public authorizedDeviceDate As DateTime
+    Public deviceInvalidateDate As DateTime
     Public OutsideAuthonticationNeeded As Boolean
     Public OutsideAuthonticationReason As String
 
@@ -54,6 +57,7 @@ Public Class Visitor
     Public Function Login(Cn As SqlConnection, UserID As Integer)
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@userid", UserID))
+        params.Add(New SqlParameter("@themeID", Web.HttpContext.Current.Items("_themeID")))
 
         Dim DS As DataSet = DB.ExecuteDS(Cn, "spLoginUser", params.ToArray)
         DS.Tables(0).TableName = "Status"
@@ -62,7 +66,7 @@ Public Class Visitor
         DS.Tables(3).TableName = "Wallet"
         DS.Tables(4).TableName = "User"
 
-        Return PopulateUser(DS)
+        Return PopulateUser(DS, Nothing)
 
     End Function
 
@@ -102,6 +106,7 @@ Public Class Visitor
             params.Add(New SqlParameter("@fpAccept", Context.Request.ServerVariables("HTTP_ACCEPT")))
             params.Add(New SqlParameter("@fpEncoding", Context.Request.ServerVariables("HTTP_ACCEPT_ENCODING")))
             params.Add(New SqlParameter("@fpLanguage", Context.Request.ServerVariables("HTTP_ACCEPT_LANGUAGE")))
+            params.Add(New SqlParameter("@themeID", Web.HttpContext.Current.Items("_themeID")))
 
         Catch ex As Exception
             OutsideAuthonticationNeeded = True
@@ -128,10 +133,10 @@ Public Class Visitor
         DS.Tables(3).TableName = "Wallet"
         DS.Tables(4).TableName = "User"
 
-        Return PopulateUser(DS)
+        Return PopulateUser(DS, data)
     End Function
 
-    Private Function PopulateUser(DS As DataSet) As String
+    Private Function PopulateUser(DS As DataSet, data As Dictionary(Of String, String)) As String
         Dim errorOut As String = ""
         Select Case DS.Tables("Status").Rows(0).Item("status")
             Case 1
@@ -141,6 +146,8 @@ Public Class Visitor
             Case 3
                 errorOut = "Restricted IP Address"
             Case Else
+                deviceInvalidateDate = Common.ConvertDate(DS.Tables("Status").Rows(0).Item("invalidateDate"))
+
                 Customers = New List(Of Customer)
                 For Each R As DataRow In DS.Tables("Customer").Rows
                     Dim C = New Customer(R, DS.Tables("Coin").Select("customerID=" & R("ID")), DS.Tables("Wallet").Select("customerID=" & R("ID"), "id"))
@@ -166,6 +173,35 @@ Public Class Visitor
                     .KYCid = Common.ConvertInteger(uR("kycID"))
                 }
 
+                If DS.Tables("Status").Rows(0).Item("deviceStatus") = 1 Then
+                    Dim Theme As Theme = SessionBasket.CurrentTheme("")
+                    Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(IPAddress)
+                    If User.Mobile <> "" Then
+                        Dim text As String = "New sign-in to your " & Theme.Name & " account. Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & IPAddress
+
+                        siteCommon.SendSMS(User.Mobile, text)
+                    End If
+
+                    If User.Email <> "" Then
+                        Dim subject As String = "New sign-in to your " & Theme.Name & " account"
+                        Dim body As String = "<h4>A new device was used to sign in to your " & Theme.Name & " account:</h4>
+                            <ul>
+                                <li><b>Account:</b> " & User.Email & "</li>
+                                <li><b>Device:</b> " & data("os") & " " & data("osVersion") & " " & data("browser") & " " & data("browserVersion") & "</li>
+                                <li><b>Location:</b> " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated)</li>
+                                <li><b>IP address:</b> " & IPAddress & "</li>
+                            </ul>
+                            <p>If you don't recognize this activity, we recommend that you <a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>change your password</a> immediately to secure your account.</p>
+                            <br>
+                            <p>
+                            </p><center>
+                                <b><a rel='nofollow' target='_blank' href='https://plex.tv/users/edit'>Manage your account</a></b>
+                                </center>
+                            <p></p>"
+
+                        siteCommon.SendEmail(User.Email, subject, body)
+                    End If
+                End If
         End Select
 
         If errorOut = "" Then

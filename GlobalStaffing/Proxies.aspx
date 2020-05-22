@@ -92,7 +92,7 @@
         function addZone(customerID, defaultValue) {
             popIt('form', 'single', 450, 'New Proxy Zone', {
                 icon: "<svg class='icon-credit-card' style='fill:#214ee2;'><use xlink:href='/content/icons/icons.svg#icon-credit-card'></use></svg>",
-                text: "Please enter a BitPay Card URL to add your card.",
+                text: "Please enter a Name for new Zone.",
                 input: [{ id: "txtZoneName", class: "form-control AlignCenter w100 required ", value: defaultValue, fancy: true }],
                 footlink: [{ name: "OK", onclick: "createZone(" + customerID + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });
@@ -113,9 +113,9 @@
         }
 
         function addProxy(zoneID) {
-            popIt('form', 'single', 450, 'New Proxy Zone', {
+            popIt('form', 'single', 450, 'New Proxy', {
                 icon: "<svg class='icon-credit-card' style='fill:#214ee2;'><use xlink:href='/content/icons/icons.svg#icon-credit-card'></use></svg>",
-                text: "Please enter a BitPay Card URL to add your card.",
+                text: "Please enter a Proxy Name and URL.",
                 input: [{ id: "txtProxyName", class: "form-control AlignCenter w100 required ", placeholder: "Name...", fancy: true }, { id: "txtProxyURL", class: "form-control AlignCenter w100 required ", placeholder: "URL...", fancy: true }],
                 footlink: [{ name: "OK", onclick: "createProxy(" + zoneID + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });

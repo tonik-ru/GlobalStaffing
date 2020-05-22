@@ -175,7 +175,7 @@ Public Class siteUsers
                                         <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""editPassword(this, " & R("id") & ")"">Change Password</a>
                                         <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditSave(this, " & R("id") & ", document.forms[0].id, 'usersReset2fa')"">Reset 2FA</a>
                                         <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",0, '', 'User Removal')"">Remove From Here</a>
-                                        <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",1, '', 'User Removal')"">Remove From All</a>
+                                       " & If(SessionBasket.CurrentVisitor.User.SuperUser, "<a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",1, '', 'User Removal')"">Remove From All</a>", "") & "
                                     </div>
                                  </div>" &
             "                </td>" &
@@ -238,6 +238,8 @@ Public Class siteUsers
         params.Add(New SqlParameter("@twoFactorKeyID", ""))
 
         DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+        DB.ExecuteDT(CN, "spSaveUserDeviceInvalidate", New SqlParameter() {New SqlParameter("@userID", SessionBasket.CurrentVisitor.User.ID)})
 
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
@@ -419,5 +421,21 @@ Public Class siteUsers
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
         Return js.Serialize(output)
+    End Function
+
+    Public Shared Function InvalidateDevice(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim UserID As Integer = Val(ReqParams("userid")),
+            DeviceIDs As String = Common.ConvertString(ReqParams("ids"))
+
+        Dim params As New List(Of SqlParameter)
+        If UserID > 0 Then params.Add(New SqlParameter("@userID", UserID))
+        If DeviceIDs <> "" Then params.Add(New SqlParameter("@ids", DeviceIDs))
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveUserDeviceInvalidate", params.ToArray)
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
     End Function
 End Class

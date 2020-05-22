@@ -29,7 +29,7 @@ Public Class Login
 
             ThemePath = "/ContentTheme/" & CType(Web.HttpContext.Current.Items("themes"), Theme).ID & "/"
 
-            If SessionBasket.IsVisitorBlocked Then
+            If SessionBasket.IsVisitorBlocked(SessionBasket.CurrentVisitor.IPAddress) Then
                 LoginShowError("Your access was restricted due to excessive login attempts")
                 butLogin.Visible = False
                 mvLogin.ActiveViewIndex = eTab.Login
@@ -80,12 +80,18 @@ Public Class Login
         End Try
     End Sub
 
+    Dim isLoginProcessed As Boolean = False
     Private Sub butLogin_Click(sender As Object, e As EventArgs) Handles butLogin.Click
+        If isLoginProcessed Then
+            Exit Sub
+        End If
+
         Try
             Dim V As Visitor = SessionBasket.CurrentVisitor
 
             Dim errors As String = ""
-            If Val(Session("loginAttempts")) > loginAttempts Then
+            Dim attempts As Integer = SessionBasket.VisitorLoginAttempts(V.IPAddress)
+            If attempts + 1 > loginAttempts AndAlso hCaptchaFlag.Value = "1" Then
                 If Request.Form("g-Recaptcha-Response") = "" Then
                     errors = "Capcha didn't match"
                 ElseIf ReCaptchaClassGS.Validate(Request.Form("g-Recaptcha-Response")) = False Then
@@ -103,8 +109,10 @@ Public Class Login
                         inviteData = Split(Common.Decrypt(C.Item("data")), ",")
                     End If
 
-                    Dim DT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@id", inviteData(1))})
-                    inviteID = DT.Rows(0)("id")
+                    If inviteData IsNot Nothing AndAlso inviteData.Length > 0 Then
+                        Dim DT = DB.ExecuteDT(CN, "spGetUserInvite", New SqlParameter() {New SqlParameter("@id", inviteData(1))})
+                        inviteID = DT.Rows(0)("id")
+                    End If
                 Catch
                 End Try
 
@@ -123,7 +131,16 @@ Public Class Login
 
 
             If errors = "" Then
-                Session("loginAttempts") = ""
+                If V.authorizedDevice AndAlso V.deviceInvalidateDate > DateTime.MinValue AndAlso V.deviceInvalidateDate > V.authorizedDeviceDate Then
+                    Response.Cookies.Remove("authorizedDevice")
+                    V.authorizedDevice = False
+                    V.authorizedDeviceDate = DateTime.MinValue
+                    V.IsDirty = True
+                    SessionBasket.Visitor = V
+                End If
+
+                SessionBasket.VisitorLoginAttempts(V.IPAddress) = 0
+
                 If V.User.ResetPassRequired Then
                     mvLogin.ActiveViewIndex = eTab.Password
                 ElseIf V.DeviceAuthorized = False Then
@@ -133,18 +150,22 @@ Public Class Login
                     CheckCompany()
                 End If
             Else
-                Session("loginAttempts") = Val(Session("loginAttempts")) + 1
+                attempts += 1
+                SessionBasket.VisitorLoginAttempts(V.IPAddress) = attempts
 
-                If Val(Session("loginAttempts")) > loginAttempts Then
+                If attempts > loginAttempts Then
                     Master.Page.Header.Controls.Add(New LiteralControl("<script src='https://www.google.com/recaptcha/api.js' async defer></script>"))
                     If phCaptcha.Controls.Count = 0 Then
                         phCaptcha.Controls.Add(New LiteralControl("<div Class='g-recaptcha' data-sitekey='6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy' data-callback='redirect'></div>"))
+                        hCaptchaFlag.Value = "1"
                     End If
                 End If
 
 
                 divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & errors & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
             End If
+
+            isLoginProcessed = True
         Catch ex As Exception
             LoginShowError(ex.ToString)
         End Try
@@ -256,6 +277,7 @@ Public Class Login
 
                 Dim V As Visitor = SessionBasket.CurrentVisitor
                 V.authorizedDevice = True
+                V.authorizedDeviceDate = Now
 
                 Dim vault As New DataManager(Nothing) With {
                   .AccessKey = ConfigurationManager.AppSettings.Item("VaultKey"),
@@ -312,9 +334,9 @@ Public Class Login
                     End If
 
                     If C.PreferedCustomer Then
-                        companyHTMLPinned.Append(siteUsers.LoginCompanyItem(C, V.User.ID, True, V.Customers.Count))
+                        companyHTMLPinned.Append(siteUsers.LoginCompanyItem(C, V.User.ID, True, V.Customers.Count, False))
                     Else
-                        companyHTMLNotPinned.Append(siteUsers.LoginCompanyItem(C, V.User.ID, True, V.Customers.Count))
+                        companyHTMLNotPinned.Append(siteUsers.LoginCompanyItem(C, V.User.ID, True, V.Customers.Count, False))
                     End If
                 Next
 
@@ -520,40 +542,40 @@ Public Class Login
 
 
     Public Class ReCaptchaClassGS
-    Public Shared Function Validate(ByVal EncodedResponse As String) As String
-        Dim client = New System.Net.WebClient()
+        Public Shared Function Validate(ByVal EncodedResponse As String) As String
+            Dim client = New System.Net.WebClient()
 
-        Dim PrivateKey As String = "6LcD6cwUAAAAAHjBZWF6AfXp8bnuat44s5XeT1N4"
+            Dim PrivateKey As String = "6LcD6cwUAAAAAHjBZWF6AfXp8bnuat44s5XeT1N4"
 
-        Dim GoogleReply = client.DownloadString(String.Format("https://www.google.com/recaptcha/api/siteverify?secret={0}&response={1}", PrivateKey, EncodedResponse))
+            Dim GoogleReply = client.DownloadString(String.Format("https://www.google.com/recaptcha/api/siteverify?secret={0}&response={1}", PrivateKey, EncodedResponse))
 
-        Dim captchaResponse = Newtonsoft.Json.JsonConvert.DeserializeObject(Of ReCaptchaClassGS)(GoogleReply)
+            Dim captchaResponse = Newtonsoft.Json.JsonConvert.DeserializeObject(Of ReCaptchaClassGS)(GoogleReply)
 
-        Return captchaResponse.Success
-    End Function
+            Return captchaResponse.Success
+        End Function
 
-    <JsonProperty("success")>
-    Public Property Success() As String
-        Get
-            Return m_Success
-        End Get
-        Set(value As String)
-            m_Success = value
-        End Set
-    End Property
-    Private m_Success As String
+        <JsonProperty("success")>
+        Public Property Success() As String
+            Get
+                Return m_Success
+            End Get
+            Set(value As String)
+                m_Success = value
+            End Set
+        End Property
+        Private m_Success As String
 
-    <JsonProperty("error-codes")>
-    Public Property ErrorCodes() As List(Of String)
-        Get
-            Return m_ErrorCodes
-        End Get
-        Set(value As List(Of String))
-            m_ErrorCodes = value
-        End Set
-    End Property
+        <JsonProperty("error-codes")>
+        Public Property ErrorCodes() As List(Of String)
+            Get
+                Return m_ErrorCodes
+            End Get
+            Set(value As List(Of String))
+                m_ErrorCodes = value
+            End Set
+        End Property
 
-    Private m_ErrorCodes As List(Of String)
+        Private m_ErrorCodes As List(Of String)
 
-End Class
+    End Class
 End Class

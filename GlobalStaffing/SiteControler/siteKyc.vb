@@ -181,40 +181,12 @@ Public Class siteKyc
         Dim res As HttpResponseMessage
 
         If flag = "email" Then
-            Dim Email As System.Net.Mail.MailMessage
-            Email = New System.Net.Mail.MailMessage("noreply@shoppingcartelite.com", KYC.EmailAddress)
-            Email.Subject = "Verification Code"
-            Email.IsBodyHtml = True
-            Email.Body = "<p>Your verification Code is " & verifyCode & "</p><p>Above code is valid for 15 minutes</p><p>If you didn't request this code please contact us</p>"
-            Email.From = New Net.Mail.MailAddress("noreply@chimpion.io")
-
-            Dim mailClient As New System.Net.Mail.SmtpClient()
-            Dim basicAuthenticationInfo As System.Net.NetworkCredential = New System.Net.NetworkCredential("noreply@chimpion.io", "Sce!123Nks!")
-            mailClient.Host = "mail.chimpion.io"
-            mailClient.Port = 587
-            mailClient.UseDefaultCredentials = False
-            mailClient.Credentials = basicAuthenticationInfo
-            mailClient.DeliveryMethod = Net.Mail.SmtpDeliveryMethod.Network
-
-            mailClient.Send(Email)
+            siteCommon.SendEmail(KYC.EmailAddress, "Verification Code", "<p>Your verification Code is " & verifyCode & "</p><p>Above code is valid for 15 minutes</p><p>If you didn't request this code please contact us</p>")
 
             res = Request.CreateResponse(Net.HttpStatusCode.OK)
             Return res
         ElseIf flag = "phone" Then
-            Dim accountSid = "AC82416426413e621bc89a9e09803767c5"
-            Dim authToken = "b4131cb1d6039780a674e7ad01de679f"
-            Dim sourcePhone = "+16466920040"
-            Dim destinationPhone = KYC.Mobile
-
-            TwilioClient.Init(accountSid, authToken)
-
-            Dim sms = MessageResource.Create(
-                body:="Your verification Code is " & verifyCode & "." & vbCrLf & "Code is valid for 15 minutes",
-                from:=New Twilio.Types.PhoneNumber(sourcePhone),
-                to:=New Twilio.Types.PhoneNumber(destinationPhone)
-            )
-
-            Debug.Print(sms.Sid)
+            siteCommon.SendSMS(KYC.Mobile, "Your verification Code is " & verifyCode & "." & vbCrLf & "Code is valid for 15 minutes")
 
             res = Request.CreateResponse(Net.HttpStatusCode.OK)
             Return res

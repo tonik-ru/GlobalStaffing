@@ -212,6 +212,15 @@ Partial Public Class Settings
     Protected WithEvents txtUserEmailSecretCode As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''phDevices control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents phDevices As Global.System.Web.UI.WebControls.PlaceHolder
+    
+    '''<summary>
     '''txtBillToHTML control.
     '''</summary>
     '''<remarks>

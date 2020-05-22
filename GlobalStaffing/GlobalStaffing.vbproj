@@ -212,6 +212,7 @@
     <Content Include="Accounts.aspx" />
     <Content Include="accountVerification.aspx" />
     <Content Include="Billing.aspx" />
+    <Content Include="blockedIPs.aspx" />
     <Content Include="Cashflow.aspx" />
     <Content Include="Contact.aspx" />
     <Content Include="ContentTheme\1\favicon.ico" />
@@ -402,6 +403,13 @@
     </Compile>
     <Compile Include="Billing.aspx.vb">
       <DependentUpon>Billing.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="blockedIPs.aspx.designer.vb">
+      <DependentUpon>blockedIPs.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="blockedIPs.aspx.vb">
+      <DependentUpon>blockedIPs.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="Cashflow.aspx.designer.vb">

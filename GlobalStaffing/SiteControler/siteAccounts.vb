@@ -1195,7 +1195,7 @@ Public Class siteAccounts
             If cboBank <> "" Then params.Add(New SqlParameter("@BankID", cboBank))
             params.Add(New SqlParameter("@BankName", BankName))
             If cardExternalID <> "" Then params.Add(New SqlParameter("@cardExternalID", cardExternalID))
-            params.Add(New SqlParameter("@ProxyID", Val(cboProxy)))
+            If Val(cboProxy) > 0 Then params.Add(New SqlParameter("@ProxyID", Val(cboProxy)))
             If mode = "wallet" Then params.Add(New SqlParameter("@autoReplenish", autoReplenish))
             If mode = "wallet" Then params.Add(New SqlParameter("@recreateInterval", recreateInterval))
 

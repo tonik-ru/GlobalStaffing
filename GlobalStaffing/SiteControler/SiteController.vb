@@ -464,6 +464,11 @@ Public Class SiteController
     Public Function usersAvailableCompanies() As HttpResponseMessage
         Return SafeFunction(Function() siteUsers.AvailableCompanies(Request))
     End Function
+
+    <HttpPost> <ActionName("usersInvalidateDevice")>
+    Public Function usersInvalidateDevice() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.InvalidateDevice(Request))
+    End Function
 #End Region
 
 

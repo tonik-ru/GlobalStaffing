@@ -2,20 +2,22 @@
 Imports System.Net.Http
 Imports System.Net.Http.Headers
 Imports QRCoder
+Imports Twilio
+Imports Twilio.Rest.Api.V2010.Account
 
 Public Class siteCommon
     Public Shared feeInfo As String = "<span data-tooltip='Estimated fee may fluctuate and is based on current market conditions.'><svg class='icon-help-circled svg-16 muted  p-r mt--1 db'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></span>"
 
     Public Shared Function AvailableBalance(Request As HttpRequestMessage) As HttpResponseMessage
-        Dim total As Decimal = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Sum(Function(W) SessionBasket.AvailableFunds(W.Address, W.CoinCode))
+        'Dim total As Decimal = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Sum(Function(W) SessionBasket.AvailableFunds(W.Address, W.CoinCode))
         Dim available As Decimal = SessionBasket.AvailableFunds
 
         Dim output As String
-        If total <> available Then
-            output = "<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>&nbsp;&nbsp;<span class='hdr_ttlcsh'>(" & FormatCurrency(total) & ")"
-        Else
-            output = "<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>"
-        End If
+        'If total <> available Then
+        'output = "<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>&nbsp;&nbsp;<span class='hdr_ttlcsh'>(" & FormatCurrency(total) & ")"
+        'Else
+        output = "<a data-amount=""" & available & """ class='hdr_funds' href='/Transactions'>" & FormatCurrency(available) & "</a>"
+        'End If
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(output)
@@ -231,4 +233,42 @@ Public Class siteCommon
         Return False
     End Function
 
+
+    Public Shared Function SendSMS(MobileNumber As String, Text As String) As String
+        Dim accountSid = "AC82416426413e621bc89a9e09803767c5"
+        Dim authToken = "b4131cb1d6039780a674e7ad01de679f"
+        Dim sourcePhone = "+16466920040"
+        Dim destinationPhone = MobileNumber
+
+        TwilioClient.Init(accountSid, authToken)
+
+        Dim sms = MessageResource.Create(
+                body:=Text,
+                from:=New Twilio.Types.PhoneNumber(sourcePhone),
+                to:=New Twilio.Types.PhoneNumber(destinationPhone)
+            )
+
+        Return sms.Sid
+    End Function
+
+    Public Shared Function SendEmail(ToAddress As String, Subject As String, Body As String) As Boolean
+        Dim Email As System.Net.Mail.MailMessage
+        Email = New System.Net.Mail.MailMessage("noreply@chimpion.io", ToAddress)
+        Email.Subject = Subject
+        Email.IsBodyHtml = True
+        Email.Body = Body
+        Email.From = New Net.Mail.MailAddress("noreply@chimpion.io")
+
+        Dim mailClient As New System.Net.Mail.SmtpClient()
+        Dim basicAuthenticationInfo As System.Net.NetworkCredential = New System.Net.NetworkCredential("noreply@chimpion.io", "Sce!123Nks!")
+        mailClient.Host = "mail.chimpion.io"
+        mailClient.Port = 587
+        mailClient.UseDefaultCredentials = False
+        mailClient.Credentials = basicAuthenticationInfo
+        mailClient.DeliveryMethod = Net.Mail.SmtpDeliveryMethod.Network
+
+        mailClient.Send(Email)
+
+        Return True
+    End Function
 End Class
