@@ -65,7 +65,8 @@ Public Class BalanceTrackingHandler
                     .createDate = Now,
                     .currency = Coin.CoinCode,
                     .accountID = W.ID,
-                    .amount = amount,
+                    .amountFiat = amount,
+                    .amountCoin = CDec(B) / CDec(Math.Pow(10, Coin.Decimals)),
                     .pending = False
                     }
 
@@ -113,7 +114,7 @@ Public Class BalanceTrackingHandler
                     .createDate = Now,
                     .currency = "",
                     .accountID = W.ID,
-                    .amount = currentBalance,
+                    .amountFiat = currentBalance,
                     .pending = False
                     }
 
@@ -162,7 +163,7 @@ Public Class BalanceTrackingHandler
                         .createDate = dateStamp,
                         .currency = Coin.CoinCode,
                         .accountID = W.ID,
-                        .amount = amount,
+                        .amountFiat = amount,
                         .pending = False
                         }
 
@@ -206,7 +207,7 @@ Public Class BalanceTrackingHandler
                         .createDate = dateStamp,
                         .currency = "USD",
                         .accountID = W.ID,
-                        .amount = currentBalance,
+                        .amountFiat = currentBalance,
                         .pending = False
                         }
 
@@ -240,7 +241,8 @@ Public Class BalanceTrackingHandler
         pList.Add(New SqlParameter("@accountID", entry.accountID))
         pList.Add(New SqlParameter("@createDate", entry.createDate))
         pList.Add(New SqlParameter("@currency", entry.currency))
-        pList.Add(New SqlParameter("@amountFiat", entry.amount))
+        pList.Add(New SqlParameter("@amountFiat", entry.amountFiat))
+        pList.Add(New SqlParameter("@amountCoin", entry.amountCoin))
         pList.Add(New SqlParameter("@pending", entry.pending))
         Return Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveCustomerAccountBankBalance", pList.ToArray()).ConfigureAwait(False)
     End Function

@@ -2,6 +2,9 @@
 Imports GlobalStaffingCrypto
 
 Public Class CustomerApp
+    Private Sub New()
+    End Sub
+
     Public Sub New(R As DataRow, Proxy As String)
         ID = GlobalStaffing.Common.ConvertInteger(R("id"))
         customerID = GlobalStaffing.Common.ConvertInteger(R("customerID"))
@@ -32,6 +35,18 @@ Public Class CustomerApp
         InvestSecretKeyID = GlobalStaffing.Common.ConvertString(R("investSecretKeyID"))
         InvestUsername = GlobalStaffing.Common.ConvertString(R("investUsername"))
         InvestPassword = GlobalStaffing.Common.ConvertString(R("investPassword"))
+
+        For Each aR As DataRow In R.Table.DataSet.Tables("Archives").Select("groupID = " & Val(R("groupID").ToString), "archiveDate desc")
+            Archives.Add(New CustomerApp() With {.ID = aR("id"),
+                .groupID = Val(aR("groupID").ToString),
+                .bankID = aR("bankID").ToString,
+                .secretKeyID = aR("secretKeyID").ToString,
+                .createDate = CDate(aR("createDate")),
+                .archiveDate = CDate(aR("archiveDate")),
+                .archiveScanDate = Common.ConvertDate(aR("archiveScanDate")),
+                .archiveLastTransferDate = Common.ConvertDate(aR("archiveLastTransferDate"))
+            })
+        Next
     End Sub
 
     Public Property ID As Integer
@@ -49,6 +64,8 @@ Public Class CustomerApp
     Public Property deleteDate As DateTime
     Public Property updateDate As DateTime
     Public Property archiveDate As DateTime
+    Public Property archiveScanDate As DateTime
+    Public Property archiveLastTransferDate As DateTime
     Public Property updateBy As Integer
     Public Property locked As Boolean
     Public Property autoReplinish As Boolean
@@ -63,6 +80,7 @@ Public Class CustomerApp
     Public Property InvestSecretKeyID As String
     Public Property InvestUsername As String
     Public Property InvestPassword As String
+    Public Property Archives As New List(Of CustomerApp)
 
     Private _SecretKey As String
     Private _SignerKey As String

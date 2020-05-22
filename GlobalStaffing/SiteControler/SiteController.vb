@@ -165,6 +165,12 @@ Public Class SiteController
     Public Function accountsGetBitPayCode() As HttpResponseMessage
         Return SafeFunction(Function() siteAccounts.GetBitPayCode(Request))
     End Function
+
+    <HttpPost> <ActionName("accountsGetArchiveWallets")>
+    Public Function accountsGetArchiveWallets() As HttpResponseMessage
+        Return SafeFunction(Function() siteAccounts.GetArchiveWallets(Request))
+    End Function
+
 #End Region
 
 #Region "Deposits"

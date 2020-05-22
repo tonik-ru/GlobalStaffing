@@ -210,10 +210,16 @@ Public Class siteAccounts
         Dim allowExport As Boolean = Common.ConvertBoolean(R("locked")) = False AndAlso SessionBasket.CurrentVisitor.User.SuperUser OrElse SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID = SessionBasket.CurrentVisitor.User.ID
         Dim primaryAccount As Boolean = R("id") = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.AppID
 
+        Dim name As String = R("name").ToString & If(R("name").ToString.EndsWith(Right(R("bankID").ToString, 5)), "", " " & Right(R("bankID").ToString, 5))
+        If R.Table.DataSet.Tables("Archives").Select("groupID = " & Val(R("groupID").ToString)).Count > 0 Then
+            name &= "
+                        <a href='javascript:void(0)' onclick='showArchive(" & R("id") & ", """ & R("name").ToString & """)' class='bankAccountDetails mr-2'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg></a>
+                       "
+        End If
 
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ data-rowname=""" & R("name").ToString & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
-            "                <td class='wrap'>" & R("name").ToString & If(R("name").ToString.EndsWith(Right(R("bankID"), 5)), "", " " & Right(R("bankID"), 5)) & "</td>" &
+            "                <td class='wrap'>" & name & "</td>" &
             "                <td class='nowrap'>" & If(R("bankName").ToString <> "", R("bankName"), "USDC") & "</td>" &
             "                <td class='nowrap'><a href='" & url & "' target='_blank'>" & R("bankID") & "</a></td>" &
             "                <td class='nowrap'>Profiles: " & DependancyText(R, 1) & "<br>Accounts: " & DependancyText(R, 2) & "<br>Deposits: " & DependancyText(R, 3) & "</td>" &
@@ -526,6 +532,16 @@ Public Class siteAccounts
         html.Append("   </select>")
         html.Append("</div>")
         html.Append("<button id='btnAddBank' type='button' onclick='profileAddBank(this, " & R("id").ToString & ")' class='btn btn-secondary d-none ml-1'>Add New</button></div> </div></div>")
+        If SessionBasket.CurrentVisitor.User.SuperUser Then
+            html.Append("<div class='form-group row " & If(exchangeID <> eExchangeType.Binance, "d-none", "") & "'><Label Class='col-sm-3 col-form-label'>Coin Exchange:</label>
+                            <div class='col-sm-9'>
+                            <select id='cboLocked' name='cboLocked' class='form-control'>
+                                <option value='0' " & If(Common.ConvertBoolean(R("locked")) = False OrElse R("lockedtype").ToString = "", " selected", "") & ">Not Used</option>
+                                <option value='1' " & If(Common.ConvertBoolean(R("locked")) AndAlso R("lockedtype").ToString = "1", " selected", "") & ">Coin Exchange</option>
+                                <option value='2' " & If(Common.ConvertBoolean(R("locked")) AndAlso R("lockedtype").ToString = "2", " selected", "") & ">Anonymous Exchange</option>
+                            </select>
+                        </div></div>")
+        End If
 
         html.Append("</div>") 'end col-lg-6 col-sm-12
         html.Append("</div>") 'end gEditPopMainRow
@@ -1078,6 +1094,7 @@ Public Class siteAccounts
         Dim txtAppName = Common.ConvertString(ReqParams("txtAppName"))
         Dim autoReplenish = Val(ReqParams("chkReplenish"))
         Dim recreateInterval As Integer = Val(ReqParams("cboRecreate"))
+        Dim cboLocked = Val(ReqParams("cboLocked"))
         Dim cardExternalID As String = ""
         Dim groupID As Object = DBNull.Value
         Dim clearSecretKey As Boolean = False
@@ -1140,6 +1157,9 @@ Public Class siteAccounts
                 '    txtAppName &= " " & Right(cboBank, 5)
                 'End If
             ElseIf mode = "app" Then
+                If String.IsNullOrEmpty(txtSecretKey) = False Then
+                    clearSecretKey = True
+                End If
                 Select Case ExchangeID
                     Case ExchangeService.Exchange.SendWyre
                         If SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and apiKey = '" & txtAPIkey & "' and bankID = '" & cboBank & "'").Count > 0 Then
@@ -1148,6 +1168,8 @@ Public Class siteAccounts
                     Case Else
                         If SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and apiKey = '" & txtAPIkey & "'").Count > 0 Then
                             errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Another App with this API key already exists"})
+                        ElseIf cboLocked > 0 AndAlso SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and lockedType = " & cboLocked).Count > 0 Then
+                            errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Another App with already setup as coin-exchange"})
                         End If
                 End Select
             ElseIf mode = "debit" Then
@@ -1198,6 +1220,13 @@ Public Class siteAccounts
             If Val(cboProxy) > 0 Then params.Add(New SqlParameter("@ProxyID", Val(cboProxy)))
             If mode = "wallet" Then params.Add(New SqlParameter("@autoReplenish", autoReplenish))
             If mode = "wallet" Then params.Add(New SqlParameter("@recreateInterval", recreateInterval))
+            If cboLocked > 0 Then
+                params.Add(New SqlParameter("@locked", 1))
+                params.Add(New SqlParameter("@lockedType", cboLocked))
+            ElseIf mode = "app" Then
+                params.Add(New SqlParameter("@locked", 0))
+                params.Add(New SqlParameter("@lockedType", 0))
+            End If
 
             Dim DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
             ID = DT.Rows(0).Item("id") 'refresh if new record
@@ -1396,4 +1425,44 @@ Public Class siteAccounts
         Return res
     End Function
 
+    Public Shared Function GetArchiveWallets(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+
+        Dim DT As DataTable = SessionBasket.Apps
+        Dim rows As DataRow() = DT.Select("id = " & ReqParams("id"))
+
+        Dim html As New StringBuilder
+        html.Append(
+                "    <Table id='walletsTable' Class=""cell-valignMiddle " & If(rows.Count = 0, "d-none", "") & """>" &
+                "        <thead>" &
+                "            <th Class=""d-none d-sm-table-cell"">Address</th>" &
+                "            <th Class=""d-none d-sm-table-cell"">Created</th>" &
+                "            <th Class=""d-none d-sm-table-cell"">Archived</th>" &
+                "        </thead>" &
+                "        <tbody>")
+        If rows.Count > 0 Then
+            For Each R As DataRow In rows(0).Table.DataSet.Tables("Archives").Select("groupID = " & rows(0)("groupID"), "archiveDate desc")
+                Dim blockChainURL
+                If rows(0)("bankName").ToString.ToUpper = "BTC" Then
+                    blockChainURL = "https://www.blockchain.com/btc/address/" & R("bankID") & "' target='_blank"
+                Else
+                    blockChainURL = "https://etherscan.io/address/" & R("bankID") & "' target='_blank"
+                End If
+
+                html.Append("<tr data-rowid=""" & R("id") & """ data-rowname=""" & R("name").ToString & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
+                        "       <td class='wrap'><a href='" & blockChainURL & "' target='_blank'>" & R("bankID") & "</a></td>" &
+                        "       <td class='nowrap'>" & CDate(R("createDate")).ToShortDateString & "</td>" &
+                        "       <td class='nowrap'>" & CDate(R("archiveDate")).ToShortDateString & "</td>" &
+                        "   </tr>")
+            Next
+        End If
+        html.Append(
+                "        </tbody>" &
+                "    </table>")
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(html.ToString)
+        Return res
+
+    End Function
 End Class

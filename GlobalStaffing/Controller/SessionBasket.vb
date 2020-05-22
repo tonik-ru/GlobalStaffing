@@ -398,7 +398,10 @@ Public Class SessionBasket
                             DS.RemotingFormat = SerializationFormat.Binary
                             DS.Tables(0).TableName = "Profile"
                             DS.Tables(1).TableName = "Relations"
+                            DS.Tables(2).TableName = "Archives"
                             DS.Relations.Add(New DataRelation("Relation", DS.Tables("Profile").Columns("id"), DS.Tables("Relations").Columns("id")))
+
+                            'DS.Relations.Add(New DataRelation("Archive", DS.Tables("Profile").Columns("groupID"), DS.Tables("Archives").Columns("groupID"))) apps might not have groups
                         End Using
 
                         cache.Insert(key, DS, New CreatePolicy(1440, True), True, False)

@@ -854,6 +854,30 @@
             });
         }
 
+        function showArchive(id, title) {
+            loading ? loading.classList.add("visible") : void 0;
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/accountsGetArchiveWallets?id=" + id,
+                    data: null,
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+
+                        popIt("form", "widget-form", 660, "Archived Wallets <span style='text-transform: capitalize;'>" + title + "</span>", {
+                            content: data,
+                            footlink: [{ name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }]
+                        }, "", true);
+
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data, true);
+                    }
+                });
+            });
+        }
+
         head.ready(["jquery"], function () {
             $(document).ready(function () {
                 if (localStorage.length > 0) {
