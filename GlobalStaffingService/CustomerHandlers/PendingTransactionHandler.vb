@@ -207,8 +207,8 @@ Public Class PendingTransactionHandler
             Dim feeFailed As Boolean = False
             Select Case cf("result")
                 Case "fail"
-                    pList.Add(New SqlParameter("@lastError", "Transfer Destination must be Checking or Saving Wallet."))
-                    feeFAiled = True
+                    pList.Add(New SqlParameter("@lastError", "Not enough money to cover the fee amount."))
+                    feeFailed = True
                 Case "confirm", "success"
                     If CDec(cf("needed")) > 0 Then
                         Await SendFee(T, CDec(cf("needed"))).ConfigureAwait(False)
