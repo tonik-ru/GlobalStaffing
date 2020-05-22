@@ -394,7 +394,7 @@ Public Class siteUsers
         End If
         text &= "</div>" 'end log_cmpt_grp
 
-        Return If(IncludeLI, "<li>", "") &
+        Return If(IncludeLI, "<li " & If(CInt(PopupView) <> 0, "class='gs_cm_item '", "") & ">", "") &
                 "<input id='optCompnay" & C.ID & "' name='optCompany' type='radio' value='" & C.ID & "'>
                 <label for='optCompnay" & C.ID & "'>
                 " & text & "

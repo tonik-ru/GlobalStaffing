@@ -1476,12 +1476,14 @@ function gsContextMenu(element, event) {
     });
     clearTimeout(gsCTmr);
     gsCTmr = setTimeout(function () {
-        head.ready(["jquery"], function () {
+        head.ready(["jquery"], function () {  
         var t = $(event.target);
         var cb = $(element);
+        if (cb.hasClass("c_c_ac_tmp")) { return false; } // prevents context reopen on closing second click / class removes after 70ms so component can be reopen
         var context = cb.find(".gs_cmw");
         var isDropDown = false;
         var runUpdate = false;
+        var isHover = false;    
         var isSearch = false;
         let navigating = false;
         let enter = false;
@@ -1511,7 +1513,19 @@ function gsContextMenu(element, event) {
         if (typeof cb.attr("data-update") != "undefined") {
             runUpdate = true;
         }
-
+        if (typeof cb.attr("data-hover") != "undefined") {
+            isHover = true;
+            cb.wrap("<div class='ac_wrap_tmp contextHover'></div>");
+            $(".ac_wrap_tmp").append("<div class='gs_cmw'><div id='ac_popBox' class='ac_popupInr'><div class='inlineLoader-small'></div></div></div>");
+            context = $(".ac_wrap_tmp").find(".gs_cmw");
+            head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
+                var Scrollbar = window.Scrollbar;
+                if (context.length > 0) {
+                    context.addClass("wScroll");
+                    contextScrollbar = Scrollbar.init(context[0]);
+                }
+            });
+        }
         
         if (typeof cb.attr("data-search") != "undefined") {
             isSearch = true;
@@ -1556,7 +1570,7 @@ function gsContextMenu(element, event) {
                 $(document).unbind("keydown.gscontext");
                 cb.addClass("active");
             }
-            if (!isMobile && !isDropDown && !isSearch) {
+            if (!isMobile && !isDropDown && !isSearch && !isHover) {
                 setTimeout(function () {
                     if (context.offset().left < 0 || context.offset().left <= 150) {
                         context.addClass("right");
@@ -1605,9 +1619,9 @@ function gsContextMenu(element, event) {
                                     let db = dt + d.outerHeight(true);
 
                                     if (curFoc.offset().top - 50 < dt) {
-                                        contextScrollbar.setPosition(0, contextScrollbar.offset.y - curFoc.outerHeight(true) -50 );
+                                        contextScrollbar.setPosition(0, contextScrollbar.offset.y - curFoc.outerHeight(true) - 50);
                                     } else if ((curFoc.offset().top + curFoc.outerHeight(true) + 50) > db) {
-                                        contextScrollbar.setPosition(0, contextScrollbar.offset.y + curFoc.outerHeight(true) + 50 );
+                                        contextScrollbar.setPosition(0, contextScrollbar.offset.y + curFoc.outerHeight(true) + 50);
                                     }
                                 }
 
@@ -1633,7 +1647,7 @@ function gsContextMenu(element, event) {
                                     } else {
                                         gControl.val("");
                                     }
-                                } 
+                                }
                                 cb.focus();
                             } else {
                                 cb.focus();
@@ -1665,7 +1679,61 @@ function gsContextMenu(element, event) {
                             }
                         }, time);
                     }
-                } else { // is not search
+                } else if (isHover) {
+                    // is hover context menu
+                    let contextPh = context.find(".ac_popupInr");
+                    let url = cb.attr("data-url") || "";
+                    let pos = cb.attr("data-open-pos") || "";
+                    let search = false; if (cb.attr("data-hover-search") != undefined) search = true;
+                    let maxw = cb.attr("data-width") || "";
+
+                    if (maxw != "" && !isMobile) {
+                        context.css({"maxWidth": maxw + "px"});
+                    }
+                    if (pos != "") {
+                        context.addClass(pos);
+                    }
+                    if (url != "") {
+                        contextPh.html("<div class='inlineLoader-small'></div>");
+                        $.ajax({
+                            type: "POST",
+                            url: url,
+                            success: function (data) {
+                                if (data != "") {
+                                    // render company list
+                                    if (data.unpinned != undefined || data.pinned != undefined) {
+                                        let p1 = data.pinned || "";
+                                        let p2 = data.unpinned || "";
+                                        let h = "<div class='hdr_companyList_mod'> " +
+                                            "<ul class='hdr_c_l_pin m0 p0 db text-left'>" +
+                                            p1 +
+                                            "</ul>" +
+                                            "<ul class='hdr_c_l_unpin m0 p0 db text-left'>" +
+                                            p2 +
+                                            "</ul>" +
+                                            "</div >";
+                                        contextPh.html(h);
+                                    } else {
+                                        // render data directly into context/contextPh
+                                        contextPh.html(data);
+                                    }
+                                }
+                            },
+                            error: function (data) {
+                                ajaxErrorMulti(data, true);
+                            }
+                        });
+                    }
+
+                    if (search) {
+                        context.prepend('<div class="recSearchWrp shadow-popup">' +
+                            '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
+                            '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search...">' +
+                            '</div>');
+                    }
+
+                } else {
+                    // is not search
                     if (isMobile && window.screen.width < 768) {
                         $("body, html").addClass("hideScrollBar contextOpen");
                         let ct = context.position().top - 40;
@@ -1704,25 +1772,30 @@ function gsContextMenu(element, event) {
                 if (cb.attr("data-selectclose") != undefined) {
                     selectclose = true;
                 }
-                if ((target != cb && target.closest(".gsContextMenu").length <= 0 && !isSearch ||
-                    target.attr("id") == "gs_mob_close") ||
-                    (selectclose && target.closest(".gsContextMenu").length > 0) && !isSearch ||
-                    target != cb && target.closest(".ac_wrap_tmp").length <= 0 && isSearch ||
-                    isSearch && selectclose && (target == $(".gs_cm_item") || target.closest(".gs_cm_item").length > 0)) {
-                        cb.removeClass("active");
-                        $("#gs_mob_close").remove();
-                        $("body").unbind("click.toggleActiveFunction");
-                        $("body").unbind("resize.contextmenu");
-                        $(document).unbind("keydown.gscontext");
-                        jQuery.event.trigger('gsContextMenuClose');
-                        if ($(".OverlayBoxWrapper").length == 0) {
-                            $("body, html").removeClass("hideScrollBar contextOpen");
+
+                if ((target.attr("id") == "gs_mob_close") || (
+                    (target.closest(cb).length > 0 && target.closest(".gs_cmw").length <= 0) ||
+                    (selectclose && (target.hasClass("gs_cm_item") && target.closest(".gs_cm_item").length > 0)) ||
+                    (selectclose && (!target.hasClass("gs_cmw") && target.closest(".gs_cmw").length <= 0)) ||
+                    (!selectclose && (!target.hasClass("gs_cmw") && target.closest(".gs_cmw").length <= 0))
+                )) {
+                    cb.removeClass("active");
+                    $("#gs_mob_close").remove();
+                    $("body").unbind("click.toggleActiveFunction");
+                    $("body").unbind("resize.contextmenu");
+                    $(document).unbind("keydown.gscontext");
+                    jQuery.event.trigger('gsContextMenuClose');
+                    if ($(".OverlayBoxWrapper").length == 0) {
+                        $("body, html").removeClass("hideScrollBar contextOpen");
                     }
                     if (cb.closest(".ac_wrap_tmp").length > 0) {
                         $(".ac_wrap_tmp .gs_cmw ").remove();
                         $(".ac_wrap_tmp").contents().unwrap();
                     }
+                    cb.addClass("c_c_ac_tmp");
+                    setTimeout(function () { cb.removeClass("c_c_ac_tmp") }, 70); 
                 }
+
                 if (runUpdate) {
                     var value = "";
                     if (target.hasClass("gs_cm_item")) {
@@ -2964,6 +3037,73 @@ function highlightArea(success, element) {
     }
 }
 
+function pinCustomer(id, pin, element, popupView) {
+    event.stopPropagation();
+    loading ? loading.classList.add("visible") : void 0;
+    let view = popupView || 0;
+    postAjax('/api/Site/usersPinCustomer', { id: id, pin: pin, view: popupView }, function (data) {
+        loading ? loading.classList.remove("visible") : void 0;
+        let d = JSON.parse(data);
+        if (typeof d.pinned != "undefined") {
+            if (view == 0) {
+                x0(".loginCompanyListPinned").innerHTML = d.pinned;
+            } else {
+                x0(".hdr_c_l_pin").innerHTML = d.pinned;
+            }
+        } else if (typeof d.unpinned != "undefined") {
+            if (view == 0) {
+                x0(".loginCompanyList").innerHTML = d.unpinned;
+            } else {
+                x0(".hdr_c_l_unpin").innerHTML = d.unpinned;
+            }
+        }
+    }, function (data) {
+        loading ? loading.classList.remove("visible") : void 0;
+        ajaxErrorMulti(data, true);
+    });
+}
+
+var recSearchTmr;
+function contextHoverMenuSearch(x) {
+    clearTimeout(recSearchTmr);
+    recSearchTmr = setTimeout(function () {
+        var icon = $(".recSearchWrp:visible").find("span");
+        icon.html("<div class='inlineLoader-small'></div>");
+        var input, filter, table, tr, td, i, txtValue;
+        input = $(".recSearch:visible");
+        filter = input[0].value.toUpperCase();
+        table = $(".contextHover:visible .gs_cmw")[0];
+        tr = table.querySelectorAll(".gs_cm_item");
+
+        // Loop through all table rows, and hide those who don't match the search query
+        for (i = 0; i < tr.length; i++) {
+            td = tr[i].querySelectorAll("span");
+            var found = false;
+            tdsearch: for (a = 0; a < td.length; a++) {
+                if (td[a]) {
+                    txtValue = td[a].textContent || td[a].innerText;
+                    if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                        //tr[i].style.display = "";
+                        found = true;
+                        break tdsearch;
+                    } else {
+                        //tr[i].style.display = "none";
+                        found = false;
+                    }
+                }
+            }
+            if (found) {
+                tr[i].style.display = "";
+            } else {
+                tr[i].style.display = "none";
+            }
+        }
+        setTimeout(function () {
+            icon.html(icon[0].getAttribute("data-icon"));
+        }, 100);
+    }, 250);
+}
+
 function collectFingerprint() {
     //plugin list
     var x = navigator.plugins.length;
@@ -3317,8 +3457,20 @@ head.ready(["jquery"], function () {
         refreshHeadAmount();
     }, 30 * 1000);
 
-});
+    hoverContextMenus();
 
+});
+/* Document Ready End */
+
+function hoverContextMenus() {
+    $("*[data-hover]").hover(function (event) {
+        let t = $(this);
+        if (!t.hasClass("active")) {
+            let a = t.attr("data-hover");
+            execute({ dataF: a, dataP: [t, event] });
+        }
+    });
+}
 
 function getStates() {
     let cboCountry = x0(".cboCountry");

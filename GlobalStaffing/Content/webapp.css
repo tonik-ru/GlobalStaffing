@@ -447,6 +447,8 @@ body .file-dz .dz-message .dz-button { font-size:18px; line-height:20px; font-we
 .ac_popupWrap { position: absolute; top: 100%; left: 0; width: 400px; min-height: 100px; background: white; border-radius: 5px; box-shadow: 0px 0px 10px rgba(0,0,0,0.2); }
 .cf_usr_src_t { display: inline-block; background: #ececec; padding: 4px 6px; border-radius: 5px; font-size: 11px; line-height: 12px; margin-left:5px;}
 
+/* hover context menus */
+.contextHover .gs_cmw.right { left: auto; right: 0; }
 
 /* data styles */
 /*grid*/
@@ -643,10 +645,11 @@ header .divAvailableFunds a { color: white; }
 header .divAvailableFunds a.hdr_depo_icn {display:none; background: none; color: white; border: 1px solid white; border-radius: 50%; width: 18px; height: 18px; margin-left: 5px; text-align: center; position: relative; top: -1px; }
 
 .hdr_userName #WelcomeName { float: left; clear: none; margin-right: 3px; }
-.hdr_userName > a.userHdr_logout, header .hdr_userName > a.userHdr_logout { float: left; clear: none; margin: 0 0 0 2px; padding: 4px; border-radius: 50%; display: block; }
-.hdr_userName > a svg { width: 17px; height: 17px; }
+.hdr_userName  a.userHdr_logout, header .hdr_userName  a.userHdr_logout { float: left; clear: none; margin: 0 0 0 2px; padding: 4px; border-radius: 50%; display: block; }
+.hdr_userName  a svg { width: 17px; height: 17px; }
 .userHdr_switch { float: left; clear: none; margin: 0 0 0 2px; padding: 4px 7px; display: block; border-radius: 25px; font-size: 12px; line-height: 16px; height: 25px; background: #2c2b71; text-decoration: none !important; }
 .userHdr_switch span { margin:0 5px 0 0; display:inline-block; position:relative; top:1px;}
+.hdr_userName .ac_wrap_tmp { float:left; clear:none; display:block; }
 
 header a.wnuserslnk { padding: 3px 10px; border-radius: 50px; font-size: 13px; line-height: 19px; text-decoration: none !important; display: inline-block; margin-left: 3px; }
 
@@ -1143,9 +1146,9 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .log_cmpt_name { display: block; font-size: 15px; line-height: 16px; text-align:center;}
 a.log_cmpt_edit { display:block; position:absolute; top:5px; right:-2px; z-index:10; opacity:0; }
 a.log_cmpt_pin { display: block; position: absolute; top: 5px; left: 0; z-index: 10; opacity: 0;}
-.loginCompanyListPinned a.log_cmpt_pin { opacity: 1; border:1px solid #bec3cc; border-radius:25px; width:22px; height:22px; text-align:center; padding:1px; position:absolute;}
-.loginCompanyListPinned a.log_cmpt_pin svg { width:16px; height:16px; top:-2px; position:relative;}
-.loginCompanyListPinned a.log_cmpt_pin:after { content: ""; display: block; width: 19px; height: 1px; background: #bbc8d6; position: absolute; top: 9px; left: 0; transform: rotate(45deg); }
+.loginCompanyListPinned a.log_cmpt_pin, .hdr_c_l_pin a.log_cmpt_pin { opacity: 1; border: 1px solid #bec3cc; border-radius: 25px; width: 22px; height: 22px; text-align: center; padding: 1px; position: absolute; }
+.loginCompanyListPinned a.log_cmpt_pin svg, .hdr_c_l_pin a.log_cmpt_pin svg { width: 16px; height: 16px; top: -2px; position: relative; }
+.loginCompanyListPinned a.log_cmpt_pin:after, .hdr_c_l_pin a.log_cmpt_pin:after { content: ""; display: block; width: 19px; height: 1px; background: #bbc8d6; position: absolute; top: 9px; left: 0; transform: rotate(45deg); }
 label:hover a.log_cmpt_edit, label:hover a.log_cmpt_pin { opacity: 1; }
 a.log_cmpt_edit svg, a.log_cmpt_pin svg { width: 20px; height: 20px; fill: #878f9e; }
 a.log_cmpt_pin svg { fill: #bec3cc; }
@@ -2040,7 +2043,7 @@ body .growl-notification__image { min-width: 28px;}
    ========================================================================== */
 @media (max-width:991px) {
 
-    header.main_hdr { height: auto; padding: 10px 0; position: fixed; top: 0; left: 0; z-index: 1000; }
+    header.main_hdr { height: auto; padding: 13px 0; position: fixed; top: 0; left: 0; z-index: 1000; height: 56px; }
     header .main_hdrInr { padding: 0; }
     header .hdr_logo { float: none; display: table;; margin: 0 auto; }
     header .hdr_user { display: none; }

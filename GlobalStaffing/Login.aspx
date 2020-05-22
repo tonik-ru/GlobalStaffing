@@ -172,13 +172,13 @@ function searchUsers() {
         var input, filter, table, tr, td, i, txtValue;
         input = $(".recSearch:visible");
         filter = input[0].value.toUpperCase();
-        table = x0(".loginCompanyList");
+        table = x0(".loginCompanyLst");
         tr = table.querySelectorAll("li");
         let cboGroup = document.getElementById("cboGroup").value.toString().toLowerCase() || "";
 
         // Loop through all table rows, and hide those who don't match the search query
         for (i = 0; i < tr.length; i++) {
-            td = tr[i].querySelectorAll(".log_cmpt_grp span");
+            td = tr[i].querySelectorAll(".log_cmpt_grp");
             var found = false;
             var isFiltered = false;
             var groupName = tr[i].querySelector(".log_cmpt_comp");
@@ -285,23 +285,6 @@ function searchUsers() {
             footlink: [{ name: "OK", onclick: "saveCustomer(\"" + id + "\")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             onopen: "markCompany()",
             onclose: "editCusClose()"
-        });
-    }
-
-    function pinCustomer(id, pin, element, popupView) {
-        event.stopPropagation();
-        loading ? loading.classList.add("visible") : void 0;
-        postAjax('/api/Site/usersPinCustomer', { id: id, pin: pin, view: popupView }, function (data) {
-            loading ? loading.classList.remove("visible") : void 0;
-            let d = JSON.parse(data);
-            if (typeof d.pinned != "undefined") {
-                x0(".loginCompanyListPinned").innerHTML = d.pinned;
-            } else if (typeof d.unpinned != "undefined") {
-                 x0(".loginCompanyList").innerHTML = d.unpinned;
-            }
-        }, function (data) {
-            loading ? loading.classList.remove("visible") : void 0;
-            ajaxErrorMulti(data, true);
         });
     }
 

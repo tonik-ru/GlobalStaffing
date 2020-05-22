@@ -49,6 +49,25 @@ body.pc .btn { opacity: 0.3; filter: grayscale(1); transition:all 0.2s ease;}
 .viewOnlyWarning { font-size: 12px; line-height: 16px; display: block; max-width: 195px; margin: -11px auto 0 auto; color: #475a6b; position: relative; font-weight: 400; }
 .transBlncAll { position: absolute; top: 50%; right: 5px; transform: translate(0, -50%); border-radius: 5px; }
 
+/* Header Company List Switch */
+.contextHover .hdr_companyList_mod label { width: 100%; display: block; margin: 0; padding: 5px; border-bottom: 1px solid #f1f1f1; }
+.contextHover .hdr_companyList_mod input { display: none; }
+.contextHover .hdr_companyList_mod .log_cmpt_grp { height: 34px; }
+.contextHover .hdr_companyList_mod .log_cmpt_comp { font-size:11px; line-height:11px;}
+.contextHover .hdr_companyList_mod .log_cmpt_name { position: absolute; width: 100%; height: 100%; top: 0; left: 0; }
+.contextHover .hdr_companyList_mod .log_cmpt_name a { color: #13171E; font-size: 13px; position: absolute; width: 100%; height: 100%; top: 0; left: 0; text-align: center; padding-top: 16px; text-decoration: none !important; }
+.contextHover .hdr_companyList_mod .no_group .log_cmpt_name a { padding-top:10px; }
+.contextHover .hdr_companyList_mod label:hover { background: white; outline: 2px solid #91b99a; outline-offset: -2px; }
+.contextHover .hdr_companyList_mod  a.log_cmpt_pin svg { top:2px;}
+.contextHover .hdr_companyList_mod  a.log_cmpt_pin { top:7px;}
+.contextHover .hdr_companyList_mod .gs_cm_item { padding: 0; }
+
+/* contextmenu search box */
+.contextHover .recSearchWrp { padding: 10px; margin: 0; background: white; position: relative; z-index: 10; background: #fff; }
+.contextHover .recSearchWrp > span { left: 20px; top: 23px;}
+.contextHover .recSearchWrp input:focus {outline:none; box-shadow:none; }
+.contextHover .scrollbar-track { z-index:20; background:none;}
+.contextHover .scrollbar-thumb { width:3px; left:3px;}
 
 /* accounts */
 .newAccTypeBox { display: table; width: 100%; max-width: 530px; margin: 10px auto 10px; }
