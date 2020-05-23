@@ -108,6 +108,10 @@ Public Class FloatingWalletHandler
                                     Dim DT = Await DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pList.ToArray).ConfigureAwait(False)
                                 End If
                             Next
+
+                            If newApps.Count > 0 Then
+                                SessionBasket.Apps(CustomerID) = Nothing
+                            End If
                         Finally
                             Service1.CustomerSetPause(CustomerID, False)
                         End Try
