@@ -27,6 +27,7 @@ Public Class CustomerApp
         plaidID = GlobalStaffing.Common.ConvertInteger(R("plaidID"))
         cardExternalID = GlobalStaffing.Common.ConvertString(R("cardExternalID"))
         recreateInterval = GlobalStaffing.Common.ConvertInteger(R("recreateInterval"))
+        recreateCheckDate = Common.ConvertDate(R("recreateCheckDate"))
         groupID = GlobalStaffing.Common.ConvertInteger(R("groupID"))
 
         InvestTypeID = GlobalStaffing.Common.ConvertInteger(R("investTypeID"))
@@ -72,6 +73,7 @@ Public Class CustomerApp
     Public Property plaidID As Integer
     Public Property cardExternalID As String
     Public Property recreateInterval As Integer
+    Public Property recreateCheckDate As DateTime
     Public Property groupID As Integer
 
     Public Property InvestTypeID As eInvestAccountType

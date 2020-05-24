@@ -5,7 +5,7 @@ Imports GlobalStaffingCrypto
 
 Public Class FloatingWalletHandler
 
-    Public Shared LastRun As DateTime = DateTime.Now
+    Public Shared LastRun As DateTime = DateTime.MinValue
 
     Public Shared Async Function RunAsync() As Task
         Try
@@ -40,10 +40,37 @@ Public Class FloatingWalletHandler
                         End While
                         Try
                             Dim newApps = New List(Of CustomerApp)
+                            Dim balances As New Dictionary(Of String, Decimal)
+
                             For Each W In Wallets.Where(Function(x) (x.typeID = eAccountType.IncomeWallet OrElse
                                                             x.typeID = eAccountType.InterestWalet OrElse
                                                             x.typeID = eAccountType.StorageWallet) AndAlso x.App.recreateInterval > 0)
                                 If W.App.createDate.AddDays(W.App.recreateInterval) <= Now Then
+                                    If W.App.recreateCheckDate.AddDays(1) > Now Then
+                                        Continue For
+                                    End If
+
+                                    Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.CoinCode.ToLower)
+                                    Dim Balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False))
+                                    Dim fiatBalance As Decimal = 0
+
+                                    If Balance > 0 Then
+                                        fiatBalance = Await CoinRates.GetAmountFromCoinAsync(coin.CoinCode, FiatCode, Balance / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
+                                    End If
+
+                                    If fiatBalance < 10 Then
+                                        Dim params As New List(Of SqlParameter)
+                                        params.Add(New SqlParameter("@id", W.App.ID))
+                                        params.Add(New SqlParameter("@customerID", W.App.customerID))
+                                        params.Add(New SqlParameter("@groupID", W.App.groupID))
+                                        params.Add(New SqlParameter("@recreateCheckDate", Now))
+                                        Await DB.ExecuteDTAsync(CN, "spSaveCustomerApp", params.ToArray).ConfigureAwait(False)
+
+                                        Continue For
+                                    End If
+
+                                    balances.Add(W.address, Balance)
+
                                     Dim newW As GlobalStaffing.WalletBasket = Await GlobalStaffing.WalletPoolMgr.GetWalletsAsync(W.CoinCode)
                                     Dim newApp As CustomerApp = W.App.Clone(newW)
                                     Dim pList As New List(Of SqlParameter)
@@ -79,17 +106,16 @@ Public Class FloatingWalletHandler
                                 If W.App.createDate.AddDays(W.App.recreateInterval) <= Now Then
                                     Dim newApp As CustomerApp = newApps.FirstOrDefault(Function(x) x.name = W.App.name AndAlso x.groupID = W.App.groupID)
                                     Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.CoinCode.ToLower)
-                                    Dim balance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False)
+                                    Dim balance As Decimal = balances.Item(W.address)
+
+                                    If coin.CoinCode.ToLower = "eth" Then
+                                        balance -= CDec(Eth.RecommendedGasPrice("fastest") * 21000)
+                                    ElseIf coin.CoinCode.ToLower <> "btc" Then
+                                        Await ReplenishmentHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, W.address, FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
+                                    End If
                                     If balance > 0 Then
-                                        If coin.CoinCode.ToLower = "eth" Then
-                                            balance -= Eth.RecommendedGasPrice("fastest") * 21000
-                                        ElseIf coin.CoinCode.ToLower <> "btc" Then
-                                            Await ReplenishmentHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, W.address, FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
-                                        End If
-                                        If balance > 0 Then
-                                            Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(W.address, W.PrivateKey, newApp.bankID, coin, balance, Nothing).ConfigureAwait(False)
-                                            If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
-                                        End If
+                                        Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(W.address, W.PrivateKey, newApp.bankID, coin, balance, Nothing).ConfigureAwait(False)
+                                        If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
                                     End If
                                     If coin.CoinCode.ToLower <> "eth" AndAlso coin.CoinCode.ToLower <> "btc" Then
                                         coin = PendingTransactionHandler.ethcoin
