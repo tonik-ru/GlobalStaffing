@@ -24,8 +24,8 @@ Public Class ArchiveAppHandler
                     scanNeeded = True
                 ElseIf App.archiveLastTransferDate.AddYears(1) > Now AndAlso App.archiveScanDate.AddDays(7) > Now Then
                     scanNeeded = True
-                ElseIf App.archiveScanDate.AddMonths(1) < Now Then
-                    scanNeeded = True
+                    'ElseIf App.archiveScanDate.AddMonths(1) < Now Then
+                    '    scanNeeded = True
                 End If
 
                 If Not scanNeeded Then

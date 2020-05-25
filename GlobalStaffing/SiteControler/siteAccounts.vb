@@ -1212,7 +1212,7 @@ Public Class siteAccounts
                 Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(cboCoin).GetAwaiter.GetResult
 
                 params.Clear()
-                params.Add(New SqlParameter("@id", ID))
+                params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 params.Add(New SqlParameter("@tempWallet", newWallet.Address))  'TODO: validate wallet type
                 params.Add(New SqlParameter("@tempWalletPrivateKeyID", newWallet.EncodedKey))
 

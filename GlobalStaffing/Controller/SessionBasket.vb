@@ -225,8 +225,13 @@ Public Class SessionBasket
                         C.Expires = Now.AddDays(-1)
                         Context.Response.Cookies.Add(C)
                     End If
+                    value.SessionID = Context.Session.SessionID
                     If value.IsLoggedIn Then
                         cache.Insert("vistor" & sessionID, value, New CreatePolicy(visitorCacheHours * 60, False, ObjectPreemptionPriority.NotRemovable, Nothing, True), True, False)
+
+                        Dim metadata As New ObjectMetadata()
+                        metadata.IndexCollection(0) = New IndexValue(value.ActiveCustomer.ID)
+                        cache.SetMetadata("vistor" & sessionID, metadata, True)
                     Else
                         cache.Insert("vistor" & sessionID, value, New CreatePolicy(45, False, ObjectPreemptionPriority.NotRemovable, Nothing, True), True, False)
                     End If
@@ -248,7 +253,19 @@ Public Class SessionBasket
         End Set
     End Property
 
+    Public Shared Function LoggedInIntoCustomer(CustomerID As Integer) As List(Of Visitor)
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        Dim querySpec As FilterCollection = New FilterCollection()
+        querySpec(0) = New IndexValue(CustomerID)
+        querySpec.MatchOptions = MatchOptions.MatchAll
 
+        Dim result As ICollection = cache.Query(querySpec)
+        Dim output As New List(Of Visitor)
+        For Each key As CachedObjectId In result
+            output.Add(key.Value)
+        Next
+        Return output
+    End Function
 
     Private Shared maxMindReader As MaxMind.GeoIP2.DatabaseReader = Nothing
     Public Class IpLocation

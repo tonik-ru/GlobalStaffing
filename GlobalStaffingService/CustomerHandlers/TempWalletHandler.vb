@@ -31,8 +31,22 @@ Public Class TempWalletHandler
                         Continue For
                     End If
 
-                    pList.Clear()
                     Dim CoinAmount As Decimal = Math.Floor(CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals - 2))) / 100
+
+                    If String.IsNullOrEmpty(TempWalletAgreementHook) Then
+                        Dim reserve As Numerics.BigInteger = 0
+                        If T.Coin.CoinCode.ToLower = "eth" Then reserve = CoinAmount * Math.Pow(10, T.Coin.Decimals)
+                        Await ReplenishmentHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, T.Coin.CoinCode, "").ConfigureAwait(False)
+                        Dim Tr = Await GlobalStaffingCrypto.Crypto.SendAsync(TempWallet, TempWalletPrivateKey, IncomingAddress, T.Coin, CoinAmount * Math.Pow(10, T.Coin.Decimals), Nothing).ConfigureAwait(False)
+                        If Tr Is Nothing OrElse Tr.LastError IsNot Nothing OrElse String.IsNullOrEmpty(Tr.TxID) Then
+                            Logger.Log("TempWalletHandler.RunAsync", "Failed to transfer from TempWallet: " & CoinAmount & " - " & TempWallet & " " & Tr?.LastError?.ToString())
+                        End If
+
+                        Continue For
+                    End If
+
+
+                    pList.Clear()
                     T.Amount = CoinAmount * Math.Pow(10, T.Coin.Decimals)
                     Dim usd As Decimal = CoinAmount * 0.01
                     pList.Add(New SqlParameter("@amount", CoinAmount))
