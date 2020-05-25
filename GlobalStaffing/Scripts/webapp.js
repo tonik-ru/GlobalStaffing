@@ -1705,6 +1705,7 @@ function gsContextMenu(element, event) {
                                     if (data.unpinned != undefined || data.pinned != undefined) {
                                         let p1 = data.pinned || "";
                                         let p2 = data.unpinned || "";
+                                        let recent = [];
                                         let h = "<div class='hdr_companyList_mod'> " +
                                             "<ul class='hdr_c_l_pin m0 p0 db text-left'>" +
                                             p1 +
@@ -1714,6 +1715,37 @@ function gsContextMenu(element, event) {
                                             "</ul>" +
                                             "</div >";
                                         contextPh.html(h);
+
+                                        let lr1 = p1.split("<li") || "";
+                                        let lr2 = p2.split("<li") || "";
+                                        let companyStore = localStorage.getItem('cSwitch');
+                                        if (companyStore) {
+                                            let csAr = companyStore.split(",");
+                                            csAr.forEach(function (ar) {
+                                                // p1.split("/<li[\s\S]*?<\/li>/gm")
+                                                // /<li +data-id='40'+[\s\S]+value='40'[\s\S]*?<\/li>/igm
+                                                if (p1.indexOf("value='" + ar + "'") > -1) {
+                                                    let a = new RegExp("<li data-id='"+ ar +"'+[\\s\\S]+value='" + ar + "'[\\s\\S]*?<\\/li>", "igm");
+                                                    let t = p1.match(a)[0];
+                                                    recent.push(t)
+                                                }
+                                                if (p2.indexOf("value='" + ar + "'") > -1) {
+                                                    let a = new RegExp("<li data-id='" + ar + "'+[\\s\\S]+value='" + ar + "'[\\s\\S]*?<\\/li>", "igm");
+                                                    let t = p2.match(a)[0];
+                                                    recent.push(t)
+                                                }
+                                            });       
+
+                                            if (recent.length > 0) {
+                                                $(".hdr_companyList_mod").prepend("<span class='hdr_c_l_ttl dt w100 text-default text-left'>All Accounts</span>");
+                                                contextPh.prepend("<div class='dt w100 hdr_companyList_mod recent'><span class='hdr_c_l_ttl fl cl text-default'>Recently Logged in</span><a href='javascript:void(0)' onclick='cSwitchClearRecent()' class='cSwitchClear'>Clear All</a> <ul id='hdrCompRcnt' class='hdr_c_l_recent m0 p0 dt w100 text-left'></ul> </div>");
+                                                recent.forEach(function (rar) {
+                                                    $("#hdrCompRcnt").append(rar);
+                                                });
+                                            }
+                                        }
+
+                                        
 
                                         if (search) {
                                             context.prepend('<div class="recSearchWrp w100">' +
@@ -3086,6 +3118,23 @@ function pinCustomer(id, pin, element, popupView) {
     });
 }
 
+function cSwitch(id, link) {
+    let companyStore = localStorage.getItem('cSwitch');
+    if (companyStore) {
+        let c = companyStore.split(",");
+        if ($.inArray(String(id), c) < 0) {
+            c.unshift(id);
+            if (c.length > 5) {
+                c.pop();
+            }
+            localStorage.setItem('cSwitch', c.join(","));
+        }
+    } else {
+        localStorage.setItem('cSwitch', id);
+    }
+    window.location.replace(link);
+}
+
 var recSearchTmr;
 function contextHoverMenuSearch(x) {
     clearTimeout(recSearchTmr);
@@ -3097,6 +3146,26 @@ function contextHoverMenuSearch(x) {
         filter = input[0].value.toUpperCase();
         table = $(".contextHover:visible .gs_cmw")[0];
         tr = table.querySelectorAll(".gs_cm_item");
+
+        if (x != null) {
+            let t = $(table);
+            let titles = t.find(".hdr_c_l_ttl");
+            let recentCompanies = t.find(".hdr_companyList_mod.recent");
+            if (titles.length > 0) {
+                if (x.value == "") {
+                    titles.removeClass("d-none");
+                    if (recentCompanies.length > 0) {
+                        recentCompanies.removeClass("d-none");
+                    }
+                } else {
+                    titles.addClass("d-none");
+                    if (recentCompanies.length > 0) {
+                        recentCompanies.addClass("d-none");
+                    }
+
+                }
+            }
+        }
 
         // Loop through all table rows, and hide those who don't match the search query
         for (i = 0; i < tr.length; i++) {
@@ -3125,6 +3194,13 @@ function contextHoverMenuSearch(x) {
             icon.html(icon[0].getAttribute("data-icon"));
         }, 100);
     }, 250);
+}
+
+function cSwitchClearRecent() {
+    setTimeout(function () {
+        localStorage.removeItem('cSwitch');
+        $(".hdr_companyList_mod.recent, .hdr_c_l_ttl").remove();
+    }, 100);
 }
 
 function collectFingerprint() {

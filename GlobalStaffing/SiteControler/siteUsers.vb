@@ -371,7 +371,7 @@ Public Class siteUsers
         Dim name As String
         If PopupView Then
             Dim link As String = "/wallets?switchC=" & HttpUtility.UrlEncode(Common.Encrypt(C.ID & "," & Now))
-            name = "<a href='" + link + "'>" & C.Name & "</a>"
+            name = "<a href='javascript:void(0)' onclick='cSwitch(" & C.ID & ", """ + link + """)'>" & C.Name & "</a>"
         Else
             name = C.Name
         End If
@@ -394,7 +394,7 @@ Public Class siteUsers
         End If
         text &= "</div>" 'end log_cmpt_grp
 
-        Return If(IncludeLI, "<li " & If(CInt(PopupView) <> 0, "class='gs_cm_item '", "") & ">", "") &
+        Return If(IncludeLI, "<li data-id='" & C.ID & "' " & If(CInt(PopupView) <> 0, "class='gs_cm_item '", "") & ">", "") &
                 "<input id='optCompnay" & C.ID & "' name='optCompany' type='radio' value='" & C.ID & "'>
                 <label for='optCompnay" & C.ID & "'>
                 " & text & "

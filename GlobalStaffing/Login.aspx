@@ -239,7 +239,20 @@ function searchUsers() {
                 setTimeout(function () {
                     var clickButton = document.getElementById("<%= lnkCompany.ClientID %>");
                     let id = e.target.closest("li").querySelector("input").value;
-                    document.getElementById("<%=hCompany.ClientID %>").value = id
+                    document.getElementById("<%=hCompany.ClientID %>").value = id;
+                    let companyStore = localStorage.getItem('cSwitch');
+                    if (companyStore) {
+                        let c = companyStore.split(",");
+                        if ($.inArray(String(id), c) < 0) {
+                            c.unshift(id);
+                            if (c.length > 5) {
+                                c.pop();
+                            }
+                            localStorage.setItem('cSwitch', c.join(","));
+                        }
+                    } else {
+                        localStorage.setItem('cSwitch', id);
+                    }
                     clickButton.click();
 			    }, 250);
             }
