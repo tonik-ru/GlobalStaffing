@@ -74,7 +74,7 @@ body.pc .btn { opacity: 0.3; filter: grayscale(1); transition:all 0.2s ease;}
 .contextHover .hdr_companyList_mod.recent .log_cmpt_grp { height: 26px; }
 .contextHover .hdr_companyList_mod.recent .log_cmpt_name { text-align:left;}
 .contextHover .hdr_companyList_mod.recent .log_cmpt_name a { position: relative; text-align: left; display: block; width: 100%; height: auto; padding: 5px 10px; line-height: 16px; }
-.contextHover .hdr_companyList_mod.recent .log_cmpt_comp { right: 0px; text-align: right; top: 7px; position: absolute; }
+.contextHover .hdr_companyList_mod.recent .log_cmpt_comp { right: 10px; text-align: right; top: 7px; position: absolute; }
 
 /* contextmenu search box */
 .contextHover .recSearchWrp { padding: 10px; margin: 0; background: white; position: relative; z-index: 10; background: #fff; }
