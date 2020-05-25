@@ -256,9 +256,9 @@ function gridEditRow(element, id, cloneFromId, size, chainFunctionCall, customTi
                 let tbl = el.closest(".grid_regular").querySelector("table");
                 if (tbl) {
                     tbl.classList.add("editing");
-                }
-                if (tbl.classList.contains("d-none")) {
-                    tbl.classList.remove("d-none");
+                    if (tbl.classList.contains("d-none")) {
+                        tbl.classList.remove("d-none");
+                    }
                 }
             } else {
                 head.ready(["jquery"], function () {
@@ -1487,6 +1487,7 @@ function gsContextMenu(element, event) {
         var isSearch = false;
         let navigating = false;
         let enter = false;
+        let allowClick = true;
 
         if (event != null && (event.code == "ArrowLeft" || event.code == "ArrowRight")) { return false; }
         if (event != null && event.code == "Enter") {
@@ -1713,6 +1714,22 @@ function gsContextMenu(element, event) {
                                             "</ul>" +
                                             "</div >";
                                         contextPh.html(h);
+
+                                        if (search) {
+                                            context.prepend('<div class="recSearchWrp w100">' +
+                                                '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
+                                                '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search...">' +
+                                                '</div>');
+                                        }
+
+                                        context.prepend("<div class='dt w100 hdr_companyList_ttl'><span class='h4 fl cl db m0 p0'>Switch Accounts</span>" +
+                                            "<a href='/?switchcompany=1' title='Leave account' class='fr cn text-danger'><svg class='icon-sign-in'><use xlink:href='/Content/icons/icons.svg#icon-sign-in'></use></svg></a>" +
+                                            "</div>");
+
+                                        if (typeof contextScrollbar != "undefined") {
+                                            contextScrollbar.update();
+                                        }
+
                                     } else {
                                         // render data directly into context/contextPh
                                         contextPh.html(data);
@@ -1723,17 +1740,16 @@ function gsContextMenu(element, event) {
                                 ajaxErrorMulti(data, true);
                             }
                         });
-                    }
-
-                    if (search) {
-                        context.prepend('<div class="recSearchWrp shadow-popup">' +
-                            '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
-                            '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search...">' +
-                            '</div>');
-                    }
-
+                    } else {
+                        if (search) {
+                            context.prepend('<div class="recSearchWrp shadow-popup">' +
+                                '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
+                                '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search...">' +
+                                '</div>');
+                        }
+                    }                   
                 } else {
-                    // is not search
+                    // is not search or hover
                     if (isMobile && window.screen.width < 768) {
                         $("body, html").addClass("hideScrollBar contextOpen");
                         let ct = context.position().top - 40;
@@ -1771,6 +1787,13 @@ function gsContextMenu(element, event) {
                 let selectclose = false;
                 if (cb.attr("data-selectclose") != undefined) {
                     selectclose = true;
+                }
+                if (cb.attr("data-disable-click") != undefined) {
+                    allowClick = false;
+                }
+
+                if (!allowClick && (target.closest(cb).length > 0 || target == cb)) {
+                    return false;
                 }
 
                 if ((target.attr("id") == "gs_mob_close") || (

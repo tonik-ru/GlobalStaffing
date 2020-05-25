@@ -677,7 +677,9 @@ Public Class siteAccounts
         For Each d In regenerateDays
             html.Append("<option value='" & d & "' " & If(R("recreateInterval").ToString = d.ToString, " selected='selected' ", "") & ">Every " & d & " days</Option>")
         Next
-        html.Append("</select></div></div>")
+        html.Append("</select>")
+        html.Append("<span id='floatWarning' class='d-none'>Warning...</span>")
+        html.Append("</div></div>")
 
         If Not primaryAccount Then
             html.Append("<div class='form-group row autpRepRow disabled' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Replenish Gas: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Gas refers to the fee, or pricing value, required to successfully conduct a transaction. <br><br>This feature will make sure payee wallet has at least $1 USD in ETH for gas, and refill automatically up to $7 USD in ETH once balance drops below $1 USD.', 'Replenish Gas', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")

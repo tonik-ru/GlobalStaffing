@@ -371,7 +371,7 @@ Public Class siteUsers
         Dim name As String
         If PopupView Then
             Dim link As String = "/wallets?switchC=" & HttpUtility.UrlEncode(Common.Encrypt(C.ID & "," & Now))
-            name = "<a href='" & link & "'>" & C.Name & "</a>"
+            name = "<a href='" + link + "'>" & C.Name & "</a>"
         Else
             name = C.Name
         End If

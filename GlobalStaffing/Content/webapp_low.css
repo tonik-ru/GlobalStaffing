@@ -61,6 +61,11 @@ body.pc .btn { opacity: 0.3; filter: grayscale(1); transition:all 0.2s ease;}
 .contextHover .hdr_companyList_mod  a.log_cmpt_pin svg { top:2px;}
 .contextHover .hdr_companyList_mod  a.log_cmpt_pin { top:7px;}
 .contextHover .hdr_companyList_mod .gs_cm_item { padding: 0; }
+.hdr_user .contextHover .scroll-content { padding-top:95px;}
+.hdr_user .contextHover .hdr_companyList_ttl { position: absolute; top: 0; left: 0; z-index: 5; background: white; color: #13171E; padding:15px;}
+.hdr_user .contextHover .hdr_companyList_ttl span.h4 { font-size:14px; line-height:15px; font-weight:600;}
+.hdr_user .contextHover .hdr_companyList_ttl a { margin-left:7px;}
+.hdr_user .contextHover .recSearchWrp { position: absolute; top: 32px; left: 0; z-index: 6; box-shadow: 0 14px 11px rgba(10, 18, 74, 0.04); padding-bottom:15px;}
 
 /* contextmenu search box */
 .contextHover .recSearchWrp { padding: 10px; margin: 0; background: white; position: relative; z-index: 10; background: #fff; }
