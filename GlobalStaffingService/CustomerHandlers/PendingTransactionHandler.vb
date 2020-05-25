@@ -627,7 +627,11 @@ Public Class PendingTransactionHandler
                                     Await CreateWallet(ip, T.toCoinCode)
                                 End If
                                 If T.toCoinCode.ToLower <> "btc" Then
-                                    Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, toAddress, FiatCode, 0, T.toCoinCode, T.toAddress).ConfigureAwait(False)
+                                    Try
+                                        Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, toAddress, FiatCode, 0, T.toCoinCode, T.toAddress).ConfigureAwait(False)
+                                    Catch ex As Exception
+                                        Throw New Exception("Error replinishing intermediate wallet : " & toAddress)
+                                    End Try
                                 End If
 
                                 If rtList.Count > 0 Then

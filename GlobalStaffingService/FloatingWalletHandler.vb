@@ -110,21 +110,25 @@ Public Class FloatingWalletHandler
                                 Dim newApp As CustomerApp = newApps.FirstOrDefault(Function(x) x.name = W.App.name AndAlso x.groupID = W.App.groupID)
                                 Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.CoinCode.ToLower)
                                 Dim balance As Decimal = balances.Item(W.address)
+                                Dim gasUsedFiat As Decimal = 0
 
                                 If coin.CoinCode.ToLower = "eth" Then
                                     balance -= CDec(Eth.RecommendedGasPrice("fastest") * 21000)
+                                    gasUsedFiat += CDec(Eth.RecommendedGasPrice("fastest")) * 21000
                                 ElseIf coin.CoinCode.ToLower <> "btc" Then
                                     Await ReplenishmentHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, W.address, FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
+                                    gasUsedFiat += CDec(Eth.RecommendedGasPrice("fastest")) * 50000
                                 End If
-                                Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(W.address, W.PrivateKey, newApp.bankID, coin, balance, Nothing).ConfigureAwait(False)
+                                Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(W.address, W.PrivateKey, newApp.bankID, coin, balance, "fastest").ConfigureAwait(False)
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
 
                                 If coin.CoinCode.ToLower <> "eth" AndAlso coin.CoinCode.ToLower <> "btc" Then
                                     coin = PendingTransactionHandler.ethcoin
-                                    balance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False) - Eth.RecommendedGasPrice("fastest") * 21000
+                                    balance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False) - Eth.RecommendedGasPrice("average") * 21000
                                     If balance > 0 Then
                                         te = Await GlobalStaffingCrypto.Crypto.SendAsync(W.address, W.PrivateKey, newApp.bankID, coin, balance, Nothing).ConfigureAwait(False)
                                         If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
+                                        gasUsedFiat += CDec(Eth.RecommendedGasPrice("average")) * 21000
                                     End If
                                 End If
                                 W.App.archiveDate = Now
@@ -135,7 +139,7 @@ Public Class FloatingWalletHandler
                                 pList.Add(New SqlParameter("@archiveDate", W.App.archiveDate))
                                 Dim DT = Await DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pList.ToArray).ConfigureAwait(False)
 
-                                Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, Eth.RecommendedGasPrice("fastest") * 21000).ConfigureAwait(False)
+                                gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, gasUsedFiat / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))).ConfigureAwait(False)
                                 gasUsedFiat = Math.Ceiling((1 + (gasUsedFiat * 1.5)) * 100) / 100
                                 Await PendingTransactionHandler.InsertTransactionFeeAsync(W.App.customerID, 0, 0, -gasUsedFiat, 0, 1, 0, 0, W.appGroupID).ConfigureAwait(False)
 
