@@ -460,7 +460,7 @@ Public Class siteProfiles
         html.Append("<div class='form-group row rowSeparatorTitle'><span>Bank Account</span></div>")
         html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Withdrawal:</label><div class='col-sm-9'><select id='cboWithdrawApp' name='cboWithdrawApp' class='form-control'><option value=''>None</option>")
         If screenMode = "wire" Then
-            rows = SessionBasket.Apps.Select("exchangeID in (3,5) and isnull(bankID,'') = ''")
+            rows = SessionBasket.Apps.Select("exchangeID in (3)")
             For Each aR As DataRow In rows
                 html.Append("<option value='" & aR("id") & "' " & If(Profile.withdrawAppID = aR("id"), " selected='selected' ", "") & ">" & aR("name") & If(Profile.BankSettings IsNot Nothing, " (" & Profile.BankSettings.AccountNumber & ")", "") & "</Option>")
             Next

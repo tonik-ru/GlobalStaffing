@@ -799,8 +799,14 @@ Public Class PendingTransactionHandler
     End Function
 
     Private Async Function InsertTransactionFeeAsync(transactionID As Integer, userID As Integer, realAmount As Decimal, filedAmount As Decimal, typeID As Integer, txID As String, taskID As Integer) As Task
+        Await InsertTransactionFeeAsync(CustomerID, transactionID, userID, realAmount, filedAmount, typeID, txID, taskID, 0).ConfigureAwait(False)
+    End Function
+
+    Friend Shared Async Function InsertTransactionFeeAsync(CustomerID As Integer, transactionID As Integer, userID As Integer, realAmount As Decimal, filedAmount As Decimal, typeID As Integer, txID As String, taskID As Integer, appGroupID As Integer) As Task
+        Dim CN = New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
         Dim pList As New List(Of SqlParameter)
-        pList.Add(New SqlParameter("@transactionID", transactionID))
+        If transactionID > 0 Then pList.Add(New SqlParameter("@transactionID", transactionID))
         pList.Add(New SqlParameter("@customerID", CustomerID))
         If userID > 0 Then pList.Add(New SqlParameter("@userID", userID))
         pList.Add(New SqlParameter("@amount", filedAmount))
@@ -808,6 +814,7 @@ Public Class PendingTransactionHandler
         pList.Add(New SqlParameter("@typeID", typeID))
         If Not String.IsNullOrEmpty(txID) Then pList.Add(New SqlParameter("@txID", txID))
         If taskID > 0 Then pList.Add(New SqlParameter("@taskID", taskID))
+        If appGroupID > 0 Then pList.Add(New SqlParameter("@appGroupID", appGroupID))
         Await GlobalStaffing.DB.ExecuteAsync(CN, "spInsertTransactionFee", pList.ToArray).ConfigureAwait(False)
 
         GlobalStaffing.SessionBasket.AvailableFeeFunds(CustomerID) = Nothing

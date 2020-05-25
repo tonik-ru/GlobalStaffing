@@ -339,11 +339,12 @@ Public Class Settings
         txtWithdrawSWusdcFee.Text = C.feeWithdrawSWusdc
         txtWithdrawSWusdcMax.Text = C.feeWithdrawSWusdcMax
         txtWithdrawSWusdcMin.Text = C.feeWithdrawSWusdcMin
-        cboWithdrawSWusdc.SelectedIndex = C.feeWithdrawSWusdc
+        cboWithdrawSWusdc.SelectedIndex = C.feeWithdrawSWusdcType
+
         txtWithdrawSWothFee.Text = C.feeWithdrawSWoth
         txtWithdrawSWothMax.Text = C.feeWithdrawSWothMax
         txtWithdrawSWothMin.Text = C.feeWithdrawSWothMin
-        cboWithdrawSWoth.SelectedIndex = C.feeWithdrawSWoth
+        cboWithdrawSWoth.SelectedIndex = C.feeWithdrawSWothType
 
         chkOutgoinAgreement.Checked = C.OutgoingAgreements
 
@@ -581,6 +582,18 @@ Public Class Settings
         C.feeAnonymousMin = txtAnonymousMin.Text
         C.feeAnonymousMax = txtAnonymousMax.Text
         C.feeAnonymousType = Val(cboAnonymous.SelectedValue)
+        C.feeWithdrawCB = Val(txtWithdrawCBFee.Text)
+        C.feeWithdrawCBType = Val(cboWithdrawCB.SelectedValue)
+        C.feeWithdrawCBMax = Val(txtWithdrawCBFeeMax.Text)
+        C.feeWithdrawCBMin = Val(txtWithdrawCBFeeMin.Text)
+        C.feeWithdrawSWusdc = Val(txtWithdrawSWusdcFee.Text)
+        C.feeWithdrawSWusdcType = Val(cboWithdrawSWusdc.SelectedValue)
+        C.feeWithdrawSWusdcMax = Val(txtWithdrawSWusdcMax.Text)
+        C.feeWithdrawSWusdcMin = Val(txtWithdrawSWusdcMin.Text)
+        C.feeWithdrawSWoth = Val(txtWithdrawSWothFee.Text)
+        C.feeWithdrawSWothType = Val(cboWithdrawSWoth.SelectedValue)
+        C.feeWithdrawSWothMax = Val(txtWithdrawSWothMax.Text)
+        C.feeWithdrawSWothMin = Val(txtWithdrawSWothMin.Text)
         C.feeCard = txtCardFee.Text
         C.feeCardType = Val(cboCard.SelectedValue)
 

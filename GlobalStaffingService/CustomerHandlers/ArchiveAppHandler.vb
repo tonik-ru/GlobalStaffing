@@ -14,7 +14,7 @@ Public Class ArchiveAppHandler
             For Each App In toApp.Archives
                 Dim scanNeeded As Boolean = False
 
-                If App.archiveLastTransferDate.AddDays(7) > Now AndAlso App.archiveScanDate.AddMinutes(30) > Now Then
+                If App.archiveLastTransferDate.AddDays(7) > Now AndAlso App.archiveScanDate.AddMinutes(5) > Now Then
                     scanNeeded = True
                 ElseIf App.archiveLastTransferDate.AddMonths(1) > Now AndAlso App.archiveScanDate.AddHours(1) > Now Then
                     scanNeeded = True

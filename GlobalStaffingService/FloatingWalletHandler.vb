@@ -132,6 +132,10 @@ Public Class FloatingWalletHandler
                                     pList.Add(New SqlParameter("@groupID", W.App.groupID))
                                     pList.Add(New SqlParameter("@archiveDate", W.App.archiveDate))
                                     Dim DT = Await DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pList.ToArray).ConfigureAwait(False)
+
+                                    Dim gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, Eth.RecommendedGasPrice("fastest") * 21000).ConfigureAwait(False)
+                                    gasUsedFiat = Math.Ceiling((1 + (gasUsedFiat * 1.5)) * 100) / 100
+                                    Await PendingTransactionHandler.InsertTransactionFeeAsync(W.App.customerID, 0, 0, -gasUsedFiat, 0, 1, 0, 0, W.appGroupID).ConfigureAwait(False)
                                 End If
                             Next
 

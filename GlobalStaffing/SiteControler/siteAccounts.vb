@@ -337,6 +337,11 @@ Public Class siteAccounts
         Else
             output = "<option value='' " & If(list Is Nothing OrElse SelectedValue = "", "selected", "") & ">none</option>"
         End If
+
+        If ExchangeID = eExchangeType.SendWyre AndAlso output.Contains(">none<") = False AndAlso output.Contains("couldn't") = False Then
+            output = "<option value='profile' " & If(SelectedValue = "", "selected", "") & " data-description='Dynaminic information based on Address Book'>Profile defined</option>"
+        End If
+
         If list IsNot Nothing Then
             For Each a As DataItem In list
                 output &= "<option value='" & a.ID & "~" & a.Value & "' " & If(SelectedValue = a.ID, "selected", "") & " data-description='" & a.Value2.Replace("'", """") & "'>" & a.Value & "</option>"
@@ -419,11 +424,6 @@ Public Class siteAccounts
         Try
             Dim proxy As String = SessionBasket.GetProxy(SessionBasket.CurrentVisitor.ActiveCustomer.ID, Val(R("proxyID").ToString), True)
             banks = GetBankAccountsString(exchangeID, R("apiKey").ToString, secretKey, proxy, R("id").ToString, If(Val(ReqParams("clonefromid")) > 0, "", R("BankID").ToString))
-            If exchangeID = eExchangeType.SendWyre Then
-                If banks.Contains(">none<") = False AndAlso banks.Contains("couldn't") = False Then
-                    banks = "<option value='' data-description='Dynaminic information based on Address Book'>Profile defined</option>" & banks
-                End If
-            End If
         Catch ex As Exception
             errors = ex.Message
         End Try
@@ -672,7 +672,7 @@ Public Class siteAccounts
             html.Append("<input type='hidden' id='cboCoin' name='cboCoin' value='" & R("bankName").ToString & "' />")
         End If
 
-        html.Append("<div class='form-group row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Floating Wallet: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Wallet may be automatically regenerated based on schedule. All existing funds will be automatically moved to a new wallet. This will minimize the risk of your wallet being compromised.<br><br>We strongly recommend to keep this feature activated if you plan to keep substantial amount of funds in the wallet.<br><br>Note: Fee will apply in order to complete this process.', 'Floating Wallet', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
+        html.Append("<div class='form-group row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Floating Wallet: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Wallet may be automatically regenerated based on schedule. All existing funds will be automatically moved to a new wallet. This will minimize the risk of your wallet being compromised.<br><br>We strongly recommend to keep this feature activated if you plan to keep substantial amount of funds in the wallet.<br><br>Note: Fee ($1.00 + gas fee) will apply in order to complete this process.', 'Floating Wallet', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
         html.Append("<div class='col-sm-9'><select id='cboRecreate' name='cboRecreate' class='form-control'><option value=''>Off</option>")
         For Each d In regenerateDays
             html.Append("<option value='" & d & "' " & If(R("recreateInterval").ToString = d.ToString, " selected='selected' ", "") & ">Every " & d & " days</Option>")
@@ -1162,7 +1162,7 @@ Public Class siteAccounts
                 End If
                 Select Case ExchangeID
                     Case ExchangeService.Exchange.SendWyre
-                        If SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and apiKey = '" & txtAPIkey & "' and bankID = '" & cboBank & "'").Count > 0 Then
+                        If SessionBasket.Apps.Select("exchangeID =" & ExchangeID & " and id <> " & ID & " and apiKey = '" & txtAPIkey & "' and bankID = '" & cboBank.Replace("profile", "") & "'").Count > 0 Then
                             errors.Add(New DataItem With {.ID = "txtAPIkey", .Value = "Another App with this API key and Bank already exists"})
                         End If
                     Case Else
@@ -1202,10 +1202,29 @@ Public Class siteAccounts
                 groupID = R("groupID").ToString
             End If
 
-
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-
             Dim params As New List(Of SqlParameter)
+            Dim DT As DataTable
+
+            If mode = "wallet" AndAlso recreateInterval > 0 AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.TempWallet = "" Then
+                Dim newWallet As WalletBasket = WalletPoolMgr.GetWalletsAsync(cboCoin).GetAwaiter.GetResult
+
+                params.Clear()
+                params.Add(New SqlParameter("@id", ID))
+                params.Add(New SqlParameter("@tempWallet", newWallet.Address))  'TODO: validate wallet type
+                params.Add(New SqlParameter("@tempWalletPrivateKeyID", newWallet.EncodedKey))
+
+                params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+                params.Add(New SqlParameter("@versionStamp", SessionBasket.CurrentVisitor.ActiveCustomer.TimeStamp))
+                DT = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
+                SessionBasket.CurrentVisitor.ActiveCustomer.TempWallet = newWallet.Address
+                SessionBasket.CurrentVisitor.ActiveCustomer.TempWalletPrivateKeyID = newWallet.EncodedKey
+                SessionBasket.CurrentVisitor.ActiveCustomer.TimeStamp = DT.Rows(0).Item("timeStamp")
+                SessionBasket.Visitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.Visitor
+            End If
+
+            params.Clear()
             params.Add(New SqlParameter("@id", ID))
             params.Add(New SqlParameter("@customerID", If(Delete, 0, SessionBasket.CurrentVisitor.ActiveCustomer.ID)))
             params.Add(New SqlParameter("@groupID", groupID))
@@ -1214,7 +1233,11 @@ Public Class siteAccounts
             If ExchangeID > 0 Then params.Add(New SqlParameter("@ExchangeID", Val(ExchangeID)))
             If txtAPIkey <> "" Then params.Add(New SqlParameter("@APIKey", txtAPIkey))
             If String.IsNullOrEmpty(txtSecretKey) = False Then params.Add(New SqlParameter("@SecretKeyID", txtSecretKey))
-            If cboBank <> "" Then params.Add(New SqlParameter("@BankID", cboBank))
+            If cboBank = "profile" Then
+                params.Add(New SqlParameter("@BankID", ""))
+            ElseIf cboBank <> "" Then
+                params.Add(New SqlParameter("@BankID", cboBank))
+            End If
             params.Add(New SqlParameter("@BankName", BankName))
             If cardExternalID <> "" Then params.Add(New SqlParameter("@cardExternalID", cardExternalID))
             If Val(cboProxy) > 0 Then params.Add(New SqlParameter("@ProxyID", Val(cboProxy)))
@@ -1228,7 +1251,7 @@ Public Class siteAccounts
                 params.Add(New SqlParameter("@lockedType", 0))
             End If
 
-            Dim DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+            dt = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
             ID = DT.Rows(0).Item("id") 'refresh if new record
 
             SessionBasket.Apps = Nothing
