@@ -85,7 +85,7 @@ Public Class Form1
 
         'Dim result = "0xa9059cbb000000000000000000000000ad9952058e1596517803be5817e508e40237f8ef0000000000000000000000000000000000000000000000000000000001a10e9f".HexToByteArray().Skip(36).ToArray.ToHex(False).HexToBigInteger(False)
 
-        Await GlobalStaffingService.FloatingWalletHandler.RunAsync().ConfigureAwait(False)
+        'Await GlobalStaffingService.FloatingWalletHandler.RunAsync().ConfigureAwait(False)
 
         ' Debug wallets Vault keys:
         ' -------------------------
@@ -149,7 +149,7 @@ Public Class Form1
         Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
         GlobalStaffing.WalletPoolMgr.Load()
         Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.ReserveHandler))
-        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 64)
+        Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.PendingTransactionHandler), 35)
 
         Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.CommissionHandler))
         Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.BalanceTrackingHandler), 60)

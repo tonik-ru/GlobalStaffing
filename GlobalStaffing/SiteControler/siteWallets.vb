@@ -429,7 +429,7 @@ Public Class siteWallets
                 Dim coin = New CryptoCoin With {.CoinCode = X.CoinCode}
                 Dim item = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, X.Address, X.CoinCode)
                 Dim balance As Decimal = item.Value
-                Dim coinBalance As Decimal = If(X.CoinCode.ToLower = "btc", Math.Round(CDec(item.Value3), 8), Math.Round(CDec(item.Value3), 6))
+                Dim coinBalance As Decimal = Math.Round(CDec(item.Value3), SessionBasket.RoundingDigits(X.CoinCode))
                 Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & X.CoinCode & ")")
 
                 fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & X.CoinCode & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")

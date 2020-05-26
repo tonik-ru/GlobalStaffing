@@ -2748,6 +2748,56 @@ Public Class SessionBasket
         End Get
     End Property
 
+    'Private Shared Notifications
+    'Public Shared ReadOnly Property EmailNotifications(CustomerID As Integer) As String
+    '    Get
+    '        Dim key As String = "Countries"
+
+    '        Dim output As DataSet
+
+    '        output = CType(Web.HttpContext.Current.Items(key), DataSet)
+    '        If output IsNot Nothing Then
+    '            Return output
+    '        End If
+
+    '        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+    '        output = CType(cache.Retrieve(key, False), DataSet)
+
+    '        If output Is Nothing Then
+    '            Try
+    '                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+    '                Try
+    '                    Dim params As New List(Of SqlParameter)
+    '                    Dim CN As SqlConnection = SessionBasket.CN
+    '                    Using CN
+    '                        Dim DS = DB.ExecuteDS(CN, "spGetCountry", params.ToArray)
+    '                        DS.RemotingFormat = SerializationFormat.Binary
+    '                        DS.Tables(0).TableName = "Country"
+    '                        DS.Tables(1).TableName = "State"
+    '                        DS.Relations.Add(New DataRelation("States", DS.Tables(0).Columns("countryCode"), DS.Tables(1).Columns("country")))
+    '                        output = DS
+    '                    End Using
+
+    '                    cache.Insert(key, output, New CreatePolicy(1400, True), True, False)
+
+    '                Catch ex As Exception
+    '                    Throw New Exception("Populate Cache Error", ex)
+    '                Finally
+    '                    cache.Remove("lock-" & key)
+    '                End Try
+    '            Catch ex As Soss.Client.ObjectExistsException
+    '                output = CType(PollForCachedObj(key), DataSet)
+    '            Catch ex As Exception
+    '                Throw New Exception("Error getting Countries", ex)
+    '            End Try
+    '        End If
+
+    '        Web.HttpContext.Current.Items(key) = output
+    '        Return output
+    '    End Get
+    'End Property
+
     Public Shared Property KYC(ID As Long) As KYC
         Get
             Dim key As String = "kyc" & ID

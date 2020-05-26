@@ -92,7 +92,7 @@ Public Class Customer
             .RefundWallet = R.Item("refundWallet").ToString
             .RefundWalletPrivateKeyID = R.Item("refundWalletPrivateKeyID").ToString
             .ServiceWallet = R.Item("serviceWallet").ToString
-            .feeServiceWallet = R.Item("feeServiceWallet").ToString
+            .FeeServiceWallet = R.Item("feeServiceWallet").ToString
             .ServiceFee = Val(R.Item("serviceFee").ToString)
             .TaxFee = Val(R.Item("taxFee").ToString)
             .ExchangeFee = Val(R.Item("exchangeFee").ToString)
@@ -151,7 +151,7 @@ Public Class Customer
             .ReserveID = Common.ConvertInteger(R("reserveID"))
             .HistoryDays = Common.ConvertInteger(R("HistoryDays"))
             .KYCApproved = Common.ConvertDate(R("kycApprove")) > DateTime.MinValue
-            .kycID = Common.ConvertInteger(R("kycID"))
+            .KYCid = Common.ConvertInteger(R("kycID"))
 
             If R.Table.Columns.Contains("PreferedCustomer") Then
                 .PreferedCustomer = Common.ConvertBoolean(R.Item("PreferedCustomer"))
@@ -170,7 +170,6 @@ Public Class Customer
                 For Each rr As DataRow In coinsRows
                     Me.Coins.Add(New KeyValuePair(Of String, DataItem)(rr("coinCode").ToString, New DataItem With {.ID = rr("coinCode").ToString, .Value = rr("coinName").ToString, .Value2 = rr("decimals").ToString, .Value3 = rr("contractAddress").ToString}))
                 Next
-
             End If
 
             If accountRows IsNot Nothing Then

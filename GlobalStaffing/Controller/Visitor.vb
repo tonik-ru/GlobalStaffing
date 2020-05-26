@@ -132,6 +132,7 @@ Public Class Visitor
         DS.Tables(2).TableName = "Coin"
         DS.Tables(3).TableName = "Wallet"
         DS.Tables(4).TableName = "User"
+        DS.Tables(5).TableName = "Notification"
 
         Return PopulateUser(DS, data)
     End Function
@@ -151,7 +152,6 @@ Public Class Visitor
                 Customers = New List(Of Customer)
                 For Each R As DataRow In DS.Tables("Customer").Rows
                     Dim C = New Customer(R, DS.Tables("Coin").Select("customerID=" & R("ID")), DS.Tables("Wallet").Select("customerID=" & R("ID"), "id"))
-
                     Customers.Add(C)
                 Next
 

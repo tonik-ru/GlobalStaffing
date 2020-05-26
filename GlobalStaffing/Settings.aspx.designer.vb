@@ -275,6 +275,24 @@ Partial Public Class Settings
     Protected WithEvents divNotify As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
+    '''chkNotifyPaymentSMS control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents chkNotifyPaymentSMS As Global.System.Web.UI.WebControls.CheckBox
+    
+    '''<summary>
+    '''chkNotifyPaymentEmail control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents chkNotifyPaymentEmail As Global.System.Web.UI.WebControls.CheckBox
+    
+    '''<summary>
     '''divCustomer control.
     '''</summary>
     '''<remarks>

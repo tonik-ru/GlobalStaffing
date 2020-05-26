@@ -341,17 +341,9 @@ Public Class PendingTransactionHandler
         End If
     End Function
 
-    Private Async Function PrepareIntermediateForExchangeAsync(interWallets As List(Of GlobalStaffingCrypto.WalletAccount), exchangeSplit As Integer, toCoinCode As String, existingProfile As IntermediateProfile) As Task
-        Dim toAddress As String = existingProfile.entryWallet
-        If toCoinCode.ToLower = "btc" Then
-            toAddress = existingProfile.entryWalletBTC
-        End If
-
+    Private Async Function PrepareIntermediateForExchangeAsync(interWallets As List(Of GlobalStaffingCrypto.WalletAccount), exchangeSplit As Integer, toCoinCode As String) As Task
         For i As Integer = 0 To exchangeSplit - 1
             Dim ip = Await SelectIntermediate().ConfigureAwait(False)
-            While existingProfile IsNot Nothing AndAlso (toCoinCode.ToLower <> "btc" AndAlso ip.entryWallet = toAddress OrElse toCoinCode.ToLower = "btc" AndAlso ip.entryWalletBTC = toAddress)
-                ip = Await SelectIntermediate().ConfigureAwait(False)
-            End While
 
             If toCoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(ip.entryWallet) OrElse toCoinCode.ToLower = "btc" AndAlso String.IsNullOrEmpty(ip.entryWalletBTC) Then
                 Await CreateWallet(ip, toCoinCode).ConfigureAwait(False)
@@ -1002,12 +994,12 @@ Public Class PendingTransactionHandler
                     Dim interWallets As List(Of GlobalStaffingCrypto.WalletAccount) = Nothing
                     If P.exchangeSplit > 1 Then
                         interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
-                        Await PrepareIntermediateForExchangeAsync(interWallets, P.exchangeSplit, T.toCoinCode, Nothing).ConfigureAwait(False)
+                        Await PrepareIntermediateForExchangeAsync(interWallets, P.exchangeSplit, T.toCoinCode).ConfigureAwait(False)
                     End If
                     'only send intermediate wallets if binance is used
                     If interWallets Is Nothing AndAlso exchangeID > eExchangeType.None AndAlso P.Type = eDestinationProfileType.BitPay AndAlso (toCoin.isEthBlockchain) Then
                         interWallets = New List(Of GlobalStaffingCrypto.WalletAccount)
-                        Await PrepareIntermediateForExchangeAsync(interWallets, 1, toCoin.CoinCode, Nothing).ConfigureAwait(False)
+                        Await PrepareIntermediateForExchangeAsync(interWallets, 1, toCoin.CoinCode).ConfigureAwait(False)
                     End If
                     Dim reservesAddress As String = FindReserveForChange(toCoin) 'TODO Create new or find existing reserve wallet for transfer change 
                     Dim reserveWallets As List(Of WalletAccount) = Nothing

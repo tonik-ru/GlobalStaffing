@@ -243,7 +243,17 @@
                                 <h5 class="mb-4">Notifications</h5>
                                 <p>Below information will be used for security alerts and notifications regarding your account</p>
 
-
+                                <div class='form-group row autpRepRow' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Outgoing Payment: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick="overlayBoxInnerPopup('Notification will be sent any time payment is made from Primary Account', 'Outgoing Payment', false)" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
+                                <div class='col-9 modCheckBoxesWrp'>
+                                    <div class='modCheckBox'>
+                                        <asp:CheckBox runat="server" ID="chkNotifyPaymentSMS" ClientIDMode="Static" />
+                                        <label for='chkNotifyPaymentSMS'>SMS</label></div>
+                                    </div>
+                                    <div class='modCheckBox'>
+                                        <asp:CheckBox runat="server" ID="chkNotifyPaymentEmail" ClientIDMode="Static" />
+                                        <label for='chkNotifyPaymentEmail'>Email</label></div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>

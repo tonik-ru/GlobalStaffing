@@ -105,6 +105,7 @@
     <Compile Include="eInvestTransactionType.vb" />
     <Compile Include="eInvoiceType.vb" />
     <Compile Include="Encryptor.vb" />
+    <Compile Include="eNotificationType.vb" />
     <Compile Include="eTransactionStatus.vb" />
     <Compile Include="eTransactionType.vb" />
     <Compile Include="eTransferSpeed.vb" />
