@@ -195,11 +195,11 @@ Public Class Visitor
                             <br>
                             <p>
                             </p><center>
-                                <b><a rel='nofollow' target='_blank' href='https://plex.tv/users/edit'>Manage your account</a></b>
+                                <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
                                 </center>
                             <p></p>"
 
-                        siteCommon.SendEmail(User.Email, subject, body)
+                        siteCommon.SendEmail(User.Email, subject, body, User.emailSecurityCode)
                     End If
                 End If
         End Select

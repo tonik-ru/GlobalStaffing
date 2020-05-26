@@ -251,7 +251,11 @@ Public Class siteCommon
         Return sms.Sid
     End Function
 
-    Public Shared Function SendEmail(ToAddress As String, Subject As String, Body As String) As Boolean
+    Public Shared Function SendEmail(ToAddress As String, Subject As String, Body As String, SecurityCode As String) As Boolean
+        If String.IsNullOrEmpty(SecurityCode) = False Then
+            Body &= "<p>Email Verification Code:" & SecurityCode & "</p>"
+        End If
+
         Dim Email As System.Net.Mail.MailMessage
         Email = New System.Net.Mail.MailMessage("noreply@chimpion.io", ToAddress)
         Email.Subject = Subject

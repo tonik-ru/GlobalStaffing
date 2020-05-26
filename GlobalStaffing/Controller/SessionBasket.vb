@@ -724,7 +724,7 @@ Public Class SessionBasket
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         cache.Remove(key)
     End Sub
-    Public Shared Sub SetAvailableFunds(CustomerID As Integer, AccountID As Integer, WalletAddress As String, CoinCode As String, usdAmount As Decimal)
+    Public Shared Sub SetAvailableFunds(CustomerID As Integer, AccountID As Integer, WalletAddress As String, CoinCode As String, usdAmount As Decimal, coinAmount As Decimal)
         Dim key As String = "AvailableFunds" & WalletAddress.ToLower & "-" & CoinCode.ToUpper
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
 
@@ -735,6 +735,7 @@ Public Class SessionBasket
         pList.Add(New SqlParameter("@createDate", Now))
         pList.Add(New SqlParameter("@currency", CoinCode))
         pList.Add(New SqlParameter("@amountFiat", usdAmount))
+        pList.Add(New SqlParameter("@amountCoin", coinAmount))
         pList.Add(New SqlParameter("@pending", 0))
         DB.ExecuteDT(CN, "spSaveCustomerAccountBankBalance", pList.ToArray())
 

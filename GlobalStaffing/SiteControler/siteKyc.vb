@@ -181,7 +181,7 @@ Public Class siteKyc
         Dim res As HttpResponseMessage
 
         If flag = "email" Then
-            siteCommon.SendEmail(KYC.EmailAddress, "Verification Code", "<p>Your verification Code is " & verifyCode & "</p><p>Above code is valid for 15 minutes</p><p>If you didn't request this code please contact us</p>")
+            siteCommon.SendEmail(KYC.EmailAddress, "Verification Code", "<p>Your verification Code is " & verifyCode & "</p><p>Above code is valid for 15 minutes</p><p>If you didn't request this code please contact us</p>", SessionBasket.CurrentVisitor.User.emailSecurityCode)
 
             res = Request.CreateResponse(Net.HttpStatusCode.OK)
             Return res

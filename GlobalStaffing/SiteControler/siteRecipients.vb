@@ -168,7 +168,7 @@ Public Class siteRecipients
         Dim newRow As Boolean = Id = -1
         Dim resetQB As Boolean = False
 
-        If TypeID <> -1 Then
+        If TypeID <> -1 AndAlso Not Delete Then
             If TypeID < 1 Then errors.Add(New DataItem With {.ID = "cboType", .Value = "Type is required"})
             If String.IsNullOrEmpty(Name) Then errors.Add(New DataItem With {.ID = "txtName", .Value = "Name is required"})
             If String.IsNullOrEmpty(Company) Then errors.Add(New DataItem With {.ID = "txtCompany", .Value = "Company is required"})
