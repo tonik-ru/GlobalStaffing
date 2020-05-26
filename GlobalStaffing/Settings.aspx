@@ -59,7 +59,12 @@
             document.getElementById("<%=hAction.ClientID %>").value = "user";
             __doPostBack('<%= updUsers.ClientID  %>', '');
         }
-
+        function saveNotification() {
+            if (document.getElementById("divError"))
+                document.getElementById("divError").innerHTML = '';
+            document.getElementById("<%=hAction.ClientID %>").value = "notification";
+            __doPostBack('<%= updUsers.ClientID  %>', '');
+        }
         function removeDevice(el,ids) {
             loading ? loading.classList.add("visible") : void 0;
 
@@ -254,6 +259,8 @@
                                         <label for='chkNotifyPaymentEmail'>Email</label></div>
                                     </div>
                                 </div>
+                                <hr />
+                                <input id="butSaveNotification" type="button" value="Save" onclick="saveNotification()" class="btn btn-primary btn-wide btn-glow" />
                             </div>
                         </div>
                     </div>

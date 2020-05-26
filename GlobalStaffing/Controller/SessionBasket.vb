@@ -2748,55 +2748,87 @@ Public Class SessionBasket
         End Get
     End Property
 
-    'Private Shared Notifications
-    'Public Shared ReadOnly Property EmailNotifications(CustomerID As Integer) As String
-    '    Get
-    '        Dim key As String = "Countries"
+    Public Shared Property Notifications(CustomerID As Integer) As DataTable
+        Get
+            Dim key As String = "Notifications" & CustomerID
 
-    '        Dim output As DataSet
+            Dim output As DataTable = CType(Web.HttpContext.Current.Items(key), DataTable)
 
-    '        output = CType(Web.HttpContext.Current.Items(key), DataSet)
-    '        If output IsNot Nothing Then
-    '            Return output
-    '        End If
+            If output IsNot Nothing Then
+                Return output
+            End If
 
-    '        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-    '        output = CType(cache.Retrieve(key, False), DataSet)
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            output = CType(cache.Retrieve(key, False), DataTable)
 
-    '        If output Is Nothing Then
-    '            Try
-    '                cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+            If output Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
 
-    '                Try
-    '                    Dim params As New List(Of SqlParameter)
-    '                    Dim CN As SqlConnection = SessionBasket.CN
-    '                    Using CN
-    '                        Dim DS = DB.ExecuteDS(CN, "spGetCountry", params.ToArray)
-    '                        DS.RemotingFormat = SerializationFormat.Binary
-    '                        DS.Tables(0).TableName = "Country"
-    '                        DS.Tables(1).TableName = "State"
-    '                        DS.Relations.Add(New DataRelation("States", DS.Tables(0).Columns("countryCode"), DS.Tables(1).Columns("country")))
-    '                        output = DS
-    '                    End Using
+                    Try
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@customerID", CustomerID))
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            output = DB.ExecuteDT(CN, "spGetCustomerNotifications", params.ToArray)
+                        End Using
 
-    '                    cache.Insert(key, output, New CreatePolicy(1400, True), True, False)
+                        cache.Insert(key, output, New CreatePolicy(1400, True), True, False)
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    output = CType(PollForCachedObj(key), DataTable)
+                Catch ex As Exception
+                    Throw New Exception("Error getting Notifications", ex)
+                End Try
+            End If
 
-    '                Catch ex As Exception
-    '                    Throw New Exception("Populate Cache Error", ex)
-    '                Finally
-    '                    cache.Remove("lock-" & key)
-    '                End Try
-    '            Catch ex As Soss.Client.ObjectExistsException
-    '                output = CType(PollForCachedObj(key), DataSet)
-    '            Catch ex As Exception
-    '                Throw New Exception("Error getting Countries", ex)
-    '            End Try
-    '        End If
+            Web.HttpContext.Current.Items(key) = output
 
-    '        Web.HttpContext.Current.Items(key) = output
-    '        Return output
-    '    End Get
-    'End Property
+            Return output
+        End Get
+        Set(value As DataTable)
+            Dim key As String = "Notifications" & CustomerID
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+
+            If value Is Nothing Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(1400, True), True, False)
+            End If
+        End Set
+    End Property
+    Public Shared Function EmailNotifications(CustomerID As Integer, Type As eNotificationType) As String
+        Dim DT As DataTable = Notifications(CustomerID)
+        Return DT.Select("type=" & Type)(0).Item("emails").ToString
+    End Function
+    Public Shared Function SMSNotifications(CustomerID As Integer, Type As eNotificationType) As String
+        Dim DT As DataTable = Notifications(CustomerID)
+        Return DT.Select("type=" & Type)(0).Item("phones").ToString
+    End Function
+    Public Shared Function NotificationActivated(Type As eNotificationType, Method As eNotificationMethod) As Boolean
+        Dim U As User = CurrentVisitor.User
+        If U.Email = "" AndAlso Method = eNotificationMethod.Email Then
+            Return False
+        End If
+        If U.Mobile = "" AndAlso Method = eNotificationMethod.SMS Then
+            Return False
+        End If
+
+        Dim DT As DataTable = Notifications(CurrentVisitor.ActiveCustomer.ID)
+        If Method = eNotificationMethod.Email Then
+            Dim text As String = DT.Select("type=" & Type)(0).Item("emails").ToString
+            Return ("," & text & ",").Contains("," & U.Email & ",")
+        ElseIf Method = eNotificationMethod.SMS Then
+            Dim text As String = DT.Select("type=" & Type)(0).Item("phones").ToString
+            Return ("," & text & ",").Contains("," & U.Mobile & ",")
+        Else
+            Return False
+        End If
+    End Function
 
     Public Shared Property KYC(ID As Long) As KYC
         Get
