@@ -787,7 +787,10 @@ Public Class SessionBasket
                     Dim CN As SqlConnection = SessionBasket.CN
                     Using CN
                         Dim DT = DB.ExecuteDT(CN, "spGetAvailable", params.ToArray)
-                        Item = New DataItem() With {.Value = DT.Rows(0)("availableFiat"), .Value2 = DT.Rows(0)("waitingTransaction"), .ID = CoinCode}
+                        Item = New DataItem() With {.Value = DT.Rows(0)("availableFiat"),
+                                            .Value2 = DT.Rows(0)("waitingTransaction"),
+                                            .Value3 = DT.Rows(0)("availableCoin"),
+                                            .ID = CoinCode}
                     End Using
 
                     cache.Insert(key, Item, New CreatePolicy(3, True), True, False)

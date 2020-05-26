@@ -426,11 +426,17 @@ Public Class siteWallets
         Dim fromCurrency As String = ""
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
             If X.IsTransferAllowed Then
-                fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & X.CoinCode & "' data-av='" & SessionBasket.AvailableFunds(X.Address, X.CoinCode) & "'>" & X.DisplayName & "</Option>")
-                fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "selected", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>")
+                Dim coin = New CryptoCoin With {.CoinCode = X.CoinCode}
+                Dim item = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, X.Address, X.CoinCode)
+                Dim balance As Decimal = item.Value
+                Dim coinBalance As Decimal = If(X.CoinCode.ToLower = "btc", Math.Round(CDec(item.Value3), 8), Math.Round(CDec(item.Value3), 6))
+                Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & X.CoinCode & ")")
+
+                fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & X.CoinCode & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")
+                fromOpt2 &= ("<span class='gs_cm_item " & If(X.ID = ID, "selected", "") & "' value='" & X.ID & "' ><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span></span>")
                 If X.ID = ID Then
                     fromCurrency = X.CoinCode
-                    initTitle = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span>"
+                    initTitle = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & coinText & "</span>"
                 End If
             End If
         Next
@@ -469,7 +475,6 @@ Public Class siteWallets
         For Each C As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
             dd &= "<a href='#' class='gs_cm_item' value='" & C.Key & "' data-decimals='" & SessionBasket.RoundingDigits(C.Key) & "' onclick='setAmountLimits(""" & C.Key & """); calcTransferAmount(""switch"", this)'>" & C.Key & "</a>"
         Next
-        Dim coin = SessionBasket.CurrentVisitor.ActiveCustomer.Coins.FirstOrDefault(Function(x) x.Key = fromCurrency).Value
 
         dd = "<div class='gsContextMenu transAssetsMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
                 <span>" & If(fromCurrency <> "", fromCurrency, "USDC") & "</span>

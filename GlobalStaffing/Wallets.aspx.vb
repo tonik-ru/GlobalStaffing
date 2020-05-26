@@ -150,10 +150,13 @@ Public Class Wallets
     Private Function WalletBox(W As Account) As String
         Dim U As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
         Dim html As New StringBuilder
+        Dim coin = New CryptoCoin With {.CoinCode = W.CoinCode}
 
-        Dim balance As Decimal = SessionBasket.AvailableFunds(W.Address, W.CoinCode)
+        Dim item = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, W.Address, W.CoinCode)
+        Dim balance As Decimal = item.Value
+        Dim coinBalance As Decimal = If(W.CoinCode.ToLower = "btc", Math.Round(CDec(item.Value3), 8), Math.Round(CDec(item.Value3), 6))
         'Dim coin As String = If(W.CoinCode = "USDC", "", " <span class='dsh_coin'>(<img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg' />" & W.CoinCode & ")</span>")
-        Dim coin As String = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/>" & W.CoinCode & "</span>"
+        Dim coinText As String = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/>" & If(coin.isStableCoin, "", " " & coinBalance & " ") & W.CoinCode & "</span>"
         Dim transferLock As String = If(balance > 0, "", " disabled")
         Dim removeLock As String = If(balance < 1, "", " disabled")
         Dim activityURL As String = ""
@@ -313,7 +316,7 @@ Public Class Wallets
         Select Case W.Type
             Case eAccountType.IncomeWallet, eAccountType.StorageWallet
                 html.Append("<div class='w_c_bl storage'>")
-                html.Append("   <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span>" & coin & "<span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
+                html.Append("   <div Class='w_cline'><span class='fl cb w_c_curr t-6'>" & FormatCurrency(balance) & "</span>" & coinText & "<span class='fl cb w_c_blnc muted'>Available Balance</span></div>")
                 html.Append("</div>")
                 html.Append("<div class='w_c_br storage'>")
                 html.Append("                <div Class='w_cline'>     <a href='javascript:void(0)' onclick=""showAddressQR('" & W.Address & "', '<small>" & W.TypeName & " Account</small><br><span class=\'acc_type_" & W.TypeName.ToString.ToLower.Replace(" ", "") & "\' >" & W.DisplayName & "</span>')"" data-wa='" & W.Address & "' data-tooltip='Show Account Address' class='dashShowAddrbtn'><img src='/Content/icons/app/qr.svg' /></a>        </div>")
