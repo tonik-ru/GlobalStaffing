@@ -1716,36 +1716,46 @@ function gsContextMenu(element, event) {
                                             "</div >";
                                         contextPh.html(h);
 
-                                        let lr1 = p1.split("<li") || "";
-                                        let lr2 = p2.split("<li") || "";
-                                        let companyStore = localStorage.getItem('cSwitch');
-                                        if (companyStore) {
-                                            let csAr = companyStore.split(",");
-                                            csAr.forEach(function (ar) {
-                                                // p1.split("/<li[\s\S]*?<\/li>/gm")
-                                                // /<li +data-id='40'+[\s\S]+value='40'[\s\S]*?<\/li>/igm
-                                                if (p1.indexOf("value='" + ar + "'") > -1) {
-                                                    let a = new RegExp("<li data-id='"+ ar +"'+[\\s\\S]+value='" + ar + "'[\\s\\S]*?<\\/li>", "igm");
-                                                    let t = p1.match(a)[0];
-                                                    recent.push(t)
-                                                }
-                                                if (p2.indexOf("value='" + ar + "'") > -1) {
-                                                    let a = new RegExp("<li data-id='" + ar + "'+[\\s\\S]+value='" + ar + "'[\\s\\S]*?<\\/li>", "igm");
-                                                    let t = p2.match(a)[0];
-                                                    recent.push(t)
-                                                }
-                                            });       
-
-                                            if (recent.length > 0) {
-                                                $(".hdr_companyList_mod").prepend("<span class='hdr_c_l_ttl dt w100 text-default text-left'>All Accounts</span>");
-                                                contextPh.prepend("<div class='dt w100 hdr_companyList_mod recent'><span class='hdr_c_l_ttl fl cl text-default'>Recently Logged in</span><a href='javascript:void(0)' onclick='cSwitchClearRecent()' class='cSwitchClear'>Clear All</a> <ul id='hdrCompRcnt' class='hdr_c_l_recent m0 p0 dt w100 text-left'></ul> </div>");
-                                                recent.forEach(function (rar) {
-                                                    $("#hdrCompRcnt").append(rar);
-                                                });
-                                            }
-                                        }
 
                                         
+                                        let lr1 = p1.split("<li") || "";
+                                        let lr2 = p2.split("<li") || "";
+                                        let c = 0;
+                                        if (lr1 != "") {
+                                            c = lr1.length;
+                                        }
+                                        if (lr2 != "") {
+                                            c += lr2.length;
+                                        }
+
+                                        if (c > 10) {
+                                            let companyStore = localStorage.getItem('cSwitch');
+                                            if (companyStore) {
+                                                let csAr = companyStore.split(",");
+                                                csAr.forEach(function (ar) {
+                                                    // p1.split("/<li[\s\S]*?<\/li>/gm")
+                                                    // /<li +data-id='40'+[\s\S]+value='40'[\s\S]*?<\/li>/igm
+                                                    if (p1.indexOf("value='" + ar + "'") > -1) {
+                                                        let a = new RegExp("<li data-id='"+ ar +"'+[\\s\\S]+value='" + ar + "'[\\s\\S]*?<\\/li>", "igm");
+                                                        let t = p1.match(a)[0];
+                                                        recent.push(t)
+                                                    }
+                                                    if (p2.indexOf("value='" + ar + "'") > -1) {
+                                                        let a = new RegExp("<li data-id='" + ar + "'+[\\s\\S]+value='" + ar + "'[\\s\\S]*?<\\/li>", "igm");
+                                                        let t = p2.match(a)[0];
+                                                        recent.push(t)
+                                                    }
+                                                });       
+
+                                                if (recent.length > 0) {
+                                                    $(".hdr_companyList_mod").prepend("<span class='hdr_c_l_ttl dt w100 text-default text-left'>All Accounts</span>");
+                                                    contextPh.prepend("<div class='dt w100 hdr_companyList_mod recent'><span class='hdr_c_l_ttl fl cl text-default'>Recently Logged in</span><a href='javascript:void(0)' onclick='cSwitchClearRecent()' class='cSwitchClear'>Clear All</a> <ul id='hdrCompRcnt' class='hdr_c_l_recent m0 p0 dt w100 text-left'></ul> </div>");
+                                                    recent.forEach(function (rar) {
+                                                        $("#hdrCompRcnt").append(rar);
+                                                    });
+                                                }
+                                            }
+                                        }
 
                                         if (search) {
                                             context.prepend('<div class="recSearchWrp w100">' +
