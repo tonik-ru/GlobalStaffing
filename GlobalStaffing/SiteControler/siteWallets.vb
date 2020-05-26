@@ -324,6 +324,9 @@ Public Class siteWallets
         PrivateInvoice.Save(CN, 1, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
         PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
 
+        siteCommon.SendPaymentNotification(Profile.Name, FormatCurrency(totalAmount))
+
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
 

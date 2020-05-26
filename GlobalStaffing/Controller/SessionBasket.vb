@@ -2960,7 +2960,8 @@ Public Class SessionBasket
         End If
 
         If URL = "" Then
-            Return Nothing
+            URL = Web.HttpContext.Current.Request.Url.Host
+            '            Return Nothing
         End If
 
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)

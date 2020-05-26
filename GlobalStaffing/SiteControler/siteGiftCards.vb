@@ -419,6 +419,8 @@ Public Class siteGiftCards
             SalesInvoice.Save(CN, 3, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
         End If
 
+        siteCommon.SendPaymentNotification(Profile.toAddress, FormatCurrency(ReqParams("txtAmount")))
+
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function

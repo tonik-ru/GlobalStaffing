@@ -412,6 +412,7 @@ Public Class siteTransfer
             If T.PublicInvoice.Items.Count > 0 Then T.PublicInvoice.Save(CN, 2, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
             If T.SaleInvoice.Items.Count > 0 Then T.SaleInvoice.Save(CN, 3, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
 
+            siteCommon.SendPaymentNotification(Profile.Name, FormatCurrency(T.Amount))
         End If
 
         If errors.Count = 0 Then
@@ -650,6 +651,7 @@ Public Class siteTransfer
                 SalesInvoice.Save(CN, 3, transactionID, SessionBasket.CurrentVisitor.ActiveCustomer.ID)
             End If
 
+            siteCommon.SendPaymentNotification(Profile.Name, FormatCurrency(usdcAmount))
         End If
 
         If errors.Count = 0 Then

@@ -275,4 +275,41 @@ Public Class siteCommon
 
         Return True
     End Function
+
+    Public Shared Function SendPaymentNotification(Destination As String, Amount As String) As Boolean
+        Dim Theme As Theme = SessionBasket.CurrentTheme("")
+        Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(SessionBasket.CurrentVisitor.IPAddress)
+
+        Dim rawEmails As String = SessionBasket.EmailNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.Payment)
+        If rawEmails <> "" Then
+            Dim subject As String = "Payment was issued from " & Theme.Name & " account"
+            Dim body As String = "<h4>Payment in amount of " & Amount & " was issued</h4>
+                            <ul>
+                                <li><b>Destination:</b> " & Destination & "</li>
+                                <li><b>Location:</b> " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated)</li>
+                                <li><b>IP address:</b> " & SessionBasket.CurrentVisitor.IPAddress & "</li>
+                            </ul>
+                            <p>If you don't recognize this activity, we recommend that you <a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>change your password</a> immediately to secure your account.</p>
+                            <br>
+                            <p>
+                            </p><center>
+                                <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
+                                </center>
+                            <p></p>"
+
+            For Each email As String In Split(rawEmails, ",")
+                SendEmail(email, subject, body, "")
+            Next
+        End If
+
+        Dim rawPhones As String = SessionBasket.SMSNotifications(SessionBasket.CurrentVisitor.ActiveCustomer.ID, eNotificationType.Payment)
+        If rawPhones <> "" Then
+            Dim text As String = "Payment was issued from " & Theme.Name & " account to " & Destination & ". Amount: " & Amount & ". Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & SessionBasket.CurrentVisitor.IPAddress
+            For Each phone In Split(rawPhones, ",")
+                SendSMS(phone, text)
+            Next
+        End If
+
+        Return True
+    End Function
 End Class
