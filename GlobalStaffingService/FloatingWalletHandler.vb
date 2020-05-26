@@ -107,6 +107,10 @@ Public Class FloatingWalletHandler
                             Next
 
                             For Each W In walletsToProcess
+                                If balances.ContainsKey(W.address) = False Then
+                                    Continue For
+                                End If
+
                                 Dim newApp As CustomerApp = newApps.FirstOrDefault(Function(x) x.name = W.App.name AndAlso x.groupID = W.App.groupID)
                                 Dim coin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = W.CoinCode.ToLower)
                                 Dim balance As Decimal = balances.Item(W.address)
