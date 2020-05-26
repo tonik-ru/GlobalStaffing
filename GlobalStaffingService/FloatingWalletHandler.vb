@@ -39,7 +39,13 @@ Public Class FloatingWalletHandler
                             End If
                         End While
 
+                        Dim badWallets = Wallets.Where(Function(x) x.App Is Nothing).ToList
+                        For Each W In badWallets
+                            Logger.Log("FloatingWalletHandler.RunAsync", New Exception("Missing app. Wallet: " & W.ID & " appID: " & W.appID & " groupID: " & W.appGroupID))
+                        Next
+
                         Dim walletsToProcess As List(Of CustomerAccount) = Wallets.Where(Function(x) (x.typeID = eAccountType.IncomeWallet OrElse x.typeID = eAccountType.StorageWallet) _
+                                                                                AndAlso x.App IsNot Nothing _
                                                                                 AndAlso x.App.recreateInterval > 0 _
                                                                                 AndAlso x.App.createDate.AddDays(x.App.recreateInterval) <= Now _
                                                                                 AndAlso x.App.recreateCheckDate.AddDays(1) <= Now).ToList
