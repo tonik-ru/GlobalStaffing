@@ -671,13 +671,13 @@ Public Class siteAccounts
         End If
 
         html.Append("<div class='form-group row' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Floating Wallet: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick=""overlayBoxInnerPopup('Wallet may be automatically regenerated based on schedule. All existing funds will be automatically moved to a new wallet. This will minimize the risk of your wallet being compromised.<br><br>We strongly recommend to keep this feature activated if you plan to keep substantial amount of funds in the wallet.<br><br>Note: Fee ($1.00 + gas fee) will apply in order to complete this process.', 'Floating Wallet', false)"" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>")
-        html.Append("<div class='col-sm-9'><select id='cboRecreate' name='cboRecreate' class='form-control'><option value=''>Off</option>")
+        html.Append("<div class='col-sm-9'><select id='cboRecreate' name='cboRecreate' class='form-control' onchange='accountsEditProp()'><option value=''>Off</option>")
         For Each d In regenerateDays
             html.Append("<option value='" & d & "' " & If(R("recreateInterval").ToString = d.ToString, " selected='selected' ", "") & ">Every " & d & " days</Option>")
         Next
         html.Append("</select>")
         If primaryAccount AndAlso SessionBasket.CurrentVisitor.ActiveCustomer.TempWallet = "" Then
-            html.Append("<span id='floatWarning' class='d-none'>Warning:  Once activated you will be assigned new static deposit wallet. Deposit wallet will act as proxy to deliver funds into your active Primary Account.</span>")
+            html.Append("<span id='floatWarning' class='d-none p15 db mt-3 shadow_m borderRadius b-2 b-light'><label class='db t-6 mb-2'>Warning</label>Once activated you will be assigned new static deposit wallet. Deposit wallet will act as proxy to deliver funds into your active Primary Account.</span>")
         End If
         html.Append("</div></div>")
 

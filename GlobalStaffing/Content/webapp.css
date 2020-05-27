@@ -138,8 +138,6 @@ img { -ms-interpolation-mode: bicubic; border: 0; }
 .px-4 { padding-left: 1.5rem !important; padding-right: 1.5rem !important; } 
 .px-5 { padding-left: 3rem !important; padding-right: 3rem !important; } 
 
-
-
 .opacity0 { opacity: 0; }
 .opacity1 { opacity: 1; }
 
@@ -185,6 +183,14 @@ svg.svg-40 { width: 40px !important; height: 40px !important; }
 .btr0 { border-top-right-radius: 0 !important; }
 .bbl0 { border-bottom-left-radius: 0 !important; }
 .bbr0 { border-bottom-right-radius: 0 !important; }
+
+.b-1 { border: 1px solid #ced4da; }
+.b-2 { border: 2px solid #ced4da; }
+.b-3 { border: 3px solid #ced4da; }
+
+.b-light { border-color: #e4e4e4;}
+.b-black { border-color: #000; }
+.b-white { border-color: #fff; }
 
 .maxH_1 { max-height: 100px !important; }
 .maxH_2 { max-height: 200px !important; }

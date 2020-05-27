@@ -161,7 +161,7 @@ Public Class siteProxy
         Return "<tr Class=""gridRow"" onclick=""tableCollapseRow(this,'next')"">
                                         <td>" & Name & "</td>
                                         <td class='text-center'>" & Count & "</td>
-                                        <td><a href='javascript:void(0)' class='btn btn-xxs btn-primary round fr cb' onclick='addProxy(" & ID & ")'>Add proxy</a></td>
+                                        <td><a href='javascript:void(0)' class='btn btn-xxs btn-primary round fr cb' onclick='addProxy(" & ID & ", this)'>Add proxy</a></td>
                                    </tr>"
     End Function
     Private Shared Function ItemRow(ID As Integer, Name As String, Proxy As String) As String

@@ -535,6 +535,7 @@
         function accountsEditProp() {
             var cboExchange = document.getElementById("cboExchange");
             var cboCoin = document.getElementById("cboCoin");
+            let cboRecreate = x0("#cboRecreate");
             if (cboExchange) {
                 if (cboExchange.value == "5") {
                     document.getElementById("btnAddBank").classList.remove("d-none");
@@ -551,6 +552,16 @@
                         document.getElementById("chkReplenish").checked = false;
                     } else {
                         autpRepRow.classList.remove("disabled");
+                    }
+                }
+            }
+            if (cboRecreate) {
+                let floatWarning = x0("#floatWarning");
+                if (floatWarning) {
+                    if (cboRecreate.value == "") {
+                        floatWarning.classList.add("d-none");
+                    } else {
+                        floatWarning.classList.remove("d-none");
                     }
                 }
             }

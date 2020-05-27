@@ -94,7 +94,7 @@
                 icon: "<svg class='icon-exchange' style='fill:#214ee2;'><use xlink:href='/Content/icons/icons.svg#icon-exchange'></use></svg>",
                 text: "Please enter a name for new zone.",
                 input: [{ id: "txtZoneName", class: "form-control AlignCenter w100 required ", value: defaultValue, fancy: true, placeholder: "Name..." }],
-                footlink: [{ name: "OK", onclick: "createZone(" + customerID + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                footlink: [{ name: "Create", onclick: "createZone(" + customerID + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });
 
         }
@@ -105,7 +105,6 @@
                 executePost({
                     send: [{ action: "proxyCreateZone", customerID: customerID, name: e1.value }],
                     success: [{ "populateZone": "data" }]
-                    //success: [{ alert("do something") }]
                 });
             } else {
                 e1 ? e1.classList.add("error") : void 0;
@@ -119,12 +118,14 @@
             highlightArea(true, $("#cashflowEarnings tbody > tr.gridRow:last")[0]);
         }
 
-        function addProxy(zoneID) {
+        function addProxy(zoneID, el) {
+            x0(".n_prox_tmp") ? x0(".n_prox_tmp").classList.remove("n_prox_tmp") : void 0;
+            el ? el.closest("tr").classList.add("n_prox_tmp") : void 0;
             popIt('form', 'single', 450, 'New Proxy', {
                 icon: "<svg class='icon-exchange' style='fill:#214ee2;'><use xlink:href='/Content/icons/icons.svg#icon-exchange'></use></svg>",
                 text: "Please enter a proxy name and URL.",
                 input: [{ id: "txtProxyName", class: "form-control AlignCenter w100 required ", placeholder: "Name...", fancy: true }, { id: "txtProxyURL", class: "form-control AlignCenter w100 required ", placeholder: "URL...", fancy: true }],
-                footlink: [{ name: "OK", onclick: "createProxy(" + zoneID + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                footlink: [{ name: "Create", onclick: "createProxy(" + zoneID + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });
 
         }
@@ -134,12 +135,20 @@
             const e2 = document.getElementById("txtProxyURL");
             if (e1.value != "" && e2.value != "") {
                 executePost({
-                    send: [{ action: "proxyCreateProxy", zoneID: zoneID, name: e1.value, url: e2}]
-                    //success: [{ alert("do something") }]
+                    send: [{ action: "proxyCreateProxy", zoneID: zoneID, name: e1.value, url: e2}],
+                    success: [{ "populateProxy": "data" }]
                 });
             } else {
                 e1 ? e1.classList.add("error") : void 0;
                 return false;
+            }
+        }
+
+        function populateProxy(data) {
+            let tmpT = x0(".n_prox_tmp");
+            if (tmpT) {
+                $(tmpT).next("tr").find("table tbody").append(data);
+                tmpT ? tmpT.classList.remove("n_prox_tmp") : void 0;
             }
         }
 
