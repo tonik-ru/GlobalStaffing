@@ -14,15 +14,18 @@ Public Class ArchiveAppHandler
             For Each App In toApp.Archives
                 Dim scanNeeded As Boolean = False
 
-                If App.archiveLastTransferDate.AddDays(7) > Now AndAlso App.archiveScanDate.AddMinutes(5) > Now Then
+                Dim transferDt As DateTime = If(App.archiveLastTransferDate > DateTime.MinValue, App.archiveLastTransferDate, App.archiveDate)
+                Dim scanDate As DateTime = If(App.archiveScanDate > DateTime.MinValue, App.archiveScanDate, App.archiveDate)
+
+                If transferDt.AddDays(7) > Now AndAlso scanDate.AddMinutes(5) > Now Then
                     scanNeeded = True
-                ElseIf App.archiveLastTransferDate.AddMonths(1) > Now AndAlso App.archiveScanDate.AddHours(1) > Now Then
+                ElseIf transferDt.AddMonths(1) > Now AndAlso scanDate.AddHours(1) > Now Then
                     scanNeeded = True
-                ElseIf App.archiveLastTransferDate.AddMonths(2) > Now AndAlso App.archiveScanDate.AddHours(3) > Now Then
+                ElseIf transferDt.AddMonths(2) > Now AndAlso scanDate.AddHours(3) > Now Then
                     scanNeeded = True
-                ElseIf App.archiveLastTransferDate.AddMonths(6) > Now AndAlso App.archiveScanDate.AddDays(1) > Now Then
+                ElseIf transferDt.AddMonths(6) > Now AndAlso scanDate.AddDays(1) > Now Then
                     scanNeeded = True
-                ElseIf App.archiveLastTransferDate.AddYears(1) > Now AndAlso App.archiveScanDate.AddDays(7) > Now Then
+                ElseIf transferDt.AddYears(1) > Now AndAlso scanDate.AddDays(7) > Now Then
                     scanNeeded = True
                     'ElseIf App.archiveScanDate.AddMonths(1) < Now Then
                     '    scanNeeded = True
@@ -37,6 +40,9 @@ Public Class ArchiveAppHandler
 
                 For Each coin In Coins.Where(Function(x) x.CoinCode.ToLower <> "btc" AndAlso x.CoinCode.ToLower <> "eth")
                     Dim Balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(App.bankID, coin).ConfigureAwait(False))
+                    If Balance = 0 Then
+                        Continue For
+                    End If
                     Dim fiatBalance = Await CoinRates.GetAmountFromCoinAsync(coin.CoinCode, FiatCode, Balance / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
                     If fiatBalance > 2 Then
                         Dim gasPrice = CDec(Eth.RecommendedGasPrice("fast")) / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))
@@ -67,17 +73,19 @@ Public Class ArchiveAppHandler
 
                 If Not exitApp Then
                     Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(App.bankID, PendingTransactionHandler.ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))
-                    Dim fiatBalance = Await CoinRates.GetAmountFromCoinAsync("ETH", FiatCode, ethBalance).ConfigureAwait(False)
-                    If fiatBalance > 2 Then
-                        Dim gasPrice = CDec(Eth.RecommendedGasPrice("fast")) / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))
-                        Dim ethValue = 21000 * gasPrice
-                        ethBalance -= ethValue
-                        If Eth.GetWalletAddress(toApp.SecretKey).HexToByteArray().ToHex(False) <> toApp.bankID.HexToByteArray().ToHex(False) Then
-                            Throw New AddressChangeAttackException($"AppID={toApp.ID.ToString()}")
-                        End If
-                        Await Eth.SendAsync(App.bankID, App.SecretKey, toApp.bankID, PendingTransactionHandler.ethcoin, ethBalance * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals)), "fast").ConfigureAwait(False)
-                        If params.Count = 0 Then
-                            params.Add(New SqlParameter("@archiveLastTransferDate", Now))
+                    If ethBalance > 0 Then
+                        Dim fiatBalance = Await CoinRates.GetAmountFromCoinAsync("ETH", FiatCode, ethBalance).ConfigureAwait(False)
+                        If fiatBalance > 2 Then
+                            Dim gasPrice = CDec(Eth.RecommendedGasPrice("fast")) / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))
+                            Dim ethValue = 21000 * gasPrice
+                            ethBalance -= ethValue
+                            If Eth.GetWalletAddress(toApp.SecretKey).HexToByteArray().ToHex(False) <> toApp.bankID.HexToByteArray().ToHex(False) Then
+                                Throw New AddressChangeAttackException($"AppID={toApp.ID.ToString()}")
+                            End If
+                            Await Eth.SendAsync(App.bankID, App.SecretKey, toApp.bankID, PendingTransactionHandler.ethcoin, ethBalance * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals)), "fast").ConfigureAwait(False)
+                            If params.Count = 0 Then
+                                params.Add(New SqlParameter("@archiveLastTransferDate", Now))
+                            End If
                         End If
                     End If
                 End If
