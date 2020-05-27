@@ -639,7 +639,7 @@ Public Class siteAccounts
 
         Dim errors As String = ""
         Dim html As New StringBuilder
-        Dim regenerateDays As Integer() = {1, 3, 7, 30, 60}
+        Dim regenerateDays As Integer() = {1, 3, 7, 30, 60, 90}
 
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
@@ -1254,7 +1254,7 @@ Public Class siteAccounts
                 params.Add(New SqlParameter("@lockedType", 0))
             End If
 
-            dt = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
+            DT = DB.ExecuteDT(CN, "spSaveCustomerApp", params.ToArray)
             ID = DT.Rows(0).Item("id") 'refresh if new record
 
             SessionBasket.Apps = Nothing

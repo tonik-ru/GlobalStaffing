@@ -143,6 +143,7 @@ Public Class FloatingWalletHandler
                                     Logger.Log("FloatingWalletHandler.RunAsync funds wallet: " & W.address, New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError))
                                     Continue For
                                 End If
+                                Dim txID As String = te.TxID
 
                                 If coin.CoinCode.ToLower <> "eth" AndAlso coin.CoinCode.ToLower <> "btc" Then
                                     coin = PendingTransactionHandler.ethcoin
@@ -164,7 +165,7 @@ Public Class FloatingWalletHandler
 
                                 gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, gasUsedFiat / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))).ConfigureAwait(False)
                                 gasUsedFiat = Math.Ceiling((1 + (gasUsedFiat * 1.5)) * 100) / 100
-                                Await PendingTransactionHandler.InsertTransactionFeeAsync(W.App.customerID, 0, 0, -gasUsedFiat, 0, 1, 0, 0, W.appGroupID).ConfigureAwait(False)
+                                Await PendingTransactionHandler.InsertTransactionFeeAsync(W.App.customerID, 0, 0, -gasUsedFiat, 0, 1, txID, 0, W.appGroupID).ConfigureAwait(False)
 
                             Next
 

@@ -261,6 +261,7 @@ Public Class Customer
     End Enum
 
     Public Function TotalFee(Fee As eFee, FeeAmount As Decimal, Gloss As Decimal) As Decimal
+        FeeAmount = Math.Abs(FeeAmount)
         Dim x As Decimal
         Select Case Fee
             Case eFee.Anonymous

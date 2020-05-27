@@ -2590,7 +2590,7 @@ Public Class SessionBasket
                     Dim CN As SqlConnection = SessionBasket.CN
                     Using CN
                         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactionFeesSpent", New SqlParameter() {New SqlParameter("@transactionID", TransactionID)})
-                        output -= Customer.TotalFee(Customer.eFee.Wallet, DT.Rows(0).Item("amount"), fiatGrossAmount)
+                        output += Customer.TotalFee(Customer.eFee.Wallet, DT.Rows(0).Item("amount"), fiatGrossAmount)
                     End Using
                 End If
             End If
