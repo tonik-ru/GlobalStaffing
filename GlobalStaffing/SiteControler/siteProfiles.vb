@@ -628,7 +628,7 @@ Public Class siteProfiles
             anonymous &
             "                   <a href = """ & payButtonURL & R("id") & """ class='btn btn-xs btn-primary wire profile_PayBill' data-tooltip='" & payButtonTip & "'>" & payButtonText & "</a>" &
             "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
-                <div class='gs_cmw animated fadeIn animated-fast'>
+                <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                     <span class='gs_cm_title'>ID: " & R("id") & "</span>
                     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '" & screenMode & R("id") & "', 0, " & edithWidth & ")"" data-load=""profilesEditXtra()"">Edit</a>
                     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, '" & screenMode & "-1'," & R("id") & ", " & edithWidth & ", '', 'Add New')"" data-load=""profilesEditXtra()"">Clone</a>

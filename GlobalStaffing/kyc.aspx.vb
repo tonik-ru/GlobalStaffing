@@ -55,7 +55,7 @@ Public Class kyc1
                     <td><a href='javascript:void(editKYC(" & kyc.ID & "))'>" & kyc.ID & "</a></td>
                     <td Class=""action"">
                         <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
-                            <div Class='gs_cmw animated fadeIn animated-fast'>
+                            <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                 <span Class='gs_cm_title'>ID: " & kyc.ID & "</span>
                                 <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""saveKYC(this," & kyc.ID & ",1)"">Approve</a>
                                 <a href="" javascript:void(0)"" class='gs_cm_item text-danger' onclick=""saveKYC(this," & kyc.ID & ", 2)"">Reject</a>

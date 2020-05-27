@@ -1789,13 +1789,27 @@ function gsContextMenu(element, event) {
                                 '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search...">' +
                                 '</div>');
                         }
-                    }                   
+                    }
+
+                    var cMoutTmr;
+                    context[0].addEventListener("mouseleave", function (event) {
+                        clearTimeout(cMoutTmr);
+                        cMoutTmr = setTimeout(function () {
+                            gsContextMenuClose();
+                        }, 300);
+                    }, false);
+                    context[0].addEventListener("mouseenter", function (event) {
+                        clearTimeout(cMoutTmr);
+                    }, false);
+
                 } else {
                     // is not search or hover
                     if (isMobile && window.screen.width < 768) {
                         $("body, html").addClass("hideScrollBar contextOpen");
-                        let ct = context.position().top - 40;
-                        context.before("<div id='gs_mob_close' style='top:" + ct+"px;'></div>");
+                        setTimeout(function () {
+                            let ct = context.position().top - 40;
+                            context.before("<div id='gs_mob_close' style='top:" + ct+"px;'></div>");
+                        }, 300);
                     } else {
                         if (isDropDown) {
                             const position = cb.attr("data-open-pos") || "";
@@ -1840,9 +1854,9 @@ function gsContextMenu(element, event) {
 
                 if ((target.attr("id") == "gs_mob_close") || (
                     (target.closest(cb).length > 0 && target.closest(".gs_cmw").length <= 0) ||
-                    (selectclose && (target.hasClass("gs_cm_item") && target.closest(".gs_cm_item").length > 0)) ||
-                    (selectclose && (!target.hasClass("gs_cmw") && target.closest(".gs_cmw").length <= 0)) ||
-                    (!selectclose && (!target.hasClass("gs_cmw") && target.closest(".gs_cmw").length <= 0))
+                    (selectclose && (target.hasClass("gs_cm_item") || target.closest(".gs_cm_item").length > 0)) ||
+                    (selectclose && (!target.hasClass("gs_cmw") || target.closest(".gs_cmw").length <= 0)) ||
+                    (!selectclose && (!target.hasClass("gs_cmw") || target.closest(".gs_cmw").length <= 0))
                 )) {
                     cb.removeClass("active");
                     $("#gs_mob_close").remove();
@@ -1930,6 +1944,11 @@ function gsContextMenuClose() {
     if ($(".OverlayBoxWrapper").length == 0) {
         $("body, html").removeClass("hideScrollBar contextOpen");
     }
+    if ($(".ac_wrap_tmp.contextHover").length > 0) {
+        $(".ac_wrap_tmp.contextHover .gs_cmw ").remove();
+        $(".ac_wrap_tmp.contextHover").contents().unwrap();
+    }
+    $("*[data-hover].active").removeClass("active");
     $("body").unbind("click.toggleActiveFunction");
     $("body").unbind("resize.contextmenu");
     $(window).unbind("orientationchange.context");
@@ -2109,7 +2128,12 @@ function inputNumCheck(x) {
 function tableCollapseRow(element, command) {
     let trig = element || "";
     let com = command || "";
-    if (trig != "") {
+    let t = event.target || "";
+    let pass = true;
+    if (t != "" && typeof t == "object") {
+        if (t.nodeName == "A") { pass = false;}
+    }
+    if (trig != "" && pass) {
         if (trig.classList.contains("active")) {
             trig.classList.remove("active");
             trig.closest("table").classList.remove("colActive");
@@ -2191,16 +2215,6 @@ document.addEventListener('click', function (e) {
 
 /* SWITCH TABS ON LOAD */
 document.addEventListener("DOMContentLoaded", function (event) {
-    if (localStorage.switchTabsClick) {
-        let tab = document.querySelector("[data-id='" + localStorage.switchTabsClick + "']");
-        if (tab && !tab.classList.contains("active")) {
-            switchTabsClick(localStorage.switchTabsClick)
-        }
-    }
-});
-
-var prm = Sys.WebForms.PageRequestManager.getInstance();
-prm.add_endRequest(function (s, e) {
     if (localStorage.switchTabsClick) {
         let tab = document.querySelector("[data-id='" + localStorage.switchTabsClick + "']");
         if (tab && !tab.classList.contains("active")) {
@@ -2602,6 +2616,7 @@ var show2faPopup = {
 
                 catchEnterKey(true);
                 qTipLoad();
+                fancyScroll();
             } else {
                 close2fa(true);
             }
@@ -3534,8 +3549,11 @@ head.ready(["jquery"], function () {
             head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
                 var Scrollbar = window.Scrollbar;
                 Scrollbar.init(document.querySelector('.hamMid'));
+                
             });
         }
+
+        fancyScroll();
 
         $(document).on("wheel", "input[type=number]", function (e) {
             $(this).blur();
@@ -3570,6 +3588,33 @@ head.ready(["jquery"], function () {
 
 });
 /* Document Ready End */
+
+/* POSTBACK END REQUEST */
+var prm = Sys.WebForms.PageRequestManager.getInstance();
+prm.add_endRequest(function (s, e) {
+    if (localStorage.switchTabsClick) {
+        let tab = document.querySelector("[data-id='" + localStorage.switchTabsClick + "']");
+        if (tab && !tab.classList.contains("active")) {
+            switchTabsClick(localStorage.switchTabsClick)
+        }
+    }
+
+    fancyScroll();
+});
+
+function fancyScroll() {
+    head.load({ jquery: "/Scripts/smooth-scrollbar.js" }, function () {
+        var Scrollbar = window.Scrollbar;
+        let fScroll = document.querySelectorAll(".f_scroll");
+        if (fScroll) {
+            fScroll.forEach(function (f) {
+                Scrollbar.init(f, {
+                    alwaysShowTracks:true
+                });
+            });
+        }
+    });
+}
 
 function hoverContextMenus() {
     $("*[data-hover]").hover(function (event) {

@@ -176,7 +176,7 @@ Public Class Deposits
         html.Append("<span class='db text-center t-6 depoSw_lbl'>Select Account</span>")
         html.Append("<div class='gsContextMenu depositSwitch' onclick='gsContextMenu(this,event)' data-dropdown data-update='switchDepo'>
                                         <span>" & current & "</span>
-                                        <div Class='gs_cmw animated fadeIn animated-fast'>")
+                                        <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
         html.Append(options2.ToString)
         html.Append("</div></div>")
         html.Append("<select id='switchDepo' class='d-none' onChange='showWallet(this)'>" & options.ToString & "</select>")

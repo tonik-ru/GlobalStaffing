@@ -203,7 +203,7 @@ Public Class siteWallets
             End If
         Next
         html.Append("<span>" & selected & "</span>")
-        html.Append("<div class='gs_cmw animated fadeIn animated-fast'>")
+        html.Append("<div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
         html.Append(toOpt2)
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
         html.Append("<select id='cboTo' name='cboTo' class='form-control d-none'><option value disabled>To Account</option>" & toOpt & "</select>")
@@ -444,7 +444,7 @@ Public Class siteWallets
             End If
         Next
         html.Append("<span>" & initTitle & "</span>")
-        html.Append("<div Class='gs_cmw animated fadeIn animated-fast'>")
+        html.Append("<div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
         html.Append(fromOpt2)
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
         html.Append("<select id='cboFrom' name='cboFrom' class='form-control d-none' onchange='transFundsMaxAmount(); matchOut()'><option value disabled>Select account</option>" & fromOpt & "</select>")
@@ -452,7 +452,7 @@ Public Class siteWallets
         html.Append("<span class='transferFunds_lbl'>To Account</span>")
         html.Append("<div class='gsContextMenu transferFundsDD to' onclick='gsContextMenu(this,event)' data-dropdown data-update='cboTo'>
             <span>Select account</span>
-            <div Class='gs_cmw animated fadeIn animated-fast'>")
+            <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
 
         Dim toOpt As String = ""
         For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
@@ -481,7 +481,7 @@ Public Class siteWallets
 
         dd = "<div class='gsContextMenu transAssetsMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
                 <span>" & If(fromCurrency <> "", fromCurrency, "USDC") & "</span>
-                <div class='gs_cmw animated fadeIn animated-fast transAssetsOpt'>
+                <div class='gs_cmw animated fadeIn m-slideInUp animated-fast transAssetsOpt'>
                     <span class='gs_cm_title'>Select an Asset</span>" & dd & "
                 </div>
               </div>"

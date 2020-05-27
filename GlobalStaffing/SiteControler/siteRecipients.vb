@@ -374,7 +374,7 @@ Public Class siteRecipients
             If(qboExists, "                <td Class=""text-center d-none d-lg-table-cell"">" & category & "</td>", "") &
             "                <td Class=""action"">" &
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
-                                    <div class='gs_cmw animated fadeIn animated-fast'>
+                                    <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                         <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, " & R("id") & ", 0,800)"">Edit</a>
                                         <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, -1 , " & R("id") & ", 800,'','Add Recipient')"">Clone</a>" &

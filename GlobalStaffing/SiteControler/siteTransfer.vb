@@ -917,7 +917,7 @@ Public Class siteTransfer
             Next
             dd = "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)' data-dropdown  data-update='cboCurrency' data-open-pos='right middle' data-selectclose>
                 <span>" & Profile.toCoinCode & "</span>
-                <div class='gs_cmw animated fadeIn animated-fast'>
+                <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                     <span class='gs_cm_title'>Select an Asset</span>" & dd & "
                 </div>
               </div>"

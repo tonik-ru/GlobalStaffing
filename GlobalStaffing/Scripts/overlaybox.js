@@ -349,6 +349,7 @@ var overlayBox = {
         catchEnterKey(true);
         qTipLoad();
         gsContextMenuClose();
+        fancyScroll();
 
     },
     setsize: function (width) {

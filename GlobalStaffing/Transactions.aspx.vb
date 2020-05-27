@@ -22,7 +22,7 @@ Public Class Transactions
                 Dim html As New StringBuilder
                 html.Append("<div class='gsContextMenu transAccount fl cn wa' onclick='gsContextMenu(this,event)' data-dropdown>
                                 <span id='transAccountLabel'>~label~</span>
-                                <div class='gs_cmw animated fadeIn animated-fast'>")
+                                <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
                 For Each X As Account In SessionBasket.CurrentVisitor.ActiveCustomer.Accounts
                     Select Case X.Type
                         Case eAccountType.StorageWallet, eAccountType.IncomeWallet

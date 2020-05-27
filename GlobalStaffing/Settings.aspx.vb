@@ -441,7 +441,7 @@ Public Class Settings
                         <td>" & CDate(R("createDate")).ToShortDateString & "</td>
                         <td Class=""action"">
                             <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
-                                <div Class='gs_cmw animated fadeIn animated-fast'>
+                                <div Class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                     <a href="" javascript:void(0)"" class='gs_cm_item' onclick=""removeDevice(this, '" & R("ids") & "')"">Invalidate</a>
                                 </div>
                             </div>

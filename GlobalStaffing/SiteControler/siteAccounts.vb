@@ -15,11 +15,11 @@ Public Class siteAccounts
                 html.Append(
                         "    <Table id='appsTable' Class=""cell-valignMiddle"">" &
                         "        <thead>" &
-                        "            <th Class=""d-none d-sm-table-cell"" style='width:40%;'>Name</th>" &
-                        "            <th Class=""d-none d-sm-table-cell"">Type</th>" &
-                        "            <th Class=""d-none d-sm-table-cell"">Transfers</th>" &
-                        "            <th Class=""d-none d-sm-table-cell"">Balances</th>" &
-                        "            <th Class=""d-none d-sm-table-cell text-center"" style='width:80px;'>Pinned</th>" &
+                        "            <th style='width:40%;'>Name</th>" &
+                        "            <th>Type</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"">Transfers</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"">Balances</th>" &
+                        "            <th Class=""d-none d-lg-table-cell text-center"" style='width:80px;'>Pinned</th>" &
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
@@ -36,10 +36,10 @@ Public Class siteAccounts
                 html.Append(
                         "    <Table id='walletsTable' Class=""cell-valignMiddle " & If(rows.Count = 0, "d-none", "") & """>" &
                         "        <thead>" &
-                        "            <th Class=""d-none d-sm-table-cell"">Name</th>" &
-                        "            <th Class=""d-none d-sm-table-cell"">Coin</th>" &
-                        "            <th Class=""d-none d-sm-table-cell"">Address</th>" &
-                        "            <th Class=""d-none d-sm-table-cell"" style='width:130px;'>Usage</th>" &
+                        "            <th>Name</th>" &
+                        "            <th>Coin</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"">Address</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"" style='width:130px;'>Usage</th>" &
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
@@ -57,10 +57,10 @@ Public Class siteAccounts
                 html.Append(
                         "    <Table id='appsTable2' Class=""cell-valignMiddle tlf " & If(rows.Count = 0, "d-none", "") & """>" &
                         "        <thead>" &
-                        "            <th Class=""d-none d-sm-table-cell"">Name</th>" &
-                        "            <th Class=""d-none d-sm-table-cell"">Type</th>" &
-                        "            <th Class=""d-none d-sm-table-cell"">API Key</th>" &
-                        "            <th Class=""d-none d-sm-table-cell"">Usage</th>" &
+                        "            <th>Name</th>" &
+                        "            <th>Type</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"">API Key</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"">Usage</th>" &
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
@@ -84,8 +84,8 @@ Public Class siteAccounts
                         "    <Table id='linksTable' Class=""cell-valignMiddle tlf " & If(rows.Count = 0, "d-none", "") & """>" &
                         "        <thead>" &
                         "            <th>Name</th>" &
-                        "            <th Class=""d-none d-sm-table-cell"">API Key</th>" &
-                        "            <th Class=""d-none d-sm-table-cell text-center"" style='width:100px;'>Banks</th>" &
+                        "            <th Class=""d-none d-lg-table-cell"">API Key</th>" &
+                        "            <th Class=""d-none d-lg-table-cell text-center"" style='width:100px;'>Banks</th>" &
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
                         "        <tbody>")
@@ -103,9 +103,9 @@ Public Class siteAccounts
                 html.Append(
                         "    <Table id='appsTable2' Class=""cell-valignMiddle tlf " & If(rows.Count = 0, "d-none", "") & """>" &
                         "        <thead>" &
-                        "            <th Class=""d-none d-sm-table-cell"">Name</th>" &
+                        "            <th>Name</th>" &
                         "            <th Class=""d-none d-sm-table-cell"">Type</th>" &
-                        "            <th Class=""d-none d-sm-table-cell"">Number</th>" &
+                        "            <th>Number</th>" &
                         "            <th Class=""d-none d-sm-table-cell"">Usage</th>" &
                         "            <th Class=""action""></th>" &
                         "        </thead>" &
@@ -174,14 +174,14 @@ Public Class siteAccounts
         End Select
         Return _
             If(IncludeRow, "<tr data-rowid=""" & A.ID & """ Class=""gridRow"" data-id='" & A.ID & "'  onclick=""gridToggleRow(this)"">", "") &
-            "                <td class='nowrap'>" & A.DisplayName & "</td>" &
+            "                <td class='wrap'>" & A.DisplayName & "</td>" &
             "                <td class='nowrap'>" & A.TypeName & "</td>" &
-            "                <td class='nowrap'>" & If(A.IsTransferAllowed, "allowed", "restricted") & "</td>" &
-            "                <td class='nowrap'>" & balances & "</td>" &
-            "                <td class='nowrap text-center'>" & If(A.Favorite OrElse A.Type = eAccountType.IncomeWallet OrElse A.Type = eAccountType.InterestWalet, "<b>X</b>", "") & "</td>" &
+            "                <td class='nowrap d-none d-lg-table-cell'>" & If(A.IsTransferAllowed, "allowed", "restricted") & "</td>" &
+            "                <td class='nowrap d-none d-lg-table-cell'>" & balances & "</td>" &
+            "                <td class='nowrap text-center d-none d-lg-table-cell'>" & If(A.Favorite OrElse A.Type = eAccountType.IncomeWallet OrElse A.Type = eAccountType.InterestWalet, "<b>X</b>", "") & "</td>" &
             "                <td Class=""action"">" &
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
-                                    <div class='gs_cmw animated fadeIn animated-fast'>
+                                    <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & A.ID & "</span>
                                         <a id='lnkAccountEdit" & A.ID & "' class='gs_cm_item' href = ""javascript:void(0)"" onclick=""walletEdit(this, '" & aID & "')"">Edit</a>" &
             If(A.Type <> eAccountType.IncomeWallet AndAlso A.Type <> eAccountType.InterestWalet, "                            <a class='gs_cm_item text-danger' href=""javascript:void(0)"" onclick=""walletRemovePre(this, '" & aID & "')"">Remove</a>", "") &
@@ -210,23 +210,21 @@ Public Class siteAccounts
         Dim allowExport As Boolean = Common.ConvertBoolean(R("locked")) = False AndAlso SessionBasket.CurrentVisitor.User.SuperUser OrElse SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID = SessionBasket.CurrentVisitor.User.ID
         Dim primaryAccount As Boolean = R("id") = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.AppID
 
-        Dim name As String = R("name").ToString & If(R("name").ToString.EndsWith(Right(R("bankID").ToString, 5)), "", " " & Right(R("bankID").ToString, 5))
+        Dim name As String = "<span class='dib dt_cl_name'>" & R("name").ToString & If(R("name").ToString.EndsWith(Right(R("bankID").ToString, 5)), "", " " & Right(R("bankID").ToString, 5)) & "</span>"
         If R.Table.DataSet.Tables("Archives").Select("groupID = " & Val(R("groupID").ToString)).Count > 0 Then
-            name &= "
-                        <a href='javascript:void(0)' onclick='showArchive(" & R("id") & ", """ & R("name").ToString & """)' class='bankAccountDetails mr-2'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg></a>
-                       "
+            name = "<span class='dib dt_cl_name w_arch_incl p-r'>" & R("name").ToString & If(R("name").ToString.EndsWith(Right(R("bankID").ToString, 5)), "", " " & Right(R("bankID").ToString, 5)) & "<a href='javascript:void(0)' onclick='showArchive(" & R("id") & ", """ & R("name").ToString & """)' class='dib dt_cl_name_a btn btn-default btn-xs p-a' data-tooltip='Wallet Address Archive'><svg class='icon-wallet-money svg-14'><use xlink:href='/Content/icons/icons.svg#icon-wallet-money'></use></svg></a></span>"
         End If
 
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ data-rowname=""" & R("name").ToString & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='wrap'>" & name & "</td>" &
             "                <td class='nowrap'>" & If(R("bankName").ToString <> "", R("bankName"), "USDC") & "</td>" &
-            "                <td class='nowrap'><a href='" & url & "' target='_blank'>" & R("bankID") & "</a></td>" &
-            "                <td class='nowrap'>Profiles: " & DependancyText(R, 1) & "<br>Accounts: " & DependancyText(R, 2) & "<br>Deposits: " & DependancyText(R, 3) & "</td>" &
+            "                <td class='nowrap d-none d-lg-table-cell'><a href='" & url & "' target='_blank'>" & R("bankID") & "</a></td>" &
+            "                <td class='nowrap d-none d-lg-table-cell'>Profiles: " & DependancyText(R, 1) & "<br>Accounts: " & DependancyText(R, 2) & "<br>Deposits: " & DependancyText(R, 3) & "</td>" &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False OrElse primaryAccount,
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
-                                    <div class='gs_cmw animated fadeIn animated-fast'>
+                                    <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                         <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'wallet" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>
                                         " & If(allowExport AndAlso Not primaryAccount, "<a class='gs_cm_item' id='lnkExport" & R("id") & "' href = ""javascript:void(0)"" data-2fa='" & SessionBasket.CurrentVisitor.User.SecurityType & "' data-2farun='exportWallet(" & R("id") & ", ~token~)' onclick='show2fa(this)'>Export</a>", "") & "
@@ -248,12 +246,12 @@ Public Class siteAccounts
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ data-rowname=""" & R("name").ToString & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='wrap'>" & R("name").ToString & "</td>" &
             "                <td class='nowrap'>" & ExchangeID.ToString & "</td>" &
-            "                <td class='wrap'>" & R("apiKey").ToString & "</td>" &
-            "                <td class='nowrap'>Profiles: " & DependancyText(R, 1) & "<br>Accounts: " & DependancyText(R, 2) & "<br>Deposits: " & DependancyText(R, 3) & "</td>" &
+            "                <td class='wrap d-none d-lg-table-cell'>" & R("apiKey").ToString & "</td>" &
+            "                <td class='nowrap d-none d-lg-table-cell'>Profiles: " & DependancyText(R, 1) & "<br>Accounts: " & DependancyText(R, 2) & "<br>Deposits: " & DependancyText(R, 3) & "</td>" &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False,
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
-                                    <div class='gs_cmw animated fadeIn animated-fast'>
+                                    <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                         <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>
                                         <a class='gs_cm_item' id='lnkAppClone" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app-1', " & R("id") & ", 700, '', 'Add App')"" data-load='accountsEditProp()'>Clone</a>
@@ -261,7 +259,7 @@ Public Class siteAccounts
                                     </div>
                                  </div>",
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
-                                    <div class='gs_cmw animated fadeIn animated-fast'>
+                                    <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                         <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'app" & R("id") & "', 0, 700)"" data-load='accountsEditProp()'>Edit</a>
                                     </div>
@@ -272,12 +270,12 @@ Public Class siteAccounts
     Private Shared Function BuildPlaidGridRow(R As DataRow, IncludeRow As Boolean) As String
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
-            "                <td class='nowrap'>" & R("name").ToString & "</td>" &
-            "                <td class='nowrap'>" & R("institutionName") & "</td>" &
-            "                <td class='nowrap text-center'>" & R.GetChildRows("Account").Count & "</td>" &
+            "                <td class='wrap'>" & R("name").ToString & "</td>" &
+            "                <td class='nowrap d-none d-lg-table-cell'>" & R("institutionName") & "</td>" &
+            "                <td class='nowrap text-center d-none d-lg-table-cell'>" & R.GetChildRows("Account").Count & "</td>" &
             "                <td Class=""action"">" &
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
-                                    <div class='gs_cmw animated fadeIn animated-fast'>
+                                    <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                         <a class='gs_cm_item' id='lnkLinkEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'link" & R("id") & "', 0, 600)"">Edit</a>
                                         <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'link" & R("id") & "')"">Remove</a>
@@ -290,13 +288,13 @@ Public Class siteAccounts
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='wrap'>" & R("name").ToString & "</td>" &
-            "                <td class='nowrap'>Debit Card " & R("bankName").ToString & "</td>" &
+            "                <td class='nowrap d-none d-lg-table-cell'>Debit Card " & R("bankName").ToString & "</td>" &
             "                <td class='wrap'>" & R("bankID").ToString & "</td>" &
-            "                <td class='nowrap'>Profiles: " & DependancyText(R, 1) & "<br>Accounts: " & DependancyText(R, 2) & "<br>Deposits: " & DependancyText(R, 3) & "</td>" &
+            "                <td class='nowrap d-none d-lg-table-cell'>Profiles: " & DependancyText(R, 1) & "<br>Accounts: " & DependancyText(R, 2) & "<br>Deposits: " & DependancyText(R, 3) & "</td>" &
             "                <td Class=""action"">" &
             If(Common.ConvertBoolean(R("locked")) = False,
             "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
-                                    <div class='gs_cmw animated fadeIn animated-fast'>
+                                    <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                         <a class='gs_cm_item' id='lnkAppEdit" & R("id") & "' href = ""javascript:void(0)"" onclick=""gridEditRow(this, 'debit" & R("id") & "', 0, 600)"" data-load='accountsEditProp()'>Edit</a>
                                         <a class='gs_cm_item text-danger' href = ""javascript:void(0)"" onclick=""gridRowRemove(this, 'app" & R("id") & "')"">Remove</a>
@@ -1460,14 +1458,15 @@ Public Class siteAccounts
         Dim rows As DataRow() = DT.Select("id = " & ReqParams("id"))
 
         Dim html As New StringBuilder
-        html.Append(
-                "    <Table id='walletsTable' Class=""cell-valignMiddle " & If(rows.Count = 0, "d-none", "") & """>" &
-                "        <thead>" &
-                "            <th Class=""d-none d-sm-table-cell"">Address</th>" &
-                "            <th Class=""d-none d-sm-table-cell"">Created</th>" &
-                "            <th Class=""d-none d-sm-table-cell"">Archived</th>" &
-                "        </thead>" &
-                "        <tbody>")
+        'html.Append(
+        '        "    <Table id='walletsTable' Class=""cell-valignMiddle " & If(rows.Count = 0, "d-none", "") & """>" &
+        '        "        <thead>" &
+        '        "            <th Class=""d-none d-sm-table-cell"">Address</th>" &
+        '        "            <th Class=""d-none d-sm-table-cell"">Created</th>" &
+        '        "            <th Class=""d-none d-sm-table-cell"">Archived</th>" &
+        '        "        </thead>" &
+        '        "        <tbody>")
+        html.Append("<div class='dt w100 maxH_4 p15 f_scroll'>")
         If rows.Count > 0 Then
             For Each R As DataRow In rows(0).Table.DataSet.Tables("Archives").Select("groupID = " & rows(0)("groupID"), "archiveDate desc")
                 Dim blockChainURL
@@ -1477,17 +1476,14 @@ Public Class siteAccounts
                     blockChainURL = "https://etherscan.io/address/" & R("bankID") & "' target='_blank"
                 End If
 
-                html.Append("<tr data-rowid=""" & R("id") & """ data-rowname=""" & R("name").ToString & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">" &
-                        "       <td class='wrap'><a href='" & blockChainURL & "' target='_blank'>" & R("bankID") & "</a></td>" &
-                        "       <td class='nowrap'>" & CDate(R("createDate")).ToShortDateString & "</td>" &
-                        "       <td class='nowrap'>" & CDate(R("archiveDate")).ToShortDateString & "</td>" &
-                        "   </tr>")
+                html.Append("<div class='w_arch_addr dt w100 p15 shadow-normal mb-3 text-left'>" &
+                        "       <span class='w_arch_ad_id fl cl mcb mw100 mmb-2'><label class='db small t-6 mb-0 muted'>Address</label><a href='" & blockChainURL & "' class='text-default td-u' target='_blank'>" & R("bankID") & "</a></span>" &
+                        "       <span class='w_arch_ad_date fr cn mfl mcn'><label class='db small t-6 mb-0 muted'>Archived</label>" & CDate(R("archiveDate")).ToShortDateString & "</span>" &
+                        "       <span class='w_arch_ad_date fr cn mr-3 ml-2 mfl mcn'><label class='db small t-6 mb-0 muted'>Created</label>" & CDate(R("createDate")).ToShortDateString & "</span>" &
+                        "   </div>")
             Next
         End If
-        html.Append(
-                "        </tbody>" &
-                "    </table>")
-
+        html.Append("</div>")
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(html.ToString)
         Return res

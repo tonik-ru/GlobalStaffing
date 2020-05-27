@@ -106,7 +106,7 @@ Public Class siteTransactions
                     "                <td Class=""text-center d-none d-lg-table-cell"">" & R("lastTransaction") & "</td>" &
                     "                <td Class=""action"">" &
                     "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
-                                            <div class='gs_cmw animated fadeIn animated-fast'>
+                                            <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                                 <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                                 <a href=""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ")"">Remove</a>
                                             </div>
@@ -307,7 +307,7 @@ Public Class siteTransactions
                         "                <td Class=""text-center d-none d-lg-table-cell tdTransNote"">" & R("notes").ToString & "</td>" &
                         "                <td Class=""action"">" &
                         "                    <div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
-                                            <div class='gs_cmw animated fadeIn animated-fast'>
+                                            <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                                 <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                                 <a href = ""javascript:void(0)"" class='gs_cm_item' onclick='editNote(""" & R("notes").ToString.Replace("'", "\'").Replace("""", "\""") & """, " & R("ID") & ", this)'>Edit Note</a>" &
                         If(U.AllowInvoices, "<hr/><a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""showInvoice(1," & Val(R("externalPrivateInvoiceID").ToString) & "," & R("fromAmountFiat") & ", " & R("ID") & ", this)"">Receipt" & If(HasPublicInvoice, " (private)", "") & "</a>", "") &

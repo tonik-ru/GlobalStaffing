@@ -864,10 +864,11 @@
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
 
-                        popIt("form", "widget-form", 660, "Archived Wallets <span style='text-transform: capitalize;'>" + title + "</span>", {
+                        popIt("message", "", 680, "Archived Wallet Addresses<br/><span style='text-transform: capitalize;' class='h6 bg-lightgrey p10 px-3 borderRadius t-6 mt-2 mb-4 dt AlignCenter'>" + title + "</span>", {
+                            icon: "<svg class='icon-wallet-money'><use xlink:href='/Content/icons/icons.svg#icon-wallet-money'></use></svg>",
                             content: data,
-                            footlink: [{ name: "Cancel", onclick: "close2fa()", class: "btn btn-danger" }]
-                        }, "", true);
+                            footlink: [{ name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }]
+                        }, "", false);
 
                     },
                     error: function (data) {

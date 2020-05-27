@@ -509,7 +509,7 @@ Public Class siteGiftCards
             "                   <div class='d-flex'>" &
                         anonymous &
             "<div class='gsContextMenu hasTitle' onclick='gsContextMenu(this,event)'>
-                <div class='gs_cmw animated fadeIn animated-fast'>
+                <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                     <span class='gs_cm_title'>ID: " & R("id") & "</span>
                     <a href=""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, " & R("id") & ", 0, " & edithWidth & ")"" data-load=""profilesEditXtra()"">Edit</a>
                 </div>" &
@@ -554,7 +554,7 @@ Public Class siteGiftCards
             End If
 
             Dim status As String
-            Dim markCard As String = "<div class='gsContextMenu p-a l-r' onclick='gsContextMenu(this,event)'><div class='gs_cmw animated fadeIn animated-fast'>"
+            Dim markCard As String = "<div class='gsContextMenu p-a l-r' onclick='gsContextMenu(this,event)'><div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>"
             Dim card As BitPayCard = SessionBasket.BitPayGiftCards.FirstOrDefault(Function(x) x.name = R("toWallet").ToString.Replace("card:", ""))
 
             If card Is Nothing Then

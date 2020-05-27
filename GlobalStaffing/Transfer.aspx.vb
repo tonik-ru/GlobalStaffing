@@ -422,7 +422,7 @@ Public Class Transfer
         End If
 
         payeesHTML.Append("<div class='gsContextMenu hasTitle fr cn' onclick='gsContextMenu(this,event)'>")
-        payeesHTML.Append("<div class='gs_cmw animated fadeIn animated-fast'>")
+        payeesHTML.Append("<div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
         payeesHTML.Append(" <span class='gs_cm_title'>" & name & "</span>")
         If Profile.lastTransaction > DateTime.MinValue Then
             payeesHTML.Append("<span class='gs_cm_ni pb_c_lastp'>" & label & " " & FormatCurrency(Profile.lastAmount) & "&nbsp;&nbsp;<i>" & Common.DateText(Profile.lastTransaction, 0) & "</i></span>")

@@ -91,9 +91,9 @@
 
         function addZone(customerID, defaultValue) {
             popIt('form', 'single', 450, 'New Proxy Zone', {
-                icon: "<svg class='icon-credit-card' style='fill:#214ee2;'><use xlink:href='/content/icons/icons.svg#icon-credit-card'></use></svg>",
-                text: "Please enter a Name for new Zone.",
-                input: [{ id: "txtZoneName", class: "form-control AlignCenter w100 required ", value: defaultValue, fancy: true }],
+                icon: "<svg class='icon-exchange' style='fill:#214ee2;'><use xlink:href='/Content/icons/icons.svg#icon-exchange'></use></svg>",
+                text: "Please enter a name for new zone.",
+                input: [{ id: "txtZoneName", class: "form-control AlignCenter w100 required ", value: defaultValue, fancy: true, placeholder: "Name..." }],
                 footlink: [{ name: "OK", onclick: "createZone(" + customerID + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });
 
@@ -103,7 +103,8 @@
             const e1 = document.getElementById("txtZoneName");
             if (e1.value != "") {
                 executePost({
-                    send: [{ action: "proxyCreateZone", customerID: customerID, name: e1.value }]
+                    send: [{ action: "proxyCreateZone", customerID: customerID, name: e1.value }],
+                    success: [{ "populateZone": "data" }]
                     //success: [{ alert("do something") }]
                 });
             } else {
@@ -112,10 +113,14 @@
             }
         }
 
+        function populateZone(data) {
+            debugger
+        }
+
         function addProxy(zoneID) {
             popIt('form', 'single', 450, 'New Proxy', {
-                icon: "<svg class='icon-credit-card' style='fill:#214ee2;'><use xlink:href='/content/icons/icons.svg#icon-credit-card'></use></svg>",
-                text: "Please enter a Proxy Name and URL.",
+                icon: "<svg class='icon-exchange' style='fill:#214ee2;'><use xlink:href='/Content/icons/icons.svg#icon-exchange'></use></svg>",
+                text: "Please enter a proxy name and URL.",
                 input: [{ id: "txtProxyName", class: "form-control AlignCenter w100 required ", placeholder: "Name...", fancy: true }, { id: "txtProxyURL", class: "form-control AlignCenter w100 required ", placeholder: "URL...", fancy: true }],
                 footlink: [{ name: "OK", onclick: "createProxy(" + zoneID + ")" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
             });

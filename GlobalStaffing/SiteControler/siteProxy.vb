@@ -102,7 +102,7 @@ Public Class siteProxy
                 End If
 
                 If DS IsNot Nothing Then
-                    html1.Append("<a href='#' onclick='addZone(" & ReqParams(FindKey("hCustomerID")) & ","""")' class='btn btn-primary round fr cb mb-3'><svg class='icon-add-plus'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'></use></svg>Create New Zone</a>")
+                    html1.Append("<a href='#' onclick='addZone(" & ReqParams(FindKey("hCustomerID")) & ","""")' class='btn btn-primary wire round fr cb mb-3'><svg class='icon-add-plus svg-14'><use xlink:href='/Content/icons/icons.svg#icon-add-plus'></use></svg> Create New Zone</a>")
                 End If
 
                 If DS Is Nothing OrElse DS.Tables(0).Rows.Count = 0 Then
@@ -116,25 +116,25 @@ Public Class siteProxy
                 Else
                     html.Append("<Table id='cashflowEarnings' Class=""cell-valignMiddle tlf modv2 noAction collapsible"">
                                 <thead>
-                                    <th Class=""d-none d-sm-table-cell"">Zone</th>
-                                    <th Class=""text-center d-none d-lg-table-cell"">Proxies</th>
-                                    <th Class=""text-center d-none d-lg-table-cell""></th>
+                                    <th>Zone</th>
+                                    <th class='text-center'>Proxies</th>
+                                    <th></th>
                                 </thead>
                                 <tbody>")
                     For Each row As DataRow In DS.Tables(0).Rows
                         html.Append("<tr Class=""gridRow"" onclick=""tableCollapseRow(this,'next')"">
                                         <td>" & row("zoneName") & "</td>
-                                        <td Class= ""text-center d-none d-lg-table-cell"">" & row.GetChildRows("Items").Count & "</td>
-                                        <td Class= ""text-center d-none d-lg-table-cell""><a href='#' onclick='addProxy(" & row("id") & ")'>Add proxy</a></td>
+                                        <td class='text-center'>" & row.GetChildRows("Items").Count & "</td>
+                                        <td><a href='javascript:void(0)' class='btn btn-xxs btn-primary round fr cb' onclick='addProxy(" & row("id") & ")'>Add proxy</a></td>
                                    </tr>")
 
                         html.Append("<tr class='animated slideDown animated-fast'>
                                     <td colspan='3'>
                                        <Table Class="" cell-valignMiddle"">
                                            <thead>
-                                               <th Class="" d-none d-sm-table-cell"">Name</th>
-                                               <th Class="" text-center d-none d-lg-table-cell"">Proxy</th>
-                                               <th Class="" text-center d-none d-lg-table-cell""></th>
+                                               <th>Name</th>
+                                               <th class=""text-center d-none d-lg-table-cell"">Proxy</th>
+                                               <th></th>
                                            </thead>
                                            <tbody>")
 
@@ -142,7 +142,7 @@ Public Class siteProxy
                             html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">
                                         <td>" & row2("name") & "</td>
                                         <td Class=""text-center d-none d-lg-table-cell"">" & row2("proxy") & "</td>
-                                        <td><a href='#' onclick='removeProxy(" & row2("id") & ")'>Remove</a></td>
+                                        <td class='text-right'><a href='javascript:void(0)' class='text-danger' onclick='removeProxy(" & row2("id") & ")'>Remove</a></td>
                                    </tr>")
                         Next
 

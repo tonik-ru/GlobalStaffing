@@ -36,7 +36,7 @@ Public Class Wallets
                 html.Append("<a href='javascript:void(0)' onclick='dashAccReorder()' title='Reorder Accounts' class='dashSort fr cn ss'><svg class='icon-sort'><use xlink:href='/content/icons/icons.svg#icon-sort'></use></svg></a>")
                 html.Append("<div class='gsContextMenu hasTitle dashScrope fr cn ss' title='Filter Accounts' onclick='gsContextMenu(this,event); dashAccReorder(false)'data-customicon>")
                 html.Append("   <svg class='icon-filter'><use xlink:href='/content/icons/icons.svg#icon-filter'></use></svg>")
-                html.Append("   <div class='gs_cmw animated fadeIn animated-fast'>")
+                html.Append("   <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
                 html.Append("       <span class='gs_cm_title'>Filter Accounts <a href='javascript:void(0)' onclick='dashFilterAccReset()' class='gs_cm_title_cmnd fr cn small text-default'>Clear all</a></span>")
                 html.Append(Join(SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.Where(Function(x) x.Type = eAccountType.IncomeWallet OrElse x.Type = eAccountType.InterestWalet OrElse x.Favorite).Select(Function(x) "<span class='gs_cm_item' data-bn='" & x.TypeName.ToString.ToLower.Replace(" ", "") & "' onclick=""dashFilterAcc('" & x.TypeName.ToString.ToLower.Replace(" ", "") & "', this)"">" & x.TypeName & "</span>").Distinct.ToArray, " "))
                 html.Append("   </div>")
@@ -222,7 +222,7 @@ Public Class Wallets
         html.Append("                <div Class='dtc align-vm w_top_right " & If(W.PrivateKeyID = "" AndAlso W.Type <> eAccountType.DebitCard, "shows_ro", "") & "'>")
 
         html.Append("<div class='gsContextMenu fr cn' onclick='gsContextMenu(this,event)'>")
-        html.Append("<div class='gs_cmw animated fadeIn animated-fast'>")
+        html.Append("<div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
         Dim countTopLinks As Integer = 0
 
         If W.Type = eAccountType.IncomeWallet Then
