@@ -91,7 +91,7 @@ Public Class siteProxy
 
             Case 2 'assignment
                 Dim params As New List(Of SqlParameter)
-                 Dim DS As DataSet = Nothing 
+                Dim DS As DataSet = Nothing
 
                 If Val(ReqParams(FindKey("hCustomerID"))) > 0 Then
                     params.Add(New SqlParameter("@customerID", ReqParams(FindKey("hCustomerID"))))
@@ -122,11 +122,7 @@ Public Class siteProxy
                                 </thead>
                                 <tbody>")
                     For Each row As DataRow In DS.Tables(0).Rows
-                        html.Append("<tr Class=""gridRow"" onclick=""tableCollapseRow(this,'next')"">
-                                        <td>" & row("zoneName") & "</td>
-                                        <td class='text-center'>" & row.GetChildRows("Items").Count & "</td>
-                                        <td><a href='javascript:void(0)' class='btn btn-xxs btn-primary round fr cb' onclick='addProxy(" & row("id") & ")'>Add proxy</a></td>
-                                   </tr>")
+                        html.Append(ZoneRow(row("id"), row("zoneName"), row.GetChildRows("Items").Count))
 
                         html.Append("<tr class='animated slideDown animated-fast'>
                                     <td colspan='3'>
@@ -139,11 +135,7 @@ Public Class siteProxy
                                            <tbody>")
 
                         For Each row2 As DataRow In row.GetChildRows("Items")
-                            html.Append("<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">
-                                        <td>" & row2("name") & "</td>
-                                        <td Class=""text-center d-none d-lg-table-cell"">" & row2("proxy") & "</td>
-                                        <td class='text-right'><a href='javascript:void(0)' class='text-danger' onclick='removeProxy(" & row2("id") & ")'>Remove</a></td>
-                                   </tr>")
+                            html.Append(ItemRow(row2("id"), row2("name"), row2("proxy")))
                         Next
 
                         html.Append("      </tbody>
@@ -165,6 +157,21 @@ Public Class siteProxy
         End Select
     End Function
 
+    Private Shared Function ZoneRow(ID As Integer, Name As String, Count As Integer) As String
+        Return "<tr Class=""gridRow"" onclick=""tableCollapseRow(this,'next')"">
+                                        <td>" & Name & "</td>
+                                        <td class='text-center'>" & Count & "</td>
+                                        <td><a href='javascript:void(0)' class='btn btn-xxs btn-primary round fr cb' onclick='addProxy(" & ID & ")'>Add proxy</a></td>
+                                   </tr>"
+    End Function
+    Private Shared Function ItemRow(ID As Integer, Name As String, Proxy As String) As String
+        Return "<tr Class=""gridRow"" onclick=""gridToggleRow(this)"">
+                                        <td>" & Name & "</td>
+                                        <td Class=""text-center d-none d-lg-table-cell"">" & Proxy & "</td>
+                                        <td class='text-right'><a href='javascript:void(0)' class='text-danger' onclick='removeProxy(" & ID & ")'>Remove</a></td>
+                                   </tr>"
+    End Function
+
     Public Shared Function SaveItem(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
 
@@ -180,7 +187,7 @@ Public Class siteProxy
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
-        DB.ExecuteDT(CN, "spSaveProxy", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", ReqParams("id")), New SqlClient.SqlParameter("@proxy", ReqParams("value"))})
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveProxy", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", ReqParams("id")), New SqlClient.SqlParameter("@proxy", ReqParams("value"))})
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
@@ -218,9 +225,10 @@ Public Class siteProxy
 
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        DB.ExecuteDT(CN, "spSaveProxyZone", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", -1), New SqlClient.SqlParameter("@customerID", CustomerID), New SqlClient.SqlParameter("@name", Name)})
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveProxyZone", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", -1), New SqlClient.SqlParameter("@customerID", CustomerID), New SqlClient.SqlParameter("@name", Name)})
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(ZoneRow(DT.Rows(0)("id"), Name, 0))
         Return res
     End Function
 
@@ -237,9 +245,10 @@ Public Class siteProxy
         params.Add(New SqlParameter("@proxy", Url))
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        DB.ExecuteDT(CN, "spSaveProxyZone", params.ToArray)
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveProxyZone", params.ToArray)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(ItemRow(DT.Rows(0)("id"), Name, Url))
         Return res
     End Function
 
