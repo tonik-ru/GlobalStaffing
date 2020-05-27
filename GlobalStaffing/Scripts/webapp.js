@@ -1854,9 +1854,10 @@ function gsContextMenu(element, event) {
 
                 if ((target.attr("id") == "gs_mob_close") || (
                     (target.closest(cb).length > 0 && target.closest(".gs_cmw").length <= 0) ||
-                    (selectclose && (target.hasClass("gs_cm_item") || target.closest(".gs_cm_item").length > 0)) ||
-                    (selectclose && (!target.hasClass("gs_cmw") || target.closest(".gs_cmw").length <= 0)) ||
-                    (!selectclose && (!target.hasClass("gs_cmw") || target.closest(".gs_cmw").length <= 0))
+                    (selectclose && target.hasClass("gs_cm_item")) ||
+                    (selectclose && (!target.hasClass("gs_cm_item") && target.closest(".gs_cm_item").length > 0)) ||
+                    (selectclose && (!target.hasClass("gs_cmw") && target.closest(".gs_cmw").length <= 0)) ||
+                    (!selectclose && (!target.hasClass("gs_cmw") && target.closest(".gs_cmw").length <= 0))
                 )) {
                     cb.removeClass("active");
                     $("#gs_mob_close").remove();
