@@ -33,7 +33,7 @@ Public Class siteProxy
 
                 If DT.Rows.Count = 0 Then
                     html.Append(
-                            "<Table Class=""cell-valignMiddle"">
+                            "<Table Class=""cell-valignMiddle tlf"">
                                 <thead>
                                 <tbody>
                                     <th>No records were found</th>
@@ -107,7 +107,7 @@ Public Class siteProxy
 
                 If DS Is Nothing OrElse DS.Tables(0).Rows.Count = 0 Then
                     html.Append(
-                        "    <Table Class=""cell-valignMiddle"">
+                        "    <Table Class=""cell-valignMiddle tlf"">
                                 <thead>
                                 <tbody>
                                     <th>No records were found</th>
@@ -126,7 +126,7 @@ Public Class siteProxy
 
                         html.Append("<tr class='animated slideDown animated-fast'>
                                     <td colspan='3'>
-                                       <Table Class="" cell-valignMiddle"">
+                                       <Table Class=""cell-valignMiddle tlf"">
                                            <thead>
                                                <th>Name</th>
                                                <th class=""text-center d-none d-lg-table-cell"">Proxy</th>
@@ -231,7 +231,7 @@ Public Class siteProxy
         res.Content = New StringContent(ZoneRow(DT.Rows(0)("id"), Name, 0) &
                                "<tr class='animated slideDown animated-fast'>
                                     <td colspan='3'>
-                                       <Table Class="" cell-valignMiddle"">
+                                       <Table Class=""cell-valignMiddle tlf"">
                                            <thead>
                                                <th>Name</th>
                                                <th class=""text-center d-none d-lg-table-cell"">Proxy</th>

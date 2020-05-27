@@ -3108,11 +3108,17 @@ function highlightArea(success, element) {
     let s = true;
     let e = element || "";
     if (success == false) { s = false; }
-    if (element != "") {
+    if (e != "") {
         if (s) {
+            let ex = "";
+            if (e.nodeName == "TR" || "TD" || "TABLE") {
+                ex = "sa_table";
+            }
             element.classList.add("success-area");
+            element.classList.add(ex);
             setTimeout(function () {
                 element.classList.remove("success-area");
+                element.classList.remove(ex);
             }, 3000);
         }
     }

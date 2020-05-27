@@ -114,7 +114,9 @@
         }
 
         function populateZone(data) {
-            debugger
+            overlayBoxClose();
+            $("#cashflowEarnings tbody").append(data);
+            highlightArea(true, $("#cashflowEarnings tbody > tr.gridRow:last")[0]);
         }
 
         function addProxy(zoneID) {
