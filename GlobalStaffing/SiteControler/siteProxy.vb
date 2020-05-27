@@ -228,7 +228,18 @@ Public Class siteProxy
         Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveProxyZone", New SqlClient.SqlParameter() {New SqlClient.SqlParameter("@id", -1), New SqlClient.SqlParameter("@customerID", CustomerID), New SqlClient.SqlParameter("@name", Name)})
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
-        res.Content = New StringContent(ZoneRow(DT.Rows(0)("id"), Name, 0))
+        res.Content = New StringContent(ZoneRow(DT.Rows(0)("id"), Name, 0) &
+                               "<tr class='animated slideDown animated-fast'>
+                                    <td colspan='3'>
+                                       <Table Class="" cell-valignMiddle"">
+                                           <thead>
+                                               <th>Name</th>
+                                               <th class=""text-center d-none d-lg-table-cell"">Proxy</th>
+                                               <th></th>
+                                           </thead>
+                                           <tbody></tbody>
+                                       </table>
+                                   </td></tr>")
         Return res
     End Function
 

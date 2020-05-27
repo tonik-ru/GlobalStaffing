@@ -236,45 +236,55 @@ Public Class siteCommon
 
 
     Public Shared Function SendSMS(MobileNumber As String, Text As String) As String
-        Dim accountSid = "AC82416426413e621bc89a9e09803767c5"
-        Dim authToken = "b4131cb1d6039780a674e7ad01de679f"
-        Dim sourcePhone = "+16466920040"
-        Dim destinationPhone = MobileNumber
+        Try
+            Dim accountSid = "AC82416426413e621bc89a9e09803767c5"
+            Dim authToken = "b4131cb1d6039780a674e7ad01de679f"
+            Dim sourcePhone = "+16466920040"
+            Dim destinationPhone = MobileNumber
 
-        TwilioClient.Init(accountSid, authToken)
+            TwilioClient.Init(accountSid, authToken)
 
-        Dim sms = MessageResource.Create(
+            Dim sms = MessageResource.Create(
                 body:=Text,
                 from:=New Twilio.Types.PhoneNumber(sourcePhone),
                 to:=New Twilio.Types.PhoneNumber(destinationPhone)
             )
 
-        Return sms.Sid
+            Return sms.Sid
+        Catch ex As Exception
+            IO.File.AppendAllText("c:\log\notificationError.txt", Now & " Error sending SMS: toPhone: " & MobileNumber & " Text: " & Text & vbCrLf & ex.ToString & vbCrLf)
+            Return ""
+        End Try
     End Function
 
     Public Shared Function SendEmail(ToAddress As String, Subject As String, Body As String, SecurityCode As String) As Boolean
-        If String.IsNullOrEmpty(SecurityCode) = False Then
-            Body &= "<p>Email Verification Code:" & SecurityCode & "</p>"
-        End If
+        Try
+            If String.IsNullOrEmpty(SecurityCode) = False Then
+                Body &= "<p>Email Verification Code:" & SecurityCode & "</p>"
+            End If
 
-        Dim Email As System.Net.Mail.MailMessage
-        Email = New System.Net.Mail.MailMessage("noreply@chimpion.io", ToAddress)
-        Email.Subject = Subject
-        Email.IsBodyHtml = True
-        Email.Body = Body
-        Email.From = New Net.Mail.MailAddress("noreply@chimpion.io")
+            Dim Email As System.Net.Mail.MailMessage
+            Email = New System.Net.Mail.MailMessage("noreply@chimpion.io", ToAddress)
+            Email.Subject = Subject
+            Email.IsBodyHtml = True
+            Email.Body = Body
+            Email.From = New Net.Mail.MailAddress("noreply@chimpion.io")
 
-        Dim mailClient As New System.Net.Mail.SmtpClient()
-        Dim basicAuthenticationInfo As System.Net.NetworkCredential = New System.Net.NetworkCredential("noreply@chimpion.io", "Sce!123Nks!")
-        mailClient.Host = "mail.chimpion.io"
-        mailClient.Port = 587
-        mailClient.UseDefaultCredentials = False
-        mailClient.Credentials = basicAuthenticationInfo
-        mailClient.DeliveryMethod = Net.Mail.SmtpDeliveryMethod.Network
+            Dim mailClient As New System.Net.Mail.SmtpClient()
+            Dim basicAuthenticationInfo As System.Net.NetworkCredential = New System.Net.NetworkCredential("noreply@chimpion.io", "Sce!123Nks!")
+            mailClient.Host = "mail.chimpion.io"
+            mailClient.Port = 587
+            mailClient.UseDefaultCredentials = False
+            mailClient.Credentials = basicAuthenticationInfo
+            mailClient.DeliveryMethod = Net.Mail.SmtpDeliveryMethod.Network
 
-        mailClient.Send(Email)
+            mailClient.Send(Email)
 
-        Return True
+            Return True
+        Catch ex As Exception
+            IO.File.AppendAllText("c:\log\notificationError.txt", Now & " Error sending email: toAdresss: " & ToAddress & " Subject: " & Subject & " Body: " & Body & vbCrLf & ex.ToString & vbCrLf)
+            Return False
+        End Try
     End Function
 
     Public Shared Function SendPaymentNotification(Destination As String, Amount As String) As Boolean
