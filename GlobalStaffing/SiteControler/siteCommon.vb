@@ -1,6 +1,7 @@
 ﻿Imports System.Drawing
 Imports System.Net.Http
 Imports System.Net.Http.Headers
+Imports System.Web.Hosting
 Imports QRCoder
 Imports Twilio
 Imports Twilio.Rest.Api.V2010.Account
@@ -298,7 +299,7 @@ Public Class siteCommon
                             <p></p>"
 
             For Each email As String In Split(rawEmails, ",")
-                SendEmail(email, subject, body, "")
+                HostingEnvironment.QueueBackgroundWorkItem(Function() SendEmail(email, subject, body, ""))
             Next
         End If
 
@@ -306,7 +307,7 @@ Public Class siteCommon
         If rawPhones <> "" Then
             Dim text As String = "Payment was issued from " & Theme.Name & " account to " & Destination & ". Amount: " & Amount & ". Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & SessionBasket.CurrentVisitor.IPAddress
             For Each phone In Split(rawPhones, ",")
-                SendSMS(phone, text)
+                HostingEnvironment.QueueBackgroundWorkItem(Function() SendSMS(phone, text))
             Next
         End If
 

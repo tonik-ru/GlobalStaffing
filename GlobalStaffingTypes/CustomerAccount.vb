@@ -20,8 +20,11 @@ Public Class CustomerAccount
         balanceLastError = GlobalStaffing.Common.ConvertString(R("balanceLastError"))
         If String.IsNullOrEmpty(CoinCode) Then CoinCode = "USDC"
 
-        App = AppList.FirstOrDefault(Function(x) x.ID = appID)
         Plaid = PlaidList.FirstOrDefault(Function(x) x.ID = plaidID)
+        App = AppList.FirstOrDefault(Function(x) x.ID = appID)
+        If App Is Nothing Then
+            App = AppList.FirstOrDefault(Function(x) x.groupID = appGroupID)
+        End If
     End Sub
 
     Public Property ID As Integer

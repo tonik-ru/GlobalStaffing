@@ -27,7 +27,13 @@ Public Class FloatingWalletHandler
                     Dim Wallets = R.GetChildRows("CustomerAccounts").Select(Function(Row) New CustomerAccount(Row, Apps, Plaids)).ToList()
                     Service1.IncrementWorkingThreads(CustomerID)
                     Service1.DecrementWorkingThreads(CustomerID) ' increment then decrement. Need this to ensure entry for the customer will exists when I set pause on the customer
-                    If (Wallets.Exists(Function(x) x.App.recreateInterval > 0)) Then
+
+                    Dim badWallets = Wallets.Where(Function(x) x.App Is Nothing).ToList
+                    For Each W In badWallets
+                        Logger.Log("FloatingWalletHandler.RunAsync", New Exception("Missing app. Wallet: " & W.ID & " appID: " & W.appID & " groupID: " & W.appGroupID))
+                    Next
+
+                    If (Wallets.Exists(Function(x) x.App IsNot Nothing AndAlso x.App.recreateInterval > 0)) Then
                         Service1.CustomerSetPause(CustomerID, True)
                         Dim start = Now
                         While Service1.CustomerThreads(CustomerID) <> 0
@@ -38,11 +44,6 @@ Public Class FloatingWalletHandler
                                 Continue For
                             End If
                         End While
-
-                        Dim badWallets = Wallets.Where(Function(x) x.App Is Nothing).ToList
-                        For Each W In badWallets
-                            Logger.Log("FloatingWalletHandler.RunAsync", New Exception("Missing app. Wallet: " & W.ID & " appID: " & W.appID & " groupID: " & W.appGroupID))
-                        Next
 
                         Dim walletsToProcess As List(Of CustomerAccount) = Wallets.Where(Function(x) (x.typeID = eAccountType.IncomeWallet OrElse x.typeID = eAccountType.StorageWallet) _
                                                                                 AndAlso x.App IsNot Nothing _
