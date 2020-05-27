@@ -10,7 +10,7 @@ Public Class AgreementHandler
         Dim pList As New List(Of SqlParameter)
         Dim lastException As Exception = Nothing
         Try
-            Dim toCoin = Coins.FirstOrDefault()
+            Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower)
 
             pList.Add(New SqlParameter("@customerID", CustomerID))
             pList.Add(New SqlParameter("@status", 3))   'waiting to transfer to entry wallet
@@ -69,8 +69,10 @@ Public Class AgreementHandler
                     Dim lastError As String = Nothing
                     If source = 3 Then
                         Dim reserve As Numerics.BigInteger = 0
-                        If toCoin.CoinCode.ToLower = "eth" Then reserve = amount * Math.Pow(10, toCoin.Decimals)
-                        Await ReplenishmentHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, toCoin.CoinCode, "").ConfigureAwait(False)
+                        If toCoin.CoinCode.ToLower <> "btc" Then
+                            If toCoin.CoinCode.ToLower = "eth" Then reserve = amount * Math.Pow(10, toCoin.Decimals)
+                            Await ReplenishmentHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, TempWallet, FiatCode, reserve, toCoin.CoinCode, "").ConfigureAwait(False)
+                        End If
                         Dim T = Await GlobalStaffingCrypto.Crypto.SendAsync(TempWallet, TempWalletPrivateKey, IncomingAddress, toCoin, amount * Math.Pow(10, toCoin.Decimals), Nothing).ConfigureAwait(False)
                         If T Is Nothing OrElse T.LastError IsNot Nothing OrElse String.IsNullOrEmpty(T.TxID) Then
                             Logger.Log("AgreementHandler.RunAsync", "Failed to transfer from TempWallet: " & amount & " - " & TempWallet & " " & T?.LastError?.ToString())

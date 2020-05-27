@@ -76,7 +76,9 @@ Public Class Crypto
     End Function
 
     Public Shared Async Function GetTransactionStatusAsync(txID As String, coin As CryptoCoin, Optional ConfirmationsNeeded As Integer = 7) As Task(Of Integer)
-        If True Then
+        If coin.CoinCode.ToLower = "btc" Then
+            Return Await Bitcoin.GetTransactionStatusAsync(txID, coin, ConfirmationsNeeded).ConfigureAwait(False)
+        Else
             Return Await Eth.GetTransactionStatusAsync(txID, coin, ConfirmationsNeeded).ConfigureAwait(False)
         End If
         Return Nothing

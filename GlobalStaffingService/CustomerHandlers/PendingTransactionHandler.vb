@@ -1321,6 +1321,17 @@ Public Class PendingTransactionHandler
                         '        Await InsertTransactionFeeAsync(T.id, 0, -F.AmountUSD, F.FeeType + 1000, Nothing, T.exchangeTicketID).ConfigureAwait(False)
                         '    Next
                         'End If
+                        If info.ip IsNot Nothing Then
+                            Await SendChangeToReserve(info.ip, coin).ConfigureAwait(False)
+                        End If
+                        If T.reserveProfileID <> 0 Then
+                            Dim dtip = Await GetIntermediateProfile(T.reserveProfileID).ConfigureAwait(False)
+                            If dtip.Rows.Count > 0 Then
+                                info.ip = New IntermediateProfile(dtip.Rows(0))
+                                Dim reserveCoin = Coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = T.toCoinCode.ToLower)
+                                Await SendChangeToReserve(info.ip, reserveCoin).ConfigureAwait(False)
+                            End If
+                        End If
                     End If
                 End If
             Else

@@ -37,6 +37,12 @@ Public Class Bitcoin
         'Load from cache
     End Sub
 
+    Public Shared ReadOnly Property RecommendedFeeRate As Dictionary(Of String, Decimal)
+        Get
+            Return _RecommendedFeeRate
+        End Get
+    End Property
+
     Public Shared Async Function GetBalanceAsync(Address As String, coin As CryptoCoin) As Task(Of BigInteger)
         If coin.CoinCode.ToLower <> "btc" Then Return 0
         Using wc As New WebClient()
@@ -123,7 +129,7 @@ Public Class Bitcoin
         Return t.GetHash.ToString()
     End Function
 
-    Friend Shared Async Function GetTransactionStatusAsync(txID As String, coin As CryptoCoin) As Task(Of Integer)
+    Friend Shared Async Function GetTransactionStatusAsync(txID As String, coin As CryptoCoin, ConfirmationsNeeded As Integer) As Task(Of Integer)
         If coin.CoinCode.ToLower <> "btc" Then Return 0
         If String.IsNullOrEmpty(txID) Then Return 0
         Dim client = New RPCClient($"{RpcUsername}:{RpcPassword}", RpcUrl, Network.Main)
@@ -136,7 +142,7 @@ Public Class Bitcoin
                 NodeAccessLimit.Release(1)
             End Try
             'If tx.BlockHash Is Nothing OrElse tx.Confirmations =0 Then Return 1 ' To be mined
-            If tx.Confirmations > 6 Then Return 2 ' Completed
+            If tx.Confirmations >= ConfirmationsNeeded Then Return 2 ' Completed
             Return 4 ' Processing
         Catch ex As Exception
             Return 3 ' Cancelled

@@ -62,10 +62,9 @@ Public Class IntermediateBalanceHandler
                 Dim usdBalance As Decimal = Await CoinRates.GetAmountFromCoinAsync(coin.CoinCode, "USD", bal).ConfigureAwait(False)
 
                 If coin.CoinCode.ToLower <> "btc" AndAlso usdBalance > 1 AndAlso ip.lastTransaction.AddDays(2) < Now Then
-                    Await SendETHFunds(ip, bal, coin).ConfigureAwait(False)
+                    Await SendFunds(ip, bal, coin).ConfigureAwait(False)
                 ElseIf coin.CoinCode.ToLower = "btc" AndAlso usdBalance > 5 AndAlso ip.lastTransaction.AddDays(2) < Now Then
-                    'NEED BTC logic
-                    'Await SendETHFunds(ip, bal, coin).ConfigureAwait(False)
+                    Await SendFunds(ip, bal, coin).ConfigureAwait(False)
                 End If
             Catch ex As Exception
                 Logger.Log("IntermediateBalanceHandler.GetBalances", New Exception("coin: " & coin.CoinCode & " / walletETH: " & ip.entryWallet & " / wallet BTC:" & ip.entryWalletBTC, ex))
@@ -87,24 +86,31 @@ Public Class IntermediateBalanceHandler
         End Get
     End Property
 
-    Private Async Function SendETHFunds(P As IntermediateProfile, Amount As Decimal, Coin As CryptoCoin) As Task
+    Private Async Function SendFunds(P As IntermediateProfile, Amount As Decimal, Coin As CryptoCoin) As Task
         If ReservePools Is Nothing Then
             ReservePools = Await GlobalStaffing.ReservePoolMgr.LoadAsync.ConfigureAwait(False)
         End If
         Dim PP = ReservePools.FirstOrDefault(Function(X) X.ID = 1)
-        Dim W As ReserveWallet = PP.Wallets.Where(Function(x) x.coinCode = coin.CoinCode).OrderByDescending(Function(x) x.WalletBalance).First
+        Dim W As ReserveWallet = PP.Wallets.Where(Function(x) x.coinCode = Coin.CoinCode).OrderByDescending(Function(x) x.WalletBalance).FirstOrDefault()
+        If W IsNot Nothing Then
 
-        Dim transferCoins As Decimal = Amount
-        If Coin.CoinCode = "ETH" Then
-            transferCoins -= 0.005
+            Dim transferCoins As Decimal = Amount
+            If Coin.CoinCode = "ETH" Then
+                transferCoins -= CDec(Eth.RecommendedGasPrice(Nothing)) * 21000 / CDec(Math.Pow(10, Coin.Decimals))
+            ElseIf Coin.CoinCode.ToLower = "btc" Then
+                transferCoins -= Bitcoin.RecommendedFeeRate("fast") * 400
+            Else
+                Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, P.entryWallet, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), Coin.CoinCode, "").ConfigureAwait(False)
+            End If
+            If transferCoins > 0 Then
+                Debug.Print("From: " & P.entryWallet & " To: " & W.address & " Amount:" & transferCoins)
+                Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(P.entryWallet, P.privateKey, W.address, Coin, transferCoins * Math.Pow(10, Coin.Decimals), Nothing).ConfigureAwait(False)
+                If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
+                    Logger.Log("IntermediateBalanceHandler.SendETHFunds", "Error un SendAsync From: " & P.entryWallet & " To: " & W.address & " Amount:" & transferCoins & " " & te?.LastError.ToString())
+                End If
+            End If
         Else
-            Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, P.entryWallet, "USD", New Numerics.BigInteger(0 * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))), Coin.CoinCode, "").ConfigureAwait(False)
-        End If
-
-        Debug.Print("From: " & P.entryWallet & " To: " & W.address & " Amount:" & transferCoins)
-        Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(P.entryWallet, P.privateKey, W.address, Coin, transferCoins * Math.Pow(10, Coin.Decimals), Nothing).ConfigureAwait(False)
-        If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
-
+            Logger.Log("IntermediateBalanceHandler.SendETHFunds", "Reserve wallet for " & Coin.CoinCode & " is not found")
         End If
 
     End Function

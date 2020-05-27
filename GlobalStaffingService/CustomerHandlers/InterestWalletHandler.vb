@@ -159,6 +159,13 @@ Public Class InterestWalletHandler
                 Await CancelTransactionWithError(T, A, W, T.coinCode & " coin not found").ConfigureAwait(False)
                 Return
             End If
+            If coin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.isEthReplenishmentAvailable Then
+                Dim reserve As Decimal = 0
+                If coin.CoinCode.ToLower = "eth" Then
+                    reserve = T.amount
+                End If
+                Await ReplenishmentHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, W.address, FiatCode, reserve, coin.CoinCode, "").ConfigureAwait(False)
+            End If
             Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(W.address, W.PrivateKey, address, coin, T.amount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                 Await CancelTransactionWithError(T, A, W, "Error on SendAsync: " & te?.LastError.Message).ConfigureAwait(False)

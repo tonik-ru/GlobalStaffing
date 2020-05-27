@@ -100,14 +100,14 @@ Public Class FloatingWalletHandler
                                 pList.Add(New SqlParameter("@bankName", newApp.bankName))
                                 pList.Add(New SqlParameter("@autoreplenish", newApp.autoReplinish))
                                 pList.Add(New SqlParameter("@locked", newApp.locked))
-                                If newApp.InvestTypeID > 0 Then
-                                    pList.Add(New SqlParameter("@investTypeID", newApp.InvestTypeID))
-                                    pList.Add(New SqlParameter("@investAccountID", newApp.InvestAccountID))
-                                    pList.Add(New SqlParameter("@investAccessKey", newApp.InvestAccessKey))
-                                    pList.Add(New SqlParameter("@investSecretKeyID", newApp.InvestSecretKeyID))
-                                    pList.Add(New SqlParameter("@investUsername", newApp.InvestUsername))
-                                    pList.Add(New SqlParameter("@investPassword", newApp.InvestPassword))
-                                End If
+                                'If newApp.InvestTypeID > 0 Then
+                                '    pList.Add(New SqlParameter("@investTypeID", newApp.InvestTypeID))
+                                '    pList.Add(New SqlParameter("@investAccountID", newApp.InvestAccountID))
+                                '    pList.Add(New SqlParameter("@investAccessKey", newApp.InvestAccessKey))
+                                '    pList.Add(New SqlParameter("@investSecretKeyID", newApp.InvestSecretKeyID))
+                                '    pList.Add(New SqlParameter("@investUsername", newApp.InvestUsername))
+                                '    pList.Add(New SqlParameter("@investPassword", newApp.InvestPassword))
+                                'End If
                                 Dim DT = Await DB.ExecuteDTAsync(CN, "spSaveCustomerApp", pList.ToArray).ConfigureAwait(False)
                                 newApp.ID = DT.Rows(0)("id")
                                 newApps.Add(newApp)
@@ -137,6 +137,8 @@ Public Class FloatingWalletHandler
                                 ElseIf coin.CoinCode.ToLower <> "btc" Then
                                     Await ReplenishmentHandler.ReplenishGasIfNeeded(PendingTransactionHandler.EthReplenishment, W.address, FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
                                     gasUsedFiat += CDec(Eth.RecommendedGasPrice("fastest")) * 50000
+                                Else
+                                    gasUsedFiat += CDec(Bitcoin.RecommendedFeeRate("fastest")) * 400
                                 End If
                                 Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(W.address, W.PrivateKey, newApp.bankID, coin, balance, "fastest").ConfigureAwait(False)
                                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
@@ -163,7 +165,11 @@ Public Class FloatingWalletHandler
                                     End If
                                 End If
 
-                                gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, gasUsedFiat / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))).ConfigureAwait(False)
+                                If coin.CoinCode.ToLower = "btc" Then
+                                    gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("btc", FiatCode, gasUsedFiat).ConfigureAwait(False)
+                                Else
+                                    gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, gasUsedFiat / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))).ConfigureAwait(False)
+                                End If
                                 gasUsedFiat = Math.Ceiling((1 + (gasUsedFiat * 1.5)) * 100) / 100
                                 Await PendingTransactionHandler.InsertTransactionFeeAsync(W.App.customerID, 0, 0, -gasUsedFiat, 0, 1, txID, 0, W.appGroupID).ConfigureAwait(False)
 

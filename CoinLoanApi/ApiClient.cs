@@ -128,7 +128,7 @@ namespace CoinLoanApi
 
         public async Task<string> Withdrawal(string account_id, decimal amnt)
         {
-            var req = new RestRequest("/api/interest-account/withdrawal ", Method.POST, DataFormat.Json);
+            var req = new RestRequest("/api/interest-account/withdrawal", Method.POST, DataFormat.Json);
             string amount = amnt.ToString("F8", System.Globalization.CultureInfo.GetCultureInfo("en-US"));
             req.AddJsonBody(new { account_id, amount });
             var res = await ExecuteRequestAsync<NewTransactionResponse>(req).ConfigureAwait(false);

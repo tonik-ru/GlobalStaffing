@@ -106,7 +106,7 @@ Public Class DepositScheduleHandler
                 Dim toCoin = Coins.FirstOrDefault(Function(x) x.CoinCode = S.toApp.bankName)
                 'Dim privateKey = Service1.GetVaultString(S.fromApp.SecretKey)
                 Dim amount As Decimal = Await GlobalStaffing.CoinRates.GetAmountFromFiatAsync(fromCoin.CoinCode, FiatCode, T.transferAmount).ConfigureAwait(False)
-                If fromCoin.CoinCode <> toCoin.CoinCode OrElse fromCoin.CoinCode.ToLower = "btc" Then
+                If fromCoin.CoinCode <> toCoin.CoinCode Then
                     Dim res = Await GlobalStaffingCrypto.Crypto.Exchange(S.fromApp.bankID, S.fromApp.SecretKey, S.toApp.bankID, fromCoin, toCoin, Now.AddHours(4), 0, amount, -1, Nothing, Nothing, False, "", False, PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.EthReplenishment.PrivateKey, "", 0, ExchangeApiKey, ExchangeSecretKey, ExchangeProxy, 1D, Nothing, 0, Nothing, TimeSpan.Zero, 0, "", 1, "D" + T.ID.ToString(), 0).ConfigureAwait(False)
                     If res IsNot Nothing Then
                         If Not String.IsNullOrEmpty(res.LastError) Then
@@ -117,7 +117,7 @@ Public Class DepositScheduleHandler
 
                     End If
                 Else
-                    If PendingTransactionHandler.isEthReplenishmentAvailable Then
+                    If fromCoin.CoinCode.ToLower <> "btc" AndAlso PendingTransactionHandler.isEthReplenishmentAvailable Then
                         Dim repl As New EthReplenishment
                         repl.FromAddress = PendingTransactionHandler.EthReplenishment.FromAddress
                         repl.PrivateKey = PendingTransactionHandler.EthReplenishment.PrivateKey
