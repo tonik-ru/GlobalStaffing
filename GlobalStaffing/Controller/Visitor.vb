@@ -17,6 +17,7 @@ Public Class Visitor
     Public Property LocationRegion As String
     Public Property LocationPostal As String
     Public Property LocationCity As String
+    Public Property FingerPrintData As Dictionary(Of String, String)
 
     Public Property User As User
     Public Property ActiveCustomer As Customer
@@ -54,9 +55,10 @@ Public Class Visitor
             Return (ActiveCustomer IsNot Nothing AndAlso User IsNot Nothing)
         End Get
     End Property
-    Public Function Login(Cn As SqlConnection, UserID As Integer)
+    Public Function Login(Cn As SqlConnection, UserID As Integer, IPAddress As String)
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@userid", UserID))
+        params.Add(New SqlParameter("@ipAddress", IPAddress))
         params.Add(New SqlParameter("@themeID", Web.HttpContext.Current.Items("_themeID")))
 
         Dim DS As DataSet = DB.ExecuteDS(Cn, "spLoginUser", params.ToArray)
@@ -134,8 +136,53 @@ Public Class Visitor
         DS.Tables(4).TableName = "User"
         DS.Tables(5).TableName = "Notification"
 
-        Return PopulateUser(DS, data)
+        Dim errors As String = PopulateUser(DS, data)
+
+        If errors = "" Then
+            Me.FingerPrintData = data
+
+            Dim C2 As Web.HttpCookie = Context.Request.Cookies("lad") 'authorizedDevice
+            If C2 IsNot Nothing Then
+                Try
+                    Dim text As String = Common.Decrypt(C2.Value)
+                    Dim parts As String() = Split(text, "~")
+                    Dim created As DateTime = parts(0)
+                    Dim ipAddress As String = parts(1)
+                    Dim os As String = parts(2)
+                    Dim osVersion As String = parts(3)
+                    Dim browser As String = parts(4)
+                    Dim browserVersion As String = parts(5)
+                    Dim resolution As String = parts(6)
+                    If created.AddMonths(1) < Now Then
+                        Throw New Exception("bad cookie date")
+                    End If
+                    If FingerPrintData("os") <> os OrElse FingerPrintData("osVersion") <> osVersion OrElse FingerPrintData("browser") <> browser OrElse FingerPrintData("browserVersion") <> browserVersion OrElse FingerPrintData("resolution") <> resolution Then
+                        Throw New Exception("bad cookie fp")
+                    End If
+
+                    authorizedDevice = True
+                    authorizedDeviceDate = created
+                Catch ex As Exception
+                    Try
+                        Context.Response.Cookies.Remove("lad")
+                    Catch ex2 As Exception
+                    End Try
+                    Dim C As New Web.HttpCookie("lad")
+                    C.Expires = Now.AddDays(-1)
+                    Context.Response.Cookies.Add(C)
+                End Try
+            End If
+        End If
+
+        Return errors
     End Function
+
+    Public Sub SetAuthorizeDeviceCookie(Response As HttpResponse)
+        Dim C As New Web.HttpCookie("lad")
+        C.Value = Common.Encrypt(Now.ToString & "~" & IPAddress & "~" & FingerPrintData("os") & "~" & FingerPrintData("osVersion") & "~" & FingerPrintData("browser") & "~" & FingerPrintData("browserVersion") & "~" & FingerPrintData("resolution"))
+        C.Expires = Now.AddMonths(1)
+        Response.Cookies.Add(C)
+    End Sub
 
     Private Function PopulateUser(DS As DataSet, data As Dictionary(Of String, String)) As String
         Dim errorOut As String = ""
@@ -144,6 +191,35 @@ Public Class Visitor
                 errorOut = "Invalid Username"
             Case 2
                 errorOut = "Invalid Credentials"
+
+                Dim statusData As Integer = DS.Tables("Status").Rows(0).Item("statusData")
+                If statusData > 5 Then
+                    Dim Theme As Theme = SessionBasket.CurrentTheme("")
+                    Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(IPAddress)
+                    If DS.Tables("Status").Rows(0).Item("alertMobile") <> "" Then
+                        Dim text As String = statusData & " invalid login attempts detected into " & Theme.Name & " account. Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & IPAddress
+
+                        siteCommon.SendSMS(DS.Tables("Status").Rows(0).Item("alertMobile"), text)
+                    End If
+
+                    If DS.Tables("Status").Rows(0).Item("alertEmail") <> "" Then
+                        Dim subject As String = "Excessive login attempts detected into your " & Theme.Name & " account"
+                        Dim body As String = "<h4>" & statusData & " invalid login attempts detected into " & Theme.Name & " account in past 24 hours :</h4>
+                            <ul>
+                                <li><b>Location:</b> " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated)</li>
+                                <li><b>IP address:</b> " & IPAddress & "</li>
+                            </ul>
+                            <p>If you don't recognize this activity, we recommend that you <a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>change your password</a> immediately to secure your account.</p>
+                            <br>
+                            <p>
+                            </p><center>
+                                <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
+                                </center>
+                            <p></p>"
+
+                        siteCommon.SendEmail(DS.Tables("Status").Rows(0).Item("alertEmail"), subject, body, "")
+                    End If
+                End If
             Case 3
                 errorOut = "Restricted IP Address"
             Case Else

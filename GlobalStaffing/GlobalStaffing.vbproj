@@ -152,8 +152,8 @@
     <Reference Include="System.Web.Optimization, Version=1.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35">
       <HintPath>..\packages\Microsoft.AspNet.Web.Optimization.1.1.3\lib\net40\System.Web.Optimization.dll</HintPath>
     </Reference>
-    <Reference Include="Twilio, Version=5.39.1.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Twilio.5.39.1\lib\net451\Twilio.dll</HintPath>
+    <Reference Include="Twilio, Version=5.42.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Twilio.5.42.0\lib\net451\Twilio.dll</HintPath>
     </Reference>
     <Reference Include="VaultClient, Version=1.1.7418.1569, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
@@ -439,6 +439,7 @@
     <Compile Include="Controller\NewTransfer.vb" />
     <Compile Include="Controller\PlaidTokenController.vb" />
     <Compile Include="Controller\ReservePoolMgr.vb" />
+    <Compile Include="Controller\SmsController.vb" />
     <Compile Include="Controller\Theme.vb" />
     <Compile Include="Controller\WalletPoolMgr.vb" />
     <Compile Include="kyc.aspx.designer.vb">

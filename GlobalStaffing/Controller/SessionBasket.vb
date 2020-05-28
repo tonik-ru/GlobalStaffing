@@ -7,7 +7,7 @@ Imports GlobalStaffingCrypto
 <Serializable()>
 Public Class SessionBasket
     Public Const CacheName As String = "globalStaffing"
-    Const visitorCacheHours As Integer = 12
+    Const visitorCacheHours As Integer = 1
 
     Public Shared ReadOnly Property CN As SqlConnection
         Get
@@ -134,7 +134,7 @@ Public Class SessionBasket
 
                             Dim CN As SqlConnection = SessionBasket.CN
                             Using CN
-                                V.Login(CN, Val(C.Item("userid")))
+                                V.Login(CN, Val(C.Item("u")), V.IPAddress)
                             End Using
                             Dim customerID As Integer = Val(C.Item("customerID"))
                             V.ActiveCustomer = V.Customers.FirstOrDefault(Function(x) x.ID = customerID)
@@ -175,13 +175,6 @@ Public Class SessionBasket
                 V.LocationPostal = ipLocation.PostalCode
             End If
 
-            Dim C2 As Web.HttpCookie = Context.Request.Cookies("authorizedDevice")
-            If C2 IsNot Nothing Then
-                V.authorizedDevice = True
-                V.authorizedDeviceDate = C2.Item("r")
-            End If
-
-
             Context.Items("vistor" & sessionID) = V
             Return V
         End Get
@@ -195,27 +188,28 @@ Public Class SessionBasket
                     value.IsDirty = False
 
                     If value.IsLoggedIn Then
-                        Dim C As Web.HttpCookie = Context.Request.Cookies("visitorSession")
-                        If C Is Nothing OrElse C.Item("rec") Is Nothing Then
-                            C = New Web.HttpCookie("visitorSession")
-                            C.Item("rec") = Now.ToString
-                            C.Item("s") = sessionID
-                            C.Item("userID") = Visitor.User.ID
-                            C.Item("customerID") = Visitor.ActiveCustomer?.ID
-                            C.Expires = Now.AddHours(visitorCacheHours)
-                            Context.Response.Cookies.Add(C)
-                        Else
-                            C.Item("rec") = Now.ToString
-                            C.Item("s") = sessionID
-                            C.Item("userID") = value.User.ID
-                            C.Item("customerID") = value.ActiveCustomer?.ID
-                            C.Expires = Now.AddHours(visitorCacheHours)
-                            Try
-                                Context.Response.Cookies.Remove("visitorSession")
-                            Catch ex As Exception
-                            End Try
-                            Context.Response.Cookies.Add(C)
-                        End If
+                        'security measure
+                        'Dim C As Web.HttpCookie = Context.Request.Cookies("visitorSession")
+                        'If C Is Nothing OrElse C.Item("rec") Is Nothing Then
+                        '    C = New Web.HttpCookie("visitorSession")
+                        '    C.Item("rec") = Now.ToString
+                        '    C.Item("s") = sessionID
+                        '    C.Item("u") = Visitor.User.ID
+                        '    C.Item("c") = Visitor.ActiveCustomer?.ID
+                        '    C.Expires = Now.AddHours(visitorCacheHours)
+                        '    Context.Response.Cookies.Add(C)
+                        'Else
+                        '    C.Item("rec") = Now.ToString
+                        '    C.Item("s") = sessionID
+                        '    C.Item("u") = value.User.ID
+                        '    C.Item("c") = value.ActiveCustomer?.ID
+                        '    C.Expires = Now.AddHours(visitorCacheHours)
+                        '    Try
+                        '        Context.Response.Cookies.Remove("visitorSession")
+                        '    Catch ex As Exception
+                        '    End Try
+                        '    Context.Response.Cookies.Add(C)
+                        'End If
                     Else
                         Try
                             Context.Response.Cookies.Remove("visitorSession")

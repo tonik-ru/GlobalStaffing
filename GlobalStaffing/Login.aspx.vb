@@ -132,7 +132,13 @@ Public Class Login
 
             If errors = "" Then
                 If V.authorizedDevice AndAlso V.deviceInvalidateDate > DateTime.MinValue AndAlso V.deviceInvalidateDate > V.authorizedDeviceDate Then
-                    Response.Cookies.Remove("authorizedDevice")
+                    Try
+                        Response.Cookies.Remove("lad")
+                    Catch ex As Exception
+                    End Try
+                    Dim C As New Web.HttpCookie("lad")
+                    C.Expires = Now.AddDays(-1)
+                    Response.Cookies.Add(C)
                     V.authorizedDevice = False
                     V.authorizedDeviceDate = DateTime.MinValue
                     V.IsDirty = True
@@ -268,14 +274,12 @@ Public Class Login
             If IsValid = False Then
                 LoginShowError("Invalid Code")
             Else
+                Dim V As Visitor = SessionBasket.CurrentVisitor
+
                 If chkRememberCode.Checked Then
-                    Dim C As New Web.HttpCookie("authorizedDevice")
-                    C.Item("r") = Now.ToString
-                    C.Expires = Now.AddMonths(1)
-                    Context.Response.Cookies.Add(C)
+                    V.SetAuthorizeDeviceCookie(Context.Response)
                 End If
 
-                Dim V As Visitor = SessionBasket.CurrentVisitor
                 V.authorizedDevice = True
                 V.authorizedDeviceDate = Now
 
