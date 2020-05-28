@@ -679,18 +679,16 @@ a.gclink .gcamount {display:block; color:#13171E; font-size:12px; margin-bottom:
 .main_nav_wrp { display: table; width: 100%; }
 
 header .hdr_user { display: block; text-align: right; float: right; clear: none; }
-header .hdr_userName { font-size: 15px; line-height: 15px; color: white; float: right; clear: right; position: relative; top: -3px; }
-header .hdr_userName a { color: white; }
+header .hdr_userName { font-size: 15px; line-height: 15px; float: right; clear: right; position: relative; top: -3px; }
 header .hdr_userName .badge { position: relative; top: -2px; }
 header .hdr_userName .badge svg { width: 14px; height: 14px; }
-header .divAvailableFunds { float: right; clear: both; font-size: 12px; line-height: 13px; color: white; margin-top: 0; top:3px; position: relative; }
-header .divAvailableFunds a { color: white; }
-header .divAvailableFunds a.hdr_depo_icn {display:none; background: none; color: white; border: 1px solid white; border-radius: 50%; width: 18px; height: 18px; margin-left: 5px; text-align: center; position: relative; top: -1px; }
+header .divAvailableFunds { float: right; clear: both; font-size: 12px; line-height: 13px; margin-top: 0; top:3px; position: relative; }
+header .divAvailableFunds a.hdr_depo_icn {display:none; border-radius: 50%; width: 18px; height: 18px; margin-left: 5px; text-align: center; position: relative; top: -1px; }
 
 .hdr_userName #WelcomeName { float: left; clear: none; margin-right: 3px; }
 .hdr_userName  a.userHdr_logout, header .hdr_userName  a.userHdr_logout { float: left; clear: none; margin: 0 0 0 2px; padding: 4px; border-radius: 50%; display: block; }
 .hdr_userName  a svg { width: 17px; height: 17px; }
-.userHdr_switch { float: left; clear: none; margin: 0 0 0 2px; padding: 4px 7px; display: block; border-radius: 25px; font-size: 12px; line-height: 16px; height: 25px; background: #2c2b71; text-decoration: none !important; }
+.userHdr_switch { float: left; clear: none; margin: 0 0 0 2px; padding: 4px 7px; display: block; border-radius: 25px; font-size: 12px; line-height: 16px; height: 25px; text-decoration: none !important; }
 .userHdr_switch span { margin:0 5px 0 0; display:inline-block; position:relative; top:1px;}
 .hdr_userName .ac_wrap_tmp { float:left; clear:none; display:block; }
 
@@ -2328,7 +2326,7 @@ body .growl-notification__image { min-width: 28px;}
 
     header .userSettingsPopup { position: absolute; top: 100%; left: calc(50% - 75px + 35px); background: white; padding: 15px; width: 150px; box-shadow: 0 3px 40px rgba(0,0,0,0.2); z-index: 100; border-radius: 5px; }
     header .userSettingsPopup:before { bottom: 98%; left: 50%; border: solid transparent; content: " "; height: 0; width: 0; position: absolute; pointer-events: none; border-color: rgba(255, 255, 255, 0); border-bottom-color: #fff; border-width: 5px; margin-left: -5px; }
-    header .userSettingsPopup a { display: block; font-size: 13px; line-height: 13px; color: #13171E; text-align: center; padding: 7px 0; text-decoration:none !important; }
+    header .userSettingsPopup a, header .hdr_userName div.userSettingsPopup a { display: block; font-size: 13px; line-height: 13px; color: #13171E; text-align: center; padding: 7px 0; text-decoration: none !important; }
     header .userSettingsPopup a:hover { font-weight: 600; }
     header .userSettingsPopup a.logoff { color: #c74949; }
     header .wnusersspn:hover .userSettingsPopup { display: block; }

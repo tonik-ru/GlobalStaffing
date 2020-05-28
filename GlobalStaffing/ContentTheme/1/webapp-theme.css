@@ -49,31 +49,38 @@ input.fancy, input.form-control.fancy { box-shadow: 0 8px 14px -7px rgba(11,41,7
 input.match_context_dd, input.form-control.match_context_dd { border: 1px solid #ced4da; background: white; }
 
 /* HEADER */
-.main_hdr { background: white; }
-.main_nav_wrp { background: #275ada; }
-.nav_item:hover > a { background: #214ee2; }
+.main_hdr { background: #001E69; }
+.main_nav_wrp { background: #114DB6; }
+.nav_item:hover > a { background: #013080; }
 .main_nav .nav_itemMega .dropdown-item:hover, .main_nav .nav_itemMega .dropdown-item:focus { color: #214ee2; }
 .main_nav .nav_itemMega .dropdown-item:focus { color: white; background: #214ee2; }
 
-
-
-.hdr_logo img { width: 167px; }
+.hdr_logo img { width: 179px; }
 .hdr_logo span { display: inline-block; color: white; position: absolute; top:50%; left:calc(100% + 20px); transform:translate(0,-50%); font-size: 12px; color: #8b91d8; white-space:nowrap; }
 
 header .divAvailableFunds a.hdr_depo_icn:hover { background: #214ee2; border-color: #214ee2; color: white; }
 header .hdr_ttlcsh { color: #bfbfdc; }
 
-.hdr_userName > a.userHdr_switch, header .hdr_userName > a.userHdr_switch, .hdr_userName > a.userHdr_logout, header .hdr_userName > a.userHdr_logout { color: #8c8bb3; }
+header .hdr_userName { color: #B1C0E8; }
+header .hdr_userName a { color: white; }
+header .divAvailableFunds {color: white; }
+header .divAvailableFunds a { color: white; }
+header .divAvailableFunds a.hdr_depo_icn {background: none; color: white; border: 1px solid white;}
+
+header a.wnuserslnk { background: #114DB6; }
+header a.wnuserslnk:hover { background: #013793; }
+.userHdr_switch { background: #013793; }
+
+.hdr_userName > a.userHdr_switch, header .hdr_userName > a.userHdr_switch, .hdr_userName > a.userHdr_logout, header .hdr_userName > a.userHdr_logout { color: #B1C0E8; }
 .hdr_userName > a.userHdr_switch:hover, .hdr_userName > a.userHdr_logout:hover { background: #214ee2; color: white; }
 .hdr_userName > a.userHdr_logout:hover { background: #c13737; color: white; }
 
-header a.wnuserslnk { background: #3B3992; }
-header a.wnuserslnk:hover { background: #214ee2; }
 
-a.hamTgl { background: #1241b7; }
+a.hamTgl { background: #013793; }
+a.hamTgl:hover { background: #001E69; }
 .hamTgl > span { background: white; }
 .hamOverlay { background: #00000033; }
-.hamM { background: #275ada; box-shadow: 0 10px 60px rgba(12, 12, 43, 0.58); }
+.hamM { background: #114DB6; box-shadow: 0 10px 60px rgba(12, 12, 43, 0.58); }
 .hamTop { background: #1d1c46; }
 .hamMid { background: rgb(50,49,101); background: linear-gradient(142deg, rgb(37, 36, 82) 0%, rgb(74, 75, 125) 100%); }
 .hamBtm { background: #262556; box-shadow: 0px -7px 29px -5px rgba(9, 7, 41, 0.51); }
