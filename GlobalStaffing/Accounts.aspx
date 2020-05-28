@@ -536,7 +536,16 @@
             var cboExchange = document.getElementById("cboExchange");
             var cboCoin = document.getElementById("cboCoin");
             let cboRecreate = x0("#cboRecreate");
+
             if (cboExchange) {
+                let cboLockedR = x0(".cboLocked");
+                if (cboLockedR) {
+                    if (cboExchange.value == "1") {
+                        cboLockedR.classList.remove("d-none");
+                    } else {
+                        cboLockedR.classList.add("d-none");
+                    }
+                }
                 if (cboExchange.value == "5") {
                     document.getElementById("btnAddBank").classList.remove("d-none");
                 } else {

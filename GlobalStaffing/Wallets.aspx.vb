@@ -64,6 +64,19 @@ Public Class Wallets
 
                 html.Append("   <div class='col col-12 col-sm-12 col-md-12 col-lg-5'>")
                 html.Append(RecentTransactions)
+
+                html.Append("<div class='referralBox shadow_m borderRadius bg-white'>")
+                html.Append("   <div class='ref_box_hdr p15 dt w100 shadow_s bg-white borderRadius bbl0 bbr0'>")
+                html.Append("       <span class='p-r db fl cl' style='padding-left:38px;'><img src='/Content/icons/app/gift.svg' class='p-a l-l' width='31' style='top:2px;' /><span class='h6 t-6 db p0 m0'>Referral Payouts</span><span class='db' style='line-height:14px;'>Invite a friend and you'll both get <b>$9,08</b></span></span>")
+                html.Append("       <a href='#' class='btn btn-primary fr cr'>Invite</a>")
+                html.Append("   </div>")
+                html.Append("   <div class='ref_box_stats dt w100 tlf'>")
+                html.Append("       <div class='dtc text-center p-1 py-3'><span class='h5 t-6 db p0 text-warning mb-1'>$26,49</span><span class='muted small db'>Pending Payout</span></div>")
+                html.Append("       <div class='dtc text-center p-1 py-3 b-1 bt-0 bb-0 b-whitesmoke'><span class='h5 t-6 db p0 text-success mb-1'>$206,15</span><span class='muted small db'>Lifetime Payouts</span></div>")
+                html.Append("       <div class='dtc text-center p-1 py-3'><span class='h5 t-6 db p0 text-primary mb-1'>18</span><span class='muted small db'>Number of Referrals</span></div>")
+                html.Append("</div>") 'end ref_box_stats
+                html.Append("</div>") 'end referralBox
+
                 html.Append("   </div>") 'end col-5
 
 
