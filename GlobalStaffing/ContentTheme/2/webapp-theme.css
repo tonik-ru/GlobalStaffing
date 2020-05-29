@@ -130,7 +130,7 @@ table.modv2 > thead > tr > th { border-top: 1px solid #dfe2ef; border-bottom: 1p
 .payeeInfo_cp .payeeInfo_w, .payeeInfo_cp .payeeInfo_wn, .payeeInfo_cp .payeeInfo_wd, .payeeInfo_cp .payeeInfo_a, .paybill-close { color: #13171E; }
 
 /* SWITCH TABS */
-.switch_tabs > a {color: #13171E;}
+.switch_tabs > a { color: #515b6c !important; }
 .switch_tabs > a:hover, .switch_tabs > a.active, .OverlayBox .switch_tabs > a:hover, .OverlayBox .switch_tabs > a.active { border-color: #214ee2; color: #214ee2 !important; }
 body.notReady .switch_tabs > a { border-color: transparent !important; color: #13171E !important; }
 
