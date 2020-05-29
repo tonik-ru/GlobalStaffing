@@ -2,6 +2,7 @@
 Imports Microsoft.AspNet.FriendlyUrls
 Imports System.Web.Http
 Imports System.Web.Http.WebHost
+Imports System.Web.Mvc
 
 Public Module RouteConfig
     Sub RegisterRoutes(ByVal routes As RouteCollection)
@@ -25,6 +26,7 @@ Public Module RouteConfig
         r = routes.MapHttpRoute("ControllerAndAction", "api/{controller}/{action}")
         r.RouteHandler = New MyHttpControllerRouteHandler()
 
+        routes.MapRoute(name:="SMS", url:="messages/{controller}/{action}")
     End Sub
 
     Public Class MyHttpControllerHandler
