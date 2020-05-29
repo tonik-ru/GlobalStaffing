@@ -147,6 +147,27 @@ Public Class FloatingWalletHandler
                                 End If
                                 Dim txID As String = te.TxID
 
+                                Dim Profile As DataRow = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)).Tables(0).Select("incomingTransfer=1", "id")(0)
+                                balance = balance / CDec(Math.Pow(10, coin.Decimals))
+                                pList.Add(New SqlParameter("@id", -1))
+                                pList.Add(New SqlParameter("@customerID", CustomerID))
+                                pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Unknown))
+                                pList.Add(New SqlParameter("@confirmDate", Now))
+                                pList.Add(New SqlParameter("@fromWallet", W.address))
+                                pList.Add(New SqlParameter("@toWallet", newApp.bankID))
+                                pList.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
+                                pList.Add(New SqlParameter("@toCoinCode", coin.CoinCode))
+                                pList.Add(New SqlParameter("@fromAmount", balance))
+                                pList.Add(New SqlParameter("@toAmount", balance))
+                                pList.Add(New SqlParameter("@txID", txID))
+                                pList.Add(New SqlParameter("@type", eTransactionType.Transfer))
+                                pList.Add(New SqlParameter("@destinationProfileID", Profile("id")))
+                                pList.Add(New SqlParameter("@fromAmountFiat", 0))
+                                pList.Add(New SqlParameter("@toAmountFiat", 0))
+                                DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                Dim transactionID As Integer = DT.Rows(0)("id")
+
                                 If coin.CoinCode.ToLower <> "eth" AndAlso coin.CoinCode.ToLower <> "btc" Then
                                     coin = PendingTransactionHandler.ethcoin
                                     balance = Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(W.address, coin).ConfigureAwait(False) - Eth.RecommendedGasPrice("average") * 21000
@@ -171,7 +192,7 @@ Public Class FloatingWalletHandler
                                     gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, gasUsedFiat / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))).ConfigureAwait(False)
                                 End If
                                 gasUsedFiat = Math.Ceiling((1 + (gasUsedFiat * 1.5)) * 100) / 100
-                                Await PendingTransactionHandler.InsertTransactionFeeAsync(W.App.customerID, 0, 0, -gasUsedFiat, 0, 1, txID, 0, W.appGroupID).ConfigureAwait(False)
+                                Await PendingTransactionHandler.InsertTransactionFeeAsync(W.App.customerID, transactionID, 0, -gasUsedFiat, 0, 1, txID, 0, W.appGroupID).ConfigureAwait(False)
 
                             Next
 

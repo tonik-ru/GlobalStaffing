@@ -616,7 +616,7 @@ Public Class PendingTransactionHandler
                                     toAddress = ip.entryWallet
                                 End If
                                 If String.IsNullOrEmpty(toAddress) Then
-                                    Await CreateWallet(ip, T.toCoinCode)
+                                    Await CreateWallet(ip, T.toCoinCode).ConfigureAwait(False)
                                 End If
                                 If T.toCoinCode.ToLower <> "btc" Then
                                     Try
