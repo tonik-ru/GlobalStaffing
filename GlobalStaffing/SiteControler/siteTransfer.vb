@@ -349,7 +349,7 @@ Public Class siteTransfer
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
                 params.Add(New SqlParameter("@createBy", SessionBasket.CurrentVisitor.User.ID))
                 params.Add(New SqlParameter("@destinationProfileID", T.ProfileID))
-                params.Add(New SqlParameter("@startDate", Today))
+                params.Add(New SqlParameter("@startDate", If(T.ExecuteDate > Now, T.ExecuteDate, Today)))
                 params.Add(New SqlParameter("@interval", T.FrequencyID))
                 params.Add(New SqlParameter("@coinCode", T.FromCoinCode))
                 params.Add(New SqlParameter("@amount", T.Amount))
