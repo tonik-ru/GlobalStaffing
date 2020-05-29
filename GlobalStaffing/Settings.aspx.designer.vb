@@ -59,15 +59,6 @@ Partial Public Class Settings
     Protected WithEvents hRedirect As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
-    '''lnkKYC control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lnkKYC As Global.System.Web.UI.HtmlControls.HtmlAnchor
-    
-    '''<summary>
     '''lnkCustomer control.
     '''</summary>
     '''<remarks>
@@ -84,6 +75,15 @@ Partial Public Class Settings
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents lnkNotify As Global.System.Web.UI.HtmlControls.HtmlAnchor
+    
+    '''<summary>
+    '''lnkKYC control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents lnkKYC As Global.System.Web.UI.HtmlControls.HtmlAnchor
     
     '''<summary>
     '''txtPassOld control.

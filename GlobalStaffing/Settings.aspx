@@ -103,13 +103,13 @@
                     <h2><%: Title %></h2>
                 </div>
                 <div class="switch_tabs">
-                    <a class="switch_tab" id="lnkKYC" runat="server" href="/Verify/Personal">Account Verification</a>
                     <%If AllowCustomerProfile Then %><a class="switch_tab" data-id="cus" id="lnkCustomer" runat="server">Customer Information</a><%End if%>
                     <%If AllowUsers Then %><a class="switch_tab" id="A1" href="/Users">Users</a><%End if%>
                     <a class="switch_tab active" data-id="security">Security</a>
                     <%If AllowNotifications Then %><a class="switch_tab" data-id="notify" id="lnkNotify" runat="server">Notifications</a><%End if%>
                     <%If AllowTransfer Then %><a class="switch_tab" id="A2" href="/Billing">Billing</a><%End if%>
                     <a class="switch_tab" data-id="qb">Accounting</a>
+                    <a class="switch_tab" id="lnkKYC" runat="server" href="/Verify/Personal">Account Verification</a>
                 </div>
             </div>
         </div>
@@ -263,7 +263,6 @@
                                 <input id="butSaveNotification" type="button" value="Save" onclick="saveNotification()" class="btn btn-primary btn-wide btn-glow" />
                             </div>
                         </div>
-                    </div>
                     <div id="cus" class="switch_tab_box">
                         <div id="divCustomer" runat="server" class="w100">
 

@@ -1791,16 +1791,26 @@ function gsContextMenu(element, event) {
                         }
                     }
 
+                    console.log("run")
                     var cMoutTmr;
-                    context[0].addEventListener("mouseleave", function (event) {
+                    context.unbind("mouseout").bind("mouseout", function () {
                         clearTimeout(cMoutTmr);
                         cMoutTmr = setTimeout(function () {
                             gsContextMenuClose();
                         }, 300);
-                    }, false);
-                    context[0].addEventListener("mouseenter", function (event) {
+                    });
+                    context.unbind("mouseover").bind("mouseover", function () {
                         clearTimeout(cMoutTmr);
-                    }, false);
+                    });
+                    cb.unbind("mouseout").bind("mouseout", function () {
+                        clearTimeout(cMoutTmr);
+                        cMoutTmr = setTimeout(function () {
+                            gsContextMenuClose();
+                        }, 300);
+                    });
+                    cb.unbind("mouseover").bind("mouseover", function () {
+                        clearTimeout(cMoutTmr);
+                    });
 
                 } else {
                     // is not search or hover

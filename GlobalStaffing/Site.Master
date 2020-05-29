@@ -231,7 +231,7 @@
                             <%End if%>
                             <%If AllowTransfer Then %>
                             <div class="nav_item">
-                                <a href="javascript:void(0)">Pay & Transfer <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
+                                <a href="javascript:void(0)">Pay & Transfer <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
                                     <a class="dropdown-item" href="/Pay/Bill">Pay Bills</a>
                                     <a class="dropdown-item" href="/Wallets?tb=1">Transfer Funds</a>
@@ -243,7 +243,7 @@
                             <%End if%>
                             <%If AllowTransfer OrElse AllowDepositSchedule Then %>
                             <div class="nav_item">
-                                <a href="javascript:void(0)">Deposit <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
+                                <a href="javascript:void(0)">Deposit <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
                                     <%If AllowTransfer Then %><a class="dropdown-item" href="/Deposits">Onetime Deposit</a><%end if%>
                                     <%If AllowDepositSchedule Then %><a class="dropdown-item" href="/DepositSchedule">Recurring Deposits</a><%End if%>
@@ -251,7 +251,7 @@
                             </div>
                             <%End if%>
                             <div class="nav_item">
-                                <a href="javascript:void(0)">Manage <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
+                                <a href="javascript:void(0)">Manage <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn col-2">
                                     <div class="dt w100">
                                         <div class="fl cl w50">
@@ -279,7 +279,7 @@
                             </div>
                             <%End if%>
                             <div class="nav_item">
-                                <a href="javascript:void(0)">Settings <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
+                                <a href="javascript:void(0)">Settings <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn">
                                     <%If AllowCustomerProfile Then %><a class="dropdown-item" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Customer Information</a><%End if%>
                                     <%If AllowUsers Then %><a class="dropdown-item" href="/Users">Users</a><%End if%>
@@ -292,7 +292,7 @@
                             </div>
                             <%If IsMaster AndAlso AllowUsers Then%>
                             <div class="nav_item">
-                                <a href="javascript:void(0)">Backoffice <svg class='icon-caret-down svg-16'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
+                                <a href="javascript:void(0)">Backoffice <svg class='icon-caret-down svg-14'><use xlink:href='/content/icons/icons.svg#icon-caret-down'></use></svg></a>
                                 <div class="nav_itemMega borderRadius animated animated-fast fadeIn col-2">
                                     <div class="dt w100">
                                         <div class="fl cl w50">
