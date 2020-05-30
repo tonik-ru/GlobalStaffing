@@ -21,7 +21,7 @@ Public Class siteBilling
                 <input type='radio' id='chkFund2' name='chkFund' value='500'/> <label for='chkFund2'><span class='db'>$500</span><span class='db manReplDscnt'>+ $10 free</span></label>
                 <input type='radio' id='chkFund3' name='chkFund' value='1000'/> <label for='chkFund3'><span class='db'>$1000</span><span class='db manReplDscnt'> + $30 free</span></label>
             </div>
-            <br/><span class='db mb-3'>Above amount will deducted from your account right away.  It will appear in your Fee Account within few min</span>
+            <br/><span class='db mb-3'>Above amount will be deducted from your account right away.  It will appear in your Fee Account within few min</span>
             <span class='db mb-3'>Fee Account is used to pay for future transactions and doesn't expire</span>
             ")
 

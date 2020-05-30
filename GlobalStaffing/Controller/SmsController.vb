@@ -6,12 +6,16 @@ Imports Twilio.TwiML.Mvc
 Public Class SmsController
     Inherits Mvc.Controller
 
-    <HttpPost> <HttpGet>
+    <HttpGet>
     Public Function SMSMessage() As ActionResult
         Dim res As New Twilio.TwiML.MessagingResponse
-        'Dim mes = res.Message(from:=From, body:=Body)
-        'var Message = TwiML.Message($"Hello {From}. You said {Body}");
-        'Return TwiML(res)
+        Return Content("")
     End Function
 
+    <HttpPost>
+    <ActionName("SMSMessage")>
+    Public Function SMSMessagePost() As ActionResult
+        Dim res As New Twilio.TwiML.MessagingResponse
+        Return Content("")
+    End Function
 End Class

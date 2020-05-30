@@ -55,6 +55,7 @@ Public Class Visitor
             Return (ActiveCustomer IsNot Nothing AndAlso User IsNot Nothing)
         End Get
     End Property
+    <Obsolete>
     Public Function Login(Cn As SqlConnection, UserID As Integer, IPAddress As String)
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@userid", UserID))
@@ -172,6 +173,9 @@ Public Class Visitor
                     Context.Response.Cookies.Add(C)
                 End Try
             End If
+
+            IsDirty = True
+            SessionBasket.Visitor = Me
         End If
 
         Return errors
@@ -279,11 +283,6 @@ Public Class Visitor
                     End If
                 End If
         End Select
-
-        If errorOut = "" Then
-            IsDirty = True
-            SessionBasket.Visitor = Me
-        End If
 
         Return errorOut
     End Function

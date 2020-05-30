@@ -154,13 +154,13 @@
                         </div>
 
                         <div class="form_regular fl cb borderRadius shadow-normal">
-                            <h5 class="mb-4">Two Factor Authontication</h5>
+                            <h5 class="mb-4">Two Factor Authentication</h5>
                             <p>Once reset, you will be prompted to relogin.</p>
                             <input id="but2fa" type="button" value="Reset Code" onclick="reset2fa()" class="btn btn-primary btn-wide btn-glow fl cl" />
                         </div>
 
                         <div class="form_regular fl cb borderRadius shadow-normal">
-                            <h5 class="mb-4">Self-Distructing History</h5>
+                            <h5 class="mb-4">Self-Destructing History</h5>
                             <p>Specify how long you would like to keep history of your payment transactions</p>
                             <asp:DropDownList ID="cboHistory" runat="server" CssClass="form-control" AutoPostBack="True">
                                 <asp:ListItem Value="0" Text="Keep All History" />

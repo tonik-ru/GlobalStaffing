@@ -149,6 +149,7 @@ Public Class FloatingWalletHandler
 
                                 Dim Profile As DataRow = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)).Tables(0).Select("incomingTransfer=1", "id")(0)
                                 balance = balance / CDec(Math.Pow(10, coin.Decimals))
+                                pList.Clear()
                                 pList.Add(New SqlParameter("@id", -1))
                                 pList.Add(New SqlParameter("@customerID", CustomerID))
                                 pList.Add(New SqlParameter("@createBy", DBNull.Value))

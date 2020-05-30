@@ -106,7 +106,7 @@ Public Class IntermediateBalanceHandler
                 Debug.Print("From: " & P.entryWallet & " To: " & W.address & " Amount:" & transferCoins)
                 Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(P.entryWallet, P.privateKey, W.address, Coin, transferCoins * Math.Pow(10, Coin.Decimals), Nothing).ConfigureAwait(False)
                 If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
-                    Logger.Log("IntermediateBalanceHandler.SendETHFunds", "Error un SendAsync From: " & P.entryWallet & " To: " & W.address & " Amount:" & transferCoins & " " & te?.LastError.ToString())
+                    Logger.Log("IntermediateBalanceHandler.SendETHFunds", "Error in SendAsync From: " & P.entryWallet & " To: " & W.address & " Amount:" & transferCoins & " " & te?.LastError.ToString())
                 End If
             End If
         Else
