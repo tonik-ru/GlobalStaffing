@@ -1784,14 +1784,18 @@ function gsContextMenu(element, event) {
                         });
                     } else {
                         if (search) {
-                            context.prepend('<div class="recSearchWrp shadow-popup">' +
+                            context.prepend('<div id="hdrAccSrch" class="recSearchWrp shadow-popup">' +
                                 '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
                                 '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search...">' +
                                 '</div>');
                         }
                     }
 
-                    console.log("run")
+                    setTimeout(function () {
+                        $("#recSearch").click();
+                        $("#recSearch").focus();
+                    }, 100);
+
                     var cMoutTmr;
                     context.unbind("mouseout").bind("mouseout", function () {
                         clearTimeout(cMoutTmr);

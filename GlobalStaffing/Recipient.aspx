@@ -12,9 +12,9 @@
             <div class="switch_tabs">
                 <a class="switch_tab active" data-id="sw_ab" href="/Recipient">Address Book</a>
                 <a class="switch_tab" data-id="sq_payees" href="/Profile/Vendor">Payees</a>
-                <a class="switch_tab data-id="sw_customers" href="/Profile/Income">Customers</a>
-                <a class="switch_tab data-id="sw_bw" href="/Profile/Bank">Bank Withdrawal</a>
-                <a class="switch_tab data-id="sw_wt" href="/Profile/Wire">Wire Transfer</a>
+                <a class="switch_tab" data-id="sw_customers" href="/Profile/Income">Customers</a>
+                <a class="switch_tab" data-id="sw_bw" href="/Profile/Bank">Bank Withdrawal</a>
+                <a class="switch_tab" data-id="sw_wt" href="/Profile/Wire">Wire Transfer</a>
             </div>
         </div>
     </div>

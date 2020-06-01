@@ -2987,7 +2987,7 @@ Public Class SessionBasket
 
         theme = List.FirstOrDefault(Function(x) String.Compare(x.URL, URL, True) = 0)
         If theme Is Nothing Then
-            theme = List(0)
+            theme = List(1)
             '0 = theme 1
         End If
 

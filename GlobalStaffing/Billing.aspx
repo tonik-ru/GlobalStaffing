@@ -12,7 +12,7 @@
                 <a class="switch_tab" data-id="security" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'security')">Security</a>
                 <%If AllowNotifications Then %><a class="switch_tab" data-id="notify" id="lnkNotify" runat="server" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'notify')">Notifications</a><%End if%>
                 <a class="switch_tab active" id="A2" href="/Billing">Billing</a>
-                <a class="switch_tab" data-id="qb" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'qb')">QuickBooks</a>
+                <a class="switch_tab" data-id="qb" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'qb')">Accounting</a>
             </div>
         </div>
     </div>
