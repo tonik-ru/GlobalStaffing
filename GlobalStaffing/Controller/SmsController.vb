@@ -14,7 +14,7 @@ Public Class SmsController
 
     <HttpPost>
     <ActionName("SMSMessage")>
-    Public Function SMSMessagePost() As ActionResult
+    Public Function SMSMessagePost(From As String, Body As String) As ActionResult
         Dim res As New Twilio.TwiML.MessagingResponse
         Return Content("")
     End Function

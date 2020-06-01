@@ -333,6 +333,7 @@
     <Content Include="Scripts\sticky.min.js" />
     <Content Include="Settings.aspx" />
     <Content Include="Terms.aspx" />
+    <Content Include="test.aspx" />
     <Content Include="Transactions.aspx" />
     <Content Include="Content\icons\demo.html" />
     <Content Include="Content\icons\icons.svg" />
@@ -578,6 +579,13 @@
     </Compile>
     <Compile Include="Terms.aspx.vb">
       <DependentUpon>Terms.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="test.aspx.designer.vb">
+      <DependentUpon>test.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="test.aspx.vb">
+      <DependentUpon>test.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="Transactions.aspx.designer.vb">

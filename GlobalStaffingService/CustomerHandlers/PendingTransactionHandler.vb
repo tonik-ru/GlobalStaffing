@@ -622,7 +622,7 @@ Public Class PendingTransactionHandler
                                     Try
                                         Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, toAddress, FiatCode, 0, T.toCoinCode, T.toAddress).ConfigureAwait(False)
                                     Catch ex As Exception
-                                        Throw New Exception("Error replinishing intermediate wallet : " & toAddress)
+                                        Throw New Exception("Error replinishing intermediate wallet : " & toAddress, ex)
                                     End Try
                                 End If
 

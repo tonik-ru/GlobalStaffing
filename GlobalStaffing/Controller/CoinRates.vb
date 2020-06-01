@@ -10,9 +10,9 @@ Public Class CoinRates
     Private Shared SyncObj As New Threading.SemaphoreSlim(1, 1)
     Private Shared sharedLock As New Object
 
-    Protected Property Key As String
-    Protected Property Rate As Decimal
-    Protected Property ExpirationTime As Long
+    Public Property Key As String
+    Public Property Rate As Decimal
+    Public Property ExpirationTime As Long
 
     Shared Sub New()
         Dim reader As New AppSettingsReader()
@@ -50,7 +50,7 @@ Public Class CoinRates
                         End If
 
                         Dim url As String = "https://www.binance.com/api/v3/avgPrice?symbol=" & FromCurrency.ToUpper & ToCurrency.ToUpper
-                        Dim strResp = Await client.DownloadStringTaskAsync(url).ConfigureAwait(False)
+                        Dim strResp = client.DownloadString(url)
                         Dim jo = Newtonsoft.Json.JsonConvert.DeserializeObject(strResp)
                         If jo IsNot Nothing AndAlso Not String.IsNullOrEmpty(jo("price").ToString()) Then
                             Dim value As Decimal = jo("price").ToObject(Of Decimal)
