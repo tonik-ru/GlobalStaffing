@@ -137,6 +137,7 @@ Public Class siteTransactions
 
 
                 Dim U As UserPermission = SessionBasket.CurrentVisitor.ActiveCustomer.Permission
+                Dim transactionID As String = ReqParams(FindKey("txtID"))
 
                 Dim params As New List(Of SqlParameter)
                 params.Add(New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID))
@@ -147,7 +148,7 @@ Public Class siteTransactions
                 If ReqParams(FindKey("cboProfile")) <> "" Then params.Add(New SqlParameter("@profileID", ReqParams(FindKey("cboProfile"))))
                 If ReqParams(FindKey("cboStatus")) <> "" Then params.Add(New SqlParameter("@status", ReqParams(FindKey("cboStatus"))))
                 If ReqParams(FindKey("cboInvoice")) <> "" Then params.Add(New SqlParameter("@invoice", ReqParams(FindKey("cboInvoice"))))
-                If ReqParams(FindKey("txtID")) <> "" Then params.Add(New SqlParameter("@id", ReqParams(FindKey("txtID"))))
+                If ReqParams(FindKey("txtID")) <> "" Then params.Add(New SqlParameter("@id", transactionID))
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetTransactions", params.ToArray)
 
@@ -184,6 +185,13 @@ Public Class siteTransactions
                         Dim status As String
 
                         Dim confirmStatus As eTransactionStatus = Common.ConvertInteger(R("confirmStatus"))
+                        Dim type As eTransactionType = R("type")
+                        Dim typeName As String = type.ToString
+
+                        If type = 9 AndAlso transactionID = "" AndAlso Val(R("fromAmountFiat").ToString) = 0 Then
+                            'floating wallet archive transaction
+                            Continue For
+                        End If
 
                         Dim inputNeeded As Boolean = False
                         Dim inputResetNeeded As Boolean = False
@@ -285,10 +293,8 @@ Public Class siteTransactions
                             End Select
                         End If
 
-                        Dim type As eTransactionType = R("type")
-                        Dim typeName As String = type.ToString
-                        If type <> eTransactionType.Transfer AndAlso R("toWallet").ToString <> "" AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False Then
-                            typeName &= "<br/>( " & Right(R("toWallet"), 4) & " )"
+                        If Type <> eTransactionType.Transfer AndAlso R("toWallet").ToString <> "" AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False Then
+                            TypeName &= "<br/>( " & Right(R("toWallet"), 4) & " )"
                         End If
 
                         Dim HasPublicInvoice As Boolean = SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice

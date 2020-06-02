@@ -80,11 +80,17 @@
                             type = "Credit"
                             name = "Fee Replenishment"
                             transactionAmount = ""
+                        ElseIf R("type") = 9 AndAlso Val(R("fromAmountFiat").ToString) = 0 Then
+                            amount = FormatCurrency(R("amount") * -1)
+                            type = "Archive"
+                            name = R("description").ToString
+                            transactionAmount = ""
                         Else
                             amount = FormatCurrency(R("amount") * -1)
                             If R("Type") <> 9 AndAlso R("toWallet").ToString <> "" AndAlso R("toWallet").ToString.StartsWith("card:") = False AndAlso R("toWallet").ToString.StartsWith("DebitCard:") = False Then
                                 type &= " ( " & Right(R("toWallet"), 4) & " )"
                             End If
+
                             name = R("name").ToString & If(R("description").ToString <> "", " <span class='muted smaller'>" & R("description").ToString & "</span>", "")
                             transactionAmount = FormatCurrency(Val(R("fromAmountFiat").ToString))
                         End If

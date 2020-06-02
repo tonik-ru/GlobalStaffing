@@ -113,6 +113,11 @@ Public Class Wallets
             html.Append("<tr><td colspan='4' style='text-align:center;'><span>No Recent Transactions</span></td></tr>")
         Else
             For Each R As DataRow In DT.Rows
+                If R("Type") = 9 AndAlso Val(R("fromAmountFiat").ToString) = 0 Then
+                    'floating wallet archive transaction
+                    Continue For
+                End If
+
                 Dim W As Account
                 Dim amount As String = ""
                 W = SessionBasket.CurrentVisitor.ActiveCustomer.Accounts.FirstOrDefault(Function(x) String.Compare(x.Address, R("fromWallet").ToString, True) = 0)
@@ -128,7 +133,7 @@ Public Class Wallets
                     Continue For
                 End If
                 Select Case R("confirmStatus")
-                    Case 1, 4, 5, 6, 7
+                    Case 1, 4, 5, 6, 7, 8
                         pending = True
                     Case Else
                         If pending Then
