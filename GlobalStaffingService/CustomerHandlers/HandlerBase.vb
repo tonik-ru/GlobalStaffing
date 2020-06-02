@@ -338,7 +338,7 @@ Public MustInherit Class HandlerBase
         Dim sLock As Threading.SemaphoreSlim = Nothing
         If Not HandlerLock.TryGetValue(CustomerID, sLock) Then
             sLock = New Threading.SemaphoreSlim(1, 1)
-            HandlerLock(CustomerID) = sLock
+            HandlerLock.Add(CustomerID, sLock)
         End If
         Return HandlerLock(CustomerID)
     End Function
