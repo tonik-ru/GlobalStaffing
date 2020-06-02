@@ -48,7 +48,7 @@ Public Class IntermediateBalanceHandler
                 Dim bal As Decimal = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(wallet, coin).ConfigureAwait(False))
                 Dim pList As New List(Of SqlParameter)
 
-                bal = CDec(bal / Math.Pow(10, coin.Decimals))
+                bal = bal / CDec(Math.Pow(10, coin.Decimals))
                 pList.Add(New SqlParameter("@profileID", ip.ID))
                 pList.Add(New SqlParameter("@coinCode", coin.CoinCode))
                 pList.Add(New SqlParameter("@balance", bal))

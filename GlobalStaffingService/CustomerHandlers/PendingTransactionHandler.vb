@@ -413,7 +413,7 @@ Public Class PendingTransactionHandler
             reserve = outputAmount
         End If
         If fromCoinCode.ToLower <> "btc" Then
-            Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, reserve * Math.Pow(10, ethcoin.Decimals), fromCoinCode, P.toAddress).ConfigureAwait(False)
+            Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, reserve * CDec(Math.Pow(10, ethcoin.Decimals)), fromCoinCode, P.toAddress).ConfigureAwait(False)
         End If
         If dtit.Rows.Count = 0 Then
             pLst.Clear()
@@ -1445,9 +1445,17 @@ Public Class PendingTransactionHandler
         Dim balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(ip.entryWallet, coin).ConfigureAwait(False))
         If coin.CoinCode.ToLower = "eth" Then
             balance -= CDec(Eth.RecommendedGasPrice(Nothing)) * 21000
+        ElseIf coin.CoinCode.ToLower <> "btc" Then
+            Try
+                Await ReplenishmentHandler.ReplenishGasIfNeeded(IntermediateReplenishment, ip.entryWallet, FiatCode, 0, coin.CoinCode, "").ConfigureAwait(False)
+            Catch ex As Exception
+                Throw New Exception("Error replinishing intermediate wallet : " & ip.entryWallet, ex)
+            End Try
         End If
-        Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(ip.entryWallet, ip.privateKey, reservesAddress, coin, balance, Nothing).ConfigureAwait(False)
-        If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process change to reserve transaction in SendAsync", te?.LastError)
+        If balance > 0 Then
+            Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(ip.entryWallet, ip.privateKey, reservesAddress, coin, balance, Nothing).ConfigureAwait(False)
+            If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process change to reserve transaction in SendAsync. from: " & ip.entryWallet, te?.LastError)
+        End If
     End Function
 
     Private Function FindReserveForChange(coin As CryptoCoin) As String
@@ -1520,7 +1528,7 @@ Public Class PendingTransactionHandler
         Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
         Dim tID = CInt(dt.Rows(0)("id"))
         If tID > 0 Then
-            Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(IncomingAddress, PrivateKey, FeeServiceWallet, coin, amount * Math.Pow(10, coin.Decimals), Nothing).ConfigureAwait(False)
+            Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(IncomingAddress, PrivateKey, FeeServiceWallet, coin, amount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
                 pList.Clear()
                 pList.Add(New SqlParameter("@id", tID))

@@ -285,7 +285,7 @@ Public Class DepositScheduleHandler
                     Logger.Log("DepositScheduleHandler.ProcessPending", $"Coin ({S.fromApp.bankName}) not found for deposit schedule {S.ID.ToString()}")
                     Throw New Exception($"Coin ({S.fromApp.bankName}) not found for deposit schedule {S.ID.ToString()}")
                 End If
-                currentBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(S.fromApp.bankID, coin).ConfigureAwait(False)) / Math.Pow(10, coin.Decimals) ' TODO make it working for Bitcoin also
+                currentBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(S.fromApp.bankID, coin).ConfigureAwait(False)) / CDec(Math.Pow(10, coin.Decimals)) ' TODO make it working for Bitcoin also
                 currentBalance = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync(coin.CoinCode, FiatCode, currentBalance).ConfigureAwait(False)
                 If coin.CoinCode.ToLower() = "eth" Then currentBalance -= 1 ' adjust for gas reserve
                 bankBalanace = currentBalance

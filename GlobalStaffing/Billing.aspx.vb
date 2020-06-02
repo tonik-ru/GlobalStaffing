@@ -54,6 +54,7 @@
                 html.Append("<table class='cell-valignMiddle noAction'>
                     <tr>
                         <th>Date</td>
+                        <th>ID</td>
                         <th>Type</td>
                         <th>Recipient</td>
                         <th>Transaction Amount</td>
@@ -90,6 +91,7 @@
 
                         html.Append("<tr>
                         <td>" & CDate(R("createDate")).ToShortDateString & "</td>
+                        <td>" & R("transactionID") & "</td>
                         <td>" & type & "</td>
                         <td>" & name & "</td>
                         <td>" & transactionAmount & "</td>

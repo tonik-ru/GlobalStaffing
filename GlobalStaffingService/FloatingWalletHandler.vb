@@ -192,9 +192,18 @@ Public Class FloatingWalletHandler
                                 Else
                                     gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, gasUsedFiat / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))).ConfigureAwait(False)
                                 End If
-                                gasUsedFiat = Math.Ceiling((1 + (gasUsedFiat * 1.5)) * 100) / 100
-                                Await PendingTransactionHandler.InsertTransactionFeeAsync(W.App.customerID, transactionID, 0, -gasUsedFiat, 0, 1, txID, 0, W.appGroupID).ConfigureAwait(False)
+                                Dim gasUsedFiatWithProfit = Math.Ceiling((1 + (gasUsedFiat * 1.5)) * 100) / 100
+                                Await PendingTransactionHandler.InsertTransactionFeeAsync(W.App.customerID, transactionID, -gasUsedFiatWithProfit, -gasUsedFiat, 0, 1, txID, 0, W.appGroupID).ConfigureAwait(False)
 
+                                If W.typeID <> eAccountType.IncomeWallet Then
+                                    pList.Clear()
+                                    pList.Add(New SqlParameter("@id", transactionID))
+                                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                                    pList.Add(New SqlParameter("@confirmDate", Now))
+                                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                End If
                             Next
 
                             If newApps.Count > 0 Then
