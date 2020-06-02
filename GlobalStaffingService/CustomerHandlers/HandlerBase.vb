@@ -13,6 +13,8 @@ Public MustInherit Class HandlerBase
 
     Protected Shared runLock As New Threading.SemaphoreSlim(1, 1)
 
+    Private Shared HandlerLock As New Dictionary(Of Integer, Threading.SemaphoreSlim)
+
     Public Shared Async Function RunAsync(T As Type, Optional CustomerID As Integer = 0) As Task
         Dim period As Long = (Stopwatch.Frequency * 15L)
         Dim startTime As TimeSpan? = Nothing
@@ -331,5 +333,14 @@ Public MustInherit Class HandlerBase
             Return Wallets?.FirstOrDefault(Function(x) x.typeID = 1)
         End Get
     End Property
+
+    Public Shared Function GetHandlerLock(CustomerID As Integer) As Threading.SemaphoreSlim
+        Dim sLock As Threading.SemaphoreSlim = Nothing
+        If Not HandlerLock.TryGetValue(CustomerID, sLock) Then
+            sLock = New Threading.SemaphoreSlim(1, 1)
+            HandlerLock(CustomerID) = sLock
+        End If
+        Return HandlerLock(CustomerID)
+    End Function
 
 End Class
