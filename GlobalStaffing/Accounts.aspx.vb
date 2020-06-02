@@ -33,11 +33,13 @@ Public Class Accounts
             'if no debit cards
             If SessionBasket.Apps.Select("isnull(cardExternalID,'') <> ''").Count = 0 Then
                 noDebitMsg.Visible = True
+                noDebitSrchMsg.Visible = False
             End If
 
             'if no banks
             If SessionBasket.Plaids.Tables("Plaid").Rows.Count = 0 Then
                 noBanksMsg.Visible = True
+                noBanksSrchMsg.Visible = False
             End If
 
 

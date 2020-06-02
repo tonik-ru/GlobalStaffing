@@ -6,7 +6,7 @@
             <div class="content_title wMod">
                 <h2><%: Title %></h2>
             </div>
-            <div class="switch_tabs">
+            <div class="switch_tabs w100">
                 <%If AllowCustomerProfile Then %><a class="switch_tab" data-id="cus" id="lnkCustomer" runat="server" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'cus')">Customer Information</a><%End if%>
                 <%If AllowUsers Then %><a class="switch_tab" id="A1" href="/Users">Users</a><%End if%>
                 <a class="switch_tab" data-id="security" href="javascript:void(0)" onclick="redirectStorage('/settings', 'switchTabsClick', 'security')">Security</a>

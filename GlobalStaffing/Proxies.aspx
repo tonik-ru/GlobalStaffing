@@ -14,7 +14,7 @@
                         <h2 class="fl cl"><%: Title %></h2>
                     </div>
                 </div>
-                <div class="switch_tabs">
+                <div class="switch_tabs w100">
                     <a class="switch_tab <%=If(hTabActive.Value = "Status", "active", "")%>" data-id="sw_Status">Status</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "Assignment", "active", "")%>" data-id="sw_Assignment">Assignment</a>
                 </div>

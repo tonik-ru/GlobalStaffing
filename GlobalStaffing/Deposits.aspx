@@ -17,7 +17,7 @@
                 <div class="content_title wBtn">
                     <h2><%: Title %></h2>
                 </div>
-                <div class="switch_tabs">
+                <div class="switch_tabs w100">
                     <a class="switch_tab <%=If(hTabActive.Value = "DepositW", "active", "")%>" data-id="sw_depositw">Wallet Deposit</a>
                     <a class="switch_tab <%=If(hTabActive.Value = "DepositC", "active", "")%>" data-id="sw_depositc">Coinbase Deposit</a>
                 </div>

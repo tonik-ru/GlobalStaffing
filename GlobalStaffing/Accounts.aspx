@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Manage Accounts" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Accounts.aspx.vb" Inherits="GlobalStaffing.Accounts" %>
+﻿<%@ Page Title="Manage" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Accounts.aspx.vb" Inherits="GlobalStaffing.Accounts" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
 
@@ -12,7 +12,7 @@
 
         <div class="page_top_wTabs">
             <div class="container">
-                <div class="content_title">
+                <div class="content_title wBtn">
                     <h2><%: Title %></h2>
                 </div>  
                 <div class="switch_tabs">
@@ -31,9 +31,13 @@
                 <div class="switch_tabs_content">
                     <div id="sw_Bank" class="switch_tab_box <%=If(hTabActive.Value = "Bank", "active", "")%>">
                         <div class="grid_regular borderRadius shadow-normal">
-                            <div class="title-withbtn">
-                                <h2>Banks</h2>
-                                <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount('','')" data-title="Add Bank" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Bank</a>
+                            <div class="title-withbtn p0">
+<%--                                <h2>Banks</h2>--%>
+                                <a href="javascript:void(0)" id="butAddNewBank" onclick="newPlaidAccount('','')" data-title="Add Bank" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">Add Bank</span></a>
+                            </div>
+                            <div class="recSearchWrp mt-4" id="noBanksSrchMsg" runat="server" visible="true">
+                                <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('linksTable')" onpaste="searchTable('linksTable')" placeholder="Search Banks...">
                             </div>
                             <div id="divResultBanks" class="trans_results wSearch"></div>
 
@@ -48,13 +52,13 @@
 
                     <div id="sw_Wallet" class="switch_tab_box <%=If(hTabActive.Value = "Wallets", "active", "")%>">
                         <div class="grid_regular borderRadius shadow-normal">
-                            <div class="title-withbtn">
-                                <h2>Wallets</h2>
-                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 660, '', 'Add Wallet');" data-title="Add Wallet" data-load="accountsEditProp()" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet</a>
+                            <div class="title-withbtn p0">
+<%--                                <h2>Wallets</h2>--%>
+                                <a href="javascript:void(0)" id="butAddNewWallet" onclick="gridEditRow(this, 'wallet-1', 0, 660, '', 'Add Wallet');" data-title="Add Wallet" data-load="accountsEditProp()" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">Add Wallet</span></a>
                             </div>
-                            <div class="recSearchWrp" id="noWalletsSrchMsg" runat="server" visible="true">
+                            <div class="recSearchWrp mt-4" id="noWalletsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                                <input type="text" id="recSearchW" class="recSearch form-control" onkeyup="searchTable('walletsTable')" onpaste="searchTable('walletsTable')" placeholder="Search...">
+                                <input type="text" id="recSearchW" class="recSearch form-control" onkeyup="searchTable('walletsTable')" onpaste="searchTable('walletsTable')" placeholder="Search Wallets...">
                             </div>
                             <div id="divResultWallets" class="trans_results wSearch"></div>
 
@@ -69,13 +73,13 @@
 
                     <div id="sw_App" class="switch_tab_box <%=If(hTabActive.Value = "Apps", "active", "")%>">
                         <div class="grid_regular borderRadius shadow-normal">
-                            <div class="title-withbtn">
-                                <h2>Apps</h2>
-                                <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 660, '', 'Add App');" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add App</a>
+                            <div class="title-withbtn p0">
+<%--                                <h2>Apps</h2>--%>
+                                <a href="javascript:void(0)" id="butAddNewApp" onclick="gridEditRow(this, 'app-1', 0, 660, '', 'Add App');" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">Add App</span></a>
                             </div>
-                            <div class="recSearchWrp" id="noAppsSrchMsg" runat="server" visible="true">
+                            <div class="recSearchWrp mt-4" id="noAppsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('appsTable')" onpaste="searchTable('appsTable')" placeholder="Search...">
+                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('appsTable')" onpaste="searchTable('appsTable')" placeholder="Search Apps...">
                             </div>
                             <div id="divResultApps" class="trans_results wSearch"></div>
 
@@ -90,9 +94,13 @@
 
                     <div id="sw_Debit" class="switch_tab_box <%=If(hTabActive.Value = "Debit", "active", "")%>">
                         <div class="grid_regular borderRadius shadow-normal">
-                            <div class="title-withbtn">
-                                <h2>Linked Debit Cards</h2>
-                                <a href="javascript:void(0)" id="butAddNewDebit" onclick="addBitPayCard(this)" data-title="Link New Debit Card" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Link New Debit Card</a>
+                            <div class="title-withbtn p0">
+<%--                                <h2>Linked Debit Cards</h2>--%>
+                                <a href="javascript:void(0)" id="butAddNewDebit" onclick="addBitPayCard(this)" data-title="Link New Debit Card" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">Link Debit Card</span></a>
+                            </div>
+                            <div class="recSearchWrp mt-4" id="noDebitSrchMsg" runat="server" visible="true">
+                                <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
+                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('appsTable2')" onpaste="searchTable('appsTable2')" placeholder="Search Cards...">
                             </div>
                             <div id="divResultDebit" class="trans_results wSearch"></div>
 
@@ -107,15 +115,13 @@
 
                     <div id="sw_Account" class="switch_tab_box <%=If(hTabActive.Value = "Accounts", "active", "")%>">
                         <div class="grid_regular borderRadius shadow-normal">
-                            <div class="title-withbtn">
-                                <h2>Accounts</h2>
-                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="Add Account" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Account</a>
-    <%--                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="walletEdit(this,'accountW-1');" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Wallet</a>
-                                <a href="javascript:void(0)" id="butAddNewAccountC" onclick="gridEditRow(this, 'accountC-1', 0, 600);" data-title="Add App" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Connector</a>--%>
+                            <div class="title-withbtn p0">
+<%--                                <h2>Accounts</h2>--%>
+                                <a href="javascript:void(0)" id="butAddNewAccountW" onclick="addAccount();" data-title="Add Account" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">Add Account</span></a>
                             </div>
-                            <div class="recSearchWrp" id="noAccountsSrchMsg" runat="server" visible="true">
+                            <div class="recSearchWrp mt-4" id="noAccountsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                                <input type="text" id="recSearchA" class="recSearch form-control" onkeyup="searchTable()" onpaste="searchTable()" placeholder="Search...">
+                                <input type="text" id="recSearchA" class="recSearch form-control" onkeyup="searchTable()" onpaste="searchTable()" placeholder="Search Accounts...">
                             </div>
                             <div id="divResultAccounts" class="trans_results wSearch"></div>
 
@@ -144,16 +150,65 @@
         function search(type) {
             head.ready(["jquery"], function () {
                 loading ? loading.classList.add("visible") : void 0;
-               
+
+                /*clone elements and change titles asap*/
+                if (type == 1) {
+                    let oBtn = x0(".content_title a");
+                    let ttl = x0(".content_title");
+                    if (oBtn) {
+                        oBtn.parentNode.removeChild(oBtn);
+                    }
+                    actionBtn = document.getElementById("butAddNewAccountW").cloneNode(true);
+                    ttl.appendChild(actionBtn);
+                    ttl.querySelector("h2").innerHTML = "Manage Accounts";
+                } else if (type == 2) {
+                    let oBtn = x0(".content_title a");
+                    let ttl = x0(".content_title");
+                    if (oBtn) {
+                        oBtn.parentNode.removeChild(oBtn);
+                    }
+                    actionBtn = document.getElementById("butAddNewApp").cloneNode(true);
+                    ttl.appendChild(actionBtn);
+                    ttl.querySelector("h2").innerHTML = "Manage Apps";
+                } else if (type == 3) {
+                    let oBtn = x0(".content_title a");
+                    let ttl = x0(".content_title");
+                    if (oBtn) {
+                        oBtn.parentNode.removeChild(oBtn);
+                    }
+                    actionBtn = document.getElementById("butAddNewBank").cloneNode(true);
+                    ttl.appendChild(actionBtn);
+                    ttl.querySelector("h2").innerHTML = "Manage Banks";
+                } else if (type == 4) {
+                    let oBtn = x0(".content_title a");
+                    let ttl = x0(".content_title");
+                    if (oBtn) {
+                        oBtn.parentNode.removeChild(oBtn);
+                    }
+                    actionBtn = document.getElementById("butAddNewWallet").cloneNode(true);
+                    ttl.appendChild(actionBtn);
+                    ttl.querySelector("h2").innerHTML = "Manage Wallets";
+                } else if (type == 5) {
+                    let oBtn = x0(".content_title a");
+                    let ttl = x0(".content_title");
+                    if (oBtn) {
+                        oBtn.parentNode.removeChild(oBtn);
+                    }
+                    actionBtn = document.getElementById("butAddNewDebit").cloneNode(true);
+                    ttl.appendChild(actionBtn);
+                    ttl.querySelector("h2").innerHTML = "Manage Cards";
+                }
+
                 $.ajax({
                     type: "POST",
                     url: "/api/Site/accountsSearch?type=" + type,
                     data: $(document.forms[0]).serialize(),
                     success: function (data) {
                         loading ? loading.classList.remove("visible") : void 0;
+                        let actionBtn = "";
                         if (type == 1) {
                             document.getElementById("divResultAccounts").innerHTML = data;
-                            document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
+                            //document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
                             if (localStorage.newAccount) {
                                 setTimeout(function () {
                                     addAccount();
@@ -167,20 +222,20 @@
                             }
                         } else if (type == 2) {
                             document.getElementById("divResultApps").innerHTML = data;
-                            document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
+                            //document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
                         } else if (type == 3) {
                             document.getElementById("divResultBanks").innerHTML = data;
-                            document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
+                            //document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
                         } else if (type == 4) {
                             document.getElementById("divResultWallets").innerHTML = data;
-                            document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
+                            //document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
                             if (localStorage.newWallet) {
                                 document.getElementById("butAddNewWallet").click();
                                 localStorage.removeItem("newWallet");
                             }
                         } else if (type == 5) {
                             document.getElementById("divResultDebit").innerHTML = data;
-                            document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
+                            //document.querySelector(".switch_tabs").scrollIntoView({ behavior: 'smooth' });
                         }
                         qTipLoad();
                     },

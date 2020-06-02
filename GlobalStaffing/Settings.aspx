@@ -99,10 +99,10 @@
         <div class="page_top_wTabs">
             <div class="container">
                 <div class="content_title wMod">
-                    <div style="float:right;clear:none; font-size:12px;">ID: <%= CustomerID %></div>
+                    <div style="float:right;clear:none; font-size:12px;" class="mdn">ID: <%= CustomerID %></div>
                     <h2><%: Title %></h2>
                 </div>
-                <div class="switch_tabs">
+                <div class="switch_tabs w100">
                     <%If AllowCustomerProfile Then %><a class="switch_tab" data-id="cus" id="lnkCustomer" runat="server">Customer Information</a><%End if%>
                     <%If AllowUsers Then %><a class="switch_tab" id="A1" href="/Users">Users</a><%End if%>
                     <a class="switch_tab active" data-id="security">Security</a>

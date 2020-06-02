@@ -67,7 +67,7 @@
         <div class="container">
             <div class="content_title wBtn">
                 <h2><%: Title %></h2>
-                <a href="javascript:void(0)" onclick="execute(event)" data-f="gridEditRow" data-p="this, -1, 0, 600,inviteComplete(), New Invitation"  data-title="Invite User" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Invite User</a>
+                <a href="javascript:void(0)" onclick="execute(event)" data-f="gridEditRow" data-p="this, -1, 0, 600,inviteComplete(), New Invitation"  data-title="Invite User" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">Invite User</span></a>
             </div>
 
             <div class="switch_tabs">

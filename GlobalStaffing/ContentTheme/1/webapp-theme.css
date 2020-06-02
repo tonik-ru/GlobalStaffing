@@ -133,6 +133,7 @@ table.modv2 > thead > tr > th { border-top: 1px solid #dfe2ef; border-bottom: 1p
 .switch_tabs > a { color: #515b6c !important; }
 .switch_tabs > a:hover, .switch_tabs > a.active, .OverlayBox .switch_tabs > a:hover, .OverlayBox .switch_tabs > a.active { border-color: #214ee2; color: #214ee2 !important; }
 body.notReady .switch_tabs > a { border-color: transparent !important; color: #13171E !important; }
+.switch_tabs.mobDDActive #swTabsMobile_dd .switch_tab.active { color: #214ee2 !important; }
 
 .switch_tabs.buttons > a { background: white; border: 1px solid #c9d0e4; color: #6c7696; }
 .switch_tabs.buttons > a.active { background: #F6F9FF; border-color: #7D9EEF; color: #4366BE; }

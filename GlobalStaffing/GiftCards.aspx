@@ -6,7 +6,7 @@
             <div class="content_title">
                 <h2><%: Title %></h2>
             </div>
-            <div class="switch_tabs">
+            <div class="switch_tabs w100">
                 <a class="switch_tab active" data-id="new">Create a Card</a>
                 <a class="switch_tab" data-id="sw_active" onclick="searchCards(1)">Active Cards</a>
                 <a class="switch_tab" data-id="sw_used" onclick="searchCards(2)">Used Cards</a>
@@ -23,7 +23,7 @@
 
                         <div class="recSearchWrp gCards">
                             <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                            <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search cards...">
+                            <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchGiftCards()" onpaste="searchGiftCards()" placeholder="Search Cards...">
                         </div>
 
                         <div id="divCards" class="divCards" runat="server"></div>

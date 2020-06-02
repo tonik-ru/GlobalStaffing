@@ -2220,11 +2220,57 @@ function tableCollapseRow(element, command) {
 
 /* SWITCH TABS */
 document.addEventListener('click', function (e) {
-    if (e.target.classList.contains("switch_tab")) {
-        if (e.target.getAttribute("onclick")) {
-            if (e.target.getAttribute("onclick").indexOf("switchTabsClick") > -1) { return false;}
-        } 
-       switchTabsClick(e.target);
+    if (!isMobile) {
+        if (e.target.classList.contains("switch_tab")) {
+            if (e.target.getAttribute("onclick")) {
+                if (e.target.getAttribute("onclick").indexOf("switchTabsClick") > -1) { return false; }
+            }
+            switchTabsClick(e.target);
+        }
+    } else {
+        if (e.target.classList.contains("switch_tab") || e.target.classList.contains("switch_tabs") || (e.target.id && e.target.id == "mobTabsDDClose")) {
+            let tabs = "";
+            let target = e.target;
+            if (target.classList.contains("switch_tab")) {
+                tabs = target.closest(".switch_tabs");
+            } else if (target.classList.contains("switch_tabs")) {
+                tabs = target;
+            }
+            head.ready(["jquery"], function () {
+                jtabs = $(tabs);
+                if (jtabs.hasClass("mobDDActive") || target.id == "mobTabsDDClose") {
+
+                    if (target.nodeName == "A") {
+                        if (target.getAttribute("onclick")) {
+                            if (target.getAttribute("onclick").indexOf("switchTabsClick") > -1) { return false; }
+                        }
+
+                        let jTarget = $(target)
+                        let tabIndex = jTarget.index() - 1;
+
+                        switchTabsClick(jTarget.closest(".switch_tabs").children("a:eq(" + tabIndex +")")[0]);
+                    }
+
+                    setTimeout(function () {
+                        $(window).unbind("scroll.mobTabsDD");
+                        $("#swTabsMobile_dd").remove();
+                        $(".mobDDActive").removeClass("mobDDActive");
+                    
+                    }, 100);
+                } else {
+                    e.preventDefault();
+                    $(window).bind("scroll.mobTabsDD", function () {
+                        $("#swTabsMobile_dd").height(window.innerHeight);
+                    });
+                    jtabs.addClass("mobDDActive");
+                    let tc = jtabs.html();
+                    jtabs.append("<div id='swTabsMobile_dd' class='animated fadeIn animated-medium'><div id='swTabsMobile_dd_i' class='animated animated-fast zoomIn'></div></div>");
+                    $("#swTabsMobile_dd_i").html("<div id='mobTabsDDClose'></div>" + tc);
+                    $("#swTabsMobile_dd_i").find(".switch_tab").addClass("animated fadeIn zoomIn animated-fast");
+                }
+            });
+        }
+
     }
 });
 

@@ -41,6 +41,15 @@ Partial Public Class Accounts
     Protected WithEvents hTabActive As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''noBanksSrchMsg control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents noBanksSrchMsg As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
     '''noBanksMsg control.
     '''</summary>
     '''<remarks>
@@ -84,6 +93,15 @@ Partial Public Class Accounts
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents noAppsMsg As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+    
+    '''<summary>
+    '''noDebitSrchMsg control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents noDebitSrchMsg As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
     '''noDebitMsg control.

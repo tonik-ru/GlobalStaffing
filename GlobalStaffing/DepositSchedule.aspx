@@ -25,11 +25,11 @@
                         <div class="grid_regular borderRadius shadow-normal">
                             <div class="title-withbtn">
                                 <h2>Deposits</h2>
-                                <a href="javascript:void(0)" id="butAddNewDeposit" onclick="gridEditRow(this, '-1', 0, 600, '', 'Add New Deposit');" data-title="Add Deposit" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn">Add Deposit</a>
+                                <a href="javascript:void(0)" id="butAddNewDeposit" onclick="gridEditRow(this, '-1', 0, 600, '', 'Add New Deposit');" data-title="Add Deposit" class="btn btn-primary btn-glow AlignCenter gridAddRowBtn"><svg class="icon-add-plus"><use xlink:href="/Content/icons/icons.svg#icon-add-plus"></use></svg><span class="mdn">Add Deposit</span></a>
                             </div>
                             <div class="recSearchWrp">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable()" onpaste="searchTable()" placeholder="Search...">
+                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable()" onpaste="searchTable()" placeholder="Search Deposits...">
                             </div>
                             <div id="divResultDeposits" class="trans_results wSearch"></div>
                         </div>
@@ -79,10 +79,20 @@
                         loading ? loading.classList.remove("visible") : void 0;
                         if (type == 1) {
                             document.getElementById("divResultDeposits").innerHTML = data;
-                            document.getElementById("divResultDeposits").scrollIntoView({ behavior: 'smooth' });
+                            //document.getElementById("divResultDeposits").scrollIntoView({ behavior: 'smooth' });
+                            let oBtn = x0(".content_title a");
+                            if (oBtn) {
+                                oBtn.parentNode.removeChild(oBtn);
+                            }
+                            actionBtn = document.getElementById("butAddNewDeposit").cloneNode(true);
+                            x0(".content_title").appendChild(actionBtn);
                         } else if (type == 2) {
+                            let oBtn = x0(".content_title a");
+                            if (oBtn) {
+                                oBtn.parentNode.removeChild(oBtn);
+                            }
                             document.getElementById("divResultTransfers").innerHTML = data;
-                            document.getElementById("divResultTransfers").scrollIntoView({ behavior: 'smooth' });
+                            //document.getElementById("divResultTransfers").scrollIntoView({ behavior: 'smooth' });
                         }
                         qTipLoad();
                     },
