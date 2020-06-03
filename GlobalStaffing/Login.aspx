@@ -87,7 +87,7 @@
 
                                     <div id="recSearchWrp" runat="server" class="recSearchWrp p0 w65 mw55 small-text">
                                         <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                                        <input type="text" id="recSearch" class="recSearch form-control small-text" onkeyup="searchUsers()" onpaste="searchUsers()" placeholder="Search...">
+                                        <input type="text" id="recSearch" class="recSearch form-control small-text" onkeyup="searchUsers()" onpaste="searchUsers()" placeholder="Search..." autocomplete="off">
                                     </div>
                                 </div>
                             </asp:PlaceHolder>

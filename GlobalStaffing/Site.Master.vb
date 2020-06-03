@@ -6,7 +6,7 @@ Public Class SiteMaster
 
     Public WelcomeText As String
     Public ThemePath As String
-    Public isMobile As Boolean = False 'make it work like on sce
+    Public Shared isMobile As Boolean = False 'make it work like on sce
 
     Public AllowInvoices As Boolean = False
     Public AllowTransfer As Boolean = False

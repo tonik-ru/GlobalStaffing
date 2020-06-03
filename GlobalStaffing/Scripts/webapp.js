@@ -649,22 +649,19 @@ function gridToggleRow(x) {
             mTable.find("tr").removeClass("gridRowToggled");
             $("tr.tempTR").remove();
             row.addClass("gridRowToggled");
-            let con = "<div class='grid_extraFieldsWrap'>";
+            let con = "<table class='grid_extraFieldsWrap w100'>";
             let hid = row.parents("table").find("th");
             let act = row.find("td.action");
             hid.each(function (index) {
                 let a = $(this);
                 if (a.is(":hidden")) {
-                    con += "<div class='grid_extra_line fl cb'>";
-                    con += "<b>" + a.html() +": </b>";
-                    con += "<span>" + row.find("td").eq(index).html() + "</span>";
-                    con += "</div>";
+                    con += "<tr class='grid_extra_line'>";
+                    con += "<td><b>" + a.html() +": </b></td>";
+                    con += "<td><span>" + row.find("td").eq(index).html() + "</span></td>";
+                    con += "</tr>";
                 }
             });
-            if (act.length > 0) {
-                con += "<div class='grid_extra_actions'>" + act.find(".tbl_actMega").html() + "</div>";
-            }
-            con += "</div>";
+            con += "</table>";
 
             row.after("<tr class='tempTR'> <td colspan='99'>" + con +"</td> </tr>");
         });
@@ -1760,7 +1757,7 @@ function gsContextMenu(element, event) {
                                         if (search) {
                                             context.prepend('<div class="recSearchWrp w100">' +
                                                 '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
-                                                '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search...">' +
+                                                '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search..." autocomplete="off">' +
                                                 '</div>');
                                         }
 
@@ -1786,7 +1783,7 @@ function gsContextMenu(element, event) {
                         if (search) {
                             context.prepend('<div id="hdrAccSrch" class="recSearchWrp shadow-popup">' +
                                 '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
-                                '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search...">' +
+                                '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search..." autocomplete="off">' +
                                 '</div>');
                         }
                     }

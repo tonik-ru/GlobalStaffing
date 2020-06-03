@@ -29,7 +29,7 @@
                             </div>
                             <div class="recSearchWrp">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable()" onpaste="searchTable()" placeholder="Search Deposits...">
+                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable()" onpaste="searchTable()" placeholder="Search Deposits..." autocomplete="off">
                             </div>
                             <div id="divResultDeposits" class="trans_results wSearch"></div>
                         </div>

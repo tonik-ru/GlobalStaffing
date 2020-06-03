@@ -26,7 +26,7 @@
                     <div Class="grid_regular borderRadius shadow-normal">
                         <div class="recSearchWrp mt-4">
                             <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                            <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('recipientsTable')" onpaste="searchTable('recipientsTable')" placeholder="Search Addresses...">
+                            <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('recipientsTable')" onpaste="searchTable('recipientsTable')" placeholder="Search Addresses..." autocomplete="off">
                         </div>
 
                         <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        

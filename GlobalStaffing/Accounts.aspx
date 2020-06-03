@@ -37,7 +37,7 @@
                             </div>
                             <div class="recSearchWrp mt-4" id="noBanksSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('linksTable')" onpaste="searchTable('linksTable')" placeholder="Search Banks...">
+                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('linksTable')" onpaste="searchTable('linksTable')" placeholder="Search Banks..." autocomplete="off">
                             </div>
                             <div id="divResultBanks" class="trans_results wSearch"></div>
 
@@ -58,7 +58,7 @@
                             </div>
                             <div class="recSearchWrp mt-4" id="noWalletsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                                <input type="text" id="recSearchW" class="recSearch form-control" onkeyup="searchTable('walletsTable')" onpaste="searchTable('walletsTable')" placeholder="Search Wallets...">
+                                <input type="text" id="recSearchW" class="recSearch form-control" onkeyup="searchTable('walletsTable')" onpaste="searchTable('walletsTable')" placeholder="Search Wallets..." autocomplete="off">
                             </div>
                             <div id="divResultWallets" class="trans_results wSearch"></div>
 
@@ -79,7 +79,7 @@
                             </div>
                             <div class="recSearchWrp mt-4" id="noAppsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('appsTable')" onpaste="searchTable('appsTable')" placeholder="Search Apps...">
+                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('appsTable')" onpaste="searchTable('appsTable')" placeholder="Search Apps..." autocomplete="off">
                             </div>
                             <div id="divResultApps" class="trans_results wSearch"></div>
 
@@ -100,7 +100,7 @@
                             </div>
                             <div class="recSearchWrp mt-4" id="noDebitSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('appsTable2')" onpaste="searchTable('appsTable2')" placeholder="Search Cards...">
+                                <input type="text" id="recSearch" class="recSearch form-control" onkeyup="searchTable('appsTable2')" onpaste="searchTable('appsTable2')" placeholder="Search Cards..." autocomplete="off">
                             </div>
                             <div id="divResultDebit" class="trans_results wSearch"></div>
 
@@ -121,7 +121,7 @@
                             </div>
                             <div class="recSearchWrp mt-4" id="noAccountsSrchMsg" runat="server" visible="true">
                                 <span data-icon="<svg class='icon-search-find'><use xlink:href='/content/icons/icons.svg#icon-search-find'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>
-                                <input type="text" id="recSearchA" class="recSearch form-control" onkeyup="searchTable()" onpaste="searchTable()" placeholder="Search Accounts...">
+                                <input type="text" id="recSearchA" class="recSearch form-control" onkeyup="searchTable()" onpaste="searchTable()" placeholder="Search Accounts..." autocomplete="off">
                             </div>
                             <div id="divResultAccounts" class="trans_results wSearch"></div>
 
