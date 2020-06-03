@@ -245,7 +245,7 @@ Public Class siteGiftCards
                                         True)
 
 
-        Dim output As New Dictionary(Of String, Decimal)
+        Dim output As New Dictionary(Of String, String)
 
         output.Add("amount", usdcAmount)
         output.Add("fees", fees)
