@@ -2564,7 +2564,7 @@ Public Class SessionBasket
                 output += Customer.TotalFee(Customer.eFee.Anonymous, spent, fiatGrossAmount)
             ElseIf CardFill Then
                 output += Customer.TotalFee(Customer.eFee.Card, spent, fiatGrossAmount)
-            Else
+            ElseIf WithdrawExchange <> ExchangeService.Exchange.Coinbase AndAlso WithdrawExchange <> ExchangeService.Exchange.SendWyre Then
                 output += Customer.TotalFee(Customer.eFee.Exchange, spent, fiatGrossAmount)
             End If
 
@@ -2596,7 +2596,7 @@ Public Class SessionBasket
                 Case ExchangeService.Exchange.Coinbase
                     outputWithdrawl = Customer.TotalFee(Customer.eFee.WithdrawCoinbase, withdrawFees, fiatGrossAmount)
                 Case ExchangeService.Exchange.SendWyre
-                    If toCoinCode.ToLower = "USDC" Then
+                    If toCoinCode.ToLower = "usdc" Then
                         outputWithdrawl = Customer.TotalFee(Customer.eFee.WithdrawSendWyreUSD, withdrawFees, fiatGrossAmount)
                     Else
                         outputWithdrawl = Customer.TotalFee(Customer.eFee.WithdrawSyndWyreOTH, withdrawFees, fiatGrossAmount)
