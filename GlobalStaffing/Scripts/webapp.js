@@ -2228,6 +2228,7 @@ document.addEventListener('click', function (e) {
             switchTabsClick(e.target);
         }
     } else {
+        /* mobile switch tabs dropdown style */
         if (e.target.classList.contains("switch_tab") || e.target.classList.contains("switch_tabs") || (e.target.id && e.target.id == "mobTabsDDClose")) {
             let tabs = "";
             let target = e.target;
@@ -2267,6 +2268,7 @@ document.addEventListener('click', function (e) {
                     jtabs.append("<div id='swTabsMobile_dd' class='animated fadeIn animated-medium'><div id='swTabsMobile_dd_i' class='animated animated-fast zoomIn'></div></div>");
                     $("#swTabsMobile_dd_i").html("<div id='mobTabsDDClose'></div>" + tc);
                     $("#swTabsMobile_dd_i").find(".switch_tab").addClass("animated fadeIn zoomIn animated-fast");
+                    $("#swTabsMobile_dd").height(window.innerHeight);
                 }
             });
         }

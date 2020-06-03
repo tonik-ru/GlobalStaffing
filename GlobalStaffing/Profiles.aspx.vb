@@ -70,12 +70,12 @@ Public Class Profiles
                     "    <Table id='profilesTable' Class=""cell-valignMiddle"">" &
                     "        <thead>" &
                     "            <th>Name</th>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Recipient</th>" &
-                    "            <th Class=""d-none d-sm-table-cell"">Description</th>" &
+                    "            <th Class=""d-none d-lg-table-cell"">Recipient</th>" &
+                    "            <th Class=""d-none d-lg-table-cell"">Description</th>" &
                     If(screenMode = "vendor", "            <th class=""text-center d-none d-lg-table-cell"">To Coin</th>", "") &
                     If(screenMode = "vendor", "            <th class=""d-none d-lg-table-cell"">Limit</th>", "") &
                     If(screenMode = "bank" OrElse screenMode = "wire", "            <th Class=""text-center d-none d-lg-table-cell"">Bank</th>", "") &
-                    "            <th Class=""d-none d-sm-table-cell"">Activity</th>" &
+                    "            <th Class=""d-none d-lg-table-cell"">Activity</th>" &
                     "            <th style='display:none'>Wallet</th>" &
                     "            <th Class=""action""></th>" &
                     "        </thead>" &

@@ -47,7 +47,7 @@ Public Class Recipient
                     "        <thead>" &
                     If(SessionBasket.CurrentVisitor.ActiveCustomer.HasPublicInvoice, "            <th><a href=""javascript:void(sort('type','" & If(sortColumn <> "type", "asc", If(sortDirection = "asc", "desc", "asc")) & "'))"">Type</a></th>", "") &
                     "            <th><a href=""javascript:void(sort('name','" & If(sortColumn <> "name", "asc", If(sortDirection = "asc", "desc", "asc")) & "'))"">Name</a></th>" &
-                    "            <th Class=""d-none d-sm-table-cell""><a href=""javascript:void(sort('company','" & If(sortColumn <> "company", "asc", If(sortDirection = "asc", "desc", "asc")) & "'))"">Company</a></th>" &
+                    "            <th><a href=""javascript:void(sort('company','" & If(sortColumn <> "company", "asc", If(sortDirection = "asc", "desc", "asc")) & "'))"">Company</a></th>" &
                     "            <th Class=""text-center d-none d-lg-table-cell"">Country</th>" &
                     "            <th Class=""d-none d-lg-table-cell"">Address</th>" &
                     If(qboExists, "            <th Class=""text-center d-none d-lg-table-cell"">Vendor</th>", "") &
