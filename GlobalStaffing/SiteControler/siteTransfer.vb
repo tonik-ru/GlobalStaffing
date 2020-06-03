@@ -838,6 +838,12 @@ Public Class siteTransfer
         If currencyCoin.CoinCode <> inputCoin.CoinCode Then
             output.Add("total", usdcAmount + fees)
         End If
+        output.Add("fromID", inputWallet.ID)
+        output.Add("toID", "")
+        output.Add("CoinFrom", inputCoin.CoinCode)
+        output.Add("CoinTo", outputCoin.CoinCode)
+        output.Add("CoinCurrency", currencyCoin.CoinCode)
+
 
         If IncludeETA Then
             Dim client As New ExchangeService.TokensExchangeServiceClient

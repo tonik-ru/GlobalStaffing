@@ -390,6 +390,12 @@ Public Class siteWallets
             output.Add("amount", usdcAmount)
             output.Add("fees", fees)
             output.Add("total", usdcAmount + fees)
+            output.Add("fromID", WalletFrom.ID)
+            output.Add("toID", WalletTo.ID)
+            output.Add("CoinFrom", CoinFrom.CoinCode)
+            output.Add("CoinTo", CoinTo.CoinCode)
+            output.Add("CoinCurrency", CoinCurrency.CoinCode)
+
 
             Dim js As New JavaScriptSerializer()
             js.RecursionLimit = 500
@@ -431,8 +437,8 @@ Public Class siteWallets
             If X.IsTransferAllowed Then
                 Dim coin = New CryptoCoin With {.CoinCode = X.CoinCode}
                 Dim item = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, X.Address, X.CoinCode)
-                Dim balance As Decimal = item.Value
-                Dim coinBalance As Decimal = Math.Round(CDec(item.Value3), SessionBasket.RoundingDigits(X.CoinCode))
+                Dim balance As Decimal = item.availableFiat
+                Dim coinBalance As Decimal = Math.Round(CDec(item.availableCoin), SessionBasket.RoundingDigits(X.CoinCode))
                 Dim coinText As String = FormatCurrency(balance) & If(coin.isStableCoin, "", " (" & coinBalance & " " & X.CoinCode & ")")
 
                 fromOpt &= ("<option value='" & X.ID & "' " & If(X.ID = ID, " selected='selected'", "") & " data-asset='" & X.CoinCode & "' data-av='" & balance & "'>" & X.DisplayName & "</Option>")

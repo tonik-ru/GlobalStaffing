@@ -250,6 +250,12 @@ Public Class siteGiftCards
         output.Add("amount", usdcAmount)
         output.Add("fees", fees)
         output.Add("total", usdcAmount + fees)
+        output.Add("fromID", inputWallet.ID)
+        output.Add("toID", "")
+        output.Add("CoinFrom", "USDC")
+        output.Add("CoinTo", "USDC")
+        output.Add("CoinCurrency", "USDC")
+
         Dim js As New Script.Serialization.JavaScriptSerializer()
         js.RecursionLimit = 500
 

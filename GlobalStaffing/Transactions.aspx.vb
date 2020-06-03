@@ -38,14 +38,14 @@ Public Class Transactions
                 divAccounts.Controls.Add(New LiteralControl(html.ToString.Replace("~label~", label)))
             End If
 
-            Dim available As DataItem = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, targetWalletAddress, targetWallet.CoinCode)
-            availableFunds = FormatCurrency(CDec(available.Value))
+            Dim available As WalletBalance = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, targetWalletAddress, targetWallet.CoinCode)
+            availableFunds = FormatCurrency(CDec(available.availableFiat))
 
             If targetWallet.Type = eAccountType.IncomeWallet Then
                 Dim inWallet As Decimal = SessionBasket.ExchangeBalances().FirstOrDefault(Function(x) x.ID = "usdcWallet" & targetWalletAddress)?.Value
                 Dim inWalletText As String = FormatCurrency(inWallet)
                 walletFunds = "<a href='https://etherscan.io/address/" & targetWalletAddress & "' target='_blank'><span style='color:#767c8c' >" & inWalletText & "</span></a>"
-                lnkMissingRecords.Visible = (CDec(available.Value) <> inWallet AndAlso CDec(available.Value) + CDec(available.Value2) <> inWallet)
+                lnkMissingRecords.Visible = (CDec(available.availableFiat) <> inWallet AndAlso CDec(available.availableFiat) + CDec(available.waitingTransaction) <> inWallet)
             Else
                 lnkMissingRecords.Visible = False
             End If

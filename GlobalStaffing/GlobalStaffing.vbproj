@@ -463,6 +463,7 @@
     <Compile Include="Controller\ReservePoolMgr.vb" />
     <Compile Include="Controller\SmsController.vb" />
     <Compile Include="Controller\Theme.vb" />
+    <Compile Include="Controller\WalletBalance.vb" />
     <Compile Include="Controller\WalletPoolMgr.vb" />
     <Compile Include="kyc.aspx.designer.vb">
       <DependentUpon>kyc.aspx</DependentUpon>

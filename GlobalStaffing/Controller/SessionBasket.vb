@@ -740,14 +740,14 @@ Public Class SessionBasket
     End Sub
     Public Shared Function AvailableFunds() As Decimal
         Dim walletAddress As String = CurrentVisitor()?.ActiveCustomer?.EntryWallet.Address
-        Return AvailableFunds(CurrentVisitor()?.ActiveCustomer?.ID, walletAddress, "USDC").Value
+        Return AvailableFunds(CurrentVisitor()?.ActiveCustomer?.ID, walletAddress, "USDC").availableFiat
     End Function
     Public Shared Function AvailableFunds(WalletAddress As String, CoinCode As String) As Decimal
-        Return AvailableFunds(CurrentVisitor()?.ActiveCustomer?.ID, WalletAddress, CoinCode).Value
+        Return AvailableFunds(CurrentVisitor()?.ActiveCustomer?.ID, WalletAddress, CoinCode).availableFiat
     End Function
-    Public Shared Function AvailableFunds(CustomerID As Integer, WalletAddress As String, CoinCode As String) As DataItem
+    Public Shared Function AvailableFunds(CustomerID As Integer, WalletAddress As String, CoinCode As String) As WalletBalance
         If String.IsNullOrEmpty(WalletAddress) Then
-            Return New DataItem
+            Return New WalletBalance
         End If
 
         If CoinCode = "" Then
@@ -757,9 +757,9 @@ Public Class SessionBasket
 
         Dim key As String = "AvailableFunds" & WalletAddress.ToLower & "-" & CoinCode.ToUpper
 
-        Dim Item As DataItem = Nothing
+        Dim Item As WalletBalance = Nothing
         If Web.HttpContext.Current IsNot Nothing Then
-            Item = CType(Web.HttpContext.Current.Items(key), DataItem)
+            Item = CType(Web.HttpContext.Current.Items(key), WalletBalance)
             If Item IsNot Nothing Then
                 Return Item
             End If
@@ -767,7 +767,7 @@ Public Class SessionBasket
 
 
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-        Item = CType(cache.Retrieve(key, False), DataItem)
+        Item = CType(cache.Retrieve(key, False), WalletBalance)
 
         If Item Is Nothing Then
             Try
@@ -781,10 +781,13 @@ Public Class SessionBasket
                     Dim CN As SqlConnection = SessionBasket.CN
                     Using CN
                         Dim DT = DB.ExecuteDT(CN, "spGetAvailable", params.ToArray)
-                        Item = New DataItem() With {.Value = DT.Rows(0)("availableFiat"),
-                                            .Value2 = DT.Rows(0)("waitingTransaction"),
-                                            .Value3 = DT.Rows(0)("availableCoin"),
-                                            .ID = CoinCode}
+
+                        Item = New WalletBalance() With {.CoinCode = CoinCode,
+                                                        .availableCoin = DT.Rows(0)("availableCoin"), 'value3
+                                                        .WalletAddress = WalletAddress,
+                                                        .availableFiat = DT.Rows(0)("availableFiat"), 'value
+                                                        .waitingTransaction = DT.Rows(0)("waitingTransaction") 'value2
+                                                        }
                     End Using
 
                     cache.Insert(key, Item, New CreatePolicy(3, True), True, False)
@@ -795,7 +798,7 @@ Public Class SessionBasket
                     cache.Remove("lock-" & key)
                 End Try
             Catch ex As Soss.Client.ObjectExistsException
-                Item = CType(PollForCachedObj(key), DataItem)
+                Item = CType(PollForCachedObj(key), WalletBalance)
             Catch ex As Exception
                 Throw New Exception("Error getting AvailableFunds", ex)
             End Try
@@ -2482,13 +2485,12 @@ Public Class SessionBasket
                 need = Customer.feeReplenishAmount
             End If
         End If
-
         If need <= Customer.feeReplenishAmount Then
             output.Add("result", "success")
             output.Add("message", "")
-        ElseIf need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.ID, Customer.EntryWallet.Address, Customer.EntryWallet.CoinCode).Value Then
-            output.Add("result", "fail")
-            output.Add("message", "Not Enough Funds")
+            'ElseIf need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.ID, Customer.EntryWallet.Address, Customer.EntryWallet.CoinCode).Value Then
+            '    output.Add("result", "fail")
+            '    output.Add("message", "Not Enough Funds")
         ElseIf need > 0 AndAlso Customer.feeReplenishAmount <= 0 Then
             output.Add("result", "fail")
             output.Add("message", "Not Enough Funds in Fee Account. Auto-Replenishment is OFF")
@@ -2514,7 +2516,7 @@ Public Class SessionBasket
             End If
         End If
 
-        Dim avail As Decimal = CDec(SessionBasket.AvailableFunds(Customer.ID, Wallet.Address, Wallet.CoinCode).Value) + CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value)
+        Dim avail As Decimal = CDec(SessionBasket.AvailableFunds(Customer.ID, Wallet.Address, Wallet.CoinCode).availableFiat) + CDec(SessionBasket.AvailableFeeFunds(Customer.ID).Value)
 
         'If Fees < 10 Then Fees = 10
 

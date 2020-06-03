@@ -171,8 +171,8 @@ Public Class Wallets
         Dim coin = New CryptoCoin With {.CoinCode = W.CoinCode}
 
         Dim item = SessionBasket.AvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, W.Address, W.CoinCode)
-        Dim balance As Decimal = item.Value
-        Dim coinBalance As Decimal = Math.Round(CDec(item.Value3), SessionBasket.RoundingDigits(W.CoinCode))
+        Dim balance As Decimal = item.availableFiat
+        Dim coinBalance As Decimal = Math.Round(CDec(item.availableFiat), SessionBasket.RoundingDigits(W.CoinCode))
         'Dim coin As String = If(W.CoinCode = "USDC", "", " <span class='dsh_coin'>(<img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg' />" & W.CoinCode & ")</span>")
         Dim coinText As String = "<span class='dsh_coin'><img src='/Content/icons/crypto/" & W.CoinCode.ToString.ToLower & ".svg'/>" & If(coin.isStableCoin, "", " " & coinBalance & " ") & W.CoinCode & "</span>"
         Dim transferLock As String = If(balance > 0, "", " disabled")
