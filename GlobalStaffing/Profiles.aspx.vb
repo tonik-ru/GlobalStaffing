@@ -66,6 +66,7 @@ Public Class Profiles
                 End If
 
                 If rows IsNot Nothing AndAlso rows.Count > 0 Then
+                    profileSearch.Visible = True
                     html.Append(
                     "    <Table id='profilesTable' Class=""cell-valignMiddle"">" &
                     "        <thead>" &
@@ -90,7 +91,7 @@ Public Class Profiles
                     "    </table>")
 
                 Else
-
+                    profileSearch.Visible = False
                     html.Append("<div class='missingDataMessage mis_payee' id='noWalletsMsg' runat='server'>
                                     <img src='/Content/images/modules/missingWallet@2x.png' width='102' alt='Missing " & screenTitle & "s' />
                                     <span class='messageTitle'>Add Your First " & screenTitle & ".</span>

@@ -104,7 +104,7 @@ Public Class siteAccounts
                         "    <Table id='appsTable2' Class=""cell-valignMiddle tlf " & If(rows.Count = 0, "d-none", "") & """>" &
                         "        <thead>" &
                         "            <th>Name</th>" &
-                        "            <th Class=""d-none d-sm-table-cell"">Type</th>" &
+                        "            <th>Type</th>" &
                         "            <th>Number</th>" &
                         "            <th Class=""d-none d-sm-table-cell"">Usage</th>" &
                         "            <th Class=""action""></th>" &
@@ -288,7 +288,7 @@ Public Class siteAccounts
         Return _
             If(IncludeRow, "<tr data-rowid=""" & R("id") & """ Class=""gridRow"" onclick=""gridToggleRow(this)"">", "") &
             "                <td class='wrap'>" & R("name").ToString & "</td>" &
-            "                <td class='nowrap d-none d-lg-table-cell'>Debit Card " & R("bankName").ToString & "</td>" &
+            "                <td class='nowrap'>Debit Card " & R("bankName").ToString & "</td>" &
             "                <td class='wrap'>" & R("bankID").ToString & "</td>" &
             "                <td class='nowrap d-none d-lg-table-cell'>Profiles: " & DependancyText(R, 1) & "<br>Accounts: " & DependancyText(R, 2) & "<br>Deposits: " & DependancyText(R, 3) & "</td>" &
             "                <td Class=""action"">" &
