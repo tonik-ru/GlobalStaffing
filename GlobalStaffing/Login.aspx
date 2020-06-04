@@ -344,6 +344,13 @@ function searchUsers() {
         if (box) {
             window.setTimeout(box.value = collectFingerprint(), 10);
         }
+        setTimeout(function () {
+            let recSearch = document.getElementById("recSearch");
+            if (recSearch) {
+                recSearch.click();
+                recSearch.focus();
+            }
+        }, 100);
     };
 </script>
 

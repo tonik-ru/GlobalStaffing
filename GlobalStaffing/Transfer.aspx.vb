@@ -94,6 +94,8 @@ Public Class Transfer
 
             Dim rows As DataRow() = Nothing
             selPrfileID = cboProfile.SelectedValue
+            toID.Value = selPrfileID
+            fromID.Value = 0
             If cboProfile.SelectedValue <> "" Then
                 rows = SessionBasket.Profiles.Select("id = " & cboProfile.SelectedValue)
             End If
@@ -124,12 +126,21 @@ Public Class Transfer
                 If pRow("toCoinCode") = "BTC" Then
                     hToPrice.Value = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("BTC", "USD", 1)).GetAwaiter.GetResult())
                     hToCoin.Value = "BTC"
+                    CoinTo.Value = "BTC"
+                    CoinFrom.Value = "BTC"
+                    CoinCurrency.Value = "BTC"
                 ElseIf pRow("toCoinCode") = "ETH" Then
                     hToPrice.Value = CDec(Threading.Tasks.Task.Run(Async Function() Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("ETH", "USD", 1)).GetAwaiter.GetResult())
                     hToCoin.Value = "ETH"
+                    CoinTo.Value = "ETH"
+                    CoinFrom.Value = "ETH"
+                    CoinCurrency.Value = "ETH"
                 Else
                     hToPrice.Value = ""
                     hToCoin.Value = "USDC"
+                    CoinTo.Value = "USDC"
+                    CoinFrom.Value = "USDC"
+                    CoinCurrency.Value = "USDC"
                 End If
 
                 'If pRow("withdrawExchangeID").ToString <> "" Then

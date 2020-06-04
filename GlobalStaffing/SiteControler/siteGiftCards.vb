@@ -30,6 +30,7 @@ Public Class siteGiftCards
         Dim profileSettings As String
         Dim amountBox As String
         Dim amounts As String
+        Dim inputWallet As Account = SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet
         If card.minAmount = 0 AndAlso card.maxAmount = 0 Then
             amounts = "<span class='gcAvAmounts'><span>Available amounts:</span>" & Join(card.amount.Select(Function(x) FormatCurrency(x)).ToArray, ", ") & "</span>"
             amountBox = "<select id='gcAmountDropdown' class='form-control' onchange='gcAmountDD()'>
@@ -98,6 +99,11 @@ Public Class siteGiftCards
                     <input type='hidden' id='hFee' name='hFee' />
                     <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />
                     <input type='hidden' id='hTransactionAmount' name='hTransactionAmount' value='' />
+                    <input type='hidden' name='fromID' id='fromID' value='" & inputWallet.ID & "'/>
+                    <input type='hidden' name='toID' id='toID' value=''/>
+                    <input type='hidden' name='CoinFrom' id='CoinFrom' value='USDC'/>
+                    <input type='hidden' name='CoinTo' id='CoinTo' value='USDC'/>
+                    <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='USDC'/>
                     <input type='hidden' id='hCard' name='hCard' value='" & card.name & "' />
                 </div>
 

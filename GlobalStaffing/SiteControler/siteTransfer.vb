@@ -966,6 +966,11 @@ Public Class siteTransfer
                 <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & Profile.toCoinCode & "' data-decimals='" & SessionBasket.RoundingDigits(Profile.toCoinCode) & "'/>
                 <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
                 <input type='hidden' name='hFee' id='hFee' value='0'/>
+                <input type='hidden' name='fromID' id='fromID' value='" & ID & "'/>
+                <input type='hidden' name='toID' id='toID' value=''/>
+                <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & Profile.toCoinCode & "' data-decimals='" & SessionBasket.RoundingDigits(Profile.toCoinCode) & "'/>
+                <input type='hidden' name='CoinTo' id='CoinTo' value=''/>
+                <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & Profile.toCoinCode & "' data-decimals='" & SessionBasket.RoundingDigits(Profile.toCoinCode) & "'/>
                 <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />
                 <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
             </div>
@@ -1016,6 +1021,11 @@ Public Class siteTransfer
                 <input type='hidden' name='cboCurrency' id='cboCurrency' value='" & Profile.toCoinCode & "' data-decimals='" & SessionBasket.RoundingDigits(Profile.toCoinCode) & "'/>
                 <input type='hidden' name='hProfileID' id='hProfileID' value='" & ID & "'/>
                 <input type='hidden' name='hFee' id='hFee' value='0'/>
+                <input type='hidden' name='fromID' id='fromID' value='" & ID & "'/>
+                <input type='hidden' name='toID' id='toID' value=''/>
+                <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & Profile.toCoinCode & "' data-decimals='" & SessionBasket.RoundingDigits(Profile.toCoinCode) & "'/>
+                <input type='hidden' name='CoinTo' id='CoinTo' value=''/>
+                <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & Profile.toCoinCode & "' data-decimals='" & SessionBasket.RoundingDigits(Profile.toCoinCode) & "'/>
                 <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />
                 <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
             </div>

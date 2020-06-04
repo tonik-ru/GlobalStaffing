@@ -1264,6 +1264,14 @@ function enterTotalAmount(x) {
                             x0("#hFee").value = data.fees;
                             x0("#hTransactionAmount").value = data.amount;
                             x0("#trEstimateTotal").innerHTML = "Estimated Fee: <b>" + formatter.format(data.fees) + "</b>";
+
+                            /* populate extra fields */
+                            document.getElementById("fromID").value = data.fromID;
+                            document.getElementById("toID").value = data.toID;
+                            document.getElementById("CoinFrom").value = data.CoinFrom;
+                            document.getElementById("CoinTo").value = data.CoinTo;
+                            document.getElementById("CoinCurrency").value = data.CoinCurrency;
+
                             loading ? loading.classList.remove("visible") : void 0;
                             body.classList.remove("pc");
                         },
@@ -2502,7 +2510,6 @@ function show2fa(x, feeCheck) {
                     }
                 }
             }
-
             let estm1 = document.querySelector(".transferFunds_estimate");
             if (estm1 && estm1.innerHTML == "$0.00") { loading ? loading.classList.remove("visible") : void 0; return false; }
 
@@ -2517,11 +2524,19 @@ function show2fa(x, feeCheck) {
                     if (feeChk && feeChk != "success") {
                         const fee = document.getElementById("hFee").value || "";
                         const amount = document.getElementById("hTransactionAmount").value || "";
-                        executePost({
-                            send: [{ action: "availableFee" }],
-                            data: "fees=" + fee + "&amount=" + amount,
-                            success: [{ "feeValidate": "data" }]
-                        });
+                        const fromID = document.getElementById("fromID").value || "";
+                        const toID = document.getElementById("fromID").value || "";
+                        const CoinFrom = document.getElementById("fromID").value || "";
+                        const CoinTo = document.getElementById("fromID").value || "";
+                        const CoinCurrency = document.getElementById("fromID").value || "";
+
+                        if (fee != "0") {
+                            executePost({
+                                send: [{ action: "availableFee" }],
+                                data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency,
+                                success: [{ "feeValidate": "data" }]
+                            });
+                        }
                         return;
                     }
 
@@ -2549,11 +2564,18 @@ function show2fa(x, feeCheck) {
             if (feeChk && feeChk != "success") {
                 const fee = document.getElementById("hFee").value || "";
                 const amount = document.getElementById("hTransactionAmount").value || "";
-                executePost({
-                    send: [{ action: "availableFee" }],
-                    data: "fees=" + fee + "&amount=" + amount,
-                    success: [{ "feeValidate": "data" }]
-                });
+                const fromID = document.getElementById("fromID").value || "";
+                const toID = document.getElementById("fromID").value || "";
+                const CoinFrom = document.getElementById("fromID").value || "";
+                const CoinTo = document.getElementById("fromID").value || "";
+                const CoinCurrency = document.getElementById("fromID").value || "";
+                if (fee != "0") {
+                    executePost({
+                        send: [{ action: "availableFee" }],
+                        data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency,
+                        success: [{ "feeValidate": "data" }]
+                    });
+                }
                 return;
             }
 

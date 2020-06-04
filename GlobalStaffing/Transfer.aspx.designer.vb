@@ -221,6 +221,51 @@ Partial Public Class Transfer
     Protected WithEvents hTransactionAmount As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''fromID control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents fromID As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''toID control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents toID As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''CoinFrom control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents CoinFrom As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''CoinTo control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents CoinTo As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
+    '''CoinCurrency control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents CoinCurrency As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''divCoin control.
     '''</summary>
     '''<remarks>

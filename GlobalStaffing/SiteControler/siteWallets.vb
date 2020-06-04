@@ -175,6 +175,7 @@ Public Class siteWallets
         Dim ID As String = Web.HttpContext.Current.Request.Params("id")
         Dim errors As String = ""
         Dim html As New StringBuilder
+        Dim fromCurrency As String = ""
 
         If errors = "" Then
             html.Append("<div id='popupProfileEditError' class='popupError' style='display:none'></div>")
@@ -198,6 +199,7 @@ Public Class siteWallets
                 toOpt &= "<option value='" & X.ID & "' " & If(ID = X.ID, " selected ", "") & " data-view=''>" & X.DisplayName & "</Option>"
                 toOpt2 &= "<span class='gs_cm_item' value='" & X.ID & "'><span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba trans_fund_available'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span></span>"
                 If ID = X.ID Then
+                    fromCurrency = X.CoinCode
                     selected = "<span class='tf_bn'>" & X.DisplayName & "</span><span class='tf_ba'>" & FormatCurrency(SessionBasket.AvailableFunds(X.Address, X.CoinCode)) & "</span>"
                 End If
             End If
@@ -206,7 +208,7 @@ Public Class siteWallets
         html.Append("<div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>")
         html.Append(toOpt2)
         html.Append("</div></div>") 'end gs_cmw and gsContextMenu
-        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none'><option value disabled>To Account</option>" & toOpt & "</select>")
+        html.Append("<select id='cboTo' name='cboTo' class='form-control d-none' onchange='populateExtra()'><option value disabled>To Account</option>" & toOpt & "</select>")
 
         html.Append("<span class='transferFunds_lbl'>Amount</span>")
         html.Append("<div class='input_frontSymb'><span>$</span><input type='number' id='txtAmount' name='txtAmount' class='form-control match_context_dd' value='' min='10' step='0.01' onkeydown='calcTransferAmount(this)'/> </div>")
@@ -214,6 +216,11 @@ Public Class siteWallets
 
         html.Append("<input type='hidden' id='cboCurrency' name='cboCurrency' value='USDC' data-decimals='2'/>")
         html.Append("<input type='hidden' id='hFee' name='hFee' value='0'/>
+                    <input type='hidden' name='fromID' id='fromID' value='" & ID & "'/>
+                    <input type='hidden' name='toID' id='toID' value=''/>
+                    <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & If(fromCurrency <> "", fromCurrency, "USDC") & "'/>
+                    <input type='hidden' name='CoinTo' id='CoinTo' value=''/>
+                    <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & If(fromCurrency <> "", fromCurrency, "USDC") & "'/>
                     <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
                      <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />")
 
@@ -499,6 +506,11 @@ Public Class siteWallets
         html.Append("<input type='hidden' name='cboCurrency' id='cboCurrency' value='" & fromCurrency & "' data-decimals='" & SessionBasket.RoundingDigits(fromCurrency) & "'/>")
         html.Append("<input type='hidden' name='hFee' id='hFee' value='0'/>
                      <input type='hidden' name='hTransactionAmount' id='hTransactionAmount' value='0'/>
+                    <input type='hidden' name='fromID' id='fromID' value='" & ID & "'/>
+                    <input type='hidden' name='toID' id='toID' value=''/>
+                    <input type='hidden' name='CoinFrom' id='CoinFrom' value='" & If(fromCurrency <> "", fromCurrency, "USDC") & "'/>
+                    <input type='hidden' name='CoinTo' id='CoinTo' value=''/>
+                    <input type='hidden' name='CoinCurrency' id='CoinCurrency' value='" & If(fromCurrency <> "", fromCurrency, "USDC") & "'/>
                      <input type='hidden' id='hFeeReplenish' name='hFeeReplenish' value='0' />")
         html.Append("<div id='divAmount'><span class='transferFunds_lbl'>Total Including Estimated Fee " & siteCommon.feeInfo & " </span><span class='transferFunds_estimate'>$0.00</span></div>")
 

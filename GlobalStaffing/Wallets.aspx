@@ -218,14 +218,24 @@
                         url: "/api/Site/walletCalcTransferAmount",
                         data: $(document.forms['frmEdit']).serialize(),
                         success: function (data) {
-                            let total = data['total'];
-                            let fees = data['fees'];
-                            let amount = data['amount'];
+                            let total = data['total'] || "";
+                            let fees = data['fees'] || "";
+                            let amount = data['amount'] || "";
+                            let fromID = data['fromID'] || "";
+                            let toID = data['toID'] || "";
+                            let CoinFrom = data['CoinFrom'] || "";
+                            let CoinTo = data['CoinTo'] || "";
+                            let CoinCurrency = data['CoinCurrency'] || "";
 
                             /* save amount in local storage for confirmation/2fa */
                             localStorage.setItem("sendAmount", amount);
 
                             document.getElementById("hFee").value = fees;
+                            document.getElementById("fromID").value = fromID;
+                            document.getElementById("toID").value = toID;
+                            document.getElementById("CoinFrom").value = CoinFrom;
+                            document.getElementById("CoinTo").value = CoinTo;
+                            document.getElementById("CoinCurrency").value = CoinCurrency;
                             document.getElementById("hTransactionAmount").value = amount;
 
                             loading ? loading.classList.remove("visible") : void 0;
@@ -284,6 +294,13 @@
             transAssetsCurLbl.innerHTML = cboFromAst;
             cboCurrency.value = cboFromAst;
 
+            /* populate extra fileds */
+            document.getElementById("fromID").value = cboFromSV;
+            document.getElementById("toID").value = cboToSV;
+            document.getElementById("CoinFrom").value = cboFromAst;
+            document.getElementById("CoinTo").value = cboToAst;
+            document.getElementById("CoinCurrency").value = cboFromAst;
+
             if (cboFromSV != "" && cboToSV != "") {
                 if (cboFromAst == "USDC" && cboToAst == "USDC") {
                     assets.forEach(function (el) {
@@ -313,6 +330,22 @@
                 });
                 document.querySelector(".transAssetsOpt a[value='" + cboFromAst +"']").classList.remove("d-none");
             }
+        }
+
+        function populateExtra() {
+            let cboFrom = document.getElementById("cboFrom");
+            let cboFromSV = cboFrom.options[cboFrom.selectedIndex].value;
+            let cboFromAst = cboFrom.options[cboFrom.selectedIndex].getAttribute("data-asset");
+            let cboTo = document.getElementById("cboTo");
+            let cboToSV = cboTo.options[cboTo.selectedIndex].value;
+            let cboToAst = cboTo.options[cboTo.selectedIndex].getAttribute("data-asset");
+
+            /* populate extra fileds */
+            document.getElementById("fromID").value = cboFromSV;
+            document.getElementById("toID").value = cboToSV;
+            document.getElementById("CoinFrom").value = cboFromAst;
+            document.getElementById("CoinTo").value = cboToAst;
+            document.getElementById("CoinCurrency").value = cboFromAst;
         }
 
         function viewOnlyCheck() {

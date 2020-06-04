@@ -84,6 +84,11 @@
                         <asp:HiddenField ID="hFee" Value="" ClientIDMode="Static" runat="server" />
                         <asp:HiddenField ID="hFeeReplenish" Value="" ClientIDMode="Static" runat="server" />
                         <asp:HiddenField ID="hTransactionAmount" Value="" ClientIDMode="Static" runat="server" />
+                        <asp:HiddenField id="fromID" value="" ClientIDMode="Static" runat="server"/>
+                        <asp:HiddenField id="toID" value="" ClientIDMode="Static" runat="server"/>
+                        <asp:HiddenField id="CoinFrom" Value="" ClientIDMode="Static" runat="server"/>
+                        <asp:HiddenField id="CoinTo" value="" ClientIDMode="Static" runat="server"/>
+                        <asp:HiddenField id="CoinCurrency" ClientIDMode="Static" runat="server"/>
 
                         <div class="tra_b2 mfn mw100 tfn tw100">
                             <div class="selectedPayeeWrp dt w100">
@@ -567,9 +572,14 @@
 
                         const fee = document.getElementById("hFee").value || "";
                         const amount = document.getElementById("hTransactionAmount").value || "";
+                        const fromID = document.getElementById("fromID").value || "";
+                        const toID = document.getElementById("fromID").value || "";
+                        const CoinFrom = document.getElementById("fromID").value || "";
+                        const CoinTo = document.getElementById("fromID").value || "";
+                        const CoinCurrency = document.getElementById("fromID").value || "";
                         executePost({
                             send: [{ action: "availableFee" }],
-                            data: "fees=" + fee + "&amount=" + amount,
+                            data: "fees=" + fee + "&amount=" + amount + "&fromID=" + fromID + "&toID=" + toID + "&CoinFrom=" + CoinFrom + "&CoinTo=" + CoinTo + "&CoinCurrency=" + CoinCurrency,
                             success: [{ "invoiceFeeValidate": "data" }]
                         });
                         
@@ -966,7 +976,6 @@
 
         function renderTotal(data) {
             const d = data || "";
-            console.log(d)
             if (d != "") {
                 let f = d.fees;
                 let eta = d.eta;
@@ -980,6 +989,13 @@
                 let b1 = document.querySelector(".feeTerm");
                 let txtInvID = document.getElementById("txtInvoiceID");
                 let txtAmount = document.getElementById("txtAmount");
+
+                /* populate extra fields */
+                document.getElementById("fromID").value = d.fromID;
+                document.getElementById("toID").value = d.toID;
+                document.getElementById("CoinFrom").value = d.CoinFrom;
+                document.getElementById("CoinTo").value = d.CoinTo;
+                document.getElementById("CoinCurrency").value = d.CoinCurrency;
 
                 /* save amount in local storage for confirmation/2fa */
                 localStorage.setItem("sendAmount", amount);
