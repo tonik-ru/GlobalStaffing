@@ -8,7 +8,7 @@ Public Class Login
 
     Public ThemePath As String
     Protected qrNeeded As Boolean = False
-    Const loginAttempts As Integer = 1
+    Const captchaAttempts As Integer = 1
 
     Enum eTab
         Login = 0
@@ -17,6 +17,168 @@ Public Class Login
         AccountList = 3
         Register = 4
     End Enum
+
+    Private Function BlockCheck(BadCaptcha As Boolean, BadLogin As Boolean, Bad2fa As Boolean, mobilePhone As String, emailAddress As String, emailSecurityCode As String) As Boolean
+        Dim blockMessage As String = ""
+        Dim blockReason As String = ""
+        Dim blockLevel As Integer = 0
+        Dim smsMessage As String = ""
+
+        Dim V As Visitor = SessionBasket.CurrentVisitor
+        Dim visitorAttemps As Integer = V.LoginAttempts
+
+        If BadLogin Then
+            If visitorAttemps >= 7 OrElse V.BlockLevel = 2 Then
+                blockMessage = "For security reasons your account was placed on-hold.  Please contact us for further assistance"
+                If V.BlockLevel <> 2 Then
+                    blockReason = "password 7 attemps"
+                    blockLevel = 2
+                    smsMessage = visitorAttemps & " invalid login attempts detected"
+                End If
+            ElseIf visitorAttemps >= 5 OrElse V.BlockLevel = 1 Then
+                If V.BlockLevel = 1 Then
+                    blockMessage = "For security reasons your account was placed on-hold.  Please contact us for further assistance"
+                Else
+                    blockMessage = "For security reasons your account was placed on-hold.  Please check your mobile phone, or contact us for further assistance"
+                    blockReason = "password 5 attemps"
+                    blockLevel = 1
+                    smsMessage = visitorAttemps & " invalid login attempts detected"
+                End If
+            End If
+        End If
+
+        If Bad2fa AndAlso blockMessage = "" Then
+            If visitorAttemps >= 3 Then
+                If V.BlockLevel = 1 Then
+                    blockMessage = "For security reasons your account was placed on-hold.  Please contact us for further assistance"
+                Else
+                    blockMessage = "For security reasons your account was placed on-hold.  Please check your mobile phone, or contact us for further assistance"
+                    blockReason = "2fa 3 attemps"
+                    blockLevel = 1
+                    smsMessage = visitorAttemps & " invalid authentication attempts detected"
+                End If
+            End If
+        End If
+
+        If BadCaptcha AndAlso blockMessage = "" Then
+            Dim attempts As List(Of DateTime) = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
+
+            If attempts.Where(Function(x) x.AddHours(1) >= Now).Count >= 6 Then
+                SessionBasket.SetIPBlock(V.IPAddress, 60)
+                blockMessage = "Access was blocked for 1 hour"
+                If visitorAttemps = 5 Then
+                    smsMessage = visitorAttemps & " captcha attempts detected"
+                End If
+            ElseIf attempts.Where(Function(x) x.AddMinutes(5) >= Now).Count >= 5 Then
+                SessionBasket.SetIPBlock(V.IPAddress, 5)
+                blockMessage = "Access was blocked for 5 min"
+                If visitorAttemps = 5 Then
+                    smsMessage = visitorAttemps & " invalid login attempts detected"
+                End If
+            End If
+        End If
+
+        If SessionBasket.IsIpBlockedUntil() > DateTime.MinValue AndAlso blockMessage = "" Then
+            Dim until As String = SessionBasket.IsIpBlockedUntil().ToShortDateString & " " & SessionBasket.IsIpBlockedUntil().ToShortTimeString
+            blockMessage = "Your access was restricted until " & until & " EST due to excessive login attempts"
+            If visitorAttemps = 5 Then
+                smsMessage = visitorAttemps & " invalid login attempts detected"
+            End If
+        End If
+
+
+        If blockLevel > 0 AndAlso blockReason <> "" Then
+            Dim params As New List(Of SqlParameter)
+            params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@customerID", 0))
+            params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
+            params.Add(New SqlParameter("@blockLevel", blockLevel))
+            params.Add(New SqlParameter("@blockReason", blockReason))
+            DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+
+            SessionBasket.CurrentVisitor.BlockLevel = blockLevel
+            SessionBasket.CurrentVisitor.IsDirty = True
+            SessionBasket.Visitor = SessionBasket.CurrentVisitor
+        End If
+
+        If smsMessage <> "" Then
+            If mobilePhone <> "" OrElse emailAddress <> "" Then
+                Dim Theme As Theme = SessionBasket.CurrentTheme("")
+                Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(V.IPAddress)
+
+                If mobilePhone <> "" Then
+                    Dim text As String
+                    If blockLevel = 2 Then
+                        text = smsMessage & " into " & Theme.Name & " account. 
+                                                    For security reasons your account was placed on-hold. Please contact us for further assistance"
+                    ElseIf blockLevel = 1 AndAlso smsMessage <> "" Then
+                        text = smsMessage & " into " & Theme.Name & " account. 
+                                                    Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & V.IPAddress & ". 
+                                                    Was this you?  Reply: Yes / No within 10 min"
+                        SessionBasket.SMSRequest(mobilePhone) = blockReason
+                    Else
+                        text = smsMessage & " into " & Theme.Name & " account. Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & V.IPAddress
+                    End If
+
+                    Theme.SendSMS(mobilePhone, text)
+                End If
+
+                If emailAddress <> "" Then
+                    Dim subject As String = ""
+                    Dim body As String = ""
+                    If blockLevel = 2 OrElse (blockLevel = 1 AndAlso mobilePhone = "") Then
+                        subject = "Your " & Theme.Name & " account is on hold"
+
+                        body = "<h3>For security reasons your account was placed on-hold</h3>
+                                    <h4>" & visitorAttemps & " invalid login attempts detected into " & Theme.Name & " account in past 4 hours :</h4>
+                                    <ul>
+                                        <li><b>Location:</b> " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated)</li>
+                                        <li><b>IP address:</b> " & V.IPAddress & "</li>
+                                    </ul>
+                                    <p>Please contact us for further assistance.</p>
+                                    <br>
+                                    <p>
+                                    </p><center>
+                                        <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
+                                        </center>
+                                    <p></p>
+                                    " & If(emailSecurityCode <> "", "<p>Email Security Code: " & emailSecurityCode & "</p>", "")
+                    ElseIf blockLevel = 0 Then
+                        subject = "Excessive login attempts detected into your " & Theme.Name & " account"
+                        body = "<h4>" & visitorAttemps & " invalid login attempts detected into " & Theme.Name & " account in past 4 hours :</h4>
+                                    <ul>
+                                        <li><b>Location:</b> " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated)</li>
+                                        <li><b>IP address:</b> " & V.IPAddress & "</li>
+                                    </ul>
+                                    <p>If you don't recognize this activity, we recommend that you <a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>change your password</a> immediately to secure your account.</p>
+                                    <br>
+                                    <p>
+                                    </p><center>
+                                        <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
+                                        </center>
+                                    <p></p>
+                                    " & If(emailSecurityCode <> "", "<p>Email Security Code: " & emailSecurityCode & "</p>", "")
+                    End If
+
+                    If subject <> "" Then
+                        Theme.SendEmail(emailAddress, subject, body, "")
+                    End If
+                End If
+            End If
+        End If
+
+        If blockMessage <> "" Then
+            LoginShowError(blockMessage)
+            butLogin.Visible = False
+            mvLogin.ActiveViewIndex = eTab.Login
+            altStylePage_wrp.Attributes("class") &= " login"
+            gsLogo.Attributes("class") &= " lg"
+
+            Return False
+        Else
+            Return True
+        End If
+    End Function
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
@@ -29,12 +191,8 @@ Public Class Login
 
             ThemePath = "/ContentTheme/" & CType(Web.HttpContext.Current.Items("themes"), Theme).ID & "/"
 
-            If SessionBasket.IsVisitorBlocked(SessionBasket.CurrentVisitor.IPAddress) Then
-                LoginShowError("Your access was restricted due to excessive login attempts")
-                butLogin.Visible = False
-                mvLogin.ActiveViewIndex = eTab.Login
-                altStylePage_wrp.Attributes("class") &= " login"
-                gsLogo.Attributes("class") &= " lg"
+            If BlockCheck(False, False, False, "", "", "") = False Then
+                'do nothing 
             ElseIf IsPostBack = False Then
                 If Request.QueryString("invite") <> "" Then
                     PrepareInvitation()
@@ -87,18 +245,28 @@ Public Class Login
         End If
 
         Try
-            Dim V As Visitor = SessionBasket.CurrentVisitor
+            Dim softError As DataItem = Nothing
+            Dim blocked As Boolean = False
 
-            Dim errors As String = ""
-            Dim attempts As Integer = SessionBasket.VisitorLoginAttempts(V.IPAddress)
-            If attempts + 1 > loginAttempts AndAlso hCaptchaFlag.Value = "1" Then
+            Dim V As Visitor = SessionBasket.CurrentVisitor
+            Dim attempts As List(Of DateTime) = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
+            If attempts.Count >= captchaAttempts AndAlso hCaptchaFlag.Value = "1" Then
                 If Request.Form("g-Recaptcha-Response") = "" Then
-                    errors = "Capcha didn't match"
+                    If BlockCheck(True, False, False, "", "", "") = True Then
+                        softError = New DataItem() With {.ID = 10, .Value = "Captcha didn't match"}
+                    Else
+                        blocked = True
+                    End If
                 ElseIf ReCaptchaClassGS.Validate(Request.Form("g-Recaptcha-Response")) = False Then
-                    errors = "Capcha didn't match"
+                    If BlockCheck(True, False, False, "", "", "") = True Then
+                        softError = New DataItem() With {.ID = 10, .Value = "Captcha didn't match"}
+                    Else
+                        blocked = True
+                    End If
                 End If
             End If
-            If errors = "" Then
+
+            If blocked = False AndAlso softError Is Nothing Then
                 Dim inviteData As String() = Nothing
                 Dim inviteID As Integer = 0
                 Try
@@ -116,7 +284,20 @@ Public Class Login
                 Catch
                 End Try
 
-                errors = V.Login(CN, txtUsername.Text, txtPassword.Text, hFinger.Value, inviteID)
+                softError = V.Login(CN, txtUsername.Text, txtPassword.Text, hFinger.Value, inviteID)
+                If softError.ID <> "" AndAlso softError.ID <> "1" Then
+                    If BlockCheck(False, True, False, softError.Value2, softError.Value3, softError.Value4) = False Then
+                        blocked = True
+                        softError = Nothing
+                    End If
+                ElseIf softError.ID <> "" AndAlso softError.ID = "1" Then
+                    If BlockCheck(True, False, False, softError.Value2, softError.Value3, softError.Value4) = False Then
+                        blocked = True
+                        softError = Nothing
+                    End If
+                ElseIf softError.ID = "" Then
+                    softError = Nothing
+                End If
 
                 If Request.Cookies("invite") IsNot Nothing Then
                     Try
@@ -130,7 +311,8 @@ Public Class Login
             End If
 
 
-            If errors = "" Then
+
+            If blocked = False AndAlso softError Is Nothing Then
                 If V.authorizedDevice AndAlso V.deviceInvalidateDate > DateTime.MinValue AndAlso V.deviceInvalidateDate > V.authorizedDeviceDate Then
                     Try
                         Response.Cookies.Remove("lad")
@@ -145,7 +327,7 @@ Public Class Login
                     SessionBasket.Visitor = V
                 End If
 
-                SessionBasket.VisitorLoginAttempts(V.IPAddress) = 0
+                SessionBasket.IpAddressLoginAttempts(V.IPAddress) = Nothing
 
                 If V.User.ResetPassRequired Then
                     mvLogin.ActiveViewIndex = eTab.Password
@@ -156,19 +338,19 @@ Public Class Login
                     CheckCompany()
                 End If
             Else
-                attempts += 1
-                SessionBasket.VisitorLoginAttempts(V.IPAddress) = attempts
+                Dim list = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
+                list.Add(Now)
+                SessionBasket.IpAddressLoginAttempts(V.IPAddress) = list
 
-                If attempts > loginAttempts Then
+                If blocked = False AndAlso softError IsNot Nothing Then
                     Master.Page.Header.Controls.Add(New LiteralControl("<script src='https://www.google.com/recaptcha/api.js' async defer></script>"))
                     If phCaptcha.Controls.Count = 0 Then
                         phCaptcha.Controls.Add(New LiteralControl("<div Class='g-recaptcha' data-sitekey='6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy' data-callback='redirect'></div>"))
                         hCaptchaFlag.Value = "1"
                     End If
+
+                    divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & softError.Value & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
                 End If
-
-
-                divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & errors & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
             End If
 
             isLoginProcessed = True
@@ -268,13 +450,27 @@ Public Class Login
     Private Sub butAuthenticate_Click(sender As Object, e As EventArgs) Handles butauthenticate.Click
         Try
             Dim authenticator As New TwoFactorAuthenticator
+            Dim V As Visitor = SessionBasket.CurrentVisitor
 
 
-            Dim IsValid As Boolean = SessionBasket.TwoFA(SessionBasket.CurrentVisitor.User, txtToken.Text).Count = 0
+            Dim IsValid As Boolean = SessionBasket.TwoFA(V.User, txtToken.Text).Count = 0
             If IsValid = False Then
-                LoginShowError("Invalid Code")
+                Dim list = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
+                list.Add(Now)
+                SessionBasket.IpAddressLoginAttempts(V.IPAddress) = list
+
+                If BlockCheck(False, False, True, V.User.Mobile, V.User.Email, V.User.emailSecurityCode) = False Then
+                    V.LoginAttempts += 1
+                    V.IsDirty = True
+                    SessionBasket.Visitor = V
+
+                    Response.Redirect("~/Login", True)
+                    Exit Sub
+                Else
+                    LoginShowError("Invalid Authontication Code. " & 3 - V.LoginAttempts & " attempts remain")
+                End If
             Else
-                Dim V As Visitor = SessionBasket.CurrentVisitor
+                SessionBasket.IpAddressLoginAttempts(V.IPAddress) = Nothing
 
                 If chkRememberCode.Checked Then
                     V.SetAuthorizeDeviceCookie(Context.Response)

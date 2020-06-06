@@ -114,34 +114,34 @@ Public Class SessionBasket
 
             If V Is Nothing Then
                 'check cookies for old session ID
-                Dim C As Web.HttpCookie = Context.Request.Cookies("visitorSession")
-                If C IsNot Nothing Then
-                    Dim recDt As DateTime
-                    Try
-                        recDt = CDate(C.Item("rec"))
-                    Catch ex As Exception
-                        recDt = DateTime.MinValue
-                    End Try
+                'Dim C As Web.HttpCookie = Context.Request.Cookies("visitorSession")
+                'If C IsNot Nothing Then
+                '    Dim recDt As DateTime
+                '    Try
+                '        recDt = CDate(C.Item("rec"))
+                '    Catch ex As Exception
+                '        recDt = DateTime.MinValue
+                '    End Try
 
-                    If recDt.AddHours(visitorCacheHours) > Now Then
-                        V = CType(cache("vistor" & C.Item("s")), Visitor)
-                    End If
+                '    If recDt.AddHours(visitorCacheHours) > Now Then
+                '        V = CType(cache("vistor" & C.Item("s")), Visitor)
+                '    End If
 
-                    If C.Item("s") <> sessionID Then
-                        cache.Remove("vistor" & C.Item("s"))
-                        If V IsNot Nothing Then
-                            V.SessionID = sessionID
+                '    If C.Item("s") <> sessionID Then
+                '        cache.Remove("vistor" & C.Item("s"))
+                '        If V IsNot Nothing Then
+                '            V.SessionID = sessionID
 
-                            Dim CN As SqlConnection = SessionBasket.CN
-                            Using CN
-                                V.Login(CN, Val(C.Item("u")), V.IPAddress)
-                            End Using
-                            Dim customerID As Integer = Val(C.Item("customerID"))
-                            V.ActiveCustomer = V.Customers.FirstOrDefault(Function(x) x.ID = customerID)
-                            V.IsDirty = True
-                        End If
-                    End If
-                End If
+                '            Dim CN As SqlConnection = SessionBasket.CN
+                '            Using CN
+                '                V.Login(CN, Val(C.Item("u")), V.IPAddress)
+                '            End Using
+                '            Dim customerID As Integer = Val(C.Item("customerID"))
+                '            V.ActiveCustomer = V.Customers.FirstOrDefault(Function(x) x.ID = customerID)
+                '            V.IsDirty = True
+                '        End If
+                '    End If
+                'End If
             Else
                 If V.ActiveCustomer IsNot Nothing Then 'make sure correct reference is used
                     V.ActiveCustomer = V.Customers.FirstOrDefault(Function(x) x.ID = V.ActiveCustomer.ID)
@@ -1809,52 +1809,106 @@ Public Class SessionBasket
         Return output
     End Function
 
-    Public Shared Property VisitorLoginAttempts(IPAddress As String) As Integer
+    Public Shared Property SMSRequest(mobileNumber As String) As String
         Get
+            Dim key As String = "smsRequest" & mobileNumber
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            Dim key As String = "loginAttempts" & IPAddress
-
-            Dim counter As Integer = CType(cache.Retrieve(key, False), Integer)
-            Return counter
+            Return CType(cache.Retrieve(key, False), Integer)
         End Get
-        Set(value As Integer)
-            Dim V As Visitor = CurrentVisitor()
+        Set(value As String)
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            Dim key As String = "loginAttempts" & IPAddress
+            Dim key As String = "smsRequest" & mobileNumber
 
-            cache.Insert(key, value, New CreatePolicy(240, False), True, False)
-
-            If value > 0 Then
-                Dim metadata As New ObjectMetadata()
-                metadata.IndexCollection(0) = New IndexValue("loginAttempts")
-                cache.SetMetadata(key, metadata, True)
+            If value = "" Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(15, False), True, False)
             End If
         End Set
     End Property
 
-    Public Shared Function IsVisitorBlocked(IPAddress As String) As Boolean
+    Public Shared Property IpAddressLoginAttempts(IPAddress As String) As List(Of DateTime)
+        Get
+            Dim key As String = "ipLoginAttempts" & IPAddress
+
+            Dim output As List(Of DateTime) = CType(Web.HttpContext.Current.Items(key), List(Of DateTime))
+            If output IsNot Nothing Then
+                Return output
+            End If
+
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            output = CType(cache.Retrieve(key, False), List(Of DateTime))
+
+            If output Is Nothing Then
+                output = New List(Of DateTime)
+                IpAddressLoginAttempts = output
+            End If
+
+            Return output
+        End Get
+        Set(value As List(Of DateTime))
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            Dim key As String = "ipLoginAttempts" & IPAddress
+
+            If value Is Nothing Then
+                cache.Remove(key)
+            Else
+                cache.Insert(key, value, New CreatePolicy(240, False), True, False)
+                Dim metadata As New ObjectMetadata()
+                metadata.IndexCollection(0) = New IndexValue("loginAttempts")
+                cache.SetMetadata(key, metadata, True)
+            End If
+
+            Web.HttpContext.Current.Items(key) = value
+        End Set
+    End Property
+
+    Public Shared Function IsIpBlockedUntil() As DateTime
+        Dim V As Visitor = CurrentVisitor()
+        Dim IPAddress As String = V.IPAddress
+
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         Dim key As String = "block" & IPAddress
 
-        Dim blocked As String = CType(cache.Retrieve(key, False), String)
-        If String.IsNullOrEmpty(blocked) = False Then
-            Return True
+        Dim blocked As DateTime = CType(Web.HttpContext.Current.Items(key), DateTime)
+        If blocked > DateTime.MinValue Then
+            Return blocked
         End If
 
-        Dim attempts As Integer = VisitorLoginAttempts(IPAddress)
-
-        If attempts > 10 Then
-            cache.Insert(key, Now.ToString, New CreatePolicy(240, True), True, False)
-
-            Dim metadata As New ObjectMetadata()
-            metadata.IndexCollection(0) = New IndexValue("ipBlock")
-            cache.SetMetadata(key, metadata, True)
-
-            Return True
+        blocked = CType(cache.Retrieve(key, False), DateTime)
+        If blocked > DateTime.MinValue Then
+            Dim minutes As Integer = cache.GetMetadata(key, False).TimeoutTimeSpan.TotalMinutes
+            Return blocked.AddMinutes(minutes)
         End If
 
-        Return False
+        Dim attempDates As List(Of Date) = IpAddressLoginAttempts(IPAddress)
+
+        If attempDates.Where(Function(x) x.AddHours(4) > Now).Count > 10 OrElse V.LoginAttempts > 10 Then
+            SetIPBlock(IPAddress, 240)
+            Return Now.AddHours(4)
+        ElseIf attempDates.Where(Function(x) x.AddHours(1) > Now).Count > 6 OrElse V.LoginAttempts > 6 Then
+            SetIPBlock(IPAddress, 60)
+            Return Now.AddHours(1)
+        ElseIf attempDates.Where(Function(x) x.AddMinutes(5) > Now).Count > 5 OrElse V.LoginAttempts > 5 Then
+            SetIPBlock(IPAddress, 5)
+            Return Now.AddMinutes(5)
+        End If
+
+        Return DateTime.MinValue
     End Function
+    Public Shared Sub SetIPBlock(IpAddress As String, Minutes As Integer)
+        Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+        Dim key As String = "block" & IpAddress
+
+        cache.Insert(key, Now, New CreatePolicy(Minutes, True), True, False)
+
+        Dim metadata As New ObjectMetadata()
+        metadata.IndexCollection(0) = New IndexValue("ipBlock")
+        metadata.IndexCollection(1) = New IndexValue(Minutes)
+        cache.SetMetadata(key, metadata, True)
+
+        Web.HttpContext.Current.Items(key) = Now.AddMinutes(Minutes)
+    End Sub
 
     Public Shared Function GetAllBlockedIps() As List(Of DataItem)
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
@@ -2472,9 +2526,10 @@ Public Class SessionBasket
             End If
         End Set
     End Property
-    Public Shared Function CheckFeeFunds(Customer As Customer, EstimateFees As Decimal, TransactionAmount As Decimal) As Dictionary(Of String, String)
+    Public Shared Function CheckFeeFunds(Customer As Customer, EstimateFees As Decimal, TransactionAmount As Decimal, FromAccountID As Integer) As Dictionary(Of String, String)
         Dim available As Decimal = SessionBasket.AvailableFeeFunds(Customer.ID).Value
         Dim output As New Dictionary(Of String, String)
+        Dim fromWallet As Account = Customer.Accounts.FirstOrDefault(Function(x) x.ID = FromAccountID)
         Dim fees As Decimal = Math.Floor(EstimateFees * 1.15 * 100) / 100
 
         Dim need As Decimal = 0
@@ -2488,9 +2543,9 @@ Public Class SessionBasket
         If need <= Customer.feeReplenishAmount Then
             output.Add("result", "success")
             output.Add("message", "")
-            'ElseIf need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.ID, Customer.EntryWallet.Address, Customer.EntryWallet.CoinCode).Value Then
-            '    output.Add("result", "fail")
-            '    output.Add("message", "Not Enough Funds")
+        ElseIf fromWallet?.Type = 1 AndAlso need + TransactionAmount >= SessionBasket.AvailableFunds(Customer.ID, fromWallet.Address, fromWallet.CoinCode).availableFiat Then
+            output.Add("result", "fail")
+            output.Add("message", "Not Enough Funds")
         ElseIf need > 0 AndAlso Customer.feeReplenishAmount <= 0 Then
             output.Add("result", "fail")
             output.Add("message", "Not Enough Funds in Fee Account. Auto-Replenishment is OFF")

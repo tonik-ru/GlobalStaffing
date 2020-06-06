@@ -438,4 +438,24 @@ Public Class siteUsers
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Return res
     End Function
+
+    Public Shared Function Unblock(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim UserID As Integer = Val(ReqParams("userid"))
+
+        Dim params As New List(Of SqlParameter)
+        params.Add(New SqlParameter("@id", UserID))
+        params.Add(New SqlParameter("@updateBy", SessionBasket.CurrentVisitor.User.ID))
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveUserUnblock", params.ToArray)
+
+        For Each R As DataRow In dt.Rows
+            SessionBasket.IpAddressLoginAttempts(R("ipAddress")) = Nothing
+        Next
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
+
 End Class

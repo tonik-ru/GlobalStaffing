@@ -475,6 +475,12 @@ Public Class SiteController
     Public Function usersInvalidateDevice() As HttpResponseMessage
         Return SafeFunction(Function() siteUsers.InvalidateDevice(Request))
     End Function
+
+    <HttpPost> <ActionName("usersUnblock")>
+    Public Function usersUnblock() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.Unblock(Request))
+    End Function
+
 #End Region
 
 

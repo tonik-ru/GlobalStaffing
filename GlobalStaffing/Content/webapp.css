@@ -793,7 +793,7 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 
 /* error box */
 .divError { position: relative; display: table; width: 100%; }
-.divError > .alert { margin-bottom: 0; margin-top: 10px; padding:18px;}
+.divError > .alert { margin-bottom: 0; margin-top: 10px; padding:18px; word-break: normal;}
 .divError > .alert:first-of-type { margin-top: 40px; }
 .errorBoxLine { display: block; word-break: break-all; white-space: normal; max-height: 200px; overflow-y: auto; font-size:12px;}
 body .alert-dismissible { padding-right:15px;}
@@ -1128,7 +1128,7 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .altStylePage_wrp .divError { display: table; width: 100%; max-width: 900px; margin: 0 auto; overflow: visible; word-break: break-all;}
 .altStylePage_wrp .divError.qrNotNeededError { max-width:500px;}
 .altStylePage_wrp.login .divError { display: table; width: 100%; max-width: 400px; margin: 0 auto;  }
-.altStylePage_wrp .divError > .alert { margin-bottom:20px; font-size:12px;}
+.altStylePage_wrp .divError > .alert { margin-bottom:20px; font-size:12px;  word-break: normal;}
 .altStylePage_wrp .divError > .alert:first-of-type { margin-top: 0; }
 
 .loginBox2FAWrp { width: 100%; margin: 0 auto; background: white; display: block; float: left; clear: both; padding: 0px; border-radius: 5px; }
@@ -2139,7 +2139,7 @@ body .growl-notification__image { min-width: 28px;}
     body.altStyle .body-content { position: relative; display: table-cell; width: 100%; height: 100%; vertical-align: middle; padding: 0;}
     body.altStyle .grid_regular { margin-bottom: 0; }
 
-    .divError.floating > .alert { top: 57px; }
+    .divError.floating > .alert { top: 57px;  word-break: normal;}
 
     /* hamburger */
     a.hamTgl { background: none; height: 56px; width: 70px; }

@@ -181,12 +181,14 @@ Public Class siteKyc
         Dim res As HttpResponseMessage
 
         If flag = "email" Then
-            siteCommon.SendEmail(KYC.EmailAddress, "Verification Code", "<p>Your verification Code is " & verifyCode & "</p><p>Above code is valid for 15 minutes</p><p>If you didn't request this code please contact us</p>", SessionBasket.CurrentVisitor.User.emailSecurityCode)
+            Dim Theme As Theme = SessionBasket.CurrentTheme("")
+            Theme.SendEmail(KYC.EmailAddress, "Verification Code", "<p>Your verification Code is " & verifyCode & "</p><p>Above code is valid for 15 minutes</p><p>If you didn't request this code please contact us</p>", SessionBasket.CurrentVisitor.User.emailSecurityCode)
 
             res = Request.CreateResponse(Net.HttpStatusCode.OK)
             Return res
         ElseIf flag = "phone" Then
-            siteCommon.SendSMS(KYC.Mobile, "Your verification Code is " & verifyCode & "." & vbCrLf & "Code is valid for 15 minutes")
+            Dim Theme As Theme = SessionBasket.CurrentTheme("")
+            Theme.SendSMS(KYC.Mobile, "Your verification Code is " & verifyCode & "." & vbCrLf & "Code is valid for 15 minutes")
 
             res = Request.CreateResponse(Net.HttpStatusCode.OK)
             Return res

@@ -3,8 +3,7 @@ Imports System.Net.Http
 Imports System.Net.Http.Headers
 Imports System.Web.Hosting
 Imports QRCoder
-Imports Twilio
-Imports Twilio.Rest.Api.V2010.Account
+
 
 Public Class siteCommon
     Public Shared feeInfo As String = "<span data-tooltip='Estimated fee may fluctuate and is based on current market conditions.'><svg class='icon-help-circled svg-16 muted  p-r mt--1 db'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></span>"
@@ -170,7 +169,8 @@ Public Class siteCommon
 
         Dim fees As Decimal = Val(Params("fees"))
         Dim transactionAmount As Decimal = Val(Params("amount"))
-        Dim output As Dictionary(Of String, String) = SessionBasket.CheckFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer, fees, transactionAmount)
+        Dim fromAccountID As Decimal = Val(Params("fromID"))
+        Dim output As Dictionary(Of String, String) = SessionBasket.CheckFeeFunds(SessionBasket.CurrentVisitor.ActiveCustomer, fees, transactionAmount, fromAccountID)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         Dim js As New Script.Serialization.JavaScriptSerializer()
@@ -235,58 +235,6 @@ Public Class siteCommon
     End Function
 
 
-    Public Shared Function SendSMS(MobileNumber As String, Text As String) As String
-        Try
-            Dim accountSid = "AC82416426413e621bc89a9e09803767c5"
-            Dim authToken = "b4131cb1d6039780a674e7ad01de679f"
-            Dim sourcePhone = "+16466920040"
-            Dim destinationPhone = MobileNumber
-
-            TwilioClient.Init(accountSid, authToken)
-
-            Dim sms = MessageResource.Create(
-                body:=Text,
-                from:=New Twilio.Types.PhoneNumber(sourcePhone),
-                to:=New Twilio.Types.PhoneNumber(destinationPhone)
-            )
-
-            Return sms.Sid
-        Catch ex As Exception
-            IO.File.AppendAllText("c:\log\notificationError.txt", Now & " Error sending SMS: toPhone: " & MobileNumber & " Text: " & Text & vbCrLf & ex.ToString & vbCrLf)
-            Return ""
-        End Try
-    End Function
-
-    Public Shared Function SendEmail(ToAddress As String, Subject As String, Body As String, SecurityCode As String) As Boolean
-        Try
-            If String.IsNullOrEmpty(SecurityCode) = False Then
-                Body &= "<p>Email Verification Code:" & SecurityCode & "</p>"
-            End If
-
-            Dim Email As System.Net.Mail.MailMessage
-            Email = New System.Net.Mail.MailMessage("noreply@chimpion.io", ToAddress)
-            Email.Subject = Subject
-            Email.IsBodyHtml = True
-            Email.Body = Body
-            Email.From = New Net.Mail.MailAddress("noreply@chimpion.io")
-
-            Dim mailClient As New System.Net.Mail.SmtpClient()
-            Dim basicAuthenticationInfo As System.Net.NetworkCredential = New System.Net.NetworkCredential("noreply@chimpion.io", "Sce!123Nks!")
-            mailClient.Host = "mail.chimpion.io"
-            mailClient.Port = 587
-            mailClient.UseDefaultCredentials = False
-            mailClient.Credentials = basicAuthenticationInfo
-            mailClient.DeliveryMethod = Net.Mail.SmtpDeliveryMethod.Network
-
-            mailClient.Send(Email)
-
-            Return True
-        Catch ex As Exception
-            IO.File.AppendAllText("c:\log\notificationError.txt", Now & " Error sending email: toAdresss: " & ToAddress & " Subject: " & Subject & " Body: " & Body & vbCrLf & ex.ToString & vbCrLf)
-            Return False
-        End Try
-    End Function
-
     Public Shared Function SendPaymentNotification(Destination As String, Amount As String) As Boolean
         Dim Theme As Theme = SessionBasket.CurrentTheme("")
         Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(SessionBasket.CurrentVisitor.IPAddress)
@@ -309,7 +257,7 @@ Public Class siteCommon
                             <p></p>"
 
             For Each email As String In Split(rawEmails, ",")
-                HostingEnvironment.QueueBackgroundWorkItem(Function() SendEmail(email, subject, body, ""))
+                HostingEnvironment.QueueBackgroundWorkItem(Function() Theme.SendEmail(email, subject, body, ""))
             Next
         End If
 
@@ -317,7 +265,7 @@ Public Class siteCommon
         If rawPhones <> "" Then
             Dim text As String = "Payment was issued from " & Theme.Name & " account to " & Destination & ". Amount: " & Amount & ". Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & SessionBasket.CurrentVisitor.IPAddress
             For Each phone In Split(rawPhones, ",")
-                HostingEnvironment.QueueBackgroundWorkItem(Function() SendSMS(phone, text))
+                HostingEnvironment.QueueBackgroundWorkItem(Function() Theme.SendSMS(phone, text))
             Next
         End If
 

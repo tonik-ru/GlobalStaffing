@@ -19,6 +19,50 @@ Public Class Global_asax
         WalletPoolMgr.Load()
     End Sub
 
+    Sub Application_End(ByVal sender As Object, ByVal e As EventArgs)
+        ' log APPLICATION_END event
+
+        Dim shutdownDetail As String = ""
+        Try
+            Dim shutdownReason As System.Web.ApplicationShutdownReason = System.Web.Hosting.HostingEnvironment.ShutdownReason
+            Select Case shutdownReason
+                Case ApplicationShutdownReason.BinDirChangeOrDirectoryRename
+                    shutdownDetail = "The AppDomain shut down because of a change to the Bin folder or files contained in it."
+                Case ApplicationShutdownReason.BrowsersDirChangeOrDirectoryRename
+                    shutdownDetail = "The AppDomain shut down because of a change to the App_Browsers folder or files contained in it."
+                Case ApplicationShutdownReason.ChangeInGlobalAsax
+                    shutdownDetail = "The AppDomain shut down because of a change to Global.asax."
+                Case ApplicationShutdownReason.ChangeInSecurityPolicyFile
+                    shutdownDetail = "The AppDomain shut down because of a change in the code access security policy file."
+                Case ApplicationShutdownReason.CodeDirChangeOrDirectoryRename
+                    shutdownDetail = "The AppDomain shut down because of a change to the App_Code folder or files contained in it."
+                Case ApplicationShutdownReason.ConfigurationChange
+                    shutdownDetail = "The AppDomain shut down because of a change to the application level configuration."
+                Case ApplicationShutdownReason.HostingEnvironment
+                    shutdownDetail = "The AppDomain shut down because of the hosting environment."
+                Case ApplicationShutdownReason.HttpRuntimeClose
+                    shutdownDetail = "The AppDomain shut down because of a call to Close."
+                Case ApplicationShutdownReason.IdleTimeout
+                    shutdownDetail = "The AppDomain shut down because of the maximum allowed idle time limit."
+                Case ApplicationShutdownReason.InitializationError
+                    shutdownDetail = "The AppDomain shut down because of an AppDomain initialization error."
+                Case ApplicationShutdownReason.MaxRecompilationsReached
+                    shutdownDetail = "The AppDomain shut down because of the maximum number of dynamic recompiles of resources limit."
+                Case ApplicationShutdownReason.PhysicalApplicationPathChanged
+                    shutdownDetail = "The AppDomain shut down because of a change to the physical path for the application."
+                Case ApplicationShutdownReason.ResourcesDirChangeOrDirectoryRename
+                    shutdownDetail = "The AppDomain shut down because of a change to the App_GlobalResources folder or files contained in it."
+                Case ApplicationShutdownReason.UnloadAppDomainCalled
+                    shutdownDetail = "The AppDomain shut down because of a call to UnloadAppDomain."
+                Case Else
+                    shutdownDetail = "No shutdown reason provided."
+            End Select
+
+            IO.File.AppendAllText("c:\log\poolShutdown.txt", Now & " - " & shutdownReason & vbCrLf)
+        Catch exc As Exception
+        End Try
+    End Sub
+
     Private Sub Global_asax_BeginRequest(sender As Object, e As EventArgs) Handles Me.BeginRequest
         If Request.IsSecureConnection = False Then
             Response.Redirect(Request.Url.ToString.Replace("http:/", "https:/"), True)
@@ -65,7 +109,7 @@ Public Class Global_asax
                 End If
 
 
-                If Request.Url.AbsolutePath.ToLower <> "/login" AndAlso SessionBasket.IsVisitorBlocked(SessionBasket.CurrentVisitor.IPAddress) Then
+                If Request.Url.AbsolutePath.ToLower <> "/login" AndAlso SessionBasket.IsIpBlockedUntil() > DateTime.MinValue Then
                     Response.Redirect("~/Login", True)
                     Exit Sub
                 End If

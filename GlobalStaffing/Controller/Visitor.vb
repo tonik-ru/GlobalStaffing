@@ -28,6 +28,10 @@ Public Class Visitor
     Public OutsideAuthonticationNeeded As Boolean
     Public OutsideAuthonticationReason As String
 
+    Public LoginAttempts As Integer
+    Public BlockLevel As Integer
+
+
     Public ReadOnly Property DeviceAuthorized As Boolean
         Get
             If authorizedDevice Then
@@ -73,7 +77,7 @@ Public Class Visitor
 
     End Function
 
-    Public Function Login(CN As SqlConnection, Username As String, Password As String, Fingerprint As String, InviteID As Integer) As String
+    Public Function Login(CN As SqlConnection, Username As String, Password As String, Fingerprint As String, InviteID As Integer) As DataItem
 
         Dim matches As MatchCollection = Regex.Matches(Fingerprint, "(?<name>.+?)\=(?<value>.*?)(\Z|\&)")
         Dim data As New Dictionary(Of String, String)
@@ -137,9 +141,9 @@ Public Class Visitor
         DS.Tables(4).TableName = "User"
         DS.Tables(5).TableName = "Notification"
 
-        Dim errors As String = PopulateUser(DS, data)
+        Dim errors As DataItem = PopulateUser(DS, data)
 
-        If errors = "" Then
+        If errors.ID = "" Then
             Me.FingerPrintData = data
 
             Dim C2 As Web.HttpCookie = Context.Request.Cookies("lad") 'authorizedDevice
@@ -173,10 +177,10 @@ Public Class Visitor
                     Context.Response.Cookies.Add(C)
                 End Try
             End If
-
-            IsDirty = True
-            SessionBasket.Visitor = Me
         End If
+
+        IsDirty = True
+        SessionBasket.Visitor = Me
 
         Return errors
     End Function
@@ -188,50 +192,43 @@ Public Class Visitor
         Response.Cookies.Add(C)
     End Sub
 
-    Private Function PopulateUser(DS As DataSet, data As Dictionary(Of String, String)) As String
-        Dim errorOut As String = ""
-        Select Case DS.Tables("Status").Rows(0).Item("status")
-            Case 1
-                errorOut = "Invalid Username"
-            Case 2
-                errorOut = "Invalid Credentials"
+    Private Function PopulateUser(DS As DataSet, data As Dictionary(Of String, String)) As DataItem
+        Dim errorOut As DataItem
+        Dim R As DataRow = DS.Tables("Status").Rows(0)
 
-                Dim statusData As Integer = DS.Tables("Status").Rows(0).Item("statusData")
-                If statusData > 5 Then
-                    Dim Theme As Theme = SessionBasket.CurrentTheme("")
-                    Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(IPAddress)
-                    If DS.Tables("Status").Rows(0).Item("alertMobile") <> "" Then
-                        Dim text As String = statusData & " invalid login attempts detected into " & Theme.Name & " account. Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & IPAddress
+        Dim status As Integer = R.Item("status")
+        Select Case status
+            Case 1, 2, 3
 
-                        siteCommon.SendSMS(DS.Tables("Status").Rows(0).Item("alertMobile"), text)
-                    End If
-
-                    If DS.Tables("Status").Rows(0).Item("alertEmail") <> "" Then
-                        Dim subject As String = "Excessive login attempts detected into your " & Theme.Name & " account"
-                        Dim body As String = "<h4>" & statusData & " invalid login attempts detected into " & Theme.Name & " account in past 24 hours :</h4>
-                            <ul>
-                                <li><b>Location:</b> " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated)</li>
-                                <li><b>IP address:</b> " & IPAddress & "</li>
-                            </ul>
-                            <p>If you don't recognize this activity, we recommend that you <a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>change your password</a> immediately to secure your account.</p>
-                            <br>
-                            <p>
-                            </p><center>
-                                <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
-                                </center>
-                            <p></p>"
-
-                        siteCommon.SendEmail(DS.Tables("Status").Rows(0).Item("alertEmail"), subject, body, "")
-                    End If
+                If status = 1 Then
+                    errorOut = New DataItem() With {.ID = 1, .Value = "Invalid Credentials."} 'bad username
+                ElseIf status = 2 Then
+                    errorOut = New DataItem() With {.ID = 2, .Value = "Invalid Credentials.", .Value2 = R.Item("alertMobile").ToString,
+                                                            .Value3 = R.Item("alertEmail").ToString,
+                                                            .Value4 = R.Item("emailSecurityCode").ToString} 'bad password
+                ElseIf status = 3 Then
+                    errorOut = New DataItem() With {.ID = 3, .Value = "Restricted IP Address."}
+                Else
+                    errorOut = New DataItem() With {.ID = 1, .Value = "unknown"}
                 End If
-            Case 3
-                errorOut = "Restricted IP Address"
+
+                Me.LoginAttempts = R.Item("attempts")
+                Me.BlockLevel = R.Item("blockLevel")
+
+                If 5 - Me.LoginAttempts > 0 Then
+                    errorOut.Value &= " " & 5 - Me.LoginAttempts & " attemps remain."
+                End If
+
             Case Else
-                deviceInvalidateDate = Common.ConvertDate(DS.Tables("Status").Rows(0).Item("invalidateDate"))
+                Me.LoginAttempts = 0
+                Me.BlockLevel = 0
+                errorOut = New DataItem() With {.ID = "", .Value = ""}
+
+                deviceInvalidateDate = Common.ConvertDate(R.Item("invalidateDate"))
 
                 Customers = New List(Of Customer)
-                For Each R As DataRow In DS.Tables("Customer").Rows
-                    Dim C = New Customer(R, DS.Tables("Coin").Select("customerID=" & R("ID")), DS.Tables("Wallet").Select("customerID=" & R("ID"), "id"))
+                For Each Row As DataRow In DS.Tables("Customer").Rows
+                    Dim C = New Customer(Row, DS.Tables("Coin").Select("customerID=" & Row("ID")), DS.Tables("Wallet").Select("customerID=" & Row("ID"), "id"))
                     Customers.Add(C)
                 Next
 
@@ -253,13 +250,13 @@ Public Class Visitor
                     .KYCid = Common.ConvertInteger(uR("kycID"))
                 }
 
-                If DS.Tables("Status").Rows(0).Item("deviceStatus") = 1 Then
+                If R.Item("deviceStatus") = 1 Then
                     Dim Theme As Theme = SessionBasket.CurrentTheme("")
                     Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(IPAddress)
                     If User.Mobile <> "" Then
                         Dim text As String = "New sign-in to your " & Theme.Name & " account. Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & IPAddress
 
-                        siteCommon.SendSMS(User.Mobile, text)
+                        Theme.SendSMS(User.Mobile, text)
                     End If
 
                     If User.Email <> "" Then
@@ -277,9 +274,10 @@ Public Class Visitor
                             </p><center>
                                 <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
                                 </center>
-                            <p></p>"
+                            <p></p>
+                            " & If(R.Item("emailSecurityCode") <> "", "<p>Email Security Code: " & R.Item("emailSecurityCode") & "</p>", "")
 
-                        siteCommon.SendEmail(User.Email, subject, body, User.emailSecurityCode)
+                        Theme.SendEmail(User.Email, subject, body, User.emailSecurityCode)
                     End If
                 End If
         End Select

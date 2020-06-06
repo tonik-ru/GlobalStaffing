@@ -12,7 +12,8 @@ Public Class TempWalletHandler
     Public Const waitForSignAgrrement As Boolean = False
 
     Protected Overrides Async Function RunAsync() As Task
-        If Await GetHandlerLock(CustomerID).WaitAsync(0) Then
+        Dim lock = Await GetHandlerLock(CustomerID).ConfigureAwait(False)
+        If Await lock.WaitAsync(0).ConfigureAwait(False) Then
             Try
 
                 If StartDate > Now Then Return
@@ -124,7 +125,7 @@ Public Class TempWalletHandler
             Catch ex As Exception
                 Logger.Log("TempWalletHandler.RunAsync", ex)
             Finally
-                GetHandlerLock(CustomerID).Release()
+                lock.Release()
             End Try
         End If
     End Function

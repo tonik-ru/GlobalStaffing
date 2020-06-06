@@ -13,6 +13,7 @@ Public MustInherit Class HandlerBase
 
     Protected Shared runLock As New Threading.SemaphoreSlim(1, 1)
 
+    Private Shared HandlerLockLock As New Threading.SemaphoreSlim(1, 1)
     Private Shared HandlerLock As New Dictionary(Of Integer, Threading.SemaphoreSlim)
 
     Public Shared Async Function RunAsync(T As Type, Optional CustomerID As Integer = 0) As Task
@@ -334,13 +335,19 @@ Public MustInherit Class HandlerBase
         End Get
     End Property
 
-    Public Shared Function GetHandlerLock(CustomerID As Integer) As Threading.SemaphoreSlim
-        Dim sLock As Threading.SemaphoreSlim = Nothing
-        If Not HandlerLock.TryGetValue(CustomerID, sLock) Then
-            sLock = New Threading.SemaphoreSlim(1, 1)
-            HandlerLock.Add(CustomerID, sLock)
-        End If
-        Return HandlerLock(CustomerID)
+    Public Shared Async Function GetHandlerLock(CustomerID As Integer) As Task(Of Threading.SemaphoreSlim)
+        Await HandlerLockLock.WaitAsync.ConfigureAwait(False)
+        Try
+            Dim sLock As Threading.SemaphoreSlim = Nothing
+            If Not HandlerLock.TryGetValue(CustomerID, sLock) Then
+                sLock = New Threading.SemaphoreSlim(1, 1)
+                HandlerLock.Add(CustomerID, sLock)
+            End If
+            Return HandlerLock(CustomerID)
+
+        Finally
+            HandlerLockLock.Release()
+        End Try
     End Function
 
 End Class

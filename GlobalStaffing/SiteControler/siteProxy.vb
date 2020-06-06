@@ -256,7 +256,7 @@ Public Class siteProxy
         params.Add(New SqlParameter("@proxy", Url))
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
-        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveProxyZone", params.ToArray)
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spSaveProxy", params.ToArray)
 
         Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
         res.Content = New StringContent(ItemRow(DT.Rows(0)("id"), Name, Url))
