@@ -1813,7 +1813,7 @@ Public Class SessionBasket
         Get
             Dim key As String = "smsRequest" & mobileNumber
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
-            Return CType(cache.Retrieve(key, False), Integer)
+            Return CType(cache.Retrieve(key, False), String)
         End Get
         Set(value As String)
             Dim cache As NamedCache = CacheFactory.GetCache(CacheName)

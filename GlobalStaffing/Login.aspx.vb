@@ -88,13 +88,13 @@ Public Class Login
 
 
         If blockLevel > 0 AndAlso blockReason <> "" Then
-            Dim params As New List(Of SqlParameter)
-            params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
-            params.Add(New SqlParameter("@customerID", 0))
-            params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
-            params.Add(New SqlParameter("@blockLevel", blockLevel))
-            params.Add(New SqlParameter("@blockReason", blockReason))
-            DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
+            'Dim params As New List(Of SqlParameter)
+            'params.Add(New SqlParameter("@operatorUserID", V.User.ID))
+            'params.Add(New SqlParameter("@customerID", 0))
+            'params.Add(New SqlParameter("@id", V.User.ID))
+            'params.Add(New SqlParameter("@blockLevel", blockLevel))
+            'params.Add(New SqlParameter("@blockReason", blockReason))
+            'DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
             SessionBasket.CurrentVisitor.BlockLevel = blockLevel
             SessionBasket.CurrentVisitor.IsDirty = True
@@ -115,7 +115,7 @@ Public Class Login
                         text = smsMessage & " into " & Theme.Name & " account. 
                                                     Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & V.IPAddress & ". 
                                                     Was this you?  Reply: Yes / No within 10 min"
-                        SessionBasket.SMSRequest(mobilePhone) = blockReason
+                        SessionBasket.SMSRequest(mobilePhone) = blockReason & "~" & Theme.URL
                     Else
                         text = smsMessage & " into " & Theme.Name & " account. Location: " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated). IP: " & V.IPAddress
                     End If

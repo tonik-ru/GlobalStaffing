@@ -13,11 +13,50 @@ Public Class SmsController
     End Function
 
 
+    'to debug locally 
+    '1 - start ngrok http https://localhost:44339 -host-header="localhost:44339"
+    '2 - point twilio messsageing webhook to ngrok URL
+
     <HttpPost>
     <ActionName("SMSMessage")>
     Public Function SMSMessagePost(from As String, Body As String) As ActionResult
-        Dim r = New MessagingResponse()
-        r.Message($"Hello {from}. You said {Body}")
-        Return TwiML(r)
+        Try
+            Dim request As String = SessionBasket.SMSRequest(from)
+            Dim success As Boolean = False
+
+            Dim reason As String
+            Dim url As String
+
+            If Not String.IsNullOrEmpty(request) Then
+                reason = Split(request, "~")(0)
+                url = Split(request, "~")(1)
+                If Body.ToLower.Trim = "yes" Or Body.ToLower.Trim = "y" Then
+                    Dim params As New List(Of SqlClient.SqlParameter)
+                    params.Add(New SqlClient.SqlParameter("@id", 0))
+                    params.Add(New SqlClient.SqlParameter("@mobileNumber", from))
+                    params.Add(New SqlClient.SqlParameter("@updateBy", DBNull.Value))
+
+                    Dim CN As New SqlClient.SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                    Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveUserUnblock", params.ToArray)
+
+                    If dt.Rows.Count > 0 AndAlso dt.Rows(0).Item(0) > 0 Then
+                        success = True
+                    End If
+                End If
+
+                If success Then
+                    SessionBasket.CurrentTheme(url).SendSMS(from, "Thank you for confirmation.  Your account is active again")
+                Else
+                    SessionBasket.CurrentTheme(url).SendSMS(from, "Please call Customer Service Department for further assistance")
+                End If
+            End If
+
+            'Dim r = New MessagingResponse()
+            'r.Message($"Hello {from}. You said {Body}")
+            'Return TwiML(r)
+        Catch ex As Exception
+            Debug.Print(ex.ToString)
+        End Try
+
     End Function
 End Class

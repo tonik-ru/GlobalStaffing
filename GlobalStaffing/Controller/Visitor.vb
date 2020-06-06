@@ -30,6 +30,7 @@ Public Class Visitor
 
     Public LoginAttempts As Integer
     Public BlockLevel As Integer
+    Public NewBlockLevel As Integer
 
 
     Public ReadOnly Property DeviceAuthorized As Boolean
@@ -214,6 +215,7 @@ Public Class Visitor
 
                 Me.LoginAttempts = R.Item("attempts")
                 Me.BlockLevel = R.Item("blockLevel")
+                Me.newBlockLevel = R.Item("newBlockLevel")
 
                 If 5 - Me.LoginAttempts > 0 Then
                     errorOut.Value &= " " & 5 - Me.LoginAttempts & " attemps remain."
@@ -222,6 +224,7 @@ Public Class Visitor
             Case Else
                 Me.LoginAttempts = 0
                 Me.BlockLevel = 0
+                Me.NewBlockLevel = 0
                 errorOut = New DataItem() With {.ID = "", .Value = ""}
 
                 deviceInvalidateDate = Common.ConvertDate(R.Item("invalidateDate"))
