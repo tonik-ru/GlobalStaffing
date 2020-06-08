@@ -246,6 +246,12 @@ Public Class siteWallets
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
         Dim Profile As DestinationProfile = GetProfile()
 
+        Dim tierDT As DataTable = DB.ExecuteDT(CN, "spGetCustomerTierValidation", New SqlParameter() {
+                                                                                                    New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID),
+                                                                                                    New SqlParameter("@amount", totalAmount)})
+        If tierDT.Rows(0).Item(0).ToString <> "" Then
+            Throw New Exception("Account Tier Error - " & tierDT.Rows(0).Item(0).ToString)
+        End If
 
         Dim reserveAmount As DataItem = ReservePoolMgr.CalculateReserveAmount(totalAmount,
                                                                                      SessionBasket.CurrentVisitor.ActiveCustomer.fiatCode,
@@ -571,7 +577,19 @@ Public Class siteWallets
                 errors.Add(New DataItem With {.ID = "txtAmount", .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(usdcAmount + avail)})
             End If
 
+            If errors.Count = 0 Then
+                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+                Dim tierDT As DataTable = DB.ExecuteDT(CN, "spGetCustomerTierValidation", New SqlParameter() {
+                                                                                                    New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID),
+                                                                                                    New SqlParameter("@amount", usdcAmount)})
+
+                If tierDT.Rows(0).Item(0).ToString <> "" Then
+                    errors.Add(New DataItem With {.ID = "critical", .Value = "Account Tier Error - " & tierDT.Rows(0).Item(0).ToString})
+                End If
+            End If
         End If
+
+
 
         If errors.Count = 0 Then
             Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)

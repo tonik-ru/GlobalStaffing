@@ -347,6 +347,15 @@ Partial Public Class Settings
     Protected WithEvents divSettingsProfile As Global.System.Web.UI.HtmlControls.HtmlGenericControl
     
     '''<summary>
+    '''cboTier control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboTier As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
     '''txtTempWallet control.
     '''</summary>
     '''<remarks>

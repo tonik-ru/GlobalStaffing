@@ -50,6 +50,7 @@ Public Class NewCustomer
                 params.Add(New SqlParameter("@versionStamp", 0))
                 params.Add(New SqlParameter("@name", txtName.Text))
                 params.Add(New SqlParameter("@activeStatus", 1))
+                params.Add(New SqlParameter("@tierID", 1))
                 params.Add(New SqlParameter("@entryWallet", entryWallet.Address))
                 params.Add(New SqlParameter("@privateKeyID", entryWallet.EncodedKey))
                 params.Add(New SqlParameter("@serviceWallet", serviceWallet))

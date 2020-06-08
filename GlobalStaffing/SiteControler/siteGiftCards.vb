@@ -313,6 +313,16 @@ Public Class siteGiftCards
             End If
         End If
 
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        If errors.Count = 0 Then
+            Dim tierDT As DataTable = DB.ExecuteDT(CN, "spGetCustomerTierValidation", New SqlParameter() {
+                                                                                            New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID),
+                                                                                            New SqlParameter("@amount", Val(ReqParams("txtAmount")))})
+            If tierDT.Rows(0).Item(0).ToString <> "" Then
+                errors.Add(New DataItem With {.ID = "critical", .Value = "Account Tier Error - " & tierDT.Rows(0).Item(0).ToString})
+            End If
+        End If
 
         If errors.Count > 0 Then
             Dim resE As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
@@ -320,9 +330,6 @@ Public Class siteGiftCards
             resE.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
             Return resE
         End If
-
-
-        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
 
         Dim DT As DataTable

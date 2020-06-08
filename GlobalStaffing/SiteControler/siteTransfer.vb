@@ -216,6 +216,15 @@ Public Class siteTransfer
                     End If
                 End If
 
+                If errors.Count = 0 Then
+                    Dim tierDT As DataTable = DB.ExecuteDT(CN, "spGetCustomerTierValidation", New SqlParameter() {
+                                                                                                    New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID),
+                                                                                                    New SqlParameter("@amount", T.Amount)})
+                    If tierDT.Rows(0).Item(0).ToString <> "" Then
+                        errors.Add(New DataItem With {.ID = "critical", .Value = "Account Tier Error - " & tierDT.Rows(0).Item(0).ToString})
+                    End If
+                End If
+
                 'sendwire EUR withdrawal for sasha
                 'If Profile("withdrawApiKey").ToString = "AK-H3GXNQZ2-X79ZHVZ9-4PG6Z42P-YWXNMHTN" Then
                 '    If T.Amount < 1500 Then
@@ -500,8 +509,8 @@ Public Class siteTransfer
         ElseIf usdcAmount < 12 Then
             errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Amount must be equal Or greater than 11"})
         Else
+            Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             If Profile.fiatLimit7Day > 0 OrElse Profile.fiatLimit30Day > 0 Then
-                Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
 
                 Dim DT As DataTable = DB.ExecuteDT(CN, "spGetProfileSpent", New SqlParameter() {New SqlParameter("@profileID", Profile.ID)})
                 If Profile.fiatLimit7Day > 0 AndAlso Profile.fiatLimit7Day < DT.Rows(0).Item("7Day") + usdcAmount Then
@@ -514,6 +523,15 @@ Public Class siteTransfer
             Dim avail As Decimal = SessionBasket.CheckAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet, usdcAmount, Val(ReqParams("hFee")))
             If avail < 0 Then
                 errors.Add(New DataItem With {.ID = FindKey("txtAmount"), .Value = "Not enough funds to initiate transfer. Maximum Amount: " & FormatCurrency(usdcAmount + avail)})
+            End If
+
+            If errors.Count = 0 Then
+                Dim tierDT As DataTable = DB.ExecuteDT(CN, "spGetCustomerTierValidation", New SqlParameter() {
+                                                                                                    New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID),
+                                                                                                    New SqlParameter("@amount", usdcAmount)})
+                If tierDT.Rows(0).Item(0).ToString <> "" Then
+                    errors.Add(New DataItem With {.ID = "critical", .Value = "Account Tier Error - " & tierDT.Rows(0).Item(0).ToString})
+                End If
             End If
 
             If errors.Count = 0 AndAlso ReqParams.AllKeys.FirstOrDefault(Function(x) x = "txtInvoiceID") Is Nothing Then

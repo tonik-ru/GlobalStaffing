@@ -16,6 +16,7 @@ Public Class Login
         Authenticate = 2
         AccountList = 3
         Register = 4
+        ForgotPass = 5
     End Enum
 
     Private Function BlockCheck(BadCaptcha As Boolean, BadLogin As Boolean, Bad2fa As Boolean, mobilePhone As String, emailAddress As String, emailSecurityCode As String) As Boolean

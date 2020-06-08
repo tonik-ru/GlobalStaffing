@@ -409,6 +409,13 @@ Public Class Settings
                 Exit For
             End If
         Next
+
+        For Each item As ListItem In cboTier.Items
+            If item.Value = C.TierID Then
+                cboTier.SelectedValue = item.Value
+                Exit For
+            End If
+        Next
         cboStatusColor()
 
         chkNotifyPaymentEmail.Checked = SessionBasket.NotificationActivated(eNotificationType.Payment, eNotificationMethod.Email)
@@ -525,6 +532,7 @@ Public Class Settings
         params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
         params.Add(New SqlParameter("@name", txtName.Text))
         params.Add(New SqlParameter("@tag", txtGroup.Text))
+        If Val(cboTier.SelectedValue) > 0 Then params.Add(New SqlParameter("@tierID", Val(cboTier.SelectedValue)))
         params.Add(New SqlParameter("@entryWallet", txtWallet.Text.Trim))  'TODO: validate wallet type
         params.Add(New SqlParameter("@tempWallet", txtTempWallet.Text.Trim))  'TODO: validate wallet type
         params.Add(New SqlParameter("@refundWallet", txtRefundWallet.Text.Trim))  'TODO: validate wallet type
@@ -582,6 +590,7 @@ Public Class Settings
         params.Add(New SqlParameter("@feeWithdrawSWothType", Val(cboWithdrawSWoth.SelectedValue)))
 
 
+
         If chkOutgoinAgreement.Checked Then
             params.Add(New SqlParameter("@outgoingAgreements", 1))
         Else
@@ -590,6 +599,7 @@ Public Class Settings
 
         C.Name = txtName.Text
         C.Tag = txtGroup.Text
+        C.TierID = Val(cboTier.SelectedValue)
         C.EntryWallet.Address = txtWallet.Text
         C.TempWallet = txtTempWallet.Text
         C.TempWalletAgreementHook = txtTempWalletAgreementHook.Text

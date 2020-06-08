@@ -363,4 +363,13 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents butSignupLogin As Global.System.Web.UI.WebControls.Button
+    
+    '''<summary>
+    '''viewForgot control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents viewForgot As Global.System.Web.UI.WebControls.View
 End Class

@@ -154,6 +154,10 @@
                     <asp:Button ID="butSignupLogin" runat="server" Text="Login" CssClass="btn btn-link t-6 btn-sm regbox_loginbtn"/>
                 </div>
             </asp:View>
+
+            <asp:View ID="viewForgot" runat="server">
+
+            </asp:View>
         </asp:MultiView>
     </div>
 

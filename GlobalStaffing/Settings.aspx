@@ -262,7 +262,7 @@
                                 <hr />
                                 <input id="butSaveNotification" type="button" value="Save" onclick="saveNotification()" class="btn btn-primary btn-wide btn-glow" />
                             </div>
-                        </div>
+                    </div>
                     <div id="cus" class="switch_tab_box">
                         <div id="divCustomer" runat="server" class="w100">
 
@@ -286,6 +286,16 @@
                                 </div>
 
                                 <div id="divSettingsProfile" runat="server">
+                                    <div class="form-group">
+                                        <label for="cboTier">Tier:</label>
+                                        <asp:DropDownList ID="cboTier" runat="server" CssClass="form-control" AutoPostBack="True">
+                                            <asp:ListItem Value="1" Text="Tier 1"></asp:ListItem>
+                                            <asp:ListItem Value="2" Text="Tier 2"></asp:ListItem>
+                                            <asp:ListItem Value="3" Text="Tier 3"></asp:ListItem>
+                                            <asp:ListItem Value="4" Text="Tier 4"></asp:ListItem>
+                                            <asp:ListItem Value="5" Text="Tier 5"></asp:ListItem>
+                                        </asp:DropDownList>
+                                    </div>
                                     <div class="form-group">
                                         <label for="txtTempWallet">Temporary Wallet:</label>
                                         <asp:TextBox ID="txtTempWallet" runat="server" CssClass="form-control"></asp:TextBox>

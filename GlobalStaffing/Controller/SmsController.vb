@@ -55,8 +55,10 @@ Public Class SmsController
             'r.Message($"Hello {from}. You said {Body}")
             'Return TwiML(r)
         Catch ex As Exception
+            IO.File.AppendAllText("c:\log\smsError.txt", Now & " from: " & from & " body:" & Body & " -> " & ex.ToString & vbCrLf)
             Debug.Print(ex.ToString)
         End Try
 
+        Return Nothing
     End Function
 End Class
