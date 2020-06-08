@@ -10,7 +10,17 @@ Public Class Settings
     Public AllowTransfer As Boolean = False
     Public AllowCustomerProfile As Boolean = False
     Public AllowNotifications As Boolean = False
+    Protected phoneVerifiedCls As String
+    Protected phoneVerified As String
 
+    Const VerifySuccess As String = "<span class='verify_check'>
+                                                <svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg>
+                                                <span>VERIFIED</span>
+                                            </span>"
+    Const VerifyFail As String = "<span class='verify_check'>
+                                                <svg class='icon-exclamation-triangle text-danger'><use xlink:href='/Content/icons/icons.svg#icon-exclamation-triangle'></use></svg>
+                                                <span>NOT VERIFIED</span>
+                                            </span>"
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
             If Web.HttpContext.Current.Items("sessionExpire") = 1 Then
@@ -387,6 +397,11 @@ Public Class Settings
                 Exit For
             End If
         Next
+
+        'phoneVerifiedCls = If(KYC.MobileVerified, "is_verified", "not_verified")
+        'phoneVerified = If(KYC.MobileVerified, VerifySuccess, VerifyFail)
+        phoneVerifiedCls = "not_verified"
+        phoneVerified = VerifyFail
 
         For Each item As ListItem In cboStatus.Items
             If item.Value = C.ActiveStatus Then

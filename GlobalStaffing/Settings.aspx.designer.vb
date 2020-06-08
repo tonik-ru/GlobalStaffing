@@ -194,6 +194,15 @@ Partial Public Class Settings
     Protected WithEvents txtUserEmail As Global.System.Web.UI.WebControls.TextBox
     
     '''<summary>
+    '''cboPhoneCountry control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboPhoneCountry As Global.System.Web.UI.WebControls.DropDownList
+    
+    '''<summary>
     '''txtUserMobile control.
     '''</summary>
     '''<remarks>

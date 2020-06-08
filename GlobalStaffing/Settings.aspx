@@ -75,16 +75,7 @@
                 loading ? loading.classList.remove("visible") : void 0;
                 ajaxErrorMulti(data, true);
             });
-        }
-
-        var prm = Sys.WebForms.PageRequestManager.getInstance();
-        prm.add_endRequest(function (s, e) {
-
-            if (document.getElementById("<%=hRedirect.ClientID%>").value != '') {
-                window.open(document.getElementById("<%=hRedirect.ClientID%>").value);
-                document.getElementById("<%=hRedirect.ClientID%>").value = '';
-            }
-        });
+        }        
 
     </script>
 
@@ -172,7 +163,7 @@
                             </asp:DropDownList>
                         </div>
 
-                        <div class="form_regular fl cb borderRadius shadow-normal">
+                        <div id="security-verify" class="form_regular fl cb borderRadius shadow-normal">
                             <h5 class="mb-4">Security Verification</h5>
                             <p>Below information will be used to verify your identity in case you need to regain access to your account.</p>
                             <div class="form-group">
@@ -182,8 +173,17 @@
                                 <asp:TextBox ID="txtLast" runat="server" CssClass="form-control mb-3" TextMode="SingleLine"></asp:TextBox>
                                 <label for="txtUserEmail">Email Address:</label>
                                 <asp:TextBox ID="txtUserEmail" runat="server" CssClass="form-control mb-3" TextMode="SingleLine"></asp:TextBox>
+
                                 <label for="txtUserMobile">Mobile Phone:</label>
-                                <asp:TextBox ID="txtUserMobile" runat="server" CssClass="form-control mb-3" TextMode="SingleLine"></asp:TextBox>
+                                <div class="input-group mb-3 accver_verify phoneVerify <%=phoneVerifiedCls %>">
+                                    <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
+                                    <asp:TextBox ID="txtUserMobile" runat="server" CssClass="form-control" TextMode="SingleLine"></asp:TextBox>
+                                    <div class="input-group-append valbox_phone">
+                                        <%=phoneVerified %>
+                                        <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="preVerify('phone')"><span>Verify</span></a>
+                                    </div>
+                                </div>
+
                             </div>                            
                             <div class="form-group">
                                 <label for="txtEmailSecretCode">Email Secret Code:</label>
@@ -568,17 +568,73 @@
 
 <script>
 
-    //head.ready(["jquery"], function () {
-    //    $(document).ready(function () {
-    //        if (localStorage.length > 0) {
-    //            if (localStorage.switchTabsClick) {
-    //                switchTabsClick(localStorage.switchTabsClick)
-    //                localStorage.removeItem("switchTabsClick");
-    //            }
-    //        }
-    //    });
+    head.ready(["jquery"], function () {
+        $(document).ready(function () {
+            loadSelect2();
+        });
+    });
 
-    //});
+    var prm = Sys.WebForms.PageRequestManager.getInstance();
+    prm.add_endRequest(function (s, e) {
+
+        if (document.getElementById("<%=hRedirect.ClientID%>").value != '') {
+            window.open(document.getElementById("<%=hRedirect.ClientID%>").value);
+            document.getElementById("<%=hRedirect.ClientID%>").value = '';
+        }
+
+        loadSelect2();
+    });
+
+    function loadSelect2() {
+        head.load({ select2: "/Scripts/select2/select2.min.js" }, { select2css: "/Scripts/select2/select2.min.css" }, function () {
+            $(".select2-phonecode").select2({
+                theme: 'bootstrap4',
+                closeOnSelect:false,
+                templateSelection: function (item) {
+                    return format(item, false, true);
+                },
+                templateResult: function (item) {
+                    return format(item, false, false);
+                }
+            });
+        });  
+    }
+            function format(item, state, selection) {
+            let badcode = ["ac", "an", "cs", "yu", "zr", "fx", "tp", "nt", "su"];
+            if (!item.id) {
+                return item.text;
+            }
+
+            var countryUrl = "https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.4.6/flags/4x3/";
+            var stateUrl = "https://oxguy3.github.io/flags/svg/us/";
+            var itemc = item.element.value.toLowerCase();
+
+            if (badcode.includes(item.id.toLowerCase())) {
+                countryUrl = "/Content/icons/";
+                stateUrl = "/Content/icons/";
+                itemc = "badflag";
+            }
+
+            var url = state ? stateUrl : countryUrl;
+            
+            var img = $("<img>", {
+                class: "img-flag",
+                width: 20,
+                src: url + itemc + ".svg"
+            });
+
+            var span = $("<span>", {
+                text: " " + item.text
+            });
+            span.prepend(img);
+            if (selection) {
+                return img;
+            } else {
+                return span;
+            }
+        }
+
+
 </script>
 
 

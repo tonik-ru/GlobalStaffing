@@ -419,7 +419,7 @@ body.accver .foot-termLinks a {}
 .phoneVerify {position:relative; }
 .phoneVerify select { display:none;}
 .phoneVerify > input[readonly] { position:relative; padding-left:15px; z-index:50 !important;}
-.phoneVerify .select2 { position: absolute; top: 0; left: 0; z-index: 10; width: auto !important; }
+.phoneVerify .select2 { position: absolute; top: 0; left: 0; z-index: 10; width: auto !important; min-width:91px; }
 body.accver .select2-dropdown { min-width: 250px !important; }
 .phoneVerify input { padding-left: 100px; }
 .phoneVerify.csel input { padding-left: 70px; }
@@ -696,6 +696,13 @@ header .divAvailableFunds a.hdr_depo_icn {display:none; border-radius: 50%; widt
 
 header a.wnuserslnk { padding: 3px 10px; border-radius: 50px; height:25px; font-size: 13px; line-height: 19px; text-decoration: none !important; display: inline-block; margin-left: 3px; }
 
+.topNotice { display: table; width: 100%; clear: both; background: #5130ca; cursor:pointer;}
+.topNotice:hover { opacity:0.96;}
+.topNotice:nth-child(2n) { background: #4728b7; }
+.tn_msg { display: table; margin: 0 auto; text-align: center; padding: 7px; }
+.tn_msg > p { color:white; font-size:12px; line-height:23px; display:inline-block; padding:0; margin:0;}
+.tn_msg > span { margin-left:10px; font-weight:600; font-size:12px;}
+
 /* is company*/
 header .isCmpny a.wnuserslnk { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .hdr_userName.isCmpny #WelcomeName { margin-right:0;}
@@ -795,7 +802,7 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 .divError { position: relative; display: table; width: 100%; }
 .divError > .alert { margin-bottom: 0; margin-top: 10px; padding:18px; word-break: normal;}
 .divError > .alert:first-of-type { margin-top: 40px; }
-.errorBoxLine { display: block; word-break: break-all; white-space: normal; max-height: 200px; overflow-y: auto; font-size:12px;}
+.errorBoxLine { display: block; word-break: break-all; white-space: normal; max-height: 200px; width:100%; max-width:100%; overflow-y: auto; font-size:12px;}
 body .alert-dismissible { padding-right:15px;}
 .divError.floating > .alert { position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; border-radius: 0px !important; max-height: 350px; overflow-y: auto; margin-top: 0; }
 .container.errorboxCont { position:relative; z-index:99;}
