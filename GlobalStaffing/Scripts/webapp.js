@@ -645,25 +645,30 @@ function gridToggleRow(x) {
     if (isMobile || isTablet) {
         head.ready(["jquery"], function () {
             var row = $(x);
-            var mTable = row.closest("table");
-            mTable.find("tr").removeClass("gridRowToggled");
-            $("tr.tempTR").remove();
-            row.addClass("gridRowToggled");
-            let con = "<table class='grid_extraFieldsWrap w100'>";
-            let hid = row.parents("table").find("th");
-            let act = row.find("td.action");
-            hid.each(function (index) {
-                let a = $(this);
-                if (a.is(":hidden")) {
-                    con += "<tr class='grid_extra_line'>";
-                    con += "<td><b>" + a.html() +": </b></td>";
-                    con += "<td><span>" + row.find("td").eq(index).html() + "</span></td>";
-                    con += "</tr>";
-                }
-            });
-            con += "</table>";
+            if (row.hasClass("gridRowToggled")) {
+                row.removeClass("gridRowToggled");
+                $("tr.tempTR").remove();
+            } else {
+                var mTable = row.closest("table");
+                mTable.find("tr").removeClass("gridRowToggled");
+                $("tr.tempTR").remove();
+                row.addClass("gridRowToggled");
+                let con = "<table class='grid_extraFieldsWrap w100'>";
+                let hid = row.parents("table").find("th");
+                let act = row.find("td.action");
+                hid.each(function (index) {
+                    let a = $(this);
+                    if (a.is(":hidden")) {
+                        con += "<tr class='grid_extra_line'>";
+                        con += "<td><b>" + a.html() +": </b></td>";
+                        con += "<td><span>" + row.find("td").eq(index).html() + "</span></td>";
+                        con += "</tr>";
+                    }
+                });
+                con += "</table>";
 
-            row.after("<tr class='tempTR'> <td colspan='99'>" + con +"</td> </tr>");
+                row.after("<tr class='tempTR'> <td colspan='99'>" + con +"</td> </tr>");
+            }
         });
     }
 }
@@ -2225,7 +2230,8 @@ function tableCollapseRow(element, command) {
 
 /* SWITCH TABS */
 document.addEventListener('click', function (e) {
-    if (!isMobile) {
+    let OverlayBox = x0(".OverlayBox");
+    if (!isMobile || (isMobile && OverlayBox )) {
         if (e.target.classList.contains("switch_tab")) {
             if (e.target.getAttribute("onclick")) {
                 if (e.target.getAttribute("onclick").indexOf("switchTabsClick") > -1) { return false; }

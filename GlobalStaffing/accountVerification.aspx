@@ -11,7 +11,7 @@
         </div>
         <div class="accver_tabs text-center">
             <h2 class="mb-4"><%: Title %></h2>
-            <div class="switch_tabs buttons AlignCenter">
+            <div class="switch_tabs buttons AlignCenter wa">
                 <a class="switch_tab <%=IIf(screenMode = eScreenMode.personal, "active", "") %>" data-id="personal"  id="lnkKYCp" href="/Verify/Personal">Personal Verification</a>
                 <a class="switch_tab <%=IIf(screenMode = eScreenMode.business, "active", "") %>" data-id="personal"  id="lnkKYCb" href="/Verify/Business">Business Verification</a>
             </div>

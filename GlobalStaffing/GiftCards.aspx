@@ -129,7 +129,8 @@
                     overlayBox.setup({
                         content: data,
                         width: 460,
-                        customclass: "gc-popup"
+                        customclass: "gc-popup",
+                        mobileSleek: true
                     });
                 },
                 error: function (data) {

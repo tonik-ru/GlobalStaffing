@@ -3044,8 +3044,11 @@ Public Class SessionBasket
 
         theme = List.FirstOrDefault(Function(x) String.Compare(x.URL, URL, True) = 0)
         If theme Is Nothing Then
-            theme = List(1)
-            '0 = theme 1
+            theme = List(0)
+            '0 = Blockchain
+            '1 = GS
+            '2 = Waave
+            '3 = Wattum
         End If
 
         Web.HttpContext.Current.Items(key) = theme

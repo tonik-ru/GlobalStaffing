@@ -99,7 +99,7 @@
                         </div>
                     </div>
                     <asp:Button ID="lnkCompany" runat="server" Text="Proceed" CssClass="btn btn-primary btn-sm btn-wide ch_comp_proc" />
-                    <a href='/?logoff=1' class='logoff btn btn-default AlignCenter btn-sm btn-widi mb-4' style='font-size:12px; line-height:24px;'>Logoff</a>
+                    <a href='/?logoff=1' class='logoff btn btn-default AlignCenter btn-sm btn-widi mb-4 mt-3' style='font-size:12px; line-height:24px;'>Logoff</a>
                 </div>
             </asp:View>
 

@@ -19,9 +19,12 @@
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
     <IISExpressSSLPort>44339</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication>enabled</IISExpressAnonymousAuthentication>
-    <IISExpressWindowsAuthentication>disabled</IISExpressWindowsAuthentication>
-    <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
+    <IISExpressAnonymousAuthentication>
+    </IISExpressAnonymousAuthentication>
+    <IISExpressWindowsAuthentication>
+    </IISExpressWindowsAuthentication>
+    <IISExpressUseClassicPipelineMode>
+    </IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -239,12 +242,64 @@
     <Content Include="blockedIPs.aspx" />
     <Content Include="Cashflow.aspx" />
     <Content Include="Contact.aspx" />
-    <Content Include="ContentTheme\1\favicon.ico" />
+    <Content Include="ContentTheme\1\altStyle-1.jpg" />
+    <Content Include="ContentTheme\1\favicon\android-icon-144x144.png" />
+    <Content Include="ContentTheme\1\favicon\android-icon-192x192.png" />
+    <Content Include="ContentTheme\1\favicon\android-icon-36x36.png" />
+    <Content Include="ContentTheme\1\favicon\android-icon-48x48.png" />
+    <Content Include="ContentTheme\1\favicon\android-icon-72x72.png" />
+    <Content Include="ContentTheme\1\favicon\android-icon-96x96.png" />
+    <Content Include="ContentTheme\1\favicon\apple-icon-114x114.png" />
+    <Content Include="ContentTheme\1\favicon\apple-icon-120x120.png" />
+    <Content Include="ContentTheme\1\favicon\apple-icon-144x144.png" />
+    <Content Include="ContentTheme\1\favicon\apple-icon-152x152.png" />
+    <Content Include="ContentTheme\1\favicon\apple-icon-180x180.png" />
+    <Content Include="ContentTheme\1\favicon\apple-icon-57x57.png" />
+    <Content Include="ContentTheme\1\favicon\apple-icon-60x60.png" />
+    <Content Include="ContentTheme\1\favicon\apple-icon-72x72.png" />
+    <Content Include="ContentTheme\1\favicon\apple-icon-76x76.png" />
+    <Content Include="ContentTheme\1\favicon\apple-icon-precomposed.png" />
+    <Content Include="ContentTheme\1\favicon\apple-icon.png" />
+    <Content Include="ContentTheme\1\favicon\browserconfig.xml" />
+    <Content Include="ContentTheme\1\favicon\favicon-16x16.png" />
+    <Content Include="ContentTheme\1\favicon\favicon-32x32.png" />
+    <Content Include="ContentTheme\1\favicon\favicon-96x96.png" />
+    <Content Include="ContentTheme\1\favicon\favicon.ico" />
+    <Content Include="ContentTheme\1\favicon\ms-icon-144x144.png" />
+    <Content Include="ContentTheme\1\favicon\ms-icon-150x150.png" />
+    <Content Include="ContentTheme\1\favicon\ms-icon-310x310.png" />
+    <Content Include="ContentTheme\1\favicon\ms-icon-70x70.png" />
     <Content Include="ContentTheme\1\logo-alt.png" />
     <Content Include="ContentTheme\1\logo.png" />
     <Content Include="ContentTheme\1\webapp-theme.css" />
     <Content Include="ContentTheme\1\webapp_low-theme.css" />
-    <Content Include="ContentTheme\2\favicon.ico" />
+    <Content Include="ContentTheme\2\altStyle-1.jpg" />
+    <Content Include="ContentTheme\2\favicon\android-icon-144x144.png" />
+    <Content Include="ContentTheme\2\favicon\android-icon-192x192.png" />
+    <Content Include="ContentTheme\2\favicon\android-icon-36x36.png" />
+    <Content Include="ContentTheme\2\favicon\android-icon-48x48.png" />
+    <Content Include="ContentTheme\2\favicon\android-icon-72x72.png" />
+    <Content Include="ContentTheme\2\favicon\android-icon-96x96.png" />
+    <Content Include="ContentTheme\2\favicon\apple-icon-114x114.png" />
+    <Content Include="ContentTheme\2\favicon\apple-icon-120x120.png" />
+    <Content Include="ContentTheme\2\favicon\apple-icon-144x144.png" />
+    <Content Include="ContentTheme\2\favicon\apple-icon-152x152.png" />
+    <Content Include="ContentTheme\2\favicon\apple-icon-180x180.png" />
+    <Content Include="ContentTheme\2\favicon\apple-icon-57x57.png" />
+    <Content Include="ContentTheme\2\favicon\apple-icon-60x60.png" />
+    <Content Include="ContentTheme\2\favicon\apple-icon-72x72.png" />
+    <Content Include="ContentTheme\2\favicon\apple-icon-76x76.png" />
+    <Content Include="ContentTheme\2\favicon\apple-icon-precomposed.png" />
+    <Content Include="ContentTheme\2\favicon\apple-icon.png" />
+    <Content Include="ContentTheme\2\favicon\browserconfig.xml" />
+    <Content Include="ContentTheme\2\favicon\favicon-16x16.png" />
+    <Content Include="ContentTheme\2\favicon\favicon-32x32.png" />
+    <Content Include="ContentTheme\2\favicon\favicon-96x96.png" />
+    <Content Include="ContentTheme\2\favicon\favicon.ico" />
+    <Content Include="ContentTheme\2\favicon\ms-icon-144x144.png" />
+    <Content Include="ContentTheme\2\favicon\ms-icon-150x150.png" />
+    <Content Include="ContentTheme\2\favicon\ms-icon-310x310.png" />
+    <Content Include="ContentTheme\2\favicon\ms-icon-70x70.png" />
     <Content Include="ContentTheme\2\logo-alt.png" />
     <Content Include="ContentTheme\2\logo.png" />
     <Content Include="ContentTheme\2\webapp-theme.css" />
@@ -323,6 +378,8 @@
     <Content Include="Scripts\growl\img\success.png" />
     <Content Include="Scripts\growl\img\warning-outline.svg" />
     <Content Include="Scripts\growl\img\warning.png" />
+    <Content Include="ContentTheme\2\favicon\manifest.json" />
+    <Content Include="ContentTheme\1\favicon\manifest.json" />
     <None Include="Scripts\growl\index.html" />
     <Content Include="Scripts\growl\light-theme.min.css" />
     <Content Include="Scripts\overlaybox.js" />
@@ -349,10 +406,7 @@
     <Content Include="Transfer.aspx">
       <BrowseToURL>~/Transfer.aspx</BrowseToURL>
     </Content>
-    <Content Include="Content\bootstrap-theme.css" />
-    <Content Include="Content\bootstrap-theme.min.css" />
     <Content Include="Content\bootstrap.css" />
-    <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\Site.css" />
     <Content Include="Default.aspx" />
     <Content Include="fonts\glyphicons-halflings-regular.svg" />
@@ -361,10 +415,7 @@
     <Content Include="fonts\glyphicons-halflings-regular.woff" />
     <Content Include="fonts\glyphicons-halflings-regular.ttf" />
     <Content Include="fonts\glyphicons-halflings-regular.eot" />
-    <Content Include="Content\bootstrap.min.css.map" />
     <Content Include="Content\bootstrap.css.map" />
-    <Content Include="Content\bootstrap-theme.min.css.map" />
-    <Content Include="Content\bootstrap-theme.css.map" />
     <Content Include="Login.aspx" />
     <Content Include="Scripts\head.min.js.map" />
     <Content Include="qbToken.aspx" />
@@ -373,8 +424,6 @@
     <Content Include="My Project\DataSources\GlobalStaffingCrypto.ExchangeService.ListBankAccountsResult.datasource" />
     <None Include="My Project\PublishProfiles\FolderProfile.pubxml" />
     <None Include="Scripts\jquery-3.3.1.intellisense.js" />
-    <Content Include="Scripts\bootstrap.js" />
-    <Content Include="Scripts\bootstrap.min.js" />
     <Content Include="Scripts\jquery-3.3.1.js" />
     <Content Include="Scripts\jquery-3.3.1.min.js" />
     <Content Include="Scripts\jquery-3.3.1.slim.js" />

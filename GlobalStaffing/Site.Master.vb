@@ -6,7 +6,7 @@ Public Class SiteMaster
 
     Public WelcomeText As String
     Public ThemePath As String
-    Public Shared isMobile As Boolean = False 'make it work like on sce
+    Public Shared isMobile As Boolean = False
 
     Public AllowInvoices As Boolean = False
     Public AllowTransfer As Boolean = False
@@ -86,7 +86,7 @@ Public Class SiteMaster
             End Select
 
             ThemePath = "/ContentTheme/" & CType(Web.HttpContext.Current.Items("themes"), Theme).ID & "/"
-            lnkFavIcon.Href = ThemePath & "favicon.ico"
+            lnkFavIcon.Href = ThemePath & "/favicon/favicon.ico"
 
             Dim U As User = SessionBasket.CurrentVisitor.User
             If U IsNot Nothing AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
@@ -189,6 +189,7 @@ Public Class SiteMaster
             Select Case TypeName(Page).ToLower
                 Case "login_aspx"
                     Body.Attributes("class") &= " altStyle"
+                    Body.Attributes("style") = "background-image:url('" & ThemePath & "/altStyle-1.jpg" & "');"
                 Case "accountverification_aspx"
                     Body.Attributes("class") &= " accver"
             End Select

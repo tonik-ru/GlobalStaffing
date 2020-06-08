@@ -7,12 +7,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
     <title><%: Page.Title %> - Global Staffing</title>
     
+    <link href="favicon.ico" rel="shortcut icon" type="image/x-icon"  id="lnkFavIcon" runat="server"/>
+
     <asp:PlaceHolder runat="server">
+        <link rel="apple-touch-icon" sizes="57x57" href="<%# ThemePath %>favicon/apple-icon-57x57.png">
+        <link rel="apple-touch-icon" sizes="60x60" href="<%:ThemePath %>favicon/apple-icon-60x60.png">
+        <link rel="apple-touch-icon" sizes="72x72" href="<%:ThemePath %>favicon/apple-icon-72x72.png">
+        <link rel="apple-touch-icon" sizes="76x76" href="<%:ThemePath %>favicon/apple-icon-76x76.png">
+        <link rel="apple-touch-icon" sizes="114x114" href="<%:ThemePath %>favicon/apple-icon-114x114.png">
+        <link rel="apple-touch-icon" sizes="120x120" href="<%:ThemePath %>favicon/apple-icon-120x120.png">
+        <link rel="apple-touch-icon" sizes="144x144" href="<%:ThemePath %>favicon/apple-icon-144x144.png">
+        <link rel="apple-touch-icon" sizes="152x152" href="<%:ThemePath %>favicon/apple-icon-152x152.png">
+        <link rel="apple-touch-icon" sizes="180x180" href="<%:ThemePath %>favicon/apple-icon-180x180.png">
+        <link rel="icon" type="image/png" sizes="192x192"  href="<%:ThemePath %>favicon/android-icon-192x192.png">
+        <link rel="icon" type="image/png" sizes="32x32" href="<%:ThemePath %>favicon/favicon-32x32.png">
+        <link rel="icon" type="image/png" sizes="96x96" href="<%:ThemePath %>favicon/favicon-96x96.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="<%:ThemePath %>favicon/favicon-16x16.png">
+        <link rel="manifest" href="<%:ThemePath %>favicon/manifest.json">
+        <meta name="msapplication-TileColor" content="#ffffff">
+        <meta name="msapplication-TileImage" content="<%:ThemePath %>favicon/ms-icon-144x144.png">
+        <meta name="theme-color" content="#ffffff">
         <%: Scripts.Render("~/bundles/modernizr") %>
     </asp:PlaceHolder>
 
     <webopt:bundlereference runat="server" path="~/Content/css" />
-    <link href="favicon.ico" rel="shortcut icon" type="image/x-icon"  id="lnkFavIcon" runat="server"/>
     <script src="/Scripts/head.min.js"></script>
     <script>
         function tabletClass(x) {
@@ -147,7 +165,8 @@
         x = ex => (document.querySelectorAll(ex));
         x0 = ex => (document.querySelector(ex) || 0);        
 
-        head.load({ jquery: "https://code.jquery.com/jquery-2.2.4.min.js" }, { bootstrap: "/Scripts/bootstrap.min.js" }, { qtip: "https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.js" }, function () { });
+        head.load({ jquery: "https://code.jquery.com/jquery-2.2.4.min.js" }, { qtip: "https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.js" }, function () { });
+        //head.load({ jquery: "https://code.jquery.com/jquery-2.2.4.min.js" }, { bootstrap: "/Scripts/bootstrap.min.js" }, { qtip: "https://cdn.jsdelivr.net/qtip2/3.0.3/jquery.qtip.min.js" }, function () { });
 
     </script>
     
@@ -468,7 +487,7 @@
         }
     </script>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
+<%--    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>--%>
     <script src="/Scripts/overlaybox.js?ver=<%=version %>"></script>
     <script src="/Scripts/webapp.js?ver=<%=version %>"></script>
 
@@ -477,7 +496,7 @@
         <link rel="stylesheet" href="/Content/animate.css">
     </noscript>
 
+    <webopt:bundlereference runat="server" path="~/Content/csslow" />
 </body>
-        <webopt:bundlereference runat="server" path="~/Content/csslow" />
 
 </html>
