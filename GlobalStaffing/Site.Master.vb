@@ -5,6 +5,7 @@ Public Class SiteMaster
     Inherits MasterPage
 
     Public WelcomeText As String
+    Public topAnnoncement As String
     Public ThemePath As String
     Public Shared isMobile As Boolean = False
 
@@ -166,6 +167,13 @@ Public Class SiteMaster
 
                 If SessionBasket.CurrentVisitor?.ActiveCustomer.ActiveStatus <> Customer.eActiveStatus.Active Then
                     ShowError("Account is in " & SessionBasket.CurrentVisitor?.ActiveCustomer.ActiveStatus.ToString & " state")
+                End If
+
+                If SessionBasket.CurrentVisitor.User.MobileVerified = False Then
+                    topAnnoncement = "<a href='/Settings#security-verify' class='tn_msg'>
+                                    <p>Please verify your phone number.</p>
+                                    <span class='btn btn-Default btn-xs'>Verify</span>
+                                 </a>"
                 End If
             Else
                 WelcomeText = "<a Class='hdr_userName login' style='padding-top:10px;' href='/Login'>Login</a>"

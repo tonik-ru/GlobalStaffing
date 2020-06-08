@@ -222,10 +222,7 @@
         <div class="pageWrap">
             <div class="topNotice">
                 <div class="container">
-                    <a href="/settings#security-verify" class="tn_msg">
-                        <p>Please verify your phone number.</p>
-                        <span class="btn btn-default btn-xs">Verify</span>
-                    </a>
+                    <%=topAnnoncement%>
                 </div>
             </div>
             <header class="main_hdr">

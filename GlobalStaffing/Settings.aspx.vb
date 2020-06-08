@@ -383,6 +383,25 @@ Public Class Settings
         txtUserMobile.Text = U.Mobile
         txtUserEmailSecretCode.Text = U.emailSecurityCode
 
+        If U.MobileVerified = False Then
+            Dim DS As DataSet = SessionBasket.Countries
+            cboPhoneCountry.Items.Add(New ListItem("Country", ""))
+            For Each R As DataRow In DS.Tables(0).Rows
+                If R("countryPhoneCode").ToString <> "" Then
+                    Dim countrybank As ListItem = New ListItem(R("CountryName"), R("countryCode"))
+                    countrybank.Attributes.Add("data-code", R("countryPhoneCode"))
+                    cboPhoneCountry.Items.Add(countrybank)
+                End If
+            Next
+        Else
+            cboPhoneCountry.Visible = False
+            txtUserMobile.Enabled = False
+        End If
+
+        If U.EmailVerified Then
+            txtUserEmail.Enabled = False
+        End If
+
         txtPinOld.Enabled = (SessionBasket.CurrentVisitor.User.Pin <> "")
         butPin.Value = "Change PIN"
         If SessionBasket.CurrentVisitor.User.Pin = "" Then

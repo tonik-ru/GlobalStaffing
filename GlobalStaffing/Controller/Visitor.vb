@@ -242,6 +242,8 @@ Public Class Visitor
                     .Password = uR.Item("Password").ToString,
                     .Email = uR.Item("emailAddress").ToString,
                     .Mobile = uR.Item("phoneMobile").ToString,
+                    .EmailVerified = uR.Item("emailAddressVerified").ToString,
+                    .MobileVerified = uR.Item("phoneMobileVerified").ToString,
                     .emailSecurityCode = uR.Item("emailSecurityCode").ToString,
                     .Pin = uR.Item("pin").ToString,
                     .TwoFactorKeyID = uR.Item("twoFactorKeyID").ToString,
