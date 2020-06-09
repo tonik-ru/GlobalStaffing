@@ -86,6 +86,7 @@
         <asp:HiddenField ID="hActionValue" runat="server" />
         <asp:HiddenField ID="hActionValue2" runat="server" />
         <asp:HiddenField ID="hRedirect" runat="server" />
+        <asp:HiddenField ID="hVerify" Value="" runat="server" ClientIDMode="Static" />
 
         <div class="page_top_wTabs">
             <div class="container">
@@ -601,7 +602,7 @@
             ttl = "Email Addess";
             icon = "email-ver.svg";
         }
-        postAjax('/api/Site/kycVerify', {id: <%=kyc.id%>, flag: flag}, function (data) {
+        postAjax('/api/Site/kycVerify', {id: <%=kycid%>, flag: flag}, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
             content = "<div class='s2fa_content text-center'><img src='/Content/icons/app/"+ icon +"' class='payBill-confirm-icon'><h2>"+ ttl +" Verification</h2><p>Please enter your verification code</p><input type='number' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Code...'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>Verify</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
             show2faPopup.setup({

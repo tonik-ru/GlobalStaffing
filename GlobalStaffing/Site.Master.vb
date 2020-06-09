@@ -7,7 +7,7 @@ Public Class SiteMaster
     Public WelcomeText As String
     Public topAnnoncement As String
     Public ThemePath As String
-    Public Shared isMobile As Boolean = False
+    Public isMobile As Boolean = False
 
     Public AllowInvoices As Boolean = False
     Public AllowTransfer As Boolean = False
@@ -21,7 +21,7 @@ Public Class SiteMaster
     Public IsMaster As Boolean = False
     Public IsSuperUser As Boolean = False
     Public version = 1.2
-    Public Shared isCompany As Boolean = False
+    Public isCompany As Boolean = False
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
         Try

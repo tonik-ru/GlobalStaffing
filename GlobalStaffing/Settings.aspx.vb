@@ -10,6 +10,7 @@ Public Class Settings
     Public AllowTransfer As Boolean = False
     Public AllowCustomerProfile As Boolean = False
     Public AllowNotifications As Boolean = False
+    Public kycID As Integer = 0
     Protected phoneVerifiedCls As String
     Protected phoneVerified As String
     Protected emailVerifiedCls As String
@@ -36,6 +37,7 @@ Public Class Settings
 
             HasPublicInvoice = SessionBasket.CurrentVisitor?.ActiveCustomer?.HasPublicInvoice
             CustomerID = SessionBasket.CurrentVisitor?.ActiveCustomer?.ID
+            kycID = SessionBasket.CurrentVisitor.User.KYCid
 
             Dim U As User = SessionBasket.CurrentVisitor.User
             If U IsNot Nothing AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
@@ -396,9 +398,14 @@ Public Class Settings
                     cboPhoneCountry.Items.Add(countrybank)
                 End If
             Next
+            phoneVerifiedCls = "not_verified"
+            emailVerifiedCls = "not_verified"
+            phoneVerified = VerifyFail
         Else
             cboPhoneCountry.Visible = False
             txtUserMobile.Enabled = False
+            phoneVerifiedCls = "is_verified"
+            phoneVerified = VerifySuccess
         End If
 
         If U.EmailVerified Then
@@ -419,13 +426,6 @@ Public Class Settings
                 Exit For
             End If
         Next
-
-        'phoneVerifiedCls = If(KYC.MobileVerified, "is_verified", "not_verified")
-        'phoneVerified = If(KYC.MobileVerified, VerifySuccess, VerifyFail)
-        phoneVerifiedCls = "not_verified"
-        emailVerifiedCls = "not_verified"
-        phoneVerified = VerifyFail
-        emailVerified = VerifyFail
 
         For Each item As ListItem In cboStatus.Items
             If item.Value = C.ActiveStatus Then

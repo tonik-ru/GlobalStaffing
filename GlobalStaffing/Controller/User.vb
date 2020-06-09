@@ -11,8 +11,8 @@ Public Class User
     Public Property Lname As String
     Public Property Email As String
     Public Property Mobile As String
-    Public Property EmailVerified As String
-    Public Property MobileVerified As String
+    Public Property EmailVerified As Boolean
+    Public Property MobileVerified As Boolean
     Public Property TwoFactorKeyID As String
     Public Property ResetPassRequired As Boolean
     Public Property KYCApproved As Boolean

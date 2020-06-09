@@ -59,6 +59,15 @@ Partial Public Class Settings
     Protected WithEvents hRedirect As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
+    '''hVerify control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hVerify As Global.System.Web.UI.WebControls.HiddenField
+    
+    '''<summary>
     '''lnkCustomer control.
     '''</summary>
     '''<remarks>
