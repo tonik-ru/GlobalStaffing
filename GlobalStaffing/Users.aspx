@@ -61,6 +61,35 @@
                 onclose: "window.location.reload()"
             });
         }
+
+        function restrictPayees(el, id) {
+            head.ready(["jquery"], function () {
+                loading ? loading.classList.add("visible") : void 0;
+
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/usersEditUserProfiles?id=" + id,
+                    data: null,
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+
+                    popIt('form', 'single', 450, 'Change Master User', {
+                        text: data,
+                        footlink: [{ name: "Confirm", onclick: "saveRestrictPayees(this)" }, { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }],
+                    });
+
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data, true);
+                    }
+                });
+            });
+        }
+        function saveRestrictPayees(el, id) {
+
+        }
+
     </script>
 
      <div class="page_top_wTabs">

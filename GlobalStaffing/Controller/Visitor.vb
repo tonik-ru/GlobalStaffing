@@ -141,6 +141,7 @@ Public Class Visitor
         DS.Tables(3).TableName = "Wallet"
         DS.Tables(4).TableName = "User"
         DS.Tables(5).TableName = "Notification"
+        DS.Tables(6).TableName = "Profiles"
 
         Dim errors As DataItem = PopulateUser(DS, data)
 
@@ -252,8 +253,10 @@ Public Class Visitor
                     .ResetPassRequired = Common.ConvertBoolean(uR.Item("passResetRequired")),
                     .SuperUser = Common.ConvertBoolean(uR.Item("SuperUser")),
                     .KYCApproved = Common.ConvertDate(uR("kycApprove")) > DateTime.MinValue,
-                    .KYCid = Common.ConvertInteger(uR("kycID"))
+                    .KYCid = Common.ConvertInteger(uR("kycID")),
+                    .ProfileRestrictions = New List(Of Integer)
                 }
+                User.ProfileRestrictions.AddRange(DS.Tables("Profiles").Select().Select(Function(x) CInt(x.Item("profileID"))))
 
                 If R.Item("deviceStatus") = 1 Then
                     Dim Theme As Theme = SessionBasket.CurrentTheme("")

@@ -165,14 +165,14 @@ Public Class SiteMaster
                 hamAdditional &= "<a href='/?logoff=1' class='logoff'>Logoff</a>"
                 hamAddMenus.Controls.Add(New LiteralControl(hamAdditional.ToString))
 
-                If SessionBasket.CurrentVisitor?.ActiveCustomer.ActiveStatus <> Customer.eActiveStatus.Active Then
+                If SessionBasket.CurrentVisitor?.ActiveCustomer?.ActiveStatus <> Customer.eActiveStatus.Active Then
                     ShowError("Account is in " & SessionBasket.CurrentVisitor?.ActiveCustomer.ActiveStatus.ToString & " state")
                 End If
 
                 If SessionBasket.CurrentVisitor.User.MobileVerified = False Then
                     topAnnoncement = "<a href='/Settings#security-verify' class='tn_msg'>
                                     <p>Please verify your phone number.</p>
-                                    <span class='btn btn-Default btn-xs'>Verify</span>
+                                    <span class='btn btn-default btn-xs'>Verify</span>
                                  </a>"
                 End If
             Else

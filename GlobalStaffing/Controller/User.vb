@@ -18,6 +18,7 @@ Public Class User
     Public Property KYCApproved As Boolean
     Public Property KYCid As Integer
     Public Property emailSecurityCode As String
+    Public Property ProfileRestrictions As List(Of Integer)
 
 
     Public Property SuperUser As Boolean

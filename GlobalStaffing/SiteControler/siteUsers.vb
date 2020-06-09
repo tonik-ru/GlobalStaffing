@@ -172,6 +172,7 @@ Public Class siteUsers
                                     <div class='gs_cmw animated fadeIn m-slideInUp animated-fast'>
                                         <span class='gs_cm_title'>ID: " & R("id") & "</span>
                                         <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditRow(this, " & R("id") & ", 0)"">Edit</a>
+                                        " & If(SessionBasket.CurrentVisitor.ActiveCustomer.MasterUserID = R("id"), "", "<a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""restrictPayees(this, " & R("id") & ", 0)"">Restrict Payees</a>") & "
                                         <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""editPassword(this, " & R("id") & ")"">Change Password</a>
                                         <a href = ""javascript:void(0)"" class='gs_cm_item' onclick=""gridEditSave(this, " & R("id") & ", document.forms[0].id, 'usersReset2fa')"">Reset 2FA</a>
                                         <a href = ""javascript:void(0)"" class='gs_cm_item text-danger' onclick=""gridRowRemove(this, " & R("id") & ",0, '', 'User Removal')"">Remove From Here</a>
@@ -458,4 +459,41 @@ Public Class siteUsers
         Return res
     End Function
 
+    Public Shared Function EditUserProfiles(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim DS As DataSet = DB.ExecuteDS(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", SessionBasket.CurrentVisitor.ActiveCustomer.ID), New SqlParameter("@userid", ReqParams("id"))})
+        Dim dtProfile As DataTable = SessionBasket.Profiles
+        Dim dtPermission As DataTable = DS.Tables(1)
+
+        Dim html As New StringBuilder
+        html.Append("<table>
+                    <Tr>
+                        <td></td>
+                        <td>Payee</td>
+                        <td>Type</td>
+                    </tr>")
+
+        For Each rP As DataRow In dtProfile.Rows
+            Dim checked As Boolean = dtPermission.Select("userid=" & rP("id")).Count > 0
+
+            html.Append("
+                <tr>
+                    <td><input type='checkbox' value='" & rP("id") & "' " & If(checked, " checked ", "") & " /></td>
+                    <td>" & rP("name") & "</td>
+                    <td>" & rP("Type") & "<td>
+                </tr>")
+        Next
+        html.Append("</table>")
+
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        res.Content = New StringContent(html.ToString)
+        Return res
+    End Function
+
+    Public Shared Function SaveUserProfiles(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+        Return res
+    End Function
 End Class

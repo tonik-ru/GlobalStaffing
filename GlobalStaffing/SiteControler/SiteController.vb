@@ -481,6 +481,15 @@ Public Class SiteController
         Return SafeFunction(Function() siteUsers.Unblock(Request))
     End Function
 
+    <HttpPost> <ActionName("usersEditUserProfiles")>
+    Public Function usersEditUserProfiles() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.EditUserProfiles(Request))
+    End Function
+
+    <HttpPost> <ActionName("usersSaveUserProfiles")>
+    Public Function usersSaveUserProfiles() As HttpResponseMessage
+        Return SafeFunction(Function() siteUsers.SaveUserProfiles(Request))
+    End Function
 #End Region
 
 
