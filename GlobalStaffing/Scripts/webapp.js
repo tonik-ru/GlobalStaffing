@@ -2227,9 +2227,18 @@ function tableCollapseRow(element, command) {
 //        searchAutoComplete();
 //    }
 //};
-
-/* SWITCH TABS */
+var Selector = {
+    DISMISS: '[data-dismiss="alert"]'
+};
 document.addEventListener('click', function (e) {
+
+    /* close BS alerts (removed bs scripts, extending this manually) */
+    if (event.target && (event.target.matches(Selector.DISMISS) || event.target.closest(Selector.DISMISS))) {
+        event.target.closest(".alert").remove();
+    }
+
+
+    /* SWITCH TABS */
     let OverlayBox = x0(".OverlayBox");
     if (!isMobile || (isMobile && OverlayBox )) {
         if (e.target.classList.contains("switch_tab")) {
@@ -3631,6 +3640,7 @@ function catchEnterKey(f) {
 /* DOCUMENT READY */
 head.ready(["jquery"], function () {
     $(document).ready(function () {
+
         qTipLoad();
 
         /* TRANSFER SCREEN - LOAD A PROFILE IF URL CARRIES ID */
