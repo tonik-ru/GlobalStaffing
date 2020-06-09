@@ -592,12 +592,45 @@
         });
     });
 
+    function verify(flag) {
+        loading ? loading.classList.add("visible") : void 0;
+        var content = "";
+        let ttl = "Phone";
+        let icon = "phone-ver.svg";
+        if (flag == "email") {
+            ttl = "Email Addess";
+            icon = "email-ver.svg";
+        }
+        postAjax('/api/Site/kycVerify', {id: <%=kyc.id%>, flag: flag}, function (data) {
+            loading ? loading.classList.remove("visible") : void 0;
+            content = "<div class='s2fa_content text-center'><img src='/Content/icons/app/"+ icon +"' class='payBill-confirm-icon'><h2>"+ ttl +" Verification</h2><p>Please enter your verification code</p><input type='number' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Code...'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>Verify</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
+            show2faPopup.setup({
+                content: content,
+                customclass: "editModule popIt text-center ",
+                width: 400
+            });
+        }, function (data) {
+            loading ? loading.classList.remove("visible") : void 0;
+            ajaxErrorMulti(data, true);
+        });
+    }
+
     var prm = Sys.WebForms.PageRequestManager.getInstance();
     prm.add_endRequest(function (s, e) {
 
         if (document.getElementById("<%=hRedirect.ClientID%>").value != '') {
             window.open(document.getElementById("<%=hRedirect.ClientID%>").value);
             document.getElementById("<%=hRedirect.ClientID%>").value = '';
+        }
+
+        let hVerify = document.getElementById("hVerify") || "";
+        let hVerifyV = "";
+        if (hVerify) {
+            hVerifyV = hVerify.value;
+            hVerify.value = "";
+            if (hVerifyV == "phone" || hVerifyV == "email") {
+                verify(hVerifyV);
+            }
         }
 
         loadSelect2();

@@ -317,6 +317,7 @@
                 ajaxErrorMulti(data, true);
             });
         }
+
         function validate(flag) {
             var validate = flag;
             loading ? loading.classList.add("visible") : void 0;
