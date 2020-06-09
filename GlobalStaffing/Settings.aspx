@@ -603,6 +603,13 @@
         loadSelect2();
     });
 
+    function preVerify(x) {
+            let hVerify = document.getElementById("hVerify");
+            let butSave = document.getElementById("butSaveUser");
+            hVerify.value = x;
+            butSave.click();
+        }
+
     function loadSelect2() {
         head.load({ select2: "/Scripts/select2/select2.min.js" }, { select2css: "/Scripts/select2/select2.min.css" }, function () {
             $(".select2-phonecode").select2({
