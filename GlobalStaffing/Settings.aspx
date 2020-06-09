@@ -172,12 +172,20 @@
                                 <label for="txtLast">Last Name:</label>
                                 <asp:TextBox ID="txtLast" runat="server" CssClass="form-control mb-3" TextMode="SingleLine"></asp:TextBox>
                                 <label for="txtUserEmail">Email Address:</label>
-                                <asp:TextBox ID="txtUserEmail" runat="server" CssClass="form-control mb-3" TextMode="SingleLine"></asp:TextBox>
+
+                                <div class="input-group mb-3 accver_verify emailVerify <%=emailVerifiedCls %>">
+                                    <asp:TextBox ID="txtUserEmail" runat="server" CssClass="form-control" TextMode="SingleLine" ClientIDMode="static"></asp:TextBox>
+                                    <div class="input-group-append valbox_email">
+                                        <%=emailVerified %>
+                                        <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="preVerify('email')"><span>Verify</span></a>
+                                    </div>
+                                </div>
+
 
                                 <label for="txtUserMobile">Mobile Phone:</label>
                                 <div class="input-group mb-3 accver_verify phoneVerify <%=phoneVerifiedCls %>">
                                     <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
-                                    <asp:TextBox ID="txtUserMobile" runat="server" CssClass="form-control" TextMode="SingleLine"></asp:TextBox>
+                                    <asp:TextBox ID="txtUserMobile" runat="server" CssClass="form-control" TextMode="SingleLine" ClientIDMode="static"></asp:TextBox>
                                     <div class="input-group-append valbox_phone">
                                         <%=phoneVerified %>
                                         <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="preVerify('phone')"><span>Verify</span></a>
@@ -609,41 +617,58 @@
             });
         });  
     }
-            function format(item, state, selection) {
-            let badcode = ["ac", "an", "cs", "yu", "zr", "fx", "tp", "nt", "su"];
-            if (!item.id) {
-                return item.text;
-            }
 
-            var countryUrl = "https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.4.6/flags/4x3/";
-            var stateUrl = "https://oxguy3.github.io/flags/svg/us/";
-            var itemc = item.element.value.toLowerCase();
-
-            if (badcode.includes(item.id.toLowerCase())) {
-                countryUrl = "/Content/icons/";
-                stateUrl = "/Content/icons/";
-                itemc = "badflag";
-            }
-
-            var url = state ? stateUrl : countryUrl;
-            
-            var img = $("<img>", {
-                class: "img-flag",
-                width: 20,
-                src: url + itemc + ".svg"
-            });
-
-            var span = $("<span>", {
-                text: " " + item.text
-            });
-            span.prepend(img);
-            if (selection) {
-                return img;
-            } else {
-                return span;
-            }
+    function format(item, state, selection) {
+        let badcode = ["ac", "an", "cs", "yu", "zr", "fx", "tp", "nt", "su"];
+        if (!item.id) {
+            return item.text;
         }
 
+        var countryUrl = "https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.4.6/flags/4x3/";
+        var stateUrl = "https://oxguy3.github.io/flags/svg/us/";
+        var itemc = item.element.value.toLowerCase();
+
+        if (badcode.includes(item.id.toLowerCase())) {
+            countryUrl = "/Content/icons/";
+            stateUrl = "/Content/icons/";
+            itemc = "badflag";
+        }
+
+        var url = state ? stateUrl : countryUrl;
+            
+        var img = $("<img>", {
+            class: "img-flag",
+            width: 20,
+            src: url + itemc + ".svg"
+        });
+
+        var span = $("<span>", {
+            text: " " + item.text
+        });
+        span.prepend(img);
+        if (selection) {
+            return img;
+        } else {
+            return span;
+        }
+    }
+
+    function phoneCodeInsert(x) {
+        let code = x.options[x.selectedIndex].getAttribute("data-code");
+        let txtPhone = document.getElementById("txtUserMobile");
+
+        if (code != "" && code != null) {
+            document.querySelector(".phoneVerify").classList.add("csel");
+            txtPhone.value = "+" + code;
+            //$(':focus').blur();
+            $(".select2-phonecode").select2("close");
+            txtPhone.focus();
+                
+        } else {
+            document.querySelector(".phoneVerify").classList.remove("csel");
+            txtPhone.value = "";
+        }
+    }
 
 </script>
 

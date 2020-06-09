@@ -12,6 +12,9 @@ Public Class Settings
     Public AllowNotifications As Boolean = False
     Protected phoneVerifiedCls As String
     Protected phoneVerified As String
+    Protected emailVerifiedCls As String
+    Protected emailVerified As String
+
 
     Const VerifySuccess As String = "<span class='verify_check'>
                                                 <svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg>
@@ -420,7 +423,9 @@ Public Class Settings
         'phoneVerifiedCls = If(KYC.MobileVerified, "is_verified", "not_verified")
         'phoneVerified = If(KYC.MobileVerified, VerifySuccess, VerifyFail)
         phoneVerifiedCls = "not_verified"
+        emailVerifiedCls = "not_verified"
         phoneVerified = VerifyFail
+        emailVerified = VerifyFail
 
         For Each item As ListItem In cboStatus.Items
             If item.Value = C.ActiveStatus Then

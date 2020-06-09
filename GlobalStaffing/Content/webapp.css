@@ -421,7 +421,7 @@ body.accver .verify_check { padding: 13px; }
 .phoneVerify {position:relative; }
 .phoneVerify select { display:none;}
 .phoneVerify > input[readonly] { position:relative; padding-left:15px; z-index:50 !important;}
-.phoneVerify .select2 { position: absolute; top: 0; left: 0; z-index: 10; width: auto !important; min-width:91px; }
+.phoneVerify .select2 { position: absolute; top: 0; left: 0; z-index: 10; width: auto !important;  }
 .select2-dropdown { min-width: 250px !important; }
 .phoneVerify input { padding-left: 100px; }
 .phoneVerify.csel input { padding-left: 70px; }
