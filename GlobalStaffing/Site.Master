@@ -221,9 +221,7 @@
 
         <div class="pageWrap">
             <div class="topNotice">
-                <div class="container">
-                    <%=topAnnoncement%>
-                </div>
+                <%=topAnnoncement%>
             </div>
             <header class="main_hdr">
                 <div class="container">

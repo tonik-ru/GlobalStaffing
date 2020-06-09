@@ -2290,9 +2290,16 @@ document.addEventListener('click', function (e) {
 /* SWITCH TABS ON LOAD */
 document.addEventListener("DOMContentLoaded", function (event) {
     if (localStorage.switchTabsClick) {
-        let tab = document.querySelector("[data-id='" + localStorage.switchTabsClick + "']");
-        if (tab && !tab.classList.contains("active")) {
-            switchTabsClick(localStorage.switchTabsClick)
+        let swVal = localStorage.switchTabsClick;
+        let anchor = "";
+        if (swVal.indexOf("#") > -1) {
+            anchor = swVal.split("#")[1];
+            swVal = swVal.split("#")[0];
+            localStorage.switchTabsClick = swVal;
+        }
+        let tab = document.querySelector("[data-id='" + swVal + "']");
+        if (tab && (!tab.classList.contains("active") || anchor != "")) {
+            switchTabsClick(swVal + "#" + anchor);
         }
     }
 });
@@ -2329,6 +2336,11 @@ function switchTabsClick(a) {
         }
     } else {
         var tabBox = a;
+        var anchor = "";
+        if (tabBox.indexOf("#") > -1) {
+            anchor = tabBox.split("#")[1];
+            tabBox = tabBox.split("#")[0];
+        }
         tab = document.querySelector("[data-id='" + a + "']");
         if (tab) {
             if (tab.dataset.switchrun != undefined) {
@@ -2376,6 +2388,13 @@ function switchTabsClick(a) {
             overlayBox.setsize();
         }
     });
+
+    setTimeout(function () {
+        if (anchor && anchor != "") {
+            // anchor must be ID!
+            document.getElementById(anchor).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }, 300);
 }
 
 function showAddressQR(address, displayname) {

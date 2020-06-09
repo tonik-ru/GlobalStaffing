@@ -170,9 +170,11 @@ Public Class SiteMaster
                 End If
 
                 If SessionBasket.CurrentVisitor.User.MobileVerified = False Then
-                    topAnnoncement = "<a href='/Settings#security-verify' class='tn_msg'>
-                                    <p>Please verify your phone number.</p>
-                                    <span class='btn btn-default btn-xs'>Verify</span>
+                    topAnnoncement = "<a href='javascript:void(0)' onclick=""redirectStorage('/settings', 'switchTabsClick', 'security#security-verify')"" class='tn_msg'>
+                                    <div>
+                                        <p>Please verify your phone number.</p>
+                                        <span class='btn btn-default btn-xs'>Verify</span>
+                                    </div>
                                  </a>"
                 End If
             Else

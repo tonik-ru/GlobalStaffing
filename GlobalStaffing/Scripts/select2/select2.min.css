@@ -17,7 +17,7 @@
 .input-group .select2-container--bootstrap4 { -webkit-box-flex: 1; -ms-flex-positive: 1; flex-grow: 1 }
 .input-group-prepend ~ .select2-container--bootstrap4 .select2-selection { border-top-left-radius: 0; border-bottom-left-radius: 0 }
 .input-group > .select2-container--bootstrap4:not(:last-child) .select2-selection { border-top-right-radius: 0; border-bottom-right-radius: 0 }
-.select2-container--bootstrap4 .select2-selection { background-color: #fff; border: 1px solid #ced4da; border-radius: .25rem; -webkit-transition: border-color .15s ease-in-out,-webkit-box-shadow .15s ease-in-out; transition: border-color .15s ease-in-out,-webkit-box-shadow .15s ease-in-out; transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out; transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out,-webkit-box-shadow .15s ease-in-out; width: 100% }
+.select2-container--bootstrap4 .select2-selection { background-color: #fff; border: 1px solid #e7e9ea; border-radius: .25rem; -webkit-transition: border-color .15s ease-in-out,-webkit-box-shadow .15s ease-in-out; transition: border-color .15s ease-in-out,-webkit-box-shadow .15s ease-in-out; transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out; transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out,-webkit-box-shadow .15s ease-in-out; width: 100% }
 
 @media screen and (prefers-reduced-motion:reduce) {
     .select2-container--bootstrap4 .select2-selection { -webkit-transition: none; transition: none }
@@ -25,12 +25,12 @@
 
 .select2-container--bootstrap4.select2-container--focus .select2-selection { border-color: #80bdff; -webkit-box-shadow: 0 0 0 .2rem rgba(0,123,255,.25); box-shadow: 0 0 0 .2rem rgba(0,123,255,.25) }
 .select2-container--bootstrap4.select2-container--focus.select2-container--open .select2-selection { border-bottom: none; border-bottom-left-radius: 0; border-bottom-right-radius: 0 }
-.select2-container--bootstrap4.select2-container--disabled.select2-container--focus .select2-selection, .select2-container--bootstrap4.select2-container--disabled .select2-selection { background-color: #e9ecef; cursor: not-allowed; border-color: #ced4da; -webkit-box-shadow: none; box-shadow: none }
+.select2-container--bootstrap4.select2-container--disabled.select2-container--focus .select2-selection, .select2-container--bootstrap4.select2-container--disabled .select2-selection { background-color: #e9ecef; cursor: not-allowed; border-color: #e7e9ea; -webkit-box-shadow: none; box-shadow: none }
 .select2-container--bootstrap4.select2-container--disabled.select2-container--focus .select2-search__field, .select2-container--bootstrap4.select2-container--disabled .select2-search__field { background-color: transparent }
 form.was-validated select:invalid ~ .select2-container--bootstrap4 .select2-selection, select.is-invalid ~ .select2-container--bootstrap4 .select2-selection { border-color: #dc3545 }
 form.was-validated select:valid ~ .select2-container--bootstrap4 .select2-selection, select.is-valid ~ .select2-container--bootstrap4 .select2-selection { border-color: #28a745 }
 .select2-container--bootstrap4 .select2-dropdown { border-color: #ced4da; border-top: none; border-top-left-radius: 0; border-top-right-radius: 0 }
-.select2-container--bootstrap4 .select2-dropdown.select2-dropdown--above { border-top: 1px solid #ced4da; border-top-left-radius: .25rem; border-top-right-radius: .25rem }
+.select2-container--bootstrap4 .select2-dropdown.select2-dropdown--above { border-top: 1px solid #e7e9ea; border-top-left-radius: .25rem; border-top-right-radius: .25rem }
 .select2-container--bootstrap4 .select2-dropdown .select2-results__option[aria-selected=true] { background-color: #e9ecef }
 .select2-container--bootstrap4 .select2-results__option--highlighted, .select2-container--bootstrap4 .select2-results__option--highlighted.select2-results__option[aria-selected=true] { background-color: #007bff; color: #f8f9fa }
 .select2-container--bootstrap4 .select2-results__option[role=group] { padding: 0 }

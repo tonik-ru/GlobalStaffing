@@ -410,9 +410,11 @@ body.accver .foot-termLinks a {}
 .accver_verify .btn-icon svg { width: 14px; height: 14px; position: relative; margin: -1px 5px 0 0; }
 .accver_verify .btn-icon span { font-size: 14px; line-height: 14px; }
 .accver_verify.disabled .btn-icon { background: #d6d8e0; }
-.verify_trig { padding:10px 20px; text-align: center; outline: none !important; box-shadow: none !important; }
-.verify_check { border: 1px solid #dde3e8; padding: 13px; font-weight: 600; font-size: 11px; line-height: 17px; text-decoration: none !important; user-select: none; pointer-events: none; color: #29313e; }
-.verify_check svg { fill: #29313e; width: 16px; height: 16px;  margin-right:2px;}
+.verify_trig { padding: 7px 20px; text-align: center; outline: none !important; box-shadow: none !important; }
+body.accver .verify_trig { padding: 10px 20px;  }
+.verify_check { border: 1px solid #dde3e8; padding: 9px; font-weight: 600; font-size: 11px; line-height: 17px; text-decoration: none !important; user-select: none; pointer-events: none; color: #29313e; }
+body.accver .verify_check { padding: 13px; }
+.verify_check svg { fill: #29313e; width: 16px; height: 16px; margin-right: 2px; }
 
 .accver_verify > input[readonly] + .input-group-append { display: none !important; }
 
@@ -420,7 +422,7 @@ body.accver .foot-termLinks a {}
 .phoneVerify select { display:none;}
 .phoneVerify > input[readonly] { position:relative; padding-left:15px; z-index:50 !important;}
 .phoneVerify .select2 { position: absolute; top: 0; left: 0; z-index: 10; width: auto !important; min-width:91px; }
-body.accver .select2-dropdown { min-width: 250px !important; }
+.select2-dropdown { min-width: 250px !important; }
 .phoneVerify input { padding-left: 100px; }
 .phoneVerify.csel input { padding-left: 70px; }
 .phoneVerify.is_verified .select2, .emailVerify.is_verified .select2 { display:none !important;}
@@ -699,9 +701,10 @@ header a.wnuserslnk { padding: 3px 10px; border-radius: 50px; height:25px; font-
 .topNotice { display: table; width: 100%; clear: both; background: #5130ca; cursor:pointer;}
 .topNotice:hover { opacity:0.96;}
 .topNotice:nth-child(2n) { background: #4728b7; }
-.tn_msg { display: table; margin: 0 auto; text-align: center; padding: 7px; }
-.tn_msg > p { color:white; font-size:12px; line-height:23px; display:inline-block; padding:0; margin:0;}
-.tn_msg > span { margin-left:10px; font-weight:600; font-size:12px;}
+.tn_msg { display: block; padding: 7px; color: white; font-size: 12px; line-height: 23px; }
+.tn_msg > div { text-align: center; display: table; padding: 0; margin: 0 auto; }
+.tn_msg > div > p { color:white; font-size:12px; line-height:23px; display:inline-block; padding:0; margin:0;}
+.tn_msg > div > span { margin-left:10px; font-weight:600; font-size:12px;}
 
 /* is company*/
 header .isCmpny a.wnuserslnk { border-top-right-radius: 0; border-bottom-right-radius: 0; }
