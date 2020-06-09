@@ -2543,7 +2543,7 @@ function show2fa(x, feeCheck) {
                                 success: [{ "feeValidate": "data" }]
                             });
                         }
-                        return;
+                        //return;
                     }
 
                     if (type == "none") {
