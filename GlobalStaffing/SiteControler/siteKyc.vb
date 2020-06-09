@@ -201,6 +201,7 @@ Public Class siteKyc
     Public Shared Function VerifyValidate(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim KYC As KYC = SessionBasket.KYC(ReqParams("id"))
+        Dim U As User = SessionBasket.CurrentVisitor.User
         Dim code As String = ReqParams("code")
         Dim flag As String = ReqParams("flag")
 
@@ -213,12 +214,18 @@ Public Class siteKyc
             If flag = "email" Then
                 params.Add(New SqlParameter("@emailAddressVerified", 1))
                 KYC.EmailVerified = 1
+                If U IsNot Nothing Then U.EmailVerified = True
             Else
                 params.Add(New SqlParameter("@phoneMobileVerified", 1))
                 KYC.MobileVerified = 1
+                If U IsNot Nothing Then U.MobileVerified = True
             End If
 
             SessionBasket.KYC(ReqParams("id")) = KYC
+            If U IsNot Nothing Then
+                SessionBasket.CurrentVisitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.CurrentVisitor
+            End If
 
             Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
             DB.ExecuteDT(CN, "spSaveUser", params.ToArray)

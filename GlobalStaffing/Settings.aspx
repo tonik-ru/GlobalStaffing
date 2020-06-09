@@ -616,6 +616,25 @@
         });
     }
 
+    function validate(flag) {
+        var validate = flag;
+        loading ? loading.classList.add("visible") : void 0;
+        postAjax('/api/Site/kycValidate', {id: <%=kycid%>, flag: flag, code: document.getElementById("txtCode").value}, function (data) {
+            loading ? loading.classList.remove("visible") : void 0;
+            if (validate == "phone") {
+                x0(".valbox_phone .verify_check").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
+                highlightArea(true, x0(".phoneVerify"));
+            } else if (validate == "email") {
+                x0(".valbox_email").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
+                highlightArea(true, x0(".emailVerify"));
+            }
+            close2fa(false);
+        }, function (data) {
+            loading ? loading.classList.remove("visible") : void 0;
+            ajaxErrorMulti(data, true);
+        });
+    }
+
     var prm = Sys.WebForms.PageRequestManager.getInstance();
     prm.add_endRequest(function (s, e) {
 

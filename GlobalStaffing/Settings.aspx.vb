@@ -37,7 +37,6 @@ Public Class Settings
 
             HasPublicInvoice = SessionBasket.CurrentVisitor?.ActiveCustomer?.HasPublicInvoice
             CustomerID = SessionBasket.CurrentVisitor?.ActiveCustomer?.ID
-            kycID = SessionBasket.CurrentVisitor.User.KYCid
 
             Dim U As User = SessionBasket.CurrentVisitor.User
             If U IsNot Nothing AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
@@ -46,6 +45,20 @@ Public Class Settings
                 AllowCustomerProfile = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
                 AllowNotifications = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
             End If
+
+            kycID = U.KYCid
+            If kycID = 0 Then
+                Dim Id As Long = CLng(U.ID.ToString & CustomerID.ToString) * -1
+                Dim KYC = New KYC
+                KYC.ID = Id
+                KYC.UserID = U.ID
+                KYC.Save(CN)
+                U.KYCid = KYC.ID
+                SessionBasket.CurrentVisitor.IsDirty = True
+                SessionBasket.Visitor = SessionBasket.CurrentVisitor
+                kycID = KYC.ID
+            End If
+
 
             If U.SuperUser OrElse SessionBasket.CurrentVisitor?.ActiveCustomer.MasterUserID = U.ID Then
                 divCustomer.Visible = True
@@ -158,8 +171,14 @@ Public Class Settings
                         SessionBasket.CurrentVisitor.IsDirty = True
                         SessionBasket.Visitor = SessionBasket.Visitor
                     Case "user"
-                        If SaveUser Then
-                            Master.PopError(True, "User Information saved successfully", "")
+                        If SaveUser() Then
+                            If hVerify.Value <> "" Then
+                                'do nothing
+                            Else
+                                Master.PopError(True, "User Information saved successfully", "")
+                            End If
+                        Else
+                            hVerify.Value = ""
                         End If
                     Case "notification"
                         If SessionBasket.CurrentVisitor.User.Mobile = "" AndAlso chkNotifyPaymentSMS.Checked Then
@@ -186,6 +205,24 @@ Public Class Settings
                 hActionValue2.Value = ""
             End If
 
+            If U.MobileVerified = False Then
+                phoneVerifiedCls = "not_verified"
+                phoneVerified = VerifyFail
+            Else
+                cboPhoneCountry.Visible = False
+                txtUserMobile.Enabled = False
+                phoneVerifiedCls = "is_verified"
+                phoneVerified = VerifySuccess
+            End If
+            If U.EmailVerified = False Then
+                emailVerifiedCls = "not_verified"
+                emailVerified = VerifyFail
+            Else
+                txtUserEmail.Enabled = False
+                emailVerifiedCls = "is_verified"
+                emailVerified = VerifySuccess
+            End If
+
         Catch ex As Exception
             If ex.InnerException IsNot Nothing AndAlso (ex.InnerException.Message.Contains("] is not available") OrElse ex.InnerException.Message.Contains("is outdated")) Then
                 Master.PopError(False, "Error", ex.InnerException.Message)
@@ -197,13 +234,20 @@ Public Class Settings
 
     Private Function SaveUser()
         If txtFirst.Text.Trim = "" Then
-            Master.ShowError("First Name is required")
+            Master.PopError(False, "First Name is required", "")
             Return False
         End If
         If txtUserEmail.Text.Trim = "" Then
-            Master.ShowError("Email Address is required")
+            Master.PopError(False, "Email Address is required", "")
             Return False
         End If
+        If txtUserMobile.Text.Trim <> "" Then
+            If txtUserMobile.Text.StartsWith("+") = False Then
+                Master.PopError(False, "Phone number must include country code", "")
+                Return False
+            End If
+        End If
+
 
         Dim params As New List(Of SqlParameter)
         params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
@@ -398,14 +442,6 @@ Public Class Settings
                     cboPhoneCountry.Items.Add(countrybank)
                 End If
             Next
-            phoneVerifiedCls = "not_verified"
-            emailVerifiedCls = "not_verified"
-            phoneVerified = VerifyFail
-        Else
-            cboPhoneCountry.Visible = False
-            txtUserMobile.Enabled = False
-            phoneVerifiedCls = "is_verified"
-            phoneVerified = VerifySuccess
         End If
 
         If U.EmailVerified Then

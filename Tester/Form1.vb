@@ -286,4 +286,21 @@ Public Class Form1
         Dim id = GlobalStaffing.Common.SaveVaultStringAsync(key).GetAwaiter().GetResult()
         txtSecretKeyID.Text = id.EncodedKey
     End Sub
+
+    Private Sub Button4_Click(sender As Object, e As EventArgs) Handles Button4.Click
+        Dim url As String = "https://www.ipqualityscore.com/api/json/ip/dsLXoz19ndhZUtu5LXX2L3K1gt6zoU8h/151.205.188.123?" &
+                    "strictness=0" &
+                    "&allow_public_access_points=false" &
+                    "&fast=true" &
+                    "&lighter_penalties=false" &
+                    "&mobile=false" &
+                    "&user_agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36" &
+                    "&user_language=en-US,en;q=0.9"
+        Dim json As String
+        Using wc As New WebClient
+            json = wc.DownloadString(url)
+        End Using
+
+        Debug.Print(json)
+    End Sub
 End Class
