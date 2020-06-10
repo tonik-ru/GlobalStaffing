@@ -301,6 +301,23 @@ Public Class Form1
             json = wc.DownloadString(url)
         End Using
 
+        Dim ser = New System.Web.Script.Serialization.JavaScriptSerializer
+        Dim obj = ser.DeserializeObject(json)
+        If TypeOf obj Is Dictionary(Of String, Object) Then
+            Dim d = CType(obj, Dictionary(Of String, Object))
+
+            Debug.Print(d("connection_type"))
+            Debug.Print(d("proxy"))
+            Debug.Print(d("vpn"))
+            Debug.Print(d("tor"))
+            Debug.Print(d("active_vpn"))
+            Debug.Print(d("active_tor"))
+            Debug.Print(d("recent_abuse"))
+            Debug.Print(d("bot_status"))
+            Debug.Print(d("abuse_velocity"))
+            Debug.Print(d("fraud_score"))
+        End If
+
         Debug.Print(json)
     End Sub
 End Class

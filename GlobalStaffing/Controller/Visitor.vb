@@ -89,6 +89,55 @@ Public Class Visitor
             data(M.Groups("name").Value) = M.Groups("value").Value
         Next
 
+        'collect IP info
+        Try
+            Dim url As String = "https://www.ipqualityscore.com/api/json/ip/dsLXoz19ndhZUtu5LXX2L3K1gt6zoU8h/" & IPAddress & "?" &
+                    "strictness=0" &
+                    "&allow_public_access_points=false" &
+                    "&fast=true" &
+                    "&lighter_penalties=false" &
+                    "&mobile=" & If(CBool(data("mobile")), "true", "false") &
+                    "&user_agent=" & Context.Request.ServerVariables("HTTP_USER_AGENT") &
+                    "&user_language=" & Context.Request.ServerVariables("HTTP_ACCEPT_LANGUAGE")
+            Dim json As String
+            Using wc As New Net.WebClient
+                json = wc.DownloadString(url)
+            End Using
+
+            Dim ser = New System.Web.Script.Serialization.JavaScriptSerializer
+            Dim obj = ser.DeserializeObject(json)
+            If TypeOf obj Is Dictionary(Of String, Object) Then
+                Dim d = CType(obj, Dictionary(Of String, Object))
+
+                data("connection_type") = Left(d("connection_type"), 1) '"Residential", "Corporate", "Education", "Mobile", or "Data Center".
+                data("proxy") = Common.ConvertBoolean(d("proxy")) 'true, false
+                data("vpn") = Common.ConvertBoolean(d("vpn")) 'true, false
+                data("tor") = Common.ConvertBoolean(d("tor")) 'true, false
+                data("active_vpn") = Common.ConvertBoolean(d("active_vpn")) 'true, false
+                data("active_tor") = Common.ConvertBoolean(d("active_tor")) 'true, false
+                data("recent_abuse") = Common.ConvertBoolean(d("recent_abuse")) 'true, false
+                data("bot_status") = Common.ConvertBoolean(d("bot_status")) 'true, false
+                Select Case d("abuse_velocity")
+                    Case "high" : data("abuse_velocity") = 3
+                    Case "medium" : data("abuse_velocity") = 2
+                    Case "low" : data("abuse_velocity") = 1
+                    Case "none" : data("abuse_velocity") = 0
+                End Select
+                data("fraud_score") = Val(d("fraud_score"))
+            End If
+        Catch ex As Exception
+            data("connection_type") = ""
+            data("proxy") = ""
+            data("vpn") = ""
+            data("tor") = ""
+            data("active_vpn") = ""
+            data("active_tor") = ""
+            data("recent_abuse") = ""
+            data("bot_status") = ""
+            data("abuse_velocity") = ""
+            data("fraud_score") = ""
+        End Try
+
         Try
             Dim sha1Obj As New Security.Cryptography.SHA1CryptoServiceProvider
             Dim bytesToHash() As Byte = System.Text.Encoding.ASCII.GetBytes(data("canvas"))
@@ -115,6 +164,17 @@ Public Class Visitor
             params.Add(New SqlParameter("@fpEncoding", Context.Request.ServerVariables("HTTP_ACCEPT_ENCODING")))
             params.Add(New SqlParameter("@fpLanguage", Context.Request.ServerVariables("HTTP_ACCEPT_LANGUAGE")))
             params.Add(New SqlParameter("@themeID", Web.HttpContext.Current.Items("_themeID")))
+
+            If data("connection_type") <> "" Then params.Add(New SqlParameter("@ipconnectiontype", data("connection_type")))
+            If data("proxy") <> "" Then params.Add(New SqlParameter("@ipproxy", data("proxy")))
+            If data("vpn") <> "" Then params.Add(New SqlParameter("@ipvpn", data("vpn")))
+            If data("tor") <> "" Then params.Add(New SqlParameter("@iptor", data("tor")))
+            If data("active_vpn") <> "" Then params.Add(New SqlParameter("@ipactivevpn", data("active_vpn")))
+            If data("active_tor") <> "" Then params.Add(New SqlParameter("@ipActiveTor", data("active_tor")))
+            If data("recent_abuse") <> "" Then params.Add(New SqlParameter("@ipRecentAbuse", data("recent_abuse")))
+            If data("bot_status") <> "" Then params.Add(New SqlParameter("@ipBot", data("bot_status")))
+            If data("abuse_velocity") <> "" Then params.Add(New SqlParameter("@ipabusevelocity", data("abuse_velocity")))
+            If data("fraud_score") <> "" Then params.Add(New SqlParameter("@ipfraudscore", data("fraud_score")))
 
         Catch ex As Exception
             OutsideAuthonticationNeeded = True
