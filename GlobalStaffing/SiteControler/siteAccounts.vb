@@ -521,7 +521,7 @@ Public Class siteAccounts
                     <div class='input_extrabtn'><a href='javascript:void(0)' class='mr-2' onclick='profTestAppApi(this,""" & ReqParams("id") & """,""frmEdit"")' " & onChange & " data-icon=""<svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>""><span><svg class='icon-exchange' style='height:14px;'><use xlink:href='/content/icons/icons.svg#icon-exchange'></use></svg>Test</span></a>
                     <input type='text' id='txtAPIkey' name='txtAPIkey' class='form-control' value='" & R("apiKey").ToString & "' " & onChange & " onChange='getProfileBankAccounts(""" & ReqParams("id") & """)' onpaste='getProfileBankAccounts(""" & ReqParams("id") & """)' onkeyup='disableCboBank()'  />
                     </div></div></div>")
-        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' onChange='getProfileBankAccounts(""" & ReqParams("id") & """)' onpaste='getProfileBankAccounts(""" & ReqParams("id") & """)' onkeyup='disableCboBank()' value='" & If(secretKeyText <> "", secretKeyText, "") & "' " & onChange & " " & If(secretKey <> "" AndAlso secretKeyText = "", "placeholder='< hidden >'", "") & " /></div></div>")
+        html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Secret Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' autocomplete='off' class='form-control' onChange='getProfileBankAccounts(""" & ReqParams("id") & """)' onpaste='getProfileBankAccounts(""" & ReqParams("id") & """)' onkeyup='disableCboBank()' value='" & If(secretKeyText <> "", secretKeyText, "") & "' " & onChange & " " & If(secretKey <> "" AndAlso secretKeyText = "", "placeholder='< hidden >'", "") & " /></div></div>")
         html.Append("<div class='form-group row " & If(exchangeID = eExchangeType.Binance, "d-none", "") & "'><Label Class='col-sm-3 col-form-label'>Bank Account:</label><div class='col-sm-9'> <div class='d-flex'>")
         html.Append("<div class='input_extrabtn short  " & If(exchangeID = eExchangeType.Binance, "d-none", "") & "'>")
         html.Append("   <a href='javascript:void(0)' class='bankAccountDetails mr-2'><svg class='icon-eye'><use xlink:href='/content/icons/icons.svg#icon-eye'></use></svg></a>")
@@ -578,7 +578,7 @@ Public Class siteAccounts
         html.Append("<div class='col-lg-12 col-sm-12'>")
 
         If newRow Then
-            html.Append("<input type='hidden' id='txtAPIkey' name='txtAPIkey' value='" & ReqParams("cloneFromId") & "'/>")
+            html.Append("<input type='hidden' id='txtAPIkey' name='txtAPIkey' autocomplete='off' value='" & ReqParams("cloneFromId") & "'/>")
             Dim client As New ExchangeService.TokensExchangeServiceClient
             Dim res As ExchangeService.ListBitPayCardsResponse = client.ListBitpayCards(ReqParams("cloneFromId"))
 
@@ -660,7 +660,7 @@ Public Class siteAccounts
             If(wallet.Contains("..."), "</div>", "") & walletButton & "</div></div></div>")
 
 
-            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' class='form-control' value='' " & If(ID = -1, "readonly='readonly'", "") & " " & If(R("secretKeyID").ToString <> "", "placeholder='< hidden >'", "") & " /> <small class='muted'>*Wallet without a private key will be imported as read-only wallet.</small> </div></div>")
+            html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Private Key:</label><div class='col-sm-9'><input type='text' id='txtSecretKey' name='txtSecretKey' autocomplete='off' class='form-control' value='' " & If(ID = -1, "readonly='readonly'", "") & " " & If(R("secretKeyID").ToString <> "", "placeholder='< hidden >'", "") & " /> <small class='muted'>*Wallet without a private key will be imported as read-only wallet.</small> </div></div>")
             html.Append("<div class='form-group row'><Label Class='col-sm-3 col-form-label'>Coin:</label><div class='col-sm-9'><select id='cboCoin' name='cboCoin' onchange='accountsEditProp()' class='form-control'><option value=''>Select One</option>")
             For Each coin As KeyValuePair(Of String, DataItem) In SessionBasket.CurrentVisitor.ActiveCustomer.Coins
                 html.Append("<option value='" & coin.Key & "' " & If(R("bankName").ToString = coin.Key, " selected='selected' ", "") & ">" & coin.Key & "</Option>")

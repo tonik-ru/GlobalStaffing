@@ -171,9 +171,9 @@ Public Class SiteMaster
 
                 If SessionBasket.CurrentVisitor.User.MobileVerified = False Then
                     topAnnoncement = "<a href='javascript:void(0)' onclick=""redirectStorage('/settings', 'switchTabsClick', 'security#security-verify')"" class='tn_msg'>
-                                    <div>
-                                        <p>Please verify your phone number in case we detect suspicious activity.</p>
-                                        <span class='btn btn-default btn-xs'>Verify</span>
+                                    <div class='dt align-vt'>
+                                        <div class='dtc align-vt'><p>Please verify your phone number in case we detect suspicious activity.</p></div>
+                                        <div class='dtc align-vt'><span class='btn btn-default btn-xs'>Verify</span></div>
                                     </div>
                                  </a>"
                 End If

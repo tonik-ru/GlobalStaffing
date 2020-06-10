@@ -23,7 +23,7 @@ Public Class Settings
                                             </span>"
     Const VerifyFail As String = "<span class='verify_check'>
                                                 <svg class='icon-exclamation-triangle text-danger'><use xlink:href='/Content/icons/icons.svg#icon-exclamation-triangle'></use></svg>
-                                                <span>NOT VERIFIED</span>
+                                                <span class='mdn'>NOT VERIFIED</span>
                                             </span>"
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         Try
@@ -100,7 +100,7 @@ Public Class Settings
                             params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
                             Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
 
-                            C.TimeStamp = DT.Rows(0).Item("timeStamp")
+                            C.TimeStamp = dt.Rows(0).Item("timeStamp")
 
                             SessionBasket.Visitor.IsDirty = True
                             SessionBasket.Visitor = SessionBasket.Visitor
@@ -115,7 +115,7 @@ Public Class Settings
                             params.Add(New SqlParameter("@versionStamp", C.TimeStamp))
                             Dim dt As DataTable = DB.ExecuteDT(CN, "spSaveCustomer", params.ToArray)
 
-                            C.TimeStamp = DT.Rows(0).Item("timeStamp")
+                            C.TimeStamp = dt.Rows(0).Item("timeStamp")
 
                             SessionBasket.Visitor.IsDirty = True
                             SessionBasket.Visitor = SessionBasket.Visitor

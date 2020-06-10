@@ -598,17 +598,28 @@
         var content = "";
         let ttl = "Phone";
         let icon = "phone-ver.svg";
+        let text = "We have sent a verifiction code to your phone.";
         if (flag == "email") {
             ttl = "Email Addess";
             icon = "email-ver.svg";
+            text = "We have emailed you a verifiction code.";
+        }
+        if (flag == "phone") {
+            x0(".phoneVerify").classList.add("csel");
         }
         postAjax('/api/Site/kycVerify', {id: <%=kycid%>, flag: flag}, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
-            content = "<div class='s2fa_content text-center'><img src='/Content/icons/app/"+ icon +"' class='payBill-confirm-icon'><h2>"+ ttl +" Verification</h2><p>Please enter your verification code</p><input type='number' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Code...'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>Verify</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
+            content = "<div class='s2fa_content text-center'><img src='/Content/icons/app/"+ icon +"' class='payBill-confirm-icon'><h2>"+ ttl +" Verification</h2><p>"+ text +" Please enter the code in the field below to complete the verification.</p><input type='number' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' placeholder='Code...'/></div><div class='editModuleFooter widget'> <a href='javascript:void(0)' onclick='validate(\"" + flag + "\");' class='btn btn-primary'>Verify</a> <a href='javascript:void(0)' onclick='close2fa(false)' class='btn btn-danger'>Cancel</a> </div>";
             show2faPopup.setup({
                 content: content,
                 customclass: "editModule popIt text-center ",
-                width: 400
+                width: 400,
+                onOpen: function () {
+                    setTimeout(function () {
+                        document.getElementById("txtCode").click();
+                        document.getElementById("txtCode").focus();
+                    }, 300);
+                }
             });
         }, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
@@ -619,7 +630,7 @@
     function validate(flag) {
         var validate = flag;
         loading ? loading.classList.add("visible") : void 0;
-        postAjax('/api/Site/kycValidate', {id: <%=kycid%>, flag: flag, code: document.getElementById("txtCode").value}, function (data) {
+        postAjax('/api/Site/kycValidate', { id: <%=kycid%>, flag: flag, code: document.getElementById("txtCode").value }, function (data) {
             loading ? loading.classList.remove("visible") : void 0;
             if (validate == "phone") {
                 x0(".valbox_phone .verify_check").innerHTML = "<span class='verify_check'><svg class='icon-checkmark-round text-success'><use xlink:href='/Content/icons/icons.svg#icon-checkmark-round'></use></svg><span>VERIFIED</span></span>";
@@ -657,11 +668,11 @@
     });
 
     function preVerify(x) {
-            let hVerify = document.getElementById("hVerify");
-            let butSave = document.getElementById("butSaveUser");
-            hVerify.value = x;
-            butSave.click();
-        }
+        let hVerify = document.getElementById("hVerify");
+        let butSave = document.getElementById("butSaveUser");
+        hVerify.value = x;
+        butSave.click();
+    }
 
     function loadSelect2() {
         head.load({ select2: "/Scripts/select2/select2.min.js" }, { select2css: "/Scripts/select2/select2.min.css" }, function () {
@@ -716,7 +727,7 @@
     function phoneCodeInsert(x) {
         let code = x.options[x.selectedIndex].getAttribute("data-code");
         let txtPhone = document.getElementById("txtUserMobile");
-
+        debugger
         if (code != "" && code != null) {
             document.querySelector(".phoneVerify").classList.add("csel");
             txtPhone.value = "+" + code;

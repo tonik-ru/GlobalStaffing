@@ -833,7 +833,7 @@ function ajaxErrorMulti(data, scroll) {
             var errorBox = s2fapop.querySelector("#popupProfileEditError");
             popType = 2;
         }
-
+        
         if (innerPopup && innerPopup.offsetWidth > 0 && innerPopup.offsetHeight > 0) {
             var errorBox = document.getElementById("innerPopupErrorBox");
             var prevErFields = overlaybox.querySelectorAll(".error");
@@ -859,7 +859,7 @@ function ajaxErrorMulti(data, scroll) {
                         }
                         break;
                     case 2:
-                        $(".s2fa_content").prepend(eb);
+                        $(".s2fa_content").before(eb);
                         errorBox = s2fapop.querySelector("#popupProfileEditError");
                         break;
                     case 3:
@@ -2700,7 +2700,7 @@ var show2faPopup = {
                         form = "<input type='text' id='txtCode' name='txtCode' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Token' value='' style='margin-bottom:10px;' autocomplete='off'/>" +
                             "<input type='password' id='txtPin' name='txtPin' class='form-control AlignCenter border-round fancy' autocomplete='new-password' placeholder='Pin Code' value='' autocomplete='off'/>";
                     }
-                    content ="<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
+                    content = "<div id='popupProfileEditError' class='popupError' style='display:none'></div>" +
                         "<div class='s2fa_content text-center'>" +
                         "<img src='/Content/icons/app/2fa-icon.svg' class='payBill-confirm-icon' />" +
                         text +

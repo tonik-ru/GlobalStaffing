@@ -702,9 +702,9 @@ header a.wnuserslnk { padding: 3px 10px; border-radius: 50px; height:25px; font-
 .topNotice:hover { opacity:0.96;}
 .topNotice:nth-child(2n) { background: #4728b7; }
 .tn_msg { display: block; padding: 7px; color: white; font-size: 12px; line-height: 23px; }
-.tn_msg > div { text-align: center; display: table; padding: 0; margin: 0 auto; }
-.tn_msg > div > p { color:white; font-size:12px; line-height:23px; display:inline-block; padding:0; margin:0;}
-.tn_msg > div > span { margin-left:10px; font-weight:600; font-size:12px;}
+.tn_msg > div {padding: 0; margin: 0 auto; }
+.tn_msg p { color: white; font-size: 12px; line-height: 18px; display: inline-block; padding: 0; margin: 0; }
+.tn_msg span { margin-left:10px; font-weight:600; font-size:12px;}
 
 /* is company*/
 header .isCmpny a.wnuserslnk { border-top-right-radius: 0; border-bottom-right-radius: 0; }
@@ -803,7 +803,7 @@ table.cell-valignMiddle tr td { vertical-align: middle; }
 
 /* error box */
 .divError { position: relative; display: table; width: 100%; }
-.divError > .alert { margin-bottom: 0; margin-top: 10px; padding:18px; word-break: normal;}
+.divError > .alert { margin-bottom: 0; margin-top: 10px; padding:18px; word-break: break-all; max-height:300px; overflow-y:auto;}
 .divError > .alert:first-of-type { margin-top: 40px; }
 .errorBoxLine { display: block; word-break: break-all; white-space: normal; max-height: 200px; width:100%; max-width:100%; overflow-y: auto; font-size:12px;}
 body .alert-dismissible { padding-right:15px;}
@@ -1138,7 +1138,7 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .altStylePage_wrp .divError { display: table; width: 100%; max-width: 900px; margin: 0 auto; overflow: visible; word-break: break-all;}
 .altStylePage_wrp .divError.qrNotNeededError { max-width:500px;}
 .altStylePage_wrp.login .divError { display: table; width: 100%; max-width: 400px; margin: 0 auto;  }
-.altStylePage_wrp .divError > .alert { margin-bottom:20px; font-size:12px;  word-break: normal;}
+.altStylePage_wrp .divError > .alert { margin-bottom:20px; font-size:12px;  word-break: break-all !important;}
 .altStylePage_wrp .divError > .alert:first-of-type { margin-top: 0; }
 
 .loginBox2FAWrp { width: 100%; margin: 0 auto; background: white; display: block; float: left; clear: both; padding: 0px; border-radius: 5px; }
