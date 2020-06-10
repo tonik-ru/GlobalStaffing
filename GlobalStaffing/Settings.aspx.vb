@@ -57,6 +57,8 @@ Public Class Settings
                 SessionBasket.CurrentVisitor.IsDirty = True
                 SessionBasket.Visitor = SessionBasket.CurrentVisitor
                 kycID = KYC.ID
+            Else
+                SessionBasket.KYC(kycID) = Nothing
             End If
 
 

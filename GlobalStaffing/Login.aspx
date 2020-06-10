@@ -22,6 +22,9 @@
                     <asp:HiddenField ID="hFinger" runat="server" ClientIDMode="Static" />
                     <asp:PlaceHolder ID="phCaptcha" runat="server"></asp:PlaceHolder>
                     <asp:Button ID="butLogin" runat="server" Text="Login" CssClass="btn btn-primary btn-lg btn-block login_btn" />
+                    <span class="AlignRight mAlignCenter text-right mfn fr cr foot-termLinks">
+                        <asp:LinkButton ID="lnkForgot" runat="server" Text="Forgot Password" CssClass="text-default"></asp:LinkButton>
+                    </span>
                 </div>
             </asp:View>
 
@@ -156,7 +159,25 @@
             </asp:View>
 
             <asp:View ID="viewForgot" runat="server">
+                <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
+                    <h5 class="mb-4">Enter email address associated with your account</h5>
+                    <div class="form-group">
+                        <label for="exampleInputEmail1">Email Address</label>
+                        <asp:TextBox ID="txtForgonEmail" runat="server" CssClass="form-control"  aria-describedby="emailHelp" TextMode="SingleLine"></asp:TextBox>
+                    </div>
+                    <asp:PlaceHolder ID="phCaptcha2" runat="server"></asp:PlaceHolder>
 
+                    <asp:Button ID="butForgot" runat="server" Text="Proceed" CssClass="btn btn-primary" />
+                    <a href="/login" class="text-default">Cancel</a>
+                </div>
+            </asp:View>
+
+            <asp:View ID="viewConfirmation" runat="server">
+                <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
+                    <h5 class="mb-4">You will receive reset password link shortly if you provided valid email address</h5>
+
+                    <a href ="/Login" Class="btn btn-primary">Login</a>
+                </div>
             </asp:View>
         </asp:MultiView>
     </div>

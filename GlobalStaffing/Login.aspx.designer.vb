@@ -122,6 +122,15 @@ Partial Public Class Login
     Protected WithEvents butLogin As Global.System.Web.UI.WebControls.Button
     
     '''<summary>
+    '''lnkForgot control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents lnkForgot As Global.System.Web.UI.WebControls.LinkButton
+    
+    '''<summary>
     '''viewResetPass control.
     '''</summary>
     '''<remarks>
@@ -372,4 +381,40 @@ Partial Public Class Login
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents viewForgot As Global.System.Web.UI.WebControls.View
+    
+    '''<summary>
+    '''txtForgonEmail control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtForgonEmail As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''phCaptcha2 control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents phCaptcha2 As Global.System.Web.UI.WebControls.PlaceHolder
+    
+    '''<summary>
+    '''butForgot control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents butForgot As Global.System.Web.UI.WebControls.Button
+    
+    '''<summary>
+    '''viewConfirmation control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents viewConfirmation As Global.System.Web.UI.WebControls.View
 End Class

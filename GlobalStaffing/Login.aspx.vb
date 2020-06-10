@@ -17,6 +17,7 @@ Public Class Login
         AccountList = 3
         Register = 4
         ForgotPass = 5
+        Confirmation = 6
     End Enum
 
     Private Function BlockCheck(BadCaptcha As Boolean, BadLogin As Boolean, Bad2fa As Boolean, mobilePhone As String, emailAddress As String, emailSecurityCode As String) As Boolean
@@ -197,6 +198,8 @@ Public Class Login
             ElseIf IsPostBack = False Then
                 If Request.QueryString("invite") <> "" Then
                     PrepareInvitation()
+                ElseIf Request.QueryString("reset") <> "" Then
+                    preparePassReset
                 ElseIf Request.QueryString("Authenticate") = "1" Then
                     RenderCode(SessionBasket.CurrentVisitor)
                     mvLogin.ActiveViewIndex = eTab.Authenticate
@@ -218,7 +221,7 @@ Public Class Login
                     altStylePage_wrp.Attributes("class") &= " login"
                     gsLogo.Attributes("class") &= " lg"
                 End If
-            ElseIf Request.Form("g-Recaptcha-Response") <> "" Then
+            ElseIf Request.Form("g-Recaptcha-Response") <> "" AndAlso mvLogin.ActiveViewIndex <> eTab.ForgotPass Then
                 butLogin_Click(sender, e)
             Else
                 If Request.QueryString("Authenticate") = "1" Then
@@ -375,23 +378,36 @@ Public Class Login
 
             If errors = "" Then
                 Dim params As New List(Of SqlParameter)
-                params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+                If ViewState("userData") Is Nothing Then
+                    'user sets new password
+                    params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
+                    params.Add(New SqlParameter("@operatorUserID", SessionBasket.CurrentVisitor.User.ID))
+                Else
+                    'user reset forgot password through secured link
+                    params.Add(New SqlParameter("@id", ViewState("userData")(1)))
+                    params.Add(New SqlParameter("@operatorUserID", ViewState("userData")(1)))
+                End If
+
                 params.Add(New SqlParameter("@customerID", 0))
-                params.Add(New SqlParameter("@id", SessionBasket.CurrentVisitor.User.ID))
                 params.Add(New SqlParameter("@password", Encryptor.EncryptString128Bit(txtPasswordN.Text, Common.Key)))
                 params.Add(New SqlParameter("@passResetRequired", 0))
 
                 DB.ExecuteDT(CN, "spSaveUser", params.ToArray)
 
-                SessionBasket.CurrentVisitor.User.ResetPassRequired = False
-                SessionBasket.CurrentVisitor.IsDirty = True
-                SessionBasket.Visitor = SessionBasket.CurrentVisitor
+                If ViewState("userData") Is Nothing Then
+                    'user sets new password
+                    SessionBasket.CurrentVisitor.User.ResetPassRequired = False
+                    SessionBasket.CurrentVisitor.IsDirty = True
+                    SessionBasket.Visitor = SessionBasket.CurrentVisitor
 
-                If V.DeviceAuthorized = False Then
-                    RenderCode(V)
-                    mvLogin.ActiveViewIndex = eTab.Authenticate
+                    If V.DeviceAuthorized = False Then
+                        RenderCode(V)
+                        mvLogin.ActiveViewIndex = eTab.Authenticate
+                    Else
+                        CheckCompany()
+                    End If
                 Else
-                    CheckCompany()
+                    Response.Redirect("/login")
                 End If
             Else
                 divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & errors & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
@@ -738,6 +754,106 @@ Public Class Login
             mvLogin.ActiveViewIndex = eTab.Login
         Catch ex As Exception
             LoginShowError(ex.ToString)
+        End Try
+    End Sub
+
+    Private Sub lnkForgot_Click(sender As Object, e As EventArgs) Handles lnkForgot.Click
+        Try
+            Master.Page.Header.Controls.Add(New LiteralControl("<script src='https://www.google.com/recaptcha/api.js' async defer></script>"))
+            If phCaptcha2.Controls.Count = 0 Then
+                phCaptcha2.Controls.Add(New LiteralControl("<div Class='g-recaptcha' data-sitekey='6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy' data-callback='redirect'></div>"))
+                hCaptchaFlag.Value = "1"
+            End If
+            mvLogin.ActiveViewIndex = eTab.ForgotPass
+        Catch ex As Exception
+            LoginShowError(ex.ToString)
+        End Try
+    End Sub
+
+    Private Sub butForgot_Click(sender As Object, e As EventArgs) Handles butForgot.Click
+        Try
+            If txtForgonEmail.Text.Trim = "" Then
+                Exit Sub
+            End If
+
+            Dim V As Visitor = SessionBasket.CurrentVisitor
+            If Request.Form("g-Recaptcha-Response") = "" OrElse ReCaptchaClassGS.Validate(Request.Form("g-Recaptcha-Response")) = False Then
+                If BlockCheck(True, False, False, "", "", "") = True Then
+                    LoginShowError("Captcha didn't match")
+                    phCaptcha2.Controls.Add(New LiteralControl("<div Class='g-recaptcha' data-sitekey='6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy' data-callback='redirect'></div>"))
+                    Exit Sub
+                Else
+                    Dim list = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
+                    list.Add(Now)
+                    SessionBasket.IpAddressLoginAttempts(V.IPAddress) = list
+                    Exit Sub
+                End If
+            End If
+
+            Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", txtForgonEmail.Text)})
+            If DT.Rows.Count > 0 Then
+                Dim Theme As Theme = SessionBasket.CurrentTheme("")
+                Dim ipLocation As SessionBasket.IpLocation = SessionBasket.GetLocation(V.IPAddress)
+                Dim R As DataRow = DT.Rows(0)
+
+                Dim link As String = "https://" & Request.Url.Host & "/login?reset=" & Server.UrlEncode(Common.Encrypt(Now.AddHours(1) & "," & R("id") & "," & R("username") & "," & txtForgonEmail.Text))
+                Dim subject As String
+                Dim body As String
+                subject = "Password reset request for " & Theme.Name & " account"
+                body = "<h4><a href='" & link & "'>Click here</a> to change your password. This link is valid for 1 hour. The request was made from:</h4>
+                                    <ul>
+                                        <li><b>Location:</b> " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated)</li>
+                                        <li><b>IP address:</b> " & V.IPAddress & "</li>
+                                    </ul>
+                                    <p>If you don't recognize this activity, we recommend that you <a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>change your password</a> immediately to secure your account.</p>
+                                    <br>
+                                    <p>
+                                    </p><center>
+                                        <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
+                                        </center>
+                                    <p></p>
+                                    " & If(R("emailSecurityCode").ToString <> "", "<p>Email Security Code: " & R("emailSecurityCode").ToString & "</p>", "")
+
+
+                Theme.SendEmail(txtForgonEmail.Text, subject, body, "")
+            End If
+
+            mvLogin.ActiveViewIndex = eTab.Confirmation
+        Catch ex As Exception
+            LoginShowError(ex.ToString)
+        End Try
+    End Sub
+
+    Public Sub PreparePassReset()
+        Try
+            Dim userData As String() = Nothing
+
+            If Request.QueryString("reset") <> "" Then
+                userData = Split(Common.Decrypt(Request.QueryString("reset")), ",")
+            End If
+
+            If CDate(userData(0)) > Now Then
+                Dim id As Integer = userData(1)
+                Dim username As String = userData(2)
+                Dim email As String = userData(3)
+                Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@email", email), New SqlParameter("@customerID", 0)})
+                Dim R As DataRow = DT.Rows(0)
+                ViewState("userData") = userData
+
+                txtPasswordN.Focus()
+                mvLogin.ActiveViewIndex = eTab.Password
+            Else
+                mvLogin.ActiveViewIndex = eTab.Login
+                LoginShowError("Link expired")
+            End If
+
+
+        Catch ex As Exception
+            LoginShowError("Request is not available")
+            butLogin.Visible = False
+            mvLogin.ActiveViewIndex = eTab.Login
+            altStylePage_wrp.Attributes("class") &= " login"
+            gsLogo.Attributes("class") &= " lg"
         End Try
     End Sub
 
