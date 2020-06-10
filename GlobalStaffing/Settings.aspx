@@ -727,7 +727,6 @@
     function phoneCodeInsert(x) {
         let code = x.options[x.selectedIndex].getAttribute("data-code");
         let txtPhone = document.getElementById("txtUserMobile");
-        debugger
         if (code != "" && code != null) {
             document.querySelector(".phoneVerify").classList.add("csel");
             txtPhone.value = "+" + code;
