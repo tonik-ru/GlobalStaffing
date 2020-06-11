@@ -35,31 +35,32 @@ Public Class FloatingWalletHandler
 
                     If (Wallets.Exists(Function(x) x.App IsNot Nothing AndAlso x.App.recreateInterval > 0)) Then
                         Service1.CustomerSetPause(CustomerID, True)
-                        Dim start = Now
-                        While Service1.CustomerThreads(CustomerID) <> 0
-                            Await Task.Delay(500)
-                            If (Now - start).TotalSeconds > 60 Then
-                                Logger.Log("FloatingWalletHandler.RunAsync", New Exception("Failed to pause customer " + CustomerID.ToString()))
-                                Service1.CustomerSetPause(CustomerID, False)
-                                Continue For
-                            End If
-                        End While
+                        Try
+                            Dim start = Now
+                            While Service1.CustomerThreads(CustomerID) <> 0
+                                Await Task.Delay(500)
+                                If (Now - start).TotalSeconds > 60 Then
+                                    Logger.Log("FloatingWalletHandler.RunAsync", New Exception("Failed to pause customer " + CustomerID.ToString()))
+                                    Service1.CustomerSetPause(CustomerID, False)
+                                    Continue For
+                                End If
+                            End While
 
-                        Dim walletsToProcess As List(Of CustomerAccount) = Wallets.Where(Function(x) (x.typeID = eAccountType.IncomeWallet OrElse x.typeID = eAccountType.StorageWallet) _
+                            Dim walletsToProcess As List(Of CustomerAccount) = Wallets.Where(Function(x) (x.typeID = eAccountType.IncomeWallet OrElse x.typeID = eAccountType.StorageWallet) _
                                                                                 AndAlso x.App IsNot Nothing _
                                                                                 AndAlso x.App.recreateInterval > 0 _
                                                                                 AndAlso x.App.createDate.AddDays(x.App.recreateInterval) <= Now _
                                                                                 AndAlso x.App.recreateCheckDate.AddDays(1) <= Now).ToList
 
-                        If walletsToProcess.Count = 0 Then
-                            Continue For
-                        End If
+                            If walletsToProcess.Count = 0 Then
+                                Continue For
+                            End If
 
-                        If GlobalStaffing.SessionBasket.LoggedInIntoCustomer(CustomerID).Count > 0 Then
-                            Continue For
-                        End If
+                            If GlobalStaffing.SessionBasket.LoggedInIntoCustomer(CustomerID).Count > 0 Then
+                                Continue For
+                            End If
 
-                        Try
+
                             Dim newApps = New List(Of CustomerApp)
                             Dim balances As New Dictionary(Of String, Decimal)
 

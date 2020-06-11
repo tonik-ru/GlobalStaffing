@@ -302,7 +302,7 @@ Public Class PendingTransactionHandler
                     'Send coins to destination wallet
                 ElseIf T.inv IsNot Nothing OrElse T.type = eTransactionType.Transfer Then
                     'Prepare intermediate wallet
-                    Dim ip As IntermediateProfile = Await PrepareIntermediate(T.id, T.toCoinCode, P, amount).ConfigureAwait(False)
+                    Dim ip As IntermediateProfile = Await PrepareIntermediate(T.id, T.fromCoinCode, P, amount).ConfigureAwait(False)
                     If SessionBasket.TransactionCancelPending(T.id) Then
                         newConfirmStatus = eTransactionStatus.Cancelled
                     Else
@@ -405,7 +405,8 @@ Public Class PendingTransactionHandler
         pLst.Add(New SqlParameter("@confirmStatus", 1))
         pLst.Add(New SqlParameter("@confirmDate", Now))
         Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pLst.ToArray).ConfigureAwait(False)
-        If fromCoinCode.ToLower = "btc" AndAlso String.IsNullOrEmpty(ip.entryWalletBTC) OrElse String.IsNullOrEmpty(ip.entryWallet) Then
+        If (fromCoinCode.ToLower = "btc" AndAlso String.IsNullOrEmpty(ip.entryWalletBTC)) OrElse
+            (fromCoinCode.ToLower <> "btc" AndAlso String.IsNullOrEmpty(ip.entryWallet)) Then
             Await CreateWallet(ip, fromCoinCode)
         End If
         Dim reserve As Decimal = 0

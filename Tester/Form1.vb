@@ -222,21 +222,21 @@ Public Class Form1
 
         ' Please always comment out this code to prevent unwanted refund on accidental button pressing
 
-        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
 
-        'Dim keyID = "d7a/J8/RUQdEyKbsewGNuqkQuW6R9IA3PvnjVejf+pgZkfH+ERT+U7StG3DOXamLRh3ru58cR4kGUmyIeMtFt/SNAtgTnqTPfv3GkWhyQbSQW11xufBp77bQj8ZOtFNG3dmXiQK5FvcU0FuLL2yZ6Fuzzts32r1pmfA/Dc5s3hecTLLm++zUIlrY/xCwrwve"
-        'Dim toAddress = "0x300A055E6a8e75893FE67de339fD4160e49696De"
-        'Dim amount = 15D
+        'Dim keyID = "Uuck3ZY87HTqnqWQxysQN8dbA5PcFY2hpeHiaIVKOci4GZIkDZez8Djo9hdAkoGAvkQ6RaO+9OTZDeYLvu1qRrH8EWq0d2ZjJ0Ms5UO1xDU0awsrPPDUAd+LEZFXDcJD/TMPUY/P58yIpNt7c7YuNgz4sGtu5d9Xel0KN8/1h2yIWjHJ2HX78fCk1KutCBZI"
+        'Dim toAddress = "0x90d8e73c6F5e158238E83f8338abb5510719DF4b"
+        'Dim amount = 200D
         'Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 6))
         'Dim pK = Await Common.GetVaultStringAsync(keyID).ConfigureAwait(False)
         ''Dim pK = "0x5aa064115f7a57f84aafa642b4e13df0cda7cc1971c46fae55f453e19227e883"
         'Dim from = Eth.GetWalletAddress(pK)
-        'Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
-        '                                      New CryptoCoin With {.CoinCode = "USDT", .ContractAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
-        '                                      coinAmount, "average").ConfigureAwait(False)
         ''Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
-        ''                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+        ''                                      New CryptoCoin With {.CoinCode = "USDT", .ContractAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
         ''                                      coinAmount, "average").ConfigureAwait(False)
+        'Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
+        '                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+        '                                      coinAmount, "fast").ConfigureAwait(False)
         ''Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
         ''                                      New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
         ''                                      coinAmount, "fast").ConfigureAwait(False)

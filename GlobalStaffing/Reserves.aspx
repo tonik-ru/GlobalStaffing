@@ -31,4 +31,21 @@
 
         <asp:PlaceHolder ID="phList" runat="server"></asp:PlaceHolder>        
     </div>
+    <script>
+        function sendFunds(id,coinCode,maxBalance) {
+            popIt("form", "single", 500, "Send <b>" + coinCode + "</b> Funds", {
+                input: [
+                    { id: "txtWallet", class: "form-control fancy AlignCenter req", style: "width:100%;", placeholder: "Address", labeltop: "Destination Wallet Address:"},
+                    { id: "txtAmount", class: "form-control fancy AlignCenter req", placeholder: "Amount", labeltop: "Amount:", max: maxBalance }],
+                footlink: [
+                    { name: "Initiate", onclick: "startSendFunds(" + id + ", \"" + coinCode + "\")" },
+                    { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }]
+            }, "", false);
+        }
+        function startSendFunds(id, coinCode) {
+            var wallet = x0("#txtWallet").value;
+            var amount = x0("#txtAmount").value;
+            debugger
+        }
+    </script>
 </asp:Content>

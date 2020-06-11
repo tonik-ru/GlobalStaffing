@@ -5,6 +5,8 @@ Imports System.Data.SqlClient
 Public Class AgreementHandler
     Inherits HandlerBase
 
+    Public Const waitForSignAgrrement As Boolean = False
+
     Protected Overrides Async Function RunAsync() As Task
         Dim currentRow As DataRow = Nothing
         Dim pList As New List(Of SqlParameter)
@@ -67,7 +69,7 @@ Public Class AgreementHandler
                     pList.Clear()
                     pList.Add(New SqlParameter("@id", R("id")))
                     Dim lastError As String = Nothing
-                    If source = 3 Then
+                    If source = 3 AndAlso waitForSignAgrrement Then
                         Dim reserve As Numerics.BigInteger = 0
                         If toCoin.CoinCode.ToLower <> "btc" Then
                             If toCoin.CoinCode.ToLower = "eth" Then reserve = amount * Math.Pow(10, toCoin.Decimals)

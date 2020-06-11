@@ -1,0 +1,62 @@
+﻿Imports System.Data.SqlClient
+Imports System.Net.Http
+
+Public Class siteReserves
+    Public Shared Function SendFunds(Request As HttpRequestMessage) As HttpResponseMessage
+        Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
+        Dim walletID As Integer = ReqParams("id")
+        Dim toAddress As String = ReqParams("txtWallet")
+        Dim amount As Decimal = CDec(ReqParams("txtAmount"))
+        Dim coinCode As String = ReqParams("coinCode")
+
+        Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+        Dim DT As DataTable = DB.ExecuteDT(CN, "spGetReservePool", New SqlParameter() {New SqlParameter("@walletID", walletID)})
+
+        Dim gasPrice = SessionBasket.RecommendedGasPriceAsync(False).GetAwaiter.GetResult
+        For Each pair In gasPrice
+            Eth.RecommendedGasPrice(pair.Key) = pair.Value
+        Next
+
+
+
+        Dim keyID = DT.Rows(0).Item("privateKeyId").ToString
+        Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 6))
+        Dim pK = Common.GetVaultStringAsync(keyID).GetAwaiter().GetResult()
+        Dim from = Eth.GetWalletAddress(pK)
+        Dim result As TransferEvent = Nothing
+        Select Case coinCode
+            Case "USDT"
+                result = Crypto.SendAsync(from, pK, toAddress,
+                                                      New CryptoCoin With {.CoinCode = "USDT", .ContractAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+                                                      coinAmount, "average").GetAwaiter.GetResult
+            Case "USDC"
+                result = Crypto.SendAsync(from, pK, toAddress,
+                                              New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+                                              coinAmount, "average").GetAwaiter.GetResult
+            Case "ETH"
+                result = Crypto.SendAsync(from, pK, toAddress,
+                                                      New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+                                                      coinAmount, "average").GetAwaiter.GetResult
+            Case "BTC"
+                result = Crypto.SendAsync(from, pK, toAddress,
+                                                      New CryptoCoin With {.CoinCode = "BTC", .ContractAddress = "", .Decimals = 0},
+                                                      coinAmount, "average").GetAwaiter.GetResult
+        End Select
+
+        If result IsNot Nothing AndAlso result.TxID <> "" Then
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.OK)
+            res.Content = New StringContent(result.TxID)
+            Return res
+        Else
+            Dim js As New Script.Serialization.JavaScriptSerializer()
+            js.RecursionLimit = 500
+
+            Dim errors As New List(Of DataItem)
+            errors.Add(New DataItem With {.ID = "critical", .Value = result.LastError.Message})
+
+            Dim res As HttpResponseMessage = Request.CreateResponse(Net.HttpStatusCode.Ambiguous)
+            res.Content = New StringContent(js.Serialize(errors), Encoding.UTF8, "application/json")
+            Return res
+        End If
+    End Function
+End Class

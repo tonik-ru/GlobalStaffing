@@ -39,7 +39,12 @@ Public Class rightSignature
         Catch ex As Exception
             Response.Clear()
             Response.Write(ex.ToString)
-            IO.File.AppendAllText("c:\log\rightSignatureError.txt", Now & vbCrLf & ex.ToString & vbCrLf & vbCrLf)
+            IO.File.AppendAllText("c:\log\rightSignatureError.txt", Now & vbCrLf & ex.ToString &
+                "status = " & Request.QueryString("status") & vbCrLf &
+                "sendLog = " & Request.QueryString("sendlog") & vbCrLf &
+                "guid = " & Request.QueryString("guid") & vbCrLf &
+                "filename = " & Request.QueryString("signedpdf") & vbCrLf &
+                vbCrLf & vbCrLf)
         End Try
     End Sub
 End Class

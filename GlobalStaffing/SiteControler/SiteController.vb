@@ -567,4 +567,11 @@ Public Class SiteController
 
 #End Region
 
+#Region "Reserves"
+    <HttpPost> <ActionName("reserveSendFunds")>
+    Public Function reserveSendFunds() As HttpResponseMessage
+        Return SafeFunction(Function() siteReserves.SendFunds(Request))
+    End Function
+#End Region
+
 End Class
