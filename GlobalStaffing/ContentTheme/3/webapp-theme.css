@@ -16,6 +16,7 @@ a { color: #41b6ab; }
 a:hover { color: #28877e; }
 
 .form-control:focus { border-color: #5dbeb4; box-shadow: none; }
+.modRadioCards > input[type="radio"]:checked + label { border-color: #91b99a; }
 
 /* BACKGROUNDS */
 .bg-lightgrey { background: #f7f7f7; }
@@ -61,6 +62,7 @@ input.match_context_dd, input.form-control.match_context_dd { border: 1px solid 
 /* HEADER */
 .main_hdr { background: #41b6ab; }
 .main_nav_wrp { background: #f37169; }
+.nav_item > a { color: white; }
 .nav_item:hover > a { background: #c15d58; color:white; }
 .main_nav .nav_itemMega .dropdown-item:hover, .main_nav .nav_itemMega .dropdown-item:focus { color: #41b6ab; }
 .main_nav .nav_itemMega .dropdown-item:focus { color: white; background: #41b6ab; }
@@ -119,6 +121,7 @@ a.hamTgl_v2:hover { background: #30827b; }
 .homeBnr { background: #41b6ab; }
 
 /* account verification page */
+body.accver { background: linear-gradient(153deg, #1f9388 0%, #41b6ab 100%); }
 .accver_top .gs-logo-login img { max-width: 151px; }
 .form_verify > h4 { background: #f5f6f9; background: linear-gradient(133deg, #fbfbfb 0%, #f6f7f9 100%); border: 1px solid #e4e7f7;}
 .form_verify.active > h4 { color: #fff; background: rgb(38,76,229); background: linear-gradient(153deg, rgb(79, 114, 255) 0%, rgb(111, 103, 232) 100%); border-bottom: 1px solid #2256b5; }
@@ -127,6 +130,7 @@ a.hamTgl_v2:hover { background: #30827b; }
 .gs_cm_item, .gs_cm_item > a, .gs_cm_ni, .gs_cm_title { color: #13171E !important; }
 .gs_cm_item.active { color: #41b6ab !important; }
 .gs_cm_item.text-danger { color: #dc3545 !important; }
+.gs_cm_item.focus { outline: 2px solid #91b99a; background: #eff5ef; }
 
 /* data styles */
 /*grid*/
@@ -141,6 +145,9 @@ table.modv2 > thead > tr > th { border-top: 1px solid #dfe2ef; border-bottom: 1p
 /*pay bill 2fa confirmation*/
 .payeeInfo_cp .payeeInfo_w, .payeeInfo_cp .payeeInfo_wn, .payeeInfo_cp .payeeInfo_wd, .payeeInfo_cp .payeeInfo_a, .paybill-close { color: #13171E; }
 
+/* gift cards */
+.divCards .gcBox:hover, .divCards .gcBox.active { border-color: #91b99a; }
+
 /* SWITCH TABS */
 .switch_tabs  a { color: #515b6c !important; }
 body.notReady .switch_tabs > a { border-color: transparent !important; color: #13171E !important; }
@@ -152,11 +159,13 @@ body.notReady .switch_tabs > a { border-color: transparent !important; color: #1
 
 /* login */
 .btn.signup_btn { background: White !important; border-color: white !important; color: #41b6ab !important; box-shadow: 0 4px 7px -2px rgba(0, 0, 0, 0.09); }
+.loginCompanyList li label:hover, .loginCompanyListPinned li label:hover { border-color: #91b99a; }
+.loginCompanyList li input[type="radio"]:checked + label, .loginCompanyListPinned li input[type="radio"]:checked + label { border-color: #91b99a; }
 
 /* overlaybox 2fabox overlay popups */
 .editModuleFooter a.btn { background: none; color: #13171E; border: 2px solid black !important;}
 .editModuleFooter a.btn-primary { border-color: #41b6ab !important; color: #41b6ab; }
-.editModuleFooter a.btn-primary:hover { background: #41b6ab; color: white; }
+.editModuleFooter a.btn-primary:hover { background: #28877e; color: white; }
 .editModuleFooter.widget a.btn-primary { background: #41b6ab; color: white; }
 .editModuleFooter.widget a.btn-primary:hover { background: #28877e; }
 .editModuleFooter a.btn-danger { color: black; }
@@ -197,6 +206,6 @@ body.notReady .switch_tabs > a { border-color: transparent !important; color: #1
 @media (max-width:991px) {
     header .hdr_logo img { width: 152px; }
     /* login */
-    .gs-logo-login img { width: 130px; }
-    .gs-logo-login.lg img { width: 180px; }
+    .gs-logo-login img { width: 60px; }
+    .gs-logo-login.lg img { width: 60px; } /* login form */
 }

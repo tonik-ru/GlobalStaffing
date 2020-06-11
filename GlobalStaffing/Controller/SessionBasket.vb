@@ -3047,7 +3047,9 @@ Public Class SessionBasket
             theme = List(1)
             '0 = Blockchain
             '1 = GS
-            '2 = Waave or Wattum
+            '2 = Waave
+            '3 = Chimpion
+            '4 = Wattum
         End If
 
         Web.HttpContext.Current.Items(key) = theme

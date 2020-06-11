@@ -14,8 +14,6 @@ body.pc .btn { opacity: 0.3; filter: grayscale(1); transition:all 0.2s ease;}
 .s2fa_foot { display: table; width: 100%; padding: 30px 40px; background: #f3f3f3; border-bottom-left-radius:5px; border-bottom-right-radius:5px; }
 
 .s2fa_foot a.btn { display: table; margin: 0 auto 10px auto; width: auto; min-width: 130px; border-radius: 50px; font-size: 14px; padding: 10px 20px; background: none; color: #13171E; border: 2px solid black !important; font-weight: 600; }
-.s2fa_foot a.btn-primary { background: #214ee2; color: white; border-color: #214ee2 !important;}
-.s2fa_foot a.btn-primary:hover { background: #1335a2; }
 .s2fa_foot a.btn-danger { background: white; border-color: white !important; }
 .s2fa_foot a.btn-danger:hover { background: black; color: white; border-color: black !important; }
 .s2fa_foot a.btn:last-of-type { margin-bottom: 0; }
