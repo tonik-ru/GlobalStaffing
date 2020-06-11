@@ -380,7 +380,6 @@ body.accver .page_top_wTabs { background: none; padding-top: 0; box-shadow: none
 .accver_top { padding: 0; display: table; margin: 0 auto 0 auto; max-width: 660px; width: 100%; margin-top: 20px; }
 body.accver .divError { max-width:660px; margin:0 auto;}
 body.accver .divError > .alert:first-of-type { margin-top:0;}
-.accver_top .gs-logo-login img { max-width: 151px; }
 a.accver_close { border:none !important; font-size:14px; position:relative; margin-top:-2px;}
 a.accver_close svg {width:18px; height:18px; margin-right:5px; }
 .accver_tabs { padding: 20px 0; }
@@ -671,7 +670,7 @@ a.gclink .gcamount {display:block; color:#13171E; font-size:12px; margin-bottom:
 .hdr_logo img { display: block; max-width: 100%;}
 .main_nav { float:left; clear:both; }
 .nav_item { display: block; height: 49px; position: relative; float:left; }
-.nav_item > a { display: block; font-size: 16px; line-height: 25px; font-weight:600; color: white; padding: 12px 17px; text-decoration: none !important; }
+.nav_item > a { display: block; font-size: 16px; line-height: 25px; height:49px; font-weight:600; color: white; padding: 12px 17px; text-decoration: none !important; }
 .nav_item > a > svg {margin-top:-3px;}
 .nav_itemMega { display: none; position: absolute; background: white;  padding:10px 0;; box-shadow: 0 3px 40px rgba(0,0,0,0.25); z-index: 100; }
 .nav_item:hover .nav_itemMega { display: block; width: 280px; top: 49px; left: 0; border-top-left-radius:0; border-top-right-radius:0;}
@@ -740,8 +739,9 @@ a.hamTgl { width: 49px; height: 49px; padding: 0; position: relative; z-index: 2
 .hamM a.wnuserslnk {padding: 5px 10px; border-radius: 50px; text-decoration: none !important; display: inline-block; margin-left: 3px; }
 .hamM .divAvailableFunds { font-size: 13px; line-height: 13px; margin-top: 6px; display: block; position: relative; float:left; clear:both;}
 .hamM .divAvailableFunds a.hdr_depo_icn { background: none; border-radius: 50%; width: 18px; height: 18px; margin-left: 5px; display: inline-block; text-align: center; position: relative; top: -1px; }
-.hm_mP { display:block; overflow:hidden;}
-.hm_mP a { display: block; font-size: 16px; line-height: 18px; color: white; padding: 14px 20px; text-decoration: none !important; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; border-bottom: 1px solid #1f1f44; position: relative; z-index: 5; }
+.hamM .divAvailableFunds a.hdr_depo_icn svg { padding-top:1px;}
+.hm_mP { display: block; overflow: hidden; }
+.hm_mP a { display: block; font-size: 16px; line-height: 18px; color: white; padding: 14px 20px; text-decoration: none !important; user-select: none !important; -webkit-user-select:none !important; -webkit-user-select:none !important; -moz-user-select:none !important; -ms-user-select:none !important; position: relative; z-index: 5; }
 .hm_mP a[onclick]:after {content:""; display:block; width:16px; height:16px; position:absolute; top:calc(50% - 8px); right:25px; background:url("/Content/icons/arrow-down-white.svg") center center no-repeat; background-size:cover; transition:all 0.2s ease;}
 .hm_mP a.force_nosub:after { display:none !important;}
 .hm_mP.active a[onclick]:after { transform: rotate(180deg); }
@@ -751,9 +751,9 @@ a.hamTgl { width: 49px; height: 49px; padding: 0; position: relative; z-index: 2
 .hm_mP.active .hm_mC {display:block;}
 
 .hm_mAdd { margin-top: 20px; }
-.hm_mP .hm_mAdd a { border-bottom: none; font-size: 13px; padding: 8px 20px; color: #dadbe2; }
+.hm_mP .hm_mAdd a { border-bottom: none; font-size: 13px; padding: 8px 20px;}
 .hm_mP .hm_mAdd a:last-of-type { margin-bottom:60px;}
-.hm_mP .hm_mAdd a:hover { background: none; color: white; font-weight: 600; }
+.hm_mP .hm_mAdd a:hover { background: none; font-weight: 600; }
 
 .quickAccess { display: table; width: 100%; padding: 20px; }
 .quickAccess .h5 { display:block; font-size:14px; line-height:14px; font-weight:600;}
@@ -2069,7 +2069,6 @@ body .growl-notification__image { min-width: 28px;}
     body.altStyle .foot-termLinks a { color: white; }
 
     .gs-logo-login { margin-bottom: 30px; }
-    .gs-logo-login img { width: 200px; }
 
     /* hamburger */
     .hamM .hdr_user { margin: 10px 20px; }
@@ -2077,7 +2076,7 @@ body .growl-notification__image { min-width: 28px;}
     .gsContextMenu:after {background: url("/Content/icons/close.svg") center center no-repeat; background-size:12px 12px;}
 
     /* page */
-    .page_top_wTabs { background: White; padding-top: 30px; box-shadow: 0 -6px 20px rgba(11, 37, 76, 0.23); }
+    .page_top_wTabs { background: White; padding-top: 30px; box-shadow: 0 14px 26px rgba(11, 37, 76, 0.07); }
 
     /*.page_top_wTabs { height:130px;}*/
     .page_top_wTabs .content_title { height: 38px; }
@@ -2147,7 +2146,7 @@ body .growl-notification__image { min-width: 28px;}
     header .main_hdrInr { padding: 0; }
     header .hdr_logo { float: none; display: table;; margin: 0 auto; }
     header .hdr_user { display: none; }
-    header .hdr_logo img { width: 152px; }
+
     header .nav_item { display: none; }
     header .nav_item.hamNavItm { display: block; height: 55px; }
     header .main_nav_wrp { display: block; width: auto; background: none; position: absolute; top: 0; left: 0; width: 70px; height: 100%; z-index: 10; }
@@ -2184,8 +2183,6 @@ body .growl-notification__image { min-width: 28px;}
 
     /* login */
     .gs-logo-login { margin-bottom: 30px; }
-    .gs-logo-login img { width: 130px; }
-    .gs-logo-login.lg img { width: 180px; }
     .login2FA_left { width: 100%; clear: both; border-right: none; border-bottom: 1px solid #e4e4e4; }
     .login2FA_right { width: 100%; clear: both; }
     .login_pass_note { font-size: 11px; }
