@@ -407,7 +407,7 @@ Public Class Login
                         CheckCompany()
                     End If
                 Else
-                    Response.Redirect("/login")
+                    Response.Redirect("/login?newp=1")
                 End If
             Else
                 divError.Controls.Add(New LiteralControl("<div class='alert alert-danger alert-dismissible fade show' role='alert'><strong>Error!</strong><br>" & errors & "<button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button></div>"))
@@ -777,18 +777,18 @@ Public Class Login
             End If
 
             Dim V As Visitor = SessionBasket.CurrentVisitor
-            If Request.Form("g-Recaptcha-Response") = "" OrElse ReCaptchaClassGS.Validate(Request.Form("g-Recaptcha-Response")) = False Then
-                If BlockCheck(True, False, False, "", "", "") = True Then
-                    LoginShowError("Captcha didn't match")
-                    phCaptcha2.Controls.Add(New LiteralControl("<div Class='g-recaptcha' data-sitekey='6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy' data-callback='redirect'></div>"))
-                    Exit Sub
-                Else
-                    Dim list = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
-                    list.Add(Now)
-                    SessionBasket.IpAddressLoginAttempts(V.IPAddress) = list
-                    Exit Sub
-                End If
-            End If
+            'If Request.Form("g-Recaptcha-Response") = "" OrElse ReCaptchaClassGS.Validate(Request.Form("g-Recaptcha-Response")) = False Then
+            '    If BlockCheck(True, False, False, "", "", "") = True Then
+            '        LoginShowError("Captcha didn't match")
+            '        phCaptcha2.Controls.Add(New LiteralControl("<div Class='g-recaptcha' data-sitekey='6LcD6cwUAAAAALmBvFp7ggHMhdqYHkcBfnVaFAxy' data-callback='redirect'></div>"))
+            '        Exit Sub
+            '    Else
+            '        Dim list = SessionBasket.IpAddressLoginAttempts(V.IPAddress)
+            '        list.Add(Now)
+            '        SessionBasket.IpAddressLoginAttempts(V.IPAddress) = list
+            '        Exit Sub
+            '    End If
+            'End If
 
             Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", txtForgonEmail.Text)})
             If DT.Rows.Count > 0 Then

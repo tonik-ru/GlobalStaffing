@@ -22,25 +22,24 @@
                     <asp:HiddenField ID="hFinger" runat="server" ClientIDMode="Static" />
                     <asp:PlaceHolder ID="phCaptcha" runat="server"></asp:PlaceHolder>
                     <asp:Button ID="butLogin" runat="server" Text="Login" CssClass="btn btn-primary btn-lg btn-block login_btn" />
-                    <span class="AlignRight mAlignCenter text-right mfn fr cr foot-termLinks">
-                        <asp:LinkButton ID="lnkForgot" runat="server" Text="Forgot Password" CssClass="text-default"></asp:LinkButton>
+                    <span class="AlignCenter dt mt-2">
+                        <asp:LinkButton ID="lnkForgot" runat="server" Text="Forgot Password?" CssClass="login_pass_note"></asp:LinkButton>
                     </span>
                 </div>
             </asp:View>
 
             <asp:View ID="viewResetPass" runat="server">
-                <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
+                <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp" style="max-width:400px;">
                     <h5 class="mb-4">Password Change</h5>
                     <div class="form-group">
-                        <label for="exampleInputEmail1">New Password</label>
-                        <asp:TextBox ID="txtPasswordN" runat="server" CssClass="form-control"  aria-describedby="emailHelp" TextMode="Password"></asp:TextBox>
-                        <small id="emailHelp" class="form-text text-muted">At least 8 characters long and include at least one Upper Case, Lower Case, and Digit</small>
+                        <asp:TextBox ID="txtPasswordN" runat="server" CssClass="form-control"  aria-describedby="emailHelp" TextMode="Password" placeholder="New Password"></asp:TextBox>
+                        <small id="emailHelp" class="form-text text-muted text-left smaller">At least 8 characters long and include at least one Upper Case, Lower Case, and Digit</small>
                     </div>
                     <div class="form-group">
-                        <label for="exampleInputPassword1">Confirm Password</label>
-                        <asp:TextBox ID="txtPasswordC" runat="server" CssClass="form-control"  aria-describedby="emailHelp" TextMode="Password"></asp:TextBox>
+                        <asp:TextBox ID="txtPasswordC" runat="server" CssClass="form-control"  aria-describedby="emailHelp" TextMode="Password" placeholder="Confirm Password"></asp:TextBox>
                     </div>
-                    <asp:Button ID="butPass" runat="server" Text="Proceed" CssClass="btn btn-primary" />
+                    <asp:Button ID="butPass" runat="server" Text="Proceed" CssClass="btn btn-primary btn-block btn-lg mt-4 mb-3" />
+                    <a href="/login" class="btn-default btn btn-xs">Cancel</a>
                 </div>
             </asp:View>
 
@@ -159,24 +158,25 @@
             </asp:View>
 
             <asp:View ID="viewForgot" runat="server">
-                <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
-                    <h5 class="mb-4">Enter email address associated with your account</h5>
+                <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp" style="max-width:400px;">
+                    <h5 class="mb-3">Recover Your Password</h5>
+                    <p class="mb-4">Enter the email address<br>associated with your account.</p>
                     <div class="form-group">
-                        <label for="exampleInputEmail1">Email Address</label>
-                        <asp:TextBox ID="txtForgonEmail" runat="server" CssClass="form-control"  aria-describedby="emailHelp" TextMode="SingleLine"></asp:TextBox>
+                        <asp:TextBox ID="txtForgonEmail" runat="server" CssClass="form-control"  aria-describedby="emailHelp" TextMode="SingleLine" placeholder="Email Address..."></asp:TextBox>
                     </div>
                     <asp:PlaceHolder ID="phCaptcha2" runat="server"></asp:PlaceHolder>
 
-                    <asp:Button ID="butForgot" runat="server" Text="Proceed" CssClass="btn btn-primary" />
-                    <a href="/login" class="text-default">Cancel</a>
+                    <asp:Button ID="butForgot" runat="server" Text="Proceed" CssClass="btn btn-primary btn-block btn-lg mb-3" />
+                    <a href="/login" class="btn-default btn btn-xs">Cancel</a>
                 </div>
             </asp:View>
 
             <asp:View ID="viewConfirmation" runat="server">
                 <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
-                    <h5 class="mb-4">You will receive reset password link shortly if you provided valid email address</h5>
+                    <h4 class="mb-3">Check Your Inbox</h4>
+                    <p class="mb-4">You will receive a reset password link shortly.</p>
 
-                    <a href ="/Login" Class="btn btn-primary">Login</a>
+                    <a href ="/Login" Class="btn btn-default">Close</a>
                 </div>
             </asp:View>
         </asp:MultiView>
@@ -376,6 +376,16 @@ function searchUsers() {
                 recSearch.focus();
             }
         }, 100);
+
+        let urlpass = window.location.search || "";
+        if (urlpass != "" && urlpass == "?newp=1") {
+            popIt("message", "success", 500, "Password Changed Successfully", {
+                text: "Your can now login using your new password.",
+                footlink: [{ name: "Login", onclick: "overlayBoxClose()", class: "btn btn-primary" }],
+            });
+
+            window.history.pushState({}, document.title, removeParams("newp"));
+        }
     };
 </script>
 

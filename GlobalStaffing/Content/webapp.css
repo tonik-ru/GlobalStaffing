@@ -1129,7 +1129,7 @@ body.notReady .switch_tabs_content .form_regular > *:before {opacity:1; content:
 .login_fields input.form-control { background: white; padding: 10px; height: 44px; line-height: 20px; font-size: 16px; border: none; margin:0; }
 .login_fields input.form-control.un { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom:none; margin-bottom:2px; }
 .login_fields input.form-control.pass { border-top-left-radius:0; border-top-right-radius:0; position:relative; top:-1px;}
-.login_pass_note { display: block; color: white; text-align: center; padding: 10px 0; font-size: 13px; font-weight: 600; text-shadow: 1px 2px 5px rgba(0, 0, 0, 0.6); }
+.login_pass_note { display: block; color: white !important; text-align: center; padding: 10px 0; font-size: 13px; font-weight: 600; text-shadow: 1px 2px 5px rgba(0, 0, 0, 0.6); }
 .btn.login_btn, .btn.signup_btn, .btn.register_proc { font-size: 16px; line-height: 32px; font-weight: 600; transition: all 0.25s ease; }
 .btn.signup_btn { margin-top: 15px; transform: translate(0,0);}
 .btn.login_btn:hover, .btn.signup_btn:hover { transform: translate(0,-4px); }
