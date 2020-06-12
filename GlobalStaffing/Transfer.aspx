@@ -1020,12 +1020,18 @@
                     bpMsgBox.style.display = "";
                 }
 
-                if (f > 0) {
+                if (b) {
                     b.classList.remove("d-none");
                     b.innerHTML = "Estimated fee: " + formatter.format(f) + "<br>Completion ETA: " + eta;
-                } else {
-                    b.classList.add("d-none");
                 }
+
+                //if (f > 0) {
+                //    b.classList.remove("d-none");
+                //    b.innerHTML = "Estimated fee: " + formatter.format(f) + "<br>Completion ETA: " + eta;
+                //} else {
+                //    //b.classList.add("d-none");
+                //}
+
                 if (total != "") {
                     b1.innerHTML = "<strong>Total Amount: " + formatter.format(total) + "</strong>";
                 } else {
