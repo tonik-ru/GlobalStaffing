@@ -1786,7 +1786,7 @@ function gsContextMenu(element, event) {
                                         if (search) {
                                             context.prepend('<div class="recSearchWrp w100">' +
                                                 '<span data-icon="<svg class=\'icon-search-find\'><use xlink:href=\'/content/icons/icons.svg#icon-search-find\'></use></svg>"><svg class="icon-search-find"><use xlink:href="/content/icons/icons.svg#icon-search-find"></use></svg></span>' +
-                                                '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeyup="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search..." autocomplete="off">' +
+                                                '<input type="text" id="recSearch" autocomplete="off" class="recSearch form-control small-text" onkeypress="contextHoverMenuSearch(this)" onpaste="contextHoverMenuSearch(this)" placeholder="Search..." autocomplete="off">' +
                                                 '</div>');
                                         }
 
@@ -3300,6 +3300,11 @@ function cSwitch(id, link) {
 
 var recSearchTmr;
 function contextHoverMenuSearch(x) {
+
+    if (event.key == "Enter") {
+        event.preventDefault();
+    }
+
     clearTimeout(recSearchTmr);
     recSearchTmr = setTimeout(function () {
         var icon = $(".recSearchWrp:visible").find("span");
