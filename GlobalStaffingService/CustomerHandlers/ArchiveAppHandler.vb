@@ -17,15 +17,15 @@ Public Class ArchiveAppHandler
                     Dim transferDt As DateTime = If(App.archiveLastTransferDate > DateTime.MinValue, App.archiveLastTransferDate, App.archiveDate)
                     Dim scanDate As DateTime = If(App.archiveScanDate > DateTime.MinValue, App.archiveScanDate, App.archiveDate)
 
-                    If transferDt.AddDays(7) > Now AndAlso scanDate.AddMinutes(5) > Now Then
+                    If transferDt.AddDays(2) > Now AndAlso scanDate.AddMinutes(5) < Now Then
                         scanNeeded = True
-                    ElseIf transferDt.AddMonths(1) > Now AndAlso scanDate.AddHours(1) > Now Then
+                    ElseIf transferDt.AddMonths(1) > Now AndAlso scanDate.AddHours(1) < Now Then
                         scanNeeded = True
-                    ElseIf transferDt.AddMonths(2) > Now AndAlso scanDate.AddHours(3) > Now Then
+                    ElseIf transferDt.AddMonths(2) > Now AndAlso scanDate.AddHours(3) < Now Then
                         scanNeeded = True
-                    ElseIf transferDt.AddMonths(6) > Now AndAlso scanDate.AddDays(1) > Now Then
+                    ElseIf transferDt.AddMonths(6) > Now AndAlso scanDate.AddDays(1) < Now Then
                         scanNeeded = True
-                    ElseIf transferDt.AddYears(1) > Now AndAlso scanDate.AddDays(7) > Now Then
+                    ElseIf transferDt.AddYears(1) > Now AndAlso scanDate.AddDays(7) < Now Then
                         scanNeeded = True
                         'ElseIf App.archiveScanDate.AddMonths(1) < Now Then
                         '    scanNeeded = True

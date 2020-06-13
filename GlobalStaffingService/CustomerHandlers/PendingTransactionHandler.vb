@@ -334,9 +334,9 @@ Public Class PendingTransactionHandler
 
         If newConfirmStatus = eTransactionStatus.Cancelled Then
             Await FakeRefund(T).ConfigureAwait(False)
-            GlobalStaffing.SessionBasket.ResetAvailableFunds(T.fromAddress, T.fromCoinCode)
+            GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
             If String.IsNullOrEmpty(T.toAddress) = False Then
-                GlobalStaffing.SessionBasket.ResetAvailableFunds(T.toAddress, T.toCoinCode)
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.toAddress, T.toCoinCode)
             End If
         End If
     End Function
@@ -492,9 +492,9 @@ Public Class PendingTransactionHandler
         End If
 
         If resetCache Then
-            GlobalStaffing.SessionBasket.ResetAvailableFunds(T.fromAddress, T.fromCoinCode)
+            GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
             If String.IsNullOrEmpty(T.toAddress) = False Then
-                GlobalStaffing.SessionBasket.ResetAvailableFunds(T.toAddress, T.toCoinCode)
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.toAddress, T.toCoinCode)
             End If
             If T.type = eTransactionType.ServiceFee Then
                 GlobalStaffing.SessionBasket.AvailableFeeFunds(CustomerID) = Nothing
@@ -681,9 +681,9 @@ Public Class PendingTransactionHandler
 
 
         If resetCache Then
-            GlobalStaffing.SessionBasket.ResetAvailableFunds(T.fromAddress, T.fromCoinCode)
+            GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
             If String.IsNullOrEmpty(T.toAddress) = False Then
-                GlobalStaffing.SessionBasket.ResetAvailableFunds(T.toAddress, T.toCoinCode)
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.toAddress, T.toCoinCode)
             End If
         End If
     End Function
@@ -1425,9 +1425,9 @@ Public Class PendingTransactionHandler
             Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
 
             If resetCache Then
-                GlobalStaffing.SessionBasket.ResetAvailableFunds(T.fromAddress, T.fromCoinCode)
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.fromAddress, T.fromCoinCode)
                 If String.IsNullOrEmpty(T.toAddress) = False Then
-                    GlobalStaffing.SessionBasket.ResetAvailableFunds(T.toAddress, T.toCoinCode)
+                    GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, T.toAddress, T.toCoinCode)
                 End If
             End If
         End If
@@ -1529,21 +1529,34 @@ Public Class PendingTransactionHandler
         Dim dt As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
         Dim tID = CInt(dt.Rows(0)("id"))
         If tID > 0 Then
-            Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(IncomingAddress, PrivateKey, FeeServiceWallet, coin, amount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
-            If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
+            Dim txID = dt.Rows(0)("txID").ToString
+            If txID = "" Then
+                Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(IncomingAddress, PrivateKey, FeeServiceWallet, coin, amount * CDec(Math.Pow(10, coin.Decimals)), Nothing).ConfigureAwait(False)
+                If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then
+                    pList.Clear()
+                    pList.Add(New SqlParameter("@id", tID))
+                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
+                    pList.Add(New SqlParameter("@fromAmountFiat", 0))
+                    pList.Add(New SqlParameter("@confirmDate", Now))
+                    Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                    Throw New Exception("Error on process fee replenisment transaction in SendAsync", te?.LastError)
+                End If
+
                 pList.Clear()
                 pList.Add(New SqlParameter("@id", tID))
                 pList.Add(New SqlParameter("@customerID", CustomerID))
                 pList.Add(New SqlParameter("@createBy", DBNull.Value))
-                pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
-                pList.Add(New SqlParameter("@fromAmountFiat", 0))
                 pList.Add(New SqlParameter("@confirmDate", Now))
-                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
-                Throw New Exception("Error on process fee replenisment transaction in SendAsync", te?.LastError)
+                pList.Add(New SqlParameter("@txID", te.TxID))
+                Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
+
+                txID = te.TxID
             End If
 
             pList.Clear()
-            Dim success = Await GlobalStaffingCrypto.Crypto.WaitReceipt(coin, PrivateKey, te.TxID).ConfigureAwait(False)
+            Dim success = Await GlobalStaffingCrypto.Crypto.WaitReceipt(coin, PrivateKey, txID).ConfigureAwait(False)
             If success Then
                 pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
             Else
@@ -1554,10 +1567,9 @@ Public Class PendingTransactionHandler
             pList.Add(New SqlParameter("@customerID", CustomerID))
             pList.Add(New SqlParameter("@createBy", DBNull.Value))
             pList.Add(New SqlParameter("@confirmDate", Now))
-            pList.Add(New SqlParameter("@txID", te.TxID))
             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
             If success Then
-                Await InsertTransactionFeeAsync(tID, 0, amountFiat, amountFiat, 3, te.TxID, 0).ConfigureAwait(False)
+                Await InsertTransactionFeeAsync(tID, 0, amountFiat, amountFiat, 3, txID, 0).ConfigureAwait(False)
             Else
                 Throw New Exception("Fee replenisment transaction cancelled on blockchain")
             End If

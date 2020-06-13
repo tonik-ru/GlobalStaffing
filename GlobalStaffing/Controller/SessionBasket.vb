@@ -713,13 +713,13 @@ Public Class SessionBasket
         End Set
     End Property
 
-    Public Shared Sub ResetAvailableFunds(WalletAddress As String, CoinCode As String)
-        Dim key As String = "AvailableFunds" & WalletAddress.ToLower & "-" & CoinCode.ToUpper
+    Public Shared Sub ResetAvailableFunds(CustomerID As Integer, WalletAddress As String, CoinCode As String)
+        Dim key As String = "AvailableFunds" & CustomerID & "-" & WalletAddress.ToLower & "-" & CoinCode.ToUpper
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
         cache.Remove(key)
     End Sub
     Public Shared Sub SetAvailableFunds(CustomerID As Integer, AccountID As Integer, WalletAddress As String, CoinCode As String, usdAmount As Decimal, coinAmount As Decimal)
-        Dim key As String = "AvailableFunds" & WalletAddress.ToLower & "-" & CoinCode.ToUpper
+        Dim key As String = "AvailableFunds" & CustomerID & "-" & WalletAddress.ToLower & "-" & CoinCode.ToUpper
         Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
 
         Dim pList As New List(Of SqlParameter)
@@ -736,7 +736,7 @@ Public Class SessionBasket
         Dim Item As New DataItem() With {.Value = usdAmount, .ID = CoinCode}
         cache.Insert(key, Item, New CreatePolicy(3, True), True, False)
 
-        ResetAvailableFunds(WalletAddress, CoinCode)
+        ResetAvailableFunds(CustomerID, WalletAddress, CoinCode)
     End Sub
     Public Shared Function AvailableFunds() As Decimal
         Dim walletAddress As String = CurrentVisitor()?.ActiveCustomer?.EntryWallet.Address
@@ -755,7 +755,7 @@ Public Class SessionBasket
             CoinCode = W.CoinCode
         End If
 
-        Dim key As String = "AvailableFunds" & WalletAddress.ToLower & "-" & CoinCode.ToUpper
+        Dim key As String = "AvailableFunds" & CustomerID & "-" & WalletAddress.ToLower & "-" & CoinCode.ToUpper
 
         Dim Item As WalletBalance = Nothing
         If Web.HttpContext.Current IsNot Nothing Then

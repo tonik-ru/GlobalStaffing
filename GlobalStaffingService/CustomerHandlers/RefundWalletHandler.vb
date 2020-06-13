@@ -114,7 +114,7 @@ Public Class RefundWalletHandler
                 pList.Add(New SqlParameter("@refundWalletlastBlock", CLng(lastBlock)))
                 Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)
 
-                GlobalStaffing.SessionBasket.ResetAvailableFunds(IncomingAddress, "USDC")
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, IncomingAddress, "USDC")
             Else
                 Dim pList As New List(Of SqlParameter)
                 pList.Add(New SqlParameter("@id", CustomerID))

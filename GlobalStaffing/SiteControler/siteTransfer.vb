@@ -426,7 +426,7 @@ Public Class siteTransfer
 
         If errors.Count = 0 Then
             SessionBasket.PendingTransfer = Nothing
-            SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, "USDC")
+            SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, "USDC")
 
             pRow("lastTransaction") = Now
             pRow("fiatLimit7day") = Common.ConvertDecimal(pRow("fiatLimit7day")) + T.Amount
@@ -674,7 +674,7 @@ Public Class siteTransfer
 
         If errors.Count = 0 Then
             SessionBasket.PendingTransfer = Nothing
-            SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, "USDC")
+            SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, SessionBasket.CurrentVisitor.ActiveCustomer.EntryWallet.Address, "USDC")
 
             profileRow("lastTransaction") = Now
             profileRow("fiatLimit7day") = Common.ConvertDecimal(profileRow("fiatLimit7day")) + usdcAmount

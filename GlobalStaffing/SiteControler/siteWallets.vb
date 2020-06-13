@@ -725,7 +725,7 @@ Public Class siteWallets
                 'ReservePoolMgr.ResetPool(SessionBasket.CurrentVisitor.ActiveCustomer.ReserveID)
             End If
 
-            SessionBasket.ResetAvailableFunds(WalletFrom.Address, WalletFrom.CoinCode)
+            SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor.ActiveCustomer.ID, WalletFrom.Address, WalletFrom.CoinCode)
         End If
 
         Return validateResponse

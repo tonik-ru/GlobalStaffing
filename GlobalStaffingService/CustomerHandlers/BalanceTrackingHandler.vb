@@ -72,7 +72,7 @@ Public Class BalanceTrackingHandler
 
             Dim DT As DataTable = Await SaveEntry(CustomerID, entry, CN).ConfigureAwait(False)
             If DT.Rows(0).Item("changed") = 1 Then
-                GlobalStaffing.SessionBasket.ResetAvailableFunds(W.App.bankID, W.CoinCode)
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, W.App.bankID, W.CoinCode)
             End If
         Catch ex As Exception
             errText = ex.ToString()
@@ -120,7 +120,7 @@ Public Class BalanceTrackingHandler
 
                     Dim DT As DataTable = Await SaveEntry(CustomerID, entry, CN).ConfigureAwait(False)
                     If DT.Rows(0).Item("changed") = 1 Then
-                        GlobalStaffing.SessionBasket.ResetAvailableFunds("plaid" & W.plaidID.ToString, W.CoinCode)
+                        GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, "plaid" & W.plaidID.ToString, W.CoinCode)
                     End If
                 End If
                 IO.File.AppendAllText("c:\log\plaidHit.txt", Now & " - balanceTracker - " & CustomerID & ": " & W.name & vbCrLf)
@@ -174,7 +174,7 @@ Public Class BalanceTrackingHandler
                 End If
             Next
             If changesMade Then
-                GlobalStaffing.SessionBasket.ResetAvailableFunds(W.App.apiKey, W.CoinCode)
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, W.App.apiKey, W.CoinCode)
             End If
         Catch ex As Exception
             errText = ex.ToString()
@@ -217,7 +217,7 @@ Public Class BalanceTrackingHandler
             End If
 
             If changesMade Then
-                GlobalStaffing.SessionBasket.ResetAvailableFunds(W.App.apiKey, W.CoinCode)
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, W.App.apiKey, W.CoinCode)
             End If
         Catch ex As Exception
             errText = ex.ToString()

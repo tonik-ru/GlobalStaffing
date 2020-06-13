@@ -12,7 +12,8 @@ Public Class rightSignature
             If Not String.IsNullOrEmpty(status) AndAlso status.ToLower = "signed" AndAlso Not String.IsNullOrEmpty(guid) AndAlso Not String.IsNullOrEmpty(filename) Then
                 If SessionBasket.AgreementSigned(status, guid, filename) Then
                     SessionBasket.ResetExchangeBalances()
-                    SessionBasket.ResetAvailableFunds(SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.Address, SessionBasket.CurrentVisitor?.ActiveCustomer?.EntryWallet.CoinCode)
+                    Dim C As Customer = SessionBasket.CurrentVisitor?.ActiveCustomer
+                    SessionBasket.ResetAvailableFunds(C?.ID, C?.EntryWallet.Address, C?.EntryWallet.CoinCode)
                 End If
             ElseIf String.IsNullOrEmpty(sendLog) = False Then
                 Dim ser As Web.Script.Serialization.JavaScriptSerializer = New Web.Script.Serialization.JavaScriptSerializer()
