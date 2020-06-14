@@ -1,18 +1,26 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Net.Http
+Imports System.Threading.Tasks
 
 Public Class siteReserves
     Public Shared Function SendFunds(Request As HttpRequestMessage) As HttpResponseMessage
         Dim ReqParams As NameValueCollection = Web.HttpContext.Current.Request.Params
         Dim walletID As Integer = ReqParams("id")
-        Dim toAddress As String = ReqParams("txtWallet")
-        Dim amount As Decimal = CDec(ReqParams("txtAmount"))
+        Dim amount As Decimal = CDec(ReqParams("amount"))
         Dim coinCode As String = ReqParams("coinCode")
 
         Dim CN As New SqlConnection(ConfigurationManager.ConnectionStrings("db").ConnectionString)
+
+        Dim DS = GlobalStaffing.DB.ExecuteDS(CN, "spGetCustomers", New SqlParameter() {New SqlParameter("@getAll", 0), New SqlParameter("@masterOnly", 1)})
+        DS.Relations.Add(New DataRelation("CustomerCoins", DS.Tables(0).Columns("id"), DS.Tables(1).Columns("customerID")))
+        DS.Relations.Add(New DataRelation("CustomerAccounts", DS.Tables(0).Columns("id"), DS.Tables(2).Columns("customerID")))
+        Dim R As DataRow = DS.Tables(0).Rows(0)
+        Dim MasterCustomer = New GlobalStaffing.Customer(R, R.GetChildRows("CustomerCoins"), R.GetChildRows("CustomerAccounts"))
+        Dim toAddress As String = MasterCustomer.EntryWallet.Address
+
         Dim DT As DataTable = DB.ExecuteDT(CN, "spGetReservePool", New SqlParameter() {New SqlParameter("@walletID", walletID)})
 
-        Dim gasPrice = SessionBasket.RecommendedGasPriceAsync(False).GetAwaiter.GetResult
+        Dim gasPrice = Task.Run(Async Function() Await SessionBasket.RecommendedGasPriceAsync(False).ConfigureAwait(False)).GetAwaiter().GetResult()
         For Each pair In gasPrice
             Eth.RecommendedGasPrice(pair.Key) = pair.Value
         Next

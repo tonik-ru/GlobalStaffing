@@ -174,7 +174,7 @@
             <asp:View ID="viewConfirmation" runat="server">
                 <div Class="grid_regular p30 borderRadius shadow-normal loginBoxWrp">
                     <h4 class="mb-3">Check Your Inbox</h4>
-                    <p class="mb-4">You will receive a reset password link shortly.</p>
+                    <p class="mb-4">Email sent. If an account with that email address exists, you'll receive an email with a link to reset your password.</p>
 
                     <a href ="/Login" Class="btn btn-default">Close</a>
                 </div>

@@ -41,9 +41,26 @@
                     { name: "Cancel", onclick: "overlayBoxClose()", class: "btn btn-danger" }]
             }, "", false);
         }
+
         function startSendFunds(id, coinCode) {
             var amount = x0("#txtAmount").value;
-            debugger
+
+            loading ? loading.classList.add("visible") : void 0;
+            head.ready(["jquery"], function () {
+                $.ajax({
+                    type: "POST",
+                    url: "/api/Site/reserveSendFunds",
+                    data: { id : id, amount : amount, coinCode : coinCode },
+                    success: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        popIt("message", "success", 550, "Transaction was submitted successfully", "Account will be funded shortly.<br>TxID: " + data);
+                    },
+                    error: function (data) {
+                        loading ? loading.classList.remove("visible") : void 0;
+                        ajaxErrorMulti(data, true);
+                    }
+                });
+            });
         }
     </script>
 </asp:Content>

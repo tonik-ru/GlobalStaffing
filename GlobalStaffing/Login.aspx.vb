@@ -407,6 +407,27 @@ Public Class Login
                         CheckCompany()
                     End If
                 Else
+
+                    Dim Theme As Theme = SessionBasket.CurrentTheme("")
+                    Dim DT = DB.ExecuteDT(CN, "spGetUser", New SqlParameter() {New SqlParameter("@customerID", 0), New SqlParameter("@email", ViewState("userData")(3))})
+                    Dim R As DataRow = DT.Rows(0)
+
+                    Dim subject As String
+                    Dim body As String
+                    subject = Theme.Name & " password changed"
+                    body = "<h4>Your " & Theme.Name & " account password has been changed! </h4>
+                                    <p>If you did not initiate this change, please contact our support team immediately.</p>
+                                    <br>
+                                    <p>
+                                    </p><center>
+                                        <b><a rel='nofollow' target='_blank' href='https://" & Theme.URL & "/settings'>Manage your account</a></b>
+                                        </center>
+                                    <p></p>
+                                    " & If(R("emailSecurityCode").ToString <> "", "<p>Email Security Code: " & R("emailSecurityCode").ToString & "</p>", "")
+
+
+                    Theme.SendEmail(ViewState("userData")(3), subject, body, "")
+
                     Response.Redirect("/login?newp=1")
                 End If
             Else
@@ -800,7 +821,7 @@ Public Class Login
                 Dim subject As String
                 Dim body As String
                 subject = "Password reset request for " & Theme.Name & " account"
-                body = "<h4><a href='" & link & "'>Click here</a> to change your password. This link is valid for 1 hour. The request was made from:</h4>
+                body = "<h3>Did you forget your password?</h3><h4><a href='" & link & "'>Click here</a> to change your password. This link is valid for 1 hour. The request was made from:</h4>
                                     <ul>
                                         <li><b>Location:</b> " & ipLocation.City & ", " & ipLocation.StateName & ", " & ipLocation.CountryName & " (estimated)</li>
                                         <li><b>IP address:</b> " & V.IPAddress & "</li>
