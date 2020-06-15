@@ -484,6 +484,33 @@ Public Class Eth
         Return Nothing
     End Function
 
+    Public Shared Async Function GetActiveWalletsAsync(incomingAddresses As List(Of String), startblock As BigInteger, endBlock As BigInteger) As Task(Of List(Of String))
+        Dim wc As New WebClient
+        Dim url As String = "http://144.168.49.233:3000/api/ETH/mainnet/address/transactions?fromBlock=" & startblock.ToString & "&toBlock=" & endBlock.ToString
+
+        Dim json As String = Newtonsoft.Json.JsonConvert.SerializeObject(incomingAddresses.ToArray)
+
+        Dim data As String = Nothing
+        Await NodeHeavyAccessLimit.WaitAsync().ConfigureAwait(False)
+        Try
+            wc.Headers(HttpRequestHeader.ContentType) = "application/json"
+            data = Await wc.UploadStringTaskAsync(url, "POST", "{""addresses"":" & json & "}").ConfigureAwait(False)
+        Finally
+            NodeHeavyAccessLimit.Release(1)
+        End Try
+
+        Dim trList = JToken.Parse(data).ToObject(Of IEnumerable(Of TransactionX))()
+        Dim output = trList.Select(Function(x)
+                                       If x.AbiType IsNot Nothing AndAlso x.AbiType.Params IsNot Nothing Then
+                                           Return x.AbiType.Params.First(Function(z) z.Name = "_to").Value  'erc20
+                                       Else
+                                           Return x.ToAddress 'eth
+                                       End If
+                                   End Function).ToList
+
+        Return output
+    End Function
+
     Private Shared Async Function GetIncomingTransactionsAsync(incomingAddress As String, startblock As BigInteger, coin As CryptoCoin, web3 As Web3, blockCount As BigInteger) As Task(Of List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO)))
         If coin.CoinCode.ToLower = "btc" Then Return New List(Of Nethereum.Contracts.EventLog(Of TransferEventDTO))
         Dim chkSumAddress = Nethereum.Util.AddressUtil.Current.ConvertToChecksumAddress(incomingAddress)

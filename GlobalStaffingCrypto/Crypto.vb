@@ -20,6 +20,10 @@ Public Class Crypto
         Return Nothing
     End Function
 
+    Public Shared Async Function GetActiveWalletsAsync(incomingAddresses As List(Of String), startBlock As ULong, endBlock As ULong) As Task(Of List(Of String))
+        Return Await Eth.GetActiveWalletsAsync(incomingAddresses, startBlock, endBlock).ConfigureAwait(False)
+    End Function
+
     Public Shared Async Function SendAsync(fromAddress As String, privateKey As String, toAddress As String, coin As CryptoCoin, amount As Decimal, gasSpeed As String) As Task(Of TransferEvent)
         Dim txID As String
         If coin.CoinCode.ToLower = "btc" Then

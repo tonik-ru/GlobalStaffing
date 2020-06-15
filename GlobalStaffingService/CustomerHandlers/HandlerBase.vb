@@ -126,6 +126,7 @@ Public MustInherit Class HandlerBase
         FiatCode = GlobalStaffing.Common.ConvertString(R("fiatCode"))
         StartDate = GlobalStaffing.Common.ConvertDate(R("startDate"))
         LastBlock = GlobalStaffing.Common.ConvertLong(R("lastBlock"))
+        ArchiveLastBlock = GlobalStaffing.Common.ConvertLong(R("archiveLastBlock"))
         apiKey = GlobalStaffing.Common.ConvertString(R("apiKey"))
         secretKeyID = GlobalStaffing.Common.ConvertString(R("secretKeyID"))
         TempWallet = GlobalStaffing.Common.ConvertString(R("tempWallet"))
@@ -232,6 +233,7 @@ Public MustInherit Class HandlerBase
     End Property
 
     Property TempWalletLastBlock As ULong
+    Property ArchiveLastBlock As ULong
     Property FeeServiceWallet As String
     Property ServiceWallet As String
     Property ServiceFee As Decimal

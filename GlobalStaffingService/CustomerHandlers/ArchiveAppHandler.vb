@@ -9,96 +9,147 @@ Public Class ArchiveAppHandler
 
     Protected Overrides Async Function RunAsync() As Task
         Try
+            Dim LastBlock As ULong = Await Eth.GetLastBlock.ConfigureAwait(False)
             Dim grpList = Wallets.Select(Function(x) x.appGroupID).ToList
+            Dim coins = CoinList.Where(Function(x) x.CoinCode.ToLower = "usdc" Or x.CoinCode.ToLower = "eth").ToList
+            Dim addresses As New List(Of String)
+
+            Dim a = Apps.Where(Function(x) x.Archives.Count > 0 AndAlso x.bankName.ToLower <> "btc" AndAlso grpList.Contains(x.groupID)).Select(Function(z)
+                                                                                                                                                    Dim list As New List(Of String)
+                                                                                                                                                    list.Add(z.bankID)
+                                                                                                                                                    list.AddRange(z.Archives.Select(Function(y) y.bankID))
+                                                                                                                                                    Return list
+                                                                                                                                                End Function).ToList
+            a.ForEach(Sub(x) addresses.AddRange(x))
+
+
+            Dim activeWallets As List(Of String) = Await GlobalStaffingCrypto.Crypto.GetActiveWalletsAsync(addresses, ArchiveLastBlock, LastBlock).ConfigureAwait(False)
+            Dim params As New List(Of SqlParameter)
+
             For Each toApp In Apps.Where(Function(x) x.Archives.Count > 0 AndAlso x.bankName.ToLower <> "btc" AndAlso grpList.Contains(x.groupID))
                 For Each App In toApp.Archives
-                    Dim scanNeeded As Boolean = False
-
-                    Dim transferDt As DateTime = If(App.archiveLastTransferDate > DateTime.MinValue, App.archiveLastTransferDate, App.archiveDate)
-                    Dim scanDate As DateTime = If(App.archiveScanDate > DateTime.MinValue, App.archiveScanDate, App.archiveDate)
-
-                    If transferDt.AddDays(1) > Now AndAlso scanDate.AddMinutes(5) < Now Then
-                        scanNeeded = True
-                    ElseIf transferDt.AddMonths(1) > Now AndAlso scanDate.AddHours(1) < Now Then
-                        scanNeeded = True
-                    ElseIf transferDt.AddMonths(2) > Now AndAlso scanDate.AddHours(3) < Now Then
-                        scanNeeded = True
-                    ElseIf transferDt.AddMonths(6) > Now AndAlso scanDate.AddDays(1) < Now Then
-                        scanNeeded = True
-                    ElseIf transferDt.AddYears(1) > Now AndAlso scanDate.AddDays(7) < Now Then
-                        scanNeeded = True
-                        'ElseIf App.archiveScanDate.AddMonths(1) < Now Then
-                        '    scanNeeded = True
-                    End If
-
-                    If Not scanNeeded Then
-                        Continue For
-                    End If
-
-                    Dim exitApp As Boolean = False
-                    Dim params As New List(Of SqlParameter)
-
-                    For Each coin In Coins.Where(Function(x) x.CoinCode.ToLower <> "btc" AndAlso x.CoinCode.ToLower <> "eth")
-                        Dim Balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(App.bankID, coin).ConfigureAwait(False))
-                        If Balance = 0 Then
-                            Continue For
-                        End If
-                        Dim fiatBalance = Await CoinRates.GetAmountFromCoinAsync(coin.CoinCode, FiatCode, Balance / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
-                        If fiatBalance > 2 Then
-                            Dim gasPrice = CDec(Eth.RecommendedGasPrice("fast")) / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))
-                            Dim ethValue = 100000 * gasPrice
-                            Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(App.bankID, PendingTransactionHandler.ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))
-                            If ethBalance < ethValue Then
-                                Dim ethAmount = Await CoinRates.GetAmountFromFiatAsync("ETH", FiatCode, PendingTransactionHandler.EthReplenishment.AmountFiat).ConfigureAwait(False) * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))
-                                If Eth.GetWalletAddress(App.SecretKey).HexToByteArray().ToHex(False) <> App.bankID.HexToByteArray().ToHex(False) Then
-                                    Throw New AddressChangeAttackException($"AppID={App.ID.ToString()}")
-                                End If
-                                Await Eth.SendAsync(PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.EthReplenishment.PrivateKey, App.bankID, PendingTransactionHandler.ethcoin, ethAmount, "fast").ConfigureAwait(False)
-                                If params.Count = 0 Then
-                                    params.Add(New SqlParameter("@archiveLastTransferDate", Now))
-                                End If
-                            Else
-                                If Eth.GetWalletAddress(toApp.SecretKey).HexToByteArray().ToHex(False) <> toApp.bankID.HexToByteArray().ToHex(False) Then
-                                    Throw New AddressChangeAttackException($"AppID={toApp.ID.ToString()}")
-                                End If
-                                Await Eth.SendAsync(App.bankID, App.SecretKey, toApp.bankID, coin, Balance, "fast").ConfigureAwait(False)
-                                If params.Count = 0 Then
-                                    params.Add(New SqlParameter("@archiveLastTransferDate", Now))
-                                End If
+                    If activeWallets.FirstOrDefault(Function(x) String.Compare(App.bankID, x, True) = 0) IsNot Nothing Then
+                        Dim transfered As New Dictionary(Of String, Decimal)
+                        params.Clear()
+                        For Each coin In coins.Where(Function(x) x.CoinCode.ToLower <> "btc").OrderBy(Function(x) If(x.CoinCode.ToLower = "eth", "ZZZZZZZZZ", x.CoinCode)) 'make sure ETH will be last one processed
+                            Dim Balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(App.bankID, coin).ConfigureAwait(False))
+                            If Balance = 0 Then
+                                Continue For
                             End If
-                            exitApp = True
-                            Exit For
-                        End If
-                    Next
-
-                    If Not exitApp Then
-                        Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(App.bankID, PendingTransactionHandler.ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))
-                        If ethBalance > 0 Then
-                            Dim fiatBalance = Await CoinRates.GetAmountFromCoinAsync("ETH", FiatCode, ethBalance).ConfigureAwait(False)
+                            Dim fiatBalance = Await CoinRates.GetAmountFromCoinAsync(coin.CoinCode, FiatCode, Balance / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
                             If fiatBalance > 2 Then
-                                Dim gasPrice = CDec(Eth.RecommendedGasPrice("fast")) / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))
-                                Dim ethValue = 21000 * gasPrice
-                                ethBalance -= ethValue
-                                If Eth.GetWalletAddress(toApp.SecretKey).HexToByteArray().ToHex(False) <> toApp.bankID.HexToByteArray().ToHex(False) Then
-                                    Throw New AddressChangeAttackException($"AppID={toApp.ID.ToString()}")
+                                Dim gasUsedFiat As Decimal = 0
+                                Dim txID As String = ""
+
+                                If coin.CoinCode.ToLower = "eth" Then
+                                    Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(App.bankID, PendingTransactionHandler.ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))
+                                    If ethBalance > 0 Then
+                                        fiatBalance = Await CoinRates.GetAmountFromCoinAsync("ETH", FiatCode, ethBalance).ConfigureAwait(False)
+                                        If fiatBalance > 2 Then
+                                            Dim gasPrice = CDec(Eth.RecommendedGasPrice("fast")) / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))
+                                            Dim ethValue = 21000 * gasPrice
+                                            ethBalance -= ethValue
+                                            If Eth.GetWalletAddress(toApp.SecretKey).HexToByteArray().ToHex(False) <> toApp.bankID.HexToByteArray().ToHex(False) Then
+                                                Throw New AddressChangeAttackException($"AppID={toApp.ID.ToString()}")
+                                            End If
+                                            txID = Await Eth.SendAsync(App.bankID, App.SecretKey, toApp.bankID, PendingTransactionHandler.ethcoin, ethBalance * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals)), "fast").ConfigureAwait(False)
+
+                                            gasUsedFiat += CDec(Eth.RecommendedGasPrice("fast")) * 21000
+
+                                            If params.Count = 0 Then
+                                                params.Add(New SqlParameter("@archiveLastTransferDate", Now))
+                                            End If
+                                            transfered(coin.CoinCode) = fiatBalance
+                                        End If
+                                    End If
+                                ElseIf coin.CoinCode.ToLower = "btc" Then
+                                    gasUsedFiat += CDec(Bitcoin.RecommendedFeeRate("fastest")) * 400
+                                    'TODO .. missing code
+                                Else
+                                    Dim gasPrice = CDec(Eth.RecommendedGasPrice("fast")) / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))
+                                    Dim ethValue = 100000 * gasPrice
+                                    Dim ethBalance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(App.bankID, PendingTransactionHandler.ethcoin).ConfigureAwait(False)) / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))
+                                    If ethBalance < ethValue Then
+                                        Dim ethAmount = Await CoinRates.GetAmountFromFiatAsync("ETH", FiatCode, PendingTransactionHandler.EthReplenishment.AmountFiat).ConfigureAwait(False) * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))
+                                        If Eth.GetWalletAddress(App.SecretKey).HexToByteArray().ToHex(False) <> App.bankID.HexToByteArray().ToHex(False) Then
+                                            Throw New AddressChangeAttackException($"AppID={App.ID.ToString()}")
+                                        End If
+                                        gasUsedFiat += CDec(Eth.RecommendedGasPrice("fast")) * 21000
+                                        txID = Await Eth.SendAsync(PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.EthReplenishment.PrivateKey, App.bankID, PendingTransactionHandler.ethcoin, ethAmount, "fast").ConfigureAwait(False)
+                                        Await GlobalStaffingCrypto.Crypto.WaitReceipt(coin, App.SecretKey, txID).ConfigureAwait(False)
+                                    End If
+
+                                    If Eth.GetWalletAddress(toApp.SecretKey).HexToByteArray().ToHex(False) <> toApp.bankID.HexToByteArray().ToHex(False) Then
+                                        Throw New AddressChangeAttackException($"AppID={toApp.ID.ToString()}")
+                                    End If
+                                    gasUsedFiat += CDec(Eth.RecommendedGasPrice("fast")) * 50000
+                                    txID = Await Eth.SendAsync(App.bankID, App.SecretKey, toApp.bankID, coin, Balance, "fast").ConfigureAwait(False)
+                                    If params.Count = 0 Then
+                                        params.Add(New SqlParameter("@archiveLastTransferDate", Now))
+                                    End If
+                                    transfered(coin.CoinCode) = fiatBalance
+
+                                    Dim success = Await GlobalStaffingCrypto.Crypto.WaitReceipt(coin, App.SecretKey, txID).ConfigureAwait(False)
                                 End If
-                                Await Eth.SendAsync(App.bankID, App.SecretKey, toApp.bankID, PendingTransactionHandler.ethcoin, ethBalance * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals)), "fast").ConfigureAwait(False)
-                                If params.Count = 0 Then
-                                    params.Add(New SqlParameter("@archiveLastTransferDate", Now))
+
+                                'record transaction and fees
+                                If txID <> "" Then
+                                    Dim Profile As DataRow = (Await SessionBasket.ProfilesForCustomerAsync(CustomerID).ConfigureAwait(False)).Tables(0).Select("incomingTransfer=1", "id")(0)
+                                    Balance = Balance / CDec(Math.Pow(10, coin.Decimals))
+                                    Dim pList As New List(Of SqlParameter)
+                                    pList.Add(New SqlParameter("@id", -1))
+                                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                                    pList.Add(New SqlParameter("@createBy", DBNull.Value))
+                                    pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Complete))
+                                    pList.Add(New SqlParameter("@confirmDate", Now))
+                                    pList.Add(New SqlParameter("@fromWallet", App.bankID))
+                                    pList.Add(New SqlParameter("@toWallet", toApp.bankID))
+                                    pList.Add(New SqlParameter("@fromCoinCode", coin.CoinCode))
+                                    pList.Add(New SqlParameter("@toCoinCode", coin.CoinCode))
+                                    pList.Add(New SqlParameter("@fromAmount", Balance))
+                                    pList.Add(New SqlParameter("@toAmount", Balance))
+                                    pList.Add(New SqlParameter("@txID", "archive transfer: " & txID))
+                                    pList.Add(New SqlParameter("@type", eTransactionType.Transfer))
+                                    pList.Add(New SqlParameter("@destinationProfileID", Profile("id")))
+                                    pList.Add(New SqlParameter("@fromAmountFiat", 0))
+                                    pList.Add(New SqlParameter("@toAmountFiat", 0))
+                                    Dim DT = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                                    Dim transactionID As Integer = DT.Rows(0)("id")
+
+                                    If coin.CoinCode.ToLower = "btc" Then
+                                        gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("btc", FiatCode, gasUsedFiat).ConfigureAwait(False)
+                                    Else
+                                        gasUsedFiat = Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("eth", FiatCode, gasUsedFiat / CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals))).ConfigureAwait(False)
+                                    End If
+                                    Dim gasUsedFiatWithProfit = Math.Ceiling((gasUsedFiat * 1.5) * 100) / 100
+                                    Await PendingTransactionHandler.InsertTransactionFeeAsync(CustomerID, transactionID, 0, -gasUsedFiat, -gasUsedFiatWithProfit, 1, txID, 0, App.groupID).ConfigureAwait(False)
+
                                 End If
+
                             End If
+                        Next
+
+                        If transfered.Count > 0 Then
+                            params.Add(New SqlParameter("@id", App.ID))
+                            params.Add(New SqlParameter("@customerID", toApp.customerID))
+                            params.Add(New SqlParameter("@groupID", toApp.groupID))
+                            params.Add(New SqlParameter("@archiveScanDate", Now))
+
+                            Await DB.ExecuteDTAsync(CN, "spSaveCustomerApp", params.ToArray).ConfigureAwait(False)
+
+                            transfered.Keys.ToList.ForEach(Sub(x)
+                                                               GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, toApp.bankID, x)
+                                                           End Sub)
                         End If
                     End If
-
-
-                    params.Add(New SqlParameter("@id", App.ID))
-                    params.Add(New SqlParameter("@customerID", toApp.customerID))
-                    params.Add(New SqlParameter("@groupID", toApp.groupID))
-                    params.Add(New SqlParameter("@archiveScanDate", Now))
-
-                    Await DB.ExecuteDTAsync(CN, "spSaveCustomerApp", params.ToArray).ConfigureAwait(False)
                 Next
             Next
+
+            params.Clear()
+            params.Add(New SqlParameter("@id", CustomerID))
+            params.Add(New SqlParameter("@archiveLastBlock", CLng(LastBlock)))
+            Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", params.ToArray()).ConfigureAwait(False)
+
         Catch ex As Exception
             Logger.Log("ArchiveAppHandler.RunAsync", ex)
         End Try

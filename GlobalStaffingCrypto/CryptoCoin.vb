@@ -1,4 +1,9 @@
-﻿Public Class CryptoCoin
+﻿Imports GlobalStaffingCrypto
+
+Public Class CryptoCoin
+    Implements IComparable
+    Implements IComparable(Of CryptoCoin)
+
     Public Property CoinCode As String
     Public Property ContractAddress As String
     Public Property Decimals As Integer
@@ -33,5 +38,13 @@
                 Return False
         End Select
 
+    End Function
+
+    Public Function CompareTo(obj As Object) As Integer Implements IComparable.CompareTo
+        Return String.Compare(CoinCode, CType(obj, CryptoCoin).CoinCode)
+    End Function
+
+    Public Function CompareTo(other As CryptoCoin) As Integer Implements IComparable(Of CryptoCoin).CompareTo
+        Return String.Compare(CoinCode, other.CoinCode)
     End Function
 End Class

@@ -1133,6 +1133,7 @@ Public Class siteAccounts
                 End If
                 'If newRow AndAlso txtSecretKey.Trim = "" Then errors.Add(New DataItem With {.ID = "txtSecretKey", .Value = "Secret Key is required"})
                 If cboCoin.Trim = "" Then errors.Add(New DataItem With {.ID = "cboCoin", .Value = "Coin is required"})
+                If cboCoin.Trim.ToLower = "btc" AndAlso recreateInterval > 0 Then errors.Add(New DataItem With {.ID = "cboRecreate", .Value = "Floating wallet is not available for BTC at this time"})
 
                 If errors.Count = 0 Then
                     If String.IsNullOrEmpty(cboBank) Then
