@@ -20,7 +20,7 @@ Public Class TempWalletHandler
                 If String.IsNullOrEmpty(TempWallet) Then Return
 
                 Dim trans = Await GlobalStaffingCrypto.Crypto.GetNewTransactionsAsync(TempWallet, Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower).ToList, StartDate.ToUniversalTime, TempWalletLastBlock + 1).ConfigureAwait(False)
-                Dim lastBlockRead = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False)
+                Dim lastBlockRead = Await LastNodeBlock.ConfigureAwait(False) ' GlobalStaffingCrypto.Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False)
                 If trans IsNot Nothing AndAlso trans.Count > 0 Then
                     Dim dtUS As String = Today.ToString("MM.dd.yyyy")
                     Dim dtUA As String = Today.ToString("dd.MM.yyyy")

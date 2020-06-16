@@ -42,7 +42,7 @@ Public Class RefundWalletHandler
 
             txList = DT.Select().Select(Function(x) New Transaction(CN, x)).ToList
             Dim trans = Await GlobalStaffingCrypto.Crypto.GetNewTransactionsAsync(RefundWallet, Coins.Where(Function(x) x.CoinCode.ToLower <> "btc").ToList, StartDate.ToUniversalTime, RefundWalletLastBlock + 1).ConfigureAwait(False)
-            Dim lastBlockRead = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False)
+            Dim lastBlockRead = Await LastNodeBlock.ConfigureAwait(False) ' Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False)
             If trans IsNot Nothing AndAlso trans.Count > 0 Then
                 Dim ethReplAddr = Eth.GetWalletAddress(PendingTransactionHandler.RefundReplenishment.PrivateKey).ToLower
                 Dim pList As New List(Of SqlParameter)

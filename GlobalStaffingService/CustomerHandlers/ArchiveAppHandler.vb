@@ -2,14 +2,19 @@
 Imports GlobalStaffing
 Imports GlobalStaffingCrypto
 Imports System.Data.SqlClient
+Imports System.Threading
 
 <WorkingPeriod(60)>
 Public Class ArchiveAppHandler
     Inherits HandlerBase
 
+
+
     Protected Overrides Async Function RunAsync() As Task
         Try
-            Dim LastBlock As ULong = Await Eth.GetLastBlock.ConfigureAwait(False)
+
+
+
             Dim grpList = Wallets.Select(Function(x) x.appGroupID).ToList
             Dim coins = CoinList.Where(Function(x) x.CoinCode.ToLower = "usdc" Or x.CoinCode.ToLower = "eth").ToList
             Dim addresses As New List(Of String)
@@ -22,8 +27,8 @@ Public Class ArchiveAppHandler
                                                                                                                                                 End Function).ToList
             a.ForEach(Sub(x) addresses.AddRange(x))
 
-
-            Dim activeWallets As List(Of String) = Await GlobalStaffingCrypto.Crypto.GetActiveWalletsAsync(addresses, ArchiveLastBlock, LastBlock).ConfigureAwait(False)
+            Dim aLastBlock As ULong = Await LastNodeBlock.ConfigureAwait(False)
+            Dim activeWallets As List(Of String) = Await GlobalStaffingCrypto.Crypto.GetActiveWalletsAsync(addresses, ArchiveLastBlock, aLastBlock).ConfigureAwait(False)
             Dim params As New List(Of SqlParameter)
 
             For Each toApp In Apps.Where(Function(x) x.Archives.Count > 0 AndAlso x.bankName.ToLower <> "btc" AndAlso grpList.Contains(x.groupID))
@@ -37,7 +42,7 @@ Public Class ArchiveAppHandler
                                 Continue For
                             End If
                             Dim fiatBalance = Await CoinRates.GetAmountFromCoinAsync(coin.CoinCode, FiatCode, Balance / CDec(Math.Pow(10, coin.Decimals))).ConfigureAwait(False)
-                            If fiatBalance > 2 Then
+                            If fiatBalance > 1 Then
                                 Dim gasUsedFiat As Decimal = 0
                                 Dim txID As String = ""
 
@@ -52,14 +57,19 @@ Public Class ArchiveAppHandler
                                             If Eth.GetWalletAddress(toApp.SecretKey).HexToByteArray().ToHex(False) <> toApp.bankID.HexToByteArray().ToHex(False) Then
                                                 Throw New AddressChangeAttackException($"AppID={toApp.ID.ToString()}")
                                             End If
-                                            txID = Await Eth.SendAsync(App.bankID, App.SecretKey, toApp.bankID, PendingTransactionHandler.ethcoin, ethBalance * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals)), "fast").ConfigureAwait(False)
 
-                                            gasUsedFiat += CDec(Eth.RecommendedGasPrice("fast")) * 21000
+                                            If toApp.bankName.ToLower = "eth" Then
+                                                txID = Await Eth.SendAsync(App.bankID, App.SecretKey, toApp.bankID, PendingTransactionHandler.ethcoin, ethBalance * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals)), "fast").ConfigureAwait(False)
+
+                                                gasUsedFiat += CDec(Eth.RecommendedGasPrice("fast")) * 21000
+                                                transfered(coin.CoinCode) = fiatBalance
+                                            Else 'give back to replenishment
+                                                Await Eth.SendAsync(App.bankID, App.SecretKey, PendingTransactionHandler.EthReplenishment.FromAddress, PendingTransactionHandler.ethcoin, ethBalance * CDec(Math.Pow(10, PendingTransactionHandler.ethcoin.Decimals)), "fast").ConfigureAwait(False)
+                                            End If
 
                                             If params.Count = 0 Then
                                                 params.Add(New SqlParameter("@archiveLastTransferDate", Now))
                                             End If
-                                            transfered(coin.CoinCode) = fiatBalance
                                         End If
                                     End If
                                 ElseIf coin.CoinCode.ToLower = "btc" Then
@@ -147,7 +157,7 @@ Public Class ArchiveAppHandler
 
             params.Clear()
             params.Add(New SqlParameter("@id", CustomerID))
-            params.Add(New SqlParameter("@archiveLastBlock", CLng(LastBlock)))
+            params.Add(New SqlParameter("@archiveLastBlock", CLng(aLastBlock)))
             Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", params.ToArray()).ConfigureAwait(False)
 
         Catch ex As Exception

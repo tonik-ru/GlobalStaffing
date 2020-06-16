@@ -372,7 +372,7 @@ Public Class Eth
     End Function
 
     Friend Shared Async Function GetLastBlockAsync() As Task(Of ULong)
-        Await Log("GetLastBlockAsync").ConfigureAwait(False)
+        Await Log("GetLastBlockAsync" & vbTab & System.Environment.StackTrace.Replace(vbCr, " ").Replace(vbLf, " ")).ConfigureAwait(False)
 
         Await NodeAccessLimit.WaitAsync().ConfigureAwait(False)
         Try

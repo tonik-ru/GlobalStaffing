@@ -4,8 +4,10 @@ Imports GlobalStaffingCrypto
 Imports GlobalStaffingService
 Imports GlobalStaffing
 Imports System.Linq
+Imports System.Threading
 
 Public MustInherit Class HandlerBase
+    Implements IDisposable
 
     Public Shared Async Function RunAsync(Of T As {HandlerBase, New})() As Task
         Await RunAsync(GetType(T)).ConfigureAwait(False)
@@ -99,6 +101,7 @@ Public MustInherit Class HandlerBase
                     End If
 
                     Await instance.RunAsync().ConfigureAwait(False)
+                    instance.Dispose()
                 Finally
                     Service1.DecrementWorkingThreads(id)
                 End Try
@@ -351,5 +354,59 @@ Public MustInherit Class HandlerBase
             HandlerLockLock.Release()
         End Try
     End Function
+
+
+    Private Shared nLastBlock As ULong = 0
+    Private Shared nLastBlockDate As DateTime = DateTime.MinValue
+
+    Private Shared StrictNodeAccessLimit As New SemaphoreSlim(1, 1)
+    Public Shared Async Function LastNodeBlock() As Task(Of ULong)
+        Await StrictNodeAccessLimit.WaitAsync().ConfigureAwait(False)
+        Try
+            If nLastBlockDate.AddSeconds(15) < Now Then
+                nLastBlockDate = Now
+                nLastBlock = Await Eth.GetLastBlock.ConfigureAwait(False)
+            End If
+        Finally
+            StrictNodeAccessLimit.Release(1)
+        End Try
+
+        Return nLastBlock
+    End Function
+
+#Region "IDisposable Support"
+    Private disposedValue As Boolean ' To detect redundant calls
+
+    ' IDisposable
+    Protected Overridable Sub Dispose(disposing As Boolean)
+        If Not disposedValue Then
+            If disposing Then
+                ' TODO: dispose managed state (managed objects).
+            End If
+
+            Customer = Nothing
+            Plaids = Nothing
+            PlaidTokens = Nothing
+            Apps = Nothing
+            Coins = Nothing
+            CoinList = Nothing
+            Wallets = Nothing
+
+            If CN IsNot Nothing AndAlso CN.State = ConnectionState.Open Then
+                CN.Close()
+            End If
+            CN.Dispose()
+        End If
+        disposedValue = True
+    End Sub
+
+    ' This code added by Visual Basic to correctly implement the disposable pattern.
+    Public Sub Dispose() Implements IDisposable.Dispose
+        ' Do not change this code.  Put cleanup code in Dispose(disposing As Boolean) above.
+        Dispose(True)
+        ' TODO: uncomment the following line if Finalize() is overridden above.
+        ' GC.SuppressFinalize(Me)
+    End Sub
+#End Region
 
 End Class
