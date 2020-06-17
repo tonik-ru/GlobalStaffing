@@ -2799,6 +2799,52 @@ Public Class SessionBasket
         End Get
     End Property
 
+    Public Shared ReadOnly Property ReferralStats() As DataItem
+        Get
+            Dim key As String = "ReferralStats" & CurrentVisitor.ActiveCustomer.ID
+            Dim output As DataItem
+
+            output = CType(Web.HttpContext.Current.Items(key), DataItem)
+            If output IsNot Nothing Then
+                Return output
+            End If
+
+            Dim cache As NamedCache = CacheFactory.GetCache(CacheName)
+            output = CType(cache.Retrieve(key, False), DataItem)
+
+            If output Is Nothing Then
+                Try
+                    cache.Insert("lock-" & key, sharedLock, New CreatePolicy(5), False, False)
+
+                    Try
+                        Dim params As New List(Of SqlParameter)
+                        params.Add(New SqlParameter("@customerID", CurrentVisitor.ActiveCustomer.ID))
+                        params.Add(New SqlParameter("@forDashboard", 1))
+                        Dim CN As SqlConnection = SessionBasket.CN
+                        Using CN
+                            Dim DT = DB.ExecuteDT(CN, "spGetCommission", params.ToArray)
+                            output = New DataItem() With {.Value = DT.Rows(0)("pending"), .Value2 = DT.Rows(0)("lifetime"), .Value3 = DT.Rows(0)("referral")}
+                        End Using
+
+                        cache.Insert(key, output, New CreatePolicy(720, True), True, False)
+
+                    Catch ex As Exception
+                        Throw New Exception("Populate Cache Error", ex)
+                    Finally
+                        cache.Remove("lock-" & key)
+                    End Try
+                Catch ex As Soss.Client.ObjectExistsException
+                    output = CType(PollForCachedObj(key), DataItem)
+                Catch ex As Exception
+                    Throw New Exception("Error getting ReferralStats", ex)
+                End Try
+            End If
+
+            Web.HttpContext.Current.Items(key) = output
+            Return output
+        End Get
+    End Property
+
     Public Shared Property Notifications(CustomerID As Integer) As DataTable
         Get
             Dim key As String = "Notifications" & CustomerID
