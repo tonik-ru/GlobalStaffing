@@ -88,500 +88,527 @@
         <asp:HiddenField ID="hRedirect" runat="server" />
         <asp:HiddenField ID="hVerify" Value="" runat="server" ClientIDMode="Static" />
 
-        <div class="page_top_wTabs">
+        <%--<div class="page_top_wTabs">
             <div class="container">
                 <div class="content_title wMod">
                     <div style="float:right;clear:none; font-size:12px;" class="mdn">ID: <%= CustomerID %></div>
                     <h2><%: Title %></h2>
                 </div>
-                <div class="switch_tabs w100">
-                    <%If AllowCustomerProfile Then %><a class="switch_tab" data-id="cus" id="lnkCustomer" runat="server">Customer Information</a><%End if%>
-                    <%If AllowUsers Then %><a class="switch_tab" id="A1" href="/Users">Users</a><%End if%>
-                    <a class="switch_tab active" data-id="security">Security</a>
-                    <%If AllowNotifications Then %><a class="switch_tab" data-id="notify" id="lnkNotify" runat="server">Notifications</a><%End if%>
-                    <%If AllowTransfer Then %><a class="switch_tab" id="A2" href="/Billing">Billing</a><%End if%>
-                    <a class="switch_tab" data-id="qb">Accounting</a>
-                    <a class="switch_tab" id="lnkKYC" runat="server" href="/Verify/Personal">Account Verification</a>
-                </div>
+                
             </div>
-        </div>
+        </div>--%>
 
         <div class="container page_main clearfix">
-            <div class="switch_tabs_component">
-                <div class="switch_tabs_content">
-                    <div id="security" class="switch_tab_box active">
-                        <div class="form_regular fl cb borderRadius shadow-normal">
-                            <h5 class="mb-4">Password</h5>
-                            <div class="form-group">
-                                <label for="txtPassOld">Old Password</label>
-                                <asp:TextBox ID="txtPassOld" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
-                            </div>
-                            <div class="form-group">
-                                <label for="txtPassNew">New Password</label>
-                                <asp:TextBox ID="txtPassNew" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
-                            </div>
-                            <div class="form-group">
-                                <label for="txtPassConfirm">Confirm Password</label>
-                                <asp:TextBox ID="txtPassConfirm" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
-                            </div>
 
-                            <input id="butPassword" type="button" value="Change Password" onclick="resetPssword()" class="btn btn-primary btn-wide btn-glow fl cl" />
-                        </div>
-                        <div class="form_regular fl cb borderRadius shadow-normal">
-                            <h5 class="mb-4">PIN code</h5>
-                            <div class="form-group" id="oldPINF" runat="server">
-                                <label for="txtPinOld">Old PIN</label>
-                                <asp:TextBox ID="txtPinOld" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
-                            </div>
-                            <div class="form-group">
-                                <label for="txtPinNew">New PIN</label>
-                                <asp:TextBox ID="txtPinNew" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled" MaxLength="10"></asp:TextBox>
-                            </div>
-                            <div class="form-group">
-                                <label for="txtPinNew">Confirm PIN</label>
-                                <asp:TextBox ID="txtPinConfirm" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
-                            </div>
-
-                            <input id="butPin" type="button" runat="server" onclick="resetPin()" class="btn btn-primary btn-wide btn-glow fl cl" />
-                        </div>
-
-                        <div class="form_regular fl cb borderRadius shadow-normal">
-                            <h5 class="mb-4">Two Factor Authentication</h5>
-                            <p>Once reset, you will be prompted to relogin.</p>
-                            <input id="but2fa" type="button" value="Reset Code" onclick="reset2fa()" class="btn btn-primary btn-wide btn-glow fl cl" />
-                        </div>
-
-                        <div class="form_regular fl cb borderRadius shadow-normal">
-                            <h5 class="mb-4">Self-Destructing History</h5>
-                            <p>Specify how long you would like to keep history of your payment transactions</p>
-                            <asp:DropDownList ID="cboHistory" runat="server" CssClass="form-control" AutoPostBack="True">
-                                <asp:ListItem Value="0" Text="Keep All History" />
-                                <asp:ListItem Value="7" Text="1 Week" />
-                                <asp:ListItem Value="30" Text="1 Month" />
-                                <asp:ListItem Value="90" Text="3 Months" />
-                                <asp:ListItem Value="180" Text="6 Months" />
-                                <asp:ListItem Value="365" Text="1 Year" />
-                            </asp:DropDownList>
-                        </div>
-
-                        <div id="security-verify" class="form_regular fl cb borderRadius shadow-normal">
-                            <h5 class="mb-4">Security Verification</h5>
-                            <p>Below information will be used to verify your identity in case you need to regain access to your account.</p>
-                            <div class="form-group">
-                                <label for="txtFirst">First Name:</label>
-                                <asp:TextBox ID="txtFirst" runat="server" CssClass="form-control mb-3" TextMode="SingleLine"></asp:TextBox>
-                                <label for="txtLast">Last Name:</label>
-                                <asp:TextBox ID="txtLast" runat="server" CssClass="form-control mb-3" TextMode="SingleLine"></asp:TextBox>
-                                <label for="txtUserEmail">Email Address:</label>
-
-                                <div class="input-group mb-3 accver_verify emailVerify <%=emailVerifiedCls %>">
-                                    <asp:TextBox ID="txtUserEmail" runat="server" CssClass="form-control" TextMode="SingleLine" ClientIDMode="static"></asp:TextBox>
-                                    <div class="input-group-append valbox_email">
-                                        <%=emailVerified %>
-                                        <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="preVerify('email')"><span>Verify</span></a>
-                                    </div>
-                                </div>
-
-
-                                <label for="txtUserMobile">Mobile Phone:</label>
-                                <div class="input-group mb-3 accver_verify phoneVerify <%=phoneVerifiedCls %>">
-                                    <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
-                                    <asp:TextBox ID="txtUserMobile" runat="server" CssClass="form-control" TextMode="SingleLine" ClientIDMode="static"></asp:TextBox>
-                                    <div class="input-group-append valbox_phone">
-                                        <%=phoneVerified %>
-                                        <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="preVerify('phone')"><span>Verify</span></a>
-                                    </div>
-                                </div>
-
-                            </div>                            
-                            <div class="form-group">
-                                <label for="txtEmailSecretCode">Email Secret Code:</label>
-                                <asp:TextBox ID="txtUserEmailSecretCode" runat="server" CssClass="form-control"></asp:TextBox>
-                                <small>Anti-phishing code can protect you from phishing attempts and frauds. When set, this code will be included in emails from us. Any other emails without this code are scams.</small>
-                            </div>
-                            <input id="butSaveUser" type="button" value="Save" onclick="saveUser()" class="btn btn-primary btn-wide btn-glow" />
-                        </div>
-
-                        <div class="form_regular fl cb borderRadius shadow-normal">
-                            <h5 class="mb-4">Devices</h5>
-                            <p>Where you signed in</p>
-                            <asp:PlaceHolder ID="phDevices" runat="server" ></asp:PlaceHolder>
-                        </div>
+            <div class="Settings_wrp borderRadius">
+                <div class="Settings_sideMenu">
+                    <div class="switch_tabs w100 side">
+                        <%If AllowCustomerProfile Then %><a class="switch_tab h-primary" data-id="cus" id="lnkCustomer" runat="server">Customer Information</a><%End if%>
+                        <%If AllowUsers Then %><a class="switch_tab h-primary" id="A1" href="/Users">Users</a><%End if%>
+                        <a class="switch_tab h-primary active" data-id="security">Security</a>
+                        <%If AllowNotifications Then %><a class="switch_tabh-primary " data-id="notify" id="lnkNotify" runat="server">Notifications</a><%End if%>
+                        <%If AllowTransfer Then %><a class="switch_tab h-primary" id="A2" href="/Billing">Billing</a><%End if%>
+                        <a class="switch_tab h-primary" data-id="qb">Accounting</a>
+                        <a class="switch_tab h-primary" id="lnkKYC" runat="server" href="/Verify/Personal">Account Verification</a>
                     </div>
+                </div>
+                <div class="Settings_content borderRadius">
+                    <div class="switch_tabs_component">
+                        <div class="switch_tabs_content dt w100 m0 bg-white">
+                            <div id="security" class="switch_tab_box active">
+                                <h4 class="t-6 p30 m0">Security</h4>
 
-                    <div id="qb" class="switch_tab_box">
-                        <div class="form_regular fl cb borderRadius shadow-normal">
-                            <h5 class="mb-4">Billing</h5>
-                            <div class="form-group">
-                                <label for="txtBillToHTML">Invoice Bill To Block (<small>Name / Address</small>):</label>
-                                <asp:TextBox ID="txtBillToHTML" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="3" Columns="40"></asp:TextBox>
-                            </div>                        
-                        </div>
-                        <div class="form_regular fl cb borderRadius shadow-normal">     
-                            <h5 class="mb-4">Quickbooks Info</h5>
-                           <%If HasPublicInvoice Then %>
-                            <div class="form-group">
-                                <label for="txtCompanyPublic">Accounting Company Public ID:</label>
-                                <br />
-                                <asp:TextBox ID="txtCompanyPublic" runat="server" style="width:33%;display:inline;" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
-                                <asp:DropDownList ID="cboProxyPublic" runat="server" style="width:66%;display:inline;" CssClass="form-control" placeholder='Proxy'></asp:DropDownList>
-                                <%If txtCompanyPublic.Text = "" Then  %>
-                                <button id="butPublicToken" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
-                                <%else %>
-                                <button id="butPublicToken2" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">Refresh Token</button>
-                                <button id="butPublicIncome" type="button" onclick="newIncomeCategory(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">New Income Category</button>
-                                <%End if %>
-                            </div>
-                            <hr>
-                            <%End if%>
-                            <div class="form-group">
-                                <label for="txtCompanyPrivate">Accounting Company <%if HasPublicInvoice Then %>Private <%end if%>ID:</label>
-                                <br />
-                                <asp:TextBox ID="txtCompanyPrivate" runat="server" style="width:33%;display:inline;" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
-                                <asp:DropDownList ID="cboProxyPrivate" runat="server" style="width:66%;display:inline;" CssClass="form-control" placeholder='Proxy'></asp:DropDownList>
-                                <%If txtCompanyPrivate.Text = "" Then  %>
-                                <button id="butPrivateToken" type="button" onclick="getQBURL(2)" class="btn btn-secondary btn-sm" style="margin-top:10px;">Get Token</button>
-                                <%else %>
-                                <button id="butPrivateToken2" type="button" onclick="getQBURL(2)" class="btn btn-secondary btn-sm" style="margin-top:10px;">Refresh Token</button>
-                                <button id="butPrivateIncome" type="button" onclick="newIncomeCategory(1)" class="btn btn-secondary btn-sm" style="margin-top:10px;">New Income Category</button>
-                                <%End if %>
-                            </div>
-                            <hr>
-                            <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary btn-wide btn-glow fl cl" />
-                            <a href="javascript:void(qbReset())" class="btn btn-default fr cr">Reset QuickBooks Cache</a>
-                        </div>
-                    </div>
-                    <div id="notify" class="switch_tab_box">
-                        <div id="divNotify" runat="server" class="w100">
-                            <div class="form_regular fl cb borderRadius shadow-normal">        
-                                <h5 class="mb-4">Notifications</h5>
-                                <p>Below information will be used for security alerts and notifications regarding your account</p>
-
-                                <div class='form-group row autpRepRow' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Outgoing Payment: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick="overlayBoxInnerPopup('Notification will be sent any time payment is made from Primary Account', 'Outgoing Payment', false)" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
-                                <div class='col-9 modCheckBoxesWrp'>
-                                    <div class='modCheckBox'>
-                                        <asp:CheckBox runat="server" ID="chkNotifyPaymentSMS" ClientIDMode="Static" />
-                                        <label for='chkNotifyPaymentSMS'>SMS</label></div>
-                                    </div>
-                                    <div class='modCheckBox'>
-                                        <asp:CheckBox runat="server" ID="chkNotifyPaymentEmail" ClientIDMode="Static" />
-                                        <label for='chkNotifyPaymentEmail'>Email</label></div>
-                                    </div>
-                                </div>
-                                <hr />
-                                <input id="butSaveNotification" type="button" value="Save" onclick="saveNotification()" class="btn btn-primary btn-wide btn-glow" />
-                            </div>
-                    </div>
-                    <div id="cus" class="switch_tab_box">
-                        <div id="divCustomer" runat="server" class="w100">
-
-                            <div class="form_regular fl cl w48 mw100 mcb borderRadius shadow-normal">
-                                <h4 class="mb-5">Customer Settings</h4>
-                                <div class="form-group">
-                                    <label for="cboStatus">Status:</label>
-                                    <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control" AutoPostBack="True">
-                                        <asp:ListItem Value="1" Text="Active"></asp:ListItem>
-                                        <asp:ListItem Value="2" Text="Locked"></asp:ListItem>
-                                        <asp:ListItem Value="3" Text="View Only"></asp:ListItem>
-                                    </asp:DropDownList>
-                                </div>
-                                <div class="form-group">
-                                    <label for="txtName">Title:</label>
-                                    <asp:TextBox ID="txtName" runat="server" CssClass="form-control"></asp:TextBox>
-                                </div>
-                                <div class="form-group">
-                                    <label for="txtGroup">Group:</label>
-                                    <asp:TextBox ID="txtGroup" runat="server" CssClass="form-control"></asp:TextBox>
+                                <div class="switch_tabs w100 sub">
+                                    <!-- data-id variation of a sub menu > parent:sub -->
+                                    <a class="switch_tab active" data-id="security:access" id="securityAccess">Access</a>
+                                    <a class="switch_tab" data-id="security:verify" id="securityVerify">Security Verification</a>
+                                    <a class="switch_tab" data-id="security:history" id="securityHistory">History Settings</a>
+                                    <a class="switch_tab" data-id="security:devices" id="securityDevices">Devices</a>
                                 </div>
 
-                                <div id="divSettingsProfile" runat="server">
-                                    <div class="form-group">
-                                        <label for="cboTier">Tier:</label>
-                                        <asp:DropDownList ID="cboTier" runat="server" CssClass="form-control" AutoPostBack="True">
-                                            <asp:ListItem Value="1" Text="Tier 1"></asp:ListItem>
-                                            <asp:ListItem Value="2" Text="Tier 2"></asp:ListItem>
-                                            <asp:ListItem Value="3" Text="Tier 3"></asp:ListItem>
-                                            <asp:ListItem Value="4" Text="Tier 4"></asp:ListItem>
-                                            <asp:ListItem Value="5" Text="Tier 5"></asp:ListItem>
-                                        </asp:DropDownList>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="txtTempWallet">Temporary Wallet:</label>
-                                        <asp:TextBox ID="txtTempWallet" runat="server" CssClass="form-control"></asp:TextBox>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="txtTempWalletPrivateKey">Temporary Wallet Private Key:</label>
-                                        <asp:TextBox ID="txtTempWalletPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="txtTempWalletAgreementHook">Temporary Wallet Agreement Webhook:</label>
-                                        <asp:TextBox ID="txtTempWalletAgreementHook" runat="server" CssClass="form-control"></asp:TextBox>
-                                    </div>
-                                    <br /><br />
-                                    <div class="form-group">
-                                        <label for="txtWallet">Balance Wallet:</label>
-                                        <asp:TextBox ID="txtWallet" runat="server" CssClass="form-control"></asp:TextBox>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="txtPrivateKey">Balance Wallet Private Key:</label>
-                                        <asp:TextBox ID="txtPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
-                                    </div>
-                                    <br /><br />
-                                    <div class="form-group">
-                                        <label for="txtRefundWallet">Refund Wallet:</label>
-                                        <asp:TextBox ID="txtRefundWallet" runat="server" CssClass="form-control"></asp:TextBox>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="txtRefundWalletPrivateKey">Refund Wallet Private Key:</label>
-                                        <asp:TextBox ID="txtRefundWalletPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
-                                    </div>
-                                    <br /><br />
-                                    <div class="form-group">
-                                        <label for="txtServiceWallet">Service Wallet:</label>
-                                        <asp:TextBox ID="txtServiceWallet" runat="server" CssClass="form-control"></asp:TextBox>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="txtServiceFee">Service Fee %:</label>
-                                        <asp:TextBox ID="txtServiceFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="txtTaxFee">Tax Fee %:</label>
-                                        <asp:TextBox ID="txtTaxFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                    </div>
-                                    <br /><br />
-                                    <div class="form-group">
-                                        <label for="txtSignerName">Signer Name:</label>
-                                        <asp:TextBox ID="txtSignerName" runat="server" CssClass="form-control"></asp:TextBox>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="txtSignerEmail">Signer Email:</label>
-                                        <asp:TextBox ID="txtSignerEmail" runat="server" CssClass="form-control"></asp:TextBox>
-                                    </div>
-                                    <div class="form-group">
-                                        <asp:CheckBox runat="server" id="chkOutgoinAgreement" Text ="&nbsp;Outgoing Agreements" />
-                                    </div>
-                                </div>
+                                <div class="switch_tabs_component">
+                                    <div id="access" class="switch_tab_box active">
+                                        <div class="form_regular fl cb borderRadius shadow-normal">
+                                            <h5 class="mb-4">Password</h5>
+                                            <div class="form-group">
+                                                <label for="txtPassOld">Old Password</label>
+                                                <asp:TextBox ID="txtPassOld" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="txtPassNew">New Password</label>
+                                                <asp:TextBox ID="txtPassNew" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="txtPassConfirm">Confirm Password</label>
+                                                <asp:TextBox ID="txtPassConfirm" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
+                                            </div>
 
-                                <br>
-                                <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary btn-wide btn-glow round btn-lg AlignCenter" />
-                            </div>
+                                            <input id="butPassword" type="button" value="Change Password" onclick="resetPssword()" class="btn btn-primary btn-wide btn-glow fl cl" />
+                                        </div>
+                                        <div class="form_regular fl cb borderRadius shadow-normal">
+                                            <h5 class="mb-4">PIN code</h5>
+                                            <div class="form-group" id="oldPINF" runat="server">
+                                                <label for="txtPinOld">Old PIN</label>
+                                                <asp:TextBox ID="txtPinOld" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="txtPinNew">New PIN</label>
+                                                <asp:TextBox ID="txtPinNew" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled" MaxLength="10"></asp:TextBox>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="txtPinNew">Confirm PIN</label>
+                                                <asp:TextBox ID="txtPinConfirm" runat="server" CssClass="form-control" TextMode="Password" AutoCompleteType="Disabled"></asp:TextBox>
+                                            </div>
 
-                            <div class="form_regular fr cr w48 mw100 mdb borderRadius shadow-normal" id="divSettingsFees" runat="server">
-                                <h4 class="mb-5">Fee Settings</h4>
+                                            <input id="butPin" type="button" runat="server" onclick="resetPin()" class="btn btn-primary btn-wide btn-glow fl cl" />
+                                        </div>
 
-                                <div class="form-group">
-                                    <label for="cboWalletType">Base Transaction Fee %</label>
-                                    <asp:TextBox ID="txtExchangeFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                </div>
-                                <div class="form-group">
-                                    <label for="cboWalletType">Fee Replenishment Min $</label>
-                                    <asp:TextBox ID="txtFeeReplenishMin" runat="server" CssClass="form-control"></asp:TextBox>
-                                </div>
-                                <div class="form-group">
-                                    <label for="txtFeeServiceWallet">Fee Wallet:</label>
-                                    <asp:TextBox ID="txtFeeServiceWallet" runat="server" CssClass="form-control"></asp:TextBox>
-                                </div>
-                                <br><br>
-
-                                <div class="form-group">
-                                    <label for="cboWalletType" class="db mb-3 h6">Wallet</label>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
-                                        <div class="col-9">
-                                            <asp:DropDownList ID="cboWalletType" CssClass="form-control" runat="server"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                        <div class="form_regular fl cb borderRadius shadow-normal">
+                                            <h5 class="mb-4">Two Factor Authentication</h5>
+                                            <p>Once reset, you will be prompted to relogin.</p>
+                                            <input id="but2fa" type="button" value="Reset Code" onclick="reset2fa()" class="btn btn-primary btn-wide btn-glow fl cl" />
                                         </div>
                                     </div>
+                                    <div id="verify" class="switch_tab_box">
+                                        <div id="security-verify" class="form_regular fl cb borderRadius shadow-normal">
+                                            <h5 class="mb-4">Security Verification</h5>
+                                            <p>Below information will be used to verify your identity in case you need to regain access to your account.</p>
+                                            <div class="form-group">
+                                                <label for="txtFirst">First Name:</label>
+                                                <asp:TextBox ID="txtFirst" runat="server" CssClass="form-control mb-3" TextMode="SingleLine"></asp:TextBox>
+                                                <label for="txtLast">Last Name:</label>
+                                                <asp:TextBox ID="txtLast" runat="server" CssClass="form-control mb-3" TextMode="SingleLine"></asp:TextBox>
+                                                <label for="txtUserEmail">Email Address:</label>
+
+                                                <div class="input-group mb-3 accver_verify emailVerify <%=emailVerifiedCls %>">
+                                                    <asp:TextBox ID="txtUserEmail" runat="server" CssClass="form-control" TextMode="SingleLine" ClientIDMode="static"></asp:TextBox>
+                                                    <div class="input-group-append valbox_email">
+                                                        <%=emailVerified %>
+                                                        <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="preVerify('email')"><span>Verify</span></a>
+                                                    </div>
+                                                </div>
+
+
+                                                <label for="txtUserMobile">Mobile Phone:</label>
+                                                <div class="input-group mb-3 accver_verify phoneVerify <%=phoneVerifiedCls %>">
+                                                    <asp:DropDownList ID="cboPhoneCountry" runat="server" CssClass="form-control select2-phonecode" ClientIDMode="Static" onchange="phoneCodeInsert(this)"></asp:DropDownList>
+                                                    <asp:TextBox ID="txtUserMobile" runat="server" CssClass="form-control" TextMode="SingleLine" ClientIDMode="static"></asp:TextBox>
+                                                    <div class="input-group-append valbox_phone">
+                                                        <%=phoneVerified %>
+                                                        <a class="btn btn-default btn-icon verify_trig" href="javascript:void(0)" onclick="preVerify('phone')"><span>Verify</span></a>
+                                                    </div>
+                                                </div>
+
+                                            </div>                            
+                                            <div class="form-group">
+                                                <label for="txtEmailSecretCode">Email Secret Code:</label>
+                                                <asp:TextBox ID="txtUserEmailSecretCode" runat="server" CssClass="form-control"></asp:TextBox>
+                                                <small>Anti-phishing code can protect you from phishing attempts and frauds. When set, this code will be included in emails from us. Any other emails without this code are scams.</small>
+                                            </div>
+                                            <input id="butSaveUser" type="button" value="Save" onclick="saveUser()" class="btn btn-primary btn-wide btn-glow" />
+                                        </div>
+                                    </div>
+                                    <div id="history" class="switch_tab_box">
+                                        <div class="form_regular fl cb borderRadius shadow-normal">
+                                            <h5 class="mb-4">Self-Destructing History</h5>
+                                            <p>Specify how long you would like to keep history of your payment transactions</p>
+                                            <asp:DropDownList ID="cboHistory" runat="server" CssClass="form-control" AutoPostBack="True">
+                                                <asp:ListItem Value="0" Text="Keep All History" />
+                                                <asp:ListItem Value="7" Text="1 Week" />
+                                                <asp:ListItem Value="30" Text="1 Month" />
+                                                <asp:ListItem Value="90" Text="3 Months" />
+                                                <asp:ListItem Value="180" Text="6 Months" />
+                                                <asp:ListItem Value="365" Text="1 Year" />
+                                            </asp:DropDownList>
+                                        </div>
+                                    </div>
+                                    <div id="devices" class="switch_tab_box">
+                                        <div class="form_regular fl cb borderRadius shadow-normal">
+                                            <h5 class="mb-4">Devices</h5>
+                                            <p>Where you signed in</p>
+                                            <asp:PlaceHolder ID="phDevices" runat="server" ></asp:PlaceHolder>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="qb" class="switch_tab_box">
+                                <div class="form_regular fl cb borderRadius shadow-normal">
+                                    <h5 class="mb-4">Billing</h5>
+                                    <div class="form-group">
+                                        <label for="txtBillToHTML">Invoice Bill To Block (<small>Name / Address</small>):</label>
+                                        <asp:TextBox ID="txtBillToHTML" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="3" Columns="40"></asp:TextBox>
+                                    </div>                        
+                                </div>
+                                <div class="form_regular fl cb borderRadius shadow-normal">     
+                                    <h5 class="mb-4">Quickbooks Info</h5>
+                                   <%If HasPublicInvoice Then %>
+                                    <div class="form-group">
+                                        <label for="txtCompanyPublic">Accounting Company Public ID:</label>
+                                        <br />
+                                        <asp:TextBox ID="txtCompanyPublic" runat="server" style="width:33%;display:inline;" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
+                                        <asp:DropDownList ID="cboProxyPublic" runat="server" style="width:66%;display:inline;" CssClass="form-control" placeholder='Proxy'></asp:DropDownList>
+                                        <%If txtCompanyPublic.Text = "" Then  %>
+                                        <button id="butPublicToken" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">Get Token</button>
+                                        <%else %>
+                                        <button id="butPublicToken2" type="button" onclick="getQBURL(1)" class="btn btn-primary btn-sm" style="margin-top:10px;">Refresh Token</button>
+                                        <button id="butPublicIncome" type="button" onclick="newIncomeCategory(2)" class="btn btn-primary btn-sm" style="margin-top:10px;">New Income Category</button>
+                                        <%End if %>
+                                    </div>
+                                    <hr>
+                                    <%End if%>
+                                    <div class="form-group">
+                                        <label for="txtCompanyPrivate">Accounting Company <%if HasPublicInvoice Then %>Private <%end if%>ID:</label>
+                                        <br />
+                                        <asp:TextBox ID="txtCompanyPrivate" runat="server" style="width:33%;display:inline;" CssClass="form-control" data-tooltip='Once inside your Quickbooks account press CTRL + ALT + ?'></asp:TextBox> 
+                                        <asp:DropDownList ID="cboProxyPrivate" runat="server" style="width:66%;display:inline;" CssClass="form-control" placeholder='Proxy'></asp:DropDownList>
+                                        <%If txtCompanyPrivate.Text = "" Then  %>
+                                        <button id="butPrivateToken" type="button" onclick="getQBURL(2)" class="btn btn-secondary btn-sm" style="margin-top:10px;">Get Token</button>
+                                        <%else %>
+                                        <button id="butPrivateToken2" type="button" onclick="getQBURL(2)" class="btn btn-secondary btn-sm" style="margin-top:10px;">Refresh Token</button>
+                                        <button id="butPrivateIncome" type="button" onclick="newIncomeCategory(1)" class="btn btn-secondary btn-sm" style="margin-top:10px;">New Income Category</button>
+                                        <%End if %>
+                                    </div>
+                                    <hr>
+                                    <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary btn-wide btn-glow fl cl" />
+                                    <a href="javascript:void(qbReset())" class="btn btn-default fr cr">Reset QuickBooks Cache</a>
+                                </div>
+                            </div>
+                            <div id="notify" class="switch_tab_box">
+                                <div id="divNotify" runat="server" class="w100">
+                                    <div class="form_regular fl cb borderRadius shadow-normal">        
+                                        <h5 class="mb-4">Notifications</h5>
+                                        <p>Below information will be used for security alerts and notifications regarding your account</p>
+
+                                        <div class='form-group row autpRepRow' style='margin-top:8px; margin-bottom:0;'><Label Class='col-3 col-form-label'>Outgoing Payment: <a href='javascript:void(0)' class='gridEdit-infoBtn' onclick="overlayBoxInnerPopup('Notification will be sent any time payment is made from Primary Account', 'Outgoing Payment', false)" data-hasqtip='1425' aria-describedby='qtip-1425'><svg class='icon-help-circled'><use xlink:href='/content/icons/icons.svg#icon-help-circled'></use></svg></a></label>
+                                        <div class='col-9 modCheckBoxesWrp'>
+                                            <div class='modCheckBox'>
+                                                <asp:CheckBox runat="server" ID="chkNotifyPaymentSMS" ClientIDMode="Static" />
+                                                <label for='chkNotifyPaymentSMS'>SMS</label></div>
+                                            </div>
+                                            <div class='modCheckBox'>
+                                                <asp:CheckBox runat="server" ID="chkNotifyPaymentEmail" ClientIDMode="Static" />
+                                                <label for='chkNotifyPaymentEmail'>Email</label></div>
+                                            </div>
+                                        </div>
+                                        <hr />
+                                        <input id="butSaveNotification" type="button" value="Save" onclick="saveNotification()" class="btn btn-primary btn-wide btn-glow" />
+                                    </div>
+                            </div>
+                            <div id="cus" class="switch_tab_box">
+                                <div id="divCustomer" runat="server" class="w100">
+
+                                    <div class="form_regular fl cl w48 mw100 mcb borderRadius shadow-normal">
+                                        <h4 class="mb-5">Customer Settings</h4>
+                                        <div class="form-group">
+                                            <label for="cboStatus">Status:</label>
+                                            <asp:DropDownList ID="cboStatus" runat="server" CssClass="form-control" AutoPostBack="True">
+                                                <asp:ListItem Value="1" Text="Active"></asp:ListItem>
+                                                <asp:ListItem Value="2" Text="Locked"></asp:ListItem>
+                                                <asp:ListItem Value="3" Text="View Only"></asp:ListItem>
+                                            </asp:DropDownList>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="txtName">Title:</label>
+                                            <asp:TextBox ID="txtName" runat="server" CssClass="form-control"></asp:TextBox>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="txtGroup">Group:</label>
+                                            <asp:TextBox ID="txtGroup" runat="server" CssClass="form-control"></asp:TextBox>
+                                        </div>
+
+                                        <div id="divSettingsProfile" runat="server">
+                                            <div class="form-group">
+                                                <label for="cboTier">Tier:</label>
+                                                <asp:DropDownList ID="cboTier" runat="server" CssClass="form-control" AutoPostBack="True">
+                                                    <asp:ListItem Value="1" Text="Tier 1"></asp:ListItem>
+                                                    <asp:ListItem Value="2" Text="Tier 2"></asp:ListItem>
+                                                    <asp:ListItem Value="3" Text="Tier 3"></asp:ListItem>
+                                                    <asp:ListItem Value="4" Text="Tier 4"></asp:ListItem>
+                                                    <asp:ListItem Value="5" Text="Tier 5"></asp:ListItem>
+                                                </asp:DropDownList>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="txtTempWallet">Temporary Wallet:</label>
+                                                <asp:TextBox ID="txtTempWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="txtTempWalletPrivateKey">Temporary Wallet Private Key:</label>
+                                                <asp:TextBox ID="txtTempWalletPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="txtTempWalletAgreementHook">Temporary Wallet Agreement Webhook:</label>
+                                                <asp:TextBox ID="txtTempWalletAgreementHook" runat="server" CssClass="form-control"></asp:TextBox>
+                                            </div>
+                                            <br /><br />
+                                            <div class="form-group">
+                                                <label for="txtWallet">Balance Wallet:</label>
+                                                <asp:TextBox ID="txtWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="txtPrivateKey">Balance Wallet Private Key:</label>
+                                                <asp:TextBox ID="txtPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
+                                            </div>
+                                            <br /><br />
+                                            <div class="form-group">
+                                                <label for="txtRefundWallet">Refund Wallet:</label>
+                                                <asp:TextBox ID="txtRefundWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="txtRefundWalletPrivateKey">Refund Wallet Private Key:</label>
+                                                <asp:TextBox ID="txtRefundWalletPrivateKey" runat="server" CssClass="form-control"></asp:TextBox>
+                                            </div>
+                                            <br /><br />
+                                            <div class="form-group">
+                                                <label for="txtServiceWallet">Service Wallet:</label>
+                                                <asp:TextBox ID="txtServiceWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="txtServiceFee">Service Fee %:</label>
+                                                <asp:TextBox ID="txtServiceFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="txtTaxFee">Tax Fee %:</label>
+                                                <asp:TextBox ID="txtTaxFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                            </div>
+                                            <br /><br />
+                                            <div class="form-group">
+                                                <label for="txtSignerName">Signer Name:</label>
+                                                <asp:TextBox ID="txtSignerName" runat="server" CssClass="form-control"></asp:TextBox>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="txtSignerEmail">Signer Email:</label>
+                                                <asp:TextBox ID="txtSignerEmail" runat="server" CssClass="form-control"></asp:TextBox>
+                                            </div>
+                                            <div class="form-group">
+                                                <asp:CheckBox runat="server" id="chkOutgoinAgreement" Text ="&nbsp;Outgoing Agreements" />
+                                            </div>
+                                        </div>
+
+                                        <br>
+                                        <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary btn-wide btn-glow round btn-lg AlignCenter" />
+                                    </div>
+
+                                    <div class="form_regular fr cr w48 mw100 mdb borderRadius shadow-normal" id="divSettingsFees" runat="server">
+                                        <h4 class="mb-5">Fee Settings</h4>
+
+                                        <div class="form-group">
+                                            <label for="cboWalletType">Base Transaction Fee %</label>
+                                            <asp:TextBox ID="txtExchangeFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="cboWalletType">Fee Replenishment Min $</label>
+                                            <asp:TextBox ID="txtFeeReplenishMin" runat="server" CssClass="form-control"></asp:TextBox>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="txtFeeServiceWallet">Fee Wallet:</label>
+                                            <asp:TextBox ID="txtFeeServiceWallet" runat="server" CssClass="form-control"></asp:TextBox>
+                                        </div>
+                                        <br><br>
+
+                                        <div class="form-group">
+                                            <label for="cboWalletType" class="db mb-3 h6">Wallet</label>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
+                                                <div class="col-9">
+                                                    <asp:DropDownList ID="cboWalletType" CssClass="form-control" runat="server"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                                </div>
+                                            </div>
       
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Amount:</label> 
-                                        <div class="col-9">
-                                            <asp:TextBox ID="txtWalletFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Amount:</label> 
+                                                <div class="col-9">
+                                                    <asp:TextBox ID="txtWalletFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label for="txtWalletMin" class="col-sm-3 col-form-label">Min $ Profit:</label> 
+                                                <div class="col-9">
+                                                    <asp:TextBox ID="txtWalletMin" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label for="txtWalletMax" class="col-sm-3 col-form-label">Max $ Profit:</label> 
+                                                <div class="col-9">
+                                                    <asp:TextBox ID="txtWalletMax" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label for="txtWalletMin" class="col-sm-3 col-form-label">Min $ Profit:</label> 
-                                        <div class="col-9">
-                                            <asp:TextBox ID="txtWalletMin" runat="server" CssClass="form-control"></asp:TextBox>
-                                        </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label for="txtWalletMax" class="col-sm-3 col-form-label">Max $ Profit:</label> 
-                                        <div class="col-9">
-                                            <asp:TextBox ID="txtWalletMax" runat="server" CssClass="form-control"></asp:TextBox>
-                                        </div>
-                                    </div>
-                                </div>
-                                <br><br>
+                                        <br><br>
 
-                                <div class="form-group">
-                                    <label for="cboExType" class="db mb-3 h6">Exchange</label>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
-                                        <div class="col-9">
-                                            <asp:DropDownList ID="cboExType" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                        <div class="form-group">
+                                            <label for="cboExType" class="db mb-3 h6">Exchange</label>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
+                                                <div class="col-9">
+                                                    <asp:DropDownList ID="cboExType" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Amount:</label>
+                                                <div class="col-9">
+                                                    <asp:TextBox ID="txtExFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Min $ Profit:</label>
+                                                <div class="col-9">
+                                                    <asp:TextBox ID="txtExMin" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Max $ Profit:</label>
+                                                <div class="col-9">
+                                                    <asp:TextBox ID="txtExMax" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Amount:</label>
-                                        <div class="col-9">
-                                            <asp:TextBox ID="txtExFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                        </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Min $ Profit:</label>
-                                        <div class="col-9">
-                                            <asp:TextBox ID="txtExMin" runat="server" CssClass="form-control"></asp:TextBox>
-                                        </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Max $ Profit:</label>
-                                        <div class="col-9">
-                                            <asp:TextBox ID="txtExMax" runat="server" CssClass="form-control"></asp:TextBox>
-                                        </div>
-                                    </div>
-                                </div>
-                                <br><br>
+                                        <br><br>
 
-                                <div class="form-group">
-                                    <label for="cboAnonymous" class="db mb-3 h6">Anonymous</label>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
-                                        <div class="col-9">
-                                            <asp:DropDownList ID="cboAnonymous" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                        <div class="form-group">
+                                            <label for="cboAnonymous" class="db mb-3 h6">Anonymous</label>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
+                                                <div class="col-9">
+                                                    <asp:DropDownList ID="cboAnonymous" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Amount:</label>
+                                                <div class="col-9">
+                                                    <asp:TextBox ID="txtAnonymousFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Min $ Profit:</label>
+                                                <div class="col-9">
+                                                    <asp:TextBox ID="txtAnonymousMin" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Max $ Profit:</label>
+                                                <div class="col-9">
+                                                    <asp:TextBox ID="txtAnonymousMax" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Amount:</label>
-                                        <div class="col-9">
-                                            <asp:TextBox ID="txtAnonymousFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                        </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Min $ Profit:</label>
-                                        <div class="col-9">
-                                            <asp:TextBox ID="txtAnonymousMin" runat="server" CssClass="form-control"></asp:TextBox>
-                                        </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Max $ Profit:</label>
-                                        <div class="col-9">
-                                            <asp:TextBox ID="txtAnonymousMax" runat="server" CssClass="form-control"></asp:TextBox>
-                                        </div>
-                                    </div>
-                                </div>
-                                <br><br>
+                                        <br><br>
 
-                                <div class="form-group">
-                                    <label for="cboWithdrawCoinbase" class="db mb-3 h6">Coinbase Withdrawal</label>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
-                                        <div class="col-9">
-                                            <asp:DropDownList ID="cboWithdrawCB" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                        <div class="form-group">
+                                            <label for="cboWithdrawCoinbase" class="db mb-3 h6">Coinbase Withdrawal</label>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
+                                                <div class="col-9">
+                                                    <asp:DropDownList ID="cboWithdrawCB" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Amount:</label>
+                                                <div class="col-9">
+                                                    <asp:TextBox ID="txtWithdrawCBFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Min $ Profit:</label>
+                                                <div class="col-9">
+                                                    <asp:TextBox ID="txtWithdrawCBFeeMin" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Max $ Profit:</label>
+                                                <div class="col-9">
+                                                    <asp:TextBox ID="txtWithdrawCBFeeMax" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Amount:</label>
-                                        <div class="col-9">
-                                            <asp:TextBox ID="txtWithdrawCBFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                        </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Min $ Profit:</label>
-                                        <div class="col-9">
-                                            <asp:TextBox ID="txtWithdrawCBFeeMin" runat="server" CssClass="form-control"></asp:TextBox>
-                                        </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Max $ Profit:</label>
-                                        <div class="col-9">
-                                            <asp:TextBox ID="txtWithdrawCBFeeMax" runat="server" CssClass="form-control"></asp:TextBox>
-                                        </div>
-                                    </div>
-                                </div>
-                                <br><br>
+                                        <br><br>
 
-                                <div class="form-group">
-                                    <label for="cboWithdrawCoinbase" class="db mb-3 h6">Sendwyre Withdrawal USDC</label>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
-                                        <div class="col-9">
-                                            <asp:DropDownList ID="cboWithdrawSWusdc" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                        <div class="form-group">
+                                            <label for="cboWithdrawCoinbase" class="db mb-3 h6">Sendwyre Withdrawal USDC</label>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
+                                                <div class="col-9">
+                                                    <asp:DropDownList ID="cboWithdrawSWusdc" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Amount:</label>
+                                                <div class="col-9">
+                                                    <asp:TextBox ID="txtWithdrawSWusdcFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Min $ Profit:</label>
+                                                <div class="col-9">
+                                                    <asp:TextBox ID="txtWithdrawSWusdcMin" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Max $ Profit:</label>
+                                                <div class="col-9">
+                                                    <asp:TextBox ID="txtWithdrawSWusdcMax" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Amount:</label>
-                                        <div class="col-9">
-                                            <asp:TextBox ID="txtWithdrawSWusdcFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                        </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Min $ Profit:</label>
-                                        <div class="col-9">
-                                            <asp:TextBox ID="txtWithdrawSWusdcMin" runat="server" CssClass="form-control"></asp:TextBox>
-                                        </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Max $ Profit:</label>
-                                        <div class="col-9">
-                                            <asp:TextBox ID="txtWithdrawSWusdcMax" runat="server" CssClass="form-control"></asp:TextBox>
-                                        </div>
-                                    </div>
-                                </div>
-                                <br><br>
+                                        <br><br>
 
-                                <div class="form-group">
-                                    <label for="cboWithdrawSWoth" class="db mb-3 h6">Sendwyre Withdrawal Other</label>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
-                                        <div class="col-9">
-                                            <asp:DropDownList ID="cboWithdrawSWoth" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                        <div class="form-group">
+                                            <label for="cboWithdrawSWoth" class="db mb-3 h6">Sendwyre Withdrawal Other</label>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
+                                                <div class="col-9">
+                                                    <asp:DropDownList ID="cboWithdrawSWoth" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Amount:</label>
+                                                <div class="col-9">
+                                                    <asp:TextBox ID="txtWithdrawSWothFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Min $ Profit:</label>
+                                                <div class="col-9">
+                                                    <asp:TextBox ID="txtWithdrawSWothMin" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Max $ Profit:</label>
+                                                <div class="col-9">
+                                                    <asp:TextBox ID="txtWithdrawSWothMax" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Amount:</label>
-                                        <div class="col-9">
-                                            <asp:TextBox ID="txtWithdrawSWothFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                        </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Min $ Profit:</label>
-                                        <div class="col-9">
-                                            <asp:TextBox ID="txtWithdrawSWothMin" runat="server" CssClass="form-control"></asp:TextBox>
-                                        </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Max $ Profit:</label>
-                                        <div class="col-9">
-                                            <asp:TextBox ID="txtWithdrawSWothMax" runat="server" CssClass="form-control"></asp:TextBox>
-                                        </div>
-                                    </div>
-                                </div>
-                                <br><br>
+                                        <br><br>
 
-                                <div class="form-group">
-                                    <label for="cboCard" class="db mb-3 h6">Card</label>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
-                                        <div class="col-9">
-                                            <asp:DropDownList ID="cboCard" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                        <div class="form-group">
+                                            <label for="cboCard" class="db mb-3 h6">Card</label>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Type:</label>
+                                                <div class="col-9">
+                                                    <asp:DropDownList ID="cboCard" runat="server" CssClass="form-control"><asp:ListItem Value="" Text="None (true cost)" /><asp:ListItem Value="1" Text="Free" /><asp:ListItem Value="2" Text="Cost + Cost Based %" /><asp:ListItem Value="3" Text="Gross Based %" /><asp:ListItem Value="4" Text="Flat $" /></asp:DropDownList>
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label for="txtWalletFee" class="col-sm-3 col-form-label">Amount:</label>
+                                                <div class="col-9">
+                                                     <asp:TextBox ID="txtCardFee" runat="server" CssClass="form-control"></asp:TextBox>
+                                                </div>
+                                            </div>
                                         </div>
+                                        <br>
+                                        <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary btn-wide btn-glow round btn-lg AlignCenter" />
                                     </div>
-                                    <div class="form-group row">
-                                        <label for="txtWalletFee" class="col-sm-3 col-form-label">Amount:</label>
-                                        <div class="col-9">
-                                             <asp:TextBox ID="txtCardFee" runat="server" CssClass="form-control"></asp:TextBox>
-                                        </div>
-                                    </div>
+
+
                                 </div>
-                                <br>
-                                <input id="butSaveCustomer" type="button" value="Save" onclick="saveCustomer()" class="btn btn-primary btn-wide btn-glow round btn-lg AlignCenter" />
                             </div>
-
-
                         </div>
                     </div>
                 </div>
             </div>
+
+
         </div>
         
 

@@ -2256,7 +2256,7 @@ document.addEventListener('click', function (e) {
 
     /* SWITCH TABS */
     let OverlayBox = x0(".OverlayBox");
-    if (!isMobile || (isMobile && OverlayBox )) {
+    if (!isMobile || (isMobile && OverlayBox)) {
         if (e.target.classList.contains("switch_tab")) {
             if (e.target.getAttribute("onclick")) {
                 if (e.target.getAttribute("onclick").indexOf("switchTabsClick") > -1) { return false; }
@@ -2316,26 +2316,43 @@ document.addEventListener('click', function (e) {
 document.addEventListener("DOMContentLoaded", function (event) {
     if (localStorage.switchTabsClick) {
         let swVal = localStorage.switchTabsClick;
+        /* extract anchor that will scroll the page to and ID element */
         let anchor = "";
+        let sub = "";
         if (swVal.indexOf("#") > -1) {
             anchor = swVal.split("#")[1];
             swVal = swVal.split("#")[0];
             localStorage.switchTabsClick = swVal;
         }
+        if (swVal.indexOf(":") > -1) {
+            sub = swVal.split(":")[1];
+            swVal = swVal.split(":")[0];
+            localStorage.switchTabsClick = swVal + ":" + sub;
+        }
         let tab = document.querySelector("[data-id='" + swVal + "']");
+
         if (tab && (!tab.classList.contains("active") || anchor != "")) {
             switchTabsClick(swVal + "#" + anchor);
+        }
+        if (tab && (!tab.classList.contains("active") || sub != "")) {
+            switchTabsClick(swVal + ":" + sub);
         }
     }
 });
 
-function switchTabsClick(a) {
+function switchTabsClick(a,parent) {
     var tab = "";
     let switchRun = "";
+    let p = parent || "";
     localStorage.removeItem("switchTabsClick");
     if (typeof a != "string") {
         if (a) {
             var tabBox = a.getAttribute("data-id");
+            var sub = "";
+            if (tabBox.indexOf(":") > -1) {
+                sub = tabBox.split(":")[1];
+                tabBox = tabBox.split(":")[0];
+            }
             var tabs = a.closest(".switch_tabs");
             if (tabs) {
                 if (a.dataset.switchrun != undefined) {
@@ -2356,17 +2373,31 @@ function switchTabsClick(a) {
                 if (tab.getAttribute("disabled")) {
                     return false;
                 }
-                localStorage.setItem("switchTabsClick", tabBox);
+                if (sub != "") {
+                    localStorage.setItem("switchTabsClick", tabBox + ":" + sub);
+                } else {
+                    localStorage.setItem("switchTabsClick", tabBox);
+                }
             } else { return false;}
         }
     } else {
         var tabBox = a;
         var anchor = "";
+        var sub = "";
         if (tabBox.indexOf("#") > -1) {
             anchor = tabBox.split("#")[1];
             tabBox = tabBox.split("#")[0];
         }
-        tab = document.querySelector("[data-id='" + a + "']");
+        if (tabBox.indexOf(":") > -1) {
+            sub = tabBox.split(":")[1];
+            tabBox = tabBox.split(":")[0];
+        }
+
+        if (p == "") {
+            tab = document.querySelector("[data-id='" + a + "']");
+        } else {
+            tab = document.querySelector("[data-id='"+ p + ":" + a + "']");
+        }
         if (tab) {
             if (tab.dataset.switchrun != undefined) {
                 switchRun = tab.dataset.switchrun
@@ -2379,8 +2410,13 @@ function switchTabsClick(a) {
                     component = tbc.closest(".switch_tabs_content");
                     if (!component) { return false; }
                 }
-            } else { return false;}
-            localStorage.setItem("switchTabsClick", a);
+            } else { return false; }
+
+            if (p == "") {
+                localStorage.setItem("switchTabsClick", a);
+            } else {
+                localStorage.setItem("switchTabsClick", p + ":" + a);
+            }
         }
     }
 
@@ -2394,25 +2430,41 @@ function switchTabsClick(a) {
         if (component) {
             component.querySelectorAll(".switch_tab_box").forEach((el) => {
                 if ($(el).parents(".switch_tab_box").length <= 0) {
-                    el.classList.remove("active")
+                    el.classList.remove("active");
                 }
             });
+            /* sub components */
+            if (sub != "") {
+                let inComp = component.querySelector(".switch_tabs_component");
+                if (inComp) {
+                    inComp.querySelectorAll(".switch_tab_box").forEach((el) => {
+                        el.classList.remove("active");
+                    });
+                }
+            }
         }
 
         if (component) {
             component.querySelector("#" + tabBox).classList.add("active");
+            if (p != "") {
+                component.closest(".switch_tabs_component").querySelector("#" + p).classList.add("active");
+            }
         }
 
         if (switchRun != "") {
             execute({ dataF: switchRun });
         }
 
-    /* resize overlaybox if tabs are clicked within a popup */
+        /* resize overlaybox if tabs are clicked within a popup */
         var overlaybox = document.querySelector(".OverlayBox");
         if (overlaybox && overlaybox.offsetWidth > 0 && overlaybox.offsetHeight > 0) {
             overlayBox.setsize();
         }
     });
+
+    if (sub != "") {
+        switchTabsClick(sub, tabBox);
+    }
 
     setTimeout(function () {
         if (anchor && anchor != "") {

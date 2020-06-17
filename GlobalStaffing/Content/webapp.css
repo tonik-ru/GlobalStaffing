@@ -1106,6 +1106,10 @@ body.notReady .switch_tabs > a { border-color: transparent !important;}
 
 .switch_tabs.buttons > a { padding: 20px;border-radius: 5px; font-size: 14px; margin: 0 2px; font-weight: 600; }
 
+/*side switch tabs */
+.switch_tabs.side > a { display:block; width:100%; float:none; clear:both; border:none; font-size:14px;}
+.switch_tabs.sub { background: #F4F4F7; }
+
 .switch_tabs_content { margin: 20px 0; }
 body.notReady .switch_tabs_content .form_regular > * { color:transparent !important; background:none !important; }
 body.notReady .switch_tabs_content .form_regular input { opacity:0 !important;}
@@ -1665,6 +1669,11 @@ a.avFeeFndCrg { margin:0 0 0 5px;}
 /* billing page - replenish fee page */
 .manReplOptions label > span { font-size:18px; font-weight:600; }
 .manReplOptions label > span.manReplDscnt { font-size:14px; font-weight:400;}
+
+/* settings */
+.Settings_wrp { display: table; width: 100%; background: #FCFCFC; box-shadow: 0px 0px 31px -6px rgba(9, 24, 56, 0.05); }
+.Settings_sideMenu {float:left;clear:left; width:250px; padding-top:30px;}
+.Settings_content {float:left; clear:right; width:calc(100% - 250px);}
 
 /* footer */
 footer { margin-top: 40px; padding-top: 20px; display: table; margin-bottom: 40px; color: #828992; }

@@ -167,15 +167,6 @@ Partial Public Class Settings
     Protected WithEvents butPin As Global.System.Web.UI.HtmlControls.HtmlInputButton
     
     '''<summary>
-    '''cboHistory control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents cboHistory As Global.System.Web.UI.WebControls.DropDownList
-    
-    '''<summary>
     '''txtFirst control.
     '''</summary>
     '''<remarks>
@@ -228,6 +219,15 @@ Partial Public Class Settings
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents txtUserEmailSecretCode As Global.System.Web.UI.WebControls.TextBox
+    
+    '''<summary>
+    '''cboHistory control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents cboHistory As Global.System.Web.UI.WebControls.DropDownList
     
     '''<summary>
     '''phDevices control.
