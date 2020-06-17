@@ -1539,6 +1539,7 @@ Public Class PendingTransactionHandler
                     pList.Add(New SqlParameter("@createBy", DBNull.Value))
                     pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
                     pList.Add(New SqlParameter("@fromAmountFiat", 0))
+                    pList.Add(New SqlParameter("@toAmountFiat", 0))
                     pList.Add(New SqlParameter("@confirmDate", Now))
                     Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
                     Throw New Exception("Error on process fee replenisment transaction in SendAsync", te?.LastError)
@@ -1562,6 +1563,7 @@ Public Class PendingTransactionHandler
             Else
                 pList.Add(New SqlParameter("@confirmStatus", eTransactionStatus.Cancelled))
                 pList.Add(New SqlParameter("@fromAmountFiat", 0))
+                pList.Add(New SqlParameter("@toAmountFiat", 0))
             End If
             pList.Add(New SqlParameter("@id", tID))
             pList.Add(New SqlParameter("@customerID", CustomerID))

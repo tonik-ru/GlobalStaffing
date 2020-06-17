@@ -152,7 +152,7 @@ Public Class Form1
         'Dim rec = Await Crypto.GetTransactionDetailsAsync("0x0b492eceb398df33b12261081f8c7b9c0968fa262d1dd169f2afc7200f308b8b", coin)
         'rec.ToString()
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.InterestWalletHandler), 1)
-        'Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.DailyProxyHandler))
+
 
         Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
         GlobalStaffing.WalletPoolMgr.Load()
@@ -167,7 +167,7 @@ Public Class Form1
         Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler), 4)
 
         Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.IntermediateBalanceHandler))
-
+        Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.StorageWalletBalanceHandler))
         'Await GlobalStaffingService.HandlerBase.RunAsync(GetType(GlobalStaffingService.IncomingTransactionHandler))
 
         'Dim c As New GlobalStaffingCrypto.ExchangeService.TokensExchangeServiceClient
@@ -224,9 +224,9 @@ Public Class Form1
 
         Await GlobalStaffingService.CommonHandlerBase.RunAsync(GetType(GlobalStaffingService.GasPriceHandler))
 
-        'Dim keyID = "Uuck3ZY87HTqnqWQxysQN8dbA5PcFY2hpeHiaIVKOci4GZIkDZez8Djo9hdAkoGAvkQ6RaO+9OTZDeYLvu1qRrH8EWq0d2ZjJ0Ms5UO1xDU0awsrPPDUAd+LEZFXDcJD/TMPUY/P58yIpNt7c7YuNgz4sGtu5d9Xel0KN8/1h2yIWjHJ2HX78fCk1KutCBZI"
-        'Dim toAddress = "0x90d8e73c6F5e158238E83f8338abb5510719DF4b"
-        'Dim amount = 200D
+        'Dim keyID = "2tbKttHAgcARWnX08m6cj77Pa1F5ncA4TUzNWYfN/7fOiHtryi3bYN319x8/1pCslKaAaOlRFb5nOVLdzjO1OM7/08MQ9DPDDgTGQu9vGx+Vt8ZKUUl3BvhpxCfW4WbVRs+W4MPuL2JxixasJVpafbPVAH+z1KvDGwEwLfUXr2w="
+        'Dim toAddress = "0x8844b65E2045d799B82116cd642038aDE76acE48"
+        'Dim amount = 0.25204D
         'Dim coinAmount As Decimal = amount * CDec(Math.Pow(10, 6))
         'Dim pK = Await Common.GetVaultStringAsync(keyID).ConfigureAwait(False)
         ''Dim pK = "0x5aa064115f7a57f84aafa642b4e13df0cda7cc1971c46fae55f453e19227e883"
@@ -234,12 +234,12 @@ Public Class Form1
         ''Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
         ''                                      New CryptoCoin With {.CoinCode = "USDT", .ContractAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
         ''                                      coinAmount, "average").ConfigureAwait(False)
-        'Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
-        '                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
-        '                                      coinAmount, "fast").ConfigureAwait(False)
         ''Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
-        ''                                      New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+        ''                                      New CryptoCoin With {.CoinCode = "USDC", .ContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", .Decimals = 6},' New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
         ''                                      coinAmount, "fast").ConfigureAwait(False)
+        'Dim result = Await GlobalStaffingCrypto.Crypto.SendAsync(from, pK, toAddress,
+        '                                      New CryptoCoin With {.CoinCode = "ETH", .ContractAddress = "", .Decimals = 18},
+        '                                      coinAmount, "fast").ConfigureAwait(False)
         'result.ToString()
     End Sub
 

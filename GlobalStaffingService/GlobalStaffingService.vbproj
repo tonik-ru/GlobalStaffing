@@ -143,6 +143,7 @@
     <Import Include="System.Threading.Tasks" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="CommonHandlers\StorageWalletBalanceHandler.vb" />
     <Compile Include="CommonHandlers\CommissionHandler.vb" />
     <Compile Include="AddressChangeAttackException.vb" />
     <Compile Include="CommonHandlers\IntermediateBalanceHandler.vb" />
