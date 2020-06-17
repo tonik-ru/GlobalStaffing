@@ -2055,6 +2055,66 @@ Public Class SessionBasket
         Return gasPrice
     End Function
 
+    Public Shared Async Function RecommendedFeeRateAsync(ConvertToUSD As Boolean) As Task(Of Dictionary(Of String, Decimal))
+        Dim ser = New System.Web.Script.Serialization.JavaScriptSerializer
+        Dim json As String
+        Using wc As New WebClient
+            json = Await wc.DownloadStringTaskAsync("https://bitcoinfees.earn.com/api/v1/fees/recommended").ConfigureAwait(False)
+        End Using
+        Dim obj = ser.DeserializeObject(json)
+        If TypeOf obj Is Dictionary(Of String, Object) Then
+            Dim d = CType(obj, Dictionary(Of String, Object))
+            Dim fieldName As String = Nothing
+            Dim reader = New AppSettingsReader()
+
+            If ConvertToUSD Then
+                Dim btcAmount As Decimal = 0
+                Try
+                    fieldName = reader.GetValue("EthSelectGasPrice", GetType(String))
+                    Select Case fieldName
+                        Case "safeLow"
+                            btcamount = Convert.ToDecimal(d("hourFee"))
+                        Case "fast"
+                            btcamount = Convert.ToDecimal(d("halfHourFee"))
+                        Case "fastest"
+                            btcamount = Convert.ToDecimal(d("fastestFee"))
+                        Case Else
+                            btcamount = (Convert.ToDecimal(d("hourFee")) + Convert.ToDecimal(d("halfHourFee"))) / 2
+                    End Select
+                Catch ex As Exception
+
+                End Try
+                Dim usdAmount As Decimal = CDec(Await GlobalStaffing.CoinRates.GetAmountFromCoinAsync("BTC", "USDC", btcAmount).ConfigureAwait(False)) / CDec(100000000)
+                Dim dict As New Dictionary(Of String, Decimal)
+                dict("recommended") = usdAmount
+                Return dict
+            Else
+                Dim keys As String() = {"hourFee", "halfHourFee", "fastestFee"}
+                Dim dict As New Dictionary(Of String, Decimal)
+                For Each Key In keys
+                    Dim v As Object = Nothing
+                    If d.TryGetValue(Key, v) Then
+                        Dim btcKey As String = Nothing
+                        Select Case Key
+                            Case "hourFee"
+                                btcKey = "safeLow"
+                            Case "halfHourFee"
+                                btcKey = "fast"
+                            Case "fastestFee"
+                                btcKey = "fastest"
+                        End Select
+                        dict(btcKey) = Convert.ToDecimal(v)
+                    End If
+                Next
+                dict("average") = (dict("safeLow") + dict("fast")) / 2
+                Return dict
+            End If
+        Else
+            Throw New Exception("Couldn't retrieve fee rate from bitcoinfees.earn.com")
+        End If
+
+    End Function
+
     Public Shared Async Function RecommendedGasPriceAsync(ConvertToUSD As Boolean) As Task(Of Dictionary(Of String, Decimal))
         Dim ser = New System.Web.Script.Serialization.JavaScriptSerializer
         Dim json As String
