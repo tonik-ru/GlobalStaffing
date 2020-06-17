@@ -68,31 +68,13 @@ Partial Public Class Settings
     Protected WithEvents hVerify As Global.System.Web.UI.WebControls.HiddenField
     
     '''<summary>
-    '''lnkCustomer control.
+    '''SettingsSideMenu control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents lnkCustomer As Global.System.Web.UI.HtmlControls.HtmlAnchor
-    
-    '''<summary>
-    '''lnkNotify control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lnkNotify As Global.System.Web.UI.HtmlControls.HtmlAnchor
-    
-    '''<summary>
-    '''lnkKYC control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents lnkKYC As Global.System.Web.UI.HtmlControls.HtmlAnchor
+    Protected WithEvents SettingsSideMenu As Global.GlobalStaffing.SettingsSideMenu
     
     '''<summary>
     '''txtPassOld control.

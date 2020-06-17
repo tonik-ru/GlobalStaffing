@@ -1,4 +1,6 @@
 ﻿<%@ Page Title="Settings" Language="VB" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Users.aspx.vb" Inherits="GlobalStaffing.Users" %>
+<%@ Register Src="~/Controls/SettingsSideMenu.ascx" TagPrefix="uc1" TagName="SettingsSideMenu" %>
+
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <script>
@@ -92,7 +94,7 @@
 
     </script>
 
-     <div class="page_top_wTabs">
+     <div class="">
         <div class="container">
             <div class="content_title wBtn">
                 <h2><%: Title %></h2>
@@ -110,6 +112,7 @@
         </div>
     </div>
 
+     <uc1:SettingsSideMenu runat="server" ID="SettingsSideMenu" />
      <div class="container page_main clearfix">
         <div class="switch_tabs_component">
             <div class="switch_tabs_content">

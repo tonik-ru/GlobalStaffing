@@ -14,6 +14,9 @@ Public Class Theme
     Public Property emailUsername As String
     Public Property emailPassword As String
 
+    Public Property ProfitShareCustomerID As Integer
+    Public Property ProfitShareFriendAmount As Decimal
+
     Public Sub New()
     End Sub
     Public Sub New(R As DataRow)
@@ -27,8 +30,10 @@ Public Class Theme
         emailAddress = R("emailAddress").ToString
         emailUsername = R("emailUsername").ToString
         emailPassword = R("emailPassword").ToString
-    End Sub
 
+        ProfitShareCustomerID = Val(R("ProfitShareCustomerID").ToString)
+        ProfitShareFriendAmount = Val(R("ProfitShareFriendAmount").ToString)
+    End Sub
 
 
     Public Function SendSMS(MobileNumber As String, Text As String) As String

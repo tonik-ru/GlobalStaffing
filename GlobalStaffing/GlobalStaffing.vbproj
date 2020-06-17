@@ -437,6 +437,7 @@
     <Content Include="Content\images\modules\missingWallet%402x.png" />
     <Content Include="Content\money.mp3" />
     <Content Include="Content\webapp_low.css" />
+    <Content Include="Controls\SettingsSideMenu.ascx" />
     <Content Include="Deposits.aspx" />
     <Content Include="DepositSchedule.aspx" />
     <Content Include="Exchanges.aspx" />
@@ -607,6 +608,13 @@
     <Compile Include="Controller\Theme.vb" />
     <Compile Include="Controller\WalletBalance.vb" />
     <Compile Include="Controller\WalletPoolMgr.vb" />
+    <Compile Include="Controls\SettingsSideMenu.ascx.designer.vb">
+      <DependentUpon>SettingsSideMenu.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\SettingsSideMenu.ascx.vb">
+      <DependentUpon>SettingsSideMenu.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="kyc.aspx.designer.vb">
       <DependentUpon>kyc.aspx</DependentUpon>
     </Compile>

@@ -6,10 +6,7 @@ Public Class Settings
 
     Public Property HasPublicInvoice As Boolean
     Public Property CustomerID As Integer
-    Public AllowUsers As Boolean = False
-    Public AllowTransfer As Boolean = False
-    Public AllowCustomerProfile As Boolean = False
-    Public AllowNotifications As Boolean = False
+
     Public kycID As Integer = 0
     Protected phoneVerifiedCls As String
     Protected phoneVerified As String
@@ -39,12 +36,6 @@ Public Class Settings
             CustomerID = SessionBasket.CurrentVisitor?.ActiveCustomer?.ID
 
             Dim U As User = SessionBasket.CurrentVisitor.User
-            If U IsNot Nothing AndAlso SessionBasket.CurrentVisitor.ActiveCustomer IsNot Nothing Then
-                AllowUsers = SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission?.AllowUsers OrElse SessionBasket.CurrentVisitor?.User?.SuperUser
-                AllowTransfer = SessionBasket.CurrentVisitor?.ActiveCustomer?.Permission?.AllowTransfer OrElse SessionBasket.CurrentVisitor?.User?.SuperUser
-                AllowCustomerProfile = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
-                AllowNotifications = SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = U.ID OrElse U.SuperUser
-            End If
 
             kycID = U.KYCid
             If kycID = 0 Then
@@ -64,20 +55,16 @@ Public Class Settings
 
             If U.SuperUser OrElse SessionBasket.CurrentVisitor?.ActiveCustomer.MasterUserID = U.ID Then
                 divCustomer.Visible = True
-                lnkCustomer.Visible = True
                 divSettingsFees.Visible = U.SuperUser
                 divSettingsProfile.Visible = U.SuperUser
             Else
                 divCustomer.Visible = False
-                lnkCustomer.Visible = False
             End If
 
             If SessionBasket.CurrentVisitor.User?.SuperUser OrElse SessionBasket.CurrentVisitor.ActiveCustomer?.MasterUserID = SessionBasket.CurrentVisitor.User.ID Then
                 divNotify.Visible = True
-                lnkNotify.Visible = True
             Else
                 divNotify.Visible = False
-                lnkNotify.Visible = False
             End If
 
             If Page.IsPostBack = False Then

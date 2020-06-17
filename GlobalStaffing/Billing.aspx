@@ -1,7 +1,10 @@
 ﻿<%@ Page Title="Billing" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Billing.aspx.vb" Inherits="GlobalStaffing.Billing" %>
+
+<%@ Register Src="~/Controls/SettingsSideMenu.ascx" TagPrefix="uc1" TagName="SettingsSideMenu" %>
+
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="page_top_wTabs">
+    <div>
         <div class="container">
             <div class="content_title wMod">
                 <h2><%: Title %></h2>
@@ -16,6 +19,8 @@
             </div>
         </div>
     </div>
+
+    <uc1:SettingsSideMenu runat="server" ID="SettingsSideMenu" />
 
      <div class="container page_main clearfix">
         <div class="switch_tabs_component">

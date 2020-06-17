@@ -1,4 +1,6 @@
 ﻿<%@ Page Title="Settings" Language="vb" AutoEventWireup="false" MasterPageFile="~/Site.Master" CodeBehind="Settings.aspx.vb" Inherits="GlobalStaffing.Settings" EnableEventValidation="False" %>
+<%@ Register Src="~/Controls/SettingsSideMenu.ascx" TagPrefix="uc1" TagName="SettingsSideMenu" %>
+
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <script>
@@ -101,17 +103,8 @@
         <div class="container page_main clearfix">
 
             <div class="Settings_wrp borderRadius">
-                <div class="Settings_sideMenu">
-                    <div class="switch_tabs w100 side">
-                        <%If AllowCustomerProfile Then %><a class="switch_tab h-primary" data-id="cus" id="lnkCustomer" runat="server">Customer Information</a><%End if%>
-                        <%If AllowUsers Then %><a class="switch_tab h-primary" id="A1" href="/Users">Users</a><%End if%>
-                        <a class="switch_tab h-primary active" data-id="security">Security</a>
-                        <%If AllowNotifications Then %><a class="switch_tabh-primary " data-id="notify" id="lnkNotify" runat="server">Notifications</a><%End if%>
-                        <%If AllowTransfer Then %><a class="switch_tab h-primary" id="A2" href="/Billing">Billing</a><%End if%>
-                        <a class="switch_tab h-primary" data-id="qb">Accounting</a>
-                        <a class="switch_tab h-primary" id="lnkKYC" runat="server" href="/Verify/Personal">Account Verification</a>
-                    </div>
-                </div>
+                <uc1:SettingsSideMenu runat="server" id="SettingsSideMenu" />
+
                 <div class="Settings_content borderRadius">
                     <div class="switch_tabs_component">
                         <div class="switch_tabs_content dt w100 m0 bg-white">
