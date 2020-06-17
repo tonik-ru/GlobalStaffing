@@ -18,19 +18,20 @@ Public Class TempWalletHandler
 
                 If StartDate > Now Then Return
                 If String.IsNullOrEmpty(TempWallet) Then Return
-
-                Dim trans = Await GlobalStaffingCrypto.Crypto.GetNewTransactionsAsync(TempWallet, Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower).ToList, StartDate.ToUniversalTime, TempWalletLastBlock + 1).ConfigureAwait(False)
+                Dim coinList = Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower).ToList
                 Dim lastBlockRead = Await LastNodeBlock.ConfigureAwait(False) ' GlobalStaffingCrypto.Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False)
-                If trans IsNot Nothing AndAlso trans.Count > 0 Then
+                Dim trans = Await GlobalStaffingCrypto.Crypto.GetNewTransactionsAsync(TempWallet, coinList, StartDate.ToUniversalTime, Math.Min(TempWalletLastBlock + 1, lastBlockRead - 10)).ConfigureAwait(False)
+                Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) < lastBlockRead - 5).ToList
+                If trList IsNot Nothing AndAlso trList.Count > 0 Then
                     Dim dtUS As String = Today.ToString("MM.dd.yyyy")
                     Dim dtUA As String = Today.ToString("dd.MM.yyyy")
-
+                    Dim balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(TempWallet, coinList.First).ConfigureAwait(False))
                     Dim wc As New WebClient
 
                     Dim pList As New List(Of SqlParameter)
-                    For Each T In trans
+                    For Each T In trList
                         If Service1.isPaused(CustomerID) Then Return
-                        If T.Amount = 0 Then
+                        If T.Amount = 0 OrElse T.Amount > balance Then
                             Continue For
                         End If
 
@@ -43,6 +44,8 @@ Public Class TempWalletHandler
                             Dim Tr = Await GlobalStaffingCrypto.Crypto.SendAsync(TempWallet, TempWalletPrivateKey, IncomingAddress, T.Coin, CoinAmount * CDec(Math.Pow(10, T.Coin.Decimals)), Nothing).ConfigureAwait(False)
                             If Tr Is Nothing OrElse Tr.LastError IsNot Nothing OrElse String.IsNullOrEmpty(Tr.TxID) Then
                                 Logger.Log("TempWalletHandler.RunAsync", "Failed to transfer from TempWallet: " & CoinAmount & " - " & TempWallet & " " & Tr?.LastError?.ToString())
+                            Else
+                                balance -= CoinAmount * CDec(Math.Pow(10, T.Coin.Decimals))
                             End If
 
                             Continue For
@@ -88,6 +91,7 @@ Public Class TempWalletHandler
                                         lastError = "Failed to transfer from entry wallet"
                                     Else
                                         txID = tr.TxID
+                                        balance -= T.Amount
                                         Logger.Log("TempWalletHandler.RunAsync", "TEST -  success transfer from TempWallet: " & CoinAmount & " - " & TempWallet & " / txID:" & T.TxID)
                                     End If
                                 End If
@@ -111,7 +115,7 @@ Public Class TempWalletHandler
                         End If
                     Next
 
-                    TempWalletLastBlock = CULng(trans.Max(Function(x) x.BlockNumber))
+                    TempWalletLastBlock = CULng(trList.Max(Function(x) x.BlockNumber))
                     pList.Clear()
                     pList.Add(New SqlParameter("@id", CustomerID))
                     pList.Add(New SqlParameter("@tempWalletLastBlock", CLng(TempWalletLastBlock)))

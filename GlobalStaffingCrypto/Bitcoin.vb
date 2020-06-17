@@ -109,6 +109,20 @@ Public Class Bitcoin
             t = builder.AddCoins(Coins).AddKeys(key).Send(BitcoinAddress.Create(toAddress, Network.Main), New Money(amount, MoneyUnit.BTC)) _
                 .SetChange(key.GetAddress(ScriptPubKeyType.Legacy).ScriptPubKey).SendEstimatedFees(New FeeRate(_RecommendedFeeRate(feeRate))) _
                 .BuildTransaction(True)
+        Catch ex As NBitcoin.NotEnoughFundsException
+            Dim Missing = DirectCast(ex.Missing, NBitcoin.Money).ToDecimal(MoneyUnit.Satoshi)
+            If Missing <= _RecommendedFeeRate(feeRate) * 226 Then
+                builder = Network.Main.CreateTransactionBuilder()
+                Try
+                    t = builder.AddCoins(Coins).AddKeys(key).Send(BitcoinAddress.Create(toAddress, Network.Main), New Money(amount, MoneyUnit.BTC)) _
+                        .SubtractFees().SendEstimatedFees(New FeeRate(_RecommendedFeeRate(feeRate))) _
+                        .BuildTransaction(True)
+                Catch expt As Exception
+                    Throw New Exception("Error while building transaction", expt)
+                End Try
+            Else
+                Throw New Exception("Error while building transaction", ex)
+            End If
         Catch ex As Exception
             Throw New Exception("Error while building transaction", ex)
         End Try
@@ -242,19 +256,72 @@ Public Class Bitcoin
         For Each tx In txs
             Dim vin = tx("vin").First()
             Dim vout = tx("vout").FirstOrDefault(Function(x) x("scriptPubKey")("addresses").Values(Of String).Contains(incomingAddress))
+            If vout IsNot Nothing Then
+                Dim confirmations = tx("confirmations").ToObject(Of Integer)
+                If confirmations = 0 Then Continue For
+                Dim te = New TransferEvent(btccoin, "") With {
+                    .Amount = vout("value").ToObject(Of Decimal),
+                    .BlockDate = ReferenceDate.AddSeconds(tx("blocktime").ToObject(Of Long)),
+                    .BlockNumber = tx("blockheight").ToObject(Of Integer),
+                    .Coin = btccoin,
+                    .From = vin("addr").ToObject(Of String),
+                    .[To] = incomingAddress,
+                    .TxID = tx("txid").ToObject(Of String)
+                }
+                If te.BlockDate < startDate Then Exit For
+                ret.Add(te)
+            End If
+        Next
+        Return ret
+    End Function
+
+    Public Shared Async Function GetAllTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0) As Task(Of List(Of TransferEvent))
+        If coins.FirstOrDefault(Function(x) x.CoinCode.ToLower = "btc") Is Nothing Then Return New List(Of TransferEvent)()
+
+        Dim json As String = Await LoadTxs(incomingAddress, 0).ConfigureAwait(False)
+        Dim o = DirectCast(Newtonsoft.Json.JsonConvert.DeserializeObject(json), Newtonsoft.Json.Linq.JObject)
+        Dim pageTotal = DirectCast(o("pagesTotal"), Newtonsoft.Json.Linq.JValue).ToObject(Of Integer)
+        Dim txs = o("txs").ToArray
+        Dim ret As New List(Of TransferEvent)
+        For Each tx In txs
             Dim confirmations = tx("confirmations").ToObject(Of Integer)
             If confirmations = 0 Then Continue For
-            Dim te = New TransferEvent(btccoin, "") With {
-                .Amount = vout("value").ToObject(Of Decimal),
-                .BlockDate = ReferenceDate.AddSeconds(tx("blocktime").ToObject(Of Long)),
-                .BlockNumber = tx("blockheight").ToObject(Of Integer),
-                .Coin = btccoin,
-                .From = vin("addr").ToObject(Of String),
-                .[To] = incomingAddress,
-                .TxID = tx("txid").ToObject(Of String)
-            }
-            If te.BlockDate < startDate Then Exit For
-            ret.Add(te)
+            Dim vin = tx("vin").FirstOrDefault(Function(x) x("addr").ToObject(Of String) = incomingAddress)
+            If vin IsNot Nothing Then
+                Dim toAddresses As New HashSet(Of String)
+                tx("vout").ToList.ForEach(Sub(x) x("scriptPubKey")("addresses").Values(Of String).Where(Function(z) z <> incomingAddress).ToList.ForEach(Sub(y) toAddresses.Add(y)))
+                'If toAddresses.Count = 0 Then
+                '    toAddresses.Add(incomingAddress)
+                'End If
+                Dim te = New TransferEvent(btccoin, "") With {
+                        .Amount = tx("vin").Where(Function(x) x("addr").ToObject(Of String) = incomingAddress).Sum(Function(y) y("value").ToObject(Of Decimal)) - tx("vout").Where(Function(x) x("scriptPubKey")("addresses").Values(Of String).Contains(incomingAddress)).Sum(Function(y) y("value").ToObject(Of Decimal)),
+                        .BlockDate = ReferenceDate.AddSeconds(tx("blocktime").ToObject(Of Long)),
+                        .BlockNumber = tx("blockheight").ToObject(Of Integer),
+                        .Coin = btccoin,
+                        .From = incomingAddress,
+                        .[To] = String.Join(",", toAddresses),
+                        .TxID = tx("txid").ToObject(Of String)
+                    }
+                If te.BlockDate < startDate Then Exit For
+                ret.Add(te)
+            Else
+                Dim vout = tx("vout").FirstOrDefault(Function(x) x("scriptPubKey")("addresses").Values(Of String).Contains(incomingAddress))
+                If vout IsNot Nothing Then
+                    Dim fromAddresses As New HashSet(Of String)
+                    tx("vin").ToList.ForEach(Sub(x) fromAddresses.Add(x("addr")))
+                    Dim te = New TransferEvent(btccoin, "") With {
+                        .Amount = tx("vout").Where(Function(x) x("scriptPubKey")("addresses").Values(Of String).Contains(incomingAddress)).Sum(Function(y) y("value").ToObject(Of Decimal)),
+                        .BlockDate = ReferenceDate.AddSeconds(tx("blocktime").ToObject(Of Long)),
+                        .BlockNumber = tx("blockheight").ToObject(Of Integer),
+                        .Coin = btccoin,
+                        .From = String.Join(",", fromAddresses),
+                        .[To] = incomingAddress,
+                        .TxID = tx("txid").ToObject(Of String)
+                    }
+                    If te.BlockDate < startDate Then Exit For
+                    ret.Add(te)
+                End If
+            End If
         Next
         Return ret
     End Function

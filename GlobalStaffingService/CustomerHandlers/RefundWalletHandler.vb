@@ -43,20 +43,23 @@ Public Class RefundWalletHandler
             txList = DT.Select().Select(Function(x) New Transaction(CN, x)).ToList
             Dim trans = Await GlobalStaffingCrypto.Crypto.GetNewTransactionsAsync(RefundWallet, Coins.Where(Function(x) x.CoinCode.ToLower <> "btc").ToList, StartDate.ToUniversalTime, RefundWalletLastBlock + 1).ConfigureAwait(False)
             Dim lastBlockRead = Await LastNodeBlock.ConfigureAwait(False) ' Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False)
-            If trans IsNot Nothing AndAlso trans.Count > 0 Then
+            Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) < lastBlockRead - 5).ToList
+            If trList IsNot Nothing AndAlso trList.Count > 0 Then
                 Dim ethReplAddr = Eth.GetWalletAddress(PendingTransactionHandler.RefundReplenishment.PrivateKey).ToLower
                 Dim pList As New List(Of SqlParameter)
-                For Each T In trans
+                Dim balance = CDec(Await GlobalStaffingCrypto.Crypto.GetBalanceAsync(RefundWallet, CoinList.First).ConfigureAwait(False))
+                For Each T In trList
                     If Service1.isPaused(CustomerID) Then Return
                     If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
+                    If balance < T.Amount Then Continue For
 
                     Dim CoinAmount As Decimal = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
                     Dim tx = txList.FirstOrDefault(Function(x) (Not String.IsNullOrEmpty(x.txID) AndAlso x.txID = T.TxID) _
-                                                   OrElse (String.IsNullOrEmpty(x.txID) _
-                                                    AndAlso String.Equals(x.fromAddress, T.From, StringComparison.InvariantCultureIgnoreCase) _
-                                                    AndAlso String.Equals(x.toAddress, T.To, StringComparison.InvariantCultureIgnoreCase) _
-                                                    AndAlso x.fromAmount = CoinAmount _
-                                                    AndAlso x.confirmStatus = eTransactionStatus.Unknown))
+                                                       OrElse (String.IsNullOrEmpty(x.txID) _
+                                                        AndAlso String.Equals(x.fromAddress, T.From, StringComparison.InvariantCultureIgnoreCase) _
+                                                        AndAlso String.Equals(x.toAddress, T.To, StringComparison.InvariantCultureIgnoreCase) _
+                                                        AndAlso x.fromAmount = CoinAmount _
+                                                        AndAlso x.confirmStatus = eTransactionStatus.Unknown))
                     pList.Clear()
                     If tx IsNot Nothing Then
                         If tx.confirmStatus = eTransactionStatus.Unknown Then
@@ -69,6 +72,7 @@ Public Class RefundWalletHandler
                             pList.Add(New SqlParameter("@confirmStatus", 1)) ' Got new transaction, next step is to start to refund to incomingAddress
                             pList.Add(New SqlParameter("@confirmDate", Now))
                             Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray).ConfigureAwait(False)
+                            balance -= T.Amount
                             Dim reserve As Decimal = 0
                             If T.Coin.CoinCode.ToLower = "eth" Then
                                 reserve = CoinAmount
@@ -104,17 +108,17 @@ Public Class RefundWalletHandler
                         If profileID > 0 Then pList.Add(New SqlParameter("@destinationProfileID", profileID))
                         pList.Add(New SqlParameter("@createBy", DBNull.Value))
                         Dim dtSave As DataTable = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveTransaction", pList.ToArray()).ConfigureAwait(False)
-
+                        balance -= T.Amount
                     End If
                 Next
 
-                lastBlock = CULng(trans.Max(Function(x) x.BlockNumber))
+                LastBlock = CULng(trList.Max(Function(x) x.BlockNumber))
                 pList.Clear()
                 pList.Add(New SqlParameter("@id", CustomerID))
-                pList.Add(New SqlParameter("@refundWalletlastBlock", CLng(lastBlock)))
+                pList.Add(New SqlParameter("@refundWalletlastBlock", CLng(LastBlock)))
                 Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)
 
-                GlobalStaffing.SessionBasket.ResetAvailableFunds(CustomerID, IncomingAddress, "USDC")
+                GlobalStaffing.SessionBasket.ResetAvailableFunds(IncomingAddress, "USDC")
             Else
                 Dim pList As New List(Of SqlParameter)
                 pList.Add(New SqlParameter("@id", CustomerID))

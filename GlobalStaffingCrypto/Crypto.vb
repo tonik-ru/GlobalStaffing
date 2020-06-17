@@ -14,10 +14,14 @@ Public Class Crypto
             Return Await Bitcoin.GetNewTransactionsAsync(incomingAddress, coins, startDate, startBlock).ConfigureAwait(False)
         End If
         Dim ethcoins As List(Of CryptoCoin) = coins.Where(Function(x) x.CoinCode.ToLower <> "btc").ToList()
-        If True Then 'replace with check for ethereum blockchain
-            Return Await Eth.GetNewTransactionsAsync(incomingAddress, ethcoins, startDate, startBlock).ConfigureAwait(False)
+        Return Await Eth.GetNewTransactionsAsync(incomingAddress, ethcoins, startDate, startBlock).ConfigureAwait(False)
+    End Function
+    Public Shared Async Function GetAllTransactionsAsync(incomingAddress As String, coins As List(Of CryptoCoin), startDate As Date, Optional startBlock As ULong = 0) As Task(Of List(Of TransferEvent))
+        If coins.Exists(Function(x) x.CoinCode.ToLower = "btc") Then
+            Return Await Bitcoin.GetAllTransactionsAsync(incomingAddress, coins, startDate, startBlock).ConfigureAwait(False)
         End If
-        Return Nothing
+        Dim ethcoins As List(Of CryptoCoin) = coins.Where(Function(x) x.CoinCode.ToLower <> "btc").ToList()
+        Return Await Eth.GetAllTransactionsAsync(incomingAddress, ethcoins, startDate, startBlock).ConfigureAwait(False)
     End Function
 
     Public Shared Async Function GetActiveWalletsAsync(incomingAddresses As List(Of String), startBlock As ULong, endBlock As ULong) As Task(Of List(Of String))
@@ -217,7 +221,7 @@ Public Class Crypto
             If (Now - start).TotalMinutes < 2 Then
                 Await Task.Delay(2000).ConfigureAwait(False)
             Else
-                Await Eth.AdjustGasPriceAsync(txID, privateKey, coin).ConfigureAwait(False)
+                txID = Await Eth.AdjustGasPriceAsync(txID, privateKey, coin).ConfigureAwait(False)
                 start = Now
             End If
             receipt = Await Eth.GetTransactionStatusAsync(txID, coin, 2).ConfigureAwait(False)
