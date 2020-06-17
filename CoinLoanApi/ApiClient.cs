@@ -62,7 +62,7 @@ namespace CoinLoanApi
 
         public async Task<AccountList> GetAccountList(string currency = null, string sub_id = null, int pageNum = 0, int pageSize = 0)
         {
-            var req = new RestRequest("/api/interest-account/accounts", Method.GET, DataFormat.Json);
+            var req = new RestRequest("/integration/interest-account", Method.GET, DataFormat.Json);
             if (pageNum > 0) req.AddQueryParameter("page", pageNum.ToString());
             if (pageSize > 0) req.AddQueryParameter("page_size", pageSize.ToString());
             if (!string.IsNullOrEmpty(currency)) req.AddQueryParameter("currency", currency.ToLower());
@@ -73,14 +73,14 @@ namespace CoinLoanApi
 
         public async Task<Account> GetAccount(string account_id)
         {
-            var req = new RestRequest("/api/interest-account/account/" + account_id, Method.GET, DataFormat.Json);
+            var req = new RestRequest("/integration/interest-account/" + account_id, Method.GET, DataFormat.Json);
             var res = await ExecuteRequestAsync<Account>(req).ConfigureAwait(false);
             return res;
         }
 
         public async Task<TransactionList> GetTransactionList(string account_id = null, string currency = null, string sub_id = null, string type = null, string status = null, DateTime? dtMin = null, DateTime? dtMax = null, int pageNum = 0, int pageSize = 0)
         {
-            var req = new RestRequest("/api/interest-account/transactions", Method.GET, DataFormat.Json);
+            var req = new RestRequest("/integration/interest-account/transactions", Method.GET, DataFormat.Json);
             if (pageNum > 0) req.AddQueryParameter("page", pageNum.ToString());
             if (pageSize > 0) req.AddQueryParameter("page_size", pageSize.ToString());
             if (!string.IsNullOrEmpty(currency)) req.AddQueryParameter("currency", currency.ToLower());
@@ -96,14 +96,14 @@ namespace CoinLoanApi
 
         public async Task<Transaction> GetTransaction(string transaction_id)
         {
-            var req = new RestRequest("/api/interest-account/transaction/" + transaction_id, Method.GET, DataFormat.Json);
+            var req = new RestRequest("/integration/interest-account/transaction/" + transaction_id, Method.GET, DataFormat.Json);
             var res = await ExecuteRequestAsync<Transaction>(req).ConfigureAwait(false);
             return res;
         }
 
         public async Task<string> CreateAccount(string sub_id, string curr)
         {
-            var req = new RestRequest("/api/interest-account/create", Method.POST, DataFormat.Json);
+            var req = new RestRequest("/integration/interest-account/create", Method.POST, DataFormat.Json);
             var currency = curr.ToLower();
             req.AddJsonBody(new { sub_id, currency});
             var res = await ExecuteRequestAsync<CreateAccountResponse>(req).ConfigureAwait(false);
@@ -112,14 +112,14 @@ namespace CoinLoanApi
 
         public async Task CancelTransaction(string transaction_id)
         {
-            var req = new RestRequest("/api/interest-account/cancel", Method.POST, DataFormat.Json);
+            var req = new RestRequest("/integration/interest-account/withdrawal/cancel", Method.POST, DataFormat.Json);
             req.AddJsonBody(new { transaction_id });
             var res = await ExecuteRequestAsync<EmptyResponse>(req).ConfigureAwait(false);
         }
 
         public async Task<string> Deposit(string account_id, decimal amnt)
         {
-            var req = new RestRequest("/api/interest-account/deposit", Method.POST, DataFormat.Json);
+            var req = new RestRequest("/integration/interest-account/deposit", Method.POST, DataFormat.Json);
             string amount = amnt.ToString("F8",System.Globalization.CultureInfo.GetCultureInfo("en-US"));
             req.AddJsonBody(new { account_id, amount });
             var res = await ExecuteRequestAsync<NewTransactionResponse>(req).ConfigureAwait(false);
@@ -128,7 +128,7 @@ namespace CoinLoanApi
 
         public async Task<string> Withdrawal(string account_id, decimal amnt)
         {
-            var req = new RestRequest("/api/interest-account/withdrawal", Method.POST, DataFormat.Json);
+            var req = new RestRequest("/integration/interest-account/withdrawal", Method.POST, DataFormat.Json);
             string amount = amnt.ToString("F8", System.Globalization.CultureInfo.GetCultureInfo("en-US"));
             req.AddJsonBody(new { account_id, amount });
             var res = await ExecuteRequestAsync<NewTransactionResponse>(req).ConfigureAwait(false);
@@ -137,21 +137,21 @@ namespace CoinLoanApi
 
         public async Task<List<PaymentHistory>> PaymentList()
         {
-            var req = new RestRequest("/api/payments-history", Method.GET, DataFormat.Json);
+            var req = new RestRequest("/integration/wallet/payments", Method.GET, DataFormat.Json);
             var res = await ExecuteRequestAsync<PaymentHistoryResponse>(req).ConfigureAwait(false);
             return res.records;
         }
 
         public async Task<string> DepositAddress(string currency)
         {
-            var req = new RestRequest("/api/crypto-deposit/" + currency.ToLower(), Method.GET, DataFormat.Json);
+            var req = new RestRequest("/integration/wallet/deposit/" + currency.ToLower(), Method.GET, DataFormat.Json);
             var res = await ExecuteRequestAsync<DepositAddressResponse>(req).ConfigureAwait(false);
             return res.deposit_address;
         }
 
         public async Task<string> PaymentWithdrawal(string wallet, decimal amount, string curr)
         {
-            var req = new RestRequest("/api/crypto-withdrawal", Method.POST, DataFormat.Json);
+            var req = new RestRequest("/integration/wallet/withdrawal", Method.POST, DataFormat.Json);
             var recipient_details = new { wallet_address = wallet };
             var currency = curr.ToLower();
             req.AddJsonBody(new { amount, currency, recipient_details });
@@ -161,7 +161,7 @@ namespace CoinLoanApi
 
         public async Task<Dictionary<string, decimal>> Balances()
         {
-            var req = new RestRequest("/api/balances", Method.GET, DataFormat.Json);
+            var req = new RestRequest("/integration/wallet/balances", Method.GET, DataFormat.Json);
             var res = await ExecuteRequestAsync(req).ConfigureAwait(false);
             var ro = Newtonsoft.Json.JsonConvert.DeserializeObject(res);
             return null;
