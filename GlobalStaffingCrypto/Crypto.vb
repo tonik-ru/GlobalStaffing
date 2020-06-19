@@ -396,7 +396,7 @@ Public Class Crypto
 
     Public Shared Async Function GetTransactionDetailsAsync(txID As String, coin As CryptoCoin) As Task(Of TransactionDetails)
         If coin.CoinCode.ToLower = "btc" Then
-            Return Nothing
+            Return Await Bitcoin.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
         Else
             Return Await Eth.GetTransactionDetailsAsync(txID, coin).ConfigureAwait(False)
         End If

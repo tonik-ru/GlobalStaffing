@@ -289,11 +289,12 @@ Public Class PendingTransactionHandler
                         If SessionBasket.TransactionCancelPending(T.id) Then
                             newConfirmStatus = eTransactionStatus.Cancelled
                         Else
-                            Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(T.fromAddress, Wfrom.PrivateKey, T.toAddress, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
+                            amount = Math.Ceiling(amount * CDec(Math.Pow(10, fromCoin.Decimals)))
+                            Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(T.fromAddress, Wfrom.PrivateKey, T.toAddress, fromCoin, amount, Nothing).ConfigureAwait(False)
                             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/wallet in SendAsync", te?.LastError)
                             T.txID = te.TxID
                             If T.toAmountFixed OrElse T.type > eTransactionType.ExchangeFee Then
-                                T.fromAmount = amount
+                                T.fromAmount = amount / CDec(Math.Pow(10, fromCoin.Decimals))
                             End If
                             If Not T.toAmountFixed Then
                                 T.toAmount = T.fromAmount
@@ -319,11 +320,12 @@ Public Class PendingTransactionHandler
                             If fromCoin.CoinCode.ToLower = "btc" Then
                                 toAddress = ip.entryWalletBTC
                             End If
+                            amount = Math.Ceiling(amount * CDec(Math.Pow(10, fromCoin.Decimals)))
                             'Send coins to intermediate wallet
-                            Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(T.fromAddress, Wfrom.PrivateKey, toAddress, fromCoin, amount * CDec(Math.Pow(10, fromCoin.Decimals)), Nothing).ConfigureAwait(False)
+                            Dim te = Await GlobalStaffingCrypto.Crypto.SendAsync(T.fromAddress, Wfrom.PrivateKey, toAddress, fromCoin, amount, Nothing).ConfigureAwait(False)
                             If te?.LastError IsNot Nothing OrElse String.IsNullOrEmpty(te?.TxID) Then Throw New Exception("Error on process transaction wallet/binance in SendAsync", te?.LastError)
                             T.txID = te.TxID
-                            pList.Add(New SqlParameter("@fromAmount", amount))
+                            pList.Add(New SqlParameter("@fromAmount", amount / CDec(Math.Pow(10, fromCoin.Decimals))))
                             pList.Add(New SqlParameter("@txID", T.txID))
                         End If
                     End If
