@@ -112,6 +112,32 @@ Public Class Global_asax
                 If Request.Url.AbsolutePath.ToLower <> "/login" AndAlso SessionBasket.IsIpBlockedUntil() > DateTime.MinValue Then
                     Response.Redirect("~/Login", True)
                     Exit Sub
+                ElseIf Request.Url.AbsolutePath.ToLower = "/default.aspx" Then
+                    If SessionBasket.CurrentVisitor.User IsNot Nothing Then
+                        If Request.QueryString("logoff") = "1" Then
+                            SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
+                            SessionBasket.CurrentVisitor.Customers = Nothing
+                            SessionBasket.CurrentVisitor.User = Nothing
+                            SessionBasket.Visitor.IsDirty = True
+                            SessionBasket.Visitor = SessionBasket.Visitor
+
+                            Response.Redirect("~/", True)
+                            Exit Sub
+                        ElseIf Request.QueryString("switchcompany") = "1" Then
+                            SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
+                            SessionBasket.Visitor.IsDirty = True
+                            SessionBasket.Visitor = SessionBasket.Visitor
+                            SessionBasket.WaitingURL = "~/wallets"
+                            Response.Redirect("~/login", True)
+                        Else
+                            Response.Redirect("~/wallets", True)
+                            Exit Sub
+                        End If
+
+                    Else
+                        Response.Redirect("~/Login", True)
+                        Exit Sub
+                    End If
                 End If
 
 

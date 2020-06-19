@@ -33,29 +33,6 @@ Public Class SiteMaster
                 End If
             End If
 
-            If Request.QueryString("logoff") = "1" Then
-                SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
-                SessionBasket.CurrentVisitor.Customers = Nothing
-                SessionBasket.CurrentVisitor.User = Nothing
-                SessionBasket.Visitor.IsDirty = True
-                SessionBasket.Visitor = SessionBasket.Visitor
-
-                Response.Redirect("~/", True)
-                Exit Sub
-            ElseIf Request.QueryString("switchcompany") = "1" Then
-                SessionBasket.CurrentVisitor.ActiveCustomer = Nothing
-                SessionBasket.Visitor.IsDirty = True
-                SessionBasket.Visitor = SessionBasket.Visitor
-                SessionBasket.WaitingURL = "~/wallets"
-                'Try
-                '    Dim url As New Uri(Request.Params("HTTP_REFERER"))
-                '    SessionBasket.WaitingURL = "~" & url.AbsolutePath
-                'Catch
-                'End Try
-
-                Response.Redirect("~/login", True)
-            End If
-
             Select Case Request.Params("action")
                 Case "2fa"
                     Dim errors As New List(Of DataItem)
