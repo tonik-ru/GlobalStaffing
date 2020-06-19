@@ -17,7 +17,42 @@ Public Class IncomingTransactionHandler
 
             Dim trans = Await GlobalStaffingCrypto.Crypto.GetAllTransactionsAsync(IncomingAddress, Coins.Where(Function(x) x.CoinCode.ToLower = CheckingWallet.CoinCode.ToLower).ToList, StartDate.ToUniversalTime, LastBlock + 1).ConfigureAwait(False)
             Dim lastBlockRead = Await GlobalStaffingCrypto.Crypto.GetLastBlockAsync(New CryptoCoin() With {.CoinCode = "usdc"}).ConfigureAwait(False)
-            Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) < lastBlockRead - 5).ToList
+
+            For Each T In trans.Where(Function(x) x.From.ToLower <> IncomingAddress.ToLower)
+                If T.Coin.CoinCode.ToLower = "eth" Then
+                    Dim pList As New List(Of SqlParameter)
+                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                    pList.Add(New SqlParameter("@from", IncomingAddress))
+                    pList.Add(New SqlParameter("@fromDt", T.BlockDate.AddDays(-2)))
+                    Dim dtRes = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spFindOutgoingTransaction", pList.ToArray()).ConfigureAwait(False)
+                    If dtRes.Rows.Count > 0 AndAlso CInt(dtRes.Rows(0)("alert")) = 1 Then
+                        'GlobalStaffing.SessionBasket.SystemState = GlobalStaffing.Customer.eActiveStatus.Locked
+                        Await Logger.SendEmailNotificationAsync(Nothing, "ALERT! Unlogged Gas replenisment discovered. CustomerID: " & CustomerID.ToString() & " WalletAddress: " & IncomingAddress & " txID: " & T.TxID).ConfigureAwait(False)
+                        EmergencyBackup()
+                    End If
+
+                End If
+
+            Next
+            For Each T In trans.Where(Function(x) x.From.ToLower = IncomingAddress.ToLower AndAlso x.From.ToLower <> x.To.ToLower)
+                    Dim pList As New List(Of SqlParameter)
+                    Dim amount = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
+                    pList.Add(New SqlParameter("@customerID", CustomerID))
+                    pList.Add(New SqlParameter("@txID", T.TxID))
+                    pList.Add(New SqlParameter("@from", T.From))
+                    pList.Add(New SqlParameter("@to", T.To))
+                    pList.Add(New SqlParameter("@coinCode", T.Coin.CoinCode))
+                    pList.Add(New SqlParameter("@amount", amount))
+                    pList.Add(New SqlParameter("@fromDt", T.BlockDate.AddDays(-2)))
+                    Dim dtRes = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spFindOutgoingTransaction", pList.ToArray()).ConfigureAwait(False)
+                    If dtRes.Rows.Count > 0 AndAlso CInt(dtRes.Rows(0)("alert")) = 1 Then
+                    'GlobalStaffing.SessionBasket.SystemState = GlobalStaffing.Customer.eActiveStatus.Locked
+                    Await Logger.SendEmailNotificationAsync(Nothing, "ALERT! Unlogged transaction discovered. CustomerID: " & CustomerID.ToString() & " WalletAddress: " & IncomingAddress & " txID: " & T.TxID).ConfigureAwait(False)
+                    EmergencyBackup()
+                    End If
+                Next
+
+                Dim trList = trans.Where(Function(x) CULng(x.BlockNumber) < lastBlockRead - 5).ToList
             If trList IsNot Nothing AndAlso trList.Count > 0 Then
                 Dim pList As New List(Of SqlParameter)
                 Dim ethReplAddr As String = Nothing
@@ -35,15 +70,6 @@ Public Class IncomingTransactionHandler
                         Continue For
                     ElseIf T.From.ToLower = T.To.ToLower Then
                         Continue For
-                    End If
-
-                    If T.Coin.CoinCode.ToLower = "eth" Then
-                        pList.Clear()
-                        pList.Add(New SqlParameter("@customerID", CustomerID))
-                        pList.Add(New SqlParameter("@from", IncomingAddress))
-                        pList.Add(New SqlParameter("@fromDt", T.BlockDate.AddDays(-2)))
-                        Dim dtRes = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spFindOutgoingTransaction", pList.ToArray()).ConfigureAwait(False)
-
                     End If
 
                     If T.From.ToLower = ethReplAddr AndAlso T.Coin.CoinCode.ToLower = "eth" Then Continue For
@@ -121,23 +147,6 @@ Public Class IncomingTransactionHandler
                 Dim dtResult = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spUpdateCustomerLastBlock", pList.ToArray()).ConfigureAwait(False)
             End If
 
-            For Each T In trans.Where(Function(x) x.From.ToLower = IncomingAddress.ToLower AndAlso x.From.ToLower <> x.To.ToLower)
-                Dim pList As New List(Of SqlParameter)
-                Dim amount = CDec(T.Amount) / CDec(Math.Pow(10, T.Coin.Decimals))
-                pList.Add(New SqlParameter("@customerID", CustomerID))
-                pList.Add(New SqlParameter("@txID", T.TxID))
-                pList.Add(New SqlParameter("@from", T.From))
-                pList.Add(New SqlParameter("@to", T.To))
-                pList.Add(New SqlParameter("@coinCode", T.Coin.CoinCode))
-                pList.Add(New SqlParameter("@amount", amount))
-                pList.Add(New SqlParameter("@fromDt", T.BlockDate.AddDays(-2)))
-                Dim dtRes = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spFindOutgoingTransaction", pList.ToArray()).ConfigureAwait(False)
-                If dtRes.Rows.Count > 0 AndAlso CInt(dtRes.Rows(0)("alert")) = 1 Then
-                    'GlobalStaffing.SessionBasket.SystemState = GlobalStaffing.Customer.eActiveStatus.Locked
-                    Await Logger.SendEmailNotificationAsync(Nothing, "ALERT! Unlogged transaction discovered. System locked. CustomerID: " & CustomerID.ToString() & " WalletAddress: " & IncomingAddress).ConfigureAwait(False)
-                    EmergencyBackup()
-                End If
-            Next
         Catch ex As Exception
             Logger.Log("IncomingTransactionHandler.RunAsync - customer ID:" & CustomerID, ex)
         End Try

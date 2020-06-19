@@ -553,6 +553,13 @@ Public Class PendingTransactionHandler
             Else
                 If info?.it IsNot Nothing AndAlso info?.ip IsNot Nothing Then
 
+                    Dim pLst As New List(Of SqlParameter)
+                    pLst.Add(New SqlParameter("@customerID", CustomerID))
+                    pLst.Add(New SqlParameter("@id", info.it.ID))
+                    pLst.Add(New SqlParameter("@confirmStatus", 2))
+                    pLst.Add(New SqlParameter("@txID", T.txID))  'exchange txIDs
+                    Dim dtsave = Await GlobalStaffing.DB.ExecuteDTAsync(CN, "spSaveIntermediateTransaction", pLst.ToArray).ConfigureAwait(False)
+
                     Dim withdrawToBank As Boolean = False
                     If P.withdrawExchangeID > 0 Then
                         withdrawToBank = True
